@@ -1,4 +1,4 @@
-// 서비스 약관 심사요건 문구 보완: 2026-10-16. 개인정보처리방침 개정: 2026-10-04.
+// 서비스 약관 심사요건 문구 보완: 2026-10-16. 개인정보처리방침 개정: 2026-11-29 (Google 연락처 동기화 안내 추가).
 // 배포 및 기존 고객 고지는 별도 적용 절차를 따릅니다.
 const policyDocuments = {
   "terms": {
@@ -353,6 +353,18 @@ const policyDocuments = {
                   },
                   " 접속 IP 주소, 쿠키, 서비스 이용 기록, 접속 일시"
                 ]
+              },
+              {
+                "t": "p",
+                "c": [
+                  {
+                    "t": "strong",
+                    "c": [
+                      "마. Google 연락처 연동 선택 시 처리 정보:"
+                    ]
+                  },
+                  " 연동 Gmail 주소 및 Google 계정 식별자(openid, email), 암호화된 OAuth 인증 토큰(리프레시·액세스 토큰), 그리고 회원이 선택한 CRM 고객의 Google 연락처 동기화 매핑 식별자(resourceName, etag) (※ 회원이 [구글 연락처] 기능을 직접 연결한 경우에 한하며, 기존 Google 연락처 전체 목록은 서버에 영구 저장하지 않고 동기화 중복 확인 시에만 일시 조회합니다.)"
+                ]
               }
             ]
           }
@@ -382,6 +394,12 @@ const policyDocuments = {
                 "t": "li",
                 "c": [
                   "유료 요금제 결제, 정산, 꼬막 차감 관리 및 영수증 발급"
+                ]
+              },
+              {
+                "t": "li",
+                "c": [
+                  "회원이 직접 연동한 Google 연락처(People API)와의 CRM 고객 정보 중복 확인, 신규 등록 및 업데이트 동기화 제공"
                 ]
               },
               {
@@ -568,7 +586,102 @@ const policyDocuments = {
       },
       {
         "heading": [
-          "7. 개인정보 보호책임자 및 문의처"
+          "7. Google 사용자 데이터(Google 연락처) 처리 및 제한적 사용 정책 (Google API Services User Data Policy)"
+        ],
+        "blocks": [
+          {
+            "t": "p",
+            "c": [
+              "회사가 제공하는 CRM [구글 연락처 동기화] 기능을 통해 Google API로부터 수신하거나 Google 연락처로 전송하는 사용자 데이터는 아래와 같이 최소한의 범위에서만 처리됩니다."
+            ]
+          },
+          {
+            "t": "ul",
+            "c": [
+              {
+                "t": "li",
+                "c": [
+                  {
+                    "t": "strong",
+                    "c": [
+                      "접근 권한 범위 (Scopes):"
+                    ]
+                  },
+                  " openid, email, https://www.googleapis.com/auth/contacts (회원이 보조개 CRM에서 직접 Gmail 연동을 승인한 경우에 한해 요청합니다.)"
+                ]
+              },
+              {
+                "t": "li",
+                "c": [
+                  {
+                    "t": "strong",
+                    "c": [
+                      "이용 목적:"
+                    ]
+                  },
+                  " 회원이 선택한 CRM 고객(또는 자동 동기화 설정 시 등록·수정한 고객)의 카톡대화명·실제 이름·전화번호 및 선택 항목(생년월일·주소·메모·고객 그룹 라벨)을 회원의 Google 연락처와 중복 대조·신규 등록·업데이트하기 위한 목적으로만 사용합니다."
+                ]
+              },
+              {
+                "t": "li",
+                "c": [
+                  {
+                    "t": "strong",
+                    "c": [
+                      "제3자 제공·광고·AI 학습 금지:"
+                    ]
+                  },
+                  " Google API로부터 수신한 사용자 데이터는 제3자에게 판매·양도·공유하거나, 광고 타게팅·마케팅·신용평가 또는 일반 AI/ML 모델 학습(Training) 목적으로 절대 사용하지 않습니다."
+                ]
+              },
+              {
+                "t": "li",
+                "c": [
+                  {
+                    "t": "strong",
+                    "c": [
+                      "저장·암호화 및 기존 연락처 보존:"
+                    ]
+                  },
+                  " Google OAuth 리프레시·액세스 토큰은 서버 데이터베이스에 강력한 대칭키 암호화(Fernet/AES)로 저장하며, 동기화 대상 고객의 연락처 매핑 ID(resourceName, etag)만 최소 보관합니다. 기존 Google 연락처에 저장된 사진·이메일·추가 전화번호 등은 수정 대상에서 제외하여 안전하게 보존합니다."
+                ]
+              },
+              {
+                "t": "li",
+                "c": [
+                  {
+                    "t": "strong",
+                    "c": [
+                      "보관 기간 및 연동 해제(철회):"
+                    ]
+                  },
+                  " 회원이 보조개 CRM 내 [구글 연락처 → 연결 해제] 버튼을 누르거나 Google 계정 권한 관리(https://myaccount.google.com/permissions)에서 접근 권한을 철회하거나 회원 탈퇴 시, 서버에 저장된 암호화 토큰 및 연동 매핑 정보를 즉시 파기하고 Google OAuth 토큰을 철회(Revoke)합니다."
+                ]
+              }
+            ]
+          },
+          {
+            "t": "box",
+            "c": [
+              {
+                "t": "p",
+                "c": [
+                  {
+                    "t": "strong",
+                    "c": [
+                      "Google API Services User Data Policy (Limited Use Disclosure):"
+                    ]
+                  },
+                  " BOJOGAE's use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": [
+          "8. 개인정보 보호책임자 및 문의처"
         ],
         "blocks": [
           {
@@ -615,13 +728,13 @@ const policyDocuments = {
       },
       {
         "heading": [
-          "8. 고지의 의무"
+          "9. 고지의 의무"
         ],
         "blocks": [
           {
             "t": "p",
             "c": [
-              "본 개인정보처리방침의 탈퇴 자료 파기 개정 버전은 2026년 10월 4일이며, 법령 및 서비스 변경에 따른 내용 추가, 삭제 및 수정이 있을 시에는 시행 최소 7일 전부터 웹사이트를 통해 공지합니다."
+              "본 개인정보처리방침의 Google 연락처 동기화 안내 개정 버전은 2026년 11월 29일(이전 탈퇴 자료 파기 개정: 2026년 10월 4일)이며, 법령 및 서비스 변경에 따른 내용 추가, 삭제 및 수정이 있을 시에는 시행 최소 7일 전부터 웹사이트를 통해 공지합니다."
             ]
           }
         ]
