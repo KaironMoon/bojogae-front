@@ -18,6 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
+import { useAuth } from "@/auth/AuthContext";
 import ClaimReference from "./design/ClaimReference";
 import Icon from "./design/ClaimIcon";
 import "./design/source.css";
@@ -153,7 +154,29 @@ const FIELD_GRID = {
   },
 };
 
+function createTestSignatureDataUrl() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 600;
+  canvas.height = 170;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = "#172536";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(90, 108);
+    ctx.quadraticCurveTo(175, 42, 240, 96);
+    ctx.quadraticCurveTo(300, 134, 385, 62);
+    ctx.quadraticCurveTo(445, 90, 515, 72);
+    ctx.stroke();
+  }
+  return canvas.toDataURL("image/png");
+}
+
 export default function ClaimsPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const navigate = useNavigate();
   const view =
     useLocation().pathname === "/claims/history" ? "history" : "create";
@@ -885,13 +908,143 @@ export default function ClaimsPage() {
     }
     setSector(nextSector);
   }
+  function fillStep2TestData() {
+    if (!isAdmin || busy) return;
+    const signature = createTestSignatureDataUrl();
+    const patch = {
+      insured_name: "홍길동",
+      insured_id: "900101-1000000",
+      insured_phone: "010-1234-5678",
+      beneficiary_same: true,
+      insured_signature: signature,
+      consent: true,
+    };
+    if (!isPet) {
+      if (usesPartyDetail("insured", "address")) {
+        patch.insured_address = "서울특별시 강남구 테헤란로 123";
+      }
+      if (usesPartyDetail("insured", "occupation")) {
+        patch.insured_occupation = "사무직";
+      }
+      if (usesPartyDetail("insured", "work")) {
+        patch.insured_work = "회사원";
+      }
+    } else {
+      patch.pet_name = "보리";
+      patch.pet_breed = "말티즈";
+      patch.pet_gender = "남아";
+      patch.pet_neutered = "예";
+      patch.pet_birth_date = "2022-05-10";
+      patch.pet_age = "4";
+      patch.pet_coat_color = "흰색";
+      if (
+        selectedPetConfig?.has_vet_fields &&
+        payload.pet_fax_purpose !== "LIABILITY"
+      ) {
+        patch.pet_vet_name = "김수의";
+        patch.pet_vet_phone = "02-1234-5678";
+      }
+    }
+    updateMany(patch);
+    setCustomerNotice("운영자 테스트용 2단계 가상 정보를 입력했습니다.");
+  }
+
+  function fillStep3TestData() {
+    if (!isAdmin || busy) return;
+    const fallbackDate =
+      payload.accident_date || defaultAccidentDate.current || "2026-11-28";
+    const base = {
+      accident_date: fallbackDate,
+      bank_name: "신한은행",
+      account_number: "110123456789",
+      account_holder: "홍길동",
+      consent: true,
+    };
+    if (!isPet) {
+      if (payload.accident_type === "교통사고") {
+        updateMany({
+          ...base,
+          accident_type: "교통사고",
+          treatment_type: "",
+          hospital_name: "서울정형외과",
+          accident_description: "차량 추돌 경상 통원 치료",
+          traffic_auto_insured: "예",
+          traffic_insurer_name: "삼성화재",
+          traffic_insurer_phone: "1588-5114",
+          traffic_vehicle_number: "12가9876",
+          fax_memo:
+            "운영자 테스트 청구: 교통사고 추가 자료 검토 부탁드립니다.",
+        });
+      } else {
+        updateMany({
+          ...base,
+          accident_type: "질병",
+          treatment_type: "통원/실손",
+          hospital_name: "보조개내과의원",
+          accident_description: "급성 상기도감염 통원 진료 및 약 처방",
+          fax_memo: "운영자 테스트 청구: 추가 서류 필요 시 회신 부탁드립니다.",
+        });
+      }
+      return;
+    }
+
+    const isLiability = payload.pet_fax_purpose === "LIABILITY";
+    if (isLiability) {
+      updateMany({
+        ...base,
+        pet_account_type: "일반",
+        pet_location_mode: "DIRECT",
+        pet_accident_location: "인근 산책로",
+        pet_desc_mode: "DIRECT",
+        accident_type:
+          selectedPetConfig?.liability_accident_types?.[0] || "배상",
+        accident_description: "산책 중 타인 반려견 접촉 치료비 발생",
+        pet_coverages: selectedPetConfig?.liability_coverages?.length
+          ? [selectedPetConfig.liability_coverages[0]]
+          : [],
+        pet_victim_name: "이피해",
+        pet_victim_phone: "010-9999-8888",
+        pet_victim_damage: "타인 반려견 치료비 15만원",
+        fax_memo: "운영자 테스트(펫 배상용) 청구 건입니다.",
+      });
+    } else {
+      updateMany({
+        ...base,
+        pet_account_type: "일반",
+        pet_location_mode: "DIRECT",
+        pet_accident_location: "자택 내부",
+        pet_desc_mode: "DIRECT",
+        accident_type: selectedPetConfig?.accident_types?.[0] || "질병",
+        hospital_name: selectedPetConfig?.has_hospital_field
+          ? "해피동물병원"
+          : "",
+        pet_diagnosis: selectedPetConfig?.has_diagnosis_field ? "외이염" : "",
+        pet_accident_time: selectedPetConfig?.has_accident_time ? "14:30" : "",
+        pet_treatment_date: selectedPetConfig?.has_treatment_fields
+          ? fallbackDate
+          : "",
+        pet_treatment_details: selectedPetConfig?.has_treatment_fields
+          ? "귀 세정 및 소염제 주사 처치"
+          : "",
+        accident_description: "귀 외이염 통원 치료",
+        pet_coverages: selectedPetConfig?.medical_coverages?.length
+          ? [selectedPetConfig.medical_coverages[0]]
+          : [],
+        fax_memo: "운영자 테스트(펫 의료용) 청구 건입니다.",
+      });
+    }
+  }
+
   const vm = {
     form,
     step,
     selected,
     insurers,
+    isAdmin,
     isPet,
     petCount: petInsurers.length,
+    fillStep2TestData,
+    fillStep3TestData,
     busy,
     query: insurerQuery,
     setQuery: setInsurerQuery,

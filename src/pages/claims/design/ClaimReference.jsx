@@ -367,15 +367,27 @@ export default function ClaimReference({ vm }) {
                     : "선택한 보험사들의 청구서 양식에 공통으로 자동 기입됩니다."}
                 </p>
               </div>
-              <button
-                type="button"
-                className="px-3.5 py-2 rounded-xl bg-sub-soft hover:bg-purple-100 text-sub border border-purple-200 text-xs font-black flex items-center gap-1.5"
-                onClick={vm.openCustomer}
-                disabled={vm.busy}
-              >
-                <Icon name="user-check" className="w-4 h-4" />
-                <span>내 고객 정보 자동채우기</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {vm.isAdmin && (
+                  <button
+                    type="button"
+                    className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-[#fffbeb] text-[#92400e] border border-[#fde68a] text-xs font-black flex items-center gap-1.5"
+                    onClick={vm.fillStep2TestData}
+                    disabled={vm.busy}
+                  >
+                    <span>운영자 테스트 가상정보 입력</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="px-3.5 py-2 rounded-xl bg-sub-soft hover:bg-purple-100 text-sub border border-purple-200 text-xs font-black flex items-center gap-1.5"
+                  onClick={vm.openCustomer}
+                  disabled={vm.busy}
+                >
+                  <Icon name="user-check" className="w-4 h-4" />
+                  <span>내 고객 정보 자동채우기</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -412,6 +424,16 @@ export default function ClaimReference({ vm }) {
                     : "영수증/세부내역서 사진이나 PDF를 첨부하면 각 보험사 청구서 뒤에 자동으로 병합됩니다."}
                 </p>
               </div>
+              {vm.isAdmin && (
+                <button
+                  type="button"
+                  className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-[#fffbeb] text-[#92400e] border border-[#fde68a] text-xs font-black flex items-center gap-1.5"
+                  onClick={vm.fillStep3TestData}
+                  disabled={vm.busy}
+                >
+                  <span>운영자 테스트 가상정보 입력</span>
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
