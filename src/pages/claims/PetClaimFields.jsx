@@ -1,5 +1,7 @@
 /* eslint-disable react/prop-types */
 import { Alert, Box, MenuItem, Stack } from "@mui/material";
+import { formatPetFaxNumber } from "@/services/claim-validation";
+import { FaxMemoCard, QuickBankButtons } from "./ClaimGuideDialogs";
 
 const FIELD_GRID = {
   display: "grid",
@@ -9,33 +11,6 @@ const FIELD_GRID = {
     sm: "repeat(2, minmax(0, 1fr))",
   },
 };
-
-const QUICK_BANKS = [
-  "국민은행",
-  "신한은행",
-  "우리은행",
-  "하나은행",
-  "NH농협",
-  "기업은행",
-  "카카오뱅크",
-  "토스뱅크",
-  "케이뱅크",
-  "새마을금고",
-  "우체국",
-];
-
-export function formatPetFaxNumber(number) {
-  const digits = String(number || "").replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("02") && (digits.length === 9 || digits.length === 10)) {
-    return `02-${digits.slice(2, -4)}-${digits.slice(-4)}`;
-  }
-  if (digits.length >= 10 && digits.length <= 12) {
-    const prefix = digits.startsWith("050") ? 4 : 3;
-    return `${digits.slice(0, prefix)}-${digits.slice(prefix, -4)}-${digits.slice(-4)}`;
-  }
-  return digits;
-}
 
 export function PetStep2Fields({
   payload,
@@ -330,6 +305,7 @@ export function PetStep3Fields({
   updateMany,
   busy,
   requiresManualAccount,
+  onOpenBankPicker,
 }) {
   const isLiability = payload.pet_fax_purpose === "LIABILITY";
   const accidentTypes = isLiability
@@ -484,7 +460,7 @@ export function PetStep3Fields({
               placeholder: "예: 자택, 인근 산책로, 동물병원 등 (최대 50자)",
               inputProps: { maxLength: 50 },
             })}
-            <p className="text-[11px] text-[#8b95a1] mt-1 text-right">
+            <p className="text-[11px] text-[#8b95a1] mt-1" style={{ textAlign: "right" }}>
               {(payload.pet_accident_location || "").length} / 50자
             </p>
           </div>
@@ -537,7 +513,7 @@ export function PetStep3Fields({
                 inputProps: { maxLength: descMax },
               },
             )}
-            <p className="text-[11px] text-[#8b95a1] mt-1 text-right">
+            <p className="text-[11px] text-[#8b95a1] mt-1" style={{ textAlign: "right" }}>
               {(payload.accident_description || "").length} / {descMax}자
             </p>
           </div>
@@ -557,7 +533,7 @@ export function PetStep3Fields({
             placeholder: "처치·투약·수술 등 주요 치료 내용을 입력해 주세요.",
             inputProps: { maxLength: 500 },
           })}
-          <p className="text-[11px] text-[#8b95a1] mt-1 text-right">
+          <p className="text-[11px] text-[#8b95a1] mt-1" style={{ textAlign: "right" }}>
             {(payload.pet_treatment_details || "").length} / 500자
           </p>
         </div>
@@ -635,25 +611,13 @@ export function PetStep3Fields({
               >
                 보험금 수령 계좌 정보 *
               </h3>
-              <div
-                className="flex flex-wrap gap-1.5"
-                style={{ gridColumn: "1 / -1" }}
-              >
-                {QUICK_BANKS.map((bank) => (
-                  <button
-                    key={bank}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => update("bank_name", bank)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
-                      payload.bank_name === bank
-                        ? "bg-primary-soft text-primary border-primary"
-                        : "bg-white text-[#4e5968] border-[#e6eaee]"
-                    }`}
-                  >
-                    {bank}
-                  </button>
-                ))}
+              <div style={{ gridColumn: "1 / -1" }}>
+                <QuickBankButtons
+                  selectedBank={payload.bank_name}
+                  onSelect={(bank) => update("bank_name", bank)}
+                  onOpenAll={onOpenBankPicker}
+                  disabled={busy}
+                />
               </div>
               {field("bank_name", "은행명", { required: true })}
               {field("account_number", "계좌번호 (숫자)", {
@@ -692,76 +656,23 @@ export function PetAttachmentExtras({ payload, update, busy }) {
         "동물등록증 또는 반려동물 식별 자료 (보험사 요청 시)",
       ];
 
-  function applyMemoTemplate(kind) {
-    const petName = payload.pet_name || "반려동물";
-    const ownerName = payload.insured_name || "보호자";
-    let text = "";
-    if (kind === "planner") {
-      const planner =
-        [payload.planner_name, payload.planner_phone]
-          .filter(Boolean)
-          .join(" / ") || "담당 설계사";
-      text = `담당 설계사(${planner})입니다. ${petName}(보호자 ${ownerName}) 펫보험 청구 서류 검토 후 보완사항이 있으면 회신 부탁드립니다.`;
-    } else {
-      text = `첨부서류가 많아 분할 발송합니다. ${petName}(보호자 ${ownerName}) 청구 건으로 합산 검토 부탁드립니다.`;
-    }
-    update("fax_memo", text.slice(0, 150));
-  }
-
   return (
     <Stack spacing={2}>
       <div className="p-3.5 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-1.5">
         <p className="text-xs font-black text-[#121314]">
           펫보험 {isLiability ? "배상용" : "의료용"} 구비서류 체크리스트
         </p>
-        <ul className="text-[11px] font-semibold text-[#4e5968] space-y-1 list-disc pl-4">
+        <ul
+          className="text-[11px] font-semibold text-[#4e5968] space-y-1"
+          style={{ listStyleType: "disc", paddingLeft: 16 }}
+        >
           {checklist.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
       </div>
 
-      <div className="p-3.5 rounded-2xl bg-white border border-[#e6eaee] space-y-2">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <label
-            htmlFor="claim-fax-memo"
-            className="text-xs font-black text-[#121314]"
-          >
-            팩스용 메모 첨부 (선택 · 청구서 별지로 포함)
-          </label>
-          <span className="text-[11px] font-bold text-[#8b95a1]">
-            {(payload.fax_memo || "").length} / 150자
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => applyMemoTemplate("planner")}
-            className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft text-[#121314] text-[11px] font-bold"
-          >
-            + 담당 설계사 안내 메모
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => applyMemoTemplate("split")}
-            className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft text-[#121314] text-[11px] font-bold"
-          >
-            + 분할 발송 안내 메모
-          </button>
-        </div>
-        <textarea
-          id="claim-fax-memo"
-          rows={2}
-          maxLength={150}
-          disabled={busy}
-          value={payload.fax_memo || ""}
-          onChange={(e) => update("fax_memo", e.target.value)}
-          placeholder="보상팀 담당자에게 전달할 메모를 입력하면 PDF에 메모 페이지가 함께 생성됩니다."
-          className="claim-input w-full px-3 py-2 rounded-xl border border-[#d1d6db] bg-white text-xs font-bold outline-none focus:border-primary"
-        />
-      </div>
+      <FaxMemoCard payload={payload} update={update} busy={busy} isPet />
     </Stack>
   );
 }

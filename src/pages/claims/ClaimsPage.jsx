@@ -37,8 +37,15 @@ import {
   PetAttachmentExtras,
   PetStep2Fields,
   PetStep3Fields,
-  formatPetFaxNumber,
 } from "./PetClaimFields";
+import {
+  BankPickerDialog,
+  ClaimDocumentsDialog,
+  ClaimLimitDialog,
+  FaxMemoCard,
+  GeneralStep3DocumentHint,
+  QuickBankButtons,
+} from "./ClaimGuideDialogs";
 import {
   claimError,
   claimTemplateUrl,
@@ -55,6 +62,7 @@ import {
   claimHasGuardian,
   formatClaimInput,
   formatClaimInputEdit,
+  formatPetFaxNumber,
   isFormattedClaimField,
 } from "@/services/claim-validation";
 
@@ -119,6 +127,11 @@ const EMPTY = {
   accident_description: "",
   hospital_name: "",
   treatment_type: "",
+  is_group_silson: false,
+  traffic_auto_insured: "",
+  traffic_insurer_name: "",
+  traffic_insurer_phone: "",
+  traffic_vehicle_number: "",
   automatic_debit_insurer_ids: [],
   bank_name: "",
   account_number: "",
@@ -167,6 +180,9 @@ export default function ClaimsPage() {
   const [saved, setSaved] = useState(null);
   const [customerTarget, setCustomerTarget] = useState(null);
   const [customerNotice, setCustomerNotice] = useState("");
+  const [limitDialogOpen, setLimitDialogOpen] = useState(false);
+  const [docsDialogOpen, setDocsDialogOpen] = useState(false);
+  const [bankPickerOpen, setBankPickerOpen] = useState(false);
   const [partyRevision, setPartyRevision] = useState({
     insured: 0,
     beneficiary: 0,
@@ -183,12 +199,21 @@ export default function ClaimsPage() {
   const downloadOnlyInsurers = selectedInsurers.filter(
     (item) => item.fax_enabled === false,
   );
+  const hasGroupSilsonOption =
+    !isPet && selectedInsurers.some((item) => item.group_silson_enabled);
+  const virtualSelectedInsurers = !isPet
+    ? selectedInsurers.filter((item) => item.use_virtual_fax)
+    : [];
   const automaticDebitInsurers = isPet
     ? []
     : selectedInsurers.filter((item) => item.automatic_debit);
   const automaticDebitIds = automaticDebitInsurers
     .filter((item) => payload.automatic_debit_insurer_ids.includes(item.id))
     .map((item) => item.id);
+  const unsupportedAutomaticDebitInsurers =
+    !isPet && automaticDebitInsurers.length > 0
+      ? selectedInsurers.filter((item) => !item.automatic_debit)
+      : [];
   const manualAccountInsurers = selectedInsurers.filter(
     (item) => !automaticDebitIds.includes(item.id),
   );
@@ -226,6 +251,7 @@ export default function ClaimsPage() {
         pet_account_holder_id: "",
       });
     if (isPet) {
+      claim.is_group_silson = false;
       if (!selectedPetConfig?.has_receipt_type) claim.pet_receipt_type = "";
       if (
         !selectedPetConfig?.fax_purposes ||
@@ -233,11 +259,22 @@ export default function ClaimsPage() {
       ) {
         claim.pet_fax_purpose = "";
       }
+    } else if (!hasGroupSilsonOption) {
+      claim.is_group_silson = false;
     }
     return claim;
   }
-  function resolvePetDisplayInsurer(item) {
-    if (!isPet) return item;
+  function resolveDisplayInsurer(item) {
+    if (!item) return item;
+    if (!isPet) {
+      const route = item.accident_fax_numbers?.[payload.accident_type];
+      if (!route) return item;
+      return {
+        ...item,
+        fax_numbers: [route.fax_number],
+        pet_fax_label: route.label,
+      };
+    }
     const purposes = item.fax_purposes || {};
     const hasPurposes = Object.keys(purposes).length > 0;
     const code =
@@ -860,6 +897,40 @@ export default function ClaimsPage() {
     setQuery: setInsurerQuery,
     sector,
     setSector: handleSectorChange,
+    openLimitDialog: () => setLimitDialogOpen(true),
+    openDocumentsDialog: () => setDocsDialogOpen(true),
+    selectedGuidance: (virtualSelectedInsurers.length > 0 || downloadOnlyInsurers.length > 0) && (
+      <Stack spacing={1} sx={{ mt: 1.5 }}>
+        {virtualSelectedInsurers.length > 0 && (
+          <Alert severity="info">
+            <strong>가상팩스 발급 필요:</strong>{" "}
+            {virtualSelectedInsurers
+              .map((item) =>
+                item.customer_center_phone
+                  ? `${item.name}(${item.customer_center_phone})`
+                  : item.name,
+              )
+              .join(", ")}
+            은(는) 4단계에서 1회성 가상팩스 번호 입력(또는 전화/ARS 발급)이
+            필요합니다. 다운로드·모바일 공유는 번호 없이 바로 가능합니다.
+          </Alert>
+        )}
+        {downloadOnlyInsurers.length > 0 && (
+          <Alert severity="warning">
+            <strong>팩스 미지원 안내:</strong>{" "}
+            {downloadOnlyInsurers
+              .map((item) =>
+                item.customer_center_phone
+                  ? `${item.name}(콜센터 ${item.customer_center_phone})`
+                  : item.name,
+              )
+              .join(", ")}
+            은(는) 팩스 접수를 지원하지 않으므로 PDF 다운로드 후 직접 접수해
+            주세요.
+          </Alert>
+        )}
+      </Stack>
+    ),
     count: (kind) =>
       insurers.filter((item) => kind === "ALL" || item.kind === kind).length,
     openCustomer: () => setCustomerTarget("insured"),
@@ -930,6 +1001,20 @@ export default function ClaimsPage() {
                       ? "개별 가상팩스"
                       : "번호 확인 필요")}
               </span>
+              {(item.claim_limit || item.group_silson_enabled) && (
+                <span className="flex flex-wrap items-center gap-1 mt-1">
+                  {item.claim_limit && (
+                    <span className="px-1.5 py-0.5 rounded bg-[#f4f6f8] text-[#4e5968] text-[10px] font-bold">
+                      한도 {item.claim_limit}
+                    </span>
+                  )}
+                  {item.group_silson_enabled && (
+                    <span className="px-1.5 py-0.5 rounded bg-primary-soft text-primary text-[10px] font-bold">
+                      단체실손 가능
+                    </span>
+                  )}
+                </span>
+              )}
               {item.admin_only && (
                 <span className="text-[10px] text-sub">관리자 테스트용</span>
               )}
@@ -1205,9 +1290,24 @@ export default function ClaimsPage() {
         updateMany={updateMany}
         busy={busy}
         requiresManualAccount={requiresManualAccount}
+        onOpenBankPicker={() => setBankPickerOpen(true)}
       />
     ) : (
       <Stack spacing={2.5}>
+        {hasGroupSilsonOption && (
+          <div className="p-3 rounded-2xl bg-primary-soft/50 border border-emerald-200 flex items-center justify-between gap-2 flex-wrap">
+            <FormControlLabel
+              label="단체실손보험 청구 (선택한 손해보험사에 단체실손 표기 포함)"
+              control={
+                <Checkbox
+                  checked={payload.is_group_silson}
+                  disabled={busy}
+                  onChange={(e) => update("is_group_silson", e.target.checked)}
+                />
+              }
+            />
+          </div>
+        )}
         <div>
           <p className="text-xs font-black mb-2">청구 유형 및 진료 형태</p>
           <div className="flex flex-wrap gap-2">
@@ -1216,6 +1316,7 @@ export default function ClaimsPage() {
               ["질병", "입원/수술", "질병 · 입원/수술"],
               ["상해", "", "상해 (다침/골절)"],
               ["질병", "치아보험", "치아보험 (보철/보존)"],
+              ["교통사고", "", "교통사고"],
             ].map(([type, treatment, label]) => (
               <button
                 type="button"
@@ -1265,14 +1366,87 @@ export default function ClaimsPage() {
           {field("hospital_name", "진료 병원명", {
             inputProps: { maxLength: 100 },
           })}
-          {field("accident_description", "진단명 또는 청구 사유 (증상)", {
-            multiline: true,
-            minRows: 3,
-            required: true,
-            inputProps: { maxLength: 500 },
-            sx: { gridColumn: "1 / -1" },
-          })}
+          <div style={{ gridColumn: "1 / -1" }} className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[11px] font-bold text-[#8b95a1]">
+                {selected.length > 1
+                  ? "다중 청구 시 50자 이내로 간결히 작성하면 모든 보험사 양식에 안전하게 들어갑니다."
+                  : "직접 입력하거나 첨부서류로 대체(자료 첨부)할 수 있습니다."}
+              </span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => update("accident_description", "자료 첨부")}
+                className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft text-[#121314] text-[11px] font-bold border border-[#e6eaee]"
+              >
+                자료 첨부로 채우기
+              </button>
+            </div>
+            {field("accident_description", "진단명 또는 청구 사유 (증상)", {
+              multiline: true,
+              minRows: 3,
+              required: true,
+              inputProps: { maxLength: 500 },
+            })}
+            <p className="text-[11px] text-[#8b95a1]" style={{ textAlign: "right" }}>
+              {(payload.accident_description || "").length} / 500자
+            </p>
+          </div>
         </Box>
+        {payload.accident_type === "교통사고" && (
+          <div className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="text-xs font-black text-[#121314]">
+                교통사고 추가 정보 (선택)
+              </p>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-bold text-[#4e5968]">
+                  자동차보험 처리 여부:
+                </span>
+                {["예", "아니오"].map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      updateMany({
+                        traffic_auto_insured: opt,
+                        ...(opt === "아니오"
+                          ? { traffic_insurer_name: "", traffic_insurer_phone: "" }
+                          : {}),
+                      })
+                    }
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                      payload.traffic_auto_insured === opt
+                        ? "bg-primary text-white border-primary"
+                        : "bg-white text-[#4e5968] border-[#d1d6db]"
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Box sx={FIELD_GRID}>
+              {payload.traffic_auto_insured === "예" && (
+                <>
+                  {field("traffic_insurer_name", "자동차보험 담당 보험사", {
+                    placeholder: "예: 삼성화재",
+                    inputProps: { maxLength: 40 },
+                  })}
+                  {field("traffic_insurer_phone", "담당자 연락처", {
+                    type: "tel",
+                    placeholder: "1588-5114",
+                  })}
+                </>
+              )}
+              {field("traffic_vehicle_number", "본인 차량번호", {
+                placeholder: "예: 12가9876",
+                inputProps: { maxLength: 20 },
+              })}
+            </Box>
+          </div>
+        )}
         {automaticDebitInsurers.length > 0 && (
           <Box>
             <Typography fontWeight={700}>보험사별 지급 계좌</Typography>
@@ -1314,6 +1488,15 @@ export default function ClaimsPage() {
                 </Box>
               ))}
             </Stack>
+            {unsupportedAutomaticDebitInsurers.length > 0 && (
+              <Alert severity="info" sx={{ mt: 1 }}>
+                자동이체계좌 미지원 보험사:{" "}
+                {unsupportedAutomaticDebitInsurers
+                  .map((item) => item.name)
+                  .join(", ")}{" "}
+                — 아래 수령 계좌를 직접 입력해 주세요.
+              </Alert>
+            )}
             {automaticDebitIds.length > 0 && requiresManualAccount && (
               <Typography variant="body2" color="text.secondary">
                 직접 입력한 계좌는{" "}
@@ -1331,6 +1514,14 @@ export default function ClaimsPage() {
             >
               보험금 수령 계좌 정보 *
             </h3>
+            <div style={{ gridColumn: "1 / -1" }}>
+              <QuickBankButtons
+                selectedBank={payload.bank_name}
+                onSelect={(bank) => update("bank_name", bank)}
+                onOpenAll={() => setBankPickerOpen(true)}
+                disabled={busy}
+              />
+            </div>
             {field("bank_name", "은행명", { required: true })}
             {field("account_number", "계좌번호", {
               required: true,
@@ -1417,12 +1608,21 @@ export default function ClaimsPage() {
           입력하지 않은 칸은 비워 두며 일부 항목은 ‘자료첨부’로 표시됩니다. 생성
           후 보험사별 필수 항목이 채워졌는지 확인해 주세요.
         </Alert>
-        {isPet && (
+        {isPet ? (
           <PetAttachmentExtras
             payload={payload}
             update={update}
             busy={busy}
           />
+        ) : (
+          <Stack spacing={2}>
+            <GeneralStep3DocumentHint
+              accidentType={payload.accident_type}
+              treatmentType={payload.treatment_type}
+              onOpenDocuments={() => setDocsDialogOpen(true)}
+            />
+            <FaxMemoCard payload={payload} update={update} busy={busy} />
+          </Stack>
         )}
         <Box>
           <Typography fontWeight={700}>보험사 양식·동의서 확인</Typography>
@@ -1494,7 +1694,7 @@ export default function ClaimsPage() {
         </Alert>
         <ClaimFaxDestinations
           onPreview={setPreviewId}
-          insurers={selectedInsurers.map(resolvePetDisplayInsurer)}
+          insurers={selectedInsurers.map(resolveDisplayInsurer)}
           numbers={faxNumbers}
           disabled={busy || Boolean(saved)}
           onChange={(id, value) => {
@@ -1732,13 +1932,10 @@ export default function ClaimsPage() {
               <Typography key={result.id} variant="body2">
                 {result.name} ·{" "}
                 {faxNumbers[result.id] ||
-                  (isPet
-                    ? resolvePetDisplayInsurer(
-                        selectedInsurers.find((item) => item.id === result.id) ||
-                          result,
-                      )?.fax_numbers?.[0]
-                    : insurers.find((item) => item.id === result.id)
-                        ?.fax_numbers?.[0]) ||
+                  resolveDisplayInsurer(
+                    selectedInsurers.find((item) => item.id === result.id) ||
+                      result,
+                  )?.fax_numbers?.[0] ||
                   "수신번호 미입력"}{" "}
                 · {result.pages}장 ·{" "}
                 {faxMode === "TEST"
@@ -1808,6 +2005,20 @@ export default function ClaimsPage() {
           onSelect={loadCustomer}
         />
       )}
+      <ClaimLimitDialog
+        open={limitDialogOpen}
+        onClose={() => setLimitDialogOpen(false)}
+      />
+      <ClaimDocumentsDialog
+        open={docsDialogOpen}
+        onClose={() => setDocsDialogOpen(false)}
+      />
+      <BankPickerDialog
+        open={bankPickerOpen}
+        onClose={() => setBankPickerOpen(false)}
+        selectedBank={payload.bank_name}
+        onSelect={(bank) => update("bank_name", bank)}
+      />
       <ErrorNoticeDialog
         message={error}
         onClose={() => setError("")}

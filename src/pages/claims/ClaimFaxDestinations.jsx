@@ -13,6 +13,7 @@ export default function ClaimFaxDestinations({ insurers, numbers, onChange, disa
       gridTemplateColumns: {xs:'minmax(0, 1fr)',sm:'minmax(0,1fr) auto'} }}>
       <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
         <ClaimInsurerLogo insurer={insurer} /><Typography fontWeight={700}>{insurer.name}</Typography><Chip size="small" label={label} />
+        {insurer.claim_limit && <Chip size="small" variant="outlined" label={`한도: ${insurer.claim_limit}`} />}
       </Stack>
       {phone ? <Button sx={{ justifySelf: 'start' }} size="small" href={`tel:${phone.replace(/[^0-9]/g, '')}`}>
         고객센터 {phone}

@@ -419,7 +419,28 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
                   <Typography>
                     사고 유형: {detail.claim.accident_type} · 사고일:{" "}
                     {detail.claim.accident_date}
+                    {detail.claim.is_group_silson ? " · 단체실손보험" : ""}
                   </Typography>
+                  {detail.claim.accident_type === "교통사고" &&
+                    (detail.claim.traffic_auto_insured ||
+                      detail.claim.traffic_vehicle_number) && (
+                      <Typography variant="body2">
+                        자동차보험 처리:{" "}
+                        {detail.claim.traffic_auto_insured || "-"}
+                        {detail.claim.traffic_insurer_name
+                          ? ` (${detail.claim.traffic_insurer_name}${detail.claim.traffic_insurer_phone ? ` / ${detail.claim.traffic_insurer_phone}` : ""})`
+                          : ""}
+                        {detail.claim.traffic_vehicle_number
+                          ? ` · 차량번호 ${detail.claim.traffic_vehicle_number}`
+                          : ""}
+                      </Typography>
+                    )}
+                  {detail.claim.claim_category !== "PET" &&
+                    detail.claim.fax_memo && (
+                      <Typography variant="body2">
+                        팩스 메모: {detail.claim.fax_memo}
+                      </Typography>
+                    )}
 
                   {detail.claim.claim_category === "PET" && (
                     <Box

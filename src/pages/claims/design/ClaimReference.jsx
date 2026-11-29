@@ -166,6 +166,7 @@ export default function ClaimReference({ vm }) {
             >
               {vm.chips}
             </div>
+            {vm.selectedGuidance}
           </div>
 
           <div className="MuiPaper-root MuiPaper-outlined MuiPaper-rounded css-1vto3e6 ns-card p-5 sm:p-6 bg-white">
@@ -176,13 +177,37 @@ export default function ClaimReference({ vm }) {
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#e6eaee]">
                 <div>
-                  <h6 className="MuiTypography-root MuiTypography-h6 css-1o0hktf text-base sm:text-lg font-black text-[#121314]">
-                    청구할 보험사를 선택해 주세요
-                  </h6>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h6 className="MuiTypography-root MuiTypography-h6 css-1o0hktf text-base sm:text-lg font-black text-[#121314]">
+                      청구할 보험사를 선택해 주세요
+                    </h6>
+                    <button
+                      type="button"
+                      onClick={vm.openLimitDialog}
+                      className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft text-[#121314] hover:text-primary border border-[#e6eaee] text-[11px] font-black"
+                    >
+                      보험사별 청구 한도
+                    </button>
+                    <button
+                      type="button"
+                      onClick={vm.openDocumentsDialog}
+                      className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft text-[#121314] hover:text-primary border border-[#e6eaee] text-[11px] font-black"
+                    >
+                      구비서류 안내
+                    </button>
+                  </div>
                   <p className="MuiTypography-root MuiTypography-body2 css-pc1zp text-xs font-semibold text-[#8b95a1] mt-0.5">
                     확인된 {vm.insurers.length}개 양식을 지원합니다. 여러
                     보험사를 함께 선택해 한 번에 청구서를 만들 수 있습니다.
                   </p>
+                  {vm.sector !== "PET" && (
+                    <div className="flex flex-wrap items-center gap-2 mt-2 text-[10.5px] font-bold text-[#4e5968]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#f4f6f8]">공용팩스 즉시 접수</span>
+                      <span className="px-2 py-0.5 rounded-md bg-sub-soft text-sub">가상팩스 필요</span>
+                      <span className="px-2 py-0.5 rounded-md bg-primary-soft text-primary">단체실손 가능</span>
+                      <span className="px-2 py-0.5 rounded-md bg-amber-50 text-[#92400e]">다운로드 전용</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">

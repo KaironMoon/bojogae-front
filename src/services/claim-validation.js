@@ -1,3 +1,16 @@
+export function formatPetFaxNumber(number) {
+  const digits = String(number || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('02') && (digits.length === 9 || digits.length === 10)) {
+    return `02-${digits.slice(2, -4)}-${digits.slice(-4)}`;
+  }
+  if (digits.length >= 10 && digits.length <= 12) {
+    const prefix = digits.startsWith('050') ? 4 : 3;
+    return `${digits.slice(0, prefix)}-${digits.slice(prefix, -4)}-${digits.slice(-4)}`;
+  }
+  return digits;
+}
+
 export function isFormattedClaimField(key) {
   return (
     key === 'insured_id' ||
@@ -13,6 +26,10 @@ export function formatClaimInput(key, value) {
   if (key.endsWith('_id')) {
     const identity = digits.slice(0, 13);
     return identity.length > 6 ? `${identity.slice(0, 6)}-${identity.slice(6)}` : identity;
+  }
+  if (key === 'traffic_insurer_phone' && digits.startsWith('1')) {
+    const rep = digits.slice(0, 8);
+    return rep.length > 4 ? `${rep.slice(0, 4)}-${rep.slice(4)}` : rep;
   }
   const phone = digits.slice(0, digits.startsWith('02') ? 10 : 11);
   const prefixLength = phone.startsWith('02') ? 2 : 3;
@@ -178,6 +195,15 @@ export function claimInputErrors(p, stage = 2, today = new Date(), requiresManua
   if (!['질병', '상해', '교통사고'].includes(p.accident_type)) errors.accident_type = '사고 유형을 선택해 주세요.';
   validPastDate('accident_date', '사고일 / 최초 진료일', true);
   text('accident_description', '사고 경위', 500);
+  if (p.traffic_insurer_phone && String(p.traffic_insurer_phone).trim()) {
+    const digits = String(p.traffic_insurer_phone).replaceAll('-', '').trim();
+    if (!validClaimPhone(p.traffic_insurer_phone) && !/^1[0-9]{7}$/.test(digits)) {
+      errors.traffic_insurer_phone = '자동차보험 담당 연락처를 확인해 주세요. (예: 1588-5114 또는 010-1234-5678)';
+    }
+  }
+  if (String(p.fax_memo || '').length > 150) {
+    errors.fax_memo = '팩스 전달 메모는 150자 이내로 입력해 주세요.';
+  }
   if (requiresManualAccount) {
     text('bank_name', '은행명', 30);
     text('account_number', '계좌번호', 30);
@@ -192,6 +218,7 @@ export function claimInputErrors(p, stage = 2, today = new Date(), requiresManua
 
 const DETAILS = new Set([
   'accident_type', 'accident_date', 'accident_description', 'bank_name', 'account_number', 'account_holder', 'consent',
+  'traffic_insurer_name', 'traffic_insurer_phone', 'traffic_vehicle_number',
   'pet_accident_time', 'pet_accident_location', 'pet_diagnosis', 'pet_treatment_date', 'pet_treatment_details',
   'pet_victim_name', 'pet_victim_phone', 'pet_victim_damage', 'pet_account_type', 'pet_account_holder_id', 'fax_memo',
 ]);
@@ -213,10 +240,17 @@ export function activeClaimPayload(payload, today = new Date()) {
   }
   const { insured_guardian_enabled: _insuredEnabled, beneficiary_guardian_enabled: _beneficiaryEnabled, ...data } = payload;
   void _insuredEnabled; void _beneficiaryEnabled;
+  const clearTraffic = isPet || data.accident_type !== '교통사고';
   return { ...data,
     beneficiary_same: isPet ? true : data.beneficiary_same,
     pet_birth_date: data.pet_birth_date || null,
     pet_treatment_date: data.pet_treatment_date || null,
+    ...(clearTraffic ? {
+      traffic_auto_insured: '',
+      traffic_insurer_name: '',
+      traffic_insurer_phone: '',
+      traffic_vehicle_number: '',
+    } : {}),
     ...inactiveGuardians,
     ...((isPet || payload.beneficiary_same) ? { beneficiary_name: '', beneficiary_id: '', beneficiary_phone: '', beneficiary_signature: '' } : {}),
     ...(payload.notice_target === 'insured' ? { planner_name: '', planner_phone: '' } : {}) };

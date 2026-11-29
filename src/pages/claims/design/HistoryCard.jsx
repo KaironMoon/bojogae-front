@@ -29,6 +29,11 @@ export default function HistoryCard({ item, vm }) {
                     펫보험{item.pet_name ? ` · 반려동물 ${item.pet_name}` : ""}
                   </span>
                 )}
+                {item.is_group_silson && (
+                  <span className="px-2 py-0.5 rounded-md bg-primary-soft text-primary border border-emerald-200 text-[11px] font-black">
+                    단체실손
+                  </span>
+                )}
               </div>
               <p className="css-zglo0v text-xs font-bold text-[#8b95a1] mt-0.5">
                 사고일{" "}
