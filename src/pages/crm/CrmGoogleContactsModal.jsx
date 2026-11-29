@@ -268,10 +268,17 @@ export default function CrmGoogleContactsModal({
       open={open}
       onClose={syncing || disconnecting ? undefined : onClose}
       fullWidth
-      maxWidth="md"
+      maxWidth={false}
       aria-labelledby="google-contacts-sync-title"
       slotProps={{
-        paper: { className: "crm-customer-dialog crm-google-contacts-dialog" },
+        paper: {
+          className: "crm-customer-dialog crm-google-contacts-dialog",
+          sx: {
+            width: "100%",
+            maxWidth: selectedIds.length > 0 ? "740px" : "600px",
+            m: 2,
+          },
+        },
       }}
     >
       <div className="customer-ref-modal-header">
@@ -494,7 +501,7 @@ export default function CrmGoogleContactsModal({
                     )}
                   </div>
 
-                  <Divider flexItem orientation="vertical" sx={{ display: { xs: "none", md: "block" } }} />
+                  <Divider />
 
                   <div>
                     <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.5 }}>
