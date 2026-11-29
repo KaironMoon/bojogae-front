@@ -24,6 +24,11 @@ export default function HistoryCard({ item, vm }) {
                 <span className="px-2 py-0.5 rounded-md bg-[#f4f6f8] text-[#4e5968] text-[11px] font-extrabold">
                   보험사 {item.deliveries.length}곳
                 </span>
+                {item.claim_category === "PET" && (
+                  <span className="px-2 py-0.5 rounded-md bg-amber-50 text-[#92400e] border border-amber-200 text-[11px] font-black">
+                    펫보험{item.pet_name ? ` · 반려동물 ${item.pet_name}` : ""}
+                  </span>
+                )}
               </div>
               <p className="css-zglo0v text-xs font-bold text-[#8b95a1] mt-0.5">
                 사고일{" "}

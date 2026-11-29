@@ -38,7 +38,7 @@ export default function ClaimFaxDestinations({ insurers, numbers, onChange, disa
       const custom = numbers[insurer.id] || '';
       return <Paper key={insurer.id} variant="outlined" className="claim-generated-card" sx={{ p: 2 }}>
         <Stack spacing={1.5}>
-          {heading(insurer, insurer.admin_only ? '관리자 테스트용' : insurer.use_virtual_fax ? '가상팩스' : '공용팩스')}
+          {heading(insurer, insurer.pet_fax_label ? insurer.pet_fax_label : insurer.admin_only ? '관리자 테스트용' : insurer.use_virtual_fax ? '가상팩스' : '공용팩스')}
           {insurer.use_virtual_fax && !readOnly && <>
             <TextField fullWidth size="small" type="tel" label={`${insurer.name} ${insurer.admin_only ? '테스트 수신 팩스 번호' : '가상팩스 번호'}`}
               value={custom} disabled={disabled} autoComplete="off"
