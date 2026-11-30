@@ -1461,14 +1461,6 @@ function ProposalsPage() {
     }
   };
 
-  const showFiles = async (item) => {
-    try {
-      setDetail(await getProposal(item.id));
-    } catch {
-      setError("파일 정보를 불러오지 못했습니다.");
-    }
-  };
-
   const toggleReportDetail = async (item) => {
     setError("");
     if (selectedReport?.id === item.id) {
@@ -2870,34 +2862,114 @@ function ProposalsPage() {
                       </Typography>
                       {item.error_message && <Typography color="error" variant="caption">{item.error_message}</Typography>}
 
-                      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap justifyContent="flex-end" sx={{ pt: 0.75, borderTop: "1px solid #F1F5F9", "& .MuiButton-root": { whiteSpace: "nowrap" } }}>
-                        {!isCustomerLinkLocked(item) && (
+                      <Stack spacing={0.85} sx={{ pt: 1, borderTop: "1px solid #F1F5F9" }}>
+                        {((isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0 || Boolean(item.is_contract_application_enabled))) || !isCustomerLinkLocked(item) || (item.status === "FAILED" && item.retryable)) && (
+                          <Stack
+                            direction="row"
+                            spacing={0.75}
+                            flexWrap="wrap"
+                            useFlexGap
+                            justifyContent="flex-end"
+                            alignItems="center"
+                            sx={{
+                              "& .MuiButton-root": {
+                                minWidth: "auto",
+                                minHeight: 34,
+                                px: 1.2,
+                                py: 0.35,
+                                fontSize: 12.5,
+                                fontWeight: 700,
+                                borderRadius: "10px",
+                                whiteSpace: "nowrap",
+                                lineHeight: 1.2,
+                              },
+                              "& .MuiButton-startIcon": {
+                                mr: 0.5,
+                                "& > *:nth-of-type(1)": { fontSize: 15 },
+                              },
+                            }}
+                          >
+                            {isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0) ? (
+                              <Button size="small" component={item.contract_id ? Link : undefined} to={item.contract_id ? `/crm/contracts/${item.contract_id}` : undefined} disabled={!item.contract_id} startIcon={<TaskAltRoundedIcon />} sx={applicationCompletedButtonStyle}>
+                                청약 완료
+                              </Button>
+                            ) : isCompletedStatus(item.status) && Boolean(item.is_contract_application_enabled) && (
+                              <Button size="small" startIcon={<AutoAwesomeRoundedIcon />} sx={applicationButtonStyle} disabled={!item.customer_id || !!application?.loading} onClick={() => prepareApplication(item)}>
+                                청약
+                              </Button>
+                            )}
+                            {!isCustomerLinkLocked(item) && (
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                color={item.customer_id ? "inherit" : "primary"}
+                                startIcon={<PersonAddAlt1RoundedIcon />}
+                                onClick={() => setCustomerLinkTarget(item)}
+                                sx={item.customer_id ? { borderColor: "#E2E8F0", color: "#334155", bgcolor: "#F8FAFC" } : undefined}
+                              >
+                                {item.customer_id ? "고객 변경" : "고객 연결"}
+                              </Button>
+                            )}
+                            {item.status === "FAILED" && item.retryable && (
+                              <Button size="small" variant="outlined" startIcon={<ReplayRoundedIcon />} onClick={() => runAction("retry", item)}>
+                                재시도
+                              </Button>
+                            )}
+                          </Stack>
+                        )}
+                        <Stack
+                          direction="row"
+                          spacing={0.75}
+                          alignItems="center"
+                          sx={{
+                            "& .MuiButton-root": {
+                              minHeight: 38,
+                              fontWeight: 750,
+                              borderRadius: 2,
+                              whiteSpace: "nowrap",
+                            },
+                          }}
+                        >
                           <Button
                             size="small"
-                            variant={item.customer_id ? "text" : "outlined"}
-                            color={item.customer_id ? "inherit" : "primary"}
-                            startIcon={<PersonAddAlt1RoundedIcon />}
-                            onClick={() => setCustomerLinkTarget(item)}
+                            variant={isCompletedStatus(item.status) ? "contained" : "outlined"}
+                            startIcon={<VisibilityOutlinedIcon />}
+                            onClick={() => openPreview(item)}
+                            sx={{ flex: 1 }}
                           >
-                            {item.customer_id ? "고객 변경" : "고객 연결"}
+                            열기
                           </Button>
-                        )}
-                        <Button size="small" onClick={() => showFiles(item)}>파일</Button>
-                        <Button size="small" variant={isCompletedStatus(item.status) ? "contained" : "outlined"} startIcon={<VisibilityOutlinedIcon />} onClick={() => openPreview(item)}>
-                          열기
-                        </Button>
-                        {isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0) ? (
-                          <Button size="small" component={item.contract_id ? Link : undefined} to={item.contract_id ? `/crm/contracts/${item.contract_id}` : undefined} disabled={!item.contract_id} startIcon={<TaskAltRoundedIcon />} sx={applicationCompletedButtonStyle}>
-                            청약 완료
-                          </Button>
-                        ) : isCompletedStatus(item.status) && Boolean(item.is_contract_application_enabled) && (
-                          <Button size="small" startIcon={<AutoAwesomeRoundedIcon />} sx={applicationButtonStyle} disabled={!item.customer_id || !!application?.loading} onClick={() => prepareApplication(item)}>
-                            청약
-                          </Button>
-                        )}
-                        {ACTIVE.has(item.status) && <Button size="small" color="warning" onClick={() => runAction("cancel", item)}>취소</Button>}
-                        {item.status === "FAILED" && item.retryable && <Button size="small" onClick={() => runAction("retry", item)}>재시도</Button>}
-                        {!ACTIVE.has(item.status) && <Button size="small" color="error" onClick={() => runAction("delete", item)}>삭제</Button>}
+                          {ACTIVE.has(item.status) ? (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              color="warning"
+                              startIcon={<CancelOutlinedIcon />}
+                              onClick={() => runAction("cancel", item)}
+                              sx={{ flexShrink: 0, px: 1.5 }}
+                            >
+                              취소
+                            </Button>
+                          ) : (
+                            <IconButton
+                              size="small"
+                              aria-label="삭제"
+                              color="error"
+                              onClick={() => runAction("delete", item)}
+                              sx={{
+                                flexShrink: 0,
+                                width: 38,
+                                height: 38,
+                                borderRadius: 2,
+                                border: "1px solid rgba(239, 68, 68, 0.35)",
+                                bgcolor: "#FEF2F2",
+                                "&:hover": { borderColor: "error.main", bgcolor: "#FEE2E2" },
+                              }}
+                            >
+                              <DeleteOutlineRoundedIcon fontSize="small" />
+                            </IconButton>
+                          )}
+                        </Stack>
                       </Stack>
 
                       {selectedReport?.id === item.id && (
@@ -3859,7 +3931,6 @@ function ProposalsPage() {
                       sx={{
                         width: { xs: "100%", md: "auto" },
                         flexShrink: 0,
-                        maxWidth: { md: 420, lg: "none" },
                         "& .MuiButton-root": {
                           flexShrink: 0,
                           minWidth: "auto",
@@ -3870,34 +3941,6 @@ function ProposalsPage() {
                       onClick={(event) => event.stopPropagation()}
                       onKeyDown={(event) => event.stopPropagation()}
                     >
-                      <Button size="small" onClick={() => showFiles(item)}>파일</Button>
-                      {!isCustomerLinkLocked(item) && (
-                        <Tooltip
-                          title={item.customer_id ? "연결된 고객을 변경하거나 해제합니다" : "기존 보고서에 고객을 연결합니다"}
-                          arrow
-                        >
-                          <Button
-                            size="small"
-                            variant={item.customer_id ? "text" : "outlined"}
-                            color={item.customer_id ? "inherit" : "primary"}
-                            startIcon={<PersonAddAlt1RoundedIcon />}
-                            onClick={() => setCustomerLinkTarget(item)}
-                          >
-                            {item.customer_id ? "고객 변경" : "고객 연결"}
-                          </Button>
-                        </Tooltip>
-                      )}
-                      {item.status === "FAILED" && item.response_available && (
-                        <Button size="small" href={proposalRawResponseUrl(item.id, true, false)}>LLM 응답 다운로드</Button>
-                      )}
-                      <Button
-                        size="small"
-                        variant={isCompletedStatus(item.status) ? "contained" : "outlined"}
-                        startIcon={<VisibilityOutlinedIcon />}
-                        onClick={() => openPreview(item)}
-                      >
-                        열기
-                      </Button>
                       {isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0) ? (
                         <Tooltip
                           title="청약(계약) 등록 완료 · 클릭하면 등록된 계약 상세로 이동합니다"
@@ -3938,9 +3981,48 @@ function ProposalsPage() {
                           </span>
                         </Tooltip>
                       )}
+                      {!isCustomerLinkLocked(item) && (
+                        <Tooltip
+                          title={item.customer_id ? "연결된 고객을 변경하거나 해제합니다" : "기존 보고서에 고객을 연결합니다"}
+                          arrow
+                        >
+                          <Button
+                            size="small"
+                            variant={item.customer_id ? "text" : "outlined"}
+                            color={item.customer_id ? "inherit" : "primary"}
+                            startIcon={<PersonAddAlt1RoundedIcon />}
+                            onClick={() => setCustomerLinkTarget(item)}
+                          >
+                            {item.customer_id ? "고객 변경" : "고객 연결"}
+                          </Button>
+                        </Tooltip>
+                      )}
+                      {item.status === "FAILED" && item.response_available && (
+                        <Button size="small" href={proposalRawResponseUrl(item.id, true, false)}>LLM 응답 다운로드</Button>
+                      )}
                       {ACTIVE.has(item.status) && <Button size="small" color="warning" startIcon={<CancelOutlinedIcon />} onClick={() => runAction("cancel", item)}>취소</Button>}
                       {item.status === "FAILED" && item.retryable && <Button size="small" startIcon={<ReplayRoundedIcon />} onClick={() => runAction("retry", item)}>재시도</Button>}
-                      {!ACTIVE.has(item.status) && <Button size="small" color="error" startIcon={<DeleteOutlineRoundedIcon />} onClick={() => runAction("delete", item)}>삭제</Button>}
+                      <Button
+                        size="small"
+                        variant={isCompletedStatus(item.status) ? "contained" : "outlined"}
+                        startIcon={<VisibilityOutlinedIcon />}
+                        onClick={() => openPreview(item)}
+                      >
+                        열기
+                      </Button>
+                      {!ACTIVE.has(item.status) && (
+                        <Tooltip title="삭제" arrow>
+                          <IconButton
+                            size="small"
+                            aria-label="삭제"
+                            color="error"
+                            onClick={() => runAction("delete", item)}
+                            sx={{ flexShrink: 0, width: 32, height: 32, borderRadius: 1.5, "&:hover": { bgcolor: "#FEF2F2" } }}
+                          >
+                            <DeleteOutlineRoundedIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                     </Stack>
                   </Stack>
            {selectedReport?.id === item.id && (
