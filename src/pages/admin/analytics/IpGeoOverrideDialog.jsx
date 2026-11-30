@@ -43,7 +43,7 @@ function IpGeoOverrideDialog({
   ipEntry,
   onChanged,
 }) {
-  const [regionName, setRegionName] = useState("대구광역시");
+  const [regionName, setRegionName] = useState("");
   const [cityName, setCityName] = useState("");
   const [ispNote, setIspNote] = useState("");
   const [saving, setSaving] = useState(false);
@@ -52,13 +52,21 @@ function IpGeoOverrideDialog({
   useEffect(() => {
     if (open && ipEntry) {
       setRegionName(
-        KR_REGION_OPTIONS.includes(ipEntry.region_name) ? ipEntry.region_name : "대구광역시",
+        KR_REGION_OPTIONS.includes(ipEntry.region_name) ? ipEntry.region_name : "",
       );
       setCityName(ipEntry.city_name && ipEntry.city_name !== "미확인" ? ipEntry.city_name : "");
       setIspNote(ipEntry.isp_name || "");
       setError("");
     }
   }, [open, ipEntry]);
+
+  const handleRegionChange = (nextRegion) => {
+    setRegionName(nextRegion);
+    const origCity = ipEntry?.city_name && ipEntry.city_name !== "미확인" ? ipEntry.city_name : "";
+    if (nextRegion !== (ipEntry?.region_name || "") && cityName === origCity) {
+      setCityName("");
+    }
+  };
 
   const handleSave = async (event) => {
     event.preventDefault();
@@ -116,7 +124,7 @@ function IpGeoOverrideDialog({
             select
             label="시 / 도 선택"
             value={regionName}
-            onChange={(e) => setRegionName(e.target.value)}
+            onChange={(e) => handleRegionChange(e.target.value)}
             required
           >
             {KR_REGION_OPTIONS.map((r) => (

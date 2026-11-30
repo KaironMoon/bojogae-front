@@ -54,6 +54,7 @@ import {
   TimeSeriesChart,
 } from "./analytics/AnalyticsCharts";
 import CompanyAliasDialog from "./analytics/CompanyAliasDialog";
+import IpDetailDialog from "./analytics/IpDetailDialog";
 import IpGeoOverrideDialog from "./analytics/IpGeoOverrideDialog";
 
 function formatDuration(seconds) {
@@ -179,6 +180,7 @@ function UsagePage() {
   const [trafficLoading, setTrafficLoading] = useState(false);
   const [backfillingGeo, setBackfillingGeo] = useState(false);
   const [geoOverrideTarget, setGeoOverrideTarget] = useState(null);
+  const [ipDetailTarget, setIpDetailTarget] = useState(null);
 
   // Companies state
   const [companies, setCompanies] = useState(null);
@@ -956,38 +958,76 @@ function UsagePage() {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {(traffic.top_ips || []).map((row) => (
-                      <TableRow key={row.ip_address} hover>
-                        <TableCell sx={{ fontFamily: "monospace", fontWeight: 700 }}>{row.ip_address}</TableCell>
-                        <TableCell>
-                          <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                            {row.region_name}{row.city_name && row.city_name !== row.region_name ? ` · ${row.city_name}` : ""}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            color={row.geo_source === "manual" ? "success" : row.geo_source === "private" ? "default" : "warning"}
-                            variant={row.geo_source === "manual" ? "filled" : "outlined"}
-                            label={row.geo_source === "manual" ? "수동 고정" : row.geo_source === "private" ? "사설망" : "자동 추정"}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          {(row.top_companies || []).length > 0 ? row.top_companies.join(", ") : "-"}
-                        </TableCell>
-                        <TableCell sx={{ color: "text.secondary", fontSize: 12 }}>
-                          {row.isp_name || "-"}
-                        </TableCell>
-                        <TableCell align="right">
-                          {row.sessions.toLocaleString()}회 ({row.unique_users}명)
-                        </TableCell>
-                        <TableCell align="right">
-                          <Button size="small" variant="outlined" onClick={() => setGeoOverrideTarget(row)}>
-                            지역 보정
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {(traffic.top_ips || []).map((row) => {
+                      const personCount = row.unique_persons ?? row.unique_users ?? 0;
+                      const accountCount = row.unique_users ?? 0;
+                      const anonCount = row.anon_sessions ?? 0;
+                      return (
+                        <TableRow key={row.ip_address} hover>
+                          <TableCell sx={{ fontFamily: "monospace", fontWeight: 700 }}>
+                            <Button
+                              size="small"
+                              variant="text"
+                              onClick={() => setIpDetailTarget(row)}
+                              sx={{
+                                p: 0,
+                                minWidth: 0,
+                                fontFamily: "monospace",
+                                fontWeight: 800,
+                                textTransform: "none",
+                                justifyContent: "flex-start",
+                              }}
+                            >
+                              {row.ip_address}
+                            </Button>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                              {row.region_name}{row.city_name && row.city_name !== row.region_name ? ` · ${row.city_name}` : ""}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Chip
+                              size="small"
+                              color={row.geo_source === "manual" ? "success" : row.geo_source === "private" ? "default" : "warning"}
+                              variant={row.geo_source === "manual" ? "filled" : "outlined"}
+                              label={row.geo_source === "manual" ? "수동 고정" : row.geo_source === "private" ? "사설망" : "자동 추정"}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            {(row.top_companies || []).length > 0 ? row.top_companies.join(", ") : "-"}
+                          </TableCell>
+                          <TableCell sx={{ color: "text.secondary", fontSize: 12 }}>
+                            {row.isp_name || "-"}
+                          </TableCell>
+                          <TableCell align="right">
+                            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                              {row.sessions.toLocaleString()}회 ({personCount.toLocaleString()}명)
+                            </Typography>
+                            {(accountCount > personCount || anonCount > 0) && (
+                              <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                                {[
+                                  accountCount > personCount ? `계정 ${accountCount.toLocaleString()}개` : null,
+                                  anonCount > 0 ? `비로그인 ${anonCount.toLocaleString()}회` : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </Typography>
+                            )}
+                          </TableCell>
+                          <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                            <Stack direction="row" spacing={0.75} justifyContent="flex-end">
+                              <Button size="small" variant="text" onClick={() => setIpDetailTarget(row)}>
+                                상세
+                              </Button>
+                              <Button size="small" variant="outlined" onClick={() => setGeoOverrideTarget(row)}>
+                                지역 보정
+                              </Button>
+                            </Stack>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                     {!(traffic.top_ips || []).length && (
                       <TableRow>
                         <TableCell colSpan={7} align="center" sx={{ py: 3, color: "text.secondary" }}>
@@ -1708,6 +1748,19 @@ function UsagePage() {
           loadOverview();
           if (activeTab === "kkomak") loadKkomak();
           if (activeTab === "segments") loadSegments();
+        }}
+      />
+
+      <IpDetailDialog
+        open={Boolean(ipDetailTarget)}
+        onClose={() => setIpDetailTarget(null)}
+        ipEntry={ipDetailTarget}
+        dateFrom={dateFrom}
+        dateTo={dateTo}
+        excludeAdmins={excludeAdmins}
+        onOpenGeoOverride={(entry) => {
+          setIpDetailTarget(null);
+          setGeoOverrideTarget(entry);
         }}
       />
 

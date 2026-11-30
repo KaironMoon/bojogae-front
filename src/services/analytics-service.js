@@ -10,6 +10,11 @@ async function getAnalyticsTraffic(params) {
   return response.data;
 }
 
+async function getAnalyticsIpDetail(params) {
+  const response = await apiCaller.get("/api/v1/admin/analytics/ip-detail", params);
+  return response.data;
+}
+
 async function getAnalyticsCompanies(params) {
   const response = await apiCaller.get("/api/v1/admin/analytics/companies", params);
   return response.data;
@@ -93,6 +98,7 @@ export {
   deleteIpGeoOverride,
   downloadAnalyticsSegmentsExport,
   getAnalyticsCompanies,
+  getAnalyticsIpDetail,
   getAnalyticsKkomak,
   getAnalyticsOverview,
   getAnalyticsSegments,
