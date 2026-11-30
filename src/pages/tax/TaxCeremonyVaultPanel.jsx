@@ -68,10 +68,10 @@ export default function TaxCeremonyVaultPanel({
         file: proofFile,
       });
       onNotify(
-        "success",
+        created.limit_applied ? "warning" : "success",
         created.limit_applied
-          ? `경조사 증빙 등록 완료 (법정 한도 적용: ${formatKrw(created.original_amount)} → ${formatKrw(created.recognized_amount)} 접대비 합산)`
-          : `경조사 증빙 등록 완료 (${formatKrw(created.recognized_amount)} 접대비 합산)`,
+          ? `경조사 증빙을 등록했습니다(참고 집계: ${formatKrw(created.recognized_amount)}). 단, 건당 20만 원을 초과하는 경조사비는 세법상 전액 필요경비 불산입될 수 있으므로 세무 전문가와 확인하세요.`
+          : `경조사 증빙 등록 완료 (${formatKrw(created.recognized_amount)} 참고 집계)`,
       );
       setForm((prev) => ({ ...prev, recipient_name: "", amount: "", memo: "" }));
       setProofFile(null);
@@ -109,10 +109,10 @@ export default function TaxCeremonyVaultPanel({
             <CardGiftcardOutlinedIcon color="success" />
             <Box>
               <Typography variant="subtitle1" fontWeight={800}>
-                경조사 증빙 보관함 (모바일 청첩장·부고장 → 건당 20만 원 자동 합산)
+                경조사 증빙 정리함 (청첩장·부고장 · 기업업무추진비 참고 집계)
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                결혼식 축의금·장례식 조의금은 청첩장·부고장 캡처와 이체 내역만으로 영수증 없이 건당 최대 20만 원까지 접대비 필요경비로 인정됩니다.
+                업무와 관련된 거래처·고객의 결혼식 축의금·장례식 조의금은 청첩장·부고장 및 이체 내역 등 객관적 증빙이 있는 경우 건당 20만 원 이하에 한해 연간 기업업무추진비(구 접대비) 총한도 내에서 필요경비로 인정될 수 있습니다. (가족·지인 등 개인 경조사 제외)
               </Typography>
             </Box>
           </Stack>
@@ -210,9 +210,11 @@ export default function TaxCeremonyVaultPanel({
         </Grid>
 
         {exceedsLimit && (
-          <Alert severity="info" sx={{ py: 0.5, borderRadius: 2 }}>
-            입력 금액({formatKrw(numericAmount)})은 세법상 경조사비 건당 한도 <strong>200,000원</strong>을 초과하여, 장부 접대비에는{" "}
-            <strong>200,000원</strong>으로 자동 한도 조정되어 반영됩니다.
+          <Alert severity="warning" sx={{ py: 0.5, borderRadius: 2 }}>
+            <strong>주의:</strong> 입력 금액({formatKrw(numericAmount)})은 세법상 경조사비 적격증빙 면제 기준(건당{" "}
+            <strong>200,000원</strong>)을 초과합니다. 현행 세법상 건당 20만 원을 초과하는 경조사비는 초과분뿐 아니라{" "}
+            <strong>해당 건 전액이 필요경비 불산입</strong>될 수 있습니다. 장부 참고 집계에는 최대{" "}
+            <strong>200,000원</strong>까지만 표시되므로 실제 신고 반영 여부는 반드시 세무 전문가와 확인하세요.
           </Alert>
         )}
 
@@ -260,7 +262,7 @@ export default function TaxCeremonyVaultPanel({
                     <TableCell align="right" sx={{ fontWeight: 800, color: "#006E43" }}>
                       <Stack direction="row" spacing={0.75} justifyContent="flex-end" alignItems="center">
                         <span>{formatKrw(item.recognized_amount)}</span>
-                        {item.limit_applied && <Chip size="small" label="20만 원 한도 적용" color="warning" />}
+                        {item.limit_applied && <Chip size="small" label="20만 원 초과(전액 불산입 주의)" color="warning" />}
                       </Stack>
                     </TableCell>
                     <TableCell>

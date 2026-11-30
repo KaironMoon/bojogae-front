@@ -79,7 +79,7 @@ export default function TaxAutomationPage() {
   });
 
   const [partnerForm, setPartnerForm] = useState({
-    partner_name: "보조개 제휴 세무법인",
+    partner_name: "",
     partner_email: "",
     period_label: "연간 전체",
     memo: "",
@@ -209,7 +209,7 @@ export default function TaxAutomationPage() {
         tax_year: taxYear,
         ...partnerForm,
       });
-      notify("success", "제휴 세무사 전달 패키지를 생성·기록했습니다.");
+      notify("success", "지정한 세무대리인 자료 전달 기록을 저장했습니다.");
       await loadAll();
     } catch (err) {
       notify("error", extractTaxError(err));
@@ -272,9 +272,10 @@ export default function TaxAutomationPage() {
       />
 
       <Alert severity={bannerSeverity} sx={{ mb: 2.5, borderRadius: 2.5 }}>
-        <strong>신고 유형 자동 판별 ({filingTier.label || overview?.bookkeeping_label || "간편장부 대상자"}):</strong>{" "}
+        <strong>신고 유형 참고 판별 ({filingTier.label || overview?.bookkeeping_label || "간편장부 대상자"}):</strong>{" "}
         {filingTier.cost_saving_tip ||
-          "직전 연도 수입금액을 기준으로 간편장부 / 자기조정 / 외부조정 구간과 세무비용 절감 방법을 자동으로 안내합니다."}
+          "직전 연도 수입금액을 기준으로 간편장부 / 자기조정 / 외부조정 구간을 참고 안내합니다."}{" "}
+        최종 장부·조정 의무 유형은 국세청 안내문을 반드시 확인하세요.
       </Alert>
 
       <AdminStatGrid>
@@ -439,6 +440,7 @@ export default function TaxAutomationPage() {
                   size="small"
                   type="password"
                   label="PDF 비밀번호 (생년월일 등, 없으면 공란)"
+                  helperText="비밀번호는 PDF 해제 직후 즉시 파기되며 저장되지 않습니다. 주민등록번호 등 고유식별정보는 수집·저장하지 않습니다."
                   value={whPdfPassword}
                   onChange={(e) => setWhPdfPassword(e.target.value)}
                 />

@@ -38,22 +38,22 @@ const TIER_CARDS = [
     tier: "SIMPLE",
     range: "직전연도 7,500만 원 미만",
     title: "간편장부 대상자",
-    strategy: "화면 요약 보고 바로 홈택스 셀프신고 (재무상태표 불필요)",
-    cost: "세무비용 0원",
+    strategy: "장부 요약을 참고해 홈택스 직접 신고 준비 (재무상태표 불필요)",
+    cost: "셀프신고 시 기장료 절감 가능",
   },
   {
     tier: "DOUBLE_SELF",
     range: "7,500만 ~ 1억 5,000만 원 미만",
     title: "복식부기 · 자기조정",
-    strategy: "보조개 표준재무제표로 홈택스 셀프신고",
-    cost: "세무비용 0원 (월 기장 불필요)",
+    strategy: "참고용 표준재무제표로 홈택스 직접 신고 준비",
+    cost: "셀프신고 시 기장료 절감 가능",
   },
   {
     tier: "DOUBLE_EXTERNAL",
     range: "1억 5,000만 원 이상",
     title: "복식부기 · 외부조정",
-    strategy: "연중 보조개 정리 → 5월 1회만 외부조정 의뢰",
-    cost: "월 기장료(연 120~180만 원) 절감",
+    strategy: "연중 장부 정리 → 5월 담당 세무사 외부조정 의뢰 준비",
+    cost: "사전 장부 정리로 세무 작업 부담 완화",
   },
 ];
 
@@ -164,7 +164,8 @@ export default function TaxDoubleEntryPanel({
     <Stack spacing={1.5}>
       <TextField
         size="small"
-        label="세무사/세무법인명"
+        label="담당 세무사/세무법인명 (직접 입력)"
+        placeholder="예: ○○세무회계사무소"
         value={partnerForm.partner_name}
         onChange={(e) => setPartnerForm((p) => ({ ...p, partner_name: e.target.value }))}
       />
@@ -177,17 +178,20 @@ export default function TaxDoubleEntryPanel({
       />
       <TextField
         size="small"
-        label="전달 메모 (예: 보조개 정리본 기반 5월 외부조정만 의뢰)"
+        label="전달 메모 (예: 정리 장부 기반 5월 외부조정 검토 요청)"
         value={partnerForm.memo}
         onChange={(e) => setPartnerForm((p) => ({ ...p, memo: e.target.value }))}
       />
+      <Typography variant="caption" color="text.secondary">
+        ※ 보조개는 특정 세무사를 알선·중개하지 않으며, 회원이 직접 지정한 담당 세무대리인에게 전달할 자료 기록용으로만 사용됩니다.
+      </Typography>
       <Button
         variant="contained"
         startIcon={<SendOutlinedIcon />}
         onClick={onSendPartner}
-        disabled={busy || !partnerForm.partner_email.trim()}
+        disabled={busy || !partnerForm.partner_name.trim() || !partnerForm.partner_email.trim()}
       >
-        1회 신고대리 패키지 기록 ({partnerExports.length}건)
+        세무대리인 자료 전달 기록 ({partnerExports.length}건)
       </Button>
       {partnerExports.slice(0, 3).map((exp) => (
         <Box key={exp.id} sx={{ p: 1, borderRadius: 1.5, bgcolor: "#F8FAFC", fontSize: 12 }}>
@@ -200,12 +204,12 @@ export default function TaxDoubleEntryPanel({
 
   return (
     <Stack spacing={2.5}>
-      {/* 1. 세무비용 0원~최소화 3단계 전략 카드 */}
+      {/* 1. 수입금액별 장부 준비 가이드 (참고용) */}
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 3, bgcolor: "#fff" }}>
         <Stack direction="row" spacing={1} alignItems="center" mb={1.5}>
           <SavingsOutlinedIcon color="success" />
           <Typography variant="subtitle1" fontWeight={800}>
-            수입금액별 세무비용 절감 전략 (월 기장료 없이 5월 신고 준비)
+            수입금액별 장부 준비 가이드 (참고용)
           </Typography>
         </Stack>
         <Grid container spacing={1.5}>
@@ -310,10 +314,10 @@ export default function TaxDoubleEntryPanel({
               <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: "#fff", height: "100%" }}>
                 <Stack spacing={2}>
                   <Typography variant="subtitle1" fontWeight={800}>
-                    장부 5년 보관용 백업 (선택)
+                    장부 5년 보관용 PC 백업 (권장)
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    화면 보고 바로 홈택스 신고가 가능하며, 세법상 5년 장부 보관용으로 필요할 때만 백업하세요.
+                    국세기본법상 장부·증빙 5년 보관 의무는 사용자 본인에게 있으므로, 정리 완료 후 반드시 아래 파일로 PC에 별도 백업·검증하시기 바랍니다.
                   </Typography>
                   <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
                     <Button
@@ -342,8 +346,8 @@ export default function TaxDoubleEntryPanel({
                       sx={{ color: "#475569", fontWeight: 700, px: 0 }}
                     >
                       {showPartnerForm
-                        ? "세무사 1회 신고대리 전달 접기"
-                        : "세무사에게 1회 신고대리 맡기기 (선택)"}
+                        ? "담당 세무사 자료 전달 기록 접기"
+                        : "담당 세무사에게 자료 전달 기록하기 (선택)"}
                     </Button>
                     <Collapse in={showPartnerForm}>
                       <Stack spacing={1.25} sx={{ mt: 1.5 }}>
@@ -479,10 +483,10 @@ export default function TaxDoubleEntryPanel({
             </Grid>
           </Grid>
 
-          {/* 3-B. 세무조정 한도 점검 + 홈택스/외부조정 가이드 */}
+          {/* 3-B. 주요 경비 한도 참고 점검 + 홈택스/외부조정 가이드 */}
           <Grid container spacing={2.5}>
             <Grid item xs={12} md={5}>
-              {renderLimitChecksCard(isExternal ? "세무조정 한도 사전 점검 (외부조정 참고용)" : "세무조정 한도 자동 점검 (자기조정용)")}
+              {renderLimitChecksCard(isExternal ? "주요 경비 한도 사전 참고 점검 (외부조정 참고용)" : "주요 경비 한도 참고 점검 (자기조정 참고용)")}
             </Grid>
 
             <Grid item xs={12} md={7}>
@@ -490,20 +494,20 @@ export default function TaxDoubleEntryPanel({
             </Grid>
           </Grid>
 
-          {/* 4-B. 파일 다운로드 (복식부기 + 더존·세무사랑 통합 엑셀) & 5월 1회 세무사 전달 */}
+          {/* 4-B. 파일 다운로드 (복식부기 + 더존·세무사랑 통합 엑셀) & 담당 세무사 자료 전달 기록 */}
           <Grid container spacing={2.5}>
             <Grid item xs={12} md={6}>
               <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: "#fff", height: "100%" }}>
                 <Stack spacing={2}>
                   <Typography variant="subtitle1" fontWeight={800}>
                     {isExternal
-                      ? "세무사 전달용 통합 엑셀 생성 (더존·세무사랑 100% 호환)"
-                      : "복식부기 · 더존·세무사랑 통합 엑셀 (5년 보관·제출용)"}
+                      ? "세무사 전달용 통합 엑셀 생성 (더존·세무사랑 전표 업로드 형식 지원)"
+                      : "복식부기 · 더존·세무사랑 통합 엑셀 (5년 보관·참고용)"}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     {isExternal
-                      ? "복식부기 의무자(외부조정)는 간편장부를 사용할 수 없습니다. 아래 통합 엑셀 1개에 1번 시트(더존·세무사랑 일괄 업로드 전표)와 2~7번 시트(표준손익계산서·재무상태표·시산표·분개장·한도점검·계정코드표)가 모두 담겨 있어 이 파일 하나만 세무사에게 전달하면 됩니다."
-                      : "화면 보고 바로 홈택스 자기조정 신고가 가능합니다. 5년 장부 보관이나 세무사 검수가 필요할 때 1번 시트(더존·세무사랑 전표)와 복식부기 재무제표가 모두 담긴 통합 엑셀 1개를 내려받으세요."}
+                      ? "복식부기 의무자(외부조정)는 간편장부를 사용할 수 없습니다. 통합 엑셀에는 전표 업로드용 시트와 참고용 재무제표·분개장 등이 포함되어 있으므로 원본 증빙과 함께 담당 세무사의 최종 검수를 거치고, 법정 5년 보관용으로 PC에도 백업하시기 바랍니다."
+                      : "참고용 재무제표를 바탕으로 홈택스 자기조정 신고를 준비할 수 있습니다. 법정 5년 장부 보관을 위해 PC에 백업하고, 최종 신고 전 원본 증빙과 세법 요건을 반드시 재검증하시기 바랍니다."}
                   </Typography>
                   <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
                     <Button
@@ -530,10 +534,10 @@ export default function TaxDoubleEntryPanel({
               <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: "#fff" }}>
                 <Stack spacing={1.5}>
                   <Typography variant="subtitle1" fontWeight={800}>
-                    5월 1회 외부조정 · 신고대리 패키지 전달 (월 기장료 절감)
+                    담당 세무사 자료 전달 기록 (회원 직접 지정)
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    위 통합 엑셀 1개(1번 시트: 더존·세무사랑 바로 업로드 전표 + 표준재무제표·분개장 포함)로 5월 1회 외부조정을 의뢰하면 세무사 작업 시간과 비용을 크게 줄일 수 있습니다.
+                    회원이 직접 선임한 세무대리인에게 통합 엑셀 및 원본 증빙을 전달한 내역을 기록할 수 있습니다. (보조개는 특정 세무사를 알선·중개하지 않습니다.)
                   </Typography>
                   {renderPartnerPackageFields()}
                 </Stack>

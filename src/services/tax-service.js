@@ -1,7 +1,7 @@
 import api from "@/services/api-caller";
 
 export const TAX_DISCLAIMER =
-  "본 자료는 사용자의 장부 정리를 돕는 참고용이며, 최종 신고 내용과 세무적 책임은 사용자 본인에게 있습니다.";
+  "본 자료는 회원의 자율적인 장부 정리와 신고 준비를 돕는 참고용 소프트웨어 산출물이며, 세무사법상 세무대리·세무조정·개별 세무자문이 아닙니다. 최종 신고 내용, 경비 인정 여부, 장부 5년 보관 및 세무적 책임은 사용자 본인에게 있습니다.";
 
 export function formatKrw(value) {
   const num = Number(value || 0);

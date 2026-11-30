@@ -93,7 +93,7 @@ export default function TaxAccountingFormatGuide({ isCompany = false, compact = 
             size="small"
             color="success"
             variant="outlined"
-            label="① 더존 · 세무사랑 공통 전표 업로드 표준 (.xlsx) — 세무사무소 100% 호환"
+            label="① 더존 · 세무사랑 표준 전표 업로드 형식 지원 (버전별 검수 필요)"
             sx={{ bgcolor: "#fff", fontWeight: 700 }}
           />
           {!isCompany && (
