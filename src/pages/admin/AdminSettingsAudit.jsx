@@ -3,6 +3,7 @@ import { Alert, Button, Divider, Paper, Stack, Typography } from "@mui/material"
 import apiCaller from "@/services/api-caller";
 
 const AREAS = {
+  ai_collection: "AI 수집 금지 안내",
   maintenance: "서비스 점검",
   proposal: "보고서 옵션",
   point_cost: "문서별 꼬막",
@@ -10,6 +11,7 @@ const AREAS = {
   user_menu: "좌측 유저 메뉴",
 };
 const FIELDS = {
+  ai_collection_disallowed: "AI 수집 금지 안내",
   title: "제목",
   message: "안내 문구",
   starts_at: "시작",

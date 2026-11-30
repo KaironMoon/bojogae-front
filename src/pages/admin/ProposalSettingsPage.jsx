@@ -22,6 +22,7 @@ import AdminEmailSettings from "./AdminEmailSettings";
 import AdminMenuSettings from "./AdminMenuSettings";
 import AdminSettingsAudit from "./AdminSettingsAudit";
 import MaintenanceSettings from "./MaintenanceSettings";
+import AiCollectionPolicySettings from "./AiCollectionPolicySettings";
 import UserMenuSettings from "./UserMenuSettings";
 import { AdminPageContainer, AdminPageHeader } from "./components/AdminPageShell";
 
@@ -367,6 +368,7 @@ function ProposalSettingsPage() {
         <Stack spacing={0}>
           <MaintenanceSettings />
           <AdminEmailSettings />
+          <AiCollectionPolicySettings />
         </Stack>
       )}
 
