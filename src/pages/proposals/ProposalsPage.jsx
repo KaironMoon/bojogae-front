@@ -2870,7 +2870,7 @@ function ProposalsPage() {
                       </Typography>
                       {item.error_message && <Typography color="error" variant="caption">{item.error_message}</Typography>}
 
-                      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap justifyContent="flex-end" sx={{ pt: 0.75, borderTop: "1px solid #F1F5F9" }}>
+                      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap justifyContent="flex-end" sx={{ pt: 0.75, borderTop: "1px solid #F1F5F9", "& .MuiButton-root": { whiteSpace: "nowrap" } }}>
                         {!isCustomerLinkLocked(item) && (
                           <Button
                             size="small"
@@ -3772,8 +3772,8 @@ function ProposalsPage() {
                     "&:focus-visible": { outline: "2px solid var(--bojogae-accent-ink)", outlineOffset: "-2px" },
                   }}
                 >
-                  <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" gap={{ xs: 0.5, md: 1.5 }}>
-                    <Box sx={{ minWidth: 0 }}>
+                  <Stack direction={{ xs: "column", md: "row" }} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between" gap={{ xs: 1, md: 2 }}>
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
                       <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
                         <Typography
                           component="button"
@@ -3853,15 +3853,18 @@ function ProposalsPage() {
                     <Stack
                       direction="row"
                       alignItems="center"
-                      justifyContent={{ xs: "flex-end", md: "flex-start" }}
-                      gap={0.25}
-                      flexWrap="wrap"
+                      justifyContent="flex-end"
+                      gap={0.75}
+                      flexWrap={{ xs: "wrap", lg: "nowrap" }}
                       sx={{
                         width: { xs: "100%", md: "auto" },
+                        flexShrink: 0,
+                        maxWidth: { md: 420, lg: "none" },
                         "& .MuiButton-root": {
                           flexShrink: 0,
-                          minWidth: { xs: "auto", sm: 64 },
-                          px: { xs: 0.75, sm: 1 },
+                          minWidth: "auto",
+                          whiteSpace: "nowrap",
+                          px: { xs: 1, sm: 1.25 },
                         },
                       }}
                       onClick={(event) => event.stopPropagation()}
