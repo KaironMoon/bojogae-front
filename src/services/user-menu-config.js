@@ -6,7 +6,7 @@ import {
   moveItemByDrop,
   moveItemByOffset,
   normalizeMenuBadge,
-} from "./menu-tree-utils";
+} from "./menu-tree-utils.js";
 
 export {
   BADGE_PRESETS,
@@ -148,7 +148,7 @@ export const DEFAULT_USER_MENU_ITEMS = [
     prefix: "/tax/",
     icon_key: "calculate",
     tone: "green",
-    audience: "ADMIN_ONLY",
+    audience: "ALL",
     visible: true,
     badge: null,
     children: [],
