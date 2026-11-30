@@ -16,6 +16,47 @@ export const GROUP_COLORS = {
 };
 
 export const GROUP_MEMBER_LIMIT = 10000;
+export const GROUP_SPLIT_RECOMMENDED = 300;
+export const GROUP_SPLIT_PRESETS = [100, 200, 300, 500];
+export const GROUP_SPLIT_MAX_SIZE = 5000;
+export const GROUP_SPLIT_MAX_GROUPS = 100;
+
+export function buildSplitPreview(totalCount, chunkSize, prefix) {
+  const size = Number(chunkSize);
+  const trimmed = (prefix || "").trim();
+  if (!Number.isInteger(size) || size < 1 || size > GROUP_SPLIT_MAX_SIZE) {
+    return { valid: false, reason: `분할 인원은 1~${GROUP_SPLIT_MAX_SIZE.toLocaleString()}명 사이여야 합니다.`, chunks: [] };
+  }
+  if (!trimmed) {
+    return { valid: false, reason: "분할된 그룹 이름 접두사를 입력해 주세요.", chunks: [] };
+  }
+  if (totalCount <= size) {
+    return {
+      valid: false,
+      reason: `현재 인원(${totalCount.toLocaleString()}명)이 분할 단위(${size.toLocaleString()}명) 이하라 나눌 필요가 없습니다.`,
+      chunks: [],
+    };
+  }
+  const groupCount = Math.ceil(totalCount / size);
+  if (groupCount > GROUP_SPLIT_MAX_GROUPS) {
+    return {
+      valid: false,
+      reason: `한 번에 최대 ${GROUP_SPLIT_MAX_GROUPS}개 그룹까지만 나눌 수 있습니다. 분할 인원을 늘려 주세요.`,
+      chunks: [],
+    };
+  }
+  const chunks = [];
+  for (let index = 0; index < groupCount; index += 1) {
+    const start = index * size;
+    const count = Math.min(size, totalCount - start);
+    const name = `${trimmed} (${index + 1})`;
+    if (name.length > 100) {
+      return { valid: false, reason: "생성될 그룹 이름이 100자를 초과합니다. 이름 접두사를 줄여 주세요.", chunks: [] };
+    }
+    chunks.push({ index: index + 1, name, count });
+  }
+  return { valid: true, reason: "", chunks };
+}
 
 export function residentPrefix(value) {
   return typeof value === "string" && /^\d{6}-\d$/.test(value) ? value : "";

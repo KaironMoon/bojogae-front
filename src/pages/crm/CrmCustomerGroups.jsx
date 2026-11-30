@@ -5,7 +5,7 @@ import { crmDelete, crmError, crmGet, crmPost, crmPut } from "@/services/crm-ser
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import { CustomerField } from "./CustomerReference";
 import { Pages, State, useCrm } from "./CrmShared";
-import { GROUP_COLORS, GROUP_MEMBER_LIMIT, residentPrefix } from "./customer-group-options";
+import { GROUP_COLORS, GROUP_MEMBER_LIMIT, GROUP_SPLIT_MAX_SIZE, GROUP_SPLIT_PRESETS, GROUP_SPLIT_RECOMMENDED, buildSplitPreview, residentPrefix } from "./customer-group-options";
 import { useCustomerSelection } from "./use-customer-selection";
 import Icon from "./ContractDesignIcon";
 import "./customer-group-studio.css";
@@ -29,7 +29,7 @@ function GroupDot({ color }) {
   return <span className="customer-popup-group-dot" data-group-color={color || "green"} aria-hidden="true" />;
 }
 
-function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, setConfirmDelete, onFilter, onDelete }) {
+function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, setConfirmDelete, dirty, onOpenSplit, onFilter, onDelete }) {
   const [query, setQuery] = useState(emptySearch);
   const [page, setPage] = useState(1);
   const [result, setResult] = useState(null);
@@ -98,10 +98,36 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
       </div>
       <div className="group-editor-actions">
         <GroupColorField label="그룹 색상" value={draft.color} disabled={!ready} onChange={color => setDraft(old => ({ ...old, color }))} />
+        {draft.id && ids.length > 1 && (
+          <Button
+            className="group-split"
+            disabled={!ready || dirty}
+            title={dirty ? "변경사항을 먼저 저장한 뒤 분할할 수 있습니다." : "그룹을 일정 인원씩 나눕니다"}
+            onClick={onOpenSplit}
+          >
+            <Icon name="split" />
+            그룹 분할
+          </Button>
+        )}
         {draft.id && <Button disabled={!ready} onClick={onFilter}>이 그룹만 메인 보기</Button>}
         {draft.id && <Button className="group-delete" disabled={busy} onClick={() => confirmDelete ? onDelete() : setConfirmDelete(true)}>{confirmDelete ? "삭제 확인" : "그룹 삭제"}</Button>}
       </div>
     </div>
+    {draft.id && ids.length > GROUP_SPLIT_RECOMMENDED && (
+      <div className="group-split-banner" role="status">
+        <div>
+          <strong>카카오톡 대량 발송 주의 ({ids.length.toLocaleString()}명)</strong>
+          <p>
+            한 번에 많은 인원에게 보조개톡을 발송하면 카카오톡 경고가 발생할 수 있습니다. {GROUP_SPLIT_RECOMMENDED.toLocaleString()}명 이하로 그룹을 나누어 발송하세요.
+            {dirty ? " (변경사항 저장 후 분할 가능)" : ""}
+          </p>
+        </div>
+        <Button disabled={!ready || dirty} onClick={onOpenSplit}>
+          <Icon name="split" />
+          {GROUP_SPLIT_RECOMMENDED.toLocaleString()}명씩 분할하기
+        </Button>
+      </div>
+    )}
     {confirmDelete && <Alert severity="warning">이 그룹을 삭제할까요? 고객 정보는 유지됩니다.</Alert>}
     <section className="group-member-box" aria-label="소속 고객">
       <div className="group-studio-controls">
@@ -167,6 +193,150 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
   </>;
 }
 
+function GroupSplitDialog({ draft, busy, onClose, onConfirm }) {
+  const splitTitleId = useId();
+  const totalCount = draft?.members?.size || 0;
+  const defaultChunk = totalCount > GROUP_SPLIT_RECOMMENDED ? GROUP_SPLIT_RECOMMENDED : Math.max(1, Math.min(GROUP_SPLIT_RECOMMENDED, Math.ceil(totalCount / 2)));
+  const [chunkInput, setChunkInput] = useState(String(defaultChunk));
+  const [namePrefix, setNamePrefix] = useState(() => (draft?.name || "").slice(0, 90));
+  const [deleteOriginal, setDeleteOriginal] = useState(false);
+
+  const preview = buildSplitPreview(totalCount, Number(chunkInput), namePrefix);
+
+  return (
+    <Dialog
+      open
+      maxWidth={false}
+      slotProps={{ paper: { className: "crm-customer-dialog group-split-dialog" } }}
+      aria-labelledby={splitTitleId}
+      onClose={() => !busy && onClose()}
+    >
+      <header className="group-studio-header">
+        <div className="group-studio-header-icon"><Icon name="split" /></div>
+        <div className="group-studio-heading">
+          <div><h2 id={splitTitleId}>그룹 인원별 자동 분할</h2><span>카톡 발송 안전</span></div>
+          <p>{draft.name} ({totalCount.toLocaleString()}명) · 이름 가나다순 배분</p>
+        </div>
+        <button type="button" aria-label="그룹 분할 닫기" onClick={onClose} disabled={busy}><Icon name="close" /></button>
+      </header>
+      <div className="group-split-body">
+        <div className="group-split-field">
+          <strong>분할 인원 단위</strong>
+          <div className="group-split-presets" role="group" aria-label="추천 분할 인원">
+            {GROUP_SPLIT_PRESETS.map(size => (
+              <button
+                key={size}
+                type="button"
+                disabled={busy}
+                aria-pressed={Number(chunkInput) === size}
+                onClick={() => setChunkInput(String(size))}
+              >
+                {size.toLocaleString()}명{size === GROUP_SPLIT_RECOMMENDED ? " (권장)" : ""}
+              </button>
+            ))}
+            <label className="group-split-custom">
+              <span>직접 입력</span>
+              <input
+                type="number"
+                aria-label="그룹당 최대 인원"
+                min={1}
+                max={GROUP_SPLIT_MAX_SIZE}
+                value={chunkInput}
+                disabled={busy}
+                onChange={e => setChunkInput(e.target.value)}
+              />
+              <span>명</span>
+            </label>
+          </div>
+          <small>카카오톡 경고 예방을 위해 보조개톡은 그룹당 {GROUP_SPLIT_RECOMMENDED.toLocaleString()}명 이하 분할 발송을 권장합니다.</small>
+        </div>
+
+        <div className="group-split-field">
+          <label htmlFor="group-split-prefix"><strong>새 그룹 이름 접두사</strong></label>
+          <input
+            id="group-split-prefix"
+            className="group-split-prefix-input"
+            maxLength={90}
+            value={namePrefix}
+            disabled={busy}
+            placeholder="예: 11월 안내 고객"
+            onChange={e => setNamePrefix(e.target.value)}
+          />
+          <small>생성 형식: &quot;{(namePrefix || "").trim() || draft.name} (1)&quot;, &quot;(2)&quot;, …</small>
+        </div>
+
+        <div className="group-split-field">
+          <strong>원본 그룹 처리</strong>
+          <div className="group-split-modes" role="radiogroup" aria-label="원본 그룹 처리 방식">
+            <label className="group-split-mode" data-selected={!deleteOriginal || undefined}>
+              <input
+                type="radio"
+                name="split-original-mode"
+                checked={!deleteOriginal}
+                disabled={busy}
+                onChange={() => setDeleteOriginal(false)}
+              />
+              <div>
+                <strong>원본 그룹 유지 (권장)</strong>
+                <small>기존 그룹을 남기고 분할 그룹을 추가 생성합니다.</small>
+              </div>
+            </label>
+            <label className="group-split-mode" data-selected={deleteOriginal || undefined}>
+              <input
+                type="radio"
+                name="split-original-mode"
+                checked={deleteOriginal}
+                disabled={busy}
+                onChange={() => setDeleteOriginal(true)}
+              />
+              <div>
+                <strong>원본 그룹 삭제</strong>
+                <small>분할 완료 후 기존 그룹을 삭제합니다. (고객 정보 유지)</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        {!preview.valid ? (
+          <Alert severity="warning">{preview.reason}</Alert>
+        ) : (
+          <div className="group-split-preview" aria-label="분할 미리보기">
+            <div className="group-split-preview-head">
+              <strong>분할 미리보기</strong>
+              <span>총 {totalCount.toLocaleString()}명 → {preview.chunks.length}개 그룹</span>
+            </div>
+            <div className="group-split-preview-list">
+              {preview.chunks.map(chunk => (
+                <div className="group-split-preview-item" key={chunk.index}>
+                  <GroupDot color={draft.color} />
+                  <span>{chunk.name}</span>
+                  <small>{chunk.count.toLocaleString()}명</small>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+      <footer className="group-studio-footer group-split-footer">
+        <Button disabled={busy} onClick={onClose}>취소</Button>
+        <Button
+          className="group-save"
+          disabled={busy || !preview.valid}
+          onClick={() => onConfirm({
+            version: draft.version,
+            chunk_size: Number(chunkInput),
+            name_prefix: namePrefix.trim(),
+            delete_original: deleteOriginal,
+          })}
+        >
+          <Icon name="split" />
+          {busy ? "분할 중…" : preview.valid ? `${preview.chunks.length}개 그룹으로 분할하기` : "분할하기"}
+        </Button>
+      </footer>
+    </Dialog>
+  );
+}
+
 export default function CrmCustomerGroups({ selectedCustomers, onClose, onFilter, onChanged }) {
   const titleId = useId();
   const mobile = useMediaQuery("(max-width: 1023px)");
@@ -178,6 +348,7 @@ export default function CrmCustomerGroups({ selectedCustomers, onClose, onFilter
   const [draft, setDraft] = useState(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [splitOpen, setSplitOpen] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const panesRef = useRef(null);
@@ -249,6 +420,33 @@ export default function CrmCustomerGroups({ selectedCustomers, onClose, onFilter
     } catch (e) { setError(crmError(e)); }
     finally { setBusy(false); }
   }
+  async function executeSplit(splitPayload) {
+    if (busy || !draft?.id || dirty) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await crmPost(`${path}/${draft.id}/split`, splitPayload);
+      setSplitOpen(false);
+      if (splitPayload.delete_original) {
+        const firstId = result.created_groups?.[0]?.id;
+        if (firstId) {
+          const firstGroup = await crmGet(`${path}/${firstId}`);
+          setDraft(asDraft(firstGroup));
+        } else {
+          setDraft(null);
+          setPane("groups");
+        }
+      }
+      setNotice(
+        `'${draft.name}' 그룹을 ${result.chunk_size.toLocaleString()}명씩 ${result.created_groups.length}개 그룹으로 분할했습니다.`,
+      );
+      groups.reload();
+      onChanged(splitPayload.delete_original ? draft.id : undefined);
+    } catch (e) {
+      setError(crmError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return <Dialog slotProps={{ paper: { className: "crm-customer-dialog crm-customer-groups-dialog" } }} open fullWidth maxWidth={false} aria-labelledby={titleId} onClose={close}>
     <header className="group-studio-header">
@@ -277,13 +475,13 @@ export default function CrmCustomerGroups({ selectedCustomers, onClose, onFilter
               <button type="submit" disabled={busy || !newName.trim()}>생성</button></div>
           </form>
           <State resource={groups} />
-          <div className="customer-popup-group-list">{groups.data?.items?.map(group => <button type="button" key={group.id} disabled={busy} aria-pressed={draft?.id === group.id} onClick={() => openEditor(group.id)}><GroupDot color={group.color} /><strong>{group.name}</strong><small>{group.customer_count}명</small></button>)}</div>
+          <div className="customer-popup-group-list">{groups.data?.items?.map(group => <button type="button" key={group.id} disabled={busy} aria-pressed={draft?.id === group.id} onClick={() => openEditor(group.id)}><GroupDot color={group.color} /><strong>{group.name}</strong><small data-large={group.customer_count > GROUP_SPLIT_RECOMMENDED || undefined}>{group.customer_count.toLocaleString()}명</small></button>)}</div>
         </div>
         <p className="customer-popup-group-help">💡 여기서 만든 그룹은 <strong>고객 그룹 필터 바</strong>와 <strong>보조개톡 발송 그룹</strong>에 연동됩니다.</p>
       </aside>
       <section className="group-studio-editor" aria-label="그룹 편집">
         {draft ? <GroupEditor key={draft.id ?? "new"} draft={draft} setDraft={setDraft} busy={busy} setBusy={setBusy} setError={setError}
-          confirmDelete={confirmDelete} setConfirmDelete={setConfirmDelete} onDelete={() => save(true)}
+          confirmDelete={confirmDelete} setConfirmDelete={setConfirmDelete} dirty={Boolean(dirty)} onOpenSplit={() => setSplitOpen(true)} onDelete={() => save(true)}
           onFilter={() => { if (allowDiscard()) onFilter(draft.id); }} /> : <p>그룹을 선택하면 소속 고객을 확인하고 추가·제외할 수 있습니다.</p>}
         <footer className="group-studio-footer">
           <Button disabled={busy} onClick={close}>그룹 설정 완료</Button>
@@ -292,5 +490,13 @@ export default function CrmCustomerGroups({ selectedCustomers, onClose, onFilter
         </footer>
       </section>
     </div>
+    {splitOpen && draft?.id && (
+      <GroupSplitDialog
+        draft={draft}
+        busy={busy}
+        onClose={() => setSplitOpen(false)}
+        onConfirm={executeSplit}
+      />
+    )}
   </Dialog>;
 }
