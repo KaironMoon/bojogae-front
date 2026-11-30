@@ -42,6 +42,20 @@ import {
 } from "@/services/board-service";
 import "./boards.css";
 
+const DEFAULT_DOCUMENT_TITLE = "BOJOGAE - 보험설계사를 조력하는 개인비서";
+
+function upsertHeadTag(selector, tagName, attrs) {
+  let el = document.head.querySelector(selector);
+  if (!el) {
+    el = document.createElement(tagName);
+    document.head.appendChild(el);
+  }
+  Object.entries(attrs).forEach(([k, v]) => {
+    if (v != null && v !== "") el.setAttribute(k, String(v));
+  });
+  return el;
+}
+
 export default function BoardPostPage({ admin = false, embedded = false }) { // eslint-disable-line react/prop-types
   const { boardType, postId } = useParams();
   const navigate = useNavigate();
@@ -62,6 +76,59 @@ export default function BoardPostPage({ admin = false, embedded = false }) { // 
   }, [admin, boardType, postId]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (admin || !post) return undefined;
+    const resolved = post.board_type || boardType;
+    const cfg = boardConfig(resolved);
+    const seo = post.seo || {};
+    const title = seo.title || `${post.title} | ${cfg?.label || "게시판"} - BOJOGAE`;
+    const description = seo.description || post.title;
+    const canonical = seo.canonical_url || `${window.location.origin}/board/posts/${post.id}`;
+    const imageUrl = seo.image_url || `${window.location.origin}/bojogae-icon.png`;
+    const keywords = seo.keywords || [cfg?.label, categoryLabel(resolved, post.category), "보조개", "BOJOGAE"].filter(Boolean).join(", ");
+
+    document.title = title;
+    upsertHeadTag('meta[name="description"]', "meta", { name: "description", content: description });
+    upsertHeadTag('meta[name="keywords"]', "meta", { name: "keywords", content: keywords });
+    upsertHeadTag('link[rel="canonical"]', "link", { rel: "canonical", href: canonical });
+    upsertHeadTag('meta[property="og:type"]', "meta", { property: "og:type", content: "article" });
+    upsertHeadTag('meta[property="og:title"]', "meta", { property: "og:title", content: post.title });
+    upsertHeadTag('meta[property="og:description"]', "meta", { property: "og:description", content: description });
+    upsertHeadTag('meta[property="og:url"]', "meta", { property: "og:url", content: canonical });
+    upsertHeadTag('meta[property="og:image"]', "meta", { property: "og:image", content: imageUrl });
+    upsertHeadTag('meta[name="twitter:card"]', "meta", {
+      name: "twitter:card",
+      content: imageUrl.includes("/api/v1/board-images/") ? "summary_large_image" : "summary",
+    });
+    upsertHeadTag('meta[name="twitter:title"]', "meta", { name: "twitter:title", content: post.title });
+    upsertHeadTag('meta[name="twitter:description"]', "meta", { name: "twitter:description", content: description });
+    upsertHeadTag('meta[name="twitter:image"]', "meta", { name: "twitter:image", content: imageUrl });
+
+    let jsonLdScript = document.getElementById("board-post-jsonld");
+    if (!jsonLdScript) {
+      jsonLdScript = document.createElement("script");
+      jsonLdScript.id = "board-post-jsonld";
+      jsonLdScript.type = "application/ld+json";
+      document.head.appendChild(jsonLdScript);
+    }
+    jsonLdScript.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": seo.schema_type || (resolved === "industry-news" ? "NewsArticle" : "Article"),
+      headline: post.title,
+      description,
+      url: canonical,
+      image: [imageUrl],
+      datePublished: post.created_at,
+      dateModified: post.updated_at || post.created_at,
+      author: { "@type": "Organization", name: "BOJOGAE" },
+    });
+
+    return () => {
+      document.title = DEFAULT_DOCUMENT_TITLE;
+      document.getElementById("board-post-jsonld")?.remove();
+    };
+  }, [admin, boardType, post]);
 
   async function copyLink() {
     const link = `${window.location.origin}/board/posts/${post.id}`;
@@ -254,6 +321,11 @@ export default function BoardPostPage({ admin = false, embedded = false }) { // 
           <footer className="board-detail-footer">
             <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center">
               {!admin && publicListButton("outlined")}
+              {!admin && !embedded && (
+                <Button component="a" href="/board/posts" variant="text">
+                  전체 게시글 목록
+                </Button>
+              )}
               <Button variant="outlined" onClick={copyLink} startIcon={<ContentCopyRoundedIcon />}>
                 공유 링크 복사
               </Button>
