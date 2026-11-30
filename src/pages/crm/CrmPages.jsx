@@ -32,6 +32,7 @@ import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import { crmGet, crmPost, crmPut, crmError, crmDeleteCustomers } from "@/services/crm-service";
 import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
+import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
 import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
 import { proposalFileUrl } from "@/services/proposal-service";
 import {
@@ -146,8 +147,10 @@ export function CustomersPage() {
   const [actionNotice, setActionNotice] = useState("");
   const [googleBannerError, setGoogleBannerError] = useState("");
   const [groupTargets, setGroupTargets] = useState(null);
+  const [duplicateAliasesModal, setDuplicateAliasesModal] = useState(false);
   const [googleModal, setGoogleModal] = useState(null);
   const [googleStatus, setGoogleStatus] = useState(null);
+  const duplicateAliases = useCrm("/customers/duplicate-aliases");
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -204,6 +207,7 @@ export function CustomersPage() {
   function reloadGroups() {
     groups.reload();
     resource.reload();
+    duplicateAliases.reload();
   }
   function finishRegistration(count) {
     setForm(false);
@@ -211,6 +215,7 @@ export function CustomersPage() {
     setPage(1);
     setActionNotice(`${count}명의 고객을 등록했습니다.`);
     resource.reload();
+    duplicateAliases.reload();
   }
   return (
     <div className={`crm-customers-workspace${view === "map" ? " crm-customers-map-view" : ""}`}><CustomerWorkspace
@@ -219,6 +224,16 @@ export function CustomersPage() {
       description="상담부터 보험·방문까지, 고객의 업무를 한곳에서 관리합니다. (고객명 또는 우측 [상세] 버튼을 누르면 상세 워크스페이스가 열립니다)"
       actions={
         <>
+          <Button
+            className="crm-duplicate-alias-btn"
+            startIcon={<ContractDesignIcon name="message" />}
+            onClick={() => setDuplicateAliasesModal(true)}
+          >
+            중복 대화명 정리
+            {(duplicateAliases.data?.total_groups || 0) > 0 && (
+              <span className="crm-duplicate-alias-count">{duplicateAliases.data.total_groups}</span>
+            )}
+          </Button>
           <Button
             className={`crm-google-contacts-btn${googleStatus?.connected ? " is-connected" : ""}`}
             startIcon={<ContactsOutlinedIcon />}
@@ -311,10 +326,21 @@ export function CustomersPage() {
           reloadGroups();
         }} onClose={() => setGroupTargets(null)} />}
       {deleteTargets && <BulkCustomerDelete customers={deleteTargets} onClose={() => setDeleteTargets(null)} onDone={count => {
-        setDeleteTargets(null); setDetail(null); selectCustomers([]); groups.reload();
+        setDeleteTargets(null); setDetail(null); selectCustomers([]); groups.reload(); duplicateAliases.reload();
         setActionNotice(`${count}명의 고객을 삭제했습니다.`);
         if (page > 1 && count === resource.data?.items.length) setPage(page - 1); else resource.reload();
       }} />}
+      {duplicateAliasesModal && (
+        <CrmDuplicateAliasesModal
+          open
+          onClose={() => setDuplicateAliasesModal(false)}
+          onChanged={() => {
+            resource.reload();
+            groups.reload();
+            duplicateAliases.reload();
+          }}
+        />
+      )}
       {googleModal !== null && (
         <CrmGoogleContactsModal
           open
@@ -327,7 +353,7 @@ export function CustomersPage() {
           }}
         />
       )}
-      <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); }} onDelete={() => setDeleteTargets([detail])}
+      <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
         onPrevious={resource.data?.items.indexOf(detail) > 0 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) - 1]) : undefined}
         onNext={detail && resource.data?.items.indexOf(detail) < resource.data?.items.length - 1 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) + 1]) : undefined} />
     </CustomerWorkspace></div>

@@ -1133,3 +1133,292 @@ button.crm-customer-address-status { cursor:pointer; }
     grid-template-columns: 1fr;
   }
 }
+
+/* Duplicate KakaoTalk alias cleanup modal */
+.crm-duplicate-alias-btn.MuiButton-root {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+.crm-duplicate-alias-btn.MuiButton-root:hover {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+.crm-duplicate-alias-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1;
+}
+.crm-dup-alias-dialog.MuiPaper-root {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.crm-dup-alias-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.crm-dup-alias-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.crm-dup-alias-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--cr-line);
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cr-body);
+}
+.crm-dup-alias-pill strong {
+  color: var(--cr-ink);
+  font-weight: 900;
+}
+.crm-dup-alias-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 220px;
+}
+.crm-dup-alias-search input {
+  width: 100%;
+  max-width: 280px;
+  padding: 7px 12px;
+  border: 1px solid var(--cr-input-line);
+  border-radius: 10px;
+  background: #ffffff;
+  font: 600 12px/18px Pretendard, system-ui, sans-serif;
+  color: var(--cr-ink);
+}
+.crm-dup-alias-search input:focus {
+  outline: 0;
+  border-color: var(--cr-green);
+  box-shadow: 0 0 0 3px #d1fae5;
+}
+.crm-dup-alias-empty {
+  padding: 40px 20px;
+  text-align: center;
+  border: 1px dashed var(--cr-input-line);
+  border-radius: 16px;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cr-body);
+}
+.crm-dup-alias-empty--clear {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+}
+.crm-dup-alias-empty p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cr-body);
+}
+.crm-dup-alias-groups {
+  display: grid;
+  gap: 14px;
+}
+.crm-dup-alias-group {
+  border: 1px solid var(--cr-line);
+  border-radius: 16px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.crm-dup-alias-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+}
+.crm-dup-alias-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.crm-dup-alias-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #121314;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+.crm-dup-alias-group-title strong {
+  font-size: 12px;
+  font-weight: 800;
+  color: #92400e;
+}
+.crm-dup-alias-rows {
+  display: grid;
+}
+.crm-dup-alias-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.crm-dup-alias-row:last-child {
+  border-bottom: 0;
+}
+.crm-dup-alias-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.crm-dup-alias-info-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.crm-dup-alias-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #1d4ed8;
+  text-decoration: none;
+}
+.crm-dup-alias-name:hover {
+  text-decoration: underline;
+}
+.crm-dup-alias-attach {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+.crm-dup-alias-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cr-body);
+}
+.crm-dup-alias-memo {
+  margin: 0;
+  font-size: 11px;
+  color: var(--cr-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crm-dup-alias-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.crm-dup-alias-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--cr-input-line);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.crm-dup-alias-input-wrap:focus-within {
+  border-color: var(--cr-green);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px #d1fae5;
+}
+.crm-dup-alias-input-wrap input {
+  width: 148px;
+  border: 0;
+  background: transparent;
+  outline: 0;
+  font: 700 12.5px/18px Pretendard, system-ui, sans-serif;
+  color: var(--cr-ink);
+}
+.crm-dup-alias-input-wrap small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cr-muted);
+  font-variant-numeric: tabular-nums;
+}
+.crm-dup-alias-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.crm-dup-alias-actions .MuiButton-outlined {
+  border-color: var(--cr-input-line);
+  color: var(--cr-body);
+  background: #ffffff;
+}
+.crm-dup-alias-delete.MuiButton-root {
+  border: 1px solid #fecdd3;
+  background: #fff1f2;
+  color: #f04452;
+}
+.crm-dup-alias-delete.MuiButton-root:hover {
+  background: #f04452;
+  color: #ffffff;
+}
+.crm-dup-alias-delete.Mui-disabled {
+  border-color: var(--cr-line);
+  background: #f8fafc;
+  color: var(--cr-muted);
+}
+@media (max-width: 767px) {
+  .crm-dup-alias-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .crm-dup-alias-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .crm-dup-alias-input-wrap input {
+    width: 100%;
+    flex: 1;
+  }
+  .crm-dup-alias-search {
+    justify-content: stretch;
+  }
+  .crm-dup-alias-search input {
+    max-width: none;
+  }
+}

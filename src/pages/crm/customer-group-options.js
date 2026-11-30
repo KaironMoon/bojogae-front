@@ -125,3 +125,52 @@ export function buildSplitPreview(totalCount, chunkSize, prefix) {
 export function residentPrefix(value) {
   return typeof value === "string" && /^\d{6}-\d$/.test(value) ? value : "";
 }
+
+/**
+ * Filter duplicate-alias groups by alias or member customer metadata.
+ */
+export function filterDuplicateAliasGroups(groups = [], query = "") {
+  const keyword = query.trim().toLocaleLowerCase("ko-KR");
+  if (!keyword) return groups;
+  return groups.filter((group) => {
+    if ((group.alias || "").toLocaleLowerCase("ko-KR").includes(keyword)) return true;
+    return (group.customers || []).some((customer) =>
+      [
+        customer.name,
+        customer.phone,
+        customer.memo,
+        customer.region,
+        customer.location?.address,
+      ].some((value) => (value || "").toLocaleLowerCase("ko-KR").includes(keyword)),
+    );
+  });
+}
+
+/**
+ * Suggest distinct <=20-char aliases for duplicate customers, keeping the first customer unchanged.
+ */
+export function suggestDistinctAliases(alias, customers = [], reservedAliases = []) {
+  const base = (alias || "").trim().slice(0, 20);
+  if (!base || customers.length < 2) return {};
+  const used = new Set(
+    [...reservedAliases, base].map((value) => (value || "").trim()).filter(Boolean),
+  );
+  const suggestions = {};
+  customers.forEach((customer, index) => {
+    if (index === 0) {
+      suggestions[customer.id] = base;
+      return;
+    }
+    let counter = index + 1;
+    let candidate = "";
+    while (!candidate || used.has(candidate)) {
+      const suffix = String(counter);
+      const maxBaseLen = Math.max(0, 20 - suffix.length);
+      candidate = `${base.slice(0, maxBaseLen)}${suffix}`;
+      counter += 1;
+    }
+    used.add(candidate);
+    suggestions[customer.id] = candidate;
+  });
+  return suggestions;
+}

@@ -9,6 +9,8 @@ import {
   CUSTOMER_SORTS,
   nextCustomerSort,
   customerSortState,
+  filterDuplicateAliasGroups,
+  suggestDistinctAliases,
 } from "../src/pages/crm/customer-group-options.js";
 const location = { lat: 37.5, lng: 127, address: "테스트 주소" };
 describe("CRM navigation", () => {
@@ -171,5 +173,47 @@ describe("Customer sort helpers", () => {
       direction: "desc",
       bidirectional: true,
     });
+  });
+});
+
+describe("Duplicate alias cleanup helpers", () => {
+  it("filters duplicate alias groups by alias or customer attributes", () => {
+    const groups = [
+      {
+        alias: "홍길동",
+        count: 2,
+        customers: [
+          { id: 1, name: "홍길동", phone: "01011112222", memo: "VIP", location: { address: "서울 강남구" } },
+          { id: 2, name: "홍길동2", phone: "01033334444", memo: "", location: { address: "부산 해운대구" } },
+        ],
+      },
+      {
+        alias: "김철수",
+        count: 2,
+        customers: [
+          { id: 3, name: "김철수", phone: "01055556666", memo: "기존고객", location: { address: "대구 수성구" } },
+          { id: 4, name: "김철수B", phone: "01077778888", memo: "", location: { address: "" } },
+        ],
+      },
+    ];
+    assert.equal(filterDuplicateAliasGroups(groups, "").length, 2);
+    assert.deepEqual(filterDuplicateAliasGroups(groups, "홍길동").map((g) => g.alias), ["홍길동"]);
+    assert.deepEqual(filterDuplicateAliasGroups(groups, "해운대구").map((g) => g.alias), ["홍길동"]);
+    assert.deepEqual(filterDuplicateAliasGroups(groups, "5555").map((g) => g.alias), ["김철수"]);
+    assert.deepEqual(filterDuplicateAliasGroups(groups, "없는검색어"), []);
+  });
+
+  it("suggests distinct aliases within 20 chars without collisions", () => {
+    const longAlias = "가나다라마바사아자차카타파하가나다라마바"; // 20 chars
+    const suggestions = suggestDistinctAliases(
+      longAlias,
+      [{ id: 10 }, { id: 20 }, { id: 30 }],
+      ["가나다라마바사아자차카타파하가나다라마2"],
+    );
+    assert.equal(suggestions[10], longAlias);
+    assert.equal(suggestions[20], "가나다라마바사아자차카타파하가나다라마3");
+    assert.equal(suggestions[30], "가나다라마바사아자차카타파하가나다라마4");
+    assert.ok(Object.values(suggestions).every((value) => value.length <= 20));
+    assert.equal(new Set(Object.values(suggestions)).size, 3);
   });
 });
