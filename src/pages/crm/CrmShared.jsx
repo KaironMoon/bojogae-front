@@ -1,3 +1,5 @@
+import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
+import MobileCollapsibleInfo from "@/components/MobileCollapsibleInfo";
 import { CustomerField } from "./CustomerReference";
 /* eslint-disable react/prop-types, react-refresh/only-export-components */
 import ContractDesignIcon from "./ContractDesignIcon";
@@ -68,28 +70,35 @@ export function useCrm(path, params = {}) {
 export function Page({ title, description, actions, headerClassName, badges, children }) {
   return (
     <Box sx={{ p: { xs: 1.5, md: 3 }, maxWidth: 1400, mx: "auto" }}>
-      <Stack
-        className={headerClassName}
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        gap={2}
-        mb={3}
-      >
-        <Box>
-          {badges}
-          <div className="crm-page-title-line"><Typography variant="h5" fontWeight={800}>
-            {title}
-          </Typography>
-          {description && (
-            <Typography color="text.secondary" mt={0.5}>
-              {description}
+      <MobileCollapsibleInfo title={title} badge="CRM">
+        <Stack
+          className={headerClassName}
+          direction={{ xs: "column", sm: "row" }}
+          justifyContent="space-between"
+          gap={2}
+          mb={3}
+        >
+          <Box>
+            {badges}
+            <div className="crm-page-title-line"><Typography variant="h5" fontWeight={800}>
+              {title}
             </Typography>
-          )}</div>
-        </Box>
-        <Stack direction="row" gap={1} flexWrap="wrap">
-          {actions}
+            {description && (
+              <Typography color="text.secondary" mt={0.5}>
+                {description}
+              </Typography>
+            )}</div>
+          </Box>
+          <Stack direction="row" gap={1} flexWrap="wrap">
+            {actions}
+          </Stack>
         </Stack>
-      </Stack>
+      </MobileCollapsibleInfo>
+      {actions && (
+        <Box sx={{ display: { xs: "flex", md: "none" }, gap: 1, flexWrap: "wrap", mb: 1.5 }}>
+          {actions}
+        </Box>
+      )}
       {children}
     </Box>
   );
@@ -171,6 +180,12 @@ export function Editor({
   titleId,
   contractLayout = false,
   contractTaskLayout = false,
+  activityLayout = false,
+  headerIcon = null,
+  headerBadge = "",
+  headerSubtitle = "",
+  footerNote = "",
+  maxWidth = "md",
   submitLabel = "저장",
   applicationDraft = false,
   open,
@@ -179,51 +194,79 @@ export function Editor({
   children,
   busy,
   error,
+  clearError,
+  onClearError,
 }) {
+  const styledModal = contractLayout || contractTaskLayout || activityLayout;
+  const paperClass = [
+    styledModal ? "crm-contract-dialog" : "",
+    contractTaskLayout ? "crm-contract-task-dialog" : "",
+    activityLayout ? "crm-activity-dialog" : "",
+  ].filter(Boolean).join(" ");
+  const resolvedIcon = headerIcon || (applicationDraft ? "wand" : "bell");
+  const resolvedSubtitle = headerSubtitle || (
+    applicationDraft
+      ? "제안서의 계약 정보를 확인하고 내 계약에 등록하세요."
+      : contractTaskLayout
+        ? "고객에게 연락할 날짜와 업무 내용을 확인해 주세요."
+        : "계약일과 생년월일을 바탕으로 고객에게 연락할 참고일을 확인하세요."
+  );
+  const resolvedBadge = headerBadge || (
+    contractLayout
+      ? (applicationDraft ? "AI 자동 입력 · 확인 후 등록" : "성립일·생년월일을 바탕으로 참고일 자동 산출")
+      : ""
+  );
+  const resolvedFooterNote = footerNote || (
+    contractLayout
+      ? "💡 저장 시 상령일, 면책기간 종료일(90일), 감액기간 종료일(1~2년), 생일 참고일이 자동 계산됩니다."
+      : ""
+  );
   return (
-    <Dialog
-      open={open}
-      aria-labelledby={titleId}
-      onClose={busy ? undefined : onClose}
-      fullWidth
-      maxWidth="md"
-      slotProps={contractLayout || contractTaskLayout ? { paper: { className: `crm-contract-dialog${contractTaskLayout ? " crm-contract-task-dialog" : ""}` } } : undefined}
-    >
-      <Box
-        component="form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit();
-        }}
+    <>
+      <Dialog
+        open={open}
+        aria-labelledby={titleId}
+        onClose={busy ? undefined : onClose}
+        fullWidth
+        maxWidth={maxWidth}
+        slotProps={styledModal ? { paper: { className: paperClass } } : undefined}
       >
-        {contractLayout || contractTaskLayout ? <div className="crm-contract-dialog-header">
-          <span className="crm-contract-dialog-icon"><ContractDesignIcon name={applicationDraft ? "wand" : "bell"} /></span>
-          <div>
-            <div className="crm-contract-dialog-heading">
-              <DialogTitle id={titleId} className="css-2o971p">{title}</DialogTitle>
-              {contractLayout && <span>{applicationDraft ? "AI 자동 입력 · 확인 후 등록" : "성립일·생년월일을 바탕으로 참고일 자동 산출"}</span>}
+        <Box
+          component="form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit();
+          }}
+        >
+          {styledModal ? <div className="crm-contract-dialog-header">
+            <span className={`crm-contract-dialog-icon${activityLayout ? ` crm-activity-dialog-icon--${resolvedIcon}` : ""}`}><ContractDesignIcon name={resolvedIcon} /></span>
+            <div>
+              <div className="crm-contract-dialog-heading">
+                <DialogTitle id={titleId} className="css-2o971p">{title}</DialogTitle>
+                {resolvedBadge && <span>{resolvedBadge}</span>}
+              </div>
+              <Typography variant="caption">{resolvedSubtitle}</Typography>
             </div>
-            <Typography variant="caption">{applicationDraft ? "제안서의 계약 정보를 확인하고 내 계약에 등록하세요." : contractTaskLayout ? "고객에게 연락할 날짜와 업무 내용을 확인해 주세요." : "계약일과 생년월일을 바탕으로 고객에게 연락할 참고일을 확인하세요."}</Typography>
-          </div>
-          <IconButton aria-label="닫기" onClick={onClose} disabled={busy}><ContractDesignIcon name="close" /></IconButton>
-        </div> : <DialogTitle id={titleId}>{title}</DialogTitle>}
-        <DialogContent>
-          <Stack gap={2} pt={1}>
-            {error && <Alert severity="error">{error}</Alert>}
-            {children}
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          {contractLayout && <span className="crm-contract-dialog-footer-note">💡 저장 시 상령일, 면책기간 종료일(90일), 감액기간 종료일(1~2년), 생일 참고일이 자동 계산됩니다.</span>}
-          <Button disabled={busy} onClick={onClose}>
-            취소
-          </Button>
-          <Button variant="contained" disabled={busy} type="submit">
-            {busy ? "저장 중…" : submitLabel}
-          </Button>
-        </DialogActions>
-      </Box>
-    </Dialog>
+            <IconButton aria-label="닫기" onClick={onClose} disabled={busy}><ContractDesignIcon name="close" /></IconButton>
+          </div> : <DialogTitle id={titleId}>{title}</DialogTitle>}
+          <DialogContent>
+            <Stack gap={2} pt={1}>
+              {children}
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            {resolvedFooterNote && <span className="crm-contract-dialog-footer-note">{resolvedFooterNote}</span>}
+            <Button className={styledModal ? "crm-dialog-cancel-btn" : undefined} disabled={busy} onClick={onClose}>
+              취소
+            </Button>
+            <Button className={styledModal ? "crm-dialog-submit-btn" : undefined} variant="contained" disabled={busy} type="submit">
+              {busy ? "저장 중…" : submitLabel}
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
+      <ErrorNoticeDialog message={error} onClose={onClearError || clearError} />
+    </>
   );
 }
 export function useSave(onSave, onClose) {
@@ -242,7 +285,7 @@ export function useSave(onSave, onClose) {
       setBusy(false);
     }
   };
-  return { busy, error, save };
+  return { busy, error, save, clearError: () => setError("") };
 }
 export const emptyLocation = () => ({
   address: "",
@@ -408,11 +451,34 @@ export function Attachments({ customerId, contractId, disabled = false }) {
       setBusy(false);
     }
   }
+  const items = resource.data?.items || [];
   return (
-    <Panel>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
-        <Typography fontWeight={700}>관련 문서</Typography>
-        <Button component="label" disabled={disabled || busy}>
+    <Panel className="crm-attachments-panel">
+      <div className="crm-attachments-header">
+        <div className="crm-attachments-title">
+          <span className="crm-attachments-icon" aria-hidden="true">
+            <ContractDesignIcon name="folder" />
+          </span>
+          <div>
+            <div className="crm-attachments-heading">
+              <Typography component="h3" fontWeight={900}>
+                첨부 문서
+              </Typography>
+              <span className="crm-attachments-count">{items.length}건</span>
+            </div>
+            <Typography variant="caption" color="text.secondary">
+              PDF·PNG·JPG, 파일당 10MB 이하
+            </Typography>
+          </div>
+        </div>
+        <Button
+          component="label"
+          variant="outlined"
+          size="small"
+          className="crm-attachments-upload-btn"
+          disabled={disabled || busy}
+          startIcon={<ContractDesignIcon name="upload" />}
+        >
           파일 첨부
           <input
             type="file"
@@ -421,27 +487,44 @@ export function Attachments({ customerId, contractId, disabled = false }) {
             onChange={upload}
           />
         </Button>
-      </Stack>
-      <Typography variant="caption">PDF·PNG·JPG, 파일당 10MB 이하</Typography>
+      </div>
       <State resource={resource} />
-      {error && <Alert severity="error">{error}</Alert>}
-      {resource.data?.items.map((r) => (
-        <Stack
-          key={r.id}
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-        >
-          <Button href={attachmentUrl(r.id)}>{r.filename}</Button>
-          <Button
-            disabled={disabled || busy}
-            color="inherit"
-            onClick={() => setRemove(r)}
-          >
-            보관
-          </Button>
-        </Stack>
-      ))}
+      {error && (
+        <Alert severity="error" sx={{ mt: 1.5 }}>
+          {error}
+        </Alert>
+      )}
+      {items.length > 0 ? (
+        <div className="crm-attachments-list">
+          {items.map((r) => (
+            <div key={r.id} className="crm-attachment-item">
+              <Button
+                className="crm-attachment-link"
+                href={attachmentUrl(r.id)}
+                startIcon={<ContractDesignIcon name="sheet" />}
+              >
+                {r.filename}
+              </Button>
+              <Button
+                size="small"
+                className="crm-attachment-archive-btn"
+                disabled={disabled || busy}
+                color="inherit"
+                onClick={() => setRemove(r)}
+              >
+                보관
+              </Button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        !resource.loading &&
+        !resource.error && (
+          <div className="crm-attachments-empty">
+            첨부된 파일이 없습니다. 필요한 증권·신분증·서류를 업로드해 두세요.
+          </div>
+        )
+      )}
       <Dialog open={!!remove} onClose={() => !busy && setRemove(null)}>
         <DialogTitle>문서를 보관할까요?</DialogTitle>
         <DialogContent>{remove?.filename}</DialogContent>

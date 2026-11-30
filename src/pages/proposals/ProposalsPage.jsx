@@ -1,6 +1,15 @@
-import ProposalApplicationDialog, { applicationButtonStyle } from "./ProposalApplicationDialog";
+import ProposalApplicationDialog, {
+  applicationButtonStyle,
+  applicationCompletedButtonStyle,
+} from "./ProposalApplicationDialog";
 import ProposalFeatureAnnouncementDialog from "./ProposalFeatureAnnouncementDialog";
+import ProposalLatestNewsWidget from "./ProposalLatestNewsWidget";
 import ProposalPopupNoticeDialog from "./ProposalPopupNoticeDialog";
+import ProposalVideoGuideColumn from "./ProposalVideoGuideColumn";
+import {
+  isVideoColumnHidden,
+  persistVideoColumnHidden,
+} from "@/services/proposal-video-column-storage";
 import { crmGet, crmPost, crmError } from "@/services/crm-service";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import { reportGradient, reportHero, reportHeroBadge, reportHeroIcon } from "@/styles/reportTheme";
@@ -9,7 +18,19 @@ import KkomakIcon from "@/pages/components/KkomakIcon";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
 import ReportHelpTour from "@/pages/components/ReportHelpTour";
-import { hasSeenReportHelp, markReportHelpSeen } from "@/services/report-help-storage";
+import CanvasHelpTour from "@/pages/components/CanvasHelpTour";
+import {
+  hasSeenReportHelp,
+  markReportHelpSeen,
+  hasSeenCanvasGuide,
+  markCanvasGuideSeen,
+  hasSeenReportListGuide,
+  markReportListGuideSeen,
+  hasSeenRemodelingGuide,
+  markRemodelingGuideSeen,
+  hasSeenRemodelingNoProposalGuide,
+  markRemodelingNoProposalGuideSeen,
+} from "@/services/report-help-storage";
 import {
   getUnseenAnnouncements,
   markAnnouncementsDismissed,
@@ -53,6 +74,7 @@ import {
   FormControl,
   FormControlLabel,
   IconButton,
+  InputAdornment,
   MenuItem,
   Pagination,
   Paper,
@@ -74,7 +96,6 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
-import FactCheckRoundedIcon from "@mui/icons-material/FactCheckRounded";
 import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
@@ -88,9 +109,13 @@ import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
 import ZoomOutRoundedIcon from "@mui/icons-material/ZoomOutRounded";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@mui/material/styles";
+import MobileCollapsibleInfo from "@/components/MobileCollapsibleInfo";
 import ExpiringPoints from "@/pages/components/ExpiringPoints";
 
 import {
@@ -115,18 +140,23 @@ import {
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const ACTIVE = new Set(["QUEUED", "RUNNING", "CANCEL_REQUESTED"]);
-const PREVIEW_WIDTH = 794;
-const PREVIEW_HEIGHT = 1123;
+const CANVAS_DOC_WIDTH = 860;
+const REMODELING_VIDEO_URL = "https://youtu.be/wkNfG7Eq6QI";
 const SIMPLE_SECTION_OPTIONS = [
-  { key: "coverage_notes", label: "주계약/특약 부가 설명" },
-  { key: "waiver_support", label: "납입면제/납입지원" },
-  { key: "extra_services", label: "부가서비스 안내" },
+  { key: "card_comments", label: "담보별 핵심 코멘트" },
+  { key: "waiver_support", label: "납입면제 · 납입지원" },
+  { key: "claim_simulations", label: "보험금 수령 시뮬레이션 · 사례" },
+  { key: "deep_dive_guides", label: "질병·치료 배경 및 심층 가이드" },
+  { key: "extra_services", label: "할인 · 부가서비스 안내" },
   { key: "contract_conversion", label: "계약전환 제도 안내" },
-  { key: "claim_simulations", label: "각종 보험금 수령 시뮬레이션" },
 ];
-const DEFAULT_SIMPLE_OPTIONS = Object.fromEntries(
-  SIMPLE_SECTION_OPTIONS.map((item) => [item.key, true]),
+const buildDefaultSimpleOptions = (specs = SIMPLE_SECTION_OPTIONS) => Object.fromEntries(
+  specs.map((item) => [item.key, typeof item.default === "boolean" ? item.default : true]),
 );
+const buildAllCheckedSimpleOptions = (specs = SIMPLE_SECTION_OPTIONS) => Object.fromEntries(
+  specs.map((item) => [item.key, true]),
+);
+const DEFAULT_SIMPLE_OPTIONS = buildDefaultSimpleOptions();
 
 function sanitizeSimplePreviewHtml(html) {
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -186,6 +216,194 @@ function PreviewIconButton({ variant = "detailed", title, ariaLabel, disabled, o
   );
 }
 
+// eslint-disable-next-line react/prop-types
+function PromptCardDescription({ description }) {
+  const text = String(description || "");
+  const [expanded, setExpanded] = useState(false);
+  const [truncated, setTruncated] = useState(null);
+  const textRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el || expanded || !text) {
+      if (!text) setTruncated(null);
+      return undefined;
+    }
+
+    const measure = () => {
+      const width = el.clientWidth;
+      if (!width) return;
+
+      const cs = window.getComputedStyle(el);
+      const fontSize = parseFloat(cs.fontSize) || 12;
+      const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.45;
+      const maxH = lineHeight * 3 + 1;
+
+      const probe = document.createElement("div");
+      probe.style.position = "fixed";
+      probe.style.left = "-99999px";
+      probe.style.top = "0";
+      probe.style.visibility = "hidden";
+      probe.style.pointerEvents = "none";
+      probe.style.boxSizing = "border-box";
+      probe.style.width = `${width}px`;
+      probe.style.fontFamily = cs.fontFamily;
+      probe.style.fontSize = cs.fontSize;
+      probe.style.fontWeight = cs.fontWeight;
+      probe.style.letterSpacing = cs.letterSpacing;
+      probe.style.lineHeight = cs.lineHeight;
+      probe.style.whiteSpace = "pre-line";
+      probe.style.wordBreak = cs.wordBreak;
+      probe.style.overflowWrap = cs.overflowWrap;
+
+      document.body.appendChild(probe);
+      try {
+        probe.textContent = text;
+        if (probe.scrollHeight <= maxH) {
+          setTruncated(null);
+          return;
+        }
+
+        const btnSpan = document.createElement("span");
+        btnSpan.textContent = "더보기";
+        btnSpan.style.fontFamily = cs.fontFamily;
+        btnSpan.style.fontSize = "11.5px";
+        btnSpan.style.fontWeight = "800";
+        btnSpan.style.lineHeight = cs.lineHeight;
+        btnSpan.style.whiteSpace = "nowrap";
+
+        let lo = 0;
+        let hi = text.length;
+        let best = 0;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          const prefix = text.slice(0, mid).replace(/\s+$/, "");
+          probe.textContent = `${prefix}... `;
+          probe.appendChild(btnSpan);
+          if (probe.scrollHeight <= maxH) {
+            best = mid;
+            lo = mid + 1;
+          } else {
+            hi = mid - 1;
+          }
+        }
+        setTruncated(text.slice(0, best).replace(/\s+$/, ""));
+      } finally {
+        probe.remove();
+      }
+    };
+
+    measure();
+    let observer;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(measure);
+      observer.observe(el);
+    }
+    return () => {
+      if (observer) observer.disconnect();
+    };
+  }, [text, expanded]);
+
+  const inlineButtonSx = {
+    display: "inline",
+    p: 0,
+    border: 0,
+    bgcolor: "transparent",
+    color: "primary.main",
+    fontFamily: "inherit",
+    fontSize: 11.5,
+    fontWeight: 800,
+    lineHeight: "inherit",
+    verticalAlign: "baseline",
+    whiteSpace: "nowrap",
+    cursor: "pointer",
+    "&:hover": { textDecoration: "underline" },
+  };
+
+  return (
+    <Typography
+      ref={textRef}
+      component="div"
+      variant="caption"
+      color="text.secondary"
+      sx={{ mt: 0.65, display: "block", lineHeight: 1.45, whiteSpace: "pre-line" }}
+    >
+      {expanded ? (
+        <>
+          {description}{" "}
+          <Box
+            component="button"
+            type="button"
+            aria-expanded={true}
+            onClick={(event) => {
+              event.stopPropagation();
+              setExpanded(false);
+            }}
+            sx={inlineButtonSx}
+          >
+            접기
+          </Box>
+        </>
+      ) : truncated !== null ? (
+        <>
+          {truncated}...{" "}
+          <Box
+            component="button"
+            type="button"
+            aria-expanded={false}
+            onClick={(event) => {
+              event.stopPropagation();
+              setExpanded(true);
+            }}
+            sx={inlineButtonSx}
+          >
+            더보기
+          </Box>
+        </>
+      ) : (
+        description
+      )}
+    </Typography>
+  );
+}
+
+// eslint-disable-next-line react/prop-types
+function PromptCardCategories({ categories }) {
+  const [expanded, setExpanded] = useState(false);
+  const list = categories || [];
+  const collapsible = list.length >= 3;
+  const visible = collapsible && !expanded ? list.slice(0, 2) : list;
+
+  return (
+    <>
+      {visible.map((category) => (
+        <Chip key={category.id} label={`${category.parent_name} · ${category.name}`} size="small" />
+      ))}
+      {!list.length && <Chip label="미분류" size="small" />}
+      {collapsible && (
+        <Chip
+          size="small"
+          clickable
+          variant="outlined"
+          label={expanded ? "접기" : `+${list.length - 2} 더보기`}
+          onClick={(event) => {
+            event.stopPropagation();
+            setExpanded((current) => !current);
+          }}
+          sx={{
+            fontWeight: 800,
+            fontSize: 11,
+            borderColor: "divider",
+            bgcolor: "#F8FAFC",
+            color: "text.secondary",
+            "&:hover": { bgcolor: "#F1F5F9", color: "text.primary" },
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 const CATEGORY_ACCENTS = {
   "알릴의무": "#e11d48",
   "고객관리": "#0284c7",
@@ -207,36 +425,6 @@ const STATUS_LABELS = {
   FAILED: "실패",
   CANCELLED: "취소됨",
 };
-
-const WORKFLOW_STEPS = [
-  {
-    eyebrow: "Step 1",
-    title: "1. 카테고리 & 프롬프트 선택",
-    description: "카테고리별 맞춤 추천 및 결과 미리보기",
-    icon: FactCheckRoundedIcon,
-    color: "#006E43",
-    background: "#03C75A",
-    border: "#03C75A",
-  },
-  {
-    eyebrow: "Step 2",
-    title: "2. 설계 제안서 업로드",
-    description: "보험사 원본 PDF 첨부 및 분석",
-    icon: CloudUploadRoundedIcon,
-    color: "#6B38FB",
-    background: "#F5F3FF",
-    border: "#F5F3FF",
-  },
-  {
-    eyebrow: "Step 3",
-    title: "3. 보고서 캔버스 & 공유",
-    description: "실시간 미리보기, 출력, 이미지 저장",
-    icon: TaskAltRoundedIcon,
-    color: "#059669",
-    background: "#ecfdf5",
-    border: "#a7f3d0",
-  },
-];
 
 function formatBytes(value) {
   if (!value) return "0 B";
@@ -377,6 +565,55 @@ function ProposalsPage() {
   const [sharePreparing, setSharePreparing] = useState(false);
   const [openedDocument, setOpenedDocument] = useState(null);
   const [previewZoom, setPreviewZoom] = useState(1);
+  const [canvasStageWidth, setCanvasStageWidth] = useState(0);
+  const [canvasGuideDismissed, setCanvasGuideDismissed] = useState(() => hasSeenCanvasGuide(user?.id));
+  const [canvasGuideStep, setCanvasGuideStep] = useState(0);
+  const [canvasGuideReady, setCanvasGuideReady] = useState(false);
+  const [reportListGuideDismissed, setReportListGuideDismissed] = useState(() => hasSeenReportListGuide(user?.id));
+  const [reportListGuideReady, setReportListGuideReady] = useState(false);
+  const [remodelingGuideDismissed, setRemodelingGuideDismissed] = useState(() => hasSeenRemodelingGuide(user?.id));
+  const [remodelingGuideStep, setRemodelingGuideStep] = useState(0);
+  const [remodelingGuideReady, setRemodelingGuideReady] = useState(false);
+  const [remodelingGuideArmed, setRemodelingGuideArmed] = useState(false);
+  const [remodelingNoProposalGuideDismissed, setRemodelingNoProposalGuideDismissed] = useState(() => hasSeenRemodelingNoProposalGuide(user?.id));
+  const [remodelingNoProposalGuideOpen, setRemodelingNoProposalGuideOpen] = useState(false);
+  const [videoColumnHidden, setVideoColumnHidden] = useState(() => isVideoColumnHidden(user?.id));
+  const [videoDrawerOpen, setVideoDrawerOpen] = useState(false);
+  const isWideForVideoColumn = useMediaQuery(theme.breakpoints.up("lg"));
+  const isMobileProposal = useMediaQuery(theme.breakpoints.down("md"));
+  const [mobileMode, setMobileMode] = useState("create");
+  const [mobileStep, setMobileStep] = useState(1);
+  const [mobilePromptFilter, setMobilePromptFilter] = useState("");
+  const showInlineVideoColumn = isWideForVideoColumn && !videoColumnHidden;
+  useEffect(() => {
+    if (isMobileProposal && promptQuery) {
+      setMobileMode("create");
+      setMobileStep(2);
+    }
+  }, [isMobileProposal, promptQuery]);
+  useEffect(() => {
+    setVideoColumnHidden(isVideoColumnHidden(user?.id));
+  }, [user?.id]);
+  useEffect(() => {
+    if (isWideForVideoColumn) {
+      setVideoDrawerOpen(false);
+    }
+  }, [isWideForVideoColumn]);
+  const hideVideoColumn = useCallback(() => {
+    persistVideoColumnHidden(user?.id, true);
+    setVideoColumnHidden(true);
+    setVideoDrawerOpen(false);
+  }, [user?.id]);
+  const showVideoColumn = useCallback(() => {
+    if (isWideForVideoColumn) {
+      persistVideoColumnHidden(user?.id, false);
+      setVideoColumnHidden(false);
+    } else {
+      setVideoDrawerOpen(true);
+    }
+  }, [isWideForVideoColumn, user?.id]);
+  const canvasPanelRef = useRef(null);
+  const canvasStageRef = useRef(null);
   const submissionKey = useRef(null);
   const fileInputRef = useRef(null);
   const statusPanelRef = useRef(null);
@@ -426,7 +663,7 @@ function ProposalsPage() {
     if (loading || error || !user?.id || popupShownRef.current) return;
     if (helpStep !== null || announcementOpen) return;
     let active = true;
-    getActivePopupNotices()
+    getActivePopupNotices("proposals")
       .then((res) => {
         if (!active || popupShownRef.current) return;
         const visible = filterVisibleTodayNotices(user.id, res?.items || []);
@@ -531,9 +768,23 @@ function ProposalsPage() {
     max_input_files: chosenVersion.max_input_files,
     simple_template_available: Boolean(chosenVersion.simple_template_available),
     simple_options_configurable: Boolean(chosenVersion.simple_options_configurable),
+    simple_option_specs: chosenVersion.simple_option_specs || [],
   } : promptOption;
+  const activeSimpleOptionSpecs = useMemo(() => (
+    selectedPrompt?.simple_option_specs?.length
+      ? selectedPrompt.simple_option_specs
+      : SIMPLE_SECTION_OPTIONS
+  ), [selectedPrompt?.simple_option_specs]);
   const selectedReport = statusItem || openedDocument;
   const displayedPromptOptions = filteredPromptOptions;
+  const mobileFilteredPrompts = useMemo(() => {
+    const keyword = mobilePromptFilter.trim().toLowerCase();
+    if (!keyword) return displayedPromptOptions;
+    return displayedPromptOptions.filter((option) => (
+      (option.title || "").toLowerCase().includes(keyword)
+      || (option.description || "").toLowerCase().includes(keyword)
+    ));
+  }, [displayedPromptOptions, mobilePromptFilter]);
   const maxInputFiles = selectedPrompt?.max_input_files ?? 10;
   // Legacy prompts used an ordinary text/number field for this secret.
   // Passwords now belong to individual files and never to prompt input values.
@@ -570,9 +821,9 @@ function ProposalsPage() {
     setFieldUploads({});
     setFieldDocuments({});
     setReportVariant("detailed");
-    setSimpleOptions({ ...DEFAULT_SIMPLE_OPTIONS });
+    setSimpleOptions(buildDefaultSimpleOptions(activeSimpleOptionSpecs));
     submissionKey.current = null;
-  }, [promptId, selectedPrompt?.current_version_id]);
+  }, [promptId, selectedPrompt?.current_version_id, activeSimpleOptionSpecs]);
 
   const closePromptPreview = () => {
     simplePreviewRequest.current += 1;
@@ -615,6 +866,7 @@ function ProposalsPage() {
   useEffect(() => {
     if (!filteredPromptOptions.some((option) => option.id === promptId)) {
       setPromptId(filteredPromptOptions[0]?.id || "");
+      setRemodelingGuideArmed(false);
       submissionKey.current = null;
     }
   }, [filteredPromptOptions, promptId]);
@@ -718,6 +970,7 @@ function ProposalsPage() {
         setPromptTab(initialTab);
         setSelectedCategoryId(requestedPrompt?.categories?.[0]?.id ?? null);
         setPromptId(requestedPrompt?.id || promptsForTab(options, initialTab)[0]?.id || "");
+        setRemodelingGuideArmed(false);
         if (request === listRequest.current) {
           setItems(result.items);
           setPage(result.page);
@@ -1034,7 +1287,7 @@ function ProposalsPage() {
           selectedPrompt?.simple_template_available
           && selectedPrompt?.simple_options_configurable
           && reportVariant === "simple"
-            ? simpleOptions
+            ? Object.fromEntries(activeSimpleOptionSpecs.map((item) => [item.key, Boolean(simpleOptions[item.key] ?? true)]))
             : null,
         idempotencyKey: submissionKey.current,
       });
@@ -1063,6 +1316,11 @@ function ProposalsPage() {
       setTitleTouched(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
       await Promise.all([loadList(1), getPointBalance().then(setPointBalance)]);
+      if (isMobileProposal) {
+        setMobileMode("list");
+        setMobileStep(1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     } catch (requestError) {
       const detail = requestError.response?.data?.detail;
       const detailCode = typeof detail === "string" ? detail : detail?.code;
@@ -1208,8 +1466,259 @@ function ProposalsPage() {
   }, [loading, notificationGenerationId, loadDocumentIntoWorkspace]);
 
   const changeZoom = (amount) => {
-    setPreviewZoom((current) => Math.min(1.25, Math.max(0.3, Number((current + amount).toFixed(2)))));
+    setPreviewZoom((current) => Math.min(1.3, Math.max(0.4, Number((current + amount).toFixed(2)))));
   };
+
+  const previewHasItem = Boolean(previewItem);
+  const previewHasShare = Boolean(previewItem?.share_uuid);
+  const isRemodelingPrompt = /리모델링/.test(selectedPrompt?.title || "");
+
+  const canvasGuideSteps = useMemo(() => {
+    if (!previewHasItem) return [];
+    const steps = [
+      {
+        target: "fullscreen",
+        title: "전체보기",
+        message: "새 창에서 큰 화면으로 보고서를 확인하고, PDF 인쇄 · 고화질 JPG 저장 · 편집 작업을 쾌적하게 진행할 수 있어요.",
+      },
+    ];
+    if (previewHasShare) {
+      steps.push({
+        target: "share",
+        title: "공유 링크",
+        message: "카카오톡이나 문자로 고객에게 바로 전달할 수 있는 전용 웹 보고서 링크와 미리보기 요약을 복사할 수 있어요.",
+      });
+    }
+    steps.push(
+      {
+        target: "canvas-toolbar-band",
+        iframeTextMatch: /EDIT\s*모드|편집\s*모드/i,
+        title: "기본 편집 (EDIT 모드)",
+        message: "문서 상단의 [EDIT 모드]를 열면 보고서 문구·수치 수정, 항목 정리, 현재 상태 저장 등 다양한 편집 작업을 바로 할 수 있어요.",
+        note: "A4 자동 맞춤 안내: 기본 편집 기능에서 페이지 용량을 초과하는 내용이 나오면 출력 시 A4 용지 크기에 맞게 자동으로 조정됩니다.",
+      },
+      {
+        target: "canvas-toolbar-band",
+        iframeTextMatch: /고급\s*편집/i,
+        title: "고급 편집 기능",
+        message: "[고급 편집]을 열면 섹션 구성 변경, 문단·표 세부 조정, 스타일 다듬기 등 더욱 세밀한 맞춤 편집 작업을 진행할 수 있어요.",
+      },
+    );
+    return steps;
+  }, [previewHasItem, previewHasShare]);
+
+  const reportListGuideSteps = useMemo(() => ([
+    {
+      target: "first-title",
+      title: "보고서 제목 클릭 · 상세 보기 & 환불 신청",
+      message: "최초로 생성된 보고서의 제목을 누르면 아래로 상세 영역이 확장되어 첨부파일과 진행 상태를 확인할 수 있고, 보고서에 문제가 있다면 [환불 요청]을 신청할 수 있어요.",
+      note: "환불 가능 기준: 보고서 내용상에 오류가 명백하거나, 레이아웃·내용이 심하게 깨진 경우에 환불을 신청하실 수 있습니다.",
+    },
+  ]), []);
+
+  const remodelingGuideSteps = useMemo(() => ([
+    {
+      target: "kb-pdf",
+      fallbackSelector: '[data-report-help="inputs"]',
+      title: "1. KB보장분석 PDF 첨부",
+      message: "고객의 기존 가입 내역이 담긴 KB보장분석 PDF 파일을 업로드해 주세요.",
+      actionLabel: "리모델링 리포트 영상 보기",
+      actionHref: REMODELING_VIDEO_URL,
+    },
+    {
+      target: "generated-doc",
+      fallbackSelector: '[data-report-help="inputs"]',
+      title: "2. 생성한 제안서 선택",
+      message: "보조개에서 미리 생성해 둔 신규 보험 가입제안서 보고서를 선택해 주세요. 아직 만든 제안서가 없다면 먼저 가입시킬 보험의 제안서 요약 보고서부터 생성해 주세요.",
+      actionLabel: "리모델링 리포트 영상 보기",
+      actionHref: REMODELING_VIDEO_URL,
+    },
+    {
+      target: "cancel-text",
+      fallbackSelector: '[data-report-help="inputs"]',
+      title: "3. 해지할 보험이 있는 경우",
+      message: "해지(정리)할 기존 보험이 있다면 KB보장분석 PDF를 열어 [가입상세페이지] 내용을 드래그해 복사한 뒤 이 입력칸에 붙여넣기 해 주세요.",
+      note: "해지할 보험이 없다면 입력칸을 비워두시면 됩니다. 기존 계약을 모두 유지한 채 보완하는 모드로 작성됩니다.",
+      actionLabel: "리모델링 리포트 영상 보기",
+      actionHref: REMODELING_VIDEO_URL,
+    },
+  ]), []);
+
+  const remodelingNoProposalGuideSteps = useMemo(() => ([
+    {
+      target: "generated-doc",
+      fallbackSelector: '[data-report-help="inputs"]',
+      title: "먼저 가입시킬 보험 제안서 요약부터 만들어 주세요",
+      message: "만들어진 제안서 보고서가 없는 상태에서는 리모델링 비교가 어렵습니다. 먼저 고객에게 가입시킬 신규 보험 제안서 PDF로 [제안서 요약 보고서]를 생성한 뒤, 리모델링 리포트에서 해당 제안서를 선택해 주세요.",
+      note: "진행 순서: ① 가입시킬 보험 제안서 요약 생성 → ② 리모델링 리포트에서 KB보장분석 PDF 첨부 + 생성한 제안서 선택",
+      actionLabel: "리모델링 리포트 영상 보기",
+      actionHref: REMODELING_VIDEO_URL,
+    },
+  ]), []);
+
+  useEffect(() => {
+    setCanvasGuideDismissed(hasSeenCanvasGuide(user?.id));
+    setReportListGuideDismissed(hasSeenReportListGuide(user?.id));
+    setRemodelingGuideDismissed(hasSeenRemodelingGuide(user?.id));
+    setRemodelingNoProposalGuideDismissed(hasSeenRemodelingNoProposalGuide(user?.id));
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!(canvasOpen && helpStep === null && previewHasItem && !canvasGuideDismissed && canvasGuideSteps.length > 0)) {
+      setCanvasGuideReady(false);
+      setCanvasGuideStep(0);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setCanvasGuideReady(true), 260);
+    return () => window.clearTimeout(timer);
+  }, [canvasOpen, helpStep, previewHasItem, canvasGuideDismissed, canvasGuideSteps.length]);
+
+  useEffect(() => {
+    if (!(
+      !loading
+      && !error
+      && Boolean(user?.id)
+      && items.length > 0
+      && !reportListGuideDismissed
+      && helpStep === null
+      && !announcementOpen
+      && !popupNoticeOpen
+      && !canvasOpen
+      && !remodelingNoProposalGuideOpen
+      && !(remodelingGuideArmed && isRemodelingPrompt && !remodelingGuideDismissed)
+      && !shareDialogOpen
+      && !application
+      && !promptPreviewOption
+      && !detail
+      && !failureModal
+    )) {
+      setReportListGuideReady(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setReportListGuideReady(true), 300);
+    return () => window.clearTimeout(timer);
+  }, [
+    loading,
+    error,
+    user?.id,
+    items.length,
+    reportListGuideDismissed,
+    helpStep,
+    announcementOpen,
+    popupNoticeOpen,
+    canvasOpen,
+    remodelingNoProposalGuideOpen,
+    remodelingGuideArmed,
+    isRemodelingPrompt,
+    remodelingGuideDismissed,
+    shareDialogOpen,
+    application,
+    promptPreviewOption,
+    detail,
+    failureModal,
+  ]);
+
+  useEffect(() => {
+    if (!(
+      !loading
+      && !error
+      && Boolean(user?.id)
+      && remodelingGuideArmed
+      && isRemodelingPrompt
+      && !remodelingGuideDismissed
+      && helpStep === null
+      && !announcementOpen
+      && !popupNoticeOpen
+      && !canvasOpen
+      && !remodelingNoProposalGuideOpen
+      && !shareDialogOpen
+      && !application
+      && !promptPreviewOption
+      && !detail
+      && !failureModal
+    )) {
+      setRemodelingGuideReady(false);
+      if (!isRemodelingPrompt) setRemodelingGuideStep(0);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setRemodelingGuideReady(true), 260);
+    return () => window.clearTimeout(timer);
+  }, [
+    loading,
+    error,
+    user?.id,
+    remodelingGuideArmed,
+    isRemodelingPrompt,
+    remodelingGuideDismissed,
+    helpStep,
+    announcementOpen,
+    popupNoticeOpen,
+    canvasOpen,
+    remodelingNoProposalGuideOpen,
+    shareDialogOpen,
+    application,
+    promptPreviewOption,
+    detail,
+    failureModal,
+  ]);
+
+  const dismissCanvasGuide = () => {
+    markCanvasGuideSeen(user?.id);
+    setCanvasGuideDismissed(true);
+    setCanvasGuideReady(false);
+    setCanvasGuideStep(0);
+  };
+
+  const replayCanvasGuide = () => {
+    if (!previewItem || !canvasGuideSteps.length) return;
+    setCanvasGuideStep(0);
+    setCanvasGuideDismissed(false);
+    setCanvasGuideReady(true);
+  };
+
+  const dismissReportListGuide = () => {
+    markReportListGuideSeen(user?.id);
+    setReportListGuideDismissed(true);
+    setReportListGuideReady(false);
+  };
+
+  const dismissRemodelingGuide = () => {
+    markRemodelingGuideSeen(user?.id);
+    setRemodelingGuideDismissed(true);
+    setRemodelingGuideReady(false);
+    setRemodelingGuideArmed(false);
+    setRemodelingGuideStep(0);
+  };
+
+  const dismissRemodelingNoProposalGuide = () => {
+    markRemodelingNoProposalGuideSeen(user?.id);
+    setRemodelingNoProposalGuideDismissed(true);
+    setRemodelingNoProposalGuideOpen(false);
+  };
+
+  useEffect(() => {
+    if (!canvasOpen || helpStep !== null) return undefined;
+    const updateWidth = () => {
+      const el = canvasStageRef.current;
+      if (!el) return;
+      const style = window.getComputedStyle(el);
+      const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      setCanvasStageWidth(Math.max(240, el.clientWidth - padX));
+    };
+    const frame = window.requestAnimationFrame(updateWidth);
+    const el = canvasStageRef.current;
+    const observer = el && typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateWidth) : null;
+    if (el) observer?.observe(el);
+    window.addEventListener("resize", updateWidth);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("resize", updateWidth);
+    };
+  }, [canvasOpen, helpStep, previewItem]);
+
+  const canvasFitScale = canvasStageWidth > 0 ? Math.min(1, canvasStageWidth / CANVAS_DOC_WIDTH) : 1;
+  const effectiveCanvasScale = Number(Math.max(0.3, canvasFitScale * previewZoom).toFixed(4));
 
   const openShareDialog = async (item) => {
     if (!item?.share_uuid) return;
@@ -1287,7 +1796,9 @@ function ProposalsPage() {
     const initialTab = defaultPromptTab(promptOptions);
     setPromptTab(initialTab);
     setPromptId(promptsForTab(promptOptions, initialTab)[0]?.id || "");
+    setRemodelingGuideArmed(false);
     setSelectedCategoryId(null);
+    setMobileStep(1);
     submissionKey.current = null;
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -1297,137 +1808,1061 @@ function ProposalsPage() {
   }
 
   return (
-    <Box ref={helpRootRef} sx={{ p: { xs: 1.75, sm: 2.5, lg: 3.5 }, width: "100%", maxWidth: 1440, mx: "auto", boxSizing: "border-box", overflowX: "hidden" }}>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, mb: 2.5 }}>
-        <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={1.5}>
-          <Box>
-            <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
-              <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 20, sm: 24 }, fontWeight: 900, letterSpacing: "-0.025em" }}>보고서 만들기</Typography>
-              <Button size="small" startIcon={<HelpOutlineRoundedIcon />} onClick={openHelpDialog}
-                sx={{ bgcolor: "background.default", px: 1, fontSize: 12, fontWeight: 800, borderRadius: "8px" }}>도움말 보기</Button>
-              <Button
-                size="small"
-                component={Link}
-                to="/help/faq#youtubeGalleryGrid"
-                data-report-help="guide-video"
-                startIcon={<PlayCircleFilledRoundedIcon />}
-                sx={{
-                  bgcolor: "#DC2626",
-                  color: "#fff",
-                  px: 1.4,
-                  py: 0.5,
-                  fontSize: 12,
-                  fontWeight: 900,
-                  borderRadius: "999px",
-                  boxShadow: "0 4px 12px rgba(220, 38, 38, 0.28)",
-                  "@keyframes videoGuidePulse": {
-                    "0%, 100%": { boxShadow: "0 4px 12px rgba(220, 38, 38, 0.28)" },
-                    "50%": { boxShadow: "0 0 0 5px rgba(220, 38, 38, 0.16), 0 6px 16px rgba(220, 38, 38, 0.36)" },
-                  },
-                  animation: "videoGuidePulse 2.8s ease-in-out infinite",
-                  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-                  "&:hover": { bgcolor: "#B91C1C" },
-                }}
-              >
-                기능 설명 영상
-                <Box
-                  component="span"
-                  sx={{
-                    ml: 0.75,
-                    px: 0.7,
-                    py: 0.1,
-                    borderRadius: 99,
-                    bgcolor: "rgba(255,255,255,0.22)",
-                    fontSize: 10,
-                    fontWeight: 800,
-                    lineHeight: 1.4,
-                  }}
-                >
-                  영상 가이드
-                </Box>
-              </Button>
-            </Stack>
-            <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 12, fontWeight: 500, lineHeight: 1.55 }}>
-              문서 유형을 선택하고 필요한 자료를 입력하면, 선택한 프롬프트로 문서를 생성합니다.
-            </Typography>
-          </Box>
-          <Button component={Link} to="/my-coins" startIcon={<KkomakIcon />} sx={{
-            flexShrink: 0, justifyContent: "flex-start", gap: 0.75, px: 1.5, py: 0.75, bgcolor: "#FFFBEB", color: "#854D0E",
-            border: "2px solid #FDE68A", borderRadius: "16px", fontWeight: 900, "&:hover": { bgcolor: "#FEF3C7" },
-          }}>
-            보유 {pointBalance.total_points.toLocaleString()}꼬막
-            <Box component="span" sx={{ ml: "auto", px: 0.75, borderRadius: 99, border: "1px solid #FCD34D", bgcolor: "white", fontSize: 10 }}>내역</Box>
-          </Button>
-        </Stack>
-      </Paper>
-
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, minmax(0, 1fr))" }, gap: { xs: 1.25, sm: 2 }, mb: 2 }}>
-        {WORKFLOW_STEPS.map(({ eyebrow, title: stepTitle, description, icon: StepIcon, color, background, border }, index) => (
-          <Paper
-            key={eyebrow}
-            variant="outlined"
-            component={index === 0 ? "div" : "button"}
-            type={index === 0 ? undefined : "button"}
-            onClick={index === 0 ? undefined : () => {
-              if (index === 2) setCanvasOpen(true);
-              else helpRootRef.current?.querySelector('[data-report-help="inputs"]')?.scrollIntoView({ block: "start" });
-            }}
-            sx={{ p: { xs: 1.75, sm: 2 }, display: "flex", alignItems: "center", gap: 1.5, textAlign: "left",
-              border: index === 0 ? "2px solid #03C75A" : undefined, cursor: index === 0 ? "default" : "pointer",
-              boxShadow: "0 2px 10px rgba(18, 19, 20, 0.03)",
-              "&:focus-visible": { outline: "2px solid #006E43", outlineOffset: 2 },
-              "&:hover": index === 0 ? undefined : { borderColor: "#03C75A" },
+    <Box ref={helpRootRef} sx={{ p: { xs: 1.75, sm: 2.5, lg: 3.5 }, width: "100%", maxWidth: showInlineVideoColumn ? 1720 : 1440, mx: "auto", boxSizing: "border-box", overflowX: "clip" }}>
+      <MobileCollapsibleInfo
+        title="보고서 만들기"
+        sx={{ mb: 1.5 }}
+        badge={(
+          <Link
+            to="/my-coins"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              padding: "2px 8px",
+              borderRadius: 99,
+              backgroundColor: "#FFFBEB",
+              border: "1px solid #FDE68A",
+              color: "#854D0E",
+              fontSize: 11,
+              fontWeight: 800,
+              textDecoration: "none",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
             }}
           >
-            <Box
+            {pointBalance.total_points.toLocaleString()}꼬막
+            {Boolean(pointBalance?.expiring_points && pointBalance?.next_expiration) && (
+              <Box component="span" sx={{ color: "#D97706", fontWeight: 900 }}>·만료예정</Box>
+            )}
+          </Link>
+        )}
+      >
+        <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, mb: 2.5 }}>
+          <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={1.5}>
+            <Box>
+              <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
+                <Typography variant="h4" component="h1" sx={{ fontSize: { xs: 20, sm: 24 }, fontWeight: 900, letterSpacing: "-0.025em" }}>보고서 만들기</Typography>
+                <Button size="small" startIcon={<HelpOutlineRoundedIcon />} onClick={openHelpDialog}
+                  sx={{ bgcolor: "background.default", px: 1, fontSize: 12, fontWeight: 800, borderRadius: "8px" }}>도움말 보기</Button>
+                {!showInlineVideoColumn && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    data-report-help="guide-video"
+                    startIcon={<PlayCircleFilledRoundedIcon />}
+                    onClick={showVideoColumn}
+                    sx={{
+                      borderColor: "rgba(220, 38, 38, 0.45)",
+                      color: "#B91C1C",
+                      bgcolor: "#FFF5F5",
+                      px: 1.25,
+                      fontSize: 12,
+                      fontWeight: 800,
+                      borderRadius: "999px",
+                      "&:hover": { borderColor: "#DC2626", bgcolor: "#FEE2E2" },
+                    }}
+                  >
+                    {isWideForVideoColumn ? "영상 컬럼 다시 보기" : "영상 가이드 열기"}
+                  </Button>
+                )}
+              </Stack>
+              <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 12, fontWeight: 500, lineHeight: 1.55 }}>
+                문서 유형을 선택하고 필요한 자료를 입력하면, 선택한 프롬프트로 문서를 생성합니다.
+              </Typography>
+            </Box>
+            <Button component={Link} to="/my-coins" startIcon={<KkomakIcon />} sx={{
+              flexShrink: 0, justifyContent: "flex-start", gap: 0.75, px: 1.5, py: 0.75, bgcolor: "#FFFBEB", color: "#854D0E",
+              border: "2px solid #FDE68A", borderRadius: "16px", fontWeight: 900, "&:hover": { bgcolor: "#FEF3C7" },
+            }}>
+              보유 {pointBalance.total_points.toLocaleString()}꼬막
+              <Box component="span" sx={{ ml: "auto", px: 0.75, borderRadius: 99, border: "1px solid #FCD34D", bgcolor: "white", fontSize: 10 }}>내역</Box>
+            </Button>
+          </Stack>
+        </Paper>
+
+        <ExpiringPoints balance={pointBalance} />
+      </MobileCollapsibleInfo>
+
+      {isMobileProposal && (
+        <Stack spacing={1.75} sx={{ pb: 3, minWidth: 0 }}>
+          <Paper
+            variant="outlined"
+            sx={{
+              p: 0.6,
+              borderRadius: 3,
+              bgcolor: "#F1F5F9",
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 0.6,
+            }}
+          >
+            {[
+              { key: "create", label: "보고서 만들기" },
+              {
+                key: "list",
+                label: `보고서 리스트 (${items.length})`,
+                hasActive: items.some((entry) => ACTIVE.has(entry.status)),
+              },
+            ].map((modeOption) => {
+              const active = mobileMode === modeOption.key;
+              return (
+                <Button
+                  key={modeOption.key}
+                  type="button"
+                  onClick={() => setMobileMode(modeOption.key)}
+                  sx={{
+                    minHeight: 40,
+                    borderRadius: 2.5,
+                    fontWeight: active ? 850 : 700,
+                    fontSize: 13.5,
+                    color: active ? "#006E43" : "#475569",
+                    bgcolor: active ? "#FFFFFF" : "transparent",
+                    border: "1px solid",
+                    borderColor: active ? "#03C75A" : "transparent",
+                    boxShadow: active ? "0 1px 4px rgba(15, 23, 42, 0.08)" : "none",
+                    gap: 0.75,
+                    "&:hover": { bgcolor: active ? "#FFFFFF" : "#E2E8F0" },
+                  }}
+                >
+                  {modeOption.label}
+                  {modeOption.hasActive && (
+                    <Box component="span" sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "#03C75A", flexShrink: 0 }} />
+                  )}
+                </Button>
+              );
+            })}
+          </Paper>
+
+          {previewItem && (
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<VisibilityOutlinedIcon />}
+              onClick={() => setCanvasOpen(true)}
               sx={{
-                width: { xs: 40, sm: 44 },
-                height: { xs: 40, sm: 44 },
-                borderRadius: "16px",
-                display: "grid",
-                placeItems: "center",
-                color: index === 0 ? "white" : color,
-                bgcolor: background,
-                border: `1px solid ${border}`,
-                flexShrink: 0,
+                borderRadius: 2.5,
+                fontWeight: 800,
+                bgcolor: "#ECFDF5",
+                borderColor: "#86EFAC",
+                color: "#006E43",
+                justifyContent: "space-between",
               }}
             >
-              <StepIcon />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="caption" sx={{ color, fontSize: 11, fontWeight: 900, textTransform: "uppercase" }}>{eyebrow}</Typography>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, color: "text.primary" }}>{stepTitle}</Typography>
-              <Typography variant="caption" color="text.secondary">{description}</Typography>
-            </Box>
-          </Paper>
-        ))}
-      </Box>
+              <Box component="span" noWrap sx={{ minWidth: 0, textAlign: "left" }}>
+                캔버스 열기 · {previewItem.title}
+              </Box>
+              <ChevronRightRoundedIcon fontSize="small" />
+            </Button>
+          )}
 
-      <Alert
-        severity="info"
-        action={<Chip label="스마트 매칭" size="small" color="info" sx={{
-          color: "white", background: "linear-gradient(135deg, #6B38FB, #4F46E5)", fontSize: 11, fontWeight: 900,
-        }} />}
-        sx={{
-          mb: 2,
-          border: "1px solid #DDD1FF",
-          background: "linear-gradient(90deg, #F5F3FF, #ECFDF5, #FFFFFF)",
-          color: "text.primary",
-          alignItems: "center",
-          fontSize: 12,
-          fontWeight: 700,
-          "& .MuiAlert-action": { display: "flex", alignItems: "center", pl: 1, mr: 0 },
-        }}
-      >
-        카테고리를 선택하시면 입력폼 상단의 추천 프롬프트가 실시간으로 재구성되며, [결과 미리보기]로 슬라이드를 확인할 수 있습니다.
-      </Alert>
+          {mobileMode === "create" && (
+            <>
+              <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 0.75 }}>
+                {[
+                  { step: 1, title: "1. 카테고리", disabled: false },
+                  { step: 2, title: "2. 프롬프트", disabled: false },
+                  { step: 3, title: "3. 자료 입력", disabled: !promptId },
+                ].map((stepMeta) => {
+                  const current = mobileStep === stepMeta.step;
+                  const completed = mobileStep > stepMeta.step;
+                  return (
+                    <Button
+                      key={stepMeta.step}
+                      type="button"
+                      variant={current ? "contained" : "outlined"}
+                      disabled={stepMeta.disabled}
+                      onClick={() => {
+                        setMobileStep(stepMeta.step);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      sx={{
+                        minWidth: 0,
+                        minHeight: 38,
+                        px: 0.75,
+                        borderRadius: 2.5,
+                        fontSize: 12,
+                        fontWeight: 800,
+                        whiteSpace: "nowrap",
+                        bgcolor: current ? "#03C75A" : completed ? "#ECFDF5" : "#FFFFFF",
+                        color: current ? "#FFFFFF" : completed ? "#006E43" : "text.secondary",
+                        borderColor: current ? "#03C75A" : completed ? "#86EFAC" : "divider",
+                        "&:hover": {
+                          bgcolor: current ? "#02B14F" : "#ECFDF5",
+                        },
+                      }}
+                    >
+                      {stepMeta.title}
+                    </Button>
+                  );
+                })}
+              </Box>
 
-      <ExpiringPoints balance={pointBalance} />
+              {mobileStep === 1 ? (
+                <Stack spacing={1.5}>
+                  <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1 }}>
+                    <Button
+                      variant={promptTab === "favorites" && selectedCategoryId === null ? "contained" : "outlined"}
+                      startIcon={<StarRoundedIcon sx={{ color: "#f59e0b" }} />}
+                      onClick={() => {
+                        setPromptTab("favorites");
+                        setSelectedCategoryId(null);
+                        setMobilePromptFilter("");
+                        setMobileStep(2);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      sx={{
+                        minHeight: 44,
+                        borderRadius: 2.5,
+                        fontWeight: 800,
+                        fontSize: 13,
+                        bgcolor: "#FFFFFF",
+                        color: "text.primary",
+                        borderColor: "divider",
+                        "&:hover": { bgcolor: "#FFFBEB", borderColor: "#F59E0B" },
+                      }}
+                    >
+                      즐겨찾기 ({promptOptions.filter((o) => o.is_favorite).length})
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      onClick={() => {
+                        setPromptTab("recommended");
+                        setSelectedCategoryId(null);
+                        setMobilePromptFilter("");
+                        setMobileStep(2);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      sx={{
+                        minHeight: 44,
+                        borderRadius: 2.5,
+                        fontWeight: 800,
+                        fontSize: 13,
+                        bgcolor: "#FFFFFF",
+                        color: brand.accentInk,
+                        borderColor: "divider",
+                        "&:hover": { bgcolor: "#ECFDF5", borderColor: "#03C75A" },
+                      }}
+                    >
+                      전체 프롬프트 ({promptOptions.length})
+                    </Button>
+                  </Box>
 
+                  <Paper
+                    component="form"
+                    variant="outlined"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      setPromptTab("recommended");
+                      setSelectedCategoryId(null);
+                      setMobileStep(2);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    sx={{ p: 1, borderRadius: 3, display: "flex", gap: 0.75, alignItems: "center" }}
+                  >
+                    <TextField
+                      size="small"
+                      fullWidth
+                      placeholder="프롬프트 이름으로 바로 찾기"
+                      value={mobilePromptFilter}
+                      onChange={(e) => setMobilePromptFilter(e.target.value)}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <SearchRoundedIcon fontSize="small" />
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                    <Button type="submit" variant="contained" size="small" sx={{ minHeight: 38, px: 2, borderRadius: 2, flexShrink: 0 }}>
+                      검색
+                    </Button>
+                  </Paper>
+
+                  <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 3 }}>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.25 }}>
+                      <Stack direction="row" spacing={0.75} alignItems="center">
+                        <FolderOpenRoundedIcon color="primary" fontSize="small" />
+                        <Typography variant="subtitle2" fontWeight={850}>보험 카테고리 전체</Typography>
+                      </Stack>
+                      <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                        눌러서 바로 선택
+                      </Typography>
+                    </Stack>
+
+                    <Box
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                        gridAutoFlow: "row dense",
+                        gap: 1,
+                      }}
+                    >
+                      {categoryGroups.map((group) => {
+                        const groupSelected = group.children.some((child) => child.id === selectedCategoryId);
+                        const compact = isCompactCategoryGroup(group);
+                        const accent = CATEGORY_ACCENTS[group.name] || "#03C75A";
+                        return (
+                          <Paper
+                            key={group.id}
+                            variant="outlined"
+                            sx={{
+                              gridColumn: compact ? "span 1" : "1 / -1",
+                              p: 1.15,
+                              borderRadius: 2.5,
+                              borderColor: groupSelected ? brand.accent : "divider",
+                              bgcolor: groupSelected ? "rgba(236, 253, 245, 0.55)" : "#FFFFFF",
+                            }}
+                          >
+                            <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.75 }}>
+                              <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: accent, flexShrink: 0 }} />
+                              <Typography variant="caption" fontWeight={850} sx={{ fontSize: 12.5, color: groupSelected ? brand.accentInk : "text.primary", lineHeight: 1.25 }}>
+                                {group.name}
+                              </Typography>
+                            </Stack>
+                            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.6 }}>
+                              {group.children.map((child) => {
+                                const selected = selectedCategoryId === child.id;
+                                return (
+                                  <Box
+                                    key={child.id}
+                                    component="button"
+                                    type="button"
+                                    onClick={() => {
+                                      setPromptTab("recommended");
+                                      setSelectedCategoryId(child.id);
+                                      setMobilePromptFilter("");
+                                      setMobileStep(2);
+                                      window.scrollTo({ top: 0, behavior: "smooth" });
+                                    }}
+                                    sx={{
+                                      appearance: "none",
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      px: 1.15,
+                                      py: 0.5,
+                                      minHeight: 34,
+                                      borderRadius: "8px",
+                                      border: "1px solid",
+                                      borderColor: selected ? brand.accentInk : "#DCE2E8",
+                                      bgcolor: selected ? brand.accentInk : "#F8FAFC",
+                                      color: selected ? "#FFFFFF" : "text.primary",
+                                      fontFamily: "inherit",
+                                      fontSize: 12.5,
+                                      fontWeight: selected ? 800 : 650,
+                                      lineHeight: 1.25,
+                                      wordBreak: "keep-all",
+                                      textAlign: "left",
+                                      cursor: "pointer",
+                                      "&:hover": {
+                                        bgcolor: selected ? brand.deep : brand.tint,
+                                        borderColor: brand.accent,
+                                        color: selected ? "#FFFFFF" : brand.accentInk,
+                                      },
+                                    }}
+                                  >
+                                    {child.name}
+                                  </Box>
+                                );
+                              })}
+                            </Box>
+                          </Paper>
+                        );
+                      })}
+                      {!categoryGroups.length && (
+                        <Alert severity="info" sx={{ gridColumn: "1 / -1" }}>등록된 프롬프트 카테고리가 없습니다.</Alert>
+                      )}
+                    </Box>
+                  </Paper>
+                </Stack>
+              ) : mobileStep === 2 ? (
+                <Stack spacing={1.5}>
+                  <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 3, bgcolor: "#F8FAFC" }}>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 750, display: "block" }}>
+                          선택된 카테고리
+                        </Typography>
+                        <Typography variant="body2" fontWeight={850} noWrap>
+                          {selectedCategory
+                            ? `${selectedCategory.parentName} · ${selectedCategory.name}`
+                            : promptTab === "favorites"
+                              ? "즐겨찾기 프롬프트"
+                              : "전체 프롬프트"}
+                        </Typography>
+                      </Box>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => {
+                          setMobileStep(1);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        sx={{ flexShrink: 0, bgcolor: "#FFFFFF", borderRadius: 2 }}
+                      >
+                        카테고리 변경
+                      </Button>
+                    </Stack>
+                  </Paper>
+
+                  <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 3 }}>
+                    <Stack spacing={1.25}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+                        <Tabs
+                          value={promptTab}
+                          onChange={changePromptTab}
+                          aria-label="프롬프트 목록"
+                          variant="scrollable"
+                          scrollButtons={false}
+                          sx={{
+                            minWidth: 0,
+                            flex: 1,
+                            minHeight: 36,
+                            "& .MuiTabs-indicator": { display: "none" },
+                            "& .MuiTabs-list": { gap: 0.75 },
+                            "& .MuiTab-root": { minHeight: 34, px: 1.5, fontSize: 12.5, fontWeight: 850, borderRadius: 99, bgcolor: "background.default" },
+                            "& .MuiTab-root.Mui-selected": { color: "#00452B", bgcolor: "#D1FAE5" },
+                          }}
+                        >
+                          <Tab value="favorites" label="즐겨찾기" icon={<StarRoundedIcon fontSize="small" sx={{ color: "#f59e0b" }} />} iconPosition="start" />
+                          <Tab value="recommended" label="추천 프롬프트" />
+                        </Tabs>
+                        <Chip label={`${mobileFilteredPrompts.length}개`} size="small" color="primary" variant="outlined" sx={{ flexShrink: 0 }} />
+                      </Stack>
+
+                      <TextField
+                        size="small"
+                        fullWidth
+                        placeholder="프롬프트 이름 또는 설명 검색"
+                        value={mobilePromptFilter}
+                        onChange={(e) => setMobilePromptFilter(e.target.value)}
+                        InputProps={{
+                          startAdornment: (
+                            <InputAdornment position="start">
+                              <SearchRoundedIcon fontSize="small" />
+                            </InputAdornment>
+                          ),
+                          endAdornment: mobilePromptFilter ? (
+                            <InputAdornment position="end">
+                              <IconButton size="small" aria-label="검색어 지우기" onClick={() => setMobilePromptFilter("")}>
+                                <CloseRoundedIcon fontSize="small" />
+                              </IconButton>
+                            </InputAdornment>
+                          ) : null,
+                        }}
+                      />
+
+                      <Stack spacing={1.1}>
+                        {mobileFilteredPrompts.map((option, index) => {
+                          const selected = promptId === option.id;
+                          return (
+                            <Paper
+                              key={option.id}
+                              variant="outlined"
+                              onClick={() => {
+                                if (promptId !== option.id || selectedReport) {
+                                  clearReportSelection();
+                                }
+                                setPromptId(option.id);
+                                setRemodelingGuideArmed(/리모델링/.test(option.title || ""));
+                                submissionKey.current = null;
+                              }}
+                              sx={{
+                                p: 1.4,
+                                borderRadius: 3,
+                                borderWidth: selected ? 2 : 1,
+                                borderColor: selected ? "#03C75A" : "divider",
+                                bgcolor: selected ? "#F0FDF4" : "background.paper",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={0.75}>
+                                <Stack direction="row" alignItems="flex-start" gap={0.65} sx={{ minWidth: 0, flex: 1 }}>
+                                  <Chip
+                                    label={`${index + 1}순위`}
+                                    size="small"
+                                    sx={{ ...(index < 3 && { bgcolor: "#F04452", color: "white" }), height: 22, fontSize: 10.5, fontWeight: 850, borderRadius: "6px", flexShrink: 0, mt: 0.1 }}
+                                  />
+                                  <IconButton
+                                    size="small"
+                                    aria-label={`${option.title} ${option.is_favorite ? "즐겨찾기 해제" : "즐겨찾기 등록"}`}
+                                    disabled={favoriteSavingId !== null || !promptOptions.some((item) => item.id === option.id)}
+                                    onClick={(event) => { event.stopPropagation(); toggleFavorite(option); }}
+                                    sx={{ p: 0.25, color: option.is_favorite ? "#f59e0b" : "text.disabled", flexShrink: 0 }}
+                                  >
+                                    {favoriteSavingId === option.id ? <CircularProgress size={16} /> : option.is_favorite ? <StarRoundedIcon fontSize="small" /> : <StarBorderRoundedIcon fontSize="small" />}
+                                  </IconButton>
+                                  <Typography variant="body2" fontWeight={850} sx={{ minWidth: 0, flex: 1, overflowWrap: "anywhere", pt: 0.1 }}>
+                                    {option.title} <Typography component="span" variant="caption" color="text.secondary">v{option.current_version_no}</Typography>
+                                  </Typography>
+                                </Stack>
+                                <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }} onClick={(event) => event.stopPropagation()}>
+                                  <PreviewIconButton
+                                    variant="detailed"
+                                    title={option.preview_image_available ? "결과 미리보기" : "미리보기 없음"}
+                                    ariaLabel={`${option.title} 결과 미리보기`}
+                                    disabled={!option.preview_image_available}
+                                    onClick={(event) => { event.stopPropagation(); openPromptPreview(option, "detailed"); }}
+                                  />
+                                  {option.simple_template_available && (
+                                    <PreviewIconButton
+                                      variant="simple"
+                                      title={(option.simple_preview_image_available || option.simple_preview_html_available) ? "간소화 미리보기" : "간소화 미리보기 없음"}
+                                      ariaLabel={`${option.title} 간소화 미리보기`}
+                                      disabled={!option.simple_preview_image_available && !option.simple_preview_html_available}
+                                      onClick={(event) => { event.stopPropagation(); openPromptPreview(option, "simple"); }}
+                                    />
+                                  )}
+                                </Stack>
+                              </Stack>
+                              {option.description && (
+                                <PromptCardDescription key={`${option.id}:${option.description}`} description={option.description} />
+                              )}
+                              <Stack direction="row" alignItems="center" gap={0.6} flexWrap="wrap" sx={{ mt: 0.75 }}>
+                                <Chip icon={<KkomakIcon size={16} />} label={`${option.point_cost.toLocaleString()}꼬막`} size="small" color="warning" variant="outlined" />
+                                {option.simple_template_available && (
+                                  <Chip label="간소화 BETA" size="small" color="success" variant="outlined" />
+                                )}
+                                <PromptCardCategories key={option.id} categories={option.categories} />
+                              </Stack>
+                              {selected && (
+                                <Button
+                                  fullWidth
+                                  variant="contained"
+                                  size="small"
+                                  endIcon={<ArrowForwardRoundedIcon />}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    setMobileStep(3);
+                                    window.scrollTo({ top: 0, behavior: "smooth" });
+                                  }}
+                                  sx={{ mt: 1.25, borderRadius: 2, fontWeight: 850, minHeight: 38 }}
+                                >
+                                  이 프롬프트로 자료 입력하기
+                                </Button>
+                              )}
+                            </Paper>
+                          );
+                        })}
+                        {!mobileFilteredPrompts.length && (
+                          <Alert severity="info">
+                            {promptTab === "favorites" && !tabPromptOptions.length
+                              ? "즐겨찾기한 프롬프트가 없습니다. 추천 프롬프트에서 별표를 눌러 등록해 주세요."
+                              : "조건에 맞는 프롬프트가 없습니다."}
+                          </Alert>
+                        )}
+                      </Stack>
+                    </Stack>
+                  </Paper>
+
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 1.5,
+                      borderRadius: 3,
+                      bgcolor: "#FFFFFF",
+                    }}
+                  >
+                    <Stack direction="row" alignItems="center" gap={1}>
+                      <Button
+                        variant="outlined"
+                        startIcon={<ArrowBackRoundedIcon />}
+                        onClick={() => {
+                          setMobileStep(1);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        sx={{ flexShrink: 0, borderRadius: 2.5, minHeight: 42, px: 1.75 }}
+                      >
+                        카테고리
+                      </Button>
+                      <Button
+                        fullWidth
+                        variant="contained"
+                        disabled={!promptId}
+                        endIcon={<ArrowForwardRoundedIcon />}
+                        onClick={() => {
+                          setMobileStep(3);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        sx={{ borderRadius: 2.5, fontWeight: 850, minHeight: 42 }}
+                      >
+                        다음: 자료 입력
+                      </Button>
+                    </Stack>
+                  </Paper>
+                </Stack>
+              ) : (
+                <Stack spacing={1.5}>
+                  {selectedPrompt && (
+                    <Paper variant="outlined" sx={{ p: 1.4, borderRadius: 3, bgcolor: "#ECFDF5", borderColor: "#86EFAC" }}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="caption" sx={{ color: "#006E43", fontWeight: 800, display: "block" }}>
+                            선택된 프롬프트 · {selectedPointCost.toLocaleString()}꼬막
+                          </Typography>
+                          <Typography variant="subtitle2" fontWeight={850} noWrap>
+                            {selectedPrompt.title} v{selectedPrompt.current_version_no}
+                          </Typography>
+                        </Box>
+                        <Button size="small" variant="outlined" onClick={() => setMobileStep(2)} sx={{ flexShrink: 0, bgcolor: "#fff", borderRadius: 2 }}>
+                          변경
+                        </Button>
+                      </Stack>
+                    </Paper>
+                  )}
+
+                  <Paper variant="outlined" sx={{ p: 1.75, borderRadius: 3 }}>
+                    {user?.role === "ADMIN" && Boolean(promptOption?.versions?.length) && selectedPrompt && (
+                      <TextField
+                        select
+                        fullWidth
+                        size="small"
+                        label="생성 버전"
+                        disabled={working}
+                        value={selectedPrompt.current_version_id}
+                        sx={{ mb: 2 }}
+                        onChange={(event) => {
+                          setVersionChoice({ promptId, versionId: Number(event.target.value) });
+                          setFiles([]);
+                          clearReportSelection();
+                        }}
+                      >
+                        {promptOption.versions.map((version) => (
+                          <MenuItem key={version.id} value={version.id}>
+                            v{version.version_no} · {version.template_based ? "템플릿" : "HTML 전체"}
+                            {version.simple_template_available ? " · 간소화" : ""}
+                            {version.id === promptOption.published_version_id ? " · 제공 중" : ""}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
+
+                    {selectedPrompt?.simple_template_available && (
+                      <Paper variant="outlined" sx={{ p: 1.25, mb: 2, borderRadius: 2.5, bgcolor: "#F8FAFC" }}>
+                        <FormControl component="fieldset" disabled={working} sx={{ width: "100%" }}>
+                          <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mb: 1 }}>
+                            <Typography component="legend" variant="subtitle2" fontWeight={800}>보고서 버전 선택</Typography>
+                            <PreviewIconButton
+                              variant="simple"
+                              title={(selectedPrompt.simple_preview_image_available || selectedPrompt.simple_preview_html_available)
+                                ? "간소화 버전 미리보기"
+                                : "간소화 버전 미리보기 없음"}
+                              ariaLabel={`${selectedPrompt.title} 간소화 버전 미리보기`}
+                              disabled={!selectedPrompt.simple_preview_image_available && !selectedPrompt.simple_preview_html_available}
+                              onClick={() => openPromptPreview(selectedPrompt, "simple", selectedPrompt.current_version_id)}
+                            />
+                          </Stack>
+                          <RadioGroup
+                            value={reportVariant}
+                            onChange={(event) => {
+                              setReportVariant(event.target.value);
+                              submissionKey.current = null;
+                            }}
+                            sx={{ display: "grid", gridTemplateColumns: "1fr", gap: 1 }}
+                          >
+                            <Paper variant="outlined" sx={{ px: 1.25, py: 0.75, borderRadius: 2, borderWidth: reportVariant === "detailed" ? 2 : 1, borderColor: reportVariant === "detailed" ? "primary.main" : "divider", bgcolor: reportVariant === "detailed" ? "#ECFDF5" : "background.paper" }}>
+                              <FormControlLabel
+                                value="detailed"
+                                control={<Radio size="small" />}
+                                sx={{ m: 0, width: "100%" }}
+                                label={<Typography variant="body2" fontWeight={800}>상세 버전 (기본)</Typography>}
+                              />
+                            </Paper>
+                            <Paper variant="outlined" sx={{ px: 1.25, py: 0.75, borderRadius: 2, borderWidth: reportVariant === "simple" ? 2 : 1, borderColor: reportVariant === "simple" ? "success.main" : "divider", bgcolor: reportVariant === "simple" ? "#ECFDF5" : "background.paper" }}>
+                              <FormControlLabel
+                                value="simple"
+                                control={<Radio size="small" color="success" />}
+                                sx={{ m: 0, width: "100%" }}
+                                label={<Typography variant="body2" fontWeight={800}>간소화 버전 (BETA)</Typography>}
+                              />
+                            </Paper>
+                          </RadioGroup>
+                          {reportVariant === "simple" && selectedPrompt?.simple_options_configurable && (
+                            <Box sx={{ mt: 1.25, p: 1.25, borderRadius: 1.5, bgcolor: "#fff", border: "1px dashed rgba(21,128,61,0.35)" }}>
+                              <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mb: 0.5 }}>
+                                <Typography variant="caption" fontWeight={800} sx={{ color: "#15803d" }}>포함할 항목 선택</Typography>
+                                {activeSimpleOptionSpecs.some((item) => (simpleOptions[item.key] ?? (typeof item.default === "boolean" ? item.default : true)) === false) && (
+                                  <Button
+                                    size="small"
+                                    disabled={working}
+                                    onClick={() => {
+                                      setSimpleOptions(buildAllCheckedSimpleOptions(activeSimpleOptionSpecs));
+                                      submissionKey.current = null;
+                                    }}
+                                    sx={{ minWidth: "auto", px: 0.75, py: 0, fontSize: "0.72rem", fontWeight: 700 }}
+                                  >
+                                    전체 선택
+                                  </Button>
+                                )}
+                              </Stack>
+                              <Stack>
+                                {activeSimpleOptionSpecs.map((item) => (
+                                  <FormControlLabel
+                                    key={item.key}
+                                    sx={{ m: 0 }}
+                                    control={(
+                                      <Checkbox
+                                        size="small"
+                                        color="success"
+                                        disabled={working}
+                                        checked={simpleOptions[item.key] ?? (typeof item.default === "boolean" ? item.default : true)}
+                                        onChange={(event) => {
+                                          const checked = event.target.checked;
+                                          setSimpleOptions((current) => ({ ...current, [item.key]: checked }));
+                                          submissionKey.current = null;
+                                        }}
+                                      />
+                                    )}
+                                    label={<Typography variant="caption" fontWeight={600}>{item.label}</Typography>}
+                                  />
+                                ))}
+                              </Stack>
+                            </Box>
+                          )}
+                        </FormControl>
+                      </Paper>
+                    )}
+
+                    {customInputs ? (
+                      <PromptInputForm
+                        maxInputFiles={maxInputFiles}
+                        fields={inputSchema}
+                        values={inputValues}
+                        uploads={fieldUploads}
+                        pdfPasswords={pdfPasswords}
+                        documents={fieldDocuments}
+                        documentOptions={generatedDocumentOptions}
+                        disabled={working}
+                        onValue={(key, value) => {
+                          setInputValues((current) => ({ ...current, [key]: value }));
+                          clearReportSelection();
+                          submissionKey.current = null;
+                        }}
+                        onFiles={(key, selected) => {
+                          const field = inputSchema.find((item) => item.key === key);
+                          const documentCount = Object.values(fieldDocuments).reduce((sum, documents) => sum + documents.length, 0);
+                          const total = Object.entries(fieldUploads).reduce(
+                            (sum, [id, list]) => sum + (id === key ? 0 : list.length),
+                            selected.length + documentCount,
+                          );
+                          if (selected.length > field.max_files || total > maxInputFiles) {
+                            setError(`항목별 첨부 개수와 전체 입력 자료 최대 ${maxInputFiles}개 제한을 확인해 주세요.`);
+                            return;
+                          }
+                          if (selected.some((file) => !acceptsFile(field, file) || file.size > MAX_FILE_BYTES)) {
+                            setError(`${fileTypeLabel(field)} 파일만 가능하며 파일당 크기는 100MB 이하여야 합니다.`);
+                            return;
+                          }
+                          setError("");
+                          setFieldUploads((current) => ({ ...current, [key]: selected }));
+                          if (
+                            isRemodelingPrompt
+                            && generatedDocumentOptions.length === 0
+                            && !remodelingNoProposalGuideDismissed
+                            && selected.some((file) => /\.pdf$/i.test(file.name) || file.type === "application/pdf")
+                          ) {
+                            setRemodelingNoProposalGuideOpen(true);
+                          }
+                          clearReportSelection();
+                          const firstFile = selected[0];
+                          if (firstFile && !titleTouched) {
+                            setTitle(firstFile.name.replace(/\.[^.]+$/, ""));
+                          }
+                          submissionKey.current = null;
+                        }}
+                        onDocuments={(key, selected) => {
+                          const field = inputSchema.find((item) => item.key === key);
+                          const otherFileCount = Object.values(fieldUploads).reduce((sum, list) => sum + list.length, 0);
+                          const otherDocumentCount = Object.entries(fieldDocuments).reduce(
+                            (sum, [id, documents]) => sum + (id === key ? 0 : documents.length),
+                            0,
+                          );
+                          if (selected.length > field.max_files || otherFileCount + otherDocumentCount + selected.length > maxInputFiles) {
+                            setError(`항목별 선택 개수와 전체 입력 자료 최대 ${maxInputFiles}개 제한을 확인해 주세요.`);
+                            return;
+                          }
+                          setError("");
+                          setFieldDocuments((current) => ({ ...current, [key]: selected }));
+                          clearReportSelection();
+                          submissionKey.current = null;
+                        }}
+                      />
+                    ) : (
+                      <>
+                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.25 }}>
+                          <CloudUploadRoundedIcon color="primary" fontSize="small" />
+                          <Typography variant="subtitle2" fontWeight={800}>PDF·이미지·HTML·엑셀 첨부</Typography>
+                        </Stack>
+                        <Paper
+                          component="label"
+                          variant="outlined"
+                          sx={{
+                            p: 1.75,
+                            borderRadius: 3,
+                            borderStyle: "dashed",
+                            borderWidth: 2,
+                            borderColor: files.length ? "success.main" : "divider",
+                            bgcolor: files.length ? "rgba(22, 163, 74, 0.06)" : "background.default",
+                            cursor: working ? "not-allowed" : "pointer",
+                            opacity: working ? 0.6 : 1,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: 1,
+                          }}
+                        >
+                          <CloudUploadRoundedIcon color="primary" />
+                          <Box>
+                            <Typography variant="body2" fontWeight={750}>PDF·이미지·HTML·엑셀 선택</Typography>
+                            <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                              최대 {maxInputFiles}개 · 파일당 100MB
+                            </Typography>
+                          </Box>
+                          <input ref={fileInputRef} hidden type="file" accept={fileAccept({})} multiple disabled={working} onChange={chooseFiles} />
+                        </Paper>
+                        <Stack spacing={0.75} sx={{ mt: 1.25 }}>
+                          {files.map((file, index) => (
+                            <Stack key={`${file.name}-${file.lastModified}-${index}`} spacing={0.75}>
+                              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ px: 1.25, py: 0.75, borderRadius: 1.5, bgcolor: "action.hover" }}>
+                                <Typography variant="caption" noWrap sx={{ minWidth: 0, mr: 1, flex: 1 }}>
+                                  <b>{fileTypeLabel({ file_types: [/[.](jpe?g|png|webp)$/i.test(file.name) ? "image" : /[.]html?$/i.test(file.name) ? "html" : "pdf"] })}</b> {file.name} · {formatBytes(file.size)}
+                                </Typography>
+                                <Button size="small" color="error" disabled={working} onClick={() => { setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index)); submissionKey.current = null; }}>제거</Button>
+                              </Stack>
+                              <PdfPasswordInput file={file} state={pdfPasswords.stateFor(file)} onChange={pdfPasswords.setPassword} disabled={working} />
+                            </Stack>
+                          ))}
+                        </Stack>
+                      </>
+                    )}
+
+                    <TextField
+                      fullWidth
+                      size="small"
+                      label="문서 제목"
+                      value={title}
+                      disabled={working}
+                      inputProps={{ maxLength: 300 }}
+                      onChange={(event) => {
+                        setTitle(event.target.value);
+                        setTitleTouched(true);
+                        submissionKey.current = null;
+                      }}
+                      sx={{ mt: 2 }}
+                    />
+                    <Box sx={{ mt: 2 }}>
+                      <ProposalCustomerField
+                        value={customerId}
+                        disabled={working}
+                        onCustomersLoaded={registerLoadedCustomers}
+                        onChange={(id) => {
+                          setCustomerId(id);
+                          submissionKey.current = null;
+                        }}
+                      />
+                    </Box>
+                  </Paper>
+
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 1.5,
+                      borderRadius: 3,
+                      bgcolor: "#FFFFFF",
+                    }}
+                  >
+                    <Stack direction="row" spacing={1}>
+                      <Button
+                        variant="outlined"
+                        startIcon={<ArrowBackRoundedIcon />}
+                        disabled={working}
+                        onClick={() => {
+                          setMobileStep(2);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        sx={{ flexShrink: 0, borderRadius: 2.5, minHeight: 44 }}
+                      >
+                        이전
+                      </Button>
+                      <Button
+                        fullWidth
+                        variant="contained"
+                        onClick={submit}
+                        disabled={working || !promptId || !filteredPromptOptions.length || pointBalance.total_points < selectedPointCost}
+                        startIcon={working ? <CircularProgress size={16} color="inherit" /> : <AutoAwesomeRoundedIcon />}
+                        sx={{ ...reportHero, borderRadius: 2.5, fontWeight: 900, minHeight: 44, fontSize: 14.5 }}
+                      >
+                        {working
+                          ? "등록 중..."
+                          : pointBalance.total_points < selectedPointCost
+                            ? `꼬막 부족 (${selectedPointCost.toLocaleString()}꼬막 필요)`
+                            : `보고서 생성 · ${selectedPointCost.toLocaleString()}꼬막`}
+                      </Button>
+                    </Stack>
+                  </Paper>
+                </Stack>
+              )}
+            </>
+          )}
+
+          {mobileMode === "list" && (
+            <Paper variant="outlined" sx={{ p: 1.75, borderRadius: 3 }}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} sx={{ mb: 1.5, pb: 1, borderBottom: 1, borderColor: "divider" }}>
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <Typography variant="h6" fontWeight={850}>보고서 리스트</Typography>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<AddRoundedIcon />}
+                    onClick={() => {
+                      resetWorkspace();
+                      setMobileMode("create");
+                    }}
+                  >
+                    신규
+                  </Button>
+                </Stack>
+                <Stack direction="row" spacing={0.5} alignItems="center">
+                  <Button size="small" variant={includeFailed ? "contained" : "outlined"} onClick={toggleFailedItems}>
+                    {includeFailed ? "실패 포함 중" : "실패 포함"}
+                  </Button>
+                  <IconButton size="small" aria-label="보고서 목록 새로고침" onClick={() => loadList(page)}>
+                    <RefreshRoundedIcon fontSize="small" />
+                  </IconButton>
+                </Stack>
+              </Stack>
+
+              <Stack component="form" direction="row" spacing={0.75} sx={{ mb: 1.75 }} onSubmit={(event) => { event.preventDefault(); searchReports(draftListQuery); }}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  label="보고서 검색"
+                  placeholder="제목·고객·프롬프트 검색"
+                  value={draftListQuery}
+                  inputProps={{ maxLength: 100 }}
+                  onChange={(event) => setDraftListQuery(event.target.value)}
+                />
+                <Button type="submit" variant="outlined" sx={{ flexShrink: 0 }}>검색</Button>
+                {listQuery && <Button size="small" onClick={() => { setDraftListQuery(""); searchReports(""); }}>초기화</Button>}
+              </Stack>
+
+              {!items.length && (
+                <Typography color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
+                  {listQuery ? "검색 결과가 없습니다." : "생성한 보고서가 없습니다."}
+                </Typography>
+              )}
+
+              <Stack spacing={1.25}>
+                {items.map((item) => (
+                  <Paper
+                    key={item.id}
+                    variant="outlined"
+                    sx={{
+                      p: 1.5,
+                      borderRadius: 2.5,
+                      bgcolor: (selectedReport?.id ?? previewItem?.id) === item.id ? "primary.light" : "#FFFFFF",
+                      borderColor: (selectedReport?.id ?? previewItem?.id) === item.id ? "var(--bojogae-accent-ink)" : "divider",
+                    }}
+                  >
+                    <Stack spacing={0.75}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
+                        <Typography
+                          component="button"
+                          type="button"
+                          variant="subtitle2"
+                          onClick={() => toggleReportDetail(item)}
+                          sx={{ p: 0, border: 0, background: "none", font: "inherit", fontWeight: 850, textAlign: "left", overflowWrap: "anywhere", flex: 1, cursor: "pointer" }}
+                        >
+                          {item.title}
+                        </Typography>
+                        <Chip size="small" color={statusColor(item.status)} label={STATUS_LABELS[item.status] || item.status} sx={{ flexShrink: 0 }} />
+                      </Stack>
+                      {item.customer_id && (
+                        <Chip
+                          size="small"
+                          component={Link}
+                          to={`/crm/customers/${item.customer_id}?tab=files`}
+                          clickable
+                          icon={<PersonOutlineRoundedIcon sx={{ fontSize: "14px !important", color: "#006E43 !important" }} />}
+                          label={customerNames[item.customer_id] || `고객 #${item.customer_id}`}
+                          sx={{ alignSelf: "flex-start", bgcolor: "#ECFDF5", color: "#006E43", fontWeight: 750 }}
+                        />
+                      )}
+                      {item.summary && (
+                        <Typography variant="body2" sx={{ fontWeight: 650, color: "#1E293B", fontSize: 12.5 }}>
+                          {item.summary}
+                        </Typography>
+                      )}
+                      <Typography variant="caption" color="text.secondary">
+                        {item.prompt_title} · {formatDate(item.created_at)}{item.point_status === "REFUNDED" ? " · 꼬막 반환" : ""}
+                      </Typography>
+                      {item.error_message && <Typography color="error" variant="caption">{item.error_message}</Typography>}
+
+                      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap justifyContent="flex-end" sx={{ pt: 0.75, borderTop: "1px solid #F1F5F9" }}>
+                        <Button size="small" onClick={() => showFiles(item)}>파일</Button>
+                        <Button size="small" variant={isCompletedStatus(item.status) ? "contained" : "outlined"} startIcon={<VisibilityOutlinedIcon />} onClick={() => openPreview(item)}>
+                          열기
+                        </Button>
+                        {isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0) ? (
+                          <Button size="small" component={item.contract_id ? Link : undefined} to={item.contract_id ? `/crm/contracts/${item.contract_id}` : undefined} disabled={!item.contract_id} startIcon={<TaskAltRoundedIcon />} sx={applicationCompletedButtonStyle}>
+                            청약 완료
+                          </Button>
+                        ) : isCompletedStatus(item.status) && Boolean(item.is_contract_application_enabled) && (
+                          <Button size="small" startIcon={<AutoAwesomeRoundedIcon />} sx={applicationButtonStyle} disabled={!item.customer_id || !!application?.loading} onClick={() => prepareApplication(item)}>
+                            청약
+                          </Button>
+                        )}
+                        {ACTIVE.has(item.status) && <Button size="small" color="warning" onClick={() => runAction("cancel", item)}>취소</Button>}
+                        {item.status === "FAILED" && item.retryable && <Button size="small" onClick={() => runAction("retry", item)}>재시도</Button>}
+                        {!ACTIVE.has(item.status) && <Button size="small" color="error" onClick={() => runAction("delete", item)}>삭제</Button>}
+                      </Stack>
+
+                      {selectedReport?.id === item.id && (
+                        <Paper variant="outlined" sx={{ p: 1.5, mt: 0.75, borderRadius: 2, bgcolor: "#F8FAFC" }}>
+                          <Stack spacing={1.25}>
+                            <Stack direction="row" justifyContent="space-between" alignItems="center">
+                              <Typography variant="subtitle2" fontWeight={800}>상세 정보</Typography>
+                              <IconButton size="small" onClick={() => { setStatusItem(null); setOpenedDocument(null); }}>
+                                <CloseRoundedIcon fontSize="small" />
+                              </IconButton>
+                            </Stack>
+                            {selectedReport.files?.map((file) => (
+                              <Stack key={file.id} direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+                                <Typography variant="caption" sx={{ overflowWrap: "anywhere", flex: 1 }}>{file.original_filename}</Typography>
+                                <Button size="small" href={proposalFileUrl(selectedReport.id, "input", { fileId: file.id, download: true })}>다운로드</Button>
+                              </Stack>
+                            ))}
+                            {selectedReport.point_status === "REFUNDED" && <Alert severity="success">꼬막 반환 완료</Alert>}
+                            {["COMPLETED", "FAILED"].includes(selectedReport.status) && ["CONSUMED", "REVIEW_REQUIRED"].includes(selectedReport.point_status) && (
+                              <Button variant="outlined" color="warning" size="small" component={Link} to={`/proposals/${selectedReport.id}/refund`}>환불 요청</Button>
+                            )}
+                            {statusItem && <Typography variant="body2">{statusMessage || STATUS_LABELS[statusItem.status]}</Typography>}
+                          </Stack>
+                        </Paper>
+                      )}
+                    </Stack>
+                  </Paper>
+                ))}
+              </Stack>
+
+              {totalPages > 1 && (
+                <Stack alignItems="center" sx={{ mt: 2.5 }}>
+                  <Pagination count={totalPages} page={page} onChange={(_, value) => loadList(value)} />
+                </Stack>
+              )}
+            </Paper>
+          )}
+        </Stack>
+      )}
+
+      {!isMobileProposal && (
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(220px, 1fr) minmax(0, 3fr)" },
+          gridTemplateColumns: showInlineVideoColumn
+            ? { xs: "minmax(0, 1fr)", md: "minmax(220px, 1fr) minmax(0, 3fr)", lg: "minmax(200px, 1fr) minmax(0, 2.9fr) minmax(190px, 1fr)" }
+            : { xs: "minmax(0, 1fr)", md: "minmax(220px, 1fr) minmax(0, 3fr)" },
           gap: { xs: 2, md: 2.5 },
           alignItems: "start",
         }}
@@ -1724,6 +3159,7 @@ function ProposalsPage() {
                         clearReportSelection();
                       }
                       setPromptId(option.id);
+                      setRemodelingGuideArmed(/리모델링/.test(option.title || ""));
                       submissionKey.current = null;
                     }}
                     sx={{
@@ -1794,19 +3230,14 @@ function ProposalsPage() {
                         </Stack>
                       </Stack>
                       {option.description && (
-                        <Typography variant="caption" color="text.secondary" sx={{ display: "-webkit-box", mt: 0.65, lineHeight: 1.4, WebkitBoxOrient: "vertical", WebkitLineClamp: { xs: 2, sm: "unset" }, overflow: "hidden", whiteSpace: "pre-line" }}>
-                          {option.description}
-                        </Typography>
+                        <PromptCardDescription key={`${option.id}:${option.description}`} description={option.description} />
                       )}
                       <Stack direction="row" alignItems="center" gap={0.6} flexWrap="wrap" sx={{ mt: 0.75, overflowX: { xs: "auto", sm: "visible" }, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, "& .MuiChip-root": { flexShrink: 0 } }}>
                           <Chip icon={<KkomakIcon size={18} />} label={`${option.point_cost.toLocaleString()}꼬막`} size="small" color="warning" variant="outlined" />
                           {option.simple_template_available && (
-                            <Chip label="간소화 제공" size="small" color="success" variant="outlined" />
+                            <Chip label="간소화 BETA" size="small" color="success" variant="outlined" />
                           )}
-                          {(option.categories || []).map((category) => (
-                            <Chip key={category.id} label={`${category.parent_name} · ${category.name}`} size="small" />
-                          ))}
-                          {!option.categories?.length && <Chip label="미분류" size="small" />}
+                          <PromptCardCategories key={option.id} categories={option.categories} />
                       </Stack>
                     </Box>
                   </Paper>
@@ -1938,7 +3369,22 @@ function ProposalsPage() {
                         sx={{ m: 0, width: "100%", alignItems: "flex-start" }}
                         label={(
                           <Box sx={{ py: 0.25 }}>
-                            <Typography variant="body2" fontWeight={800}>간소화 버전</Typography>
+                            <Stack direction="row" alignItems="center" spacing={0.75}>
+                              <Typography variant="body2" fontWeight={800}>간소화 버전</Typography>
+                              <Chip
+                                label="BETA"
+                                size="small"
+                                sx={{
+                                  height: 18,
+                                  fontSize: "0.65rem",
+                                  fontWeight: 900,
+                                  bgcolor: "#FEF3C7",
+                                  color: "#B45309",
+                                  border: "1px solid #FDE68A",
+                                  "& .MuiChip-label": { px: 0.75 },
+                                }}
+                              />
+                            </Stack>
                             <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.35 }}>
                               {selectedPrompt?.simple_options_configurable
                                 ? "핵심 담보·보험료 요약 + 아래에서 선택한 항목만 간결하게 구성"
@@ -1961,14 +3407,16 @@ function ProposalsPage() {
                     >
                       <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mb: 0.5 }}>
                         <Typography variant="caption" fontWeight={800} sx={{ color: "#15803d" }}>
-                          포함할 항목 선택 (기본 전체 선택 · 체크 해제 시 보고서에서 제외)
+                          {activeSimpleOptionSpecs.some((item) => item.default === false)
+                            ? "포함할 항목 선택 (기본 핵심 항목만 선택 · 체크 시 추가 포함)"
+                            : "포함할 항목 선택 (기본 전체 선택 · 체크 해제 시 보고서에서 제외)"}
                         </Typography>
-                        {SIMPLE_SECTION_OPTIONS.some((item) => !simpleOptions[item.key]) && (
+                        {activeSimpleOptionSpecs.some((item) => (simpleOptions[item.key] ?? (typeof item.default === "boolean" ? item.default : true)) === false) && (
                           <Button
                             size="small"
                             disabled={working}
                             onClick={() => {
-                              setSimpleOptions({ ...DEFAULT_SIMPLE_OPTIONS });
+                              setSimpleOptions(buildAllCheckedSimpleOptions(activeSimpleOptionSpecs));
                               submissionKey.current = null;
                             }}
                             sx={{ minWidth: "auto", px: 0.75, py: 0, fontSize: "0.72rem", fontWeight: 700 }}
@@ -1978,7 +3426,7 @@ function ProposalsPage() {
                         )}
                       </Stack>
                       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 0.25 }}>
-                        {SIMPLE_SECTION_OPTIONS.map((item) => (
+                        {activeSimpleOptionSpecs.map((item) => (
                           <FormControlLabel
                             key={item.key}
                             sx={{ m: 0 }}
@@ -1987,7 +3435,7 @@ function ProposalsPage() {
                                 size="small"
                                 color="success"
                                 disabled={working}
-                                checked={Boolean(simpleOptions[item.key])}
+                                checked={simpleOptions[item.key] ?? (typeof item.default === "boolean" ? item.default : true)}
                                 onChange={(event) => {
                                   const checked = event.target.checked;
                                   setSimpleOptions((current) => ({ ...current, [item.key]: checked }));
@@ -2035,6 +3483,14 @@ function ProposalsPage() {
                 }
                 setError("");
                 setFieldUploads((current) => ({ ...current, [key]: selected }));
+                if (
+                  isRemodelingPrompt
+                  && generatedDocumentOptions.length === 0
+                  && !remodelingNoProposalGuideDismissed
+                  && selected.some((file) => /\.pdf$/i.test(file.name) || file.type === "application/pdf")
+                ) {
+                  setRemodelingNoProposalGuideOpen(true);
+                }
                 clearReportSelection();
                 const firstFile = selected[0];
                 if (firstFile && !titleTouched) {
@@ -2190,11 +3646,304 @@ function ProposalsPage() {
               <Box component="span" aria-hidden="true" sx={reportHeroBadge}>CORE FEATURE</Box>
             </Box>
           </Button>
+
+          <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, mt: 2.5, boxShadow: "0 1px 3px rgba(15, 23, 42, 0.05)" }}>
+            <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={1} sx={{ mb: { xs: 1, sm: 2 }, pb: 1.25, borderBottom: 1, borderColor: "divider" }}>
+              <Box>
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <Typography variant="h6" sx={{ fontWeight: 800 }}>보고서 리스트</Typography>
+                  <Button size="small" variant="outlined" startIcon={<AddRoundedIcon />} onClick={resetWorkspace}>
+                    신규
+                  </Button>
+                </Stack>
+                <Typography variant="caption" color="text.secondary">최근 생성한 맞춤 문서 보관함</Typography>
+              </Box>
+              <Stack direction="row" spacing={0.5} alignItems="center">
+                <Button size="small" variant={includeFailed ? "contained" : "outlined"} onClick={toggleFailedItems}>
+                  {includeFailed ? "실패 포함 중" : "실패 포함"}
+                </Button>
+                <IconButton aria-label="보고서 목록 새로고침" onClick={() => loadList(page)}><RefreshRoundedIcon /></IconButton>
+              </Stack>
+            </Stack>
+            <Stack component="form" direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mb: 2 }} onSubmit={(event) => { event.preventDefault(); searchReports(draftListQuery); }}>
+              <TextField size="small" fullWidth label="보고서 검색" placeholder="제목·부제목(고객명·보험사·보험료)·프롬프트 검색" value={draftListQuery} inputProps={{ maxLength: 100 }} onChange={(event) => setDraftListQuery(event.target.value)}
+                sx={{ "& .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline": { border: "2px solid #03C75A" } }} />
+              <Button type="submit" variant="outlined">검색</Button>
+              {listQuery && <Button onClick={() => { setDraftListQuery(""); searchReports(""); }}>초기화</Button>}
+            </Stack>
+            {!items.length && <Typography color="text.secondary">{listQuery ? "검색 결과가 없습니다." : "생성한 보고서가 없습니다."}</Typography>}
+            <Stack>
+              {items.map((item, index) => (
+                <Box
+                  key={item.id}
+                  sx={{
+                    px: { xs: 0.5, sm: 1 },
+                    py: { xs: 1, sm: 1.5 },
+                    borderTop: "1px solid #f1f5f9",
+                    borderRadius: "10px",
+                    cursor: "default",
+                    bgcolor: (selectedReport?.id ?? previewItem?.id) === item.id ? "primary.light" : "transparent",
+                    outline: (selectedReport?.id ?? previewItem?.id) === item.id ? "2px solid var(--bojogae-accent-ink)" : "none",
+                    outlineOffset: "-2px",
+                    transition: "background-color 150ms ease, outline-color 150ms ease",
+                    "&:hover": { bgcolor: "#f8fafc" },
+                    "&:focus-visible": { outline: "2px solid var(--bojogae-accent-ink)", outlineOffset: "-2px" },
+                  }}
+                >
+                  <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" gap={{ xs: 0.5, md: 1.5 }}>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
+                        <Typography
+                          component="button"
+                          type="button"
+                          variant="subtitle2"
+                          data-report-list-help={index === 0 ? "first-title" : undefined}
+                          aria-expanded={selectedReport?.id === item.id}
+                          onClick={() => toggleReportDetail(item)}
+                          noWrap
+                          sx={{
+                            p: 0,
+                            m: 0,
+                            border: 0,
+                            background: "none",
+                            font: "inherit",
+                            fontWeight: 800,
+                            color: "text.primary",
+                            cursor: "pointer",
+                            textAlign: "left",
+                            minWidth: 0,
+                            flex: { xs: 1, sm: "initial" },
+                            "&:hover": { color: "primary.dark", textDecoration: "underline" },
+                            "&:focus-visible": { outline: "2px solid var(--bojogae-accent-ink)", borderRadius: "4px" },
+                          }}
+                        >
+                          {item.title}
+                        </Typography>
+                        <Chip size="small" color={statusColor(item.status)} label={STATUS_LABELS[item.status] || item.status} />
+                        {item.customer_id && (
+                          <Tooltip title="클릭하면 이 고객의 제안서·보고서만 모아 볼 수 있어요" arrow>
+                            <Chip
+                              size="small"
+                              component={Link}
+                              to={`/crm/customers/${item.customer_id}?tab=files`}
+                              clickable
+                              icon={<PersonOutlineRoundedIcon sx={{ fontSize: "14px !important", color: "#006E43 !important" }} />}
+                              label={customerNames[item.customer_id] || `고객 #${item.customer_id}`}
+                              onClick={(event) => event.stopPropagation()}
+                              sx={{
+                                bgcolor: "#ECFDF5",
+                                color: "#006E43",
+                                border: "1px solid rgba(3, 199, 90, 0.32)",
+                                fontWeight: 750,
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+                        {item.report_variant === "simple" && <Chip size="small" color="info" variant="outlined" label="간소화" />}
+                        {item.point_status === "REFUNDED" && <Chip size="small" color="success" variant="outlined" label="꼬막 반환 완료" sx={{ display: { xs: "none", sm: "inline-flex" } }} />}
+                        {(selectedReport?.id ?? previewItem?.id) === item.id && (
+                          <Chip size="small" color="primary" variant="outlined" label="선택됨" sx={{ display: { xs: "none", sm: "inline-flex" }, fontWeight: 750 }} />
+                        )}
+                      </Stack>
+                      {item.summary && (
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            mt: 0.4,
+                            fontWeight: 700,
+                            color: "#1E293B",
+                            fontSize: { xs: 12.5, sm: 13.5 },
+                            lineHeight: 1.45,
+                            wordBreak: "keep-all",
+                          }}
+                        >
+                          {item.summary}
+                        </Typography>
+                      )}
+                      <Typography variant="caption" color="text.secondary" noWrap sx={{ display: { xs: "none", sm: "block" }, mt: 0.45 }}>
+                        {item.prompt_title} v{item.prompt_version_no} · 입력 자료 {item.input_file_count}개 ({formatBytes(item.total_input_bytes)}) · {formatDate(item.created_at)}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" noWrap sx={{ display: { xs: "block", sm: "none" }, mt: 0.25 }}>
+                        {item.prompt_title} · {formatDate(item.created_at)}{item.point_status === "REFUNDED" ? " · 꼬막 반환" : ""}
+                      </Typography>
+                      {item.error_message && <Typography color="error" variant="caption" noWrap sx={{ display: "block" }}>{item.error_message}</Typography>}
+                    </Box>
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      justifyContent={{ xs: "flex-end", md: "flex-start" }}
+                      gap={0.25}
+                      flexWrap="wrap"
+                      sx={{
+                        width: { xs: "100%", md: "auto" },
+                        "& .MuiButton-root": {
+                          flexShrink: 0,
+                          minWidth: { xs: "auto", sm: 64 },
+                          px: { xs: 0.75, sm: 1 },
+                        },
+                      }}
+                      onClick={(event) => event.stopPropagation()}
+                      onKeyDown={(event) => event.stopPropagation()}
+                    >
+                      <Button size="small" onClick={() => showFiles(item)}>파일</Button>
+                      {item.status === "FAILED" && item.response_available && (
+                        <Button size="small" href={proposalRawResponseUrl(item.id, true, false)}>LLM 응답 다운로드</Button>
+                      )}
+                      <Button
+                        size="small"
+                        variant={isCompletedStatus(item.status) ? "contained" : "outlined"}
+                        startIcon={<VisibilityOutlinedIcon />}
+                        onClick={() => openPreview(item)}
+                      >
+                        열기
+                      </Button>
+                      {isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0) ? (
+                        <Tooltip
+                          title="청약(계약) 등록 완료 · 클릭하면 등록된 계약 상세로 이동합니다"
+                          arrow
+                        >
+                          <span>
+                            <Button
+                              size="small"
+                              component={item.contract_id ? Link : undefined}
+                              to={item.contract_id ? `/crm/contracts/${item.contract_id}` : undefined}
+                              disabled={!item.contract_id}
+                              startIcon={<TaskAltRoundedIcon />}
+                              sx={applicationCompletedButtonStyle}
+                            >
+                              청약 완료
+                            </Button>
+                          </span>
+                        </Tooltip>
+                      ) : isCompletedStatus(item.status) && Boolean(item.is_contract_application_enabled) && (
+                        <Tooltip
+                          title={
+                            !item.customer_id
+                              ? "보고서 생성 시 고객을 연결한 경우에만 청약 자동 입력을 사용할 수 있어요"
+                              : "제안서 정보로 내 계약을 자동 입력합니다"
+                          }
+                          arrow
+                        >
+                          <span>
+                            <Button
+                              size="small"
+                              startIcon={<AutoAwesomeRoundedIcon />}
+                              sx={applicationButtonStyle}
+                              disabled={!item.customer_id || !!application?.loading}
+                              onClick={() => prepareApplication(item)}
+                            >
+                              청약
+                            </Button>
+                          </span>
+                        </Tooltip>
+                      )}
+                      {ACTIVE.has(item.status) && <Button size="small" color="warning" startIcon={<CancelOutlinedIcon />} onClick={() => runAction("cancel", item)}>취소</Button>}
+                      {item.status === "FAILED" && item.retryable && <Button size="small" startIcon={<ReplayRoundedIcon />} onClick={() => runAction("retry", item)}>재시도</Button>}
+                      {!ACTIVE.has(item.status) && <Button size="small" color="error" startIcon={<DeleteOutlineRoundedIcon />} onClick={() => runAction("delete", item)}>삭제</Button>}
+                    </Stack>
+                  </Stack>
+           {selectedReport?.id === item.id && (
+            <Paper onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} ref={statusPanelRef} variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, mt: 2, borderRadius: 3, scrollMarginTop: 80 }}>
+              <Stack spacing={2}>
+                <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
+                  <Typography variant="h6" sx={{ fontWeight: 800 }}>{selectedReport.title}</Typography>
+                  <IconButton aria-label="보고서 정보 닫기" onClick={() => {
+                    setStatusItem(null);
+                    setOpenedDocument(null);
+                  }} size="small">
+                    <CloseRoundedIcon />
+                  </IconButton>
+                </Stack>
+                <Typography variant="body2">선택한 프롬프트: {selectedReport.prompt_title} v{selectedReport.prompt_version_no}{selectedReport.report_variant === "simple" ? " · 간소화 버전" : ""}</Typography>
+                {selectedReport.customer_id && (
+                  <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+                    <Typography variant="body2" color="text.secondary">연결 고객:</Typography>
+                    <Tooltip title="클릭하면 이 고객의 제안서·보고서만 모아 볼 수 있어요" arrow>
+                      <Chip
+                        size="small"
+                        component={Link}
+                        to={`/crm/customers/${selectedReport.customer_id}?tab=files`}
+                        clickable
+                        icon={<PersonOutlineRoundedIcon sx={{ fontSize: "14px !important", color: "#006E43 !important" }} />}
+                        label={customerNames[selectedReport.customer_id] || `고객 #${selectedReport.customer_id}`}
+                        sx={{
+                          bgcolor: "#ECFDF5",
+                          color: "#006E43",
+                          border: "1px solid rgba(3, 199, 90, 0.32)",
+                          fontWeight: 750,
+                        }}
+                      />
+                    </Tooltip>
+                  </Stack>
+                )}
+                  <Stack spacing={1.25}>
+                    <Typography variant="subtitle2" fontWeight={800}>첨부파일</Typography>
+                    {!selectedReport.files ? (
+                      <Typography variant="body2" color="text.secondary">첨부파일을 불러오고 있습니다.</Typography>
+                    ) : selectedReport.files.length === 0 ? (
+                      <Typography variant="body2" color="text.secondary">첨부파일이 없습니다.</Typography>
+                    ) : selectedReport.files.map((file) => (
+                      <Paper key={file.id} variant="outlined" sx={{ p: 1.25, borderRadius: 2 }}>
+                        <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" gap={1}>
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>{file.original_filename}</Typography>
+                            <Typography variant="caption" color="text.secondary">{formatBytes(file.size_bytes)}</Typography>
+                          </Box>
+                          <Stack direction="row" sx={{ flexShrink: 0 }}>
+                            <Button size="small" href={proposalFileUrl(selectedReport.id, "input", { fileId: file.id, download: true })}>다운로드</Button>
+                          </Stack>
+                        </Stack>
+                      </Paper>
+                    ))}
+                  </Stack>
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  {ACTIVE.has(selectedReport.status) && <CircularProgress size={20} />}
+                  <Chip color={statusColor(selectedReport.status)} label={STATUS_LABELS[selectedReport.status] || selectedReport.status || "상태 확인 중"} />
+                </Stack>
+                {selectedReport.point_status === "REFUNDED" && <Alert severity="success">꼬막 반환 완료 · 이 문서 생성에 사용한 꼬막이 반환되었습니다.</Alert>}
+                {["COMPLETED", "FAILED"].includes(selectedReport.status) && ["CONSUMED", "REVIEW_REQUIRED"].includes(selectedReport.point_status) && <Button variant="outlined" color="warning" sx={{ alignSelf: "flex-start" }} component={Link} to={`/proposals/${selectedReport.id}/refund`}>환불 요청</Button>}
+                {statusItem && <Typography role="status" aria-live="polite" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                  {statusMessage || STATUS_LABELS[statusItem.status] || "진행 상태를 확인하고 있습니다."}
+                </Typography>}
+                {selectedReport.status === "FAILED" && selectedReport.response_available && (
+                  <Button variant="outlined" sx={{ alignSelf: "flex-start" }} href={proposalRawResponseUrl(selectedReport.id, true, false)}>
+                    LLM 응답 다운로드
+                  </Button>
+                )}
+                {isCompletedStatus(selectedReport.status) && (
+                  <Button
+                    variant="contained"
+                    size="small"
+                    startIcon={<VisibilityOutlinedIcon />}
+                    sx={{ alignSelf: "flex-start" }}
+                    onClick={() => openPreview(selectedReport)}
+                  >
+                    캔버스에서 열기
+                  </Button>
+                )}
+              </Stack>
+            </Paper>
+          )}
+                </Box>
+              ))}
+              {!items.length && <Typography color="text.secondary">생성한 문서가 없습니다.</Typography>}
+            </Stack>
+            {totalPages > 1 && <Pagination count={totalPages} page={page} onChange={(_, value) => loadList(value)} sx={{ mt: 3 }} />}
+          </Paper>
         </Stack>
 
-      </Box>
+        {showInlineVideoColumn && (
+          <Stack component="aside" spacing={2} data-proposals-right-rail data-report-help="guide-video" sx={{ minWidth: 0, alignSelf: "start" }}>
+            <ProposalVideoGuideColumn onHide={hideVideoColumn} />
+          </Stack>
+        )}
 
-      {!canvasOpen && helpStep === null && (
+      </Box>
+      )}
+
+      <ProposalLatestNewsWidget userId={user?.id} hidden={isMobileProposal || canvasOpen || helpStep !== null} />
+
+      {!isMobileProposal && !canvasOpen && helpStep === null && (
         <Button
           variant="contained"
           aria-label="문서 캔버스 열기"
@@ -2207,15 +3956,63 @@ function ProposalsPage() {
           캔버스
         </Button>
       )}
+      {!isMobileProposal && !showInlineVideoColumn && !canvasOpen && helpStep === null && (
+        <Button
+          variant="contained"
+          aria-label="기능 설명 영상 다시 보기"
+          onClick={showVideoColumn}
+          sx={{
+            position: "fixed",
+            right: 0,
+            top: "calc(50% + 72px)",
+            zIndex: (theme) => theme.zIndex.drawer - 1,
+            writingMode: "vertical-rl",
+            minWidth: 40,
+            px: 1,
+            py: 1.75,
+            borderRadius: "12px 0 0 12px",
+            letterSpacing: 2,
+            background: "linear-gradient(180deg, #DC2626 0%, #B91C1C 100%)",
+            color: "#FFFFFF",
+            boxShadow: "0 8px 22px rgba(220, 38, 38, 0.28)",
+            "&:hover": {
+              background: "linear-gradient(180deg, #B91C1C 0%, #991B1B 100%)",
+            },
+          }}
+        >
+          영상가이드
+        </Button>
+      )}
+      <Drawer
+        anchor="right"
+        open={!isWideForVideoColumn && videoDrawerOpen && !canvasOpen && helpStep === null}
+        onClose={() => setVideoDrawerOpen(false)}
+        sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
+        PaperProps={{
+          sx: {
+            width: { xs: "min(340px, 92vw)", sm: 360 },
+            overflow: "hidden",
+          },
+        }}
+      >
+        <ProposalVideoGuideColumn inDrawer onHide={() => setVideoDrawerOpen(false)} />
+      </Drawer>
       <Drawer
         anchor="right"
         open={canvasOpen && helpStep === null}
         onClose={() => setCanvasOpen(false)}
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
         PaperProps={{
+          ref: canvasPanelRef,
           id: "document-canvas-panel", role: "dialog", "aria-modal": true,
           "aria-labelledby": "document-canvas-title",
-          sx: { width: { xs: "100%", sm: "min(760px, 70vw)", lg: "min(900px, 60vw)" }, height: "100dvh", overflow: "hidden" },
+          sx: {
+            width: { xs: "100vw", sm: "min(960px, 94vw)", lg: "min(1040px, 86vw)", xl: "min(1100px, 74vw)" },
+            height: "100dvh",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+          },
         }}
       >
           <Stack
@@ -2223,7 +4020,7 @@ function ProposalsPage() {
             justifyContent="space-between"
             alignItems={{ xs: "stretch", sm: "center" }}
             gap={1}
-            sx={{ px: { xs: 1.5, sm: 2 }, py: 1.25, borderBottom: 1, borderColor: "divider", minHeight: { xs: 90, sm: 58 } }}
+            sx={{ px: { xs: 1.5, sm: 2 }, py: 1.25, borderBottom: 1, borderColor: "divider", minHeight: { xs: 90, sm: 58 }, flexShrink: 0 }}
           >
             <Box sx={{ minWidth: 0 }}>
               <Typography id="document-canvas-title" variant="subtitle2" fontWeight={800}>문서 캔버스</Typography>
@@ -2231,14 +4028,30 @@ function ProposalsPage() {
                 {previewItem?.title || "생성된 HTML 문서를 표시합니다"}
               </Typography>
             </Box>
-            <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={0.25}>
+            <Stack direction="row" alignItems="center" justifyContent="flex-end" flexWrap="wrap" spacing={0.25}>
               <Tooltip title="축소"><IconButton size="small" onClick={() => changeZoom(-0.1)}><ZoomOutRoundedIcon fontSize="small" /></IconButton></Tooltip>
-              <Typography variant="caption" sx={{ minWidth: 42, textAlign: "center", fontFamily: "monospace" }}>{Math.round(previewZoom * 100)}%</Typography>
+              <Tooltip title="클릭하면 100% 기본 배율로 초기화">
+                <Button
+                  size="small"
+                  onClick={() => setPreviewZoom(1)}
+                  sx={{ minWidth: 48, px: 0.5, fontFamily: "monospace", fontWeight: 700, fontSize: 12, color: "text.secondary" }}
+                >
+                  {Math.round(effectiveCanvasScale * 100)}%
+                </Button>
+              </Tooltip>
               <Tooltip title="확대"><IconButton size="small" onClick={() => changeZoom(0.1)}><ZoomInRoundedIcon fontSize="small" /></IconButton></Tooltip>
+              {previewItem && (
+                <Tooltip title="캔버스 기능 가이드 다시 보기">
+                  <IconButton size="small" aria-label="캔버스 기능 가이드 다시 보기" onClick={replayCanvasGuide}>
+                    <HelpOutlineRoundedIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              )}
               {previewItem && (
                 <Button
                   size="small"
                   variant="outlined"
+                  data-canvas-help="fullscreen"
                   startIcon={<OpenInNewRoundedIcon fontSize="small" />}
                   onClick={() => window.open(proposalFileUrl(previewItem.id, "output"), "_blank", "noopener,noreferrer")}
                   sx={{ minHeight: 36, ml: 0.5 }}
@@ -2252,6 +4065,7 @@ function ProposalsPage() {
                     <Button
                       size="small"
                       variant="outlined"
+                      data-canvas-help="share"
                       startIcon={copiedShareId === previewItem.id ? <CheckRoundedIcon fontSize="small" /> : <IosShareRoundedIcon fontSize="small" />}
                       onClick={() => openShareDialog(previewItem)}
                       disabled={sharePreparing}
@@ -2265,15 +4079,19 @@ function ProposalsPage() {
               <Tooltip title="캔버스 접기"><IconButton aria-label="캔버스 접기" onClick={() => setCanvasOpen(false)}><CloseRoundedIcon /></IconButton></Tooltip>
             </Stack>
           </Stack>
-          <Box sx={{ flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "#e8edf5", p: { xs: 1.5, md: 2.5 } }}>
+          <Box ref={canvasStageRef} sx={{ flex: 1, minHeight: 0, overflow: "auto", bgcolor: "#e8edf5", p: { xs: 1, sm: 2 } }}>
             {previewItem ? (
               <Box
                 sx={{
-                  width: `min(100%, ${PREVIEW_WIDTH * previewZoom}px)`,
-                  height: `min(100%, ${PREVIEW_HEIGHT * previewZoom}px)`,
+                  width: `${Math.round(CANVAS_DOC_WIDTH * effectiveCanvasScale)}px`,
+                  height: "100%",
+                  minHeight: 420,
                   mx: "auto",
                   position: "relative",
                   overflow: "hidden",
+                  borderRadius: 1,
+                  bgcolor: "white",
+                  boxShadow: "0 12px 30px rgba(15, 23, 42, 0.16)",
                 }}
               >
                 <Box
@@ -2285,14 +4103,26 @@ function ProposalsPage() {
                   referrerPolicy="no-referrer"
                   sx={{
                     position: "absolute",
-                    inset: 0,
-                    width: `${100 / previewZoom}%`,
-                    height: `${100 / previewZoom}%`,
+                    top: 0,
+                    left: 0,
+                    width: `${CANVAS_DOC_WIDTH}px`,
+                    height: `${100 / effectiveCanvasScale}%`,
                     border: 0,
                     bgcolor: "white",
-                    boxShadow: "0 12px 30px rgba(15, 23, 42, 0.16)",
-                    transform: `scale(${previewZoom})`,
+                    transform: `scale(${effectiveCanvasScale})`,
                     transformOrigin: "top left",
+                  }}
+                />
+                <Box
+                  aria-hidden="true"
+                  data-canvas-help="canvas-toolbar-band"
+                  sx={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: `${Math.max(40, Math.round(58 * effectiveCanvasScale))}px`,
+                    pointerEvents: "none",
                   }}
                 />
               </Box>
@@ -2310,271 +4140,6 @@ function ProposalsPage() {
           </Box>
       </Drawer>
 
-      <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, mt: 2.5, ml: { md: "calc(max(220px, (100% - 20px) / 4) + 20px)" }, boxShadow: "0 1px 3px rgba(15, 23, 42, 0.05)" }}>
-        <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={1} sx={{ mb: { xs: 1, sm: 2 }, pb: 1.25, borderBottom: 1, borderColor: "divider" }}>
-          <Box>
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>보고서 리스트</Typography>
-              <Button size="small" variant="outlined" startIcon={<AddRoundedIcon />} onClick={resetWorkspace}>
-                신규
-              </Button>
-            </Stack>
-            <Typography variant="caption" color="text.secondary">최근 생성한 맞춤 문서 보관함</Typography>
-          </Box>
-          <Stack direction="row" spacing={0.5} alignItems="center">
-            <Button size="small" variant={includeFailed ? "contained" : "outlined"} onClick={toggleFailedItems}>
-              {includeFailed ? "실패 포함 중" : "실패 포함"}
-            </Button>
-            <IconButton aria-label="보고서 목록 새로고침" onClick={() => loadList(page)}><RefreshRoundedIcon /></IconButton>
-          </Stack>
-        </Stack>
-        <Stack component="form" direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mb: 2 }} onSubmit={(event) => { event.preventDefault(); searchReports(draftListQuery); }}>
-          <TextField size="small" fullWidth label="보고서 검색" placeholder="제목·부제목(고객명·보험사·보험료)·프롬프트 검색" value={draftListQuery} inputProps={{ maxLength: 100 }} onChange={(event) => setDraftListQuery(event.target.value)}
-            sx={{ "& .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline": { border: "2px solid #03C75A" } }} />
-          <Button type="submit" variant="outlined">검색</Button>
-          {listQuery && <Button onClick={() => { setDraftListQuery(""); searchReports(""); }}>초기화</Button>}
-        </Stack>
-        {!items.length && <Typography color="text.secondary">{listQuery ? "검색 결과가 없습니다." : "생성한 보고서가 없습니다."}</Typography>}
-        <Stack>
-          {items.map((item) => (
-            <Box
-              key={item.id}
-              sx={{
-                px: { xs: 0.5, sm: 1 },
-                py: { xs: 1, sm: 1.5 },
-                borderTop: "1px solid #f1f5f9",
-                borderRadius: "10px",
-                cursor: "default",
-                bgcolor: (selectedReport?.id ?? previewItem?.id) === item.id ? "primary.light" : "transparent",
-                outline: (selectedReport?.id ?? previewItem?.id) === item.id ? "2px solid var(--bojogae-accent-ink)" : "none",
-                outlineOffset: "-2px",
-                transition: "background-color 150ms ease, outline-color 150ms ease",
-                "&:hover": { bgcolor: "#f8fafc" },
-                "&:focus-visible": { outline: "2px solid var(--bojogae-accent-ink)", outlineOffset: "-2px" },
-              }}
-            >
-              <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" gap={{ xs: 0.5, md: 1.5 }}>
-                <Box sx={{ minWidth: 0 }}>
-                  <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
-                    <Typography
-                      component="button"
-                      type="button"
-                      variant="subtitle2"
-                      aria-expanded={selectedReport?.id === item.id}
-                      onClick={() => toggleReportDetail(item)}
-                      noWrap
-                      sx={{
-                        p: 0,
-                        m: 0,
-                        border: 0,
-                        background: "none",
-                        font: "inherit",
-                        fontWeight: 800,
-                        color: "text.primary",
-                        cursor: "pointer",
-                        textAlign: "left",
-                        minWidth: 0,
-                        flex: { xs: 1, sm: "initial" },
-                        "&:hover": { color: "primary.dark", textDecoration: "underline" },
-                        "&:focus-visible": { outline: "2px solid var(--bojogae-accent-ink)", borderRadius: "4px" },
-                      }}
-                    >
-                      {item.title}
-                    </Typography>
-                    <Chip size="small" color={statusColor(item.status)} label={STATUS_LABELS[item.status] || item.status} />
-                    {item.customer_id && (
-                      <Tooltip title="클릭하면 이 고객의 제안서·보고서만 모아 볼 수 있어요" arrow>
-                        <Chip
-                          size="small"
-                          component={Link}
-                          to={`/crm/customers/${item.customer_id}?tab=files`}
-                          clickable
-                          icon={<PersonOutlineRoundedIcon sx={{ fontSize: "14px !important", color: "#006E43 !important" }} />}
-                          label={customerNames[item.customer_id] || `고객 #${item.customer_id}`}
-                          onClick={(event) => event.stopPropagation()}
-                          sx={{
-                            bgcolor: "#ECFDF5",
-                            color: "#006E43",
-                            border: "1px solid rgba(3, 199, 90, 0.32)",
-                            fontWeight: 750,
-                          }}
-                        />
-                      </Tooltip>
-                    )}
-                    {item.report_variant === "simple" && <Chip size="small" color="info" variant="outlined" label="간소화" />}
-                    {item.point_status === "REFUNDED" && <Chip size="small" color="success" variant="outlined" label="꼬막 반환 완료" sx={{ display: { xs: "none", sm: "inline-flex" } }} />}
-                    {(selectedReport?.id ?? previewItem?.id) === item.id && (
-                      <Chip size="small" color="primary" variant="outlined" label="선택됨" sx={{ display: { xs: "none", sm: "inline-flex" }, fontWeight: 750 }} />
-                    )}
-                  </Stack>
-                  {item.summary && (
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        mt: 0.4,
-                        fontWeight: 700,
-                        color: "#1E293B",
-                        fontSize: { xs: 12.5, sm: 13.5 },
-                        lineHeight: 1.45,
-                        wordBreak: "keep-all",
-                      }}
-                    >
-                      {item.summary}
-                    </Typography>
-                  )}
-                  <Typography variant="caption" color="text.secondary" noWrap sx={{ display: { xs: "none", sm: "block" }, mt: 0.45 }}>
-                    {item.prompt_title} v{item.prompt_version_no} · 입력 자료 {item.input_file_count}개 ({formatBytes(item.total_input_bytes)}) · {formatDate(item.created_at)}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" noWrap sx={{ display: { xs: "block", sm: "none" }, mt: 0.25 }}>
-                    {item.prompt_title} · {formatDate(item.created_at)}{item.point_status === "REFUNDED" ? " · 꼬막 반환" : ""}
-                  </Typography>
-                  {item.error_message && <Typography color="error" variant="caption" noWrap sx={{ display: "block" }}>{item.error_message}</Typography>}
-                </Box>
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent={{ xs: "flex-end", md: "flex-start" }}
-                  gap={0.25}
-                  flexWrap="wrap"
-                  sx={{
-                    width: { xs: "100%", md: "auto" },
-                    "& .MuiButton-root": {
-                      flexShrink: 0,
-                      minWidth: { xs: "auto", sm: 64 },
-                      px: { xs: 0.75, sm: 1 },
-                    },
-                  }}
-                  onClick={(event) => event.stopPropagation()}
-                  onKeyDown={(event) => event.stopPropagation()}
-                >
-                  <Button size="small" onClick={() => showFiles(item)}>파일</Button>
-                  {item.status === "FAILED" && item.response_available && (
-                    <Button size="small" href={proposalRawResponseUrl(item.id, true, false)}>LLM 응답 다운로드</Button>
-                  )}
-                  <Button
-                    size="small"
-                    variant={isCompletedStatus(item.status) ? "contained" : "outlined"}
-                    startIcon={<VisibilityOutlinedIcon />}
-                    onClick={() => openPreview(item)}
-                  >
-                    열기
-                  </Button>
-                  {isCompletedStatus(item.status) && Boolean(item.is_contract_application_enabled) && (
-                    <Tooltip
-                      title={
-                        !item.customer_id
-                          ? "보고서 생성 시 고객을 연결한 경우에만 청약 자동 입력을 사용할 수 있어요"
-                          : "제안서 정보로 내 계약을 자동 입력합니다"
-                      }
-                      arrow
-                    >
-                      <span>
-                        <Button
-                          size="small"
-                          startIcon={<AutoAwesomeRoundedIcon />}
-                          sx={applicationButtonStyle}
-                          disabled={!item.customer_id || !!application?.loading}
-                          onClick={() => prepareApplication(item)}
-                        >
-                          청약
-                        </Button>
-                      </span>
-                    </Tooltip>
-                  )}
-                  {ACTIVE.has(item.status) && <Button size="small" color="warning" startIcon={<CancelOutlinedIcon />} onClick={() => runAction("cancel", item)}>취소</Button>}
-                  {item.status === "FAILED" && item.retryable && <Button size="small" startIcon={<ReplayRoundedIcon />} onClick={() => runAction("retry", item)}>재시도</Button>}
-                  {!ACTIVE.has(item.status) && <Button size="small" color="error" startIcon={<DeleteOutlineRoundedIcon />} onClick={() => runAction("delete", item)}>삭제</Button>}
-                </Stack>
-              </Stack>
-       {selectedReport?.id === item.id && (
-        <Paper onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} ref={statusPanelRef} variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, mt: 2, borderRadius: 3, scrollMarginTop: 80 }}>
-          <Stack spacing={2}>
-            <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>{selectedReport.title}</Typography>
-              <IconButton aria-label="보고서 정보 닫기" onClick={() => {
-                setStatusItem(null);
-                setOpenedDocument(null);
-              }} size="small">
-                <CloseRoundedIcon />
-              </IconButton>
-            </Stack>
-            <Typography variant="body2">선택한 프롬프트: {selectedReport.prompt_title} v{selectedReport.prompt_version_no}{selectedReport.report_variant === "simple" ? " · 간소화 버전" : ""}</Typography>
-            {selectedReport.customer_id && (
-              <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-                <Typography variant="body2" color="text.secondary">연결 고객:</Typography>
-                <Tooltip title="클릭하면 이 고객의 제안서·보고서만 모아 볼 수 있어요" arrow>
-                  <Chip
-                    size="small"
-                    component={Link}
-                    to={`/crm/customers/${selectedReport.customer_id}?tab=files`}
-                    clickable
-                    icon={<PersonOutlineRoundedIcon sx={{ fontSize: "14px !important", color: "#006E43 !important" }} />}
-                    label={customerNames[selectedReport.customer_id] || `고객 #${selectedReport.customer_id}`}
-                    sx={{
-                      bgcolor: "#ECFDF5",
-                      color: "#006E43",
-                      border: "1px solid rgba(3, 199, 90, 0.32)",
-                      fontWeight: 750,
-                    }}
-                  />
-                </Tooltip>
-              </Stack>
-            )}
-              <Stack spacing={1.25}>
-                <Typography variant="subtitle2" fontWeight={800}>첨부파일</Typography>
-                {!selectedReport.files ? (
-                  <Typography variant="body2" color="text.secondary">첨부파일을 불러오고 있습니다.</Typography>
-                ) : selectedReport.files.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">첨부파일이 없습니다.</Typography>
-                ) : selectedReport.files.map((file) => (
-                  <Paper key={file.id} variant="outlined" sx={{ p: 1.25, borderRadius: 2 }}>
-                    <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" gap={1}>
-                      <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>{file.original_filename}</Typography>
-                        <Typography variant="caption" color="text.secondary">{formatBytes(file.size_bytes)}</Typography>
-                      </Box>
-                      <Stack direction="row" sx={{ flexShrink: 0 }}>
-                        <Button size="small" href={proposalFileUrl(selectedReport.id, "input", { fileId: file.id, download: true })}>다운로드</Button>
-                      </Stack>
-                    </Stack>
-                  </Paper>
-                ))}
-              </Stack>
-            <Stack direction="row" alignItems="center" spacing={1}>
-              {ACTIVE.has(selectedReport.status) && <CircularProgress size={20} />}
-              <Chip color={statusColor(selectedReport.status)} label={STATUS_LABELS[selectedReport.status] || selectedReport.status || "상태 확인 중"} />
-            </Stack>
-            {selectedReport.point_status === "REFUNDED" && <Alert severity="success">꼬막 반환 완료 · 이 문서 생성에 사용한 꼬막이 반환되었습니다.</Alert>}
-            {["COMPLETED", "FAILED"].includes(selectedReport.status) && ["CONSUMED", "REVIEW_REQUIRED"].includes(selectedReport.point_status) && <Button variant="outlined" color="warning" sx={{ alignSelf: "flex-start" }} component={Link} to={`/proposals/${selectedReport.id}/refund`}>환불 요청</Button>}
-            {statusItem && <Typography role="status" aria-live="polite" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-              {statusMessage || STATUS_LABELS[statusItem.status] || "진행 상태를 확인하고 있습니다."}
-            </Typography>}
-            {selectedReport.status === "FAILED" && selectedReport.response_available && (
-              <Button variant="outlined" sx={{ alignSelf: "flex-start" }} href={proposalRawResponseUrl(selectedReport.id, true, false)}>
-                LLM 응답 다운로드
-              </Button>
-            )}
-            {isCompletedStatus(selectedReport.status) && (
-              <Button
-                variant="contained"
-                size="small"
-                startIcon={<VisibilityOutlinedIcon />}
-                sx={{ alignSelf: "flex-start" }}
-                onClick={() => openPreview(selectedReport)}
-              >
-                캔버스에서 열기
-              </Button>
-            )}
-          </Stack>
-        </Paper>
-      )}
-            </Box>
-          ))}
-          {!items.length && <Typography color="text.secondary">생성한 문서가 없습니다.</Typography>}
-        </Stack>
-        {totalPages > 1 && <Pagination count={totalPages} page={page} onChange={(_, value) => loadList(value)} sx={{ mt: 3 }} />}
-      </Paper>
-
       {helpStep !== null && (
         <ReportHelpTour
           step={helpStep}
@@ -2590,6 +4155,94 @@ function ProposalsPage() {
         />
       )}
 
+      <CanvasHelpTour
+        open={Boolean(canvasGuideReady && canvasOpen && helpStep === null && previewItem && !canvasGuideDismissed && canvasGuideSteps.length > 0)}
+        step={Math.min(canvasGuideStep, Math.max(0, canvasGuideSteps.length - 1))}
+        steps={canvasGuideSteps}
+        panelRef={canvasPanelRef}
+        iframeRef={previewFrameRef}
+        onNext={() => setCanvasGuideStep((current) => current + 1)}
+        onClose={dismissCanvasGuide}
+      />
+
+      <CanvasHelpTour
+        open={Boolean(
+          remodelingNoProposalGuideOpen
+          && !loading
+          && !error
+          && helpStep === null
+          && !canvasOpen
+          && isRemodelingPrompt
+          && !remodelingNoProposalGuideDismissed
+        )}
+        step={0}
+        steps={remodelingNoProposalGuideSteps}
+        panelRef={helpRootRef}
+        guideLabel="리모델링 사전 안내"
+        targetAttr="data-remodeling-help"
+        scrollTarget
+        onNext={dismissRemodelingNoProposalGuide}
+        onClose={dismissRemodelingNoProposalGuide}
+      />
+
+      <CanvasHelpTour
+        open={Boolean(
+          remodelingGuideReady
+          && !loading
+          && !error
+          && remodelingGuideArmed
+          && isRemodelingPrompt
+          && !remodelingGuideDismissed
+          && helpStep === null
+          && !announcementOpen
+          && !popupNoticeOpen
+          && !canvasOpen
+          && !remodelingNoProposalGuideOpen
+          && !shareDialogOpen
+          && !application
+          && !promptPreviewOption
+          && !detail
+          && !failureModal
+        )}
+        step={Math.min(remodelingGuideStep, remodelingGuideSteps.length - 1)}
+        steps={remodelingGuideSteps}
+        panelRef={helpRootRef}
+        guideLabel="리모델링 리포트 가이드"
+        targetAttr="data-remodeling-help"
+        scrollTarget
+        onNext={() => setRemodelingGuideStep((current) => current + 1)}
+        onClose={dismissRemodelingGuide}
+      />
+
+      <CanvasHelpTour
+        open={Boolean(
+          reportListGuideReady
+          && !loading
+          && !error
+          && items.length > 0
+          && !reportListGuideDismissed
+          && helpStep === null
+          && !announcementOpen
+          && !popupNoticeOpen
+          && !canvasOpen
+          && !remodelingNoProposalGuideOpen
+          && !(remodelingGuideArmed && isRemodelingPrompt && !remodelingGuideDismissed)
+          && !shareDialogOpen
+          && !application
+          && !promptPreviewOption
+          && !detail
+          && !failureModal
+        )}
+        step={0}
+        steps={reportListGuideSteps}
+        panelRef={helpRootRef}
+        guideLabel="보고서 리스트 가이드"
+        targetAttr="data-report-list-help"
+        scrollTarget
+        onNext={dismissReportListGuide}
+        onClose={dismissReportListGuide}
+      />
+
       <ProposalFeatureAnnouncementDialog
         open={announcementOpen}
         announcements={PROPOSAL_FEATURE_ANNOUNCEMENTS}
@@ -2604,7 +4257,19 @@ function ProposalsPage() {
         onHideToday={hidePopupNoticesToday}
       />
 
-      <Dialog open={Boolean(promptPreviewOption)} onClose={closePromptPreview} fullWidth maxWidth="xl"
+      <Dialog
+        open={Boolean(promptPreviewOption)}
+        onClose={closePromptPreview}
+        fullWidth
+        maxWidth={(() => {
+          if (!promptPreviewOption) return "xl";
+          const slideCount = promptPreviewVariant === "simple"
+            ? (promptPreviewOption.simple_preview_image_available ? (promptPreviewOption.simple_preview_images || []).length : 0)
+            : (promptPreviewOption.preview_image_available ? (promptPreviewOption.preview_images?.length || 1) : 0);
+          if (slideCount === 1) return "md";
+          if (slideCount === 2) return "lg";
+          return "xl";
+        })()}
         PaperProps={{ sx: { height: "calc(100dvh - 48px)", maxHeight: "calc(100dvh - 48px)", m: 3, overflow: "hidden" } }}>
         <DialogTitle sx={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
           <Box component="span" sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
@@ -2621,7 +4286,27 @@ function ProposalsPage() {
             sx={{ px: 3, borderBottom: 1, borderColor: "divider", flexShrink: 0 }}
           >
             <Tab value="detailed" label="상세 버전" />
-            <Tab value="simple" label="간소화 버전" />
+            <Tab
+              value="simple"
+              label={(
+                <Stack direction="row" alignItems="center" spacing={0.75}>
+                  <span>간소화 버전</span>
+                  <Chip
+                    label="BETA"
+                    size="small"
+                    sx={{
+                      height: 18,
+                      fontSize: "0.65rem",
+                      fontWeight: 900,
+                      bgcolor: "#FEF3C7",
+                      color: "#B45309",
+                      border: "1px solid #FDE68A",
+                      "& .MuiChip-label": { px: 0.75 },
+                    }}
+                  />
+                </Stack>
+              )}
+            />
           </Tabs>
         )}
         <DialogContent sx={{ display: "flex", minHeight: 0, overflow: "hidden", pb: 0 }}>
@@ -2792,6 +4477,33 @@ function ProposalsPage() {
         onSelect={draft => setApplication(current => ({ ...current, draft }))}
         onSave={async data => {
           const saved = await crmPost("/contracts", data);
+          const targetId = application?.item?.id;
+          if (targetId) {
+            setItems((current) =>
+              current.map((entry) =>
+                entry.id === targetId
+                  ? {
+                      ...entry,
+                      contract_id: saved?.id || entry.contract_id,
+                      contract_count: Number(entry.contract_count || 0) + 1,
+                      contracts: [
+                        ...(entry.contracts || []),
+                        ...(saved?.id
+                          ? [{
+                              id: saved.id,
+                              insurer: saved.insurer || "",
+                              product: saved.product || "",
+                              progress: saved.progress,
+                              maintenance: saved.maintenance,
+                            }]
+                          : []),
+                      ],
+                    }
+                  : entry,
+              ),
+            );
+          }
+          loadList(page);
           setApplication(current => ({ ...current, draft: null, saved }));
         }}
       />

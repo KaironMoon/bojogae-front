@@ -8,6 +8,7 @@ import MyCoinsPage from "../pages/groups/MyCoinsPage";
 import GroupPasswordPage from "../pages/auth/GroupPasswordPage";
 import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
+import { RootTelemetryLayout } from "../components/AnalyticsTracker";
 import Home from "../pages/home";
 import Info from "../pages/info";
 import NotFound from "../pages/error/NotFound";
@@ -27,6 +28,7 @@ import PaymentHistoryPage from "../pages/profile/PaymentHistoryPage";
 import EmailChangeVerificationPage from "../pages/profile/EmailChangeVerificationPage";
 import PromptsPage from "../pages/prompts/PromptsPage";
 import ProposalsPage from "../pages/proposals/ProposalsPage";
+import AdminDashboardPage from "../pages/admin/AdminDashboardPage";
 import AdminProposalsPage from "../pages/admin/ProposalsPage";
 import AdminPopupNoticesPage from "../pages/admin/AdminPopupNoticesPage";
 import UsagePage from "../pages/admin/UsagePage";
@@ -61,6 +63,8 @@ const CustomerDetailPage = lazy(() => import('../pages/crm/CrmPages').then((m) =
 const ContractsPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractsPage })));
 const ContractDetailPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractDetailPage })));
 const TasksPage = lazy(() => import('../pages/crm/TaskStudio'));
+const TaxAutomationPage = lazy(() => import('../pages/tax/TaxAutomationPage'));
+const AdminTaxAutomationPage = lazy(() => import('../pages/admin/AdminTaxAutomationPage'));
 
 const ProductLayout = lazy(() => import("../pages/product/ProductLayout"));
 const ProductList = lazy(() => import("../pages/product"));
@@ -84,6 +88,9 @@ const ProductRouter = [
 ];
 
 const router = createBrowserRouter([
+  {
+    element: <RootTelemetryLayout />,
+    children: [
   { path: "/talk/login", element: <TalkLoginPage /> },
   {
     element: <PageLayout publicAccess />,
@@ -163,6 +170,7 @@ const router = createBrowserRouter([
           { path: '/crm/contracts', element: <Suspense fallback={<div role="status">불러오는 중…</div>}><ContractsPage /></Suspense> },
           { path: '/crm/contracts/:contractId', element: <Suspense fallback={<div role="status">불러오는 중…</div>}><ContractDetailPage /></Suspense> },
           { path: '/crm/tasks', element: <Suspense fallback={<div role="status">불러오는 중…</div>}><TasksPage /></Suspense> },
+          { path: "/tax", element: <Suspense fallback={<div role="status">불러오는 중…</div>}><TaxAutomationPage /></Suspense> },
           { path: "/kakao-message-templates/snippets", element: <SnippetStudio key="snippets" /> },
           { path: "/kakao-message-templates/signatures", element: <SnippetStudio key="signatures" collection="signatures" /> },
           { path: "/insurers", element: <InsurersPage /> },
@@ -186,6 +194,8 @@ const router = createBrowserRouter([
       {
         element: <PageLayout />,
         children: [
+          { path: "/admin", element: <Navigate to="/admin/dashboard" replace /> },
+          { path: "/admin/dashboard", element: <AdminDashboardPage /> },
           { path: "/admin/info", element: <Info /> },
           { path: "/admin/groups", element: <GroupsPage /> },
           { path: "/admin/groups/:groupId", element: <GroupsPage /> },
@@ -195,6 +205,7 @@ const router = createBrowserRouter([
           { path: "/admin/points", element: <PointsPage /> },
           { path: "/admin/payment-support", element: <PaymentSupportPage /> },
           { path: "/admin/payment-reservations", element: <PaymentHistoryPage key="admin-reservations" admin /> },
+          { path: "/admin/tax", element: <Suspense fallback={<div role="status">불러오는 중…</div>}><AdminTaxAutomationPage /></Suspense> },
           { path: "/admin/prompts", element: <PromptsPage /> },
           { path: "/admin/proposals", element: <AdminProposalsPage /> },
           { path: "/admin/usage", element: <UsagePage /> },
@@ -218,6 +229,8 @@ const router = createBrowserRouter([
   {
     path: "*",
     element: <NotFound />,
+  },
+    ],
   },
 ]);
 
