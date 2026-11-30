@@ -93,7 +93,7 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
   </tr>;
 }
 
-export default function CrmCustomerList({ cards, customers, sort = "updated_desc", onSort, ...entry }) {
+export default function CrmCustomerList({ cards, customers, sort = "created_desc", onSort, ...entry }) {
   const rows = customers.map(customer => <CustomerListEntry key={customer.id} customer={customer} cards={cards}
     checked={entry.selectedIds.has(customer.id)} onDetails={() => entry.onDetails(customer)}
     selection={entry.selection} groupColors={entry.groupColors} />);
@@ -106,8 +106,8 @@ export default function CrmCustomerList({ cards, customers, sort = "updated_desc
     return <>
       <div className="customer-card-sort-bar" role="group" aria-label="고객 정렬">
         <span className="customer-card-sort-label">정렬</span>
-        <SortHeaderButton field="updated" label="수정일" sort={sort} onSort={onSort} />
         <SortHeaderButton field="created" label="등록일" sort={sort} onSort={onSort} />
+        <SortHeaderButton field="updated" label="수정일" sort={sort} onSort={onSort} />
         <SortHeaderButton field="name" label="고객명" sort={sort} onSort={onSort} />
         <SortHeaderButton field="rrn" label="주민번호" sort={sort} onSort={onSort} />
       </div>
@@ -130,9 +130,9 @@ export default function CrmCustomerList({ cards, customers, sort = "updated_desc
       <th scope="col">소속 그룹 · 상담단계</th>
       <th scope="col" aria-sort={dateHeaderAriaSort}>
         <span className="customer-th-sort-group">
-          <SortHeaderButton field="updated" label="수정일" sort={sort} onSort={onSort} />
-          <span className="customer-th-sep">/</span>
           <SortHeaderButton field="created" label="등록일" sort={sort} onSort={onSort} />
+          <span className="customer-th-sep">/</span>
+          <SortHeaderButton field="updated" label="수정일" sort={sort} onSort={onSort} />
         </span>
       </th>
       <th scope="col">상세 · 길찾기</th>

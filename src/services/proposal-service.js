@@ -96,6 +96,13 @@ async function updateShareSummary(id, summary) {
   return response.data;
 }
 
+async function updateProposalCustomer(id, customerId) {
+  const response = await apiCaller.put(`/api/v1/proposals/${id}/customer`, {
+    customer_id: customerId ?? null,
+  });
+  return response.data;
+}
+
 export async function downloadProposalCanvas(id, color, scale, revision) {
   const response = await apiCaller.get(`/api/v1/proposals/${id}/output/jpg`, { color, scale, revision }, {
     responseType: "blob",
@@ -213,6 +220,7 @@ export {
   retryProposal,
   decideProposalPoints,
   updatePromptPointCost,
+  updateProposalCustomer,
   updateProposalSettings,
   updateShareSummary,
   saveProposalDocument,

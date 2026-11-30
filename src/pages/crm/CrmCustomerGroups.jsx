@@ -14,7 +14,7 @@ const path = "/customer-groups";
 const candidatesPath = `${path}/candidates/search`;
 const searchExamples = ["김**, 보험고객", "퍼미션, 관악", "현대홈쇼핑, 지점장"];
 const groupSorts = {
-  updated_desc: "최근 수정순", created_desc: "최근 입력순", name_asc: "이름순", rrn_asc: "주민번호순",
+  created_desc: "최근 등록순", updated_desc: "최근 수정순", name_asc: "이름순", rrn_asc: "주민번호순",
 };
 
 function GroupColorField({ value, onChange, disabled, label }) {
@@ -22,7 +22,7 @@ function GroupColorField({ value, onChange, disabled, label }) {
   return <CustomerField inputProps={{ "aria-label": label }} options={options} value={value} onChange={onChange} disabled={disabled} />;
 }
 
-const emptySearch = { q: "", logic: "AND", sort: "updated_desc", only_nonmembers: false };
+const emptySearch = { q: "", logic: "AND", sort: "created_desc", only_nonmembers: false };
 const memberMap = customers => new Map(customers.map(customer => [customer.id, customer]));
 
 function GroupDot({ color }) {

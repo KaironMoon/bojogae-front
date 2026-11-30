@@ -1,8 +1,8 @@
 export const CUSTOMER_SORTS = {
-  updated_desc: "최근 수정일순",
   created_desc: "최근 등록일순",
-  updated_asc: "과거 수정일순",
+  updated_desc: "최근 수정일순",
   created_asc: "과거 등록일순",
+  updated_asc: "과거 수정일순",
   name_asc: "이름 가나다순",
   name_desc: "이름 역순",
   rrn_asc: "주민번호순",
@@ -25,7 +25,7 @@ export function nextCustomerSort(currentSort, field) {
   if (field === "rrn") {
     return currentSort === "rrn_asc" ? "rrn_desc" : "rrn_asc";
   }
-  return "updated_desc";
+  return "created_desc";
 }
 
 /**

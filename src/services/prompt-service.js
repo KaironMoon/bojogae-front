@@ -8,6 +8,132 @@ function promptPreviewImageUrl(promptId, revision = "", imageId = "", variant = 
   return `${base}/api/v1/prompts/${promptId}/preview-image?revision=${encodeURIComponent(revision || "")}&image_id=${encodeURIComponent(imageId || "")}${variantParam}`;
 }
 
+function getPromptPreviewSlides(promptOption, variant = "detailed") {
+  if (!promptOption) return [];
+  if (variant === "simple") {
+    return promptOption.simple_preview_image_available ? (promptOption.simple_preview_images || []) : [];
+  }
+  if (!promptOption.preview_image_available) return [];
+  if (promptOption.preview_images?.length) return promptOption.preview_images;
+  return [{ id: "legacy", filename: promptOption.preview_image_filename }];
+}
+
+function resolvePreviewImageExtension(contentType = "", originalFilename = "") {
+  const normalizedType = String(contentType || "").toLowerCase().split(";")[0].trim();
+  if (normalizedType === "image/jpeg" || normalizedType === "image/jpg") return "jpg";
+  if (normalizedType === "image/webp") return "webp";
+  if (normalizedType === "image/png") return "png";
+  const matchedExt = String(originalFilename || "").match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase();
+  if (matchedExt && ["png", "jpg", "jpeg", "webp"].includes(matchedExt)) {
+    return matchedExt === "jpeg" ? "jpg" : matchedExt;
+  }
+  return "png";
+}
+
+function buildPromptPreviewFilename(title, variant, index, total, contentType = "", originalFilename = "") {
+  const cleanTitle = String(title || "프롬프트")
+    .replace(/[\\/:*?"<>|]/g, " ")
+    .trim()
+    .replace(/\s+/g, "_")
+    .slice(0, 60) || "프롬프트";
+  const variantLabel = variant === "simple" ? "간소화" : "상세";
+  const width = Math.max(2, String(Math.max(1, total)).length);
+  const pageLabel = String(index + 1).padStart(width, "0");
+  const ext = resolvePreviewImageExtension(contentType, originalFilename);
+  return `${cleanTitle}_${variantLabel}_${pageLabel}.${ext}`;
+}
+
+async function downloadPromptPreviewImageBlob(promptId, revision = "", imageId = "", variant = "detailed", signal) {
+  const params = {
+    revision: revision || "",
+    image_id: imageId || "",
+  };
+  if (variant && variant !== "detailed") {
+    params.variant = variant;
+  }
+  const response = await apiCaller.get(`/api/v1/prompts/${promptId}/preview-image`, params, {
+    responseType: "blob",
+    timeout: 60000,
+    signal,
+  });
+  return {
+    blob: response.data,
+    contentType: response.headers?.["content-type"] || response.data?.type || "",
+  };
+}
+
+function triggerBlobDownload(blob, filename) {
+  const blobUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = blobUrl;
+  anchor.download = filename;
+  anchor.style.display = "none";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+}
+
+function waitWithSignal(ms, signal) {
+  if (!ms || ms <= 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function downloadPromptPreviewImages(promptOption, variant = "detailed", { onProgress, signal, delayMs = 280 } = {}) {
+  const slides = getPromptPreviewSlides(promptOption, variant);
+  const total = slides.length;
+  let downloaded = 0;
+  let failed = 0;
+  for (let idx = 0; idx < slides.length; idx += 1) {
+    if (signal?.aborted) break;
+    const slide = slides[idx];
+    onProgress?.({ current: idx + 1, total });
+    try {
+      const { blob, contentType } = await downloadPromptPreviewImageBlob(
+        promptOption.id,
+        promptOption.preview_image_revision,
+        slide.id,
+        variant,
+        signal,
+      );
+      if (signal?.aborted) break;
+      const filename = buildPromptPreviewFilename(
+        promptOption.title,
+        variant,
+        idx,
+        total,
+        contentType,
+        slide.filename,
+      );
+      triggerBlobDownload(blob, filename);
+      downloaded += 1;
+      if (idx + 1 < slides.length) {
+        await waitWithSignal(delayMs, signal);
+      }
+    } catch (error) {
+      if (signal?.aborted || error?.name === "CanceledError" || error?.name === "AbortError") {
+        break;
+      }
+      failed += 1;
+    }
+  }
+  return { total, downloaded, failed };
+}
+
 async function uploadPromptPreviewImage(promptId, images, retainedIds = [], variant = "detailed") {
   const data = new FormData();
   images.forEach((image) => data.append("images", image));
@@ -167,6 +293,10 @@ async function recoverPromptVersion(promptId, versionId) {
 }
 
 export {
+  buildPromptPreviewFilename,
+  downloadPromptPreviewImageBlob,
+  downloadPromptPreviewImages,
+  getPromptPreviewSlides,
   promptPreviewImageUrl,
   uploadPromptPreviewImage,
   deletePromptPreviewImage,

@@ -128,7 +128,7 @@ export function CustomersPage() {
   const [density, setDensity] = useState(null);
   const cards = (density ?? (mobile ? "cards" : "table")) === "cards";
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sort, setSort] = useState("updated_desc");
+  const [sort, setSort] = useState("created_desc");
   const [detail, setDetail] = useState(null);
   const [groupId, setGroupId] = useState("");
   const groups = useCrm("/customer-groups");
