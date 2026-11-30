@@ -4,8 +4,72 @@ export const CUSTOMER_SORTS = {
   updated_asc: "과거 수정일순",
   created_asc: "과거 등록일순",
   name_asc: "이름 가나다순",
+  name_desc: "이름 역순",
   rrn_asc: "주민번호순",
+  rrn_desc: "주민번호 역순",
 };
+
+/**
+ * Compute the next backend-supported sort key when a customer column header is clicked.
+ */
+export function nextCustomerSort(currentSort, field) {
+  if (field === "updated") {
+    return currentSort === "updated_desc" ? "updated_asc" : "updated_desc";
+  }
+  if (field === "created") {
+    return currentSort === "created_desc" ? "created_asc" : "created_desc";
+  }
+  if (field === "name") {
+    return currentSort === "name_asc" ? "name_desc" : "name_asc";
+  }
+  if (field === "rrn") {
+    return currentSort === "rrn_asc" ? "rrn_desc" : "rrn_asc";
+  }
+  return "updated_desc";
+}
+
+/**
+ * Return active/direction/bidirectional metadata for a sortable customer field.
+ */
+export function customerSortState(currentSort, field) {
+  if (field === "updated") {
+    const active = currentSort === "updated_desc" || currentSort === "updated_asc";
+    const direction = currentSort === "updated_desc"
+      ? "desc"
+      : currentSort === "updated_asc"
+        ? "asc"
+        : null;
+    return { active, direction, bidirectional: true };
+  }
+  if (field === "created") {
+    const active = currentSort === "created_desc" || currentSort === "created_asc";
+    const direction = currentSort === "created_desc"
+      ? "desc"
+      : currentSort === "created_asc"
+        ? "asc"
+        : null;
+    return { active, direction, bidirectional: true };
+  }
+  if (field === "name") {
+    const active = currentSort === "name_asc" || currentSort === "name_desc";
+    const direction = currentSort === "name_asc"
+      ? "asc"
+      : currentSort === "name_desc"
+        ? "desc"
+        : null;
+    return { active, direction, bidirectional: true };
+  }
+  if (field === "rrn") {
+    const active = currentSort === "rrn_asc" || currentSort === "rrn_desc";
+    const direction = currentSort === "rrn_asc"
+      ? "asc"
+      : currentSort === "rrn_desc"
+        ? "desc"
+        : null;
+    return { active, direction, bidirectional: true };
+  }
+  return { active: false, direction: null, bidirectional: false };
+}
 
 export const GROUP_COLORS = {
   green: "🟢 에메랄드 그린",

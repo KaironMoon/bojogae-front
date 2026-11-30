@@ -5,6 +5,11 @@ import {
   hasLocation,
   localDateTime,
 } from "../src/pages/crm/crm-utils.js";
+import {
+  CUSTOMER_SORTS,
+  nextCustomerSort,
+  customerSortState,
+} from "../src/pages/crm/customer-group-options.js";
 const location = { lat: 37.5, lng: 127, address: "테스트 주소" };
 describe("CRM navigation", () => {
   it("rejects missing, nonfinite and out-of-service coordinates", () => {
@@ -92,5 +97,79 @@ describe("NAVER SDK loading", () => {
       globalThis.window = oldWindow;
       globalThis.document = oldDocument;
     }
+  });
+});
+
+describe("Customer sort helpers", () => {
+  it("toggles sort keys using only backend-supported values", () => {
+    const allowed = new Set(Object.keys(CUSTOMER_SORTS));
+    const transitions = [
+      ["updated_desc", "updated", "updated_asc"],
+      ["updated_asc", "updated", "updated_desc"],
+      ["name_asc", "updated", "updated_desc"],
+      ["updated_desc", "created", "created_desc"],
+      ["created_desc", "created", "created_asc"],
+      ["created_asc", "created", "created_desc"],
+      ["updated_desc", "name", "name_asc"],
+      ["name_asc", "name", "name_desc"],
+      ["name_desc", "name", "name_asc"],
+      ["updated_desc", "rrn", "rrn_asc"],
+      ["rrn_asc", "rrn", "rrn_desc"],
+      ["rrn_desc", "rrn", "rrn_asc"],
+      ["updated_desc", "unknown", "updated_desc"],
+    ];
+    for (const [current, field, expected] of transitions) {
+      const next = nextCustomerSort(current, field);
+      assert.equal(next, expected);
+      assert.ok(allowed.has(next));
+    }
+  });
+
+  it("reports active, direction, and bidirectional state per field", () => {
+    assert.deepEqual(customerSortState("updated_desc", "updated"), {
+      active: true,
+      direction: "desc",
+      bidirectional: true,
+    });
+    assert.deepEqual(customerSortState("updated_asc", "updated"), {
+      active: true,
+      direction: "asc",
+      bidirectional: true,
+    });
+    assert.deepEqual(customerSortState("created_desc", "updated"), {
+      active: false,
+      direction: null,
+      bidirectional: true,
+    });
+    assert.deepEqual(customerSortState("created_asc", "created"), {
+      active: true,
+      direction: "asc",
+      bidirectional: true,
+    });
+    assert.deepEqual(customerSortState("name_asc", "name"), {
+      active: true,
+      direction: "asc",
+      bidirectional: true,
+    });
+    assert.deepEqual(customerSortState("name_desc", "name"), {
+      active: true,
+      direction: "desc",
+      bidirectional: true,
+    });
+    assert.deepEqual(customerSortState("updated_desc", "name"), {
+      active: false,
+      direction: null,
+      bidirectional: true,
+    });
+    assert.deepEqual(customerSortState("rrn_asc", "rrn"), {
+      active: true,
+      direction: "asc",
+      bidirectional: true,
+    });
+    assert.deepEqual(customerSortState("rrn_desc", "rrn"), {
+      active: true,
+      direction: "desc",
+      bidirectional: true,
+    });
   });
 });

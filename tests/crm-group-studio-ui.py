@@ -84,7 +84,8 @@ with sync_playwright() as p:
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(BASE + "/crm/customers")
     expect(page.get_by_role("columnheader")).to_have_count(7)
-    page.get_by_label("정렬 기준", exact=True).select_option("created_asc")
+    page.get_by_role("button", name="등록일", exact=True).click()
+    page.get_by_role("button", name="등록일", exact=True).click()
     expect(page.get_by_role("checkbox", name="김테스트 고객 선택")).to_be_visible()
 
     def checkbox(name):
@@ -149,7 +150,8 @@ with sync_playwright() as p:
         page.set_viewport_size({"width": width, "height": 844})
         card = page.locator(".customer-list-card").first
         expect(card).to_be_visible()
-        expect(page.get_by_label("정렬 기준", exact=True)).to_be_hidden()
+        expect(page.get_by_role("group", name="고객 정렬")).to_be_visible()
+        expect(page.get_by_label("상담 단계", exact=True)).to_be_hidden()
         rects = card.evaluate("""el => {
           const r = selector => el.querySelector(selector).getBoundingClientRect().toJSON();
           return {header: r('.customer-list-card-heading'), stage: r('.crm-customer-stage'),
@@ -159,7 +161,7 @@ with sync_playwright() as p:
         assert rects["telephone"]["right"] <= rects["footer"]["right"]
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.get_by_role("button", name="필터 ▼").click()
-    expect(page.get_by_label("정렬 기준", exact=True)).to_be_visible()
+    expect(page.get_by_label("상담 단계", exact=True)).to_be_visible()
     page.get_by_role("button", name="테이블 뷰").click()
     expect(page.get_by_role("columnheader")).to_have_count(7)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

@@ -42,6 +42,7 @@ import TaxDisclaimerBanner from "./TaxDisclaimerBanner";
 import TaxDoubleEntryPanel from "./TaxDoubleEntryPanel";
 import TaxHometaxPanel from "./TaxHometaxPanel";
 import TaxLedgerReviewPanel from "./TaxLedgerReviewPanel";
+import TaxRevenueGuidePanel from "./TaxRevenueGuidePanel";
 
 export default function TaxAutomationPage() {
   const currentYear = new Date().getFullYear();
@@ -120,6 +121,7 @@ export default function TaxAutomationPage() {
   }, [loadAll]);
 
   const handleUpdatePrevRevenue = async (profile, rawRevenue) => {
+    setBusy(true);
     try {
       await agentTaxApi.updateProfile(profile.id, {
         prev_year_revenue: Math.max(0, Number(rawRevenue || 0)),
@@ -128,6 +130,8 @@ export default function TaxAutomationPage() {
       await loadAll();
     } catch (err) {
       notify("error", extractTaxError(err));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -231,7 +235,6 @@ export default function TaxAutomationPage() {
   const totals = overview?.totals || {};
   const filingTier = overview?.filing_tier || {};
   const sim = overview?.tax_simulation || null;
-  const bannerSeverity = filingTier.tier === "DOUBLE_EXTERNAL" ? "warning" : filingTier.tier === "DOUBLE_SELF" ? "info" : "success";
 
   return (
     <AdminPageContainer>
@@ -271,12 +274,19 @@ export default function TaxAutomationPage() {
         }
       />
 
-      <Alert severity={bannerSeverity} sx={{ mb: 2.5, borderRadius: 2.5 }}>
-        <strong>신고 유형 참고 판별 ({filingTier.label || overview?.bookkeeping_label || "간편장부 대상자"}):</strong>{" "}
-        {filingTier.cost_saving_tip ||
-          "직전 연도 수입금액을 기준으로 간편장부 / 자기조정 / 외부조정 구간을 참고 안내합니다."}{" "}
-        최종 장부·조정 의무 유형은 국세청 안내문을 반드시 확인하세요.
-      </Alert>
+      <TaxRevenueGuidePanel
+        primaryProfile={overview?.profiles?.[0] || null}
+        profiles={overview?.profiles || []}
+        maxPrevYearRevenue={overview?.max_prev_year_revenue || 0}
+        currentYearIncome={totals.total_income || 0}
+        filingTier={filingTier}
+        activeTab={tab}
+        saving={busy}
+        onSavePrevRevenue={(amount) =>
+          overview?.profiles?.[0] && handleUpdatePrevRevenue(overview.profiles[0], amount)
+        }
+        onGoTab={(nextTab) => setTab(nextTab)}
+      />
 
       <AdminStatGrid>
         <AdminStatCard
@@ -585,6 +595,7 @@ export default function TaxAutomationPage() {
                       <TableCell>{`${row.industry_code} · ${row.tax_regime_label}`}</TableCell>
                       <TableCell>
                         <TextField
+                          key={`${row.profile_id}-${prof?.prev_year_revenue ?? 0}`}
                           size="small"
                           type="number"
                           defaultValue={prof?.prev_year_revenue || 0}

@@ -3,7 +3,6 @@ import { CustomerWorkspace, CustomerField } from "./CustomerReference";
 import CrmCustomerList from "./CrmCustomerList";
 import CustomerDocuments from "./CustomerDocuments";
 import { useCustomerSelection } from "./use-customer-selection";
-import { CUSTOMER_SORTS } from "./customer-group-options";
 import useMediaQuery from "@mui/material/useMediaQuery";
 /* eslint-disable react/prop-types */
 import { CustomerDesignDrawer, CustomerConsultationTimeline, CustomerContractPreview } from "./CrmCustomerDesign";
@@ -253,7 +252,6 @@ export function CustomersPage() {
               <CustomerField id=":r1ee:" inputProps={{ "aria-label": "보기" }} value={allCustomers ? "ALL" : archived ? "ARCHIVED" : missing ? "MISSING" : unconfirmed ? "UNCONFIRMED" : "ACTIVE"} options={{ ACTIVE: "보기: 관리 고객", ARCHIVED: "보관된 고객", ALL: "전체 고객", MISSING: "위치 미등록", UNCONFIRMED: "미확정 주소만 보기" }} onChange={v => { setAllCustomers(v === "ALL"); setArchived(v === "ARCHIVED"); setMissing(v === "MISSING"); setUnconfirmed(v === "UNCONFIRMED"); setPage(1); }} />
               <CustomerField id=":r1eg:" inputProps={{ "aria-label": "태그" }} placeholder="#태그 (예: 현대홈쇼핑, 지점장)" value={tag} onChange={v => { setTag(v); setPage(1); }} />
               <CustomerField id=":r1eh:" inputProps={{ "aria-label": "계약 보유" }} SelectProps={{ displayEmpty: true }} value={hasContract} options={{ "": "계약 보유: 전체", true: "계약 보유 (1건 이상)", false: "미보유 (0건)" }} onChange={v => { setHasContract(v); setPage(1); }} />
-                <CustomerField inputProps={{ "aria-label": "정렬 기준" }} value={sort} options={CUSTOMER_SORTS} onChange={v => { setSort(v); setPage(1); }} />
               </div>
             </Box>
           </Panel>
@@ -288,7 +286,7 @@ export function CustomersPage() {
             </div>
             {!!selected.length && <div className="customer-selection-tray" aria-label="선택한 고객" tabIndex={0}>{selected.map(c => <button type="button" key={c.id} aria-label={`${c.name} 선택 해제`} onClick={() => selectCustomers(activeIds.filter(id => id !== c.id))}>{c.name} ×</button>)}</div>}
           </div>
-          <CrmCustomerList cards={cards} customers={selectable} selectedIds={selectedIds} selection={rowSelection} groupColors={groupColors} onDetails={setDetail} />
+          <CrmCustomerList cards={cards} customers={selectable} sort={sort} onSort={v => { setSort(v); setPage(1); }} selectedIds={selectedIds} selection={rowSelection} groupColors={groupColors} onDetails={setDetail} />
           {resource.data && !resource.data.items.length && <Empty />}
           <div className="crm-customer-pagination"><span>전체 {resource.data?.total || 0}명 중 {resource.data?.page_start ?? "—"} - {resource.data?.page_end ?? "—"}번째 고객 표시 (페이지당 {pageSize}명 고밀도 뷰)</span><CustomerPageSize bottom value={pageSize} onChange={v => { setPageSize(v); setPage(1); selectCustomers([]); }} /><Pages data={resource.data} onChange={setPage} /></div>
         </>
