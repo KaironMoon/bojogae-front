@@ -26,21 +26,33 @@ export default function ProposalCustomerField({
   const [open, setOpen] = useState(false);
   const [fetchError, setFetchError] = useState("");
   const requestedIds = useRef(new Set());
+  const lastFetchedQueryRef = useRef(null);
   const onCustomersLoadedRef = useRef(onCustomersLoaded);
   onCustomersLoadedRef.current = onCustomersLoaded;
 
   useEffect(() => {
+    const trimmedQuery = searchQuery.trim();
+    if (!open && !trimmedQuery) {
+      setLoading(false);
+      return undefined;
+    }
+    if (lastFetchedQueryRef.current === trimmedQuery) {
+      setLoading(false);
+      return undefined;
+    }
     let cancelled = false;
     setLoading(true);
     setFetchError("");
+    const delayMs = trimmedQuery ? 250 : 0;
     const timer = window.setTimeout(async () => {
       try {
         const result = await crmGet("/customers", {
-          q: searchQuery.trim() || undefined,
+          q: trimmedQuery || undefined,
           page_size: 50,
         });
         if (cancelled) return;
         const list = result?.items || [];
+        lastFetchedQueryRef.current = trimmedQuery;
         setItems(list);
         if (list.length) {
           setResolvedById((current) => {
@@ -60,12 +72,12 @@ export default function ProposalCustomerField({
       } finally {
         if (!cancelled) setLoading(false);
       }
-    }, 250);
+    }, delayMs);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [searchQuery]);
+  }, [open, searchQuery]);
 
   useEffect(() => {
     if (!value || resolvedById[value] || requestedIds.current.has(value)) return undefined;

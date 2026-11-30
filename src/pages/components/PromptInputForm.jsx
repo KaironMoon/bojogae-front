@@ -116,6 +116,7 @@ export default function PromptInputForm({
   uploads = {},
   documents = {},
   documentOptions = [],
+  documentOptionsLoading = false,
   onValue = () => {},
   onFiles = () => {},
   onDocuments = () => {},
@@ -136,6 +137,8 @@ export default function PromptInputForm({
             size="small"
             options={documentOptions}
             value={documents[field.key] || []}
+            loading={documentOptionsLoading}
+            loadingText="생성 문서를 불러오는 중..."
             disabled={disabled}
             getOptionLabel={(option) => option.title}
             isOptionEqualToValue={(option, value) => option.id === value.id}

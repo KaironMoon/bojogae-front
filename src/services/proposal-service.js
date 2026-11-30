@@ -13,8 +13,16 @@ function createIdempotencyKey() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-async function getPromptOptions() {
-  const response = await apiCaller.get("/api/v1/proposals/prompt-options");
+async function getPromptOptions({ includeVersions = true } = {}) {
+  const response = await apiCaller.get(
+    "/api/v1/proposals/prompt-options",
+    includeVersions ? undefined : { include_versions: false },
+  );
+  return response.data;
+}
+
+async function getPromptVersions(promptId) {
+  const response = await apiCaller.get(`/api/v1/proposals/prompt-options/${promptId}/versions`);
   return response.data;
 }
 
@@ -207,6 +215,7 @@ export {
   getPointBalance,
   getPromptPointCosts,
   getPromptOptions,
+  getPromptVersions,
   getSimplePromptPreviewHtml,
   setPromptFavorite,
   getProposal,

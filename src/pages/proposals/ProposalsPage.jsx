@@ -131,6 +131,7 @@ import {
   createProposal,
   deleteProposal,
   getPromptOptions,
+  getPromptVersions,
   getSimplePromptPreviewHtml,
   setPromptFavorite,
   getPointBalance,
@@ -503,8 +504,12 @@ function ProposalsPage() {
   const [favoriteSavingId, setFavoriteSavingId] = useState(null);
   const favoriteRequest = useRef(false);
   const [pointBalance, setPointBalance] = useState({ free_points: 0, paid_points: 0, total_points: 0 });
+  const [pointBalanceLoaded, setPointBalanceLoaded] = useState(false);
   const [promptId, setPromptId] = useState("");
   const [versionChoice, setVersionChoice] = useState(null);
+  const [promptVersionsById, setPromptVersionsById] = useState({});
+  const requestedVersionsRef = useRef(new Set());
+  const lastSyncedSearchKeyRef = useRef(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const selectedCategoryIds = useMemo(() => categoryIdsFromSingle(selectedCategoryId), [selectedCategoryId]);
   const [title, setTitle] = useState("");
@@ -537,7 +542,10 @@ function ProposalsPage() {
   const [fieldUploads, setFieldUploads] = useState({});
   const [fieldDocuments, setFieldDocuments] = useState({});
   const [generatedDocumentOptions, setGeneratedDocumentOptions] = useState([]);
+  const [generatedDocumentsLoading, setGeneratedDocumentsLoading] = useState(false);
+  const generatedDocumentsLoadedRef = useRef(false);
   const [items, setItems] = useState([]);
+  const [listLoading, setListLoading] = useState(true);
   const [includeFailed, setIncludeFailed] = useState(false);
   const [listQuery, setListQuery] = useState("");
   const [draftListQuery, setDraftListQuery] = useState("");
@@ -767,8 +775,12 @@ function ProposalsPage() {
   };
 
   const promptOption = promptOptions.find((option) => option.id === promptId);
+  const activePromptVersions = useMemo(
+    () => (promptOption?.versions?.length ? promptOption.versions : promptVersionsById[promptId]) || [],
+    [promptOption?.versions, promptVersionsById, promptId],
+  );
   const chosenVersion = versionChoice?.promptId === promptId
-    ? promptOption?.versions?.find((version) => version.id === versionChoice.versionId)
+    ? activePromptVersions.find((version) => version.id === versionChoice.versionId)
     : null;
   const selectedPrompt = chosenVersion ? {
     ...promptOption,
@@ -1022,40 +1034,109 @@ function ProposalsPage() {
   }, []);
 
   useEffect(() => {
-    const request = ++listRequest.current;
-    Promise.all([
-      getPromptOptions(),
-      getProposals(1, listPageSize, listFilters.current.includeFailed, listFilters.current.query),
-      getProposals(1, 100, false),
-      getPointBalance(),
-    ])
-      .then(([options, result, documentResult, balance]) => {
+    let cancelled = false;
+    getPromptOptions({ includeVersions: false })
+      .then((options) => {
+        if (cancelled) return;
         setPromptOptions(options);
-        setGeneratedDocumentOptions(
-          documentResult.items.filter((item) => item.status === "COMPLETED"),
-        );
-        const requestedPromptId = Number(searchParams.get("promptId"));
-        const requestedPrompt = options.find(option => option.id === requestedPromptId);
-        const initialTab = requestedPrompt || searchParams.get("promptQuery") ? "recommended" : searchParams.get("tab") === "favorites" ? "favorites" : searchParams.get("tab") === "all" ? "recommended" : defaultPromptTab(options);
-        pendingPromptScrollId.current = requestedPrompt?.id || null;
-        setPromptTab(initialTab);
-        setSelectedCategoryId(requestedPrompt?.categories?.[0]?.id ?? null);
-        setPromptId(requestedPrompt?.id || promptsForTab(options, initialTab)[0]?.id || "");
-        setRemodelingGuideArmed(false);
-        if (request === listRequest.current) {
-          setItems(result.items);
-          setPage(result.page);
-          setTotalPages(result.total_pages);
-        }
-        setPointBalance(balance);
-        const active = result.items.find((item) => ACTIVE.has(item.status));
-        if (active) setActiveId(active.id);
       })
-      .catch((err) => setError(err.response?.data?.detail === "prompt_favorites_schema_required"
-        ? "즐겨찾기 DB 설정이 필요합니다. 관리자에게 문의해 주세요."
-        : "문서 화면을 불러오지 못했습니다."))
-      .finally(() => setLoading(false));
-  }, [listPageSize, searchParams]);
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err.response?.data?.detail === "prompt_favorites_schema_required"
+          ? "즐겨찾기 DB 설정이 필요합니다. 관리자에게 문의해 주세요."
+          : "문서 화면을 불러오지 못했습니다.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    getPointBalance()
+      .then((balance) => {
+        if (cancelled) return;
+        setPointBalance(balance);
+        setPointBalanceLoaded(true);
+      })
+      .catch(() => {
+        if (!cancelled) setPointBalanceLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!promptOptions.length) return;
+    const searchKey = `${searchParams.get("promptId") || ""}|${searchParams.get("promptQuery") || ""}|${searchParams.get("tab") || ""}`;
+    if (lastSyncedSearchKeyRef.current === searchKey) return;
+    lastSyncedSearchKeyRef.current = searchKey;
+    const requestedPromptId = Number(searchParams.get("promptId"));
+    const requestedPrompt = promptOptions.find((option) => option.id === requestedPromptId);
+    const initialTab = requestedPrompt || searchParams.get("promptQuery")
+      ? "recommended"
+      : searchParams.get("tab") === "favorites"
+        ? "favorites"
+        : searchParams.get("tab") === "all"
+          ? "recommended"
+          : defaultPromptTab(promptOptions);
+    pendingPromptScrollId.current = requestedPrompt?.id || null;
+    setPromptTab(initialTab);
+    setSelectedCategoryId(requestedPrompt?.categories?.[0]?.id ?? null);
+    setPromptId(requestedPrompt?.id || promptsForTab(promptOptions, initialTab)[0]?.id || "");
+    setRemodelingGuideArmed(false);
+  }, [promptOptions, searchParams]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const request = ++listRequest.current;
+    setListLoading(true);
+    getProposals(1, listPageSize, listFilters.current.includeFailed, listFilters.current.query)
+      .then((result) => {
+        if (cancelled || request !== listRequest.current) return;
+        setItems(result.items);
+        setGeneratedDocumentOptions((current) => {
+          const completed = result.items.filter((item) => item.status === "COMPLETED");
+          const completedIds = new Set(completed.map((item) => item.id));
+          return [...completed, ...current.filter((item) => !completedIds.has(item.id))].slice(0, 100);
+        });
+        setPage(result.page);
+        setTotalPages(result.total_pages);
+        const active = result.items.find((item) => ACTIVE.has(item.status));
+        if (active) setActiveId((current) => current || active.id);
+      })
+      .catch(() => {
+        if (!cancelled && request === listRequest.current) {
+          setError("보고서 목록을 불러오지 못했습니다.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled && request === listRequest.current) {
+          setListLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [listPageSize]);
+
+  useEffect(() => {
+    if (user?.role !== "ADMIN" || !promptId) return undefined;
+    if (promptOption?.versions?.length || requestedVersionsRef.current.has(promptId)) return undefined;
+    requestedVersionsRef.current.add(promptId);
+    let cancelled = false;
+    getPromptVersions(promptId)
+      .then((versions) => {
+        if (cancelled) {
+          requestedVersionsRef.current.delete(promptId);
+          return;
+        }
+        setPromptVersionsById((current) => ({ ...current, [promptId]: versions }));
+      })
+      .catch(() => {
+        requestedVersionsRef.current.delete(promptId);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.role, promptId, promptOption?.versions]);
 
   useEffect(() => {
     setPreviewZoom(mobilePreview ? 0.4 : 1);
@@ -1536,6 +1617,26 @@ function ProposalsPage() {
   const previewHasShare = Boolean(previewItem?.share_uuid);
   const isRemodelingPrompt = /리모델링/.test(selectedPrompt?.title || "");
 
+  useEffect(() => {
+    if (!selectedPrompt) return;
+    const needsGeneratedDocuments = inputSchema.some((field) => field.type === "generated_document") || isRemodelingPrompt;
+    if (!needsGeneratedDocuments || generatedDocumentsLoadedRef.current) return;
+    generatedDocumentsLoadedRef.current = true;
+    setGeneratedDocumentsLoading(true);
+    getProposals(1, 100, false)
+      .then((documentResult) => {
+        setGeneratedDocumentOptions(
+          (documentResult?.items || []).filter((item) => item.status === "COMPLETED"),
+        );
+      })
+      .catch(() => {
+        generatedDocumentsLoadedRef.current = false;
+      })
+      .finally(() => {
+        setGeneratedDocumentsLoading(false);
+      });
+  }, [selectedPrompt, inputSchema, isRemodelingPrompt]);
+
   const canvasGuideSteps = useMemo(() => {
     if (!previewHasItem) return [];
     const steps = [
@@ -1894,8 +1995,8 @@ function ProposalsPage() {
               flexShrink: 0,
             }}
           >
-            {pointBalance.total_points.toLocaleString()}꼬막
-            {Boolean(pointBalance?.expiring_points && pointBalance?.next_expiration) && (
+            {pointBalanceLoaded ? `${pointBalance.total_points.toLocaleString()}꼬막` : "잔액 확인 중..."}
+            {pointBalanceLoaded && Boolean(pointBalance?.expiring_points && pointBalance?.next_expiration) && (
               <Box component="span" sx={{ color: "#D97706", fontWeight: 900 }}>·만료예정</Box>
             )}
           </Link>
@@ -1938,7 +2039,7 @@ function ProposalsPage() {
               flexShrink: 0, justifyContent: "flex-start", gap: 0.75, px: 1.5, py: 0.75, bgcolor: "#FFFBEB", color: "#854D0E",
               border: "2px solid #FDE68A", borderRadius: "16px", fontWeight: 900, "&:hover": { bgcolor: "#FEF3C7" },
             }}>
-              보유 {pointBalance.total_points.toLocaleString()}꼬막
+              {pointBalanceLoaded ? `보유 ${pointBalance.total_points.toLocaleString()}꼬막` : "보유 꼬막 확인 중..."}
               <Box component="span" sx={{ ml: "auto", px: 0.75, borderRadius: 99, border: "1px solid #FCD34D", bgcolor: "white", fontSize: 10 }}>내역</Box>
             </Button>
           </Stack>
@@ -2476,7 +2577,7 @@ function ProposalsPage() {
                   )}
 
                   <Paper variant="outlined" sx={{ p: 1.75, borderRadius: 3 }}>
-                    {user?.role === "ADMIN" && Boolean(promptOption?.versions?.length) && selectedPrompt && (
+                    {user?.role === "ADMIN" && Boolean(activePromptVersions.length) && selectedPrompt && (
                       <TextField
                         select
                         fullWidth
@@ -2491,7 +2592,7 @@ function ProposalsPage() {
                           clearReportSelection();
                         }}
                       >
-                        {promptOption.versions.map((version) => (
+                        {activePromptVersions.map((version) => (
                           <MenuItem key={version.id} value={version.id}>
                             v{version.version_no} · {version.template_based ? "템플릿" : "HTML 전체"}
                             {version.simple_template_available ? " · 간소화" : ""}
@@ -2596,6 +2697,7 @@ function ProposalsPage() {
                         pdfPasswords={pdfPasswords}
                         documents={fieldDocuments}
                         documentOptions={generatedDocumentOptions}
+                        documentOptionsLoading={generatedDocumentsLoading}
                         disabled={working}
                         onValue={(key, value) => {
                           setInputValues((current) => ({ ...current, [key]: value }));
@@ -2621,6 +2723,7 @@ function ProposalsPage() {
                           setFieldUploads((current) => ({ ...current, [key]: selected }));
                           if (
                             isRemodelingPrompt
+                            && !generatedDocumentsLoading
                             && generatedDocumentOptions.length === 0
                             && !remodelingNoProposalGuideDismissed
                             && selected.some((file) => /\.pdf$/i.test(file.name) || file.type === "application/pdf")
@@ -2752,15 +2855,17 @@ function ProposalsPage() {
                         fullWidth
                         variant="contained"
                         onClick={submit}
-                        disabled={working || !promptId || !filteredPromptOptions.length || pointBalance.total_points < selectedPointCost}
+                        disabled={working || !pointBalanceLoaded || !promptId || !filteredPromptOptions.length || pointBalance.total_points < selectedPointCost}
                         startIcon={working ? <CircularProgress size={16} color="inherit" /> : <AutoAwesomeRoundedIcon />}
                         sx={{ ...reportHero, borderRadius: 2.5, fontWeight: 900, minHeight: 44, fontSize: 14.5 }}
                       >
                         {working
                           ? "등록 중..."
-                          : pointBalance.total_points < selectedPointCost
-                            ? `꼬막 부족 (${selectedPointCost.toLocaleString()}꼬막 필요)`
-                            : `보고서 생성 · ${selectedPointCost.toLocaleString()}꼬막`}
+                          : !pointBalanceLoaded
+                            ? "꼬막 잔액 확인 중..."
+                            : pointBalance.total_points < selectedPointCost
+                              ? `꼬막 부족 (${selectedPointCost.toLocaleString()}꼬막 필요)`
+                              : `보고서 생성 · ${selectedPointCost.toLocaleString()}꼬막`}
                       </Button>
                     </Stack>
                   </Paper>
@@ -2812,7 +2917,7 @@ function ProposalsPage() {
 
               {!items.length && (
                 <Typography color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
-                  {listQuery ? "검색 결과가 없습니다." : "생성한 보고서가 없습니다."}
+                  {listLoading ? "보고서 목록을 불러오는 중..." : listQuery ? "검색 결과가 없습니다." : "생성한 보고서가 없습니다."}
                 </Typography>
               )}
 
@@ -3439,14 +3544,14 @@ function ProposalsPage() {
             {selectedPrompt && <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 2, pb: 1.5, borderBottom: 1, borderColor: "divider" }}>
               <Chip label="선택된 프롬프트" size="small" sx={{ borderRadius: "8px", bgcolor: "#D1FAE5", color: "#00452B", fontWeight: 900 }} />
               <Typography variant="body2" fontWeight={900}>{selectedPrompt.title} v{selectedPrompt.current_version_no}</Typography>
-              {user?.role === "ADMIN" && Boolean(promptOption?.versions?.length) && (
+              {user?.role === "ADMIN" && Boolean(activePromptVersions.length) && (
                 <TextField select size="small" label="생성 버전" disabled={working} value={selectedPrompt.current_version_id}
                   onChange={(event) => {
                     setVersionChoice({ promptId, versionId: Number(event.target.value) });
                     setFiles([]);
                     clearReportSelection();
                   }}>
-                  {promptOption.versions.map((version) => (
+                  {activePromptVersions.map((version) => (
                     <MenuItem key={version.id} value={version.id}>
                       v{version.version_no} · {version.template_based ? "템플릿" : "HTML 전체"}
                       {version.simple_template_available ? " · 간소화" : ""}
@@ -3611,7 +3716,7 @@ function ProposalsPage() {
               </Paper>
             )}
             {customInputs ? <PromptInputForm maxInputFiles={maxInputFiles} fields={inputSchema} values={inputValues} uploads={fieldUploads} pdfPasswords={pdfPasswords}
-              documents={fieldDocuments} documentOptions={generatedDocumentOptions} disabled={working}
+              documents={fieldDocuments} documentOptions={generatedDocumentOptions} documentOptionsLoading={generatedDocumentsLoading} disabled={working}
               onValue={(key, value) => {
                 setInputValues((current) => ({ ...current, [key]: value }));
                 clearReportSelection();
@@ -3639,6 +3744,7 @@ function ProposalsPage() {
                 setFieldUploads((current) => ({ ...current, [key]: selected }));
                 if (
                   isRemodelingPrompt
+                  && !generatedDocumentsLoading
                   && generatedDocumentOptions.length === 0
                   && !remodelingNoProposalGuideDismissed
                   && selected.some((file) => /\.pdf$/i.test(file.name) || file.type === "application/pdf")
@@ -3786,7 +3892,7 @@ function ProposalsPage() {
             variant="contained"
             size="large"
             onClick={submit}
-            disabled={working || !promptId || !filteredPromptOptions.length || pointBalance.total_points < selectedPointCost}
+            disabled={working || !pointBalanceLoaded || !promptId || !filteredPromptOptions.length || pointBalance.total_points < selectedPointCost}
             sx={{ ...reportHero, flexShrink: 0, py: 1.5, fontSize: 16, fontWeight: 900, borderRadius: "16px", gap: 1 }}>
             <Box component="span" sx={reportHeroIcon}>
               {working ? <CircularProgress size={18} color="inherit" /> : <AutoAwesomeRoundedIcon sx={{ fontSize: 17 }} />}
@@ -3794,9 +3900,11 @@ function ProposalsPage() {
             <Box component="span" sx={{ display: "grid", justifyItems: "start" }}>
               {working
                 ? "등록 중..."
-                : pointBalance.total_points < selectedPointCost
-                  ? `꼬막 부족 (${selectedPointCost.toLocaleString()}꼬막 필요)`
-                  : `보고서 생성 · ${selectedPointCost.toLocaleString()}꼬막`}
+                : !pointBalanceLoaded
+                  ? "꼬막 잔액 확인 중..."
+                  : pointBalance.total_points < selectedPointCost
+                    ? `꼬막 부족 (${selectedPointCost.toLocaleString()}꼬막 필요)`
+                    : `보고서 생성 · ${selectedPointCost.toLocaleString()}꼬막`}
               <Box component="span" aria-hidden="true" sx={reportHeroBadge}>CORE FEATURE</Box>
             </Box>
           </Button>
@@ -3825,7 +3933,7 @@ function ProposalsPage() {
               <Button type="submit" variant="outlined">검색</Button>
               {listQuery && <Button onClick={() => { setDraftListQuery(""); searchReports(""); }}>초기화</Button>}
             </Stack>
-            {!items.length && <Typography color="text.secondary">{listQuery ? "검색 결과가 없습니다." : "생성한 보고서가 없습니다."}</Typography>}
+            {!items.length && <Typography color="text.secondary">{listLoading ? "보고서 목록을 불러오는 중..." : listQuery ? "검색 결과가 없습니다." : "생성한 보고서가 없습니다."}</Typography>}
             <Stack>
               {items.map((item, index) => (
                 <Box
@@ -4121,7 +4229,7 @@ function ProposalsPage() {
           )}
                 </Box>
               ))}
-              {!items.length && <Typography color="text.secondary">생성한 문서가 없습니다.</Typography>}
+              {!items.length && <Typography color="text.secondary">{listLoading ? "보고서 목록을 불러오는 중..." : "생성한 문서가 없습니다."}</Typography>}
             </Stack>
             {totalPages > 1 && <Pagination count={totalPages} page={page} onChange={(_, value) => loadList(value)} sx={{ mt: 3 }} />}
           </Paper>

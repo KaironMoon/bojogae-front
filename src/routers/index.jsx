@@ -1,47 +1,11 @@
-import SnippetStudio from "../pages/kakao-templates/SnippetStudio";
-import RefundCreatePage from "../pages/document-requests/RefundCreatePage";
-import SuggestionCreatePage from "../pages/document-requests/SuggestionCreatePage";
-import RequestHistoryPage from "../pages/document-requests/RequestHistoryPage";
-import GroupSignupPage from "../pages/auth/GroupSignupPage";
-import GroupsPage from "../pages/groups/GroupsPage";
-import MyCoinsPage from "../pages/groups/MyCoinsPage";
-import GroupPasswordPage from "../pages/auth/GroupPasswordPage";
 import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { RootTelemetryLayout } from "../components/AnalyticsTracker";
 import Home from "../pages/home";
-import Info from "../pages/info";
 import NotFound from "../pages/error/NotFound";
 import PageLayout from "../pages/PageLayout";
 import LoginPage from "../pages/auth/LoginPage";
-import TalkLoginPage from "../pages/auth/TalkLoginPage";
-import TalkDownloadPage from "../pages/talk/TalkDownloadPage";
-import AccessRestrictedPage from "../pages/auth/AccessRestrictedPage";
-import UsersPage from "../pages/admin/UsersPage";
-import SignupCompletePage from "../pages/auth/SignupCompletePage";
-import EmailVerificationPage from "../pages/auth/EmailVerificationPage";
-import ProfilePage from "../pages/profile/ProfilePage";
-import PlanGuidePage from "../pages/profile/PlanGuidePage";
-import NotificationTargetPage from '../pages/profile/NotificationTargetPage';
-import PaymentMethodsPage from "../pages/profile/PaymentMethodsPage";
-import PaymentHistoryPage from "../pages/profile/PaymentHistoryPage";
-import EmailChangeVerificationPage from "../pages/profile/EmailChangeVerificationPage";
-import PromptsPage from "../pages/prompts/PromptsPage";
 import ProposalsPage from "../pages/proposals/ProposalsPage";
-import AdminDashboardPage from "../pages/admin/AdminDashboardPage";
-import AdminProposalsPage from "../pages/admin/ProposalsPage";
-import AdminPopupNoticesPage from "../pages/admin/AdminPopupNoticesPage";
-import UsagePage from "../pages/admin/UsagePage";
-import ProposalSettingsPage from "../pages/admin/ProposalSettingsPage";
-import PointsPage from "../pages/admin/PointsPage";
-import PaymentSupportPage from "../pages/admin/PaymentSupportPage";
-import DashboardBannersPage from "../pages/admin/DashboardBannersPage";
-import TalkReleasesPage from "../pages/admin/TalkReleasesPage";
-import TalkErrorReportsPage from "../pages/admin/TalkErrorReportsPage";
-import GroupInquiriesPage from "../pages/admin/GroupInquiriesPage";
-import BoardListPage from "../pages/boards/BoardListPage";
-import BoardPostPage from "../pages/boards/BoardPostPage";
-import BoardEditorPage from "../pages/boards/BoardEditorPage";
 import {
   ActiveUserRoute,
   AdminRoute,
@@ -49,14 +13,51 @@ import {
   RestrictedUserRoute,
 } from "../auth/RouteGuards";
 import LandingPage from "../pages/landing/LandingPage";
-import PolicyPage from "../pages/policy/PolicyPage";
-import InsurersPage from "../pages/insurers/InsurersPage";
-import InsurersAdminPage from "../pages/admin/InsurersAdminPage";
-import ClaimsPage from "../pages/claims/ClaimsPage";
-import QnaPage from "../pages/help/QnaPage";
-import HelpContactPage from "../pages/help/HelpContactPage";
-import FaqPage from "../pages/help/FaqPage";
-import FaqsPage from "../pages/admin/FaqsPage";
+
+const SnippetStudio = lazy(() => import("../pages/kakao-templates/SnippetStudio"));
+const RefundCreatePage = lazy(() => import("../pages/document-requests/RefundCreatePage"));
+const SuggestionCreatePage = lazy(() => import("../pages/document-requests/SuggestionCreatePage"));
+const RequestHistoryPage = lazy(() => import("../pages/document-requests/RequestHistoryPage"));
+const GroupSignupPage = lazy(() => import("../pages/auth/GroupSignupPage"));
+const GroupsPage = lazy(() => import("../pages/groups/GroupsPage"));
+const MyCoinsPage = lazy(() => import("../pages/groups/MyCoinsPage"));
+const GroupPasswordPage = lazy(() => import("../pages/auth/GroupPasswordPage"));
+const Info = lazy(() => import("../pages/info"));
+const TalkLoginPage = lazy(() => import("../pages/auth/TalkLoginPage"));
+const TalkDownloadPage = lazy(() => import("../pages/talk/TalkDownloadPage"));
+const AccessRestrictedPage = lazy(() => import("../pages/auth/AccessRestrictedPage"));
+const UsersPage = lazy(() => import("../pages/admin/UsersPage"));
+const SignupCompletePage = lazy(() => import("../pages/auth/SignupCompletePage"));
+const EmailVerificationPage = lazy(() => import("../pages/auth/EmailVerificationPage"));
+const ProfilePage = lazy(() => import("../pages/profile/ProfilePage"));
+const PlanGuidePage = lazy(() => import("../pages/profile/PlanGuidePage"));
+const NotificationTargetPage = lazy(() => import("../pages/profile/NotificationTargetPage"));
+const PaymentMethodsPage = lazy(() => import("../pages/profile/PaymentMethodsPage"));
+const PaymentHistoryPage = lazy(() => import("../pages/profile/PaymentHistoryPage"));
+const EmailChangeVerificationPage = lazy(() => import("../pages/profile/EmailChangeVerificationPage"));
+const PromptsPage = lazy(() => import("../pages/prompts/PromptsPage"));
+const AdminDashboardPage = lazy(() => import("../pages/admin/AdminDashboardPage"));
+const AdminProposalsPage = lazy(() => import("../pages/admin/ProposalsPage"));
+const AdminPopupNoticesPage = lazy(() => import("../pages/admin/AdminPopupNoticesPage"));
+const UsagePage = lazy(() => import("../pages/admin/UsagePage"));
+const ProposalSettingsPage = lazy(() => import("../pages/admin/ProposalSettingsPage"));
+const PointsPage = lazy(() => import("../pages/admin/PointsPage"));
+const PaymentSupportPage = lazy(() => import("../pages/admin/PaymentSupportPage"));
+const DashboardBannersPage = lazy(() => import("../pages/admin/DashboardBannersPage"));
+const TalkReleasesPage = lazy(() => import("../pages/admin/TalkReleasesPage"));
+const TalkErrorReportsPage = lazy(() => import("../pages/admin/TalkErrorReportsPage"));
+const GroupInquiriesPage = lazy(() => import("../pages/admin/GroupInquiriesPage"));
+const BoardListPage = lazy(() => import("../pages/boards/BoardListPage"));
+const BoardPostPage = lazy(() => import("../pages/boards/BoardPostPage"));
+const BoardEditorPage = lazy(() => import("../pages/boards/BoardEditorPage"));
+const PolicyPage = lazy(() => import("../pages/policy/PolicyPage"));
+const InsurersPage = lazy(() => import("../pages/insurers/InsurersPage"));
+const InsurersAdminPage = lazy(() => import("../pages/admin/InsurersAdminPage"));
+const ClaimsPage = lazy(() => import("../pages/claims/ClaimsPage"));
+const QnaPage = lazy(() => import("../pages/help/QnaPage"));
+const HelpContactPage = lazy(() => import("../pages/help/HelpContactPage"));
+const FaqPage = lazy(() => import("../pages/help/FaqPage"));
+const FaqsPage = lazy(() => import("../pages/admin/FaqsPage"));
 
 const CustomersPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomersPage })));
 const CustomerDetailPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomerDetailPage })));
@@ -66,6 +67,14 @@ const TasksPage = lazy(() => import('../pages/crm/TaskStudio'));
 const TaxAutomationPage = lazy(() => import('../pages/tax/TaxAutomationPage'));
 const AdminTaxAutomationPage = lazy(() => import('../pages/admin/AdminTaxAutomationPage'));
 
+function LazyPage({ children }) {
+  return (
+    <Suspense fallback={<div role="status" style={{ padding: 24, textAlign: "center" }}>불러오는 중…</div>}>
+      {children}
+    </Suspense>
+  );
+}
+
 const ProductLayout = lazy(() => import("../pages/product/ProductLayout"));
 const ProductList = lazy(() => import("../pages/product"));
 const ProductDetail = lazy(() => import("../pages/product/ProductDetail"));
@@ -73,15 +82,15 @@ const ProductDetail = lazy(() => import("../pages/product/ProductDetail"));
 const ProductRouter = [
   {
     path: "/product",
-    element: <ProductLayout />,
+    element: <LazyPage><ProductLayout /></LazyPage>,
     children: [
       {
         path: "/product",
-        element: <ProductList />,
+        element: <LazyPage><ProductList /></LazyPage>,
       },
       {
         path: "/product/:id",
-        element: <ProductDetail />,
+        element: <LazyPage><ProductDetail /></LazyPage>,
       },
     ],
   },
@@ -91,28 +100,28 @@ const router = createBrowserRouter([
   {
     element: <RootTelemetryLayout />,
     children: [
-  { path: "/talk/login", element: <TalkLoginPage /> },
+  { path: "/talk/login", element: <LazyPage><TalkLoginPage /></LazyPage> },
   {
     element: <PageLayout publicAccess />,
-    children: [{ path: "/talk/download", element: <TalkDownloadPage /> }],
+    children: [{ path: "/talk/download", element: <LazyPage><TalkDownloadPage /></LazyPage> }],
   },
-  { path: "/board/posts/:postId", element: <BoardPostPage /> },
-  { path: "/terms", element: <PolicyPage key="terms" kind="terms" /> },
-  { path: "/privacy", element: <PolicyPage key="privacy" kind="privacy" /> },
-  { path: "/signup/group", element: <GroupSignupPage /> },
-  { path: "/group/change-password", element: <GroupPasswordPage /> },
-  { path: "/group/password-reset", element: <GroupPasswordPage /> },
+  { path: "/board/posts/:postId", element: <LazyPage><BoardPostPage /></LazyPage> },
+  { path: "/terms", element: <LazyPage><PolicyPage key="terms" kind="terms" /></LazyPage> },
+  { path: "/privacy", element: <LazyPage><PolicyPage key="privacy" kind="privacy" /></LazyPage> },
+  { path: "/signup/group", element: <LazyPage><GroupSignupPage /></LazyPage> },
+  { path: "/group/change-password", element: <LazyPage><GroupPasswordPage /></LazyPage> },
+  { path: "/group/password-reset", element: <LazyPage><GroupPasswordPage /></LazyPage> },
   {
     path: "/signup/complete",
-    element: <SignupCompletePage />,
+    element: <LazyPage><SignupCompletePage /></LazyPage>,
   },
   {
     path: "/signup/verify",
-    element: <EmailVerificationPage />,
+    element: <LazyPage><EmailVerificationPage /></LazyPage>,
   },
   {
     path: "/profile/email/verify",
-    element: <EmailChangeVerificationPage />,
+    element: <LazyPage><EmailChangeVerificationPage /></LazyPage>,
   },
   {
     element: <PublicOnlyRoute />,
@@ -133,12 +142,12 @@ const router = createBrowserRouter([
   },
   {
     element: <RestrictedUserRoute />,
-    children: [{ path: "/access-restricted", element: <AccessRestrictedPage /> }],
+    children: [{ path: "/access-restricted", element: <LazyPage><AccessRestrictedPage /></LazyPage> }],
   },
   {
     element: <ActiveUserRoute />,
     children: [
-      { path: '/notifications/:notificationId', element: <NotificationTargetPage /> },
+      { path: '/notifications/:notificationId', element: <LazyPage><NotificationTargetPage /></LazyPage> },
       {
         element: <PageLayout />,
         children: [
@@ -148,41 +157,41 @@ const router = createBrowserRouter([
           },
           {
             path: "/profile",
-            element: <ProfilePage />,
+            element: <LazyPage><ProfilePage /></LazyPage>,
           },
-          { path: "/plans", element: <PlanGuidePage /> },
-          { path: "/payment-methods", element: <PaymentMethodsPage /> },
-          { path: "/payment-history", element: <PaymentHistoryPage /> },
+          { path: "/plans", element: <LazyPage><PlanGuidePage /></LazyPage> },
+          { path: "/payment-methods", element: <LazyPage><PaymentMethodsPage /></LazyPage> },
+          { path: "/payment-history", element: <LazyPage><PaymentHistoryPage /></LazyPage> },
           {
             path: "/proposals",
             element: <ProposalsPage />,
           },
-          { path: "/proposals/:generationId/refund", element: <RefundCreatePage /> },
-          { path: "/refund-requests", element: <RequestHistoryPage key="refund-user" kind="refund" /> },
-          { path: "/document-suggestions", element: <RequestHistoryPage key="suggestion-user" kind="suggestion" /> },
-          { path: "/document-suggestions/new", element: <SuggestionCreatePage key="new-suggestion" /> },
-          { path: "/document-suggestions/:requestId/edit", element: <SuggestionCreatePage key="edit-suggestion" /> },
-          { path: "/group", element: <GroupsPage /> },
-          { path: "/group/:groupId", element: <GroupsPage /> },
-          { path: "/my-coins", element: <MyCoinsPage /> },
-          { path: '/crm/customers', element: <Suspense fallback={<div role="status">불러오는 중…</div>}><CustomersPage /></Suspense> },
-          { path: '/crm/customers/:customerId', element: <Suspense fallback={<div role="status">불러오는 중…</div>}><CustomerDetailPage /></Suspense> },
-          { path: '/crm/contracts', element: <Suspense fallback={<div role="status">불러오는 중…</div>}><ContractsPage /></Suspense> },
-          { path: '/crm/contracts/:contractId', element: <Suspense fallback={<div role="status">불러오는 중…</div>}><ContractDetailPage /></Suspense> },
-          { path: '/crm/tasks', element: <Suspense fallback={<div role="status">불러오는 중…</div>}><TasksPage /></Suspense> },
-          { path: "/tax", element: <Suspense fallback={<div role="status">불러오는 중…</div>}><TaxAutomationPage /></Suspense> },
-          { path: "/kakao-message-templates/snippets", element: <SnippetStudio key="snippets" /> },
-          { path: "/kakao-message-templates/signatures", element: <SnippetStudio key="signatures" collection="signatures" /> },
-          { path: "/insurers", element: <InsurersPage /> },
+          { path: "/proposals/:generationId/refund", element: <LazyPage><RefundCreatePage /></LazyPage> },
+          { path: "/refund-requests", element: <LazyPage><RequestHistoryPage key="refund-user" kind="refund" /></LazyPage> },
+          { path: "/document-suggestions", element: <LazyPage><RequestHistoryPage key="suggestion-user" kind="suggestion" /></LazyPage> },
+          { path: "/document-suggestions/new", element: <LazyPage><SuggestionCreatePage key="new-suggestion" /></LazyPage> },
+          { path: "/document-suggestions/:requestId/edit", element: <LazyPage><SuggestionCreatePage key="edit-suggestion" /></LazyPage> },
+          { path: "/group", element: <LazyPage><GroupsPage /></LazyPage> },
+          { path: "/group/:groupId", element: <LazyPage><GroupsPage /></LazyPage> },
+          { path: "/my-coins", element: <LazyPage><MyCoinsPage /></LazyPage> },
+          { path: '/crm/customers', element: <LazyPage><CustomersPage /></LazyPage> },
+          { path: '/crm/customers/:customerId', element: <LazyPage><CustomerDetailPage /></LazyPage> },
+          { path: '/crm/contracts', element: <LazyPage><ContractsPage /></LazyPage> },
+          { path: '/crm/contracts/:contractId', element: <LazyPage><ContractDetailPage /></LazyPage> },
+          { path: '/crm/tasks', element: <LazyPage><TasksPage /></LazyPage> },
+          { path: "/tax", element: <LazyPage><TaxAutomationPage /></LazyPage> },
+          { path: "/kakao-message-templates/snippets", element: <LazyPage><SnippetStudio key="snippets" /></LazyPage> },
+          { path: "/kakao-message-templates/signatures", element: <LazyPage><SnippetStudio key="signatures" collection="signatures" /></LazyPage> },
+          { path: "/insurers", element: <LazyPage><InsurersPage /></LazyPage> },
           { path: "/claims", element: <Navigate to="/claims/new" replace /> },
-          { path: "/claims/new", element: <ClaimsPage /> },
-          { path: "/claims/history", element: <ClaimsPage /> },
+          { path: "/claims/new", element: <LazyPage><ClaimsPage /></LazyPage> },
+          { path: "/claims/history", element: <LazyPage><ClaimsPage /></LazyPage> },
           { path: "/help", element: <Navigate to="/help/faq" replace /> },
-          { path: "/help/faq", element: <FaqPage /> },
-          { path: "/help/qna", element: <QnaPage key="user-qna" /> },
-          { path: "/help/contact", element: <HelpContactPage /> },
-          { path: "/boards/:boardType", element: <BoardListPage /> },
-          { path: "/boards/:boardType/:postId", element: <BoardPostPage embedded /> },
+          { path: "/help/faq", element: <LazyPage><FaqPage /></LazyPage> },
+          { path: "/help/qna", element: <LazyPage><QnaPage key="user-qna" /></LazyPage> },
+          { path: "/help/contact", element: <LazyPage><HelpContactPage /></LazyPage> },
+          { path: "/boards/:boardType", element: <LazyPage><BoardListPage /></LazyPage> },
+          { path: "/boards/:boardType/:postId", element: <LazyPage><BoardPostPage embedded /></LazyPage> },
           ...ProductRouter,
         ],
       },
@@ -195,33 +204,33 @@ const router = createBrowserRouter([
         element: <PageLayout />,
         children: [
           { path: "/admin", element: <Navigate to="/admin/dashboard" replace /> },
-          { path: "/admin/dashboard", element: <AdminDashboardPage /> },
-          { path: "/admin/info", element: <Info /> },
-          { path: "/admin/groups", element: <GroupsPage /> },
-          { path: "/admin/groups/:groupId", element: <GroupsPage /> },
-          { path: "/admin/refund-requests", element: <RequestHistoryPage key="refund-admin" kind="refund" admin /> },
-          { path: "/admin/document-suggestions", element: <RequestHistoryPage key="suggestion-admin" kind="suggestion" admin /> },
-          { path: "/admin/users", element: <UsersPage /> },
-          { path: "/admin/points", element: <PointsPage /> },
-          { path: "/admin/payment-support", element: <PaymentSupportPage /> },
-          { path: "/admin/payment-reservations", element: <PaymentHistoryPage key="admin-reservations" admin /> },
-          { path: "/admin/tax", element: <Suspense fallback={<div role="status">불러오는 중…</div>}><AdminTaxAutomationPage /></Suspense> },
-          { path: "/admin/prompts", element: <PromptsPage /> },
-          { path: "/admin/proposals", element: <AdminProposalsPage /> },
-          { path: "/admin/usage", element: <UsagePage /> },
-          { path: "/admin/proposal-settings", element: <ProposalSettingsPage /> },
-          { path: "/admin/popup-notices", element: <AdminPopupNoticesPage /> },
-          { path: "/admin/dashboard-banners", element: <DashboardBannersPage /> },
-          { path: "/admin/talk-releases", element: <TalkReleasesPage /> },
-          { path: "/admin/talk-error-reports", element: <TalkErrorReportsPage /> },
-          { path: "/admin/insurers", element: <InsurersAdminPage /> },
-          { path: "/admin/group-inquiries", element: <GroupInquiriesPage /> },
-          { path: "/admin/help-inquiries", element: <QnaPage key="admin-qna" admin /> },
-          { path: "/admin/faqs", element: <FaqsPage /> },
-          { path: "/admin/boards/:boardType", element: <BoardListPage admin /> },
-          { path: "/admin/boards/:boardType/new", element: <BoardEditorPage /> },
-          { path: "/admin/boards/:boardType/:postId", element: <BoardPostPage admin /> },
-          { path: "/admin/boards/:boardType/:postId/edit", element: <BoardEditorPage /> },
+          { path: "/admin/dashboard", element: <LazyPage><AdminDashboardPage /></LazyPage> },
+          { path: "/admin/info", element: <LazyPage><Info /></LazyPage> },
+          { path: "/admin/groups", element: <LazyPage><GroupsPage /></LazyPage> },
+          { path: "/admin/groups/:groupId", element: <LazyPage><GroupsPage /></LazyPage> },
+          { path: "/admin/refund-requests", element: <LazyPage><RequestHistoryPage key="refund-admin" kind="refund" admin /></LazyPage> },
+          { path: "/admin/document-suggestions", element: <LazyPage><RequestHistoryPage key="suggestion-admin" kind="suggestion" admin /></LazyPage> },
+          { path: "/admin/users", element: <LazyPage><UsersPage /></LazyPage> },
+          { path: "/admin/points", element: <LazyPage><PointsPage /></LazyPage> },
+          { path: "/admin/payment-support", element: <LazyPage><PaymentSupportPage /></LazyPage> },
+          { path: "/admin/payment-reservations", element: <LazyPage><PaymentHistoryPage key="admin-reservations" admin /></LazyPage> },
+          { path: "/admin/tax", element: <LazyPage><AdminTaxAutomationPage /></LazyPage> },
+          { path: "/admin/prompts", element: <LazyPage><PromptsPage /></LazyPage> },
+          { path: "/admin/proposals", element: <LazyPage><AdminProposalsPage /></LazyPage> },
+          { path: "/admin/usage", element: <LazyPage><UsagePage /></LazyPage> },
+          { path: "/admin/proposal-settings", element: <LazyPage><ProposalSettingsPage /></LazyPage> },
+          { path: "/admin/popup-notices", element: <LazyPage><AdminPopupNoticesPage /></LazyPage> },
+          { path: "/admin/dashboard-banners", element: <LazyPage><DashboardBannersPage /></LazyPage> },
+          { path: "/admin/talk-releases", element: <LazyPage><TalkReleasesPage /></LazyPage> },
+          { path: "/admin/talk-error-reports", element: <LazyPage><TalkErrorReportsPage /></LazyPage> },
+          { path: "/admin/insurers", element: <LazyPage><InsurersAdminPage /></LazyPage> },
+          { path: "/admin/group-inquiries", element: <LazyPage><GroupInquiriesPage /></LazyPage> },
+          { path: "/admin/help-inquiries", element: <LazyPage><QnaPage key="admin-qna" admin /></LazyPage> },
+          { path: "/admin/faqs", element: <LazyPage><FaqsPage /></LazyPage> },
+          { path: "/admin/boards/:boardType", element: <LazyPage><BoardListPage admin /></LazyPage> },
+          { path: "/admin/boards/:boardType/new", element: <LazyPage><BoardEditorPage /></LazyPage> },
+          { path: "/admin/boards/:boardType/:postId", element: <LazyPage><BoardPostPage admin /></LazyPage> },
+          { path: "/admin/boards/:boardType/:postId/edit", element: <LazyPage><BoardEditorPage /></LazyPage> },
         ],
       },
     ],
