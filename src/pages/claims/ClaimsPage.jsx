@@ -18,6 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
+import { useAuth } from "@/auth/AuthContext";
 import ClaimReference from "./design/ClaimReference";
 import Icon from "./design/ClaimIcon";
 import "./design/source.css";
@@ -34,6 +35,19 @@ import ClaimHistory from "./ClaimHistory";
 import ClaimFaxDestinations from "./ClaimFaxDestinations";
 import ClaimCustomerDialog from "./ClaimCustomerDialog";
 import {
+  PetAttachmentExtras,
+  PetStep2Fields,
+  PetStep3Fields,
+} from "./PetClaimFields";
+import {
+  BankPickerDialog,
+  ClaimDocumentsDialog,
+  ClaimLimitDialog,
+  FaxMemoCard,
+  GeneralStep3DocumentHint,
+  QuickBankButtons,
+} from "./ClaimGuideDialogs";
+import {
   claimError,
   claimTemplateUrl,
   generateClaimPdf,
@@ -49,11 +63,38 @@ import {
   claimHasGuardian,
   formatClaimInput,
   formatClaimInputEdit,
+  formatPetFaxNumber,
   isFormattedClaimField,
 } from "@/services/claim-validation";
 
 const EMPTY = {
   attachment_rotations: [],
+  claim_category: "GENERAL",
+  pet_fax_purpose: "MEDICAL",
+  pet_receipt_type: "신규",
+  pet_name: "",
+  pet_breed: "",
+  pet_gender: "남아",
+  pet_neutered: "아니오",
+  pet_birth_date: "",
+  pet_age: "",
+  pet_coat_color: "",
+  pet_vet_name: "",
+  pet_vet_phone: "",
+  pet_accident_time: "",
+  pet_location_mode: "ATTACH",
+  pet_accident_location: "",
+  pet_desc_mode: "DIRECT",
+  pet_diagnosis: "",
+  pet_treatment_date: "",
+  pet_treatment_details: "",
+  pet_coverages: [],
+  pet_victim_name: "",
+  pet_victim_phone: "",
+  pet_victim_damage: "",
+  pet_account_type: "일반",
+  pet_account_holder_id: "",
+  fax_memo: "",
   insured_name: "",
   insured_id: "",
   insured_phone: "",
@@ -87,6 +128,11 @@ const EMPTY = {
   accident_description: "",
   hospital_name: "",
   treatment_type: "",
+  is_group_silson: false,
+  traffic_auto_insured: "",
+  traffic_insurer_name: "",
+  traffic_insurer_phone: "",
+  traffic_vehicle_number: "",
   automatic_debit_insurer_ids: [],
   bank_name: "",
   account_number: "",
@@ -108,11 +154,34 @@ const FIELD_GRID = {
   },
 };
 
+function createTestSignatureDataUrl() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 600;
+  canvas.height = 170;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = "#172536";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(90, 108);
+    ctx.quadraticCurveTo(175, 42, 240, 96);
+    ctx.quadraticCurveTo(300, 134, 385, 62);
+    ctx.quadraticCurveTo(445, 90, 515, 72);
+    ctx.stroke();
+  }
+  return canvas.toDataURL("image/png");
+}
+
 export default function ClaimsPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const navigate = useNavigate();
   const view =
     useLocation().pathname === "/claims/history" ? "history" : "create";
   const [insurers, setInsurers] = useState([]);
+  const [petInsurers, setPetInsurers] = useState([]);
   const [selected, setSelected] = useState([]);
   const [insurerQuery, setInsurerQuery] = useState("");
   const [sector, setSector] = useState("ALL");
@@ -134,30 +203,51 @@ export default function ClaimsPage() {
   const [saved, setSaved] = useState(null);
   const [customerTarget, setCustomerTarget] = useState(null);
   const [customerNotice, setCustomerNotice] = useState("");
+  const [limitDialogOpen, setLimitDialogOpen] = useState(false);
+  const [docsDialogOpen, setDocsDialogOpen] = useState(false);
+  const [bankPickerOpen, setBankPickerOpen] = useState(false);
   const [partyRevision, setPartyRevision] = useState({
     insured: 0,
     beneficiary: 0,
   });
-  const selectedInsurers = insurers.filter((item) =>
+  const isPet = payload.claim_category === "PET";
+  const selectedPetConfig =
+    isPet && selected.length === 1
+      ? petInsurers.find((item) => item.id === selected[0]) || null
+      : null;
+  const activeInsurersSource = isPet ? petInsurers : insurers;
+  const selectedInsurers = activeInsurersSource.filter((item) =>
     selected.includes(item.id),
   );
   const downloadOnlyInsurers = selectedInsurers.filter(
     (item) => item.fax_enabled === false,
   );
-  const automaticDebitInsurers = selectedInsurers.filter(
-    (item) => item.automatic_debit,
-  );
+  const hasGroupSilsonOption =
+    !isPet && selectedInsurers.some((item) => item.group_silson_enabled);
+  const virtualSelectedInsurers = !isPet
+    ? selectedInsurers.filter((item) => item.use_virtual_fax)
+    : [];
+  const automaticDebitInsurers = isPet
+    ? []
+    : selectedInsurers.filter((item) => item.automatic_debit);
   const automaticDebitIds = automaticDebitInsurers
     .filter((item) => payload.automatic_debit_insurer_ids.includes(item.id))
     .map((item) => item.id);
+  const unsupportedAutomaticDebitInsurers =
+    !isPet && automaticDebitInsurers.length > 0
+      ? selectedInsurers.filter((item) => !item.automatic_debit)
+      : [];
   const manualAccountInsurers = selectedInsurers.filter(
     (item) => !automaticDebitIds.includes(item.id),
   );
-  const requiresManualAccount = manualAccountInsurers.length > 0;
+  const requiresManualAccount = isPet
+    ? !payload.pet_account_type || payload.pet_account_type === "일반"
+    : manualAccountInsurers.length > 0;
   const profileFields = new Set(
-    selectedInsurers.flatMap((item) => item.profile_fields || []),
+    isPet ? [] : selectedInsurers.flatMap((item) => item.profile_fields || []),
   );
   function usesPartyDetail(party, key) {
+    if (isPet) return false;
     if (payload.beneficiary_same) {
       return (
         party === "insured" &&
@@ -170,7 +260,7 @@ export default function ClaimsPage() {
 
   function submissionClaim() {
     const claim = activeClaimPayload(payload);
-    claim.automatic_debit_insurer_ids = automaticDebitIds;
+    claim.automatic_debit_insurer_ids = isPet ? [] : automaticDebitIds;
     for (const party of ["insured", "beneficiary"]) {
       for (const [key] of PARTY_DETAILS) {
         if (!usesPartyDetail(party, key)) claim[`${party}_${key}`] = "";
@@ -181,8 +271,49 @@ export default function ClaimsPage() {
         bank_name: "",
         account_number: "",
         account_holder: "",
+        pet_account_holder_id: "",
       });
+    if (isPet) {
+      claim.is_group_silson = false;
+      if (!selectedPetConfig?.has_receipt_type) claim.pet_receipt_type = "";
+      if (
+        !selectedPetConfig?.fax_purposes ||
+        !Object.keys(selectedPetConfig.fax_purposes).length
+      ) {
+        claim.pet_fax_purpose = "";
+      }
+    } else if (!hasGroupSilsonOption) {
+      claim.is_group_silson = false;
+    }
     return claim;
+  }
+  function resolveDisplayInsurer(item) {
+    if (!item) return item;
+    if (!isPet) {
+      const route = item.accident_fax_numbers?.[payload.accident_type];
+      if (!route) return item;
+      return {
+        ...item,
+        fax_numbers: [route.fax_number],
+        pet_fax_label: route.label,
+      };
+    }
+    const purposes = item.fax_purposes || {};
+    const hasPurposes = Object.keys(purposes).length > 0;
+    const code =
+      payload.pet_fax_purpose && purposes[payload.pet_fax_purpose]
+        ? payload.pet_fax_purpose
+        : "MEDICAL";
+    const entry = hasPurposes ? purposes[code] : null;
+    const faxNumber = entry ? entry.fax_number : item.default_fax;
+    const petFaxLabel = entry
+      ? `펫보험 ${entry.label} 팩스`
+      : "펫보험 공용팩스";
+    return {
+      ...item,
+      fax_numbers: faxNumber ? [faxNumber] : item.fax_numbers,
+      pet_fax_label: petFaxLabel,
+    };
   }
   const faxMode = results[0]?.faxMode || "DISABLED";
   const totalFaxPages = results.reduce((sum, result) => sum + result.pages, 0);
@@ -220,6 +351,7 @@ export default function ClaimsPage() {
     getClaimConfiguration(controller.signal)
       .then((configuration) => {
         setInsurers(configuration.items);
+        setPetInsurers(configuration.pet_insurers || []);
         defaultAccidentDate.current = configuration.default_accident_date || "";
         setPayload((previous) => previous.accident_date ? previous : {
           ...previous,
@@ -248,6 +380,15 @@ export default function ClaimsPage() {
     invalidate();
     setPayload((previous) => ({ ...previous, [key]: value }));
     setFieldErrors((previous) => ({ ...previous, [key]: undefined }));
+  }
+  function updateMany(patch) {
+    invalidate();
+    setPayload((previous) => ({ ...previous, ...patch }));
+    setFieldErrors((previous) => {
+      const next = { ...previous };
+      for (const key of Object.keys(patch)) next[key] = undefined;
+      return next;
+    });
   }
   function loadCustomer(customer) {
     const party = customerTarget;
@@ -312,6 +453,7 @@ export default function ClaimsPage() {
             2,
             new Date(),
             requiresManualAccount,
+            selectedPetConfig,
           )[key],
         })),
       onChange: (e) => {
@@ -515,6 +657,7 @@ export default function ClaimsPage() {
       stage,
       new Date(),
       requiresManualAccount,
+      selectedPetConfig,
     );
     setFieldErrors(errors);
     if (!Object.keys(errors).length) return true;
@@ -538,7 +681,7 @@ export default function ClaimsPage() {
     const failures = [];
     const claim = submissionClaim();
     for (const id of selected) {
-      const company = insurers.find((item) => item.id === id);
+      const company = activeInsurersSource.find((item) => item.id === id);
       setProgress(
         `${company.name} PDF 생성 중 (${generated.length + failures.length + 1}/${selected.length})`,
       );
@@ -621,6 +764,8 @@ export default function ClaimsPage() {
     setPayload({
       ...EMPTY,
       ...claim,
+      pet_birth_date: claim.pet_birth_date || "",
+      pet_treatment_date: claim.pet_treatment_date || "",
       consent: false,
       attachment_rotations: attachments.map((file, index) =>
         file.type === "application/pdf" || /\.pdf$/i.test(file.name)
@@ -630,6 +775,7 @@ export default function ClaimsPage() {
       insured_guardian_enabled: Boolean(claim.insured_guardian_name),
       beneficiary_guardian_enabled: Boolean(claim.beneficiary_guardian_name),
     });
+    setSector(claim.claim_category === "PET" ? "PET" : "ALL");
     setSelected(detail.deliveries.map((item) => item.insurer_id));
     // A virtual number may belong to a previous claim or have expired.
     setFaxNumbers({});
@@ -696,16 +842,248 @@ export default function ClaimsPage() {
       return next;
     });
   }
+  function togglePetInsurer(id, checked) {
+    if (busy) return;
+    invalidate();
+    if (!checked) {
+      setSelected([]);
+      return;
+    }
+    const petCfg = petInsurers.find((item) => item.id === id);
+    const purposes = petCfg?.fax_purposes || {};
+    const hasPurposes = Object.keys(purposes).length > 0;
+    const nextPurpose = hasPurposes
+      ? payload.pet_fax_purpose === "LIABILITY"
+        ? "LIABILITY"
+        : "MEDICAL"
+      : "";
+    const nextReceipt = petCfg?.has_receipt_type
+      ? payload.pet_receipt_type || "신규"
+      : "";
+    const allowedAccounts = petCfg?.account_types?.length
+      ? petCfg.account_types
+      : ["일반"];
+    const nextAccount = allowedAccounts.includes(payload.pet_account_type)
+      ? payload.pet_account_type
+      : allowedAccounts[0];
+    const allowedAccidents =
+      nextPurpose === "LIABILITY"
+        ? petCfg?.liability_accident_types?.length
+          ? petCfg.liability_accident_types
+          : ["배상"]
+        : petCfg?.accident_types?.length
+          ? petCfg.accident_types
+          : ["질병", "상해"];
+    const nextAccident = allowedAccidents.includes(payload.accident_type)
+      ? payload.accident_type
+      : allowedAccidents[0];
+
+    setSelected([id]);
+    setFaxNumbers({});
+    setPayload((previous) => ({
+      ...previous,
+      claim_category: "PET",
+      pet_fax_purpose: nextPurpose,
+      pet_receipt_type: nextReceipt,
+      pet_account_type: nextAccount,
+      accident_type: nextAccident,
+      pet_coverages: [],
+      automatic_debit_insurer_ids: [],
+    }));
+  }
+  function handleSectorChange(nextSector) {
+    const switchingCategory = (nextSector === "PET") !== (sector === "PET");
+    if (switchingCategory) {
+      invalidate();
+      setSelected([]);
+      setFaxNumbers({});
+      setFieldErrors({});
+      setPayload((previous) => ({
+        ...previous,
+        claim_category: nextSector === "PET" ? "PET" : "GENERAL",
+        accident_type: "질병",
+        consent: false,
+        automatic_debit_insurer_ids: [],
+      }));
+    }
+    setSector(nextSector);
+  }
+  function fillStep2TestData() {
+    if (!isAdmin || busy) return;
+    const signature = createTestSignatureDataUrl();
+    const patch = {
+      insured_name: "홍길동",
+      insured_id: "900101-1000000",
+      insured_phone: "010-1234-5678",
+      beneficiary_same: true,
+      insured_signature: signature,
+      consent: true,
+    };
+    if (!isPet) {
+      if (usesPartyDetail("insured", "address")) {
+        patch.insured_address = "서울특별시 강남구 테헤란로 123";
+      }
+      if (usesPartyDetail("insured", "occupation")) {
+        patch.insured_occupation = "사무직";
+      }
+      if (usesPartyDetail("insured", "work")) {
+        patch.insured_work = "회사원";
+      }
+    } else {
+      patch.pet_name = "보리";
+      patch.pet_breed = "말티즈";
+      patch.pet_gender = "남아";
+      patch.pet_neutered = "예";
+      patch.pet_birth_date = "2022-05-10";
+      patch.pet_age = "4";
+      patch.pet_coat_color = "흰색";
+      if (
+        selectedPetConfig?.has_vet_fields &&
+        payload.pet_fax_purpose !== "LIABILITY"
+      ) {
+        patch.pet_vet_name = "김수의";
+        patch.pet_vet_phone = "02-1234-5678";
+      }
+    }
+    updateMany(patch);
+    setCustomerNotice("운영자 테스트용 2단계 가상 정보를 입력했습니다.");
+  }
+
+  function fillStep3TestData() {
+    if (!isAdmin || busy) return;
+    const fallbackDate =
+      payload.accident_date || defaultAccidentDate.current || "2026-11-28";
+    const base = {
+      accident_date: fallbackDate,
+      bank_name: "신한은행",
+      account_number: "110123456789",
+      account_holder: "홍길동",
+      consent: true,
+    };
+    if (!isPet) {
+      if (payload.accident_type === "교통사고") {
+        updateMany({
+          ...base,
+          accident_type: "교통사고",
+          treatment_type: "",
+          hospital_name: "서울정형외과",
+          accident_description: "차량 추돌 경상 통원 치료",
+          traffic_auto_insured: "예",
+          traffic_insurer_name: "삼성화재",
+          traffic_insurer_phone: "1588-5114",
+          traffic_vehicle_number: "12가9876",
+          fax_memo:
+            "운영자 테스트 청구: 교통사고 추가 자료 검토 부탁드립니다.",
+        });
+      } else {
+        updateMany({
+          ...base,
+          accident_type: "질병",
+          treatment_type: "통원/실손",
+          hospital_name: "보조개내과의원",
+          accident_description: "급성 상기도감염 통원 진료 및 약 처방",
+          fax_memo: "운영자 테스트 청구: 추가 서류 필요 시 회신 부탁드립니다.",
+        });
+      }
+      return;
+    }
+
+    const isLiability = payload.pet_fax_purpose === "LIABILITY";
+    if (isLiability) {
+      updateMany({
+        ...base,
+        pet_account_type: "일반",
+        pet_location_mode: "DIRECT",
+        pet_accident_location: "인근 산책로",
+        pet_desc_mode: "DIRECT",
+        accident_type:
+          selectedPetConfig?.liability_accident_types?.[0] || "배상",
+        accident_description: "산책 중 타인 반려견 접촉 치료비 발생",
+        pet_coverages: selectedPetConfig?.liability_coverages?.length
+          ? [selectedPetConfig.liability_coverages[0]]
+          : [],
+        pet_victim_name: "이피해",
+        pet_victim_phone: "010-9999-8888",
+        pet_victim_damage: "타인 반려견 치료비 15만원",
+        fax_memo: "운영자 테스트(펫 배상용) 청구 건입니다.",
+      });
+    } else {
+      updateMany({
+        ...base,
+        pet_account_type: "일반",
+        pet_location_mode: "DIRECT",
+        pet_accident_location: "자택 내부",
+        pet_desc_mode: "DIRECT",
+        accident_type: selectedPetConfig?.accident_types?.[0] || "질병",
+        hospital_name: selectedPetConfig?.has_hospital_field
+          ? "해피동물병원"
+          : "",
+        pet_diagnosis: selectedPetConfig?.has_diagnosis_field ? "외이염" : "",
+        pet_accident_time: selectedPetConfig?.has_accident_time ? "14:30" : "",
+        pet_treatment_date: selectedPetConfig?.has_treatment_fields
+          ? fallbackDate
+          : "",
+        pet_treatment_details: selectedPetConfig?.has_treatment_fields
+          ? "귀 세정 및 소염제 주사 처치"
+          : "",
+        accident_description: "귀 외이염 통원 치료",
+        pet_coverages: selectedPetConfig?.medical_coverages?.length
+          ? [selectedPetConfig.medical_coverages[0]]
+          : [],
+        fax_memo: "운영자 테스트(펫 의료용) 청구 건입니다.",
+      });
+    }
+  }
+
   const vm = {
     form,
     step,
     selected,
     insurers,
+    isAdmin,
+    isPet,
+    petCount: petInsurers.length,
+    fillStep2TestData,
+    fillStep3TestData,
     busy,
     query: insurerQuery,
     setQuery: setInsurerQuery,
     sector,
-    setSector,
+    setSector: handleSectorChange,
+    openLimitDialog: () => setLimitDialogOpen(true),
+    openDocumentsDialog: () => setDocsDialogOpen(true),
+    selectedGuidance: (virtualSelectedInsurers.length > 0 || downloadOnlyInsurers.length > 0) && (
+      <Stack spacing={1} sx={{ mt: 1.5 }}>
+        {virtualSelectedInsurers.length > 0 && (
+          <Alert severity="info">
+            <strong>가상팩스 발급 필요:</strong>{" "}
+            {virtualSelectedInsurers
+              .map((item) =>
+                item.customer_center_phone
+                  ? `${item.name}(${item.customer_center_phone})`
+                  : item.name,
+              )
+              .join(", ")}
+            은(는) 4단계에서 1회성 가상팩스 번호 입력(또는 전화/ARS 발급)이
+            필요합니다. 다운로드·모바일 공유는 번호 없이 바로 가능합니다.
+          </Alert>
+        )}
+        {downloadOnlyInsurers.length > 0 && (
+          <Alert severity="warning">
+            <strong>팩스 미지원 안내:</strong>{" "}
+            {downloadOnlyInsurers
+              .map((item) =>
+                item.customer_center_phone
+                  ? `${item.name}(콜센터 ${item.customer_center_phone})`
+                  : item.name,
+              )
+              .join(", ")}
+            은(는) 팩스 접수를 지원하지 않으므로 PDF 다운로드 후 직접 접수해
+            주세요.
+          </Alert>
+        )}
+      </Stack>
+    ),
     count: (kind) =>
       insurers.filter((item) => kind === "ALL" || item.kind === kind).length,
     openCustomer: () => setCustomerTarget("insured"),
@@ -717,7 +1095,7 @@ export default function ClaimsPage() {
       setPayload((v) => ({ ...v, automatic_debit_insurer_ids: [] }));
     },
     selectPopular: () => {
-      if (busy) return;
+      if (busy || isPet) return;
       invalidate();
       setSelected((v) => [
         ...new Set([
@@ -776,6 +1154,20 @@ export default function ClaimsPage() {
                       ? "개별 가상팩스"
                       : "번호 확인 필요")}
               </span>
+              {(item.claim_limit || item.group_silson_enabled) && (
+                <span className="flex flex-wrap items-center gap-1 mt-1">
+                  {item.claim_limit && (
+                    <span className="px-1.5 py-0.5 rounded bg-[#f4f6f8] text-[#4e5968] text-[10px] font-bold">
+                      한도 {item.claim_limit}
+                    </span>
+                  )}
+                  {item.group_silson_enabled && (
+                    <span className="px-1.5 py-0.5 rounded bg-primary-soft text-primary text-[10px] font-bold">
+                      단체실손 가능
+                    </span>
+                  )}
+                </span>
+              )}
               {item.admin_only && (
                 <span className="text-[10px] text-sub">관리자 테스트용</span>
               )}
@@ -791,6 +1183,52 @@ export default function ClaimsPage() {
         <p className="text-xs text-[#8b95a1]">검색 결과가 없습니다.</p>
       );
     },
+    petInsurerCards: (() => {
+      const found = petInsurers.filter((item) =>
+        item.name.toLowerCase().includes(insurerQuery.trim().toLowerCase()),
+      );
+      return loading ? (
+        <p role="status">펫보험 지원 보험사 불러오는 중…</p>
+      ) : found.length ? (
+        found.map((item) => {
+          const checked = selected.includes(item.id);
+          const purposes = item.fax_purposes || {};
+          const faxSummary = Object.keys(purposes).length
+            ? `의료용 ${formatPetFaxNumber(purposes.MEDICAL?.fax_number)} · 배상용 ${formatPetFaxNumber(purposes.LIABILITY?.fax_number)}`
+            : `팩스: ${formatPetFaxNumber(item.default_fax)}`;
+          return (
+            <label
+              key={item.id}
+              className={`claim-insurer-card css-1oh1oyy p-3 rounded-2xl border flex items-center gap-2.5 cursor-pointer ${checked ? "bg-primary-soft border-primary border-2" : "bg-white border-[#e6eaee]"}`}
+            >
+              <input
+                type="checkbox"
+                className="accent-[#03c75a] w-4 h-4 shrink-0"
+                checked={checked}
+                disabled={busy}
+                onChange={(e) => togglePetInsurer(item.id, e.target.checked)}
+              />
+              <ClaimInsurerLogo insurer={item} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-black text-[#121314]">
+                  {item.name} (펫보험)
+                </span>
+                <span className="block text-[10px] text-[#8b95a1]">
+                  {faxSummary}
+                </span>
+                {item.claim_limit_note && (
+                  <span className="block text-[10px] text-amber-700 font-semibold">
+                    {item.claim_limit_note}
+                  </span>
+                )}
+              </span>
+            </label>
+          );
+        })
+      ) : (
+        <p className="text-xs text-[#8b95a1]">검색 결과가 없습니다.</p>
+      );
+    })(),
     stepper: STEPS.map((title, index) => (
       <button
         type="button"
@@ -813,9 +1251,15 @@ export default function ClaimsPage() {
           <span className="block text-[10.5px] font-semibold text-[#8b95a1]">
             {
               [
-                `${insurers.length}개 양식 다중 선택`,
-                "피보험자 정보 및 전자서명",
-                "진료내역 및 영수증 첨부",
+                isPet
+                  ? `펫보험 ${petInsurers.length}개사 (1회 1개사)`
+                  : `${insurers.length}개 양식 다중 선택`,
+                isPet
+                  ? "보호자 · 반려동물 정보 및 서명"
+                  : "피보험자 정보 및 전자서명",
+                isPet
+                  ? "사고 · 계좌 · 동물병원 서류"
+                  : "진료내역 및 영수증 첨부",
                 "무료 공유·다운로드 / PC팩스",
               ][index]
             }
@@ -823,7 +1267,20 @@ export default function ClaimsPage() {
         </span>
       </button>
     )),
-    partyFields: (
+    partyFields: isPet ? (
+      <PetStep2Fields
+        payload={payload}
+        petConfig={selectedPetConfig}
+        field={field}
+        fieldErrors={fieldErrors}
+        update={update}
+        updateMany={updateMany}
+        busy={busy}
+        guardianFields={guardianFields}
+        customerNotice={customerNotice}
+        onClearCustomerNotice={() => setCustomerNotice("")}
+      />
+    ) : (
       <Stack spacing={2.5}>
         {downloadOnlyInsurers.some((item) => item.id === "13") && (
           <Alert severity="info">
@@ -969,15 +1426,41 @@ export default function ClaimsPage() {
         {" "}
         <SignaturePad
           key={`insured-${partyRevision.insured}`}
-          label="피보험자 서명"
+          label={isPet ? "계약자(반려동물 보호자) 서명" : "피보험자 서명"}
           value={payload.insured_signature}
           disabled={busy}
           onChange={(value) => update("insured_signature", value)}
         />
       </>
     ),
-    accidentFields: (
+    accidentFields: isPet ? (
+      <PetStep3Fields
+        payload={payload}
+        petConfig={selectedPetConfig}
+        field={field}
+        fieldErrors={fieldErrors}
+        update={update}
+        updateMany={updateMany}
+        busy={busy}
+        requiresManualAccount={requiresManualAccount}
+        onOpenBankPicker={() => setBankPickerOpen(true)}
+      />
+    ) : (
       <Stack spacing={2.5}>
+        {hasGroupSilsonOption && (
+          <div className="p-3 rounded-2xl bg-primary-soft/50 border border-emerald-200 flex items-center justify-between gap-2 flex-wrap">
+            <FormControlLabel
+              label="단체실손보험 청구 (선택한 손해보험사에 단체실손 표기 포함)"
+              control={
+                <Checkbox
+                  checked={payload.is_group_silson}
+                  disabled={busy}
+                  onChange={(e) => update("is_group_silson", e.target.checked)}
+                />
+              }
+            />
+          </div>
+        )}
         <div>
           <p className="text-xs font-black mb-2">청구 유형 및 진료 형태</p>
           <div className="flex flex-wrap gap-2">
@@ -986,6 +1469,7 @@ export default function ClaimsPage() {
               ["질병", "입원/수술", "질병 · 입원/수술"],
               ["상해", "", "상해 (다침/골절)"],
               ["질병", "치아보험", "치아보험 (보철/보존)"],
+              ["교통사고", "", "교통사고"],
             ].map(([type, treatment, label]) => (
               <button
                 type="button"
@@ -1035,14 +1519,87 @@ export default function ClaimsPage() {
           {field("hospital_name", "진료 병원명", {
             inputProps: { maxLength: 100 },
           })}
-          {field("accident_description", "진단명 또는 청구 사유 (증상)", {
-            multiline: true,
-            minRows: 3,
-            required: true,
-            inputProps: { maxLength: 500 },
-            sx: { gridColumn: "1 / -1" },
-          })}
+          <div style={{ gridColumn: "1 / -1" }} className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[11px] font-bold text-[#8b95a1]">
+                {selected.length > 1
+                  ? "다중 청구 시 50자 이내로 간결히 작성하면 모든 보험사 양식에 안전하게 들어갑니다."
+                  : "직접 입력하거나 첨부서류로 대체(자료 첨부)할 수 있습니다."}
+              </span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => update("accident_description", "자료 첨부")}
+                className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft text-[#121314] text-[11px] font-bold border border-[#e6eaee]"
+              >
+                자료 첨부로 채우기
+              </button>
+            </div>
+            {field("accident_description", "진단명 또는 청구 사유 (증상)", {
+              multiline: true,
+              minRows: 3,
+              required: true,
+              inputProps: { maxLength: 500 },
+            })}
+            <p className="text-[11px] text-[#8b95a1]" style={{ textAlign: "right" }}>
+              {(payload.accident_description || "").length} / 500자
+            </p>
+          </div>
         </Box>
+        {payload.accident_type === "교통사고" && (
+          <div className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="text-xs font-black text-[#121314]">
+                교통사고 추가 정보 (선택)
+              </p>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-bold text-[#4e5968]">
+                  자동차보험 처리 여부:
+                </span>
+                {["예", "아니오"].map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      updateMany({
+                        traffic_auto_insured: opt,
+                        ...(opt === "아니오"
+                          ? { traffic_insurer_name: "", traffic_insurer_phone: "" }
+                          : {}),
+                      })
+                    }
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                      payload.traffic_auto_insured === opt
+                        ? "bg-primary text-white border-primary"
+                        : "bg-white text-[#4e5968] border-[#d1d6db]"
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Box sx={FIELD_GRID}>
+              {payload.traffic_auto_insured === "예" && (
+                <>
+                  {field("traffic_insurer_name", "자동차보험 담당 보험사", {
+                    placeholder: "예: 삼성화재",
+                    inputProps: { maxLength: 40 },
+                  })}
+                  {field("traffic_insurer_phone", "담당자 연락처", {
+                    type: "tel",
+                    placeholder: "1588-5114",
+                  })}
+                </>
+              )}
+              {field("traffic_vehicle_number", "본인 차량번호", {
+                placeholder: "예: 12가9876",
+                inputProps: { maxLength: 20 },
+              })}
+            </Box>
+          </div>
+        )}
         {automaticDebitInsurers.length > 0 && (
           <Box>
             <Typography fontWeight={700}>보험사별 지급 계좌</Typography>
@@ -1084,6 +1641,15 @@ export default function ClaimsPage() {
                 </Box>
               ))}
             </Stack>
+            {unsupportedAutomaticDebitInsurers.length > 0 && (
+              <Alert severity="info" sx={{ mt: 1 }}>
+                자동이체계좌 미지원 보험사:{" "}
+                {unsupportedAutomaticDebitInsurers
+                  .map((item) => item.name)
+                  .join(", ")}{" "}
+                — 아래 수령 계좌를 직접 입력해 주세요.
+              </Alert>
+            )}
             {automaticDebitIds.length > 0 && requiresManualAccount && (
               <Typography variant="body2" color="text.secondary">
                 직접 입력한 계좌는{" "}
@@ -1101,6 +1667,14 @@ export default function ClaimsPage() {
             >
               보험금 수령 계좌 정보 *
             </h3>
+            <div style={{ gridColumn: "1 / -1" }}>
+              <QuickBankButtons
+                selectedBank={payload.bank_name}
+                onSelect={(bank) => update("bank_name", bank)}
+                onOpenAll={() => setBankPickerOpen(true)}
+                disabled={busy}
+              />
+            </div>
             {field("bank_name", "은행명", { required: true })}
             {field("account_number", "계좌번호", {
               required: true,
@@ -1187,21 +1761,39 @@ export default function ClaimsPage() {
           입력하지 않은 칸은 비워 두며 일부 항목은 ‘자료첨부’로 표시됩니다. 생성
           후 보험사별 필수 항목이 채워졌는지 확인해 주세요.
         </Alert>
+        {isPet ? (
+          <PetAttachmentExtras
+            payload={payload}
+            update={update}
+            busy={busy}
+          />
+        ) : (
+          <Stack spacing={2}>
+            <GeneralStep3DocumentHint
+              accidentType={payload.accident_type}
+              treatmentType={payload.treatment_type}
+              onOpenDocuments={() => setDocsDialogOpen(true)}
+            />
+            <FaxMemoCard payload={payload} update={update} busy={busy} />
+          </Stack>
+        )}
         <Box>
           <Typography fontWeight={700}>보험사 양식·동의서 확인</Typography>
-          <Stack direction="row" gap={1} flexWrap="wrap" sx={{ my: 1 }}>
-            {selected.map((id) => (
-              <Button
-                key={id}
-                size="small"
-                href={claimTemplateUrl(id)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {insurers.find((i) => i.id === id)?.name} 양식 보기
-              </Button>
-            ))}
-          </Stack>
+          {!isPet && (
+            <Stack direction="row" gap={1} flexWrap="wrap" sx={{ my: 1 }}>
+              {selected.map((id) => (
+                <Button
+                  key={id}
+                  size="small"
+                  href={claimTemplateUrl(id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {insurers.find((i) => i.id === id)?.name} 양식 보기
+                </Button>
+              ))}
+            </Stack>
+          )}
           <FormControlLabel
             label="선택한 보험사의 필수 개인정보 동의서를 확인했으며, 서명자의 동의에 따라 PDF에 동의 표시와 서명을 반영합니다."
             control={
@@ -1255,7 +1847,7 @@ export default function ClaimsPage() {
         </Alert>
         <ClaimFaxDestinations
           onPreview={setPreviewId}
-          insurers={insurers.filter((item) => selected.includes(item.id))}
+          insurers={selectedInsurers.map(resolveDisplayInsurer)}
           numbers={faxNumbers}
           disabled={busy || Boolean(saved)}
           onChange={(id, value) => {
@@ -1411,12 +2003,18 @@ export default function ClaimsPage() {
             <span className="claim-footer-status" aria-live="polite">
               {step === 0
                 ? selected.length
-                  ? `선택된 보험사 ${selected.length}곳의 청구서를 한 번에 생성합니다.`
+                  ? isPet
+                    ? `${selectedInsurers[0]?.name} 펫보험 청구서를 작성합니다.`
+                    : `선택된 보험사 ${selected.length}곳의 청구서를 한 번에 생성합니다.`
                   : "보험사를 한 곳 이상 선택해 주세요."
                 : step === 1
-                  ? "피보험자 인적사항과 자필 서명을 입력해 주세요."
+                  ? isPet
+                    ? "계약자(보호자), 반려동물 정보 및 자필 서명을 입력해 주세요."
+                    : "피보험자 인적사항과 자필 서명을 입력해 주세요."
                   : step === 2
-                    ? "사고 내용과 수령 계좌, 병원 영수증을 확인해 주세요."
+                    ? isPet
+                      ? "사고·진료 내역과 수령 계좌, 동물병원 서류를 확인해 주세요."
+                      : "사고 내용과 수령 계좌, 병원 영수증을 확인해 주세요."
                     : "다운로드·모바일 공유는 무료, PC 팩스 발송은 장수별 요금이 차감됩니다."}
             </span>
           </div>
@@ -1429,10 +2027,14 @@ export default function ClaimsPage() {
             >
               <span>
                 {step === 0
-                  ? `다음 · 인적사항·서명 입력 (${selected.length}곳 선택됨)`
+                  ? isPet
+                    ? `다음 · 보호자·반려동물 정보 (${selected.length}곳 선택됨)`
+                    : `다음 · 인적사항·서명 입력 (${selected.length}곳 선택됨)`
                   : step === 1
                     ? "다음 · 사고·계좌·첨부 입력"
-                    : `청구서 PDF 생성 및 확인 (${selected.length}곳)`}
+                    : isPet
+                      ? "펫보험 청구서 PDF 생성 및 확인"
+                      : `청구서 PDF 생성 및 확인 (${selected.length}곳)`}
               </span>
               <Icon name="arrow-right" />
             </button>
@@ -1483,8 +2085,10 @@ export default function ClaimsPage() {
               <Typography key={result.id} variant="body2">
                 {result.name} ·{" "}
                 {faxNumbers[result.id] ||
-                  insurers.find((item) => item.id === result.id)
-                    ?.fax_numbers?.[0] ||
+                  resolveDisplayInsurer(
+                    selectedInsurers.find((item) => item.id === result.id) ||
+                      result,
+                  )?.fax_numbers?.[0] ||
                   "수신번호 미입력"}{" "}
                 · {result.pages}장 ·{" "}
                 {faxMode === "TEST"
@@ -1554,10 +2158,24 @@ export default function ClaimsPage() {
           onSelect={loadCustomer}
         />
       )}
+      <ClaimLimitDialog
+        open={limitDialogOpen}
+        onClose={() => setLimitDialogOpen(false)}
+      />
+      <ClaimDocumentsDialog
+        open={docsDialogOpen}
+        onClose={() => setDocsDialogOpen(false)}
+      />
+      <BankPickerDialog
+        open={bankPickerOpen}
+        onClose={() => setBankPickerOpen(false)}
+        selectedBank={payload.bank_name}
+        onSelect={(bank) => update("bank_name", bank)}
+      />
       <ErrorNoticeDialog
         message={error}
         onClose={() => setError("")}
-        action={error === "보험사를 한 곳 이상 선택해 주세요." && !busy ? (
+        action={!isPet && error === "보험사를 한 곳 이상 선택해 주세요." && !busy ? (
           <Button
             variant="outlined"
             onClick={() => {

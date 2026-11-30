@@ -49,7 +49,11 @@ const pick = (value, defaults) =>
   );
 export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet, importReview }) {
   const [aiBusy,setAiBusy]=useState(false);
-  const [initial] = useState(() => pick(value, customerDefaults));
+  const [initial] = useState(() => (
+    value
+      ? pick(value, customerDefaults)
+      : { ...customerDefaults, received_raw: today() }
+  ));
   const [data, setData] = useState(initial);
   const state = useSave(onSave, onClose);
   const [duplicates, setDuplicates] = useState(null);
@@ -84,7 +88,7 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
       if (key === "resident_number_manual") return false;
       if (key === "tags") return Array.isArray(fields.tags) && fields.tags.length > 0 && tagsText === fields.tags.join(", ");
       if (key === "location") return Boolean(fields.location?.address) && data.location?.address === fields.location.address;
-      if (key === "resident_number" && !data.resident_number_manual) return false;
+      if (key === "resident_number") return Boolean(fields.resident_number) && Object.is(data.resident_number, fields.resident_number);
       return Object.hasOwn(customerDefaults, key) && Boolean(fields[key]) && Object.is(data[key], fields[key]);
     });
     resolve(applied);
@@ -93,6 +97,12 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
 
   function applyAiFields(fields) {
     const changes = Object.fromEntries(Object.entries(fields).filter(([key]) => Object.hasOwn(customerDefaults, key)));
+    if (Object.hasOwn(changes, "resident_number") && !Object.hasOwn(changes, "resident_number_manual")) {
+      changes.resident_number_manual = false;
+    }
+    const extractedReceived = typeof changes.received_raw === "string" ? changes.received_raw.trim() : "";
+    changes.received_raw = extractedReceived || today();
+    changes.received_date = null;
     if (Array.isArray(changes.tags)) setTagsText(changes.tags.join(", "));
     setData((old) => ({ ...old, ...changes }));
     setDuplicates(null);
@@ -249,7 +259,13 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
       {/^[0-9]{6}$/.test(data.birth_raw) && <CustomerField
         label="출생 연도 확인 (선택)"
         value={data.birth_century ?? ""}
-        options={{ "": "연도 미확인", 1900: "1900년대", 2000: "2000년대" }}
+        options={{
+          "": birthPreview?.birth_year
+            ? `자동 판별 (${Math.floor(birthPreview.birth_year / 100) * 100}년대 · ${birthPreview.birth_year}년)`
+            : "자동 판별",
+          1900: "1900년대",
+          2000: "2000년대",
+        }}
         onChange={(v) => set("birth_century", v ? Number(v) : null)}
       />}
       {data.birth_calendar === "LUNAR" && <FormControlLabel
@@ -264,7 +280,7 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
       </Typography>}
       <CustomerField
         id=":rfp:" label="주민번호 앞 6자리·뒤 첫 1자리" inputAside="****** (뒷자리 미수집·보안처리)"
-        value={data.resident_number_manual ? data.resident_number : birthPreview?.resident_number || ""}
+        value={data.resident_number_manual ? data.resident_number : (birthPreview ? birthPreview.resident_number : data.resident_number) || ""}
         onChange={(v) => setData((old) => ({ ...old, resident_number: v, resident_number_manual: true }))}
         placeholder="850307-1"
         inputProps={{ maxLength: 8 }}

@@ -133,7 +133,7 @@ export default function ProposalLatestNewsWidget({ userId, hidden = false }) { /
           right: 0,
           top: { xs: 78, md: 96 },
           zIndex: (theme) => theme.zIndex.drawer - 1,
-          width: { xs: "min(320px, 88vw)", sm: 340 },
+          width: { xs: "min(480px, 92vw)", sm: 510 },
           pointerEvents: open ? "auto" : "none",
           transform: open ? "translateX(0)" : "translateX(calc(100% + 16px))",
           opacity: open ? 1 : 0,

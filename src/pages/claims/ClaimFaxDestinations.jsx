@@ -13,6 +13,7 @@ export default function ClaimFaxDestinations({ insurers, numbers, onChange, disa
       gridTemplateColumns: {xs:'minmax(0, 1fr)',sm:'minmax(0,1fr) auto'} }}>
       <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
         <ClaimInsurerLogo insurer={insurer} /><Typography fontWeight={700}>{insurer.name}</Typography><Chip size="small" label={label} />
+        {insurer.claim_limit && <Chip size="small" variant="outlined" label={`한도: ${insurer.claim_limit}`} />}
       </Stack>
       {phone ? <Button sx={{ justifySelf: 'start' }} size="small" href={`tel:${phone.replace(/[^0-9]/g, '')}`}>
         고객센터 {phone}
@@ -38,7 +39,7 @@ export default function ClaimFaxDestinations({ insurers, numbers, onChange, disa
       const custom = numbers[insurer.id] || '';
       return <Paper key={insurer.id} variant="outlined" className="claim-generated-card" sx={{ p: 2 }}>
         <Stack spacing={1.5}>
-          {heading(insurer, insurer.admin_only ? '관리자 테스트용' : insurer.use_virtual_fax ? '가상팩스' : '공용팩스')}
+          {heading(insurer, insurer.pet_fax_label ? insurer.pet_fax_label : insurer.admin_only ? '관리자 테스트용' : insurer.use_virtual_fax ? '가상팩스' : '공용팩스')}
           {insurer.use_virtual_fax && !readOnly && <>
             <TextField fullWidth size="small" type="tel" label={`${insurer.name} ${insurer.admin_only ? '테스트 수신 팩스 번호' : '가상팩스 번호'}`}
               value={custom} disabled={disabled} autoComplete="off"

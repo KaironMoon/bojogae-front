@@ -419,7 +419,90 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
                   <Typography>
                     사고 유형: {detail.claim.accident_type} · 사고일:{" "}
                     {detail.claim.accident_date}
+                    {detail.claim.is_group_silson ? " · 단체실손보험" : ""}
                   </Typography>
+                  {detail.claim.accident_type === "교통사고" &&
+                    (detail.claim.traffic_auto_insured ||
+                      detail.claim.traffic_vehicle_number) && (
+                      <Typography variant="body2">
+                        자동차보험 처리:{" "}
+                        {detail.claim.traffic_auto_insured || "-"}
+                        {detail.claim.traffic_insurer_name
+                          ? ` (${detail.claim.traffic_insurer_name}${detail.claim.traffic_insurer_phone ? ` / ${detail.claim.traffic_insurer_phone}` : ""})`
+                          : ""}
+                        {detail.claim.traffic_vehicle_number
+                          ? ` · 차량번호 ${detail.claim.traffic_vehicle_number}`
+                          : ""}
+                      </Typography>
+                    )}
+                  {detail.claim.claim_category !== "PET" &&
+                    detail.claim.fax_memo && (
+                      <Typography variant="body2">
+                        팩스 메모: {detail.claim.fax_memo}
+                      </Typography>
+                    )}
+
+                  {detail.claim.claim_category === "PET" && (
+                    <Box
+                      sx={{
+                        p: 1.5,
+                        borderRadius: 2,
+                        bgcolor: "#fffbeb",
+                        border: "1px solid #fde68a",
+                      }}
+                    >
+                      <Typography variant="body2" fontWeight={700}>
+                        펫보험 청구 ·{" "}
+                        {detail.claim.pet_fax_purpose === "LIABILITY"
+                          ? "배상용"
+                          : "의료용"}
+                        {detail.claim.pet_receipt_type
+                          ? ` (${detail.claim.pet_receipt_type})`
+                          : ""}
+                      </Typography>
+                      <Typography variant="body2">
+                        반려동물: {detail.claim.pet_name} (
+                        {detail.claim.pet_breed})
+                        {detail.claim.pet_gender
+                          ? ` · ${detail.claim.pet_gender}`
+                          : ""}
+                        {detail.claim.pet_neutered
+                          ? ` · 중성화 ${detail.claim.pet_neutered}`
+                          : ""}
+                        {detail.claim.pet_age
+                          ? ` · ${detail.claim.pet_age}세`
+                          : ""}
+                        {detail.claim.pet_birth_date
+                          ? ` · 생년월일 ${detail.claim.pet_birth_date}`
+                          : ""}
+                        {detail.claim.pet_coat_color
+                          ? ` · 모색 ${detail.claim.pet_coat_color}`
+                          : ""}
+                      </Typography>
+                      {(detail.claim.pet_vet_name ||
+                        detail.claim.pet_vet_phone) && (
+                        <Typography variant="body2">
+                          수의사: {detail.claim.pet_vet_name || "-"}{" "}
+                          {detail.claim.pet_vet_phone
+                            ? `(${detail.claim.pet_vet_phone})`
+                            : ""}
+                        </Typography>
+                      )}
+                      {detail.claim.pet_victim_name && (
+                        <Typography variant="body2">
+                          배상 피해자: {detail.claim.pet_victim_name}{" "}
+                          {detail.claim.pet_victim_damage
+                            ? `· ${detail.claim.pet_victim_damage}`
+                            : ""}
+                        </Typography>
+                      )}
+                      {detail.claim.fax_memo && (
+                        <Typography variant="body2">
+                          팩스 메모: {detail.claim.fax_memo}
+                        </Typography>
+                      )}
+                    </Box>
+                  )}
 
                   {detail.claim.hospital_name && (
                     <Typography>

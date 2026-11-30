@@ -1,7 +1,8 @@
-import { Alert, Autocomplete, Box, Button, Chip, Paper, Stack, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Alert, Autocomplete, Box, Button, Chip, Divider, Paper, Stack, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import api from "@/services/api-caller";
+import { getAuthOptions } from "@/services/auth-service";
 import { groupErrorMessage, searchGroups } from "@/services/group-service";
 import { loginBackground, loginCardSx, loginProviders, loginTabsSx } from "./login-appearance";
 import SocialLoginButton from "./SocialLoginButton";
@@ -99,6 +100,8 @@ export default function TalkLoginPage() {
   const [method, setMethod] = useState("personal");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [authOptions, setAuthOptions] = useState(null);
+  const [localEmail, setLocalEmail] = useState("bojoge.smith@gmail.com");
   const [lastProvider] = useState(getLastSocialLoginProvider);
   const browserCode = hash.slice(1);
   const hasRequest = /^[A-Za-z0-9_-]{64}$/.test(browserCode);
@@ -106,6 +109,22 @@ export default function TalkLoginPage() {
   const callbackError = !hash && params.get("error");
   const detail = error || callbackError;
   const canSignIn = hasRequest && error !== "sender_login_expired";
+
+  useEffect(() => {
+    let active = true;
+    getAuthOptions()
+      .then((options) => {
+        if (!active) return;
+        setAuthOptions(options);
+        if (options?.local_email_login_enabled && options.local_login_default_email) {
+          setLocalEmail(options.local_login_default_email);
+        }
+      })
+      .catch(() => {
+        if (active) setAuthOptions({ local_email_login_enabled: false });
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     try {
@@ -175,6 +194,34 @@ export default function TalkLoginPage() {
                           <SocialLoginButton key={provider.id} provider={provider} recent={lastProvider === provider.id} disabled={busy}
                             onClick={() => signIn("social", { provider: provider.id })} />
                         ))}
+                        {authOptions?.local_email_login_enabled === true && (
+                          <>
+                            <Divider sx={{ my: 0.5 }}>로컬 개발용 이메일 로그인</Divider>
+                            <Stack component="form" spacing={1.5} onSubmit={(event) => {
+                              event.preventDefault();
+                              if (localEmail.trim()) void signIn("local", { email: localEmail.trim() });
+                            }}>
+                              <TextField
+                                type="email"
+                                label="이메일"
+                                value={localEmail}
+                                onChange={(event) => setLocalEmail(event.target.value)}
+                                required
+                                fullWidth
+                                disabled={busy}
+                                inputProps={{ autoComplete: "email" }}
+                              />
+                              <Button
+                                type="submit"
+                                variant="contained"
+                                size="large"
+                                disabled={busy || !localEmail.trim()}
+                              >
+                                {busy ? "확인 중…" : "로컬 이메일로 로그인"}
+                              </Button>
+                            </Stack>
+                          </>
+                        )}
                       </Stack>
                     ) : (
                       <Box role="tabpanel" id="talk-panel-group" aria-labelledby="talk-tab-group">

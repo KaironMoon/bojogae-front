@@ -6,7 +6,50 @@ import Icon from "./ContractDesignIcon";
 import { Directions } from "./CrmShared";
 import { customerAddressDisplay } from "./customer-address-display";
 import { STAGES, formatPhone, localDateTime } from "./crm-utils";
-import { residentPrefix } from "./customer-group-options";
+import { customerSortState, nextCustomerSort, residentPrefix } from "./customer-group-options";
+
+const SORT_TITLES = {
+  updated: {
+    desc: "최근 수정일순 정렬 중 (클릭 시 과거 수정일순)",
+    asc: "과거 수정일순 정렬 중 (클릭 시 최근 수정일순)",
+    idle: "최근 수정일순으로 정렬",
+  },
+  created: {
+    desc: "최근 등록일순 정렬 중 (클릭 시 과거 등록일순)",
+    asc: "과거 등록일순 정렬 중 (클릭 시 최근 등록일순)",
+    idle: "최근 등록일순으로 정렬",
+  },
+  name: {
+    asc: "이름 가나다순 정렬 중 (클릭 시 이름 역순)",
+    desc: "이름 역순 정렬 중 (클릭 시 이름 가나다순)",
+    idle: "이름 가나다순으로 정렬",
+  },
+  rrn: {
+    asc: "주민번호 오름차순 정렬 중 (클릭 시 내림차순)",
+    desc: "주민번호 내림차순 정렬 중 (클릭 시 오름차순)",
+    idle: "주민번호 오름차순으로 정렬",
+  },
+};
+
+function SortHeaderButton({ field, label, sort, onSort }) {
+  const { active, direction, bidirectional } = customerSortState(sort, field);
+  const nextSort = nextCustomerSort(sort, field);
+  const icon = active ? (direction === "desc" ? "↓" : "↑") : (bidirectional ? "↕" : "↑");
+  const title = SORT_TITLES[field]?.[direction || "idle"] || label;
+  return (
+    <button
+      type="button"
+      className="customer-sort-btn"
+      data-active={active || undefined}
+      aria-pressed={active}
+      title={title}
+      onClick={() => onSort?.(nextSort)}
+    >
+      {label}
+      <span className="customer-sort-icon" aria-hidden="true">{icon}</span>
+    </button>
+  );
+}
 
 function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, groupColors }) {
   const address = customerAddressDisplay(c);
@@ -50,13 +93,49 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
   </tr>;
 }
 
-export default function CrmCustomerList({ cards, customers, ...entry }) {
+export default function CrmCustomerList({ cards, customers, sort = "created_desc", onSort, ...entry }) {
   const rows = customers.map(customer => <CustomerListEntry key={customer.id} customer={customer} cards={cards}
     checked={entry.selectedIds.has(customer.id)} onDetails={() => entry.onDetails(customer)}
     selection={entry.selection} groupColors={entry.groupColors} />);
-  return cards ? <div className="customer-list-cards">{rows}</div> : <div className="customer-list-table-wrap" role="region" aria-label="고객 테이블" tabIndex={0}>
+  const dateHeaderAriaSort = sort === "updated_desc" || sort === "created_desc"
+    ? "descending"
+    : sort === "updated_asc" || sort === "created_asc"
+      ? "ascending"
+      : "none";
+  if (cards) {
+    return <>
+      <div className="customer-card-sort-bar" role="group" aria-label="고객 정렬">
+        <span className="customer-card-sort-label">정렬</span>
+        <SortHeaderButton field="created" label="등록일" sort={sort} onSort={onSort} />
+        <SortHeaderButton field="updated" label="수정일" sort={sort} onSort={onSort} />
+        <SortHeaderButton field="name" label="고객명" sort={sort} onSort={onSort} />
+        <SortHeaderButton field="rrn" label="주민번호" sort={sort} onSort={onSort} />
+      </div>
+      <div className="customer-list-cards">{rows}</div>
+    </>;
+  }
+  return <div className="customer-list-table-wrap" role="region" aria-label="고객 테이블" tabIndex={0}>
     <table className="customer-list-table"><thead><tr>
-      {["선택", "고객명 · 별칭/메모", "주민번호", "연락처 · 주소", "소속 그룹 · 상담단계", "수정일 / 등록일", "상세 · 길찾기"].map(label => <th key={label} scope="col">{label}</th>)}
+      <th scope="col">선택</th>
+      <th scope="col" aria-sort={sort === "name_asc" ? "ascending" : sort === "name_desc" ? "descending" : "none"}>
+        <span className="customer-th-sort-group">
+          <SortHeaderButton field="name" label="고객명" sort={sort} onSort={onSort} />
+          <span className="customer-th-sub">· 별칭/메모</span>
+        </span>
+      </th>
+      <th scope="col" aria-sort={sort === "rrn_asc" ? "ascending" : sort === "rrn_desc" ? "descending" : "none"}>
+        <SortHeaderButton field="rrn" label="주민번호" sort={sort} onSort={onSort} />
+      </th>
+      <th scope="col">연락처 · 주소</th>
+      <th scope="col">소속 그룹 · 상담단계</th>
+      <th scope="col" aria-sort={dateHeaderAriaSort}>
+        <span className="customer-th-sort-group">
+          <SortHeaderButton field="created" label="등록일" sort={sort} onSort={onSort} />
+          <span className="customer-th-sep">/</span>
+          <SortHeaderButton field="updated" label="수정일" sort={sort} onSort={onSort} />
+        </span>
+      </th>
+      <th scope="col">상세 · 길찾기</th>
     </tr></thead><tbody>{rows}</tbody></table>
   </div>;
 }

@@ -44,10 +44,15 @@ import {
 import PreviewImageCarousel from "@/pages/components/PreviewImageCarousel";
 import PromptInputForm from "@/pages/components/PromptInputForm";
 import ProposalCustomerField from "./ProposalCustomerField";
+import ProposalCustomerLinkDialog from "./ProposalCustomerLinkDialog";
 import { formatCustomerShortName } from "./proposal-customer-utils";
 import PdfPasswordInput from "@/pages/components/PdfPasswordInput";
 import usePdfPasswords from "@/pages/components/usePdfPasswords";
-import { promptPreviewImageUrl } from "@/services/prompt-service";
+import {
+  downloadPromptPreviewImages,
+  getPromptPreviewSlides,
+  promptPreviewImageUrl,
+} from "@/services/prompt-service";
 import {
   defaultPromptTab,
   promptsForTab,
@@ -96,8 +101,10 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
+import PersonAddAlt1RoundedIcon from "@mui/icons-material/PersonAddAlt1Rounded";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import PlayCircleFilledRoundedIcon from "@mui/icons-material/PlayCircleFilledRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
@@ -547,6 +554,10 @@ function ProposalsPage() {
   const [detail, setDetail] = useState(null);
   const [promptPreviewOption, setPromptPreviewOption] = useState(null);
   const [promptPreviewVariant, setPromptPreviewVariant] = useState("detailed");
+  const [promptPreviewDownload, setPromptPreviewDownload] = useState(null);
+  const [promptPreviewDownloadError, setPromptPreviewDownloadError] = useState("");
+  const promptPreviewDownloadAbortRef = useRef(null);
+  const [customerLinkTarget, setCustomerLinkTarget] = useState(null);
   const [simplePreviewHtml, setSimplePreviewHtml] = useState("");
   const [simplePreviewLoading, setSimplePreviewLoading] = useState(false);
   const [simplePreviewError, setSimplePreviewError] = useState("");
@@ -825,16 +836,76 @@ function ProposalsPage() {
     submissionKey.current = null;
   }, [promptId, selectedPrompt?.current_version_id, activeSimpleOptionSpecs]);
 
+  const isCustomerLinkLocked = (item) => Boolean(item?.contract_id) || Number(item?.contract_count || 0) > 0;
+
+  const handleProposalCustomerSaved = (updated) => {
+    if (!updated?.id) return;
+    const patchItem = (entry) => (
+      entry?.id === updated.id ? { ...entry, ...updated } : entry
+    );
+    setItems((current) => current.map(patchItem));
+    setStatusItem((current) => (current?.id === updated.id ? { ...current, ...updated } : current));
+    setPreviewItem((current) => (current?.id === updated.id ? { ...current, ...updated } : current));
+    setDetail((current) => (current?.id === updated.id ? { ...current, ...updated } : current));
+  };
+
+  useEffect(() => () => {
+    promptPreviewDownloadAbortRef.current?.abort();
+  }, []);
+
   const closePromptPreview = () => {
     simplePreviewRequest.current += 1;
+    promptPreviewDownloadAbortRef.current?.abort();
+    promptPreviewDownloadAbortRef.current = null;
+    setPromptPreviewDownload(null);
+    setPromptPreviewDownloadError("");
     setPromptPreviewOption(null);
     setSimplePreviewLoading(false);
     setSimplePreviewError("");
   };
 
+  const startPromptPreviewDownload = async (variant) => {
+    if (!promptPreviewOption || promptPreviewDownload) return;
+    const slides = getPromptPreviewSlides(promptPreviewOption, variant);
+    if (!slides.length) return;
+    promptPreviewDownloadAbortRef.current?.abort();
+    const controller = new AbortController();
+    promptPreviewDownloadAbortRef.current = controller;
+    setPromptPreviewDownloadError("");
+    setPromptPreviewDownload({ variant, current: 0, total: slides.length });
+    try {
+      const result = await downloadPromptPreviewImages(promptPreviewOption, variant, {
+        signal: controller.signal,
+        onProgress: ({ current, total }) => {
+          if (!controller.signal.aborted) {
+            setPromptPreviewDownload({ variant, current, total });
+          }
+        },
+      });
+      if (!controller.signal.aborted && result.failed > 0) {
+        setPromptPreviewDownloadError(
+          result.downloaded > 0
+            ? `${result.total}장 중 ${result.downloaded}장을 받았고 ${result.failed}장은 불러오지 못했습니다.`
+            : "미리보기 이미지를 다운로드하지 못했습니다.",
+        );
+      }
+    } finally {
+      if (promptPreviewDownloadAbortRef.current === controller) {
+        promptPreviewDownloadAbortRef.current = null;
+        setPromptPreviewDownload(null);
+      }
+    }
+  };
+
   const openPromptPreview = async (option, variant = "detailed", versionId = null) => {
     if (!option) return;
     const nextVariant = variant === "simple" && option.simple_template_available ? "simple" : "detailed";
+    if (promptPreviewOption?.id !== option.id) {
+      promptPreviewDownloadAbortRef.current?.abort();
+      promptPreviewDownloadAbortRef.current = null;
+      setPromptPreviewDownload(null);
+    }
+    setPromptPreviewDownloadError("");
     setPromptPreviewOption(option);
     setPromptPreviewVariant(nextVariant);
     setSimplePreviewHtml("");
@@ -1387,14 +1458,6 @@ function ProposalsPage() {
       setPointBalance(await getPointBalance());
     } catch {
       setError("요청을 처리하지 못했습니다.");
-    }
-  };
-
-  const showFiles = async (item) => {
-    try {
-      setDetail(await getProposal(item.id));
-    } catch {
-      setError("파일 정보를 불러오지 못했습니다.");
     }
   };
 
@@ -2799,23 +2862,114 @@ function ProposalsPage() {
                       </Typography>
                       {item.error_message && <Typography color="error" variant="caption">{item.error_message}</Typography>}
 
-                      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap justifyContent="flex-end" sx={{ pt: 0.75, borderTop: "1px solid #F1F5F9" }}>
-                        <Button size="small" onClick={() => showFiles(item)}>파일</Button>
-                        <Button size="small" variant={isCompletedStatus(item.status) ? "contained" : "outlined"} startIcon={<VisibilityOutlinedIcon />} onClick={() => openPreview(item)}>
-                          열기
-                        </Button>
-                        {isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0) ? (
-                          <Button size="small" component={item.contract_id ? Link : undefined} to={item.contract_id ? `/crm/contracts/${item.contract_id}` : undefined} disabled={!item.contract_id} startIcon={<TaskAltRoundedIcon />} sx={applicationCompletedButtonStyle}>
-                            청약 완료
-                          </Button>
-                        ) : isCompletedStatus(item.status) && Boolean(item.is_contract_application_enabled) && (
-                          <Button size="small" startIcon={<AutoAwesomeRoundedIcon />} sx={applicationButtonStyle} disabled={!item.customer_id || !!application?.loading} onClick={() => prepareApplication(item)}>
-                            청약
-                          </Button>
+                      <Stack spacing={0.85} sx={{ pt: 1, borderTop: "1px solid #F1F5F9" }}>
+                        {((isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0 || Boolean(item.is_contract_application_enabled))) || !isCustomerLinkLocked(item) || (item.status === "FAILED" && item.retryable)) && (
+                          <Stack
+                            direction="row"
+                            spacing={0.75}
+                            flexWrap="wrap"
+                            useFlexGap
+                            justifyContent="flex-end"
+                            alignItems="center"
+                            sx={{
+                              "& .MuiButton-root": {
+                                minWidth: "auto",
+                                minHeight: 34,
+                                px: 1.2,
+                                py: 0.35,
+                                fontSize: 12.5,
+                                fontWeight: 700,
+                                borderRadius: "10px",
+                                whiteSpace: "nowrap",
+                                lineHeight: 1.2,
+                              },
+                              "& .MuiButton-startIcon": {
+                                mr: 0.5,
+                                "& > *:nth-of-type(1)": { fontSize: 15 },
+                              },
+                            }}
+                          >
+                            {isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0) ? (
+                              <Button size="small" component={item.contract_id ? Link : undefined} to={item.contract_id ? `/crm/contracts/${item.contract_id}` : undefined} disabled={!item.contract_id} startIcon={<TaskAltRoundedIcon />} sx={applicationCompletedButtonStyle}>
+                                청약 완료
+                              </Button>
+                            ) : isCompletedStatus(item.status) && Boolean(item.is_contract_application_enabled) && (
+                              <Button size="small" startIcon={<AutoAwesomeRoundedIcon />} sx={applicationButtonStyle} disabled={!item.customer_id || !!application?.loading} onClick={() => prepareApplication(item)}>
+                                청약
+                              </Button>
+                            )}
+                            {!isCustomerLinkLocked(item) && (
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                color={item.customer_id ? "inherit" : "primary"}
+                                startIcon={<PersonAddAlt1RoundedIcon />}
+                                onClick={() => setCustomerLinkTarget(item)}
+                                sx={item.customer_id ? { borderColor: "#E2E8F0", color: "#334155", bgcolor: "#F8FAFC" } : undefined}
+                              >
+                                {item.customer_id ? "고객 변경" : "고객 연결"}
+                              </Button>
+                            )}
+                            {item.status === "FAILED" && item.retryable && (
+                              <Button size="small" variant="outlined" startIcon={<ReplayRoundedIcon />} onClick={() => runAction("retry", item)}>
+                                재시도
+                              </Button>
+                            )}
+                          </Stack>
                         )}
-                        {ACTIVE.has(item.status) && <Button size="small" color="warning" onClick={() => runAction("cancel", item)}>취소</Button>}
-                        {item.status === "FAILED" && item.retryable && <Button size="small" onClick={() => runAction("retry", item)}>재시도</Button>}
-                        {!ACTIVE.has(item.status) && <Button size="small" color="error" onClick={() => runAction("delete", item)}>삭제</Button>}
+                        <Stack
+                          direction="row"
+                          spacing={0.75}
+                          alignItems="center"
+                          sx={{
+                            "& .MuiButton-root": {
+                              minHeight: 38,
+                              fontWeight: 750,
+                              borderRadius: 2,
+                              whiteSpace: "nowrap",
+                            },
+                          }}
+                        >
+                          <Button
+                            size="small"
+                            variant={isCompletedStatus(item.status) ? "contained" : "outlined"}
+                            startIcon={<VisibilityOutlinedIcon />}
+                            onClick={() => openPreview(item)}
+                            sx={{ flex: 1 }}
+                          >
+                            열기
+                          </Button>
+                          {ACTIVE.has(item.status) ? (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              color="warning"
+                              startIcon={<CancelOutlinedIcon />}
+                              onClick={() => runAction("cancel", item)}
+                              sx={{ flexShrink: 0, px: 1.5 }}
+                            >
+                              취소
+                            </Button>
+                          ) : (
+                            <IconButton
+                              size="small"
+                              aria-label="삭제"
+                              color="error"
+                              onClick={() => runAction("delete", item)}
+                              sx={{
+                                flexShrink: 0,
+                                width: 38,
+                                height: 38,
+                                borderRadius: 2,
+                                border: "1px solid rgba(239, 68, 68, 0.35)",
+                                bgcolor: "#FEF2F2",
+                                "&:hover": { borderColor: "error.main", bgcolor: "#FEE2E2" },
+                              }}
+                            >
+                              <DeleteOutlineRoundedIcon fontSize="small" />
+                            </IconButton>
+                          )}
+                        </Stack>
                       </Stack>
 
                       {selectedReport?.id === item.id && (
@@ -3690,8 +3844,8 @@ function ProposalsPage() {
                     "&:focus-visible": { outline: "2px solid var(--bojogae-accent-ink)", outlineOffset: "-2px" },
                   }}
                 >
-                  <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" gap={{ xs: 0.5, md: 1.5 }}>
-                    <Box sx={{ minWidth: 0 }}>
+                  <Stack direction={{ xs: "column", md: "row" }} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between" gap={{ xs: 1, md: 2 }}>
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
                       <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
                         <Typography
                           component="button"
@@ -3771,32 +3925,22 @@ function ProposalsPage() {
                     <Stack
                       direction="row"
                       alignItems="center"
-                      justifyContent={{ xs: "flex-end", md: "flex-start" }}
-                      gap={0.25}
-                      flexWrap="wrap"
+                      justifyContent="flex-end"
+                      gap={0.75}
+                      flexWrap={{ xs: "wrap", lg: "nowrap" }}
                       sx={{
                         width: { xs: "100%", md: "auto" },
+                        flexShrink: 0,
                         "& .MuiButton-root": {
                           flexShrink: 0,
-                          minWidth: { xs: "auto", sm: 64 },
-                          px: { xs: 0.75, sm: 1 },
+                          minWidth: "auto",
+                          whiteSpace: "nowrap",
+                          px: { xs: 1, sm: 1.25 },
                         },
                       }}
                       onClick={(event) => event.stopPropagation()}
                       onKeyDown={(event) => event.stopPropagation()}
                     >
-                      <Button size="small" onClick={() => showFiles(item)}>파일</Button>
-                      {item.status === "FAILED" && item.response_available && (
-                        <Button size="small" href={proposalRawResponseUrl(item.id, true, false)}>LLM 응답 다운로드</Button>
-                      )}
-                      <Button
-                        size="small"
-                        variant={isCompletedStatus(item.status) ? "contained" : "outlined"}
-                        startIcon={<VisibilityOutlinedIcon />}
-                        onClick={() => openPreview(item)}
-                      >
-                        열기
-                      </Button>
                       {isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0) ? (
                         <Tooltip
                           title="청약(계약) 등록 완료 · 클릭하면 등록된 계약 상세로 이동합니다"
@@ -3819,7 +3963,7 @@ function ProposalsPage() {
                         <Tooltip
                           title={
                             !item.customer_id
-                              ? "보고서 생성 시 고객을 연결한 경우에만 청약 자동 입력을 사용할 수 있어요"
+                              ? "먼저 [고객 연결]로 고객을 연결하면 청약 자동 입력을 사용할 수 있어요"
                               : "제안서 정보로 내 계약을 자동 입력합니다"
                           }
                           arrow
@@ -3837,9 +3981,48 @@ function ProposalsPage() {
                           </span>
                         </Tooltip>
                       )}
+                      {!isCustomerLinkLocked(item) && (
+                        <Tooltip
+                          title={item.customer_id ? "연결된 고객을 변경하거나 해제합니다" : "기존 보고서에 고객을 연결합니다"}
+                          arrow
+                        >
+                          <Button
+                            size="small"
+                            variant={item.customer_id ? "text" : "outlined"}
+                            color={item.customer_id ? "inherit" : "primary"}
+                            startIcon={<PersonAddAlt1RoundedIcon />}
+                            onClick={() => setCustomerLinkTarget(item)}
+                          >
+                            {item.customer_id ? "고객 변경" : "고객 연결"}
+                          </Button>
+                        </Tooltip>
+                      )}
+                      {item.status === "FAILED" && item.response_available && (
+                        <Button size="small" href={proposalRawResponseUrl(item.id, true, false)}>LLM 응답 다운로드</Button>
+                      )}
                       {ACTIVE.has(item.status) && <Button size="small" color="warning" startIcon={<CancelOutlinedIcon />} onClick={() => runAction("cancel", item)}>취소</Button>}
                       {item.status === "FAILED" && item.retryable && <Button size="small" startIcon={<ReplayRoundedIcon />} onClick={() => runAction("retry", item)}>재시도</Button>}
-                      {!ACTIVE.has(item.status) && <Button size="small" color="error" startIcon={<DeleteOutlineRoundedIcon />} onClick={() => runAction("delete", item)}>삭제</Button>}
+                      <Button
+                        size="small"
+                        variant={isCompletedStatus(item.status) ? "contained" : "outlined"}
+                        startIcon={<VisibilityOutlinedIcon />}
+                        onClick={() => openPreview(item)}
+                      >
+                        열기
+                      </Button>
+                      {!ACTIVE.has(item.status) && (
+                        <Tooltip title="삭제" arrow>
+                          <IconButton
+                            size="small"
+                            aria-label="삭제"
+                            color="error"
+                            onClick={() => runAction("delete", item)}
+                            sx={{ flexShrink: 0, width: 32, height: 32, borderRadius: 1.5, "&:hover": { bgcolor: "#FEF2F2" } }}
+                          >
+                            <DeleteOutlineRoundedIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                     </Stack>
                   </Stack>
            {selectedReport?.id === item.id && (
@@ -3855,9 +4038,9 @@ function ProposalsPage() {
                   </IconButton>
                 </Stack>
                 <Typography variant="body2">선택한 프롬프트: {selectedReport.prompt_title} v{selectedReport.prompt_version_no}{selectedReport.report_variant === "simple" ? " · 간소화 버전" : ""}</Typography>
-                {selectedReport.customer_id && (
-                  <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-                    <Typography variant="body2" color="text.secondary">연결 고객:</Typography>
+                <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+                  <Typography variant="body2" color="text.secondary">연결 고객:</Typography>
+                  {selectedReport.customer_id ? (
                     <Tooltip title="클릭하면 이 고객의 제안서·보고서만 모아 볼 수 있어요" arrow>
                       <Chip
                         size="small"
@@ -3874,8 +4057,20 @@ function ProposalsPage() {
                         }}
                       />
                     </Tooltip>
-                  </Stack>
-                )}
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">미연결</Typography>
+                  )}
+                  {!isCustomerLinkLocked(selectedReport) && (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={<PersonAddAlt1RoundedIcon />}
+                      onClick={() => setCustomerLinkTarget(selectedReport)}
+                    >
+                      {selectedReport.customer_id ? "고객 변경" : "고객 연결"}
+                    </Button>
+                  )}
+                </Stack>
                   <Stack spacing={1.25}>
                     <Typography variant="subtitle2" fontWeight={800}>첨부파일</Typography>
                     {!selectedReport.files ? (
@@ -4354,7 +4549,66 @@ function ProposalsPage() {
             )
           )}
         </DialogContent>
-        <DialogActions sx={{ flexShrink: 0 }}><Button onClick={closePromptPreview}>닫기</Button></DialogActions>
+        {promptPreviewDownloadError && (
+          <Box sx={{ px: 3, pt: 1.25, flexShrink: 0 }}>
+            <Alert severity="warning" onClose={() => setPromptPreviewDownloadError("")}>
+              {promptPreviewDownloadError}
+            </Alert>
+          </Box>
+        )}
+        {(() => {
+          const detailedSlides = getPromptPreviewSlides(promptPreviewOption, "detailed");
+          const simpleSlides = promptPreviewOption?.simple_template_available
+            ? getPromptPreviewSlides(promptPreviewOption, "simple")
+            : [];
+          const isDownloadingDetailed = promptPreviewDownload?.variant === "detailed";
+          const isDownloadingSimple = promptPreviewDownload?.variant === "simple";
+          return (
+            <DialogActions
+              sx={{
+                flexShrink: 0,
+                px: 3,
+                py: 1.5,
+                mt: 1,
+                borderTop: 1,
+                borderColor: "divider",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 1,
+              }}
+            >
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+                {detailedSlides.length > 0 && (
+                  <Button
+                    size="small"
+                    variant={promptPreviewVariant === "detailed" ? "contained" : "outlined"}
+                    disabled={Boolean(promptPreviewDownload)}
+                    startIcon={isDownloadingDetailed ? <CircularProgress size={16} color="inherit" /> : <DownloadRoundedIcon />}
+                    onClick={() => startPromptPreviewDownload("detailed")}
+                  >
+                    {isDownloadingDetailed
+                      ? `상세 다운로드 중 (${promptPreviewDownload.current}/${promptPreviewDownload.total})`
+                      : `상세 미리보기 한번에 다운 (${detailedSlides.length}장)`}
+                  </Button>
+                )}
+                {simpleSlides.length > 0 && (
+                  <Button
+                    size="small"
+                    variant={promptPreviewVariant === "simple" ? "contained" : "outlined"}
+                    disabled={Boolean(promptPreviewDownload)}
+                    startIcon={isDownloadingSimple ? <CircularProgress size={16} color="inherit" /> : <DownloadRoundedIcon />}
+                    onClick={() => startPromptPreviewDownload("simple")}
+                  >
+                    {isDownloadingSimple
+                      ? `간소화 다운로드 중 (${promptPreviewDownload.current}/${promptPreviewDownload.total})`
+                      : `간소화 미리보기 한번에 다운 (${simpleSlides.length}장)`}
+                  </Button>
+                )}
+              </Stack>
+              <Button onClick={closePromptPreview}>닫기</Button>
+            </DialogActions>
+          );
+        })()}
       </Dialog>
 
       <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} fullWidth maxWidth="sm">
@@ -4506,6 +4760,12 @@ function ProposalsPage() {
           loadList(page);
           setApplication(current => ({ ...current, draft: null, saved }));
         }}
+      />
+      <ProposalCustomerLinkDialog
+        proposal={customerLinkTarget}
+        onClose={() => setCustomerLinkTarget(null)}
+        onSaved={handleProposalCustomerSaved}
+        onCustomersLoaded={registerLoadedCustomers}
       />
     </Box>
   );

@@ -24,9 +24,10 @@ function ImagePreview({ file, rotation }) {
 }
 
 export default function ClaimAttachments({ files, rotations, disabled, onRotate, onDelete, onDeleteAll }) {
+  const totalBytes = files.reduce((sum, file) => sum + (file.size || 0), 0);
   return <Stack spacing={2} sx={{ mt: 2 }}>
     {files.length > 0 && <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-      <Typography variant="body2">첨부서류 {files.length}개</Typography>
+      <Typography variant="body2">첨부서류 {files.length}개 · {(totalBytes / 1024 / 1024).toFixed(2)} MB / 200 MB</Typography>
       <Button type="button" color="error" variant="outlined" startIcon={<DeleteSweepOutlinedIcon />}
         disabled={disabled} onClick={onDeleteAll} aria-label="첨부서류 전체 삭제">전체 삭제</Button>
     </Stack>}

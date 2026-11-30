@@ -140,14 +140,16 @@ export default function ClaimReference({ vm }) {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-primary text-[11px] font-extrabold hover:bg-emerald-50"
-                  onClick={vm.selectPopular}
-                  disabled={vm.busy}
-                >
-                  + 인기 3개사(KB·삼성·현대) 선택
-                </button>
+                {vm.sector !== "PET" && (
+                  <button
+                    type="button"
+                    className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-primary text-[11px] font-extrabold hover:bg-emerald-50"
+                    onClick={vm.selectPopular}
+                    disabled={vm.busy}
+                  >
+                    + 인기 3개사(KB·삼성·현대) 선택
+                  </button>
+                )}
                 <button
                   type="button"
                   className="px-2.5 py-1 rounded-lg bg-white border border-[#d1d6db] text-[#8b95a1] hover:text-[#f04452] text-[11px] font-bold"
@@ -164,6 +166,7 @@ export default function ClaimReference({ vm }) {
             >
               {vm.chips}
             </div>
+            {vm.selectedGuidance}
           </div>
 
           <div className="MuiPaper-root MuiPaper-outlined MuiPaper-rounded css-1vto3e6 ns-card p-5 sm:p-6 bg-white">
@@ -174,13 +177,37 @@ export default function ClaimReference({ vm }) {
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#e6eaee]">
                 <div>
-                  <h6 className="MuiTypography-root MuiTypography-h6 css-1o0hktf text-base sm:text-lg font-black text-[#121314]">
-                    청구할 보험사를 선택해 주세요
-                  </h6>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h6 className="MuiTypography-root MuiTypography-h6 css-1o0hktf text-base sm:text-lg font-black text-[#121314]">
+                      청구할 보험사를 선택해 주세요
+                    </h6>
+                    <button
+                      type="button"
+                      onClick={vm.openLimitDialog}
+                      className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft text-[#121314] hover:text-primary border border-[#e6eaee] text-[11px] font-black"
+                    >
+                      보험사별 청구 한도
+                    </button>
+                    <button
+                      type="button"
+                      onClick={vm.openDocumentsDialog}
+                      className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft text-[#121314] hover:text-primary border border-[#e6eaee] text-[11px] font-black"
+                    >
+                      구비서류 안내
+                    </button>
+                  </div>
                   <p className="MuiTypography-root MuiTypography-body2 css-pc1zp text-xs font-semibold text-[#8b95a1] mt-0.5">
                     확인된 {vm.insurers.length}개 양식을 지원합니다. 여러
                     보험사를 함께 선택해 한 번에 청구서를 만들 수 있습니다.
                   </p>
+                  {vm.sector !== "PET" && (
+                    <div className="flex flex-wrap items-center gap-2 mt-2 text-[10.5px] font-bold text-[#4e5968]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#f4f6f8]">공용팩스 즉시 접수</span>
+                      <span className="px-2 py-0.5 rounded-md bg-sub-soft text-sub">가상팩스 필요</span>
+                      <span className="px-2 py-0.5 rounded-md bg-primary-soft text-primary">단체실손 가능</span>
+                      <span className="px-2 py-0.5 rounded-md bg-amber-50 text-[#92400e]">다운로드 전용</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -208,6 +235,14 @@ export default function ClaimReference({ vm }) {
                       aria-pressed={vm.sector === "LIFE"}
                     >
                       생명보험 ({vm.count("LIFE")})
+                    </button>
+                    <button
+                      type="button"
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold ${vm.sector === "PET" ? "bg-[#121314] text-white" : "text-[#4e5968]"}`}
+                      onClick={() => vm.setSector("PET")}
+                      aria-pressed={vm.sector === "PET"}
+                    >
+                      펫보험 ({vm.petCount})
                     </button>
                   </div>
 
@@ -240,7 +275,7 @@ export default function ClaimReference({ vm }) {
               <div
                 id="nonLifeSectionWrap"
                 className="MuiBox-root css-0 space-y-3"
-                hidden={vm.sector === "LIFE"}
+                hidden={vm.sector === "LIFE" || vm.sector === "PET"}
               >
                 <div className="flex items-center justify-between">
                   <p className="MuiTypography-root MuiTypography-body1 css-d0hz46 text-sm font-black text-[#121314] flex items-center gap-2">
@@ -265,7 +300,7 @@ export default function ClaimReference({ vm }) {
               <div
                 id="lifeSectionWrap"
                 className="MuiBox-root css-0 space-y-3 pt-2"
-                hidden={vm.sector === "DAMAGE"}
+                hidden={vm.sector === "DAMAGE" || vm.sector === "PET"}
               >
                 <div className="flex items-center justify-between">
                   <p className="MuiTypography-root MuiTypography-body1 css-d0hz46 text-sm font-black text-[#121314] flex items-center gap-2">
@@ -283,6 +318,31 @@ export default function ClaimReference({ vm }) {
                   {vm.insurerCards("LIFE")}
                 </div>
               </div>
+
+              <div
+                id="petSectionWrap"
+                className="MuiBox-root css-0 space-y-3 pt-2"
+                hidden={vm.sector !== "PET"}
+              >
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <p className="MuiTypography-root MuiTypography-body1 css-d0hz46 text-sm font-black text-[#121314] flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span>반려동물(펫) 보험</span>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-50 text-[#92400e] text-[11px] font-black">
+                      {vm.petCount}개 보험사 · 1회 1개사 선택
+                    </span>
+                  </p>
+                  <span className="text-[11px] font-bold text-[#8b95a1]">
+                    반려동물 의료비 · 배상책임 전용 팩스번호 및 맞춤 양식 지원
+                  </span>
+                </div>
+                <div
+                  id="petGridContainer"
+                  className="MuiGrid-root MuiGrid-container MuiGrid-spacing-xs-1 css-1l2r9m5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"
+                >
+                  {vm.petInsurerCards}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -297,21 +357,37 @@ export default function ClaimReference({ vm }) {
                   STEP 2 OF 4
                 </span>
                 <h5 className="text-lg font-black text-[#121314] mt-1">
-                  피보험자(치료받은 분) 인적사항 및 자필 전자서명
+                  {vm.isPet
+                    ? "계약자(반려동물 보호자) · 반려동물 정보 및 자필 전자서명"
+                    : "피보험자(치료받은 분) 인적사항 및 자필 전자서명"}
                 </h5>
                 <p className="text-xs font-semibold text-[#8b95a1]">
-                  선택한 보험사들의 청구서 양식에 공통으로 자동 기입됩니다.
+                  {vm.isPet
+                    ? "계약자(반려동물 보호자)와 반려동물 정보를 입력하면 펫보험 청구서와 동의서에 자동 반영됩니다."
+                    : "선택한 보험사들의 청구서 양식에 공통으로 자동 기입됩니다."}
                 </p>
               </div>
-              <button
-                type="button"
-                className="px-3.5 py-2 rounded-xl bg-sub-soft hover:bg-purple-100 text-sub border border-purple-200 text-xs font-black flex items-center gap-1.5"
-                onClick={vm.openCustomer}
-                disabled={vm.busy}
-              >
-                <Icon name="user-check" className="w-4 h-4" />
-                <span>내 고객 정보 자동채우기</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {vm.isAdmin && (
+                  <button
+                    type="button"
+                    className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-[#fffbeb] text-[#92400e] border border-[#fde68a] text-xs font-black flex items-center gap-1.5"
+                    onClick={vm.fillStep2TestData}
+                    disabled={vm.busy}
+                  >
+                    <span>운영자 테스트 가상정보 입력</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="px-3.5 py-2 rounded-xl bg-sub-soft hover:bg-purple-100 text-sub border border-purple-200 text-xs font-black flex items-center gap-1.5"
+                  onClick={vm.openCustomer}
+                  disabled={vm.busy}
+                >
+                  <Icon name="user-check" className="w-4 h-4" />
+                  <span>내 고객 정보 자동채우기</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -338,13 +414,26 @@ export default function ClaimReference({ vm }) {
                   STEP 3 OF 4
                 </span>
                 <h5 className="text-lg font-black text-[#121314] mt-1">
-                  사고(진료) 내역 · 보험금 수령 계좌 · 병원 서류 첨부
+                  {vm.isPet
+                    ? "반려동물 사고·진료(배상) 내역 · 수령 계좌 · 동물병원 서류 첨부"
+                    : "사고(진료) 내역 · 보험금 수령 계좌 · 병원 서류 첨부"}
                 </h5>
                 <p className="text-xs font-semibold text-[#8b95a1]">
-                  영수증/세부내역서 사진이나 PDF를 첨부하면 각 보험사 청구서
-                  뒤에 자동으로 병합됩니다.
+                  {vm.isPet
+                    ? "진료비 영수증·세부내역서·진단서 사진이나 PDF를 첨부하면 펫보험 청구서 뒤에 자동으로 병합됩니다."
+                    : "영수증/세부내역서 사진이나 PDF를 첨부하면 각 보험사 청구서 뒤에 자동으로 병합됩니다."}
                 </p>
               </div>
+              {vm.isAdmin && (
+                <button
+                  type="button"
+                  className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-[#fffbeb] text-[#92400e] border border-[#fde68a] text-xs font-black flex items-center gap-1.5"
+                  onClick={vm.fillStep3TestData}
+                  disabled={vm.busy}
+                >
+                  <span>운영자 테스트 가상정보 입력</span>
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

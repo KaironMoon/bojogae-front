@@ -1,9 +1,9 @@
+import { useAuth } from "@/auth/AuthContext";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import { CustomerWorkspace, CustomerField } from "./CustomerReference";
 import CrmCustomerList from "./CrmCustomerList";
 import CustomerDocuments from "./CustomerDocuments";
 import { useCustomerSelection } from "./use-customer-selection";
-import { CUSTOMER_SORTS } from "./customer-group-options";
 import useMediaQuery from "@mui/material/useMediaQuery";
 /* eslint-disable react/prop-types */
 import { CustomerDesignDrawer, CustomerConsultationTimeline, CustomerContractPreview } from "./CrmCustomerDesign";
@@ -29,7 +29,12 @@ import {
   ToggleButtonGroup,
 } from "@mui/material";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
+import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import { crmGet, crmPost, crmPut, crmError, crmDeleteCustomers } from "@/services/crm-service";
+import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
+import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
+import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
 import { proposalFileUrl } from "@/services/proposal-service";
 import {
   useCrm,
@@ -123,7 +128,7 @@ export function CustomersPage() {
   const [density, setDensity] = useState(null);
   const cards = (density ?? (mobile ? "cards" : "table")) === "cards";
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sort, setSort] = useState("updated_desc");
+  const [sort, setSort] = useState("created_desc");
   const [detail, setDetail] = useState(null);
   const [groupId, setGroupId] = useState("");
   const groups = useCrm("/customer-groups");
@@ -141,7 +146,39 @@ export function CustomersPage() {
   const [form, setForm] = useState(false);
   const [selection, setSelection] = useState({ data: null, scope: "", ids: [] });
   const [actionNotice, setActionNotice] = useState("");
+  const [googleBannerError, setGoogleBannerError] = useState("");
   const [groupTargets, setGroupTargets] = useState(null);
+  const [duplicateAliasesModal, setDuplicateAliasesModal] = useState(false);
+  const { user } = useAuth();
+  const canUseGoogleContacts = user?.role === "ADMIN";
+  const [googleModal, setGoogleModal] = useState(null);
+  const [googleStatus, setGoogleStatus] = useState(null);
+  const duplicateAliases = useCrm("/customers/duplicate-aliases");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (!canUseGoogleContacts) return;
+    getGoogleContactsStatus().then(setGoogleStatus).catch(() => {});
+  }, [canUseGoogleContacts]);
+
+  useEffect(() => {
+    const gcParam = searchParams.get("google_contacts");
+    if (!gcParam) return;
+    if (canUseGoogleContacts) {
+      if (gcParam === "connected") {
+        setGoogleBannerError("");
+        setActionNotice("구글 연락처 Gmail 계정이 연결되었습니다. 자동 동기화 설정 또는 선택 동기화를 이용할 수 있습니다.");
+        setGoogleModal({ customers: [] });
+        getGoogleContactsStatus().then(setGoogleStatus).catch(() => {});
+      } else if (gcParam === "error") {
+        setGoogleBannerError(googleContactsError(null, searchParams.get("reason") || ""));
+      }
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete("google_contacts");
+    next.delete("reason");
+    setSearchParams(next, { replace: true });
+  }, [canUseGoogleContacts, searchParams, setSearchParams]);
   const resource = useCrm("/customers", {
     q: search,
     sort,
@@ -176,6 +213,7 @@ export function CustomersPage() {
   function reloadGroups() {
     groups.reload();
     resource.reload();
+    duplicateAliases.reload();
   }
   function finishRegistration(count) {
     setForm(false);
@@ -183,6 +221,7 @@ export function CustomersPage() {
     setPage(1);
     setActionNotice(`${count}명의 고객을 등록했습니다.`);
     resource.reload();
+    duplicateAliases.reload();
   }
   return (
     <div className={`crm-customers-workspace${view === "map" ? " crm-customers-map-view" : ""}`}><CustomerWorkspace
@@ -191,6 +230,25 @@ export function CustomersPage() {
       description="상담부터 보험·방문까지, 고객의 업무를 한곳에서 관리합니다. (고객명 또는 우측 [상세] 버튼을 누르면 상세 워크스페이스가 열립니다)"
       actions={
         <>
+          <Button
+            className="crm-duplicate-alias-btn"
+            startIcon={<ContractDesignIcon name="message" />}
+            onClick={() => setDuplicateAliasesModal(true)}
+          >
+            중복 대화명 정리
+            {(duplicateAliases.data?.total_groups || 0) > 0 && (
+              <span className="crm-duplicate-alias-count">{duplicateAliases.data.total_groups}</span>
+            )}
+          </Button>
+          {canUseGoogleContacts && (
+            <Button
+              className={`crm-google-contacts-btn${googleStatus?.connected ? " is-connected" : ""}`}
+              startIcon={<ContactsOutlinedIcon />}
+              onClick={() => setGoogleModal({ customers: [] })}
+            >
+              {googleStatus?.connected ? "구글 연락처 · 연동됨" : "구글 연락처"}
+            </Button>
+          )}
           <Button className="crm-customer-group-button" startIcon={<ContractDesignIcon name="upload" />} onClick={() => setForm("import")}>자료 가져오기</Button>
           <Button className="crm-customer-primary" startIcon={<ContractDesignIcon name="user_plus" />} variant="contained" onClick={() => setForm("register")}>
             고객 등록
@@ -217,7 +275,6 @@ export function CustomersPage() {
               <CustomerField id=":r1ee:" inputProps={{ "aria-label": "보기" }} value={allCustomers ? "ALL" : archived ? "ARCHIVED" : missing ? "MISSING" : unconfirmed ? "UNCONFIRMED" : "ACTIVE"} options={{ ACTIVE: "보기: 관리 고객", ARCHIVED: "보관된 고객", ALL: "전체 고객", MISSING: "위치 미등록", UNCONFIRMED: "미확정 주소만 보기" }} onChange={v => { setAllCustomers(v === "ALL"); setArchived(v === "ARCHIVED"); setMissing(v === "MISSING"); setUnconfirmed(v === "UNCONFIRMED"); setPage(1); }} />
               <CustomerField id=":r1eg:" inputProps={{ "aria-label": "태그" }} placeholder="#태그 (예: 현대홈쇼핑, 지점장)" value={tag} onChange={v => { setTag(v); setPage(1); }} />
               <CustomerField id=":r1eh:" inputProps={{ "aria-label": "계약 보유" }} SelectProps={{ displayEmpty: true }} value={hasContract} options={{ "": "계약 보유: 전체", true: "계약 보유 (1건 이상)", false: "미보유 (0건)" }} onChange={v => { setHasContract(v); setPage(1); }} />
-                <CustomerField inputProps={{ "aria-label": "정렬 기준" }} value={sort} options={CUSTOMER_SORTS} onChange={v => { setSort(v); setPage(1); }} />
               </div>
             </Box>
           </Panel>
@@ -238,6 +295,7 @@ export function CustomersPage() {
           </div>
           <State resource={resource} />
           {actionNotice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setActionNotice("")}>{actionNotice}</Alert>}
+          {googleBannerError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setGoogleBannerError("")}>{googleBannerError}</Alert>}
           <div className="crm-customer-batch">
             <div className="customer-ref-selection">
               {<FormControlLabel label="현재 페이지 전체 선택" control={<Checkbox size="small" disabled={resource.loading || !!resource.error || !selectable.length} checked={selected.length > 0 && selected.length === selectable.length} indeterminate={selected.length > 0 && selected.length < selectable.length} onChange={e => selectCustomers(e.target.checked ? selectable.map(c => c.id) : [])} />} />}
@@ -245,12 +303,15 @@ export function CustomersPage() {
               <span>선택 {selected.length}명</span>{selected.length > 0 && <Button className="customer-clear-selection" startIcon={<ContractDesignIcon name="close" />} onClick={clearSelection}>선택 해제</Button>}
             </div>
             <div className="customer-ref-batch-actions">
+              {canUseGoogleContacts && (
+                <Button className="customer-google-sync" startIcon={<SyncRoundedIcon />} disabled={!selected.length || resource.loading} onClick={() => setGoogleModal({ customers: selected })}>구글 연락처 동기화</Button>
+              )}
               <Button className="customer-group-register" startIcon={<ContractDesignIcon name="folder" />} disabled={!selected.length || selected.some(c => c.archived)} onClick={() => setGroupTargets(selected)}>선택 그룹 등록</Button>
               <Button className="customer-bulk-delete" startIcon={<ContractDesignIcon name="trash" />} disabled={!selected.length || resource.loading} onClick={() => setDeleteTargets(selected)}>선택 고객 삭제</Button>
             </div>
             {!!selected.length && <div className="customer-selection-tray" aria-label="선택한 고객" tabIndex={0}>{selected.map(c => <button type="button" key={c.id} aria-label={`${c.name} 선택 해제`} onClick={() => selectCustomers(activeIds.filter(id => id !== c.id))}>{c.name} ×</button>)}</div>}
           </div>
-          <CrmCustomerList cards={cards} customers={selectable} selectedIds={selectedIds} selection={rowSelection} groupColors={groupColors} onDetails={setDetail} />
+          <CrmCustomerList cards={cards} customers={selectable} sort={sort} onSort={v => { setSort(v); setPage(1); }} selectedIds={selectedIds} selection={rowSelection} groupColors={groupColors} onDetails={setDetail} />
           {resource.data && !resource.data.items.length && <Empty />}
           <div className="crm-customer-pagination"><span>전체 {resource.data?.total || 0}명 중 {resource.data?.page_start ?? "—"} - {resource.data?.page_end ?? "—"}번째 고객 표시 (페이지당 {pageSize}명 고밀도 뷰)</span><CustomerPageSize bottom value={pageSize} onChange={v => { setPageSize(v); setPage(1); selectCustomers([]); }} /><Pages data={resource.data} onChange={setPage} /></div>
         </>
@@ -275,11 +336,34 @@ export function CustomersPage() {
           reloadGroups();
         }} onClose={() => setGroupTargets(null)} />}
       {deleteTargets && <BulkCustomerDelete customers={deleteTargets} onClose={() => setDeleteTargets(null)} onDone={count => {
-        setDeleteTargets(null); setDetail(null); selectCustomers([]); groups.reload();
+        setDeleteTargets(null); setDetail(null); selectCustomers([]); groups.reload(); duplicateAliases.reload();
         setActionNotice(`${count}명의 고객을 삭제했습니다.`);
         if (page > 1 && count === resource.data?.items.length) setPage(page - 1); else resource.reload();
       }} />}
-      <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); }} onDelete={() => setDeleteTargets([detail])}
+      {duplicateAliasesModal && (
+        <CrmDuplicateAliasesModal
+          open
+          onClose={() => setDuplicateAliasesModal(false)}
+          onChanged={() => {
+            resource.reload();
+            groups.reload();
+            duplicateAliases.reload();
+          }}
+        />
+      )}
+      {canUseGoogleContacts && googleModal !== null && (
+        <CrmGoogleContactsModal
+          open
+          selectedCustomers={googleModal.customers}
+          onClose={() => setGoogleModal(null)}
+          onStatusChange={setGoogleStatus}
+          onSynced={(res) => {
+            const s = res?.summary || {};
+            setActionNotice(`구글 연락처 동기화 완료: 신규 ${s.created || 0}건, 업데이트 ${s.updated || 0}건`);
+          }}
+        />
+      )}
+      <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
         onPrevious={resource.data?.items.indexOf(detail) > 0 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) - 1]) : undefined}
         onNext={detail && resource.data?.items.indexOf(detail) < resource.data?.items.length - 1 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) + 1]) : undefined} />
     </CustomerWorkspace></div>

@@ -2,13 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import AddBusinessOutlinedIcon from "@mui/icons-material/AddBusinessOutlined";
 import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import PendingActionsOutlinedIcon from "@mui/icons-material/PendingActionsOutlined";
 import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
-import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
-import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import {
   Alert,
@@ -40,9 +37,12 @@ import {
   AdminTableCard,
 } from "@/pages/admin/components/AdminPageShell";
 import { agentTaxApi, extractTaxError, formatKrw } from "@/services/tax-service";
+import TaxCeremonyVaultPanel from "./TaxCeremonyVaultPanel";
 import TaxDisclaimerBanner from "./TaxDisclaimerBanner";
+import TaxDoubleEntryPanel from "./TaxDoubleEntryPanel";
 import TaxHometaxPanel from "./TaxHometaxPanel";
 import TaxLedgerReviewPanel from "./TaxLedgerReviewPanel";
+import TaxRevenueGuidePanel from "./TaxRevenueGuidePanel";
 
 export default function TaxAutomationPage() {
   const currentYear = new Date().getFullYear();
@@ -52,11 +52,12 @@ export default function TaxAutomationPage() {
   const [busy, setBusy] = useState(false);
 
   const [overview, setOverview] = useState(null);
+  const [doubleEntry, setDoubleEntry] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [withholdings, setWithholdings] = useState([]);
   const [jobs, setJobs] = useState([]);
-  const [connectors, setConnectors] = useState([]);
   const [partnerExports, setPartnerExports] = useState([]);
+  const [ceremonyVault, setCeremonyVault] = useState({ items: [], total_count: 0, total_recognized_amount: 0, event_limit: 200000 });
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
 
   const [newProfile, setNewProfile] = useState({
@@ -79,7 +80,7 @@ export default function TaxAutomationPage() {
   });
 
   const [partnerForm, setPartnerForm] = useState({
-    partner_name: "보조개 제휴 세무법인",
+    partner_name: "",
     partner_email: "",
     period_label: "연간 전체",
     memo: "",
@@ -92,20 +93,22 @@ export default function TaxAutomationPage() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [ov, txs, whs, jbs, conns, exps] = await Promise.all([
+      const [ov, de, txs, whs, jbs, exps, cer] = await Promise.all([
         agentTaxApi.getOverview({ tax_year: taxYear }),
+        agentTaxApi.getDoubleEntry({ tax_year: taxYear }),
         agentTaxApi.listTransactions({ tax_year: taxYear, limit: 500 }),
         agentTaxApi.listWithholding({ tax_year: taxYear }),
         agentTaxApi.listHometaxJobs(),
-        agentTaxApi.listConnectors(),
         agentTaxApi.listPartnerExports(),
+        agentTaxApi.listCeremonyEvidence({ tax_year: taxYear }),
       ]);
       setOverview(ov);
+      setDoubleEntry(de);
       setTransactions(txs);
       setWithholdings(whs);
       setJobs(jbs);
-      setConnectors(conns);
       setPartnerExports(exps);
+      setCeremonyVault(cer);
     } catch (err) {
       notify("error", extractTaxError(err));
     } finally {
@@ -118,6 +121,7 @@ export default function TaxAutomationPage() {
   }, [loadAll]);
 
   const handleUpdatePrevRevenue = async (profile, rawRevenue) => {
+    setBusy(true);
     try {
       await agentTaxApi.updateProfile(profile.id, {
         prev_year_revenue: Math.max(0, Number(rawRevenue || 0)),
@@ -126,6 +130,8 @@ export default function TaxAutomationPage() {
       await loadAll();
     } catch (err) {
       notify("error", extractTaxError(err));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -207,7 +213,7 @@ export default function TaxAutomationPage() {
         tax_year: taxYear,
         ...partnerForm,
       });
-      notify("success", "제휴 세무사 전달 패키지를 생성·기록했습니다.");
+      notify("success", "지정한 세무대리인 자료 전달 기록을 저장했습니다.");
       await loadAll();
     } catch (err) {
       notify("error", extractTaxError(err));
@@ -227,7 +233,8 @@ export default function TaxAutomationPage() {
   }
 
   const totals = overview?.totals || {};
-  const isDoubleEntry = overview?.bookkeeping_type === "DOUBLE_ENTRY";
+  const filingTier = overview?.filing_tier || {};
+  const sim = overview?.tax_simulation || null;
 
   return (
     <AdminPageContainer>
@@ -235,7 +242,7 @@ export default function TaxAutomationPage() {
         icon={CalculateOutlinedIcon}
         badge={overview?.bookkeeping_label || "간편장부 대상자"}
         title="설계사 세무자동화"
-        description="홈택스 무료 스크래핑(0원)·카드 문자 웹훅·엑셀 자동 매핑으로 월 자동 기장하고 가사/업무 경비를 빠르게 분리하세요."
+        description="홈택스·카드사·은행에서 내려받은 엑셀(CSV)과 원천징수영수증 PDF를 올리면 AI가 자동 기장하고 가사/업무 경비를 빠르게 분리해 줍니다."
         actions={
           <Stack direction="row" spacing={1} alignItems="center">
             <TextField
@@ -255,20 +262,31 @@ export default function TaxAutomationPage() {
             <Button
               variant="outlined"
               startIcon={<DownloadOutlinedIcon />}
-              onClick={() => agentTaxApi.downloadLedgerXlsx(taxYear)}
+              onClick={() =>
+                overview?.bookkeeping_type === "DOUBLE_ENTRY"
+                  ? agentTaxApi.downloadDoubleEntryXlsx(taxYear)
+                  : agentTaxApi.downloadLedgerXlsx(taxYear)
+              }
             >
-              간편장부 엑셀
+              {overview?.bookkeeping_type === "DOUBLE_ENTRY" ? "복식부기 · 세무사 통합 엑셀" : "간편장부 엑셀"}
             </Button>
           </Stack>
         }
       />
 
-      <Alert severity={isDoubleEntry ? "warning" : "success"} sx={{ mb: 2.5, borderRadius: 2.5 }}>
-        <strong>장부 의무 자동 판별:</strong>{" "}
-        {isDoubleEntry
-          ? "직전 연도 수입금액 7,500만 원 이상으로 '복식부기 의무자'에 해당합니다. 제휴 세무사 원클릭 전달을 권장합니다."
-          : "직전 연도 수입금액 7,500만 원 미만으로 '간편장부 대상자'입니다. 아래 장부를 정리해 홈택스 신고 시 참고할 수 있습니다."}
-      </Alert>
+      <TaxRevenueGuidePanel
+        primaryProfile={overview?.profiles?.[0] || null}
+        profiles={overview?.profiles || []}
+        maxPrevYearRevenue={overview?.max_prev_year_revenue || 0}
+        currentYearIncome={totals.total_income || 0}
+        filingTier={filingTier}
+        activeTab={tab}
+        saving={busy}
+        onSavePrevRevenue={(amount) =>
+          overview?.profiles?.[0] && handleUpdatePrevRevenue(overview.profiles[0], amount)
+        }
+        onGoTab={(nextTab) => setTab(nextTab)}
+      />
 
       <AdminStatGrid>
         <AdminStatCard
@@ -302,41 +320,112 @@ export default function TaxAutomationPage() {
           icon={PendingActionsOutlinedIcon}
           color="#B42347"
           bg="#FFF0F2"
-          onClick={() => setTab(0)}
+          onClick={() => setTab(1)}
         />
       </AdminStatGrid>
 
+      {sim && (
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 2,
+            mb: 2.5,
+            borderRadius: 3,
+            bgcolor: sim.is_refund ? "#F0FDF4" : "#FFFBEB",
+            borderColor: sim.is_refund ? "#86EFAC" : "#FCD34D",
+          }}
+        >
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            spacing={1.5}
+            justifyContent="space-between"
+            alignItems={{ xs: "flex-start", md: "center" }}
+          >
+            <Stack spacing={0.5}>
+              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Typography variant="subtitle2" fontWeight={900} color={sim.is_refund ? "#065F46" : "#92400E"}>
+                  {sim.is_refund
+                    ? `5월 예상 환급액: +${formatKrw(sim.expected_refund_or_payable)}`
+                    : `5월 추가 납부 예상: ${formatKrw(Math.abs(sim.expected_refund_or_payable))}`}
+                </Typography>
+                <Chip
+                  size="small"
+                  color={sim.is_refund ? "success" : "warning"}
+                  variant="outlined"
+                  label={`인정 경비율 ${sim.expense_ratio_pct}% · 한계세율 ${sim.marginal_rate_pct}%`}
+                />
+                {sim.simple_rate_recommended && (
+                  <Chip
+                    size="small"
+                    color="info"
+                    label={`직전연도 2,400만 미만: 단순경비율(${sim.simple_rate_pct}%) 추계 비교 권장`}
+                  />
+                )}
+                {sim.voluntary_double_entry_credit > 0 && (
+                  <Chip
+                    size="small"
+                    color="success"
+                    label={`자발적 복식부기 기장세액공제 최대 ${formatKrw(sim.voluntary_double_entry_credit)} 가능`}
+                  />
+                )}
+              </Stack>
+              <Typography variant="caption" color="#334155">
+                {`누적 소득금액 ${formatKrw(sim.net_income)} · 예상 결정세액(지방세 포함) ${formatKrw(sim.estimated_total_tax)} vs 기납부 3.3% 원천세 ${formatKrw(sim.withheld_total)}`}
+              </Typography>
+            </Stack>
+            <Button
+              size="small"
+              variant="outlined"
+              color={sim.is_refund ? "success" : "warning"}
+              onClick={() => setTab(4)}
+              sx={{ bgcolor: "#fff", fontWeight: 700, flexShrink: 0 }}
+            >
+              절세 시뮬레이터 자세히 보기
+            </Button>
+          </Stack>
+        </Paper>
+      )}
+
       <Paper variant="outlined" sx={{ borderRadius: 3, mb: 2.5, bgcolor: "#fff" }}>
         <Tabs value={tab} onChange={(_e, v) => setTab(v)} variant="scrollable" scrollButtons="auto">
-          <Tab label="1. 자동 기장 & 가사·업무 분리" />
-          <Tab label="2. 무료 데이터 수집 (홈택스·카드·계좌)" />
+          <Tab label="1. 내역 파일 업로드 (홈택스·카드·은행)" />
+          <Tab label="2. AI 자동 기장 & 가사·업무 분리" />
           <Tab label="3. 원천징수영수증 (3.3% 대조)" />
           <Tab label="4. 다중 사업체 & 종소세 합산" />
-          <Tab label="5. 홈택스 문서 & 세무사 전달" />
+          <Tab label="5. 홈택스 셀프신고 & 세무사 전달" />
         </Tabs>
       </Paper>
 
       {tab === 0 && (
+        <Stack spacing={2.5}>
+          <TaxHometaxPanel
+            mode="AGENT"
+            apiClient={agentTaxApi}
+            profiles={overview?.profiles || []}
+            jobs={jobs}
+            taxYear={taxYear}
+            onReload={loadAll}
+            onNotify={notify}
+            onGoWithholding={() => setTab(2)}
+          />
+          <TaxCeremonyVaultPanel
+            apiClient={agentTaxApi}
+            profiles={overview?.profiles || []}
+            vault={ceremonyVault}
+            taxYear={taxYear}
+            onReload={loadAll}
+            onNotify={notify}
+          />
+        </Stack>
+      )}
+
+      {tab === 1 && (
         <TaxLedgerReviewPanel
           mode="AGENT"
           apiClient={agentTaxApi}
           profiles={overview?.profiles || []}
           transactions={transactions}
           categories={overview?.categories}
-          onReload={loadAll}
-          onNotify={notify}
-        />
-      )}
-
-      {tab === 1 && (
-        <TaxHometaxPanel
-          mode="AGENT"
-          apiClient={agentTaxApi}
-          profiles={overview?.profiles || []}
-          jobs={jobs}
-          connectors={connectors}
-          webhookInfo={overview?.primary_webhook}
-          taxYear={taxYear}
           onReload={loadAll}
           onNotify={notify}
         />
@@ -361,6 +450,7 @@ export default function TaxAutomationPage() {
                   size="small"
                   type="password"
                   label="PDF 비밀번호 (생년월일 등, 없으면 공란)"
+                  helperText="비밀번호는 PDF 해제 직후 즉시 파기되며 저장되지 않습니다. 주민등록번호 등 고유식별정보는 수집·저장하지 않습니다."
                   value={whPdfPassword}
                   onChange={(e) => setWhPdfPassword(e.target.value)}
                 />
@@ -505,6 +595,7 @@ export default function TaxAutomationPage() {
                       <TableCell>{`${row.industry_code} · ${row.tax_regime_label}`}</TableCell>
                       <TableCell>
                         <TextField
+                          key={`${row.profile_id}-${prof?.prev_year_revenue ?? 0}`}
                           size="small"
                           type="number"
                           defaultValue={prof?.prev_year_revenue || 0}
@@ -601,80 +692,18 @@ export default function TaxAutomationPage() {
       )}
 
       {tab === 4 && (
-        <Grid container spacing={2.5}>
-          <Grid item xs={12} md={6}>
-            <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: "#fff", height: "100%" }}>
-              <Stack spacing={2}>
-                <Typography variant="subtitle1" fontWeight={800}>
-                  홈택스 업로드·참고용 장부 문서 생성
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  다중 사업장 종소세 합산표, 국세청 간편장부 표준 컬럼 원장, 경비명세서, 원천징수 명세를 생성합니다.
-                </Typography>
-                <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
-                  <Button
-                    variant="contained"
-                    startIcon={<DescriptionOutlinedIcon />}
-                    onClick={() => agentTaxApi.downloadLedgerXlsx(taxYear)}
-                    sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" } }}
-                  >
-                    간편장부·경비명세서 (.xlsx)
-                  </Button>
-                  <Button
-                    variant="outlined"
-                    startIcon={<PictureAsPdfOutlinedIcon />}
-                    onClick={() => agentTaxApi.downloadSummaryPdf(taxYear)}
-                  >
-                    종합소득세 참고용 요약 (.pdf)
-                  </Button>
-                </Stack>
-              </Stack>
-            </Paper>
-          </Grid>
-
-          <Grid item xs={12} md={6}>
-            <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: "#fff" }}>
-              <Stack spacing={1.5}>
-                <Typography variant="subtitle1" fontWeight={800}>
-                  제휴 세무사 기장 데이터 원클릭 패키지 전달
-                </Typography>
-                <TextField
-                  size="small"
-                  label="세무사/세무법인명"
-                  value={partnerForm.partner_name}
-                  onChange={(e) => setPartnerForm((p) => ({ ...p, partner_name: e.target.value }))}
-                />
-                <TextField
-                  size="small"
-                  label="전달 받을 이메일"
-                  placeholder="tax@example.com"
-                  value={partnerForm.partner_email}
-                  onChange={(e) => setPartnerForm((p) => ({ ...p, partner_email: e.target.value }))}
-                />
-                <TextField
-                  size="small"
-                  label="전달 메모"
-                  value={partnerForm.memo}
-                  onChange={(e) => setPartnerForm((p) => ({ ...p, memo: e.target.value }))}
-                />
-                <Button
-                  variant="contained"
-                  startIcon={<SendOutlinedIcon />}
-                  onClick={handleSendPartner}
-                  disabled={busy || !partnerForm.partner_email.trim()}
-                >
-                  세무사 전달 패키지 생성 ({partnerExports.length}건)
-                </Button>
-                {partnerExports.slice(0, 3).map((exp) => (
-                  <Box key={exp.id} sx={{ p: 1, borderRadius: 1.5, bgcolor: "#F8FAFC", fontSize: 12 }}>
-                    <ReceiptLongOutlinedIcon sx={{ fontSize: 14, mr: 0.5, verticalAlign: "middle" }} />
-                    {exp.tax_year}년 · {exp.partner_name} ({exp.partner_email}) · {exp.status}
-                  </Box>
-                ))}
-              </Stack>
-            </Paper>
-          </Grid>
-        </Grid>
+        <TaxDoubleEntryPanel
+          taxYear={taxYear}
+          overview={overview}
+          doubleEntry={doubleEntry}
+          apiClient={agentTaxApi}
+          partnerForm={partnerForm}
+          setPartnerForm={setPartnerForm}
+          partnerExports={partnerExports}
+          onSendPartner={handleSendPartner}
+          onNotify={notify}
+          busy={busy}
+        />
       )}
 
       <TaxDisclaimerBanner />
