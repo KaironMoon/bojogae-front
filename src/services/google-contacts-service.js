@@ -39,6 +39,8 @@ export const executeGoogleContactsSync = async (items, syncOptions) =>
   ).data;
 
 const errors = {
+  crm_google_contacts_admin_only:
+    "구글 연락처 동기화는 현재 관리자 전용으로 제공되고 있습니다.",
   crm_google_contacts_not_configured:
     "서버에 구글 OAuth 설정이 아직 완료되지 않았습니다.",
   crm_google_contacts_not_connected:
