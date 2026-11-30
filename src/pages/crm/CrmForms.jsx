@@ -49,7 +49,11 @@ const pick = (value, defaults) =>
   );
 export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet, importReview }) {
   const [aiBusy,setAiBusy]=useState(false);
-  const [initial] = useState(() => pick(value, customerDefaults));
+  const [initial] = useState(() => (
+    value
+      ? pick(value, customerDefaults)
+      : { ...customerDefaults, received_raw: today() }
+  ));
   const [data, setData] = useState(initial);
   const state = useSave(onSave, onClose);
   const [duplicates, setDuplicates] = useState(null);
@@ -96,6 +100,9 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
     if (Object.hasOwn(changes, "resident_number") && !Object.hasOwn(changes, "resident_number_manual")) {
       changes.resident_number_manual = false;
     }
+    const extractedReceived = typeof changes.received_raw === "string" ? changes.received_raw.trim() : "";
+    changes.received_raw = extractedReceived || today();
+    changes.received_date = null;
     if (Array.isArray(changes.tags)) setTagsText(changes.tags.join(", "));
     setData((old) => ({ ...old, ...changes }));
     setDuplicates(null);
