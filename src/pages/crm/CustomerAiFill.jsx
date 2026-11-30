@@ -1,32 +1,154 @@
 /* eslint-disable react/prop-types */
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "@mui/material";
 import { crmPost, crmError } from "@/services/crm-service";
 import Icon from "./ContractDesignIcon";
+
+const SUPPORTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_IMAGE_BYTES = 5_000_000;
+
+function formatSize(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "";
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function convertImageBlobToPng(blob) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("canvas_unavailable"));
+          return;
+        }
+        ctx.drawImage(img, 0, 0);
+        canvas.toBlob(
+          (pngBlob) => (pngBlob ? resolve(pngBlob) : reject(new Error("png_encode_failed"))),
+          "image/png",
+        );
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("image_decode_failed"));
+    };
+    img.src = objectUrl;
+  });
+}
+
+async function normalizeImageFile(rawFile, { fromClipboard = false } = {}) {
+  if (!rawFile || !rawFile.type?.startsWith("image/")) return null;
+  if (SUPPORTED_IMAGE_TYPES.includes(rawFile.type)) {
+    const ext = rawFile.type === "image/jpeg" ? "jpg" : rawFile.type === "image/webp" ? "webp" : "png";
+    const genericClipboardName = !rawFile.name || /^image\.(png|jpe?g|webp)$/i.test(rawFile.name);
+    const name = fromClipboard && genericClipboardName
+      ? `클립보드_이미지.${ext}`
+      : (rawFile.name || `이미지.${ext}`);
+    return new File([rawFile], name, { type: rawFile.type, lastModified: Date.now() });
+  }
+  const pngBlob = await convertImageBlobToPng(rawFile);
+  const name = fromClipboard ? "클립보드_이미지.png" : "첨부_이미지.png";
+  return new File([pngBlob], name, { type: "image/png", lastModified: Date.now() });
+}
+
 // Input box structure and colors follow 내고객 수정 2026-11-12.html.
 export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled }) {
   const spreadsheetInput = useRef(null);
   const [text, setText] = useState(""),
     [file, setFile] = useState(null),
+    [previewUrl, setPreviewUrl] = useState(""),
+    [dragging, setDragging] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const input = useRef(null),
     inFlight = useRef(false);
+
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl("");
+      return undefined;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  const applyImageFile = useCallback(async (rawFile, options = {}) => {
+    try {
+      const normalized = await normalizeImageFile(rawFile, options);
+      if (!normalized || normalized.size > MAX_IMAGE_BYTES) {
+        setError("JPG·PNG·WEBP 이미지 1개를 5MB 이하로 첨부해 주세요.");
+        return false;
+      }
+      setFile(normalized);
+      setError("");
+      setNotice("");
+      return true;
+    } catch {
+      setError("JPG·PNG·WEBP 이미지 1개를 5MB 이하로 첨부해 주세요.");
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPaste = (event) => {
+      if (busy || disabled) return;
+      const clipboard = event.clipboardData;
+      if (!clipboard) return;
+      const itemImage = Array.from(clipboard.items || []).find(
+        (item) => item.kind === "file" && item.type?.startsWith("image/"),
+      )?.getAsFile();
+      const imageFile = itemImage || Array.from(clipboard.files || []).find(
+        (candidate) => candidate.type?.startsWith("image/"),
+      );
+      if (!imageFile) return;
+      if (!clipboard.getData("text/plain")) event.preventDefault();
+      void applyImageFile(imageFile, { fromClipboard: true });
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [applyImageFile, busy, disabled]);
+
   function attach(e) {
     const next = e.target.files?.[0];
     e.target.value = "";
     if (!next) return;
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(next.type) ||
-      next.size > 5000000
-    ) {
-      setError("JPG·PNG·WEBP 이미지 1개를 5MB 이하로 첨부해 주세요.");
+    void applyImageFile(next);
+  }
+
+  async function pasteFromClipboard() {
+    if (busy || disabled) return;
+    if (typeof navigator?.clipboard?.read !== "function") {
+      setError("이 브라우저에서는 버튼으로 클립보드를 읽을 수 없습니다. 입력창에서 Ctrl+V로 이미지를 붙여넣어 주세요.");
       return;
     }
-    setFile(next);
-    setError("");
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const matchedType =
+          SUPPORTED_IMAGE_TYPES.find((type) => item.types.includes(type))
+          || item.types.find((type) => type.startsWith("image/"));
+        if (matchedType) {
+          const blob = await item.getType(matchedType);
+          await applyImageFile(blob, { fromClipboard: true });
+          return;
+        }
+      }
+      setError("클립보드에 복사된 이미지가 없습니다. 화면을 캡처하거나 이미지를 복사한 뒤 다시 시도해 주세요.");
+    } catch {
+      setError("클립보드 읽기 권한이 필요합니다. 브라우저 권한을 허용하거나 입력창에서 Ctrl+V로 붙여넣어 주세요.");
+    }
   }
+
   async function extract() {
     if (inFlight.current || disabled) return;
     inFlight.current = true;
@@ -84,7 +206,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
               AI 고객정보 자동 추출 · 입력 (고객 DB 텍스트 붙여넣기 또는 이미지 첨부)
             </strong>
             <p>
-              제공받은 고객 DB 텍스트를 붙여넣거나 DB·명함 캡처 이미지를 첨부하면 고객
+              제공받은 고객 DB 텍스트를 붙여넣거나 DB·명함 캡처 이미지를 첨부·복사(Ctrl+V)하면 고객
               등록 입력칸을 자동으로 채워줍니다.
             </p>
           </div>
@@ -110,23 +232,50 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
           </button>
         </div>
       </div>
-      <div className="customer-ai-input">
+      <div
+        className="customer-ai-input"
+        data-dragging={dragging || undefined}
+        onDragOver={(event) => {
+          if (busy || disabled) return;
+          if (Array.from(event.dataTransfer?.types || []).includes("Files")) {
+            event.preventDefault();
+            setDragging(true);
+          }
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false);
+        }}
+        onDrop={(event) => {
+          setDragging(false);
+          if (busy || disabled) return;
+          const droppedImage = Array.from(event.dataTransfer?.files || []).find(
+            (candidate) => candidate.type?.startsWith("image/"),
+          );
+          if (!droppedImage) return;
+          event.preventDefault();
+          void applyImageFile(droppedImage);
+        }}
+      >
         <textarea
           id="aiCustomerPromptInput"
           rows={2}
           maxLength={10000}
           aria-label="AI 고객정보 입력"
-          placeholder="제공받은 고객 DB 텍스트를 붙여넣거나 고객 DB 캡처·명함 이미지를 첨부해 주세요."
+          placeholder="제공받은 고객 DB 텍스트를 붙여넣거나, 캡처·명함 이미지를 Ctrl+V로 바로 붙여넣어 주세요."
           value={text}
           onChange={(e) => setText(e.target.value)}
           disabled={busy || disabled}
         />
         {file && (
           <div className="customer-ai-attachment">
-            <Icon name="image" />
+            {previewUrl ? (
+              <img className="customer-ai-thumb" src={previewUrl} alt="첨부된 고객 DB 이미지 미리보기" />
+            ) : (
+              <Icon name="image" />
+            )}
             <div>
               <strong>{file.name}</strong>
-              <p>OCR 비전 분석 준비 완료</p>
+              <p>{formatSize(file.size) ? `${formatSize(file.size)} · ` : ""}OCR 비전 분석 준비 완료</p>
             </div>
             <button type="button" disabled={busy} onClick={() => setFile(null)}>
               삭제 ✕
@@ -147,7 +296,16 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
                 <Icon name="image_plus" />
                 이미지 첨부 (고객 DB 캡처·명함)
               </button>
-              <small>JPG, PNG, WEBP 지원</small>
+              <button
+                type="button"
+                className="customer-ai-paste"
+                disabled={busy || disabled}
+                onClick={pasteFromClipboard}
+              >
+                <Icon name="clipboard" />
+                클립보드 이미지 붙여넣기
+              </button>
+              <small>JPG, PNG, WEBP (최대 5MB · Ctrl+V 지원)</small>
             </div>
             {spreadsheet && <>
               <input ref={spreadsheetInput} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(event) => {
