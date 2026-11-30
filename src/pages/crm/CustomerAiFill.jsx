@@ -104,6 +104,9 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
       if (busy || disabled) return;
       const clipboard = event.clipboardData;
       if (!clipboard) return;
+      // Excel/스프레드시트 셀 복사 시 text/plain과 셀 비트맵 이미지가 함께 담기므로 텍스트가 있으면 이미지는 첨부하지 않는다.
+      const plainText = (clipboard.getData("text/plain") || "").trim();
+      if (plainText) return;
       const itemImage = Array.from(clipboard.items || []).find(
         (item) => item.kind === "file" && item.type?.startsWith("image/"),
       )?.getAsFile();
@@ -111,7 +114,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
         (candidate) => candidate.type?.startsWith("image/"),
       );
       if (!imageFile) return;
-      if (!clipboard.getData("text/plain")) event.preventDefault();
+      event.preventDefault();
       void applyImageFile(imageFile, { fromClipboard: true });
     };
     window.addEventListener("paste", onPaste);
