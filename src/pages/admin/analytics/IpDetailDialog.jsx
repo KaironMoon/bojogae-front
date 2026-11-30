@@ -118,9 +118,25 @@ function IpDetailDialog({
               </Typography>
               <Chip
                 size="small"
-                color={geoSource === "manual" ? "success" : geoSource === "private" ? "default" : "warning"}
+                color={
+                  geoSource === "manual"
+                    ? "success"
+                    : geoSource === "kisa-whois"
+                      ? "info"
+                      : geoSource === "private"
+                        ? "default"
+                        : "warning"
+                }
                 variant={geoSource === "manual" ? "filled" : "outlined"}
-                label={geoSource === "manual" ? "수동 고정" : geoSource === "private" ? "사설망" : "자동 추정"}
+                label={
+                  geoSource === "manual"
+                    ? "수동 고정"
+                    : geoSource === "kisa-whois"
+                      ? "KISA 공식"
+                      : geoSource === "private"
+                        ? "사설망"
+                        : "자동 추정"
+                }
               />
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
                 {regionDisplay}{cityDisplay}

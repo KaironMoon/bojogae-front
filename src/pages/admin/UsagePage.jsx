@@ -989,9 +989,25 @@ function UsagePage() {
                           <TableCell>
                             <Chip
                               size="small"
-                              color={row.geo_source === "manual" ? "success" : row.geo_source === "private" ? "default" : "warning"}
+                              color={
+                                row.geo_source === "manual"
+                                  ? "success"
+                                  : row.geo_source === "kisa-whois"
+                                    ? "info"
+                                    : row.geo_source === "private"
+                                      ? "default"
+                                      : "warning"
+                              }
                               variant={row.geo_source === "manual" ? "filled" : "outlined"}
-                              label={row.geo_source === "manual" ? "수동 고정" : row.geo_source === "private" ? "사설망" : "자동 추정"}
+                              label={
+                                row.geo_source === "manual"
+                                  ? "수동 고정"
+                                  : row.geo_source === "kisa-whois"
+                                    ? "KISA 공식"
+                                    : row.geo_source === "private"
+                                      ? "사설망"
+                                      : "자동 추정"
+                              }
                             />
                           </TableCell>
                           <TableCell>
