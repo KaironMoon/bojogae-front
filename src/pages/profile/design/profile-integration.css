@@ -113,3 +113,21 @@
 .profile-design .profile-account-danger-outline:hover{background:#fff1f2;border-color:#f04452}
 .profile-withdrawal-dialog>header>div svg{color:#fb7185}
 @media(max-width:639px){.profile-design .profile-referral-grid{grid-template-columns:1fr}.profile-design .profile-account-panel{padding:16px}.profile-design .profile-account-heading h2{font-size:16px}.profile-design .profile-account-note-neutral{flex-wrap:wrap}.profile-design .profile-account-note-neutral>.profile-account-button{width:100%}.profile-design .profile-withdrawal-action{align-items:stretch;flex-direction:column;gap:14px}.profile-design .profile-account-footer{justify-content:flex-start}}
+
+.profile-design .profile-social-list {
+  list-style: none;
+  margin: 0;
+  gap: 0;
+  padding-block: 0;
+}
+.profile-design .profile-social-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-block: 14px;
+}
+.profile-design .profile-social-row + .profile-social-row { border-top: 1px solid #e6eaee; }
+.profile-design .profile-social-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-design .profile-social-row [data-connected="false"] { background: #e6eaee; color: #4e5968; }

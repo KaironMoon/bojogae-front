@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material";
+import { Alert, CircularProgress, Dialog } from "@mui/material";
+import ProfileIcon from "./design/ProfileIcon";
 import { useAuth } from "@/auth/AuthContext";
 import api from "@/services/api-caller";
 import { socialProviderNames } from "@/services/auth-service";
@@ -49,27 +50,54 @@ export default function SocialConnections() {
     } finally { setBusy(false); }
   }
 
-  return <Stack component="section" spacing={1.5} sx={{ py: 2 }}>
-    <Typography component="h2" variant="h6">소셜 로그인 관리</Typography>
+  const closeDialog = () => { if (!busy) setSelected(""); };
+
+  return <section className="ns-card profile-account-section" aria-labelledby="social-connections-title">
+    <header className="profile-account-heading">
+      <span className="profile-account-icon"><ProfileIcon name="id-card" /></span>
+      <h2 id="social-connections-title">소셜 로그인 관리</h2>
+    </header>
     {new URLSearchParams(window.location.search).get("social") === "connected" && <Alert severity="success">소셜 로그인 연결을 완료했습니다.</Alert>}
     {error && <Alert severity="error">{error}</Alert>}
-    {reauth && <Button onClick={async () => {
+    {reauth && <button type="button" className="profile-account-button profile-account-secondary" onClick={async () => {
       try {
         await logout();
         window.location.assign("/login");
       } catch { setError("다시 로그인을 시작하지 못했습니다."); }
-    }}>다시 로그인</Button>}
-    {linked && Object.entries(socialProviderNames).map(([provider, name]) => (
-      <Stack key={provider} direction="row" alignItems="center" spacing={1} flexWrap="wrap">
-        <Typography sx={{ flex: 1 }}>{name} · {linked.includes(provider) ? "연결됨" : "미연결"}</Typography>
-        <Button disabled={busy} onClick={() => connect(provider)}>{linked.includes(provider) ? "계정 변경" : "새로 연결"}</Button>
-        {linked.includes(provider) && <Button color="error" disabled={busy} onClick={() => setSelected(provider)}>연결 끊기</Button>}
-      </Stack>
-    ))}
-    <Dialog open={Boolean(selected)} onClose={() => !busy && setSelected("")}>
-      <DialogTitle>{socialProviderNames[selected]} 로그인 연결을 끊을까요?</DialogTitle>
-      <DialogContent>회원 정보는 유지됩니다. 로그아웃한 뒤 다시 연결하려면 보조개에 등록한 이메일로 인증해 주세요.</DialogContent>
-      <DialogActions><Button disabled={busy} onClick={() => setSelected("")}>취소</Button><Button disabled={busy} color="error" onClick={disconnect}>연결 끊기</Button></DialogActions>
+    }}>다시 로그인</button>}
+    {!linked && !error && <CircularProgress size={24} aria-label="소셜 연결 상태 조회 중" />}
+    {linked && <ul className="profile-account-panel profile-social-list">
+      {Object.entries(socialProviderNames).map(([provider, name]) => {
+        const connected = linked.includes(provider);
+        return <li key={provider} className="profile-social-row" aria-label={name}>
+          <div className="profile-panel-heading">
+            <h3>{name}</h3>
+            <span className="profile-account-badge" data-connected={connected}>{connected ? "연결됨" : "미연결"}</span>
+          </div>
+          <div className="profile-social-actions">
+            <button type="button" className="profile-account-button profile-account-secondary" disabled={busy}
+              onClick={() => connect(provider)}>{connected ? "계정 변경" : "새로 연결"}</button>
+            {connected && <button type="button" className="profile-account-button profile-account-danger-outline"
+              disabled={busy} onClick={() => setSelected(provider)}>연결 끊기</button>}
+          </div>
+        </li>;
+      })}
+    </ul>}
+    <Dialog open={Boolean(selected)} onClose={closeDialog} aria-labelledby="social-disconnect-title"
+      maxWidth={false} slotProps={{ paper: { className: "profile-design profile-modal" } }}>
+      <div className="profile-dialog-shell">
+        <header>
+          <div><ProfileIcon name="id-card" /><h2 id="social-disconnect-title">{socialProviderNames[selected]} 로그인 연결 끊기</h2></div>
+          <button type="button" aria-label="닫기" disabled={busy} onClick={closeDialog}><ProfileIcon name="x" /></button>
+        </header>
+        <div className="profile-dialog-body profile-account-dialog-body">
+          <p className="profile-account-description">회원 정보는 유지됩니다. 로그아웃한 뒤 다시 연결하려면 보조개에 등록한 이메일로 인증해 주세요.</p>
+          <div className="profile-dialog-actions">
+            <button type="button" disabled={busy} onClick={closeDialog}>취소</button>
+            <button type="button" className="profile-danger" disabled={busy} onClick={disconnect}>연결 끊기</button>
+          </div>
+        </div>
+      </div>
     </Dialog>
-  </Stack>;
+  </section>;
 }
