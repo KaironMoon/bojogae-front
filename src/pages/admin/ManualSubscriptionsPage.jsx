@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, Button, Chip, CircularProgress, Paper, Stack, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+  TableCell, TableHead, TableRow, Typography, useMediaQuery } from '@mui/material';
+import EventRepeatRoundedIcon from '@mui/icons-material/EventRepeatRounded';
+import PersonAddAltRoundedIcon from '@mui/icons-material/PersonAddAltRounded';
 import { planName } from '@/constants/plans';
 import { getManualSubscriptions } from '@/services/auth-service';
-import { AdminPageContainer, AdminPageHeader } from './components/AdminPageShell';
+import { AdminEmptyState, AdminFilterBar, AdminPageContainer, AdminPageHeader, AdminTableCard } from './components/AdminPageShell';
 import { createPointRequestKey } from './GrantFreePointsDialog';
 import ManualSubscriptionDialog from './ManualSubscriptionDialog';
 
@@ -14,6 +16,7 @@ const koreanDate = new Intl.DateTimeFormat('ko-KR', {
 });
 
 export default function ManualSubscriptionsPage() {
+  const compact = useMediaQuery(theme => theme.breakpoints.down('md'));
   const [members, setMembers] = useState(null);
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -34,34 +37,71 @@ export default function ManualSubscriptionsPage() {
     if (filter === '3일 이내') return member.payment_status === 'UPCOMING' && member.days_to_renewal <= 3;
     return filter === '전체' || statuses[member.payment_status] === filter;
   });
-  return <AdminPageContainer>
-    <AdminPageHeader title="수동 구독 관리" actions={
-      <Button component={Link} to="/admin/users" variant="outlined">회원 찾아 구독 등록</Button>
-    } />
-    <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mb: 2 }}>
-      {['전체', '미입금', '3일 이내', '선입금 완료'].map(label =>
-        <Chip key={label} label={label} onClick={() => setFilter(label)} aria-pressed={filter === label}
-          color={filter === label ? 'primary' : 'default'} />)}
+  const identity = member => (
+    <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+      <Typography variant="body2" fontWeight={800} sx={{ overflowWrap: 'anywhere' }}>
+        {member.display_name || '이름 미등록'}
+      </Typography>
+      <Chip label={`#${member.id}`} variant="outlined" size="small" sx={{ height: 20 }} />
     </Stack>
+  );
+  const statusChip = member => (
+    <Chip size="small" label={statuses[member.payment_status]}
+      color={({ OVERDUE: 'error', PREPAID: 'success', UPCOMING: 'info' })[member.payment_status]} />
+  );
+  const manage = member => (
+    <Button size="small" variant="outlined" onClick={() => setTarget({ member, key: createPointRequestKey() })}>
+      구독 관리
+    </Button>
+  );
+
+  return <AdminPageContainer>
+    <AdminPageHeader icon={EventRepeatRoundedIcon} title="수동 구독 관리"
+      badge={members ? `총 ${members.length.toLocaleString()}명` : undefined}
+      actions={<Button component={Link} to="/admin/users" variant="outlined" size="small"
+        startIcon={<PersonAddAltRoundedIcon />}>회원 찾아 구독 등록</Button>}
+    />
+    <AdminFilterBar>
+      <Stack direction="row" gap={1} flexWrap="wrap" role="group" aria-label="입금 상태 필터">
+        {['전체', '미입금', '3일 이내', '선입금 완료'].map(label =>
+          <Button key={label} size="small" variant={filter === label ? 'contained' : 'outlined'}
+            aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}</Button>)}
+      </Stack>
+    </AdminFilterBar>
     {failed ? <Alert severity="error" action={<Button onClick={() => setRevision(v => v + 1)}>다시 시도</Button>}>
       수동 구독 회원을 불러오지 못했습니다.</Alert>
-      : !visible ? <CircularProgress aria-label="회원 목록 로딩" />
-      : !visible.length ? <Typography>{members.length ? '조건에 해당하는 회원이 없습니다.' : '현재 수동 구독 중인 회원이 없습니다.'}</Typography>
-      : <TableContainer component={Paper} variant="outlined">
+      : !visible ? <Stack alignItems="center" sx={{ py: 10 }}><CircularProgress aria-label="회원 목록 로딩" /></Stack>
+      : !visible.length ? <AdminEmptyState icon={EventRepeatRoundedIcon}
+        title={members.length ? '조건에 해당하는 회원이 없습니다.' : '현재 수동 구독 중인 회원이 없습니다.'} />
+      : compact ? <Stack spacing={1.25}>
+        {visible.map(member => <Paper key={member.id} variant="outlined" sx={{ p: 2, borderRadius: 3 }}>
+          <Stack spacing={1.5}>
+            <Stack direction="row" gap={1} justifyContent="space-between" alignItems="flex-start">
+              {identity(member)}{statusChip(member)}
+            </Stack>
+            <Typography variant="body2">
+              {planName(member.plan_code)} · 갱신일 {koreanDate.format(new Date(member.renewal_at))}
+            </Typography>
+            <Stack alignItems="flex-end">{manage(member)}</Stack>
+          </Stack>
+        </Paper>)}
+      </Stack> : <AdminTableCard>
         <Table size="small" aria-label="갱신일 임박순 수동 구독 회원">
           <TableHead><TableRow>
             <TableCell sortDirection="asc">구독 갱신일 ↑</TableCell><TableCell>회원</TableCell>
-            <TableCell>요금제</TableCell><TableCell>입금 상태</TableCell><TableCell>관리</TableCell>
+            <TableCell>요금제</TableCell><TableCell>입금 상태</TableCell><TableCell align="right">관리</TableCell>
           </TableRow></TableHead>
-          <TableBody>{visible.map(member => <TableRow key={member.id}>
-            <TableCell>{koreanDate.format(new Date(member.renewal_at))}</TableCell>
-            <TableCell>{member.display_name} · #{member.id}</TableCell>
+          <TableBody>{visible.map(member => <TableRow key={member.id} hover>
+            <TableCell sx={{ py: 1.5, fontVariantNumeric: 'tabular-nums' }}>
+              {koreanDate.format(new Date(member.renewal_at))}
+            </TableCell>
+            <TableCell>{identity(member)}</TableCell>
             <TableCell>{planName(member.plan_code)}</TableCell>
-            <TableCell>{statuses[member.payment_status]}</TableCell>
-            <TableCell><Button onClick={() => setTarget({ member, key: createPointRequestKey() })}>구독 관리</Button></TableCell>
+            <TableCell>{statusChip(member)}</TableCell>
+            <TableCell align="right">{manage(member)}</TableCell>
           </TableRow>)}</TableBody>
         </Table>
-      </TableContainer>}
+      </AdminTableCard>}
     {target && <ManualSubscriptionDialog member={target.member} requestKey={target.key} onClose={close} onDone={close} />}
   </AdminPageContainer>;
 }
