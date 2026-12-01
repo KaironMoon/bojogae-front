@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useId } from 'react';
-import { Alert, Box, Button, Chip, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
 import FaxNumberCopy from './FaxNumberCopy';
 import ClaimInsurerLogo from './ClaimInsurerLogo';
 
@@ -37,17 +37,40 @@ export default function ClaimFaxDestinations({ insurers, numbers, onChange, disa
       </Paper>;
       const common = insurer.fax_numbers?.[0] || '';
       const custom = numbers[insurer.id] || '';
+      const faxInputId = `${feedbackPrefix}-fax-${insurer.id}`;
+      const faxHelperId = `${feedbackPrefix}-fax-helper-${insurer.id}`;
+      const faxLabel = `${insurer.name} ${insurer.admin_only ? '테스트 수신 팩스 번호' : '가상팩스 번호'}`;
+      const faxPlaceholder = insurer.admin_only
+        ? (common || '예: 02-0000-0000')
+        : (common ? `미입력 시 공용 번호(${common}) 사용` : '발급받은 가상팩스 번호 입력 (예: 0505-000-0000)');
+      const faxHelperText = insurer.admin_only
+        ? (common ? `입력하지 않으면 기본 테스트 번호 ${common}을 사용합니다. 다른 번호로 변경할 수 있습니다.` : '테스트 문서를 수신할 팩스 번호를 입력해 주세요.')
+        : common ? `입력하지 않으면 공용 번호 ${common}을 사용합니다.` : '보험사에서 발급받은 수신 번호를 입력해 주세요.';
       return <Paper key={insurer.id} variant="outlined" className="claim-generated-card" sx={{ p: 2 }}>
         <Stack spacing={1.5}>
           {heading(insurer, insurer.pet_fax_label ? insurer.pet_fax_label : insurer.admin_only ? '관리자 테스트용' : insurer.use_virtual_fax ? '가상팩스' : '공용팩스')}
-          {insurer.use_virtual_fax && !readOnly && <>
-            <TextField fullWidth size="small" type="tel" label={`${insurer.name} ${insurer.admin_only ? '테스트 수신 팩스 번호' : '가상팩스 번호'}`}
-              value={custom} disabled={disabled} autoComplete="off"
-              placeholder={insurer.admin_only ? common : undefined}
-              inputProps={{ maxLength: 30, pattern: '0(( |-)?[0-9]){8,11}', inputMode: 'tel' }}
+          {insurer.use_virtual_fax && !readOnly && <Box>
+            <label htmlFor={faxInputId} className="block text-xs font-black text-[#121314] mb-1.5">
+              {faxLabel}
+            </label>
+            <input
+              id={faxInputId}
+              type="tel"
+              className="claim-input w-full px-3.5 py-2.5 rounded-xl border border-[#d1d6db] focus:border-primary bg-white text-xs font-bold text-[#121314] placeholder:text-[#8b95a1] outline-none"
+              value={custom}
+              disabled={disabled}
+              autoComplete="off"
+              placeholder={faxPlaceholder}
+              maxLength={30}
+              pattern="0(( |-)?[0-9]){8,11}"
+              inputMode="tel"
+              aria-describedby={faxHelperId}
               onChange={event => onChange(insurer.id, event.target.value)}
-              helperText={insurer.admin_only ? (common ? `입력하지 않으면 기본 테스트 번호 ${common}을 사용합니다. 다른 번호로 변경할 수 있습니다.` : '테스트 문서를 수신할 팩스 번호를 입력해 주세요.') : common ? `입력하지 않으면 공용 번호 ${common}을 사용합니다.` : '보험사에서 발급받은 수신 번호를 입력해 주세요.'} />
-          </>}
+            />
+            <p id={faxHelperId} className="text-[11px] font-medium text-[#4e5968] mt-1">
+              {faxHelperText}
+            </p>
+          </Box>}
           {insurer.virtual_fax_guide && <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{insurer.virtual_fax_guide}</Typography>}
           {insurer.virtual_fax_ars && <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{insurer.virtual_fax_ars}</Typography>}
           {insurer.use_virtual_fax && !readOnly && <Alert severity="info">{insurer.admin_only ? '현재 발송 모드와 요금이 적용됩니다. 테스트 수신번호를 확인해 주세요.' : '발급받은 번호가 이번 청구에 유효한지 확인해 주세요.'}</Alert>}

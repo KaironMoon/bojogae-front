@@ -34,6 +34,11 @@ import ClaimPdfPreview from "./ClaimPdfPreview";
 import ClaimHistory from "./ClaimHistory";
 import ClaimFaxDestinations from "./ClaimFaxDestinations";
 import ClaimCustomerDialog from "./ClaimCustomerDialog";
+import ClaimCustomerQuickRegisterDialog from "./ClaimCustomerQuickRegisterDialog";
+import {
+  claimCustomerKey,
+  shouldPromptClaimCustomerRegister,
+} from "./claim-customer-register-utils";
 import {
   PetAttachmentExtras,
   PetStep2Fields,
@@ -203,6 +208,10 @@ export default function ClaimsPage() {
   const [saved, setSaved] = useState(null);
   const [customerTarget, setCustomerTarget] = useState(null);
   const [customerNotice, setCustomerNotice] = useState("");
+  const [loadedInsuredName, setLoadedInsuredName] = useState("");
+  const [handledCustomerKey, setHandledCustomerKey] = useState("");
+  const [customerRegisterModal, setCustomerRegisterModal] = useState(null);
+  const [registeredCustomerNotice, setRegisteredCustomerNotice] = useState("");
   const [limitDialogOpen, setLimitDialogOpen] = useState(false);
   const [docsDialogOpen, setDocsDialogOpen] = useState(false);
   const [bankPickerOpen, setBankPickerOpen] = useState(false);
@@ -427,6 +436,9 @@ export default function ClaimsPage() {
     setCustomerNotice(
       `${party === "insured" ? "피보험자" : "수익자"} 고객 정보를 불러왔습니다. 주민등록번호 나머지 자리와 서명을 입력해 주세요. 기존 법정대리인 정보·서명과 동의 확인은 초기화했습니다.`,
     );
+    if (party === "insured") {
+      setLoadedInsuredName(String(customer.name || "").trim());
+    }
     setCustomerTarget(null);
   }
   function field(key, label, options = {}) {
@@ -665,6 +677,27 @@ export default function ClaimsPage() {
     setStep(claimErrorStep(errors));
     return false;
   }
+  function requestGenerate() {
+    setError("");
+    if (!selected.length) {
+      setError("보험사를 한 곳 이상 선택해 주세요.");
+      setStep(0);
+      return;
+    }
+    if (!validate(2)) return;
+    if (!form.current.reportValidity()) return;
+    if (
+      shouldPromptClaimCustomerRegister({
+        payload,
+        loadedInsuredName,
+        handledCustomerKey,
+      })
+    ) {
+      setCustomerRegisterModal("confirm");
+      return;
+    }
+    generate();
+  }
   async function generate() {
     if (!selected.length) {
       setError("보험사를 한 곳 이상 선택해 주세요.");
@@ -781,6 +814,10 @@ export default function ClaimsPage() {
     setFaxNumbers({});
     setFiles(attachments);
     setFieldErrors({});
+    setLoadedInsuredName("");
+    setHandledCustomerKey("");
+    setRegisteredCustomerNotice("");
+    setCustomerRegisterModal(null);
     setCustomerNotice(
       attachments.length
         ? `기존 첨부서류 ${attachments.length}개를 원래 순서로 불러왔습니다. PDF는 원본 방향, 사진은 저장된 회전 방향을 유지합니다. 청구서 양식은 새로 생성합니다.`
@@ -1949,6 +1986,15 @@ export default function ClaimsPage() {
     ),
     feedback: (
       <>
+        {registeredCustomerNotice && (
+          <Alert
+            severity="success"
+            role="status"
+            onClose={() => setRegisteredCustomerNotice("")}
+          >
+            {registeredCustomerNotice}
+          </Alert>
+        )}
         {saved && (
           <Alert
             severity={
@@ -2023,7 +2069,7 @@ export default function ClaimsPage() {
               type="button"
               className="claim-footer-next ns-hero-cta"
               disabled={busy || loading}
-              onClick={step === 2 ? generate : next}
+              onClick={step === 2 ? requestGenerate : next}
             >
               <span>
                 {step === 0
@@ -2156,6 +2202,36 @@ export default function ClaimsPage() {
           label={customerTarget === "insured" ? "피보험자" : "수익자"}
           onClose={() => setCustomerTarget(null)}
           onSelect={loadCustomer}
+        />
+      )}
+      {view === "create" && customerRegisterModal && (
+        <ClaimCustomerQuickRegisterDialog
+          open={Boolean(customerRegisterModal)}
+          mode={customerRegisterModal}
+          payload={payload}
+          onClose={() => setCustomerRegisterModal(null)}
+          onSelectRegister={() => setCustomerRegisterModal("form")}
+          onSkipAndProceed={() => {
+            setHandledCustomerKey(
+              claimCustomerKey(payload.insured_name, payload.insured_phone),
+            );
+            setCustomerRegisterModal(null);
+            generate();
+          }}
+          onRegisteredAndProceed={(created, savedDraft) => {
+            const finalName = String(
+              created?.name || savedDraft?.name || payload.insured_name || "",
+            ).trim();
+            setLoadedInsuredName(finalName);
+            setHandledCustomerKey(
+              claimCustomerKey(payload.insured_name, payload.insured_phone),
+            );
+            setRegisteredCustomerNotice(
+              `'${finalName}' 고객을 내 고객 목록에 등록했습니다.`,
+            );
+            setCustomerRegisterModal(null);
+            generate();
+          }}
         />
       )}
       <ClaimLimitDialog
