@@ -116,7 +116,12 @@ async function sendSignupEmail(signupToken, email, termsAgreed, planCode, profil
 export const socialProviderNames = { KAKAO: "카카오", GOOGLE: "구글", NAVER: "네이버" };
 
 export async function checkConnectionEmail(signupToken, email, confirmation) {
-  return (await apiCaller.post("/api/v1/auth/signup/connection-email", { signup_token: signupToken, email, confirmation })).data;
+  const response = await apiCaller.post(
+    "/api/v1/auth/signup/connection-email",
+    { signup_token: signupToken, email, confirmation },
+    confirmation ? { timeout: 30_000 } : {},
+  );
+  return response.data;
 }
 
 export async function getSignupProfile(signupToken) {
