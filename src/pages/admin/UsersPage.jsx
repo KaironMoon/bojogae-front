@@ -228,7 +228,7 @@ function UsersPage() {
             setManualTarget({ user, requestKey: createPointRequestKey() });
           }}
         >
-          {user.manual_subscription_id ? "수동 구독 종료" : "수동 구독"}
+          {user.manual_subscription_id ? "수동 구독 관리" : "수동 구독"}
         </Button>
       )}
       <Button

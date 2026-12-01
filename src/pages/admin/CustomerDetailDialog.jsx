@@ -909,7 +909,7 @@ export default function CustomerDetailDialog({
           )}
           {onManualSubscription && canManageManualSubscription(resolvedUser) && (
             <Button disabled={working || !resolvedUser} variant="outlined" onClick={() => onManualSubscription(resolvedUser)}>
-              {resolvedUser?.manual_subscription_id ? "수동 구독 종료" : "수동 구독 적용"}
+              {resolvedUser?.manual_subscription_id ? "수동 구독 관리" : "수동 구독 적용"}
             </Button>
           )}
         </div>

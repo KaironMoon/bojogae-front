@@ -39,6 +39,10 @@ export async function getManualSubscription(userId) {
   return (await apiCaller.get(`/api/v1/admin/users/${userId}/manual-subscription`)).data;
 }
 
+export async function confirmManualReceipt(userId, request) {
+  return (await apiCaller.post(`/api/v1/admin/users/${userId}/manual-subscription/receipts`, request)).data;
+}
+
 export async function changeManualSubscription(userId, request) {
   return (await apiCaller.post(`/api/v1/admin/users/${userId}/manual-subscription`, request)).data;
 }

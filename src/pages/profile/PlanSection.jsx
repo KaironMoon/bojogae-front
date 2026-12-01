@@ -209,7 +209,7 @@ function PlanSection({ onChanged, onContactSaved, sectionId = "plan" }) {
       <Stack spacing={1}>
         <Typography variant="h6" fontWeight={800}>{planName(plan.plan_code)} · 수동 구독</Typography>
         <Typography variant="body2">월 {plan.monthly_points.toLocaleString()}꼬막 · 현재 이용 주기 종료 {formatDate(plan.current_period_end)}</Typography>
-        <Typography variant="body2" color="text.secondary">월 꼬막은 매월 갱신됩니다. 구독 종료는 관리자에게 문의해 주세요.</Typography>
+        <Typography variant="body2" color="text.secondary">입금이 확인된 회차의 월 꼬막은 회차 시작 시 지급됩니다. 구독 종료는 관리자에게 문의해 주세요.</Typography>
       </Stack>
     </Paper>
   );
