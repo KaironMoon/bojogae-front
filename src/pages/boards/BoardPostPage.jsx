@@ -85,25 +85,31 @@ export default function BoardPostPage({ admin = false, embedded = false }) { // 
     const title = seo.title || `${post.title} | ${cfg?.label || "게시판"} - BOJOGAE`;
     const description = seo.description || post.title;
     const canonical = seo.canonical_url || `${window.location.origin}/board/posts/${post.id}`;
-    const imageUrl = seo.image_url || `${window.location.origin}/bojogae-icon.png`;
+    const imageUrl = seo.image_url || `${window.location.origin}/board/posts/${post.id}/thumbnail.png`;
+    const imageWidth = seo.image_width || 1200;
+    const imageHeight = seo.image_height || 630;
+    const allImages = seo.all_image_urls?.length ? seo.all_image_urls : [imageUrl];
     const keywords = seo.keywords || [cfg?.label, categoryLabel(resolved, post.category), "보조개", "BOJOGAE"].filter(Boolean).join(", ");
 
     document.title = title;
     upsertHeadTag('meta[name="description"]', "meta", { name: "description", content: description });
     upsertHeadTag('meta[name="keywords"]', "meta", { name: "keywords", content: keywords });
+    upsertHeadTag('meta[name="thumbnail"]', "meta", { name: "thumbnail", content: imageUrl });
     upsertHeadTag('link[rel="canonical"]', "link", { rel: "canonical", href: canonical });
+    upsertHeadTag('link[rel="image_src"]', "link", { rel: "image_src", href: imageUrl });
     upsertHeadTag('meta[property="og:type"]', "meta", { property: "og:type", content: "article" });
     upsertHeadTag('meta[property="og:title"]', "meta", { property: "og:title", content: post.title });
     upsertHeadTag('meta[property="og:description"]', "meta", { property: "og:description", content: description });
     upsertHeadTag('meta[property="og:url"]', "meta", { property: "og:url", content: canonical });
     upsertHeadTag('meta[property="og:image"]', "meta", { property: "og:image", content: imageUrl });
-    upsertHeadTag('meta[name="twitter:card"]', "meta", {
-      name: "twitter:card",
-      content: imageUrl.includes("/api/v1/board-images/") ? "summary_large_image" : "summary",
-    });
+    upsertHeadTag('meta[property="og:image:width"]', "meta", { property: "og:image:width", content: String(imageWidth) });
+    upsertHeadTag('meta[property="og:image:height"]', "meta", { property: "og:image:height", content: String(imageHeight) });
+    upsertHeadTag('meta[property="og:image:alt"]', "meta", { property: "og:image:alt", content: post.title });
+    upsertHeadTag('meta[name="twitter:card"]', "meta", { name: "twitter:card", content: "summary_large_image" });
     upsertHeadTag('meta[name="twitter:title"]', "meta", { name: "twitter:title", content: post.title });
     upsertHeadTag('meta[name="twitter:description"]', "meta", { name: "twitter:description", content: description });
     upsertHeadTag('meta[name="twitter:image"]', "meta", { name: "twitter:image", content: imageUrl });
+    upsertHeadTag('meta[name="twitter:image:alt"]', "meta", { name: "twitter:image:alt", content: post.title });
 
     let jsonLdScript = document.getElementById("board-post-jsonld");
     if (!jsonLdScript) {
@@ -118,7 +124,14 @@ export default function BoardPostPage({ admin = false, embedded = false }) { // 
       headline: post.title,
       description,
       url: canonical,
-      image: [imageUrl],
+      thumbnailUrl: imageUrl,
+      image: allImages.map((imgU, idx) => ({
+        "@type": "ImageObject",
+        url: imgU,
+        contentUrl: imgU,
+        caption: post.title,
+        ...(idx === 0 ? { width: imageWidth, height: imageHeight } : {}),
+      })),
       datePublished: post.created_at,
       dateModified: post.updated_at || post.created_at,
       author: { "@type": "Organization", name: "BOJOGAE" },

@@ -321,6 +321,35 @@ export default function BoardListPage({ admin = false }) {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (admin || !config) return undefined;
+    const defaultTitle = "BOJOGAE - 보험설계사를 조력하는 개인비서";
+    const canonical = `${window.location.origin}/board/${boardType}`;
+    const pageTitle = `${config.label} - BOJOGAE`;
+    const syncHead = (selector, tagName, attrs) => {
+      let el = document.head.querySelector(selector);
+      if (!el) {
+        el = document.createElement(tagName);
+        document.head.appendChild(el);
+      }
+      Object.entries(attrs).forEach(([k, v]) => {
+        if (v) el.setAttribute(k, v);
+      });
+    };
+
+    document.title = pageTitle;
+    syncHead('meta[name="description"]', "meta", { name: "description", content: config.description });
+    syncHead('link[rel="canonical"]', "link", { rel: "canonical", href: canonical });
+    syncHead('meta[property="og:type"]', "meta", { property: "og:type", content: "website" });
+    syncHead('meta[property="og:title"]', "meta", { property: "og:title", content: pageTitle });
+    syncHead('meta[property="og:description"]', "meta", { property: "og:description", content: config.description });
+    syncHead('meta[property="og:url"]', "meta", { property: "og:url", content: canonical });
+
+    return () => {
+      document.title = defaultTitle;
+    };
+  }, [admin, boardType, config]);
+
   if (!config) {
     return (
       <Box className="board-workspace">
