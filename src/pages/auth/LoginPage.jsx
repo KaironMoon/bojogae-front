@@ -19,6 +19,7 @@ import { getAuthOptions, getOAuthLoginUrl, localEmailLogin, startLocalSignup } f
 import { PLAN_INFO, isSignupPlan } from "@/constants/plans";
 
 const errorMessages = {
+  social_account_already_linked: "선택한 소셜 계정은 다른 회원에게 연결되어 있습니다.",
   oauth_denied: "로그인이 취소되었습니다. 다시 시도해 주세요.",
   invalid_oauth_state: "로그인 요청이 만료되었습니다. 다시 시도해 주세요.",
   oauth_failed: "소셜 계정 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",

@@ -18,7 +18,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
-import { getSignupProfile, sendSignupEmail, verifySignupCode } from "@/services/auth-service";
+import { checkConnectionEmail, socialProviderNames, getSignupProfile, sendSignupEmail, verifySignupCode } from "@/services/auth-service";
 import { PLAN_COCKLE_NOTE, PLAN_INFO, SIGNUP_PLAN_CODES, isSignupPlan, planCockleAllowance } from "@/constants/plans";
 
 import SignupProfileFields from "@/components/signup/SignupProfileFields";
@@ -57,6 +57,8 @@ function PlanOption({ code, selected, disabled, onSelect }) { // eslint-disable-
 }
 
 const errorMessages = {
+  social_link_changed: "연결 정보가 변경되었습니다. 소셜 로그인을 다시 시작해 주세요.",
+  social_account_already_linked: "선택한 소셜 계정은 다른 회원에게 연결되어 있습니다.",
   signup_expired: "가입 요청이 만료되었습니다. 소셜 로그인을 다시 진행해 주세요.",
   email_resend_too_soon: "인증메일은 60초 후에 다시 보낼 수 있습니다.",
   email_delivery_failed: "인증메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
@@ -84,6 +86,10 @@ function SignupCompletePage() {
   const { refreshUser } = useAuth();
   const [profile, setProfile] = useState({ name: "", nickname: "", phone: "", affiliation: "", branch_name: "" });
   const [email, setEmail] = useState(searchParams.get("email") || "");
+  const [provider, setProvider] = useState("");
+  const [managed, setManaged] = useState(false);
+  const [check, setCheck] = useState(null);
+  const signupForm = provider === "LOCAL" || check?.action === "signup";
   const [referrer, setReferrer] = useState('');
   const [referralWarning, setReferralWarning] = useState(false);
   const [termsAgreed, setTermsAgreed] = useState(false);
@@ -103,6 +109,8 @@ function SignupCompletePage() {
     setProfileLoadFailed(false);
     getSignupProfile(signupToken).then((defaults) => {
       if (!active) return;
+      setProvider(defaults.provider);
+      setManaged(defaults.managed);
       setProfile((current) => ({ ...current, name: defaults.name || "", nickname: defaults.nickname || "" }));
       setEmail((current) => defaults.email || current);
     }).catch((requestError) => {
@@ -125,6 +133,16 @@ function SignupCompletePage() {
     setLoading(true);
     setError("");
     try {
+      if (!signupForm) {
+        const result = await checkConnectionEmail(signupToken, email, check?.confirmation);
+        if (result.action === "sent") {
+          setSent(true);
+          setCooldown(60);
+        } else {
+          setCheck(result);
+        }
+        return;
+      }
       const result = await sendSignupEmail(signupToken, email, termsAgreed, planCode, profile, referrer);
       setReferralWarning(result?.referral_warning === "referrer_not_registered");
       setSent(true);
@@ -166,80 +184,84 @@ function SignupCompletePage() {
           <Stack spacing={3}>
             <Stack spacing={1} alignItems="center" textAlign="center">
               <EmailOutlinedIcon color="primary" sx={{ fontSize: 42 }} />
-              <Typography variant="h4" component="h1" fontWeight={800}>개인 회원 가입</Typography>
+              <Typography variant="h4" component="h1" fontWeight={800}>{signupForm ? "개인 회원 가입" : "소셜 로그인 연결"}</Typography>
               <Typography color="text.secondary">
                 소셜 계정과 연결할 이메일을 입력해 주세요. 같은 이메일로 인증하면 기존 계정에 연결됩니다.
               </Typography>
             </Stack>
 
-            <Stack spacing={1.25}>
-              <Typography variant="subtitle2" fontWeight={800}>요금제 선택 (필수)</Typography>
-              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.25 }}>
-                {SIGNUP_PLAN_CODES.map((code) => (
-                  <PlanOption key={code} code={code} selected={planCode === code} disabled={loading || sent} onSelect={setPlanCode} />
-                ))}
-              </Box>
-              <Typography variant="body2" color="text.secondary">{PLAN_COCKLE_NOTE}</Typography>
-              {planCode && (
-                <Alert severity={planCode === "FREE" ? "success" : "info"}>
-                  {planCode === "FREE"
-                    ? "무료체험 가입입니다. 카드 등록 없이 30일간 서비스를 체험할 수 있습니다."
-                    : `${PLAN_INFO[planCode].name} 월간 구독권 가입 신청입니다. 가입 완료 후 내정보에서 결제를 진행하면 구독이 시작됩니다.`}
-                </Alert>
-              )}
-            </Stack>
-
-            {sent && referralWarning && <Alert severity="warning">입력한 추천인을 등록할 수 없어 추천인 없이 인증메일을 보냈습니다. 가입 후 내정보에서 추천인을 등록할 수 있습니다.</Alert>}
-            {error && <Alert severity="error">{referralErrors[error] || errorMessages[error] || "요청을 처리하지 못했습니다."}</Alert>}
-
-            {profileLoading && <Typography role="status">소셜 계정 정보를 불러오는 중입니다.</Typography>}
-            <Typography variant="body2" color="text.secondary">소셜 계정에서 제공된 이름·닉네임·이메일을 기본으로 입력합니다. 수정할 수 있으며, 이메일 인증 후 가입이 완료됩니다.</Typography>
-
-            <SignupProfileFields value={profile} onChange={setProfile} disabled={profileLoading || loading || sent} />
-            <TextField label="닉네임 (선택)" value={profile.nickname}
-              onChange={(event) => setProfile((current) => ({ ...current, nickname: event.target.value }))}
-              disabled={profileLoading || loading || sent} inputProps={{ maxLength: 50 }} fullWidth />
-            <TextField label="추천용닉네임(기본값은 이메일)" value={referrer}
-              onChange={event => setReferrer(event.target.value)} disabled={loading || sent} inputProps={{ maxLength: 254 }}
-              helperText="가입 완료 시 내 계정에 50꼬막이 추가 지급되며 30일간 사용할 수 있습니다. 가입 후 내정보에서도 한 번 등록할 수 있습니다. 등록 후에는 추천인을 변경할 수 없습니다." />
             <TextField
               label="이메일"
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              disabled={profileLoading || loading || sent}
+              onChange={(event) => { setEmail(event.target.value); setCheck(null); setCode(""); }}
+              disabled={managed || profileLoading || loading || sent}
               required
               fullWidth
               autoFocus
             />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={termsAgreed}
-                  onChange={(event) => setTermsAgreed(event.target.checked)}
-                  disabled={loading}
-                />
-              }
-              label={
-                <Typography variant="body2" color="text.secondary">
-                  <MuiLink component={Link} to="/terms" target="_blank" rel="noopener">서비스이용약관</MuiLink>
-                  {" 및 "}
-                  <MuiLink component={Link} to="/privacy" target="_blank" rel="noopener">개인정보처리방침</MuiLink>
-                  에 동의합니다. (필수)
-                </Typography>
-              }
-              sx={{ alignItems: "flex-start", mx: 0, "& .MuiCheckbox-root": { mt: -0.75, ml: -1.25 } }}
-            />
+            {check?.action === "replace" && <Alert severity="warning">이미 다른 {socialProviderNames[provider]} 계정으로 연결되어 있습니다. 기존 연결을 끊고 새로 연결하시려면 이메일 인증을 하셔야 합니다.</Alert>}
+            {check?.action === "connect" && <Alert severity="info">등록된 이메일을 인증하면 이 회원 정보에 {socialProviderNames[provider]} 계정을 연결합니다.</Alert>}
+            {signupForm && <>
+              <Stack spacing={1.25}>
+                <Typography variant="subtitle2" fontWeight={800}>요금제 선택 (필수)</Typography>
+                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.25 }}>
+                  {SIGNUP_PLAN_CODES.map((code) => (
+                    <PlanOption key={code} code={code} selected={planCode === code} disabled={loading || sent} onSelect={setPlanCode} />
+                  ))}
+                </Box>
+                <Typography variant="body2" color="text.secondary">{PLAN_COCKLE_NOTE}</Typography>
+                {planCode && (
+                  <Alert severity={planCode === "FREE" ? "success" : "info"}>
+                    {planCode === "FREE"
+                      ? "무료체험 가입입니다. 카드 등록 없이 30일간 서비스를 체험할 수 있습니다."
+                      : `${PLAN_INFO[planCode].name} 월간 구독권 가입 신청입니다. 가입 완료 후 내정보에서 결제를 진행하면 구독이 시작됩니다.`}
+                  </Alert>
+                )}
+              </Stack>
+
+              <Typography variant="body2" color="text.secondary">소셜 계정에서 제공된 이름·닉네임·이메일을 기본으로 입력합니다. 수정할 수 있으며, 이메일 인증 후 가입이 완료됩니다.</Typography>
+
+              <SignupProfileFields value={profile} onChange={setProfile} disabled={profileLoading || loading || sent} />
+              <TextField label="닉네임 (선택)" value={profile.nickname}
+                onChange={(event) => setProfile((current) => ({ ...current, nickname: event.target.value }))}
+                disabled={profileLoading || loading || sent} inputProps={{ maxLength: 50 }} fullWidth />
+              <TextField label="추천용닉네임(기본값은 이메일)" value={referrer}
+                onChange={event => setReferrer(event.target.value)} disabled={loading || sent} inputProps={{ maxLength: 254 }}
+                helperText="가입 완료 시 내 계정에 50꼬막이 추가 지급되며 30일간 사용할 수 있습니다. 가입 후 내정보에서도 한 번 등록할 수 있습니다. 등록 후에는 추천인을 변경할 수 없습니다." />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={termsAgreed}
+                    onChange={(event) => setTermsAgreed(event.target.checked)}
+                    disabled={loading}
+                  />
+                }
+                label={
+                  <Typography variant="body2" color="text.secondary">
+                    <MuiLink component={Link} to="/terms" target="_blank" rel="noopener">서비스이용약관</MuiLink>
+                    {" 및 "}
+                    <MuiLink component={Link} to="/privacy" target="_blank" rel="noopener">개인정보처리방침</MuiLink>
+                    에 동의합니다. (필수)
+                  </Typography>
+                }
+                sx={{ alignItems: "flex-start", mx: 0, "& .MuiCheckbox-root": { mt: -0.75, ml: -1.25 } }}
+              />
+            </>}
+            {sent && referralWarning && <Alert severity="warning">입력한 추천인을 등록할 수 없어 추천인 없이 인증메일을 보냈습니다. 가입 후 내정보에서 추천인을 등록할 수 있습니다.</Alert>}
+            {error && <Alert severity="error">{referralErrors[error] || errorMessages[error] || "요청을 처리하지 못했습니다."}</Alert>}
+
+            {profileLoading && <Typography role="status">소셜 계정 정보를 불러오는 중입니다.</Typography>}
             <Button
               variant="contained"
               size="large"
               onClick={requestEmail}
-              disabled={profileLoading || profileLoadFailed || loading || !email || !planCode || !termsAgreed || !profile.name.trim() || !profile.affiliation.trim() || !/^\+?[\d\s()-]{8,30}$/.test(profile.phone.trim()) || cooldown > 0}
+              disabled={profileLoading || profileLoadFailed || loading || !email || (signupForm && (!planCode || !termsAgreed || !profile.name.trim() || !profile.affiliation.trim() || !/^\+?[\d\s()-]{8,30}$/.test(profile.phone.trim()))) || cooldown > 0}
             >
-              {sent && cooldown > 0 ? `${cooldown}초 후 재발송` : sent ? "인증메일 다시 보내기" : "인증메일 보내기"}
+              {sent && cooldown > 0 ? `${cooldown}초 후 재발송` : sent ? "인증메일 다시 보내기" : signupForm ? "인증메일 보내기" : check ? "이메일 인증 계속하기" : "이메일 확인"}
             </Button>
 
-            {sent && <Button disabled={loading} onClick={() => { setSent(false); setCode(""); }}>가입 정보 수정</Button>}
+            {sent && <Button disabled={loading} onClick={() => { setSent(false); setCode(""); setCheck(null); }}>입력 정보 수정</Button>}
             {sent && (
               <Stack spacing={2}>
                 <Alert severity="info">
@@ -259,8 +281,8 @@ function SignupCompletePage() {
               </Stack>
             )}
 
-            <Button component={Link} to="/signup/group">단체 가입 신청</Button>
-            <Button component={Link} to="/" color="inherit">로그인으로 돌아가기</Button>
+            {!managed && <Button component={Link} to="/signup/group">단체 가입 신청</Button>}
+            <Button component={Link} to={managed ? "/profile" : "/"} color="inherit">{managed ? "내 계정으로 돌아가기" : "로그인으로 돌아가기"}</Button>
           </Stack>
         </Paper>
       </Container>

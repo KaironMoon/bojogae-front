@@ -34,7 +34,11 @@ function EmailVerificationPage() {
       .catch((requestError) => {
         const detail = requestError.response?.data?.detail;
         setError(
-          referralErrors[detail] || (detail === "signup_profile_required"
+          referralErrors[detail] || (detail === "social_link_changed"
+            ? "연결 정보가 변경되었습니다. 소셜 로그인을 다시 시작해 주세요."
+            : detail === "social_account_already_linked"
+            ? "선택한 소셜 계정은 다른 회원에게 연결되어 있습니다."
+            : detail === "signup_profile_required"
             ? "가입 필수 정보가 추가되었습니다. 로그인 화면에서 가입을 다시 진행해 주세요."
             : detail === "verification_expired"
             ? "인증 링크가 만료되었거나 이미 사용되었습니다."
