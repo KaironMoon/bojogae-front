@@ -57,6 +57,7 @@ export const DEFAULT_ADMIN_MENU_ITEMS = [
     badge: null,
     children: [
       { key: "admin_points", label: "꼬막 지급·회수·내역", default_label: "꼬막 지급·회수·내역", path: "/admin/points", visible: true, badge: null },
+      { key: "admin_manual_subscriptions", label: "수동 구독 관리", default_label: "수동 구독 관리", path: "/admin/points/manual-subscriptions", visible: true, badge: null },
       { key: "admin_payment_support", label: "결제·환불 처리", default_label: "결제·환불 처리", path: "/admin/payment-support", visible: true, badge: null },
     ],
   },

@@ -41,6 +41,7 @@ const AdminProposalsPage = lazy(() => import("../pages/admin/ProposalsPage"));
 const AdminPopupNoticesPage = lazy(() => import("../pages/admin/AdminPopupNoticesPage"));
 const UsagePage = lazy(() => import("../pages/admin/UsagePage"));
 const ProposalSettingsPage = lazy(() => import("../pages/admin/ProposalSettingsPage"));
+const ManualSubscriptionsPage = lazy(() => import("../pages/admin/ManualSubscriptionsPage"));
 const PointsPage = lazy(() => import("../pages/admin/PointsPage"));
 const PaymentSupportPage = lazy(() => import("../pages/admin/PaymentSupportPage"));
 const DashboardBannersPage = lazy(() => import("../pages/admin/DashboardBannersPage"));
@@ -211,6 +212,7 @@ const router = createBrowserRouter([
           { path: "/admin/refund-requests", element: <LazyPage><RequestHistoryPage key="refund-admin" kind="refund" admin /></LazyPage> },
           { path: "/admin/document-suggestions", element: <LazyPage><RequestHistoryPage key="suggestion-admin" kind="suggestion" admin /></LazyPage> },
           { path: "/admin/users", element: <LazyPage><UsersPage /></LazyPage> },
+          { path: "/admin/points/manual-subscriptions", element: <LazyPage><ManualSubscriptionsPage /></LazyPage> },
           { path: "/admin/points", element: <LazyPage><PointsPage /></LazyPage> },
           { path: "/admin/payment-support", element: <LazyPage><PaymentSupportPage /></LazyPage> },
           { path: "/admin/payment-reservations", element: <LazyPage><PaymentHistoryPage key="admin-reservations" admin /></LazyPage> },

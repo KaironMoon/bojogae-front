@@ -35,6 +35,10 @@ export async function getPointGrants(userId, page = 1, grantFilter = 'ACTIVE') {
   return (await apiCaller.get(`/api/v1/admin/users/${userId}/points/grants`, { page, grant_filter: grantFilter })).data;
 }
 
+export async function getManualSubscriptions() {
+  return (await apiCaller.get('/api/v1/admin/manual-subscriptions')).data;
+}
+
 export async function getManualSubscription(userId) {
   return (await apiCaller.get(`/api/v1/admin/users/${userId}/manual-subscription`)).data;
 }
