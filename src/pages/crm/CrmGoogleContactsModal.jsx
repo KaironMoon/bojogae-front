@@ -25,6 +25,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import {
   disconnectGoogleContacts,
   executeGoogleContactsSync,
@@ -79,6 +80,7 @@ export default function CrmGoogleContactsModal({
 
   const [syncing, setSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState(null);
+  const mobile = useMediaQuery("(max-width: 600px)");
 
   const selectedIds = useMemo(
     () => selectedCustomers.map((c) => c.id).filter(Boolean),
@@ -276,7 +278,9 @@ export default function CrmGoogleContactsModal({
           sx: {
             width: "100%",
             maxWidth: selectedIds.length > 0 ? "740px" : "600px",
-            m: 2,
+            m: { xs: 1, sm: 2 },
+            maxHeight: { xs: "94vh", sm: "90vh" },
+            borderRadius: { xs: "18px", sm: "24px" },
           },
         },
       }}
@@ -350,7 +354,7 @@ export default function CrmGoogleContactsModal({
                   </Typography>
                 </div>
                 {status.connected ? (
-                  <Stack direction="row" spacing={1} alignItems="center">
+                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                     <Button
                       size="small"
                       variant="outlined"
@@ -819,18 +823,22 @@ export default function CrmGoogleContactsModal({
         )}
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid var(--cr-line)" }}>
+      <DialogActions
+        className="crm-google-modal-actions"
+        sx={{ px: { xs: 2, sm: 3 }, py: { xs: 1.5, sm: 2 }, borderTop: "1px solid var(--cr-line)" }}
+      >
         {status?.connected && selectedIds.length > 0 && preview && !syncResult && (
-          <Typography variant="caption" color="text.secondary" sx={{ mr: "auto", fontWeight: 700 }}>
+          <Typography variant="caption" color="text.secondary" sx={{ mr: { xs: 0, sm: "auto" }, fontWeight: 700 }}>
             신규 {actionCounts.create}건 · 업데이트 {actionCounts.update}건 · 건너뛰기{" "}
             {actionCounts.skip}건
           </Typography>
         )}
-        <Button onClick={onClose} disabled={syncing || disconnecting}>
+        <Button size={mobile ? "small" : "medium"} onClick={onClose} disabled={syncing || disconnecting}>
           닫기
         </Button>
         {status?.connected && selectedIds.length > 0 && preview && !syncResult && (
           <Button
+            size={mobile ? "small" : "medium"}
             variant="contained"
             className="crm-customer-primary"
             startIcon={syncing ? <CircularProgress size={14} color="inherit" /> : <SyncRoundedIcon />}
