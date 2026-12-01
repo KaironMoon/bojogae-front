@@ -752,7 +752,7 @@ const policyDocuments = {
                       "접근 권한 범위 (Scopes):"
                     ]
                   },
-                  " openid, email, https://www.googleapis.com/auth/contacts (회원이 보조개 CRM에서 직접 Gmail 연동을 승인한 경우에 한해 요청합니다.)"
+                  " openid, email, https://www.googleapis.com/auth/contacts (회원이 보조개 CRM에서 직접 Google 계정(연락처) 연동을 승인한 경우에 한해 요청합니다.)"
                 ]
               },
               {

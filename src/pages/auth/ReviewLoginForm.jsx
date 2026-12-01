@@ -23,7 +23,7 @@ export default function ReviewLoginForm({ enabled }) { // eslint-disable-line re
       setPassword('');
       const user = await refreshUser();
       setLastLoginMethod('personal');
-      navigate(user?.status === 'ACTIVE' ? '/profile#plan' : '/access-restricted', { replace: true });
+      navigate(user?.status === 'ACTIVE' ? (user?.can_use_google_contacts ? '/crm/customers' : '/profile#plan') : '/access-restricted', { replace: true });
     } catch (requestError) {
       setPassword('');
       setError(requestError.response?.status === 429
