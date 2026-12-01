@@ -115,6 +115,10 @@ async function sendSignupEmail(signupToken, email, termsAgreed, planCode, profil
 
 export const socialProviderNames = { KAKAO: "카카오", GOOGLE: "구글", NAVER: "네이버" };
 
+export function completeSocialConnection(signupToken) {
+  return apiCaller.post("/api/v1/auth/connections/finish", { signup_token: signupToken });
+}
+
 export async function checkConnectionEmail(signupToken, email, confirmation) {
   const response = await apiCaller.post(
     "/api/v1/auth/signup/connection-email",

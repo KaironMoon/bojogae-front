@@ -18,7 +18,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
-import { checkConnectionEmail, socialProviderNames, getSignupProfile, sendSignupEmail, verifySignupCode } from "@/services/auth-service";
+import { completeSocialConnection, checkConnectionEmail, socialProviderNames, getSignupProfile, sendSignupEmail, verifySignupCode } from "@/services/auth-service";
 import { PLAN_COCKLE_NOTE, PLAN_INFO, SIGNUP_PLAN_CODES, isSignupPlan, planCockleAllowance } from "@/constants/plans";
 
 import SignupProfileFields from "@/components/signup/SignupProfileFields";
@@ -57,6 +57,7 @@ function PlanOption({ code, selected, disabled, onSelect }) { // eslint-disable-
 }
 
 const errorMessages = {
+  recent_login_required: "보안을 위해 다시 로그인한 뒤 내정보에서 연결을 시작해 주세요.",
   social_link_changed: "연결 정보가 변경되었습니다. 소셜 로그인을 다시 시작해 주세요.",
   social_account_already_linked: "선택한 소셜 계정은 다른 회원에게 연결되어 있습니다.",
   signup_expired: "가입 요청이 만료되었습니다. 소셜 로그인을 다시 진행해 주세요.",
@@ -87,6 +88,7 @@ function SignupCompletePage() {
   const [profile, setProfile] = useState({ name: "", nickname: "", phone: "", affiliation: "", branch_name: "" });
   const [email, setEmail] = useState(searchParams.get("email") || "");
   const [provider, setProvider] = useState("");
+  const [directLink, setDirectLink] = useState(false);
   const [managed, setManaged] = useState(false);
   const [check, setCheck] = useState(null);
   const signupForm = provider === "LOCAL" || check?.action === "signup";
@@ -107,10 +109,16 @@ function SignupCompletePage() {
     let active = true;
     setProfileLoading(true);
     setProfileLoadFailed(false);
-    getSignupProfile(signupToken).then((defaults) => {
+    getSignupProfile(signupToken).then(async (defaults) => {
       if (!active) return;
       setProvider(defaults.provider);
       setManaged(defaults.managed);
+      setDirectLink(Boolean(defaults.direct_link));
+      if (defaults.direct_link) {
+        await completeSocialConnection(signupToken);
+        if (active) navigate("/profile?social=connected", { replace: true });
+        return;
+      }
       setProfile((current) => ({ ...current, name: defaults.name || "", nickname: defaults.nickname || "" }));
       setEmail((current) => defaults.email || current);
     }).catch((requestError) => {
@@ -119,7 +127,7 @@ function SignupCompletePage() {
       setError(errorCode(requestError));
     }).finally(() => { if (active) setProfileLoading(false); });
     return () => { active = false; };
-  }, [signupToken]);
+  }, [signupToken, navigate]);
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -167,6 +175,19 @@ function SignupCompletePage() {
       setLoading(false);
     }
   };
+
+  if (directLink || profileLoading) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 8 }}>
+        {error ? (
+          <Stack spacing={2}>
+            <Alert severity="error">{errorMessages[error] || "소셜 연결을 완료하지 못했습니다."}</Alert>
+            <Button component={Link} to="/profile">내정보로 돌아가기</Button>
+          </Stack>
+        ) : <Typography role="status">{directLink ? "내 계정에 연결하고 있습니다." : "소셜 로그인 정보를 확인하고 있습니다."}</Typography>}
+      </Container>
+    );
+  }
 
   if (!signupToken) {
     return (
