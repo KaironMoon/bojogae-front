@@ -150,7 +150,9 @@ export function CustomersPage() {
   const [groupTargets, setGroupTargets] = useState(null);
   const [duplicateAliasesModal, setDuplicateAliasesModal] = useState(false);
   const { user } = useAuth();
-  const canUseGoogleContacts = user?.role === "ADMIN" || user?.can_use_google_contacts === true;
+  const canUseGoogleContacts = Boolean(
+    user && user.status === "ACTIVE" && (user.role === "ADMIN" || user.can_use_google_contacts !== false)
+  );
   const [googleModal, setGoogleModal] = useState(null);
   const [googleStatus, setGoogleStatus] = useState(null);
   const duplicateAliases = useCrm("/customers/duplicate-aliases");
