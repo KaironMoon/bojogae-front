@@ -661,6 +661,17 @@ export default function ClaimsPage() {
     }
     if (step === 1 && !validate(1)) return;
     if (!form.current.reportValidity()) return;
+    if (
+      step === 1 &&
+      shouldPromptClaimCustomerRegister({
+        payload,
+        loadedInsuredName,
+        handledCustomerKey,
+      })
+    ) {
+      setCustomerRegisterModal("confirm");
+      return;
+    }
     setStep(step + 1);
   }
   function validate(stage) {
@@ -676,27 +687,6 @@ export default function ClaimsPage() {
     setError(Object.values(errors)[0]);
     setStep(claimErrorStep(errors));
     return false;
-  }
-  function requestGenerate() {
-    setError("");
-    if (!selected.length) {
-      setError("보험사를 한 곳 이상 선택해 주세요.");
-      setStep(0);
-      return;
-    }
-    if (!validate(2)) return;
-    if (!form.current.reportValidity()) return;
-    if (
-      shouldPromptClaimCustomerRegister({
-        payload,
-        loadedInsuredName,
-        handledCustomerKey,
-      })
-    ) {
-      setCustomerRegisterModal("confirm");
-      return;
-    }
-    generate();
   }
   async function generate() {
     if (!selected.length) {
@@ -2069,7 +2059,7 @@ export default function ClaimsPage() {
               type="button"
               className="claim-footer-next ns-hero-cta"
               disabled={busy || loading}
-              onClick={step === 2 ? requestGenerate : next}
+              onClick={step === 2 ? generate : next}
             >
               <span>
                 {step === 0
@@ -2216,7 +2206,7 @@ export default function ClaimsPage() {
               claimCustomerKey(payload.insured_name, payload.insured_phone),
             );
             setCustomerRegisterModal(null);
-            generate();
+            setStep(2);
           }}
           onRegisteredAndProceed={(created, savedDraft) => {
             const finalName = String(
@@ -2230,7 +2220,7 @@ export default function ClaimsPage() {
               `'${finalName}' 고객을 내 고객 목록에 등록했습니다.`,
             );
             setCustomerRegisterModal(null);
-            generate();
+            setStep(2);
           }}
         />
       )}
