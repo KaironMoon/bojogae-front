@@ -126,7 +126,8 @@ export default function AssistantPage() {
   const [renameDialog, setRenameDialog] = useState({ open: false, conv: null, title: "" });
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
 
-  const messagesContainerRef = useRef(null);
+  const messagesEndRef = useRef(null);
+  const pendingScrollDownRef = useRef(false);
   const inputRef = useRef(null);
 
   const notify = useCallback((severity, message) => {
@@ -186,11 +187,17 @@ export default function AssistantPage() {
   }, [loadInitial]);
 
   useEffect(() => {
-    if (mode === "chat") {
-      const el = messagesContainerRef.current;
-      if (el) {
-        el.scrollTop = el.scrollHeight;
+    if (mode !== "chat" || !pendingScrollDownRef.current) return;
+    const endEl = messagesEndRef.current;
+    if (endEl) {
+      const rect = endEl.getBoundingClientRect();
+      const targetBottom = window.innerHeight - 160;
+      if (rect.bottom > targetBottom + 20) {
+        window.scrollBy({ top: rect.bottom - targetBottom, behavior: "smooth" });
       }
+    }
+    if (!sending) {
+      pendingScrollDownRef.current = false;
     }
   }, [messages, sending, mode]);
 
@@ -239,12 +246,14 @@ export default function AssistantPage() {
     };
 
     if (overrideText === null) setDraft("");
+    pendingScrollDownRef.current = true;
     setMessages((prev) => [...prev, optimisticUserMsg]);
     setSending(true);
     setMode("chat");
 
     try {
       const res = await assistantApi.sendMessage(targetConvId, text);
+      pendingScrollDownRef.current = true;
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== optimisticUserMsg.id),
         res.user_message,
@@ -347,8 +356,8 @@ export default function AssistantPage() {
     return conversations.filter((c) => String(c.title || "").toLowerCase().includes(q));
   }, [conversations, convSearch]);
 
-  const sidebarContent = (
-    <Box className="assistant-sidebar">
+  const renderSidebar = (inDrawer = false) => (
+    <Box className={`assistant-sidebar ${inDrawer ? "is-drawer" : ""}`}>
       <Box sx={{ p: 1.5, borderBottom: "1px solid #EEF2F6" }}>
         <Button
           fullWidth
@@ -460,10 +469,10 @@ export default function AssistantPage() {
   return (
     <Box className="assistant-shell">
       {!isCompact ? (
-        sidebarContent
+        renderSidebar(false)
       ) : (
         <Drawer anchor="left" open={sidebarOpen} onClose={() => setSidebarOpen(false)}>
-          {sidebarContent}
+          {renderSidebar(true)}
         </Drawer>
       )}
 
@@ -587,13 +596,13 @@ export default function AssistantPage() {
           />
         ) : (
           <>
-            <Box className="assistant-messages" ref={messagesContainerRef}>
+            <Box className="assistant-messages">
               {loadingInit || loadingConv ? (
                 <Box sx={{ py: 8, display: "grid", placeItems: "center" }}>
                   <CircularProgress size={30} />
                 </Box>
               ) : messages.length === 0 ? (
-                <Box sx={{ maxWidth: 860, mx: "auto", py: { xs: 2, md: 4 } }}>
+                <Box sx={{ width: "100%", py: { xs: 1.5, md: 2.5 } }}>
                   <Paper
                     elevation={0}
                     sx={{
@@ -616,7 +625,7 @@ export default function AssistantPage() {
                   <Box
                     sx={{
                       display: "grid",
-                      gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+                      gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", xl: "repeat(4, minmax(0, 1fr))" },
                       gap: 1.5,
                     }}
                   >
@@ -650,7 +659,7 @@ export default function AssistantPage() {
                   </Box>
                 </Box>
               ) : (
-                <Stack spacing={2.25} sx={{ maxWidth: 900, mx: "auto" }}>
+                <Stack spacing={2.25} sx={{ width: "100%" }}>
                   {messages.map((msg) => {
                     const isUser = msg.role === "user";
                     const copied = copiedMsgId === msg.id;
@@ -661,7 +670,7 @@ export default function AssistantPage() {
 
                     if (isUser) {
                       return (
-                        <Box key={msg.id} sx={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+                        <Box key={msg.id} sx={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
                           <Box className="assistant-bubble-user">
                             <Typography sx={{ fontSize: 14.3, lineHeight: 1.65, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
                               {msg.content}
@@ -686,7 +695,7 @@ export default function AssistantPage() {
                     }
 
                     return (
-                      <Box key={msg.id} sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+                      <Box key={msg.id} sx={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" }}>
                         <Box className="assistant-bubble-ai">
                           {toolLabels.length > 0 && (
                             <Stack direction="row" spacing={0.6} flexWrap="wrap" useFlexGap sx={{ mb: 1.1 }}>
@@ -823,13 +832,14 @@ export default function AssistantPage() {
                       </Typography>
                     </Box>
                   )}
+                  <Box ref={messagesEndRef} sx={{ height: 1 }} />
                 </Stack>
               )}
             </Box>
 
             {/* Bottom composer */}
             <Box className="assistant-composer-wrap">
-              <Box sx={{ maxWidth: 900, mx: "auto" }}>
+              <Box sx={{ width: "100%" }}>
                 <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
                   {QUICK_CHIPS.map((chip) => (
                     <Chip

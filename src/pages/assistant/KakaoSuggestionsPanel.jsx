@@ -122,7 +122,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
   const weather = liveContext?.weather;
 
   return (
-    <Box sx={{ p: { xs: 1.5, md: 2.5 }, overflowY: "auto", flex: 1 }}>
+    <Box sx={{ p: { xs: 1.5, md: 2.5 }, flex: 1 }}>
       <Paper
         elevation={0}
         sx={{
