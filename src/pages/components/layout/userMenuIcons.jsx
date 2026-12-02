@@ -25,6 +25,7 @@ import LibraryBooksOutlinedIcon from "@mui/icons-material/LibraryBooksOutlined";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
+import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import ViewCarouselOutlinedIcon from "@mui/icons-material/ViewCarouselOutlined";
 
@@ -103,6 +104,7 @@ export const USER_MENU_ICONS = {
   campaign: CampaignOutlinedIcon,
   bug_report: BugReportOutlinedIcon,
   calculate: CalculateOutlinedIcon,
+  smart_toy: SmartToyOutlinedIcon,
 };
 
 export function MenuIcon({ icon, iconKey, tone = "slate", compact = false }) {

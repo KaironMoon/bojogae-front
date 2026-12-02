@@ -137,7 +137,9 @@ export function createMenuEngine(defaultItems) {
       tone: spec.tone,
       audience: spec.audience || "ALL",
       visible: typeof savedItem?.visible === "boolean" ? savedItem.visible : true,
-      badge: normalizeMenuBadge(savedItem?.badge ?? spec.badge),
+      badge: normalizeMenuBadge(
+        savedItem && Object.prototype.hasOwnProperty.call(savedItem, "badge") ? savedItem.badge : spec.badge,
+      ),
       children,
     };
   }

@@ -67,6 +67,7 @@ const ContractDetailPage = lazy(() => import('../pages/crm/CrmPages').then((m) =
 const TasksPage = lazy(() => import('../pages/crm/TaskStudio'));
 const TaxAutomationPage = lazy(() => import('../pages/tax/TaxAutomationPage'));
 const AdminTaxAutomationPage = lazy(() => import('../pages/admin/AdminTaxAutomationPage'));
+const AssistantPage = lazy(() => import('../pages/assistant/AssistantPage'));
 
 function LazyPage({ children }) {
   return (
@@ -205,6 +206,7 @@ const router = createBrowserRouter([
         element: <PageLayout />,
         children: [
           { path: "/admin", element: <Navigate to="/admin/dashboard" replace /> },
+          { path: "/assistant", element: <LazyPage><AssistantPage /></LazyPage> },
           { path: "/admin/dashboard", element: <LazyPage><AdminDashboardPage /></LazyPage> },
           { path: "/admin/info", element: <LazyPage><Info /></LazyPage> },
           { path: "/admin/groups", element: <LazyPage><GroupsPage /></LazyPage> },
