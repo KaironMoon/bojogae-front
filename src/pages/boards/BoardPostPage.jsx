@@ -144,7 +144,11 @@ export default function BoardPostPage({ admin = false, embedded = false }) { // 
   }, [admin, boardType, post]);
 
   async function copyLink() {
-    const link = `${window.location.origin}/board/posts/${post.id}`;
+    const isRestricted = post?.target_audience && post.target_audience !== "ALL";
+    const resolved = post?.board_type || boardType || "notices";
+    const link = isRestricted
+      ? `${window.location.origin}/boards/${resolved}/${post.id}`
+      : `${window.location.origin}/board/posts/${post.id}`;
     try {
       await navigator.clipboard.writeText(link);
       setNotice("공유 링크를 복사했습니다.");
@@ -241,6 +245,9 @@ export default function BoardPostPage({ admin = false, embedded = false }) { // 
               <span className={`board-badge board-badge--${tone}`}>
                 {categoryLabel(resolvedType, post.category)}
               </span>
+              {post.target_audience === "HYUNDAI_HOMESHOPPING" && (
+                <span className="board-badge board-badge--indigo">현대홈쇼핑 전용</span>
+              )}
               {post.is_pinned && (
                 <span className="board-badge board-badge--pin">
                   <PushPinRoundedIcon sx={{ fontSize: 12 }} />

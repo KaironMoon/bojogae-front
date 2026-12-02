@@ -16,6 +16,7 @@ import {
   Typography,
 } from "@mui/material";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
@@ -27,6 +28,12 @@ const DEMO_HIGHLIGHTS = {
   "customer-docs-box": "보고서 만들기 > 연결할 고객 선택 > 고객 문서함",
   "auto-contract-apply": "보고서 리스트 > 청약 버튼 > 내 계약 자동 입력",
   "report-subtitle": "보고서 만들기 · 내 고객 > 문서(생성 문서)",
+  "planh-workflow-overview": "PlanH 분배 DB → 내고객 → 휴대폰 연락처 → 제안서·계약 → 카톡 자동 발송",
+  "planh-step1-connect": "고객관리 > 내 고객 > [PlanHGA 연동] · 내 정보 > 정보수정·결제",
+  "planh-step2-import": "고객관리 > 내 고객 > [PlanH 고객 불러오기]",
+  "planh-step3-google-contacts": "고객관리 > 내 고객 > [구글 연락처]",
+  "planh-step4-proposal-contract": "보고서 만들기 > 연결할 고객 · 보고서 리스트 [청약] > 내 계약",
+  "planh-step5-kakao-send": "카톡 상용구/서명 관리 · 보조개톡 앱",
 };
 
 const CATEGORY_META = {
@@ -323,6 +330,10 @@ export default function ProposalPopupNoticeDialog({
 
   const meta = CATEGORY_META[active.category] || CATEGORY_META.UPDATE;
   const dateLabel = formatDateLabel(active.starts_at || active.created_at);
+  const detailUrl = typeof active.detail_url === "string" ? active.detail_url.trim() : "";
+  const isInternalDetail = detailUrl.startsWith("/") && !detailUrl.startsWith("//");
+  const isExternalDetail = /^https?:\/\//i.test(detailUrl);
+  const hasDetailLink = isInternalDetail || isExternalDetail;
 
   return (
     <>
@@ -368,6 +379,20 @@ export default function ProposalPopupNoticeDialog({
                 fontSize: 11.5,
               }}
             />
+            {active.target_audience === "HYUNDAI_HOMESHOPPING" && (
+              <Chip
+                size="small"
+                label="현대홈쇼핑 전용"
+                sx={{
+                  height: 24,
+                  bgcolor: "#EEF2FF",
+                  color: "#3730A3",
+                  border: "1px solid rgba(79, 70, 229, 0.28)",
+                  fontWeight: 850,
+                  fontSize: 11.5,
+                }}
+              />
+            )}
             {dateLabel && (
               <Typography variant="caption" color="text.secondary" fontWeight={700}>
                 {dateLabel}
@@ -484,20 +509,47 @@ export default function ProposalPopupNoticeDialog({
             실제 사용자 화면에서는 좌측 하단에 &lsquo;오늘 더 이상 보지 않기&rsquo; 버튼이 표시됩니다.
           </Typography>
         )}
-        <Button
-          variant="contained"
-          onClick={onClose}
-          autoFocus
-          sx={{
-            borderRadius: "10px",
-            fontWeight: 850,
-            px: 3,
-            bgcolor: "#03C75A",
-            "&:hover": { bgcolor: "#00A84B" },
-          }}
-        >
-          닫기
-        </Button>
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" justifyContent="flex-end">
+          {hasDetailLink && (
+            <Button
+              variant="contained"
+              endIcon={<ArrowForwardRoundedIcon />}
+              component={isInternalDetail ? RouterLink : "a"}
+              to={isInternalDetail ? detailUrl : undefined}
+              href={!isInternalDetail ? detailUrl : undefined}
+              target={!isInternalDetail ? "_blank" : undefined}
+              rel={!isInternalDetail ? "noopener noreferrer" : undefined}
+              onClick={onClose}
+              sx={{
+                borderRadius: "10px",
+                fontWeight: 850,
+                px: 2.5,
+                bgcolor: "#03C75A",
+                "&:hover": { bgcolor: "#00A84B" },
+              }}
+            >
+              자세히 보기
+            </Button>
+          )}
+          <Button
+            variant={hasDetailLink ? "outlined" : "contained"}
+            onClick={onClose}
+            autoFocus={!hasDetailLink}
+            sx={hasDetailLink ? {
+              borderRadius: "10px",
+              fontWeight: 800,
+              px: 2.25,
+            } : {
+              borderRadius: "10px",
+              fontWeight: 850,
+              px: 3,
+              bgcolor: "#03C75A",
+              "&:hover": { bgcolor: "#00A84B" },
+            }}
+          >
+            닫기
+          </Button>
+        </Stack>
       </DialogActions>
     </Dialog>
     <ImageZoomDialog

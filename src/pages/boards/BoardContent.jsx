@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import TableRowsRoundedIcon from "@mui/icons-material/TableRowsRounded";
 import ViewAgendaOutlinedIcon from "@mui/icons-material/ViewAgendaOutlined";
 import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
@@ -7,6 +8,7 @@ import { Box, Typography, useMediaQuery } from "@mui/material";
 import "suneditor/dist/css/suneditor.min.css";
 
 import ImageZoomDialog from "@/components/ImageZoomDialog";
+import ProposalFeatureDemoVisual from "@/pages/proposals/ProposalFeatureDemoVisual";
 import { parseBoardContentBlocks, sanitizeBoardHtml } from "@/services/board-html";
 
 function cleanCellHtml(html) {
@@ -107,6 +109,7 @@ function ResponsiveBoardTable({ block, isMobile, onHtmlClick }) {
 
 export default function BoardContent({ post }) {
   const { content, content_format: contentFormat } = post;
+  const navigate = useNavigate();
   const isMobile = useMediaQuery("(max-width: 767px)");
   const [zoomIndex, setZoomIndex] = useState(null);
 
@@ -120,6 +123,15 @@ export default function BoardContent({ post }) {
   );
 
   const handleHtmlClick = (event) => {
+    const targetLink = event.target?.closest?.("a[href]");
+    if (targetLink) {
+      const href = (targetLink.getAttribute("href") || "").trim();
+      if (href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/api/")) {
+        event.preventDefault();
+        navigate(href);
+        return;
+      }
+    }
     const targetImg = event.target?.closest?.("img[data-board-img-index]");
     if (!targetImg) return;
     const rawIdx = Number(targetImg.getAttribute("data-board-img-index"));
@@ -152,6 +164,10 @@ export default function BoardContent({ post }) {
             isMobile={isMobile}
             onHtmlClick={handleHtmlClick}
           />
+        ) : block.type === "demo" ? (
+          <Box key={`demo-${index}`} sx={{ my: 2 }}>
+            <ProposalFeatureDemoVisual demoKey={block.demoKey} highlight={block.highlight} />
+          </Box>
         ) : (
           <Box
             key={`html-${index}`}

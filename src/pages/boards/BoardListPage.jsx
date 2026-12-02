@@ -165,6 +165,9 @@ function NoticeRow({ item, boardType, target, state }) {
           <span className={`board-badge board-badge--${tone}`}>
             {categoryLabel(boardType, item.category)}
           </span>
+          {item.target_audience === "HYUNDAI_HOMESHOPPING" && (
+            <span className="board-badge board-badge--indigo">현대홈쇼핑 전용</span>
+          )}
           {isNew && <span className="board-badge board-badge--new">NEW</span>}
         </div>
         <h2 className="board-notice-title">{item.title}</h2>
@@ -216,6 +219,9 @@ function KnowledgeCard({ item, boardType, target, state }) {
           <span className={`board-badge board-badge--${tone}`}>
             {categoryLabel(boardType, item.category)}
           </span>
+          {item.target_audience === "HYUNDAI_HOMESHOPPING" && (
+            <span className="board-badge board-badge--indigo">현대홈쇼핑 전용</span>
+          )}
           {isNew && <span className="board-badge board-badge--new">NEW</span>}
         </div>
         <h2 className="board-knowledge-title">{item.title}</h2>

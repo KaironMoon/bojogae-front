@@ -23,10 +23,12 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import ProposalPopupNoticeDialog from "@/pages/proposals/ProposalPopupNoticeDialog";
 import {
+  POPUP_TARGET_AUDIENCE_OPTIONS,
   POPUP_TARGET_PAGE_OPTIONS,
   createAdminPopupNotice,
   deleteAdminPopupNotice,
   listAdminPopupNotices,
+  popupTargetAudienceLabel,
   popupTargetPageLabel,
   updateAdminPopupNotice,
 } from "@/services/proposal-popup-notice-service";
@@ -44,6 +46,8 @@ const EMPTY_FORM = {
   summary: "",
   content: "",
   target_pages: ["proposals"],
+  target_audience: "ALL",
+  detail_url: "",
   is_published: false,
   starts_at: "",
   ends_at: "",
@@ -138,6 +142,8 @@ export default function AdminPopupNoticesPage() {
       summary: item.summary || "",
       content: item.content || "",
       target_pages: item.target_pages?.length ? item.target_pages : ["proposals"],
+      target_audience: item.target_audience || "ALL",
+      detail_url: item.detail_url || "",
       is_published: Boolean(item.is_published),
       starts_at: toDatetimeLocalValue(item.starts_at),
       ends_at: toDatetimeLocalValue(item.ends_at),
@@ -196,6 +202,8 @@ export default function AdminPopupNoticesPage() {
         summary: form.summary.trim(),
         content: form.content.trim(),
         target_pages: form.target_pages,
+        target_audience: form.target_audience || "ALL",
+        detail_url: form.detail_url.trim() || null,
         is_published: Boolean(form.is_published),
         starts_at: startsIso,
         ends_at: endsIso,
@@ -268,6 +276,15 @@ export default function AdminPopupNoticesPage() {
                     <Stack direction="row" alignItems="center" flexWrap="wrap" gap={0.75} sx={{ mb: 0.75 }}>
                       <Chip size="small" label={chip.label} color={chip.color} variant={chip.variant} sx={{ fontWeight: 800 }} />
                       <Chip size="small" label={CATEGORY_OPTIONS.find((c) => c.value === item.category)?.label || item.category} variant="outlined" />
+                      {item.target_audience && item.target_audience !== "ALL" && (
+                        <Chip
+                          size="small"
+                          color="secondary"
+                          variant="outlined"
+                          label={`대상: ${popupTargetAudienceLabel(item.target_audience)}`}
+                          sx={{ fontWeight: 800 }}
+                        />
+                      )}
                       {targetPages.map((pageKey) => (
                         <Chip
                           key={pageKey}
@@ -293,6 +310,7 @@ export default function AdminPopupNoticesPage() {
                     )}
                     <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.75 }}>
                       노출 기간: {formatPeriodText(item)}
+                      {item.detail_url ? ` · 자세히 보기: ${item.detail_url}` : ""}
                     </Typography>
                   </Box>
 
@@ -376,6 +394,29 @@ export default function AdminPopupNoticesPage() {
                 })}
               </Stack>
             </Box>
+
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+              <TextField
+                select
+                size="small"
+                label="노출 대상"
+                value={form.target_audience || "ALL"}
+                onChange={(e) => setForm((f) => ({ ...f, target_audience: e.target.value }))}
+                sx={{ minWidth: { sm: 200 } }}
+              >
+                {POPUP_TARGET_AUDIENCE_OPTIONS.map((opt) => (
+                  <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                fullWidth
+                size="small"
+                label="자세히 보기 링크 (선택 · 예: /boards/notices/16)"
+                value={form.detail_url}
+                onChange={(e) => setForm((f) => ({ ...f, detail_url: e.target.value }))}
+                inputProps={{ maxLength: 500 }}
+              />
+            </Stack>
 
             <TextField
               fullWidth

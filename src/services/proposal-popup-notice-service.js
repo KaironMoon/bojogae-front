@@ -16,6 +16,19 @@ const POPUP_TARGET_PAGE_MAP = Object.fromEntries(
   POPUP_TARGET_PAGE_OPTIONS.map((opt) => [opt.value, opt.label]),
 );
 
+export const POPUP_TARGET_AUDIENCE_OPTIONS = [
+  { value: "ALL", label: "전체 사용자" },
+  { value: "HYUNDAI_HOMESHOPPING", label: "현대홈쇼핑 전용" },
+];
+
+const POPUP_TARGET_AUDIENCE_MAP = Object.fromEntries(
+  POPUP_TARGET_AUDIENCE_OPTIONS.map((opt) => [opt.value, opt.label]),
+);
+
+export function popupTargetAudienceLabel(key) {
+  return POPUP_TARGET_AUDIENCE_MAP[key] || "전체 사용자";
+}
+
 export function popupTargetPageLabel(key) {
   return POPUP_TARGET_PAGE_MAP[key] || key;
 }

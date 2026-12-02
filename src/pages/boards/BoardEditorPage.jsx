@@ -20,7 +20,7 @@ import ko from "suneditor/src/lang/ko";
 import SunEditor from "suneditor-react";
 import "suneditor/dist/css/suneditor.min.css";
 
-import { boardConfig, formatFileSize } from "@/services/board-config";
+import { BOARD_AUDIENCE_OPTIONS, boardConfig, formatFileSize } from "@/services/board-config";
 import { htmlHasText, plainTextToHtml, sanitizeBoardHtml } from "@/services/board-html";
 import { boardError, getAdminBoardPost, saveBoardPost, uploadBoardImage } from "@/services/board-service";
 import "./boards.css";
@@ -52,7 +52,7 @@ export default function BoardEditorPage() {
   const navigate = useNavigate();
   const config = boardConfig(boardType);
   const firstCategory = useMemo(() => Object.keys(config?.categories || {})[0] || "", [config]);
-  const [form, setForm] = useState({ category: firstCategory, title: "", content: "", isPinned: false });
+  const [form, setForm] = useState({ category: firstCategory, title: "", content: "", isPinned: false, targetAudience: "ALL" });
   const [existingFiles, setExistingFiles] = useState([]);
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(Boolean(postId));
@@ -71,7 +71,13 @@ export default function BoardEditorPage() {
     }
     getAdminBoardPost(boardType, postId).then((post) => {
       const content = post.content_format === "HTML" ? sanitizeBoardHtml(post.content) : plainTextToHtml(post.content);
-      setForm({ category: post.category, title: post.title, content, isPinned: post.is_pinned });
+      setForm({
+        category: post.category,
+        title: post.title,
+        content,
+        isPinned: post.is_pinned,
+        targetAudience: post.target_audience || "ALL",
+      });
       setEditorKey((key) => key + 1);
       setExistingFiles(post.files || []);
     }).catch((err) => setError(boardError(err))).finally(() => setLoading(false));
@@ -140,6 +146,7 @@ export default function BoardEditorPage() {
         content: form.content,
         contentFormat: "HTML",
         isPinned: form.isPinned,
+        targetAudience: form.targetAudience || "ALL",
         files,
         keptFileIds: existingFiles.map((file) => file.id),
       }, postId);
@@ -248,7 +255,13 @@ export default function BoardEditorPage() {
             </Typography>
           </Box>
 
-          <Box sx={{ px: 2, py: 1, borderRadius: "12px", bgcolor: "#f8fafc", border: "1px solid #e2e8f0" }}>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={2}
+            alignItems={{ xs: "stretch", sm: "center" }}
+            justifyContent="space-between"
+            sx={{ px: 2, py: 1.25, borderRadius: "12px", bgcolor: "#f8fafc", border: "1px solid #e2e8f0" }}
+          >
             <FormControlLabel
               control={
                 <Checkbox
@@ -259,7 +272,20 @@ export default function BoardEditorPage() {
               }
               label={<Typography fontSize={14} fontWeight={700}>목록 상단에 고정</Typography>}
             />
-          </Box>
+            <TextField
+              select
+              size="small"
+              label="노출 대상"
+              value={form.targetAudience || "ALL"}
+              disabled={working}
+              sx={{ minWidth: { sm: 220 } }}
+              onChange={(event) => setForm({ ...form, targetAudience: event.target.value })}
+            >
+              {BOARD_AUDIENCE_OPTIONS.map((opt) => (
+                <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+              ))}
+            </TextField>
+          </Stack>
 
           {existingFiles.length > 0 && (
             <Box>

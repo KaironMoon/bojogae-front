@@ -91,10 +91,28 @@ function extractTableBlock(tableEl) {
   };
 }
 
+const DEMO_BLOCK_RE = /^\[demo:([a-z0-9-]+)(?:\|([^\]]+))?\]$/i;
+
 function splitNodeByTables(node, blocks) {
   if (node.nodeType === 1 && node.tagName === "TABLE") {
     blocks.push(extractTableBlock(node));
     return;
+  }
+  if (
+    node.nodeType === 1
+    && (node.tagName === "P" || node.tagName === "DIV")
+    && !node.querySelector("table, img")
+  ) {
+    const text = (node.textContent || "").replace(/\u00a0/g, " ").trim();
+    const demoMatch = text.match(DEMO_BLOCK_RE);
+    if (demoMatch) {
+      blocks.push({
+        type: "demo",
+        demoKey: demoMatch[1],
+        highlight: (demoMatch[2] || "").trim(),
+      });
+      return;
+    }
   }
   if (node.nodeType === 1 && node.querySelector("table")) {
     let bufferHtml = "";

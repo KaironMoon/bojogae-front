@@ -20,13 +20,14 @@ export async function getAdminBoardPost(boardType, postId) {
   return (await apiCaller.get(`/api/v1/admin/boards/${boardType}/${postId}`)).data;
 }
 
-function postForm({ category, title, content, contentFormat = "TEXT", isPinned, files, keptFileIds }) {
+function postForm({ category, title, content, contentFormat = "TEXT", isPinned, targetAudience = "ALL", files, keptFileIds }) {
   const form = new FormData();
   form.append("category", category);
   form.append("title", title);
   form.append("content", content);
   form.append("content_format", contentFormat);
   form.append("is_pinned", String(isPinned));
+  form.append("target_audience", targetAudience || "ALL");
   if (keptFileIds) form.append("kept_file_ids", JSON.stringify(keptFileIds));
   files.forEach(file => form.append("files", file));
   return form;
@@ -62,6 +63,7 @@ export function boardError(error) {
     board_post_not_found: "게시글을 찾을 수 없거나 삭제되었습니다.",
     board_file_not_found: "첨부파일을 찾을 수 없습니다.",
     invalid_board_category: "게시판에 맞는 분류를 선택해주세요.",
+    invalid_board_audience: "지원하지 않는 게시글 공개 대상입니다.",
     invalid_board_post: "제목과 내용을 입력해주세요.",
     invalid_board_attachments: "첨부파일은 기존 파일을 포함해 최대 5개까지 가능합니다.",
     invalid_board_file_type: "허용되지 않는 첨부파일 형식입니다.",

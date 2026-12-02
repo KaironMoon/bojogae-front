@@ -1,5 +1,14 @@
 export const BOARD_ORDER = ["notices", "industry-news", "insurance-knowledge"];
 
+export const BOARD_AUDIENCE_OPTIONS = [
+  { value: "ALL", label: "전체 공개" },
+  { value: "HYUNDAI_HOMESHOPPING", label: "현대홈쇼핑 전용" },
+];
+
+export function boardAudienceLabel(audience) {
+  return BOARD_AUDIENCE_OPTIONS.find((opt) => opt.value === audience)?.label || "전체 공개";
+}
+
 export const BOARD_CONFIG = {
   notices: {
     label: "공지사항",
