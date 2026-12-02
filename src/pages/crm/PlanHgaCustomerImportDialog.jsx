@@ -155,7 +155,17 @@ export default function PlanHgaCustomerImportDialog({
           redistributed_only: resolvedRedistributed,
           exclude_registered: true,
         });
-        const editable = (res.items || []).map(toEditableRow);
+        const seenSeqs = new Set();
+        const dedupedItems = [];
+        for (const item of res.items || []) {
+          const seq = String(item?.customer_seq || "").trim();
+          if (seq) {
+            if (seenSeqs.has(seq)) continue;
+            seenSeqs.add(seq);
+          }
+          dedupedItems.push(item);
+        }
+        const editable = dedupedItems.map(toEditableRow);
         setRows(editable);
         setSelectedSeqs(editable.filter((r) => !r.already_registered).map((r) => r.customer_seq));
         setExistingAliases(res.existing_aliases || []);
