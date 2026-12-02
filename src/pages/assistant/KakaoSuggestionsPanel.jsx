@@ -1,11 +1,17 @@
 /* eslint-disable react/prop-types */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
+import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
+import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import ShuffleRoundedIcon from "@mui/icons-material/ShuffleRounded";
+import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
 import {
   Alert,
   Box,
@@ -24,6 +30,7 @@ import {
 import { assistantApi, extractAssistantError } from "@/services/assistant-service";
 
 export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWithAi, onNotify }) {
+  const navigate = useNavigate();
   const [period, setPeriod] = useState("daily");
   const [category, setCategory] = useState("ALL");
   const [query, setQuery] = useState("");
@@ -33,13 +40,16 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
   const [poolData, setPoolData] = useState({
     categories: [],
     items: [],
-    total_pool_size: 50,
+    context: null,
+    live_item_count: 0,
+    total_pool_size: 0,
     cached: false,
     cache_key: "",
   });
   const [copiedId, setCopiedId] = useState("");
   const [randomSeed, setRandomSeed] = useState(0);
   const [randomMode, setRandomMode] = useState(false);
+  const [liveOnly, setLiveOnly] = useState(false);
 
   const loadPool = useCallback(async (targetPeriod, targetCategory, targetQuery) => {
     setLoading(true);
@@ -62,8 +72,16 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     loadPool(period, category, query);
   }, [period, category, query, loadPool]);
 
+  const hasLiveItems = useMemo(
+    () => (poolData.live_item_count || 0) > 0 || (poolData.items || []).some((i) => i.source === "ai_live" || i.source === "ai"),
+    [poolData.items, poolData.live_item_count]
+  );
+
   const displayedItems = useMemo(() => {
-    const items = poolData.items || [];
+    let items = poolData.items || [];
+    if (liveOnly) {
+      items = items.filter((item) => item.source === "ai_live" || item.source === "ai");
+    }
     if (!randomMode || items.length <= 5) return items;
     const copy = [...items];
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -71,7 +89,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy.slice(0, 5);
-  }, [poolData.items, randomMode, randomSeed]);
+  }, [poolData.items, liveOnly, randomMode, randomSeed]);
 
   const handleCopy = async (item) => {
     try {
@@ -98,6 +116,11 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     }
   };
 
+  const liveContext = poolData.context;
+  const industryNews = liveContext?.industry_news || [];
+  const koreaNews = liveContext?.korea_news || [];
+  const weather = liveContext?.weather;
+
   return (
     <Box sx={{ p: { xs: 1.5, md: 2.5 }, overflowY: "auto", flex: 1 }}>
       <Paper
@@ -113,10 +136,10 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} alignItems={{ md: "center" }}>
           <Box>
             <Typography sx={{ fontWeight: 800, fontSize: 16, color: "#075A3E" }}>
-              오늘의 안부 · 이번 주 카톡 문자 추천 (캐시 100종 풀)
+              오늘의 안부 · 이번 주 카톡 문자 추천
             </Typography>
             <Typography sx={{ fontSize: 13, color: "#006E43", mt: 0.3 }}>
-              날짜/주차별로 캐시된 100개(데일리 50 + 위클리 50) 실전 문구 중 골라 바로 복사하거나 AI로 고객 맞춤 수정하세요.
+              오늘 날짜·실시간 서울 날씨·보조개 업계소식·최신 뉴스를 기준으로 오늘 상황에 맞는 문구만 골라 추천합니다.
             </Typography>
           </Box>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -129,14 +152,15 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                 setPeriod(next);
                 setCategory("ALL");
                 setRandomMode(false);
+                setLiveOnly(false);
               }}
               sx={{ bgcolor: "#FFFFFF", borderRadius: "10px" }}
             >
               <ToggleButton value="daily" sx={{ px: 1.75, fontWeight: 700 }}>
-                오늘의 안부 (50)
+                {`오늘의 안부${period === "daily" && poolData.total_pool_size ? ` (${poolData.total_pool_size})` : ""}`}
               </ToggleButton>
               <ToggleButton value="weekly" sx={{ px: 1.75, fontWeight: 700 }}>
-                이번 주 카톡 (50)
+                {`이번 주 카톡${period === "weekly" && poolData.total_pool_size ? ` (${poolData.total_pool_size})` : ""}`}
               </ToggleButton>
             </ToggleButtonGroup>
             {isAdmin && (
@@ -153,12 +177,108 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
             )}
           </Stack>
         </Stack>
+
+        {liveContext && (
+          <Box
+            sx={{
+              mt: 1.5,
+              pt: 1.5,
+              borderTop: "1px dashed #A7F3D0",
+              display: "flex",
+              flexDirection: "column",
+              gap: 1,
+            }}
+          >
+            <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+              <Typography sx={{ fontSize: 12.5, fontWeight: 800, color: "#065F46", mr: 0.5 }}>
+                {period === "weekly" ? "이번 주 추천 기준" : "오늘의 추천 기준"}
+              </Typography>
+              <Chip
+                icon={<CalendarTodayOutlinedIcon sx={{ fontSize: 14 }} />}
+                label={
+                  period === "weekly"
+                    ? `${liveContext.iso_week} · ${liveContext.season}`
+                    : `${liveContext.date} (${liveContext.weekday}) · ${liveContext.season} · ${liveContext.month_phase}`
+                }
+                size="small"
+                sx={{ bgcolor: "#FFFFFF", color: "#065F46", fontWeight: 600, border: "1px solid #A7F3D0" }}
+              />
+              {weather && (
+                <Chip
+                  icon={<WbSunnyOutlinedIcon sx={{ fontSize: 15 }} />}
+                  label={period === "weekly" ? weather.week_summary : weather.summary}
+                  size="small"
+                  sx={{ bgcolor: "#FFFFFF", color: "#0369A1", fontWeight: 600, border: "1px solid #BAE6FD" }}
+                />
+              )}
+              <Chip
+                label={period === "weekly" ? "이번 주 예보·시즌 외 문구 자동 제외" : "오늘 날씨·시즌 외 문구 자동 제외"}
+                size="small"
+                sx={{ bgcolor: "#D1FAE5", color: "#065F46", fontWeight: 600, fontSize: 11.5 }}
+              />
+            </Stack>
+
+            {industryNews.length > 0 && (
+              <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack direction="row" spacing={0.4} alignItems="center" sx={{ color: "#065F46", minWidth: "fit-content" }}>
+                  <ArticleOutlinedIcon sx={{ fontSize: 15 }} />
+                  <Typography sx={{ fontSize: 12, fontWeight: 700 }}>보조개 업계소식</Typography>
+                </Stack>
+                {industryNews.slice(0, 4).map((post) => (
+                  <Chip
+                    key={post.id}
+                    label={post.title}
+                    size="small"
+                    clickable
+                    onClick={() => navigate(`/boards/industry-news/${post.id}`)}
+                    sx={{
+                      maxWidth: 280,
+                      bgcolor: "#FFFFFF",
+                      color: "#1E293B",
+                      border: "1px solid #CBD5E1",
+                      fontSize: 12,
+                    }}
+                  />
+                ))}
+              </Stack>
+            )}
+
+            {koreaNews.length > 0 && (
+              <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Stack direction="row" spacing={0.4} alignItems="center" sx={{ color: "#065F46", minWidth: "fit-content" }}>
+                  <PublicOutlinedIcon sx={{ fontSize: 15 }} />
+                  <Typography sx={{ fontSize: 12, fontWeight: 700 }}>오늘 주요 뉴스</Typography>
+                </Stack>
+                {koreaNews.slice(0, 4).map((news, idx) => (
+                  <Chip
+                    key={`${news.link}-${idx}`}
+                    component="a"
+                    href={news.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    clickable
+                    size="small"
+                    label={news.title}
+                    icon={<OpenInNewRoundedIcon sx={{ fontSize: 13 }} />}
+                    sx={{
+                      maxWidth: 300,
+                      bgcolor: "#FFFFFF",
+                      color: "#1E293B",
+                      border: "1px solid #CBD5E1",
+                      fontSize: 12,
+                    }}
+                  />
+                ))}
+              </Stack>
+            )}
+          </Box>
+        )}
       </Paper>
 
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} alignItems={{ sm: "center" }} sx={{ mb: 1.5 }}>
         <TextField
           size="small"
-          placeholder="상황, 대상, 키워드 검색 (예: 실손, 비오는날, 부모님, 생일)"
+          placeholder="상황, 대상, 기준, 키워드 검색 (예: 실손, 건강검진, 연말정산, 부모님, 생일)"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           sx={{ flex: 1, bgcolor: "#FFFFFF" }}
@@ -170,6 +290,17 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
             ),
           }}
         />
+        {hasLiveItems && (
+          <Button
+            size="small"
+            variant={liveOnly ? "contained" : "outlined"}
+            color={liveOnly ? "secondary" : "primary"}
+            startIcon={<AutoAwesomeOutlinedIcon />}
+            onClick={() => setLiveOnly((prev) => !prev)}
+          >
+            오늘 이슈·뉴스 맞춤만
+          </Button>
+        )}
         <Button
           size="small"
           variant={randomMode ? "contained" : "outlined"}
@@ -262,14 +393,26 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                       variant="outlined"
                       sx={{ height: 22, color: "#4E5968", borderColor: "#E2E8F0" }}
                     />
-                    {item.source === "ai" && (
+                    {item.source === "ai_live" && (
                       <Chip
-                        label="AI 신규"
+                        label="오늘 이슈 맞춤"
                         size="small"
                         sx={{ height: 22, bgcolor: "#F3EEFF", color: "#6B38FB", fontWeight: 700 }}
                       />
                     )}
+                    {item.source === "ai" && (
+                      <Chip
+                        label="AI 추가"
+                        size="small"
+                        sx={{ height: 22, bgcolor: "#EEF2FF", color: "#4338CA", fontWeight: 700 }}
+                      />
+                    )}
                   </Stack>
+                  {item.basis && (
+                    <Typography sx={{ fontSize: 11.5, color: "#64748B", fontWeight: 600, mb: 0.45 }}>
+                      추천 기준 · {item.basis}
+                    </Typography>
+                  )}
                   <Typography sx={{ fontWeight: 800, fontSize: 14.5, color: "#121314", mb: 0.75 }}>
                     {item.title}
                   </Typography>
