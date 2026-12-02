@@ -38,6 +38,11 @@ async function getAnalyticsKkomak(params) {
   return response.data;
 }
 
+async function getAnalyticsAssistant(params) {
+  const response = await apiCaller.get("/api/v1/admin/analytics/assistant", params);
+  return response.data;
+}
+
 async function getAnalyticsSegments(params) {
   const response = await apiCaller.get("/api/v1/admin/analytics/segments", params);
   return response.data;
@@ -97,6 +102,7 @@ export {
   deleteCompanyAlias,
   deleteIpGeoOverride,
   downloadAnalyticsSegmentsExport,
+  getAnalyticsAssistant,
   getAnalyticsCompanies,
   getAnalyticsIpDetail,
   getAnalyticsKkomak,

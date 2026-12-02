@@ -38,6 +38,7 @@ import { getUsage } from "@/services/proposal-service";
 import {
   backfillAnalyticsGeo,
   downloadAnalyticsSegmentsExport,
+  getAnalyticsAssistant,
   getAnalyticsCompanies,
   getAnalyticsKkomak,
   getAnalyticsOverview,
@@ -53,6 +54,7 @@ import {
   KpiStatCard,
   TimeSeriesChart,
 } from "./analytics/AnalyticsCharts";
+import AssistantAnalyticsTab from "./analytics/AssistantAnalyticsTab";
 import CompanyAliasDialog from "./analytics/CompanyAliasDialog";
 import IpDetailDialog from "./analytics/IpDetailDialog";
 import IpGeoOverrideDialog from "./analytics/IpGeoOverrideDialog";
@@ -77,7 +79,7 @@ const EMPTY_GEMINI = {
   total_tokens: 0,
 };
 
-const TAB_KEYS = ["overview", "traffic", "companies", "kkomak", "segments", "gemini"];
+const TAB_KEYS = ["overview", "traffic", "companies", "kkomak", "assistant", "segments", "gemini"];
 
 function formatKstDate(dateObj) {
   const kst = new Date(dateObj.getTime() + 9 * 3600 * 1000);
@@ -192,6 +194,10 @@ function UsagePage() {
   const [kkomak, setKkomak] = useState(null);
   const [kkomakLoading, setKkomakLoading] = useState(false);
 
+  // Bojogae AI assistant state
+  const [assistant, setAssistant] = useState(null);
+  const [assistantLoading, setAssistantLoading] = useState(false);
+
   // Segments state
   const [segment, setSegment] = useState("unused");
   const [segCompany, setSegCompany] = useState("");
@@ -304,6 +310,18 @@ function UsagePage() {
     }
   }, [commonParams]);
 
+  const loadAssistant = useCallback(async () => {
+    setAssistantLoading(true);
+    setError("");
+    try {
+      setAssistant(await getAnalyticsAssistant({ ...commonParams, limit: 30 }));
+    } catch {
+      setError("보조개 AI 이용 · 비용 통계를 불러오지 못했습니다.");
+    } finally {
+      setAssistantLoading(false);
+    }
+  }, [commonParams]);
+
   const loadSegments = useCallback(async () => {
     setSegmentsLoading(true);
     setError("");
@@ -347,10 +365,11 @@ function UsagePage() {
     if (activeTab === "traffic") return loadTraffic();
     if (activeTab === "companies") return loadCompanies();
     if (activeTab === "kkomak") return loadKkomak();
+    if (activeTab === "assistant") return loadAssistant();
     if (activeTab === "segments") return loadSegments();
     if (activeTab === "gemini") return loadGemini();
     return Promise.resolve();
-  }, [activeTab, loadOverview, loadTraffic, loadCompanies, loadKkomak, loadSegments, loadGemini]);
+  }, [activeTab, loadOverview, loadTraffic, loadCompanies, loadKkomak, loadAssistant, loadSegments, loadGemini]);
 
   useEffect(() => {
     loadOverview();
@@ -360,12 +379,13 @@ function UsagePage() {
     if (activeTab === "traffic") loadTraffic();
     if (activeTab === "companies") loadCompanies();
     if (activeTab === "kkomak") loadKkomak();
+    if (activeTab === "assistant") loadAssistant();
     if (activeTab === "segments") {
       loadSegments();
       if (!companyOptions.length) loadCompanies();
     }
     if (activeTab === "gemini") loadGemini();
-  }, [activeTab, loadTraffic, loadCompanies, loadKkomak, loadSegments, loadGemini, companyOptions.length]);
+  }, [activeTab, loadTraffic, loadCompanies, loadKkomak, loadAssistant, loadSegments, loadGemini, companyOptions.length]);
 
   const handleRunRollup = async (mode) => {
     setRollingUp(true);
@@ -470,6 +490,7 @@ function UsagePage() {
   const kpis = overview?.kpis;
   const signupSum = overview?.signup_summary;
   const breakdown = overview?.activation_breakdown;
+  const assistantSummary = overview?.assistant_summary;
 
   const overviewChartConfig = useMemo(() => {
     if (overviewChartMode === "signups_only") {
@@ -497,6 +518,15 @@ function UsagePage() {
           { key: "kkomak_used", label: "총 사용 꼬막", color: "#6B38FB", type: "line" },
         ],
         formatter: (v) => `${Number(v || 0).toLocaleString()}꼬막`,
+      };
+    }
+    if (overviewChartMode === "assistant") {
+      return {
+        series: [
+          { key: "assistant_turns", label: "보조개 AI 질문(턴)", color: "#7C3AED", type: "bar" },
+          { key: "assistant_users", label: "AI 이용 설계사", color: "#03C75A", type: "line" },
+        ],
+        formatter: (v, key) => `${Number(v || 0).toLocaleString()}${key === "assistant_users" ? "명" : "회"}`,
       };
     }
     if (overviewChartMode === "dwell") {
@@ -724,6 +754,7 @@ function UsagePage() {
           <Tab value="traffic" label="접속 · 지역 · 체류" sx={{ fontWeight: 750 }} />
           <Tab value="companies" label="회사별 통합 분석" sx={{ fontWeight: 750 }} />
           <Tab value="kkomak" label="꼬막 · 기능 사용" sx={{ fontWeight: 750 }} />
+          <Tab value="assistant" label="보조개 AI · 비용" sx={{ fontWeight: 750 }} />
           <Tab
             value="segments"
             label={`활성화 · 마케팅 추출${breakdown ? ` (미사용 ${breakdown.unused_persons})` : ""}`}
@@ -799,6 +830,50 @@ function UsagePage() {
               />
             </Box>
 
+            {/* Bojogae AI Chatbot Live Strip */}
+            {assistantSummary?.available && (
+              <Paper
+                variant="outlined"
+                sx={{
+                  p: 2,
+                  borderRadius: 2.5,
+                  borderColor: "#DDD6FE",
+                  bgcolor: "#FAF5FF",
+                }}
+              >
+                <Stack
+                  direction={{ xs: "column", lg: "row" }}
+                  justifyContent="space-between"
+                  alignItems={{ xs: "stretch", lg: "center" }}
+                  gap={2}
+                >
+                  <Box>
+                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                      <Chip size="small" color="secondary" label="보조개 AI 실시간 요약" sx={{ fontWeight: 800 }} />
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#0F172A" }}>
+                        이용률 {assistantSummary.adoption_rate_pct || 0}% ({(assistantSummary.period_users || 0).toLocaleString()}명 · 활성 설계사 대비 {assistantSummary.active_adoption_rate_pct || 0}%)
+                      </Typography>
+                    </Stack>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+                      질문 {(assistantSummary.turns || 0).toLocaleString()}회 · 대화방 {(assistantSummary.conversations || 0).toLocaleString()}개 · 토큰{" "}
+                      {(assistantSummary.total_tokens || 0).toLocaleString()} (캐시 {assistantSummary.cache_hit_rate_pct || 0}%) · 기간 추정 비용{" "}
+                      <strong>{(assistantSummary.estimated_cost_krw || 0).toLocaleString()}원</strong> · 월 예상{" "}
+                      <strong>{(assistantSummary.monthly_est_cost_krw || 0).toLocaleString()}원</strong>
+                    </Typography>
+                  </Box>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    color="secondary"
+                    onClick={() => handleTabChange(null, "assistant")}
+                    sx={{ flexShrink: 0, fontWeight: 750 }}
+                  >
+                    보조개 AI 상세·비용 예측 →
+                  </Button>
+                </Stack>
+              </Paper>
+            )}
+
             {/* Timeseries chart */}
             <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2.5 }}>
               <Stack
@@ -828,6 +903,7 @@ function UsagePage() {
                   <ToggleButton value="signups_only">회원가입</ToggleButton>
                   <ToggleButton value="traffic">접속·활성</ToggleButton>
                   <ToggleButton value="kkomak">꼬막 사용</ToggleButton>
+                  <ToggleButton value="assistant">보조개 AI</ToggleButton>
                   <ToggleButton value="dwell">체류·뷰</ToggleButton>
                 </ToggleButtonGroup>
               </Stack>
@@ -1434,7 +1510,16 @@ function UsagePage() {
         )
       )}
 
-      {/* TAB 5: SEGMENTS & MARKETING EXPORT */}
+      {/* TAB 5: BOJOGAE AI CHATBOT & COST FORECAST */}
+      {activeTab === "assistant" && (
+        <AssistantAnalyticsTab
+          data={assistant}
+          loading={assistantLoading}
+          granularity={granularity}
+        />
+      )}
+
+      {/* TAB 6: SEGMENTS & MARKETING EXPORT */}
       {activeTab === "segments" && (
         <Stack spacing={2.5}>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "360px 1fr" }, gap: 2 }}>
@@ -1763,6 +1848,7 @@ function UsagePage() {
           loadCompanies();
           loadOverview();
           if (activeTab === "kkomak") loadKkomak();
+          if (activeTab === "assistant") loadAssistant();
           if (activeTab === "segments") loadSegments();
         }}
       />

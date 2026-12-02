@@ -12,6 +12,7 @@ import MonetizationOnOutlinedIcon from "@mui/icons-material/MonetizationOnOutlin
 import PeopleOutlineRoundedIcon from "@mui/icons-material/PeopleOutlineRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
+import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import {
@@ -181,6 +182,7 @@ export default function AdminDashboardPage() {
 
   const kpis = overview?.kpis;
   const signupSum = overview?.signup_summary;
+  const assistantSum = overview?.assistant_summary;
   const billingAttention = getBillingAttentionCount(billingHealth);
 
   const quickMenuEntries = useMemo(() => {
@@ -320,7 +322,7 @@ export default function AdminDashboardPage() {
         </Alert>
       )}
 
-      <AdminStatGrid>
+      <AdminStatGrid columns={{ xs: "repeat(2, 1fr)", md: "repeat(3, 1fr)", lg: "repeat(5, 1fr)" }}>
         <AdminStatCard
           label="최근 7일 신규 회원가입"
           value={`${(kpis?.new_person_signups || 0).toLocaleString()}명`}
@@ -347,6 +349,15 @@ export default function AdminDashboardPage() {
           color="#6B38FB"
           bg="#F5F3FF"
           onClick={() => navigate("/admin/proposals")}
+        />
+        <AdminStatCard
+          label="보조개 AI 이용 현황"
+          value={`${(assistantSum?.period_users || 0).toLocaleString()}명 (${assistantSum?.adoption_rate_pct || 0}%)`}
+          subtext={`질문 ${(assistantSum?.turns || 0).toLocaleString()}회 · 월 예상 ${(assistantSum?.monthly_est_cost_krw || 0).toLocaleString()}원`}
+          icon={SmartToyOutlinedIcon}
+          color="#7C3AED"
+          bg="#F5F3FF"
+          onClick={() => navigate("/admin/usage?tab=assistant")}
         />
         <AdminStatCard
           label="최근 7일 순매출"
