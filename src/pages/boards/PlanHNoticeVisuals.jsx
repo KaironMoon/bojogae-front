@@ -14,9 +14,10 @@ import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 
 const PLANH_DEMO_HIGHLIGHTS = {
-  "planh-workflow-overview": "PlanH 분배 DB → 내고객 → 휴대폰 연락처 → 제안서·계약 → 카톡 자동 발송",
+  "planh-workflow-overview": "PlanH 분배 DB → 내고객 → 상담 이력 PlanH 반영 → 휴대폰 연락처 → 제안서·계약 → 카톡 발송",
   "planh-step1-connect": "고객관리 > 내 고객 > [PlanHGA 연동] · 내 정보 > 정보수정·결제",
   "planh-step2-import": "고객관리 > 내 고객 > [PlanH 고객 불러오기]",
+  "planh-step3-consultation-sync": "내고객 > 고객 이름 클릭(상세 슬라이드) > 상담 일지 추가 > PlanHGA 자동 반영",
   "planh-step3-google-contacts": "고객관리 > 내 고객 > [구글 연락처]",
   "planh-step4-proposal-contract": "보고서 만들기 > 연결할 고객 · 보고서 리스트 [청약] > 내 계약",
   "planh-step5-kakao-send": "카톡 상용구/서명 관리 · 보조개톡 앱",
@@ -248,14 +249,23 @@ function WorkflowOverviewDiagram() {
     {
       num: "2",
       title: "보조개 내고객",
-      desc: "카톡 대화명·메모 자동 등록",
-      where: "일괄 등록 1클릭",
+      desc: "카톡 대화명·메모 일괄 등록",
+      where: "선택 고객 일괄 등록",
       color: "#03C75A",
       bg: "#ECFDF5",
       border: "rgba(3, 199, 90, 0.34)",
     },
     {
       num: "3",
+      title: "상담 이력 PlanH 반영",
+      desc: "고객 슬라이드 입력 시 자동 동기화",
+      where: "고객 이름 클릭 > 상담 일지 추가",
+      color: "#0F766E",
+      bg: "#F0FDFA",
+      border: "rgba(15, 118, 110, 0.28)",
+    },
+    {
+      num: "4",
       title: "휴대폰 연락처",
       desc: "구글 연락처 연동 시 자동 저장",
       where: "내 고객 > 구글 연락처",
@@ -264,7 +274,7 @@ function WorkflowOverviewDiagram() {
       border: "rgba(2, 132, 199, 0.28)",
     },
     {
-      num: "4",
+      num: "5",
       title: "제안서 · 계약",
       desc: "고객 연결 & 내 계약 자동 입력",
       where: "보고서 만들기 > 청약",
@@ -273,7 +283,7 @@ function WorkflowOverviewDiagram() {
       border: "rgba(107, 56, 251, 0.28)",
     },
     {
-      num: "5",
+      num: "6",
       title: "카카오톡 자동 발송",
       desc: "보조개톡 맞춤 안내 전송",
       where: "카톡 상용구 · 보조개톡",
@@ -288,7 +298,7 @@ function WorkflowOverviewDiagram() {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", md: "repeat(5, minmax(0, 1fr))" },
+          gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))" },
           gap: 1,
         }}
       >
@@ -539,9 +549,151 @@ function Step2ImportCutout() {
   );
 }
 
+function Step3ConsultationSyncCutout() {
+  return (
+    <CutoutFrame
+      location="내 고객 > 고객 이름 클릭(상세 슬라이드) > 상담 메모 및 최근 상담 이력"
+      tag="3단계 · 고객 슬라이드 상담 입력 → PlanH 자동 반영 잘라내기"
+      accent="#0F766E"
+    >
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "0.85fr auto 1.25fr auto 1.15fr" },
+          gap: 1,
+          alignItems: "center",
+        }}
+      >
+        <Paper variant="outlined" sx={{ p: 1.05, borderRadius: "11px", bgcolor: "#F8FAFC", minWidth: 0 }}>
+          <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mb: 0.7 }}>
+            <StepNumber num="1" color="#0F766E" />
+            <Typography variant="caption" fontWeight={850} color="#0F172A">
+              내고객 · 고객 이름 클릭
+            </Typography>
+          </Stack>
+          <Box
+            sx={{
+              px: 1,
+              py: 0.7,
+              borderRadius: "9px",
+              bgcolor: "#FFFFFF",
+              border: "1.5px solid #03C75A",
+              boxShadow: "0 0 0 3px rgba(3, 199, 90, 0.14)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 0.6,
+            }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="caption" sx={{ display: "block", fontWeight: 900, color: "#006E43", fontSize: 12 }}>
+                홍길동
+              </Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ fontSize: 10.5 }}>
+                010-1234-5678
+              </Typography>
+            </Box>
+            <Chip size="small" label="상세" sx={{ height: 20, fontSize: 10, fontWeight: 850, bgcolor: "#ECFDF5", color: "#006E43" }} />
+          </Box>
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.6, fontSize: 10.5, wordBreak: "keep-all" }}>
+            이름 또는 [상세] 클릭 시 우측 고객 슬라이드 열림
+          </Typography>
+        </Paper>
+
+        <ArrowForwardRoundedIcon
+          sx={{ fontSize: 17, color: "#0F766E", justifySelf: "center", transform: { xs: "rotate(90deg)", md: "none" } }}
+        />
+
+        <Paper variant="outlined" sx={{ p: 1.05, borderRadius: "11px", bgcolor: "#FFFFFF", borderColor: "rgba(15, 118, 110, 0.35)", minWidth: 0 }}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.5} sx={{ mb: 0.65 }}>
+            <Stack direction="row" alignItems="center" spacing={0.5}>
+              <StepNumber num="2" color="#0F766E" />
+              <Typography variant="caption" fontWeight={850} color="#0F172A">
+                고객 슬라이드 · 상담 일지
+              </Typography>
+            </Stack>
+            <SpotlightButton label="PlanHGA 불러오기" badge="BETA" tone="muted" active={false} />
+          </Stack>
+          <Box
+            sx={{
+              p: 0.8,
+              borderRadius: "8px",
+              bgcolor: "#F8FAFC",
+              border: "1px solid #CBD5E1",
+              fontSize: 11,
+              color: "#334155",
+              lineHeight: 1.45,
+              wordBreak: "keep-all",
+            }}
+          >
+            12/5(금) 오후 2시 방문 상담 약속 확정
+          </Box>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.6} sx={{ mt: 0.7 }}>
+            <Chip
+              size="small"
+              label="PlanHGA 동기화됨 (방문약속)"
+              sx={{ height: 19, fontSize: 9.5, fontWeight: 850, bgcolor: "#ECFDF5", color: "#006E43" }}
+            />
+            <Box
+              sx={{
+                px: 0.9,
+                py: 0.4,
+                borderRadius: "7px",
+                bgcolor: "#03C75A",
+                color: "#FFFFFF",
+                fontSize: 10.5,
+                fontWeight: 850,
+                whiteSpace: "nowrap",
+              }}
+            >
+              상담 일지 추가
+            </Box>
+          </Stack>
+        </Paper>
+
+        <ArrowForwardRoundedIcon
+          sx={{ fontSize: 17, color: "#03C75A", justifySelf: "center", transform: { xs: "rotate(90deg)", md: "none" } }}
+        />
+
+        <Paper variant="outlined" sx={{ p: 1.05, borderRadius: "11px", bgcolor: "#F0FDFA", borderColor: "rgba(3, 199, 90, 0.38)", minWidth: 0 }}>
+          <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mb: 0.6 }}>
+            <StepNumber num="3" color="#03C75A" />
+            <Typography variant="caption" fontWeight={850} color="#006E43">
+              PlanHGA 자동 동기화 창
+            </Typography>
+          </Stack>
+          <Stack spacing={0.45} sx={{ mb: 0.7 }}>
+            <Box sx={{ px: 0.8, py: 0.4, borderRadius: "6px", bgcolor: "#FFFFFF", border: "1px solid #CBD5E1", fontSize: 10.5, fontWeight: 750 }}>
+              상담 상태: <strong>방문약속 (60)</strong>
+            </Box>
+            <Box sx={{ px: 0.8, py: 0.4, borderRadius: "6px", bgcolor: "#FFFFFF", border: "1px solid #CBD5E1", fontSize: 10.5, color: "#475569" }}>
+              방금 입력한 상담 메모 자동 채움
+            </Box>
+          </Stack>
+          <Box
+            sx={{
+              px: 1,
+              py: 0.45,
+              borderRadius: "7px",
+              bgcolor: "#006E43",
+              color: "#FFFFFF",
+              fontSize: 10.5,
+              fontWeight: 850,
+              textAlign: "center",
+              wordBreak: "keep-all",
+            }}
+          >
+            확인 · PlanHGA에 올리기 → PlanH 자동 기록
+          </Box>
+        </Paper>
+      </Box>
+    </CutoutFrame>
+  );
+}
+
 function Step3GoogleContactsCutout() {
   return (
-    <CutoutFrame location="고객관리 > 내 고객 > [구글 연락처]" tag="3단계 · 휴대폰 전화번호 자동 등록 잘라내기" accent="#0284C7">
+    <CutoutFrame location="고객관리 > 내 고객 > [구글 연락처]" tag="4단계 · 휴대폰 전화번호 자동 등록 잘라내기" accent="#0284C7">
       <Box
         sx={{
           display: "grid",
@@ -596,7 +748,7 @@ function Step3GoogleContactsCutout() {
 
 function Step4ProposalContractCutout() {
   return (
-    <CutoutFrame location="보고서 만들기 > 연결할 고객 · 보고서 리스트 [청약]" tag="4단계 · 제안서 연결 & 계약 자동 등록 잘라내기" accent="#6B38FB">
+    <CutoutFrame location="보고서 만들기 > 연결할 고객 · 보고서 리스트 [청약]" tag="5단계 · 제안서 연결 & 계약 자동 등록 잘라내기" accent="#6B38FB">
       <Stack spacing={1}>
         <Box
           sx={{
@@ -663,7 +815,7 @@ function Step4ProposalContractCutout() {
 
 function Step5KakaoSendCutout() {
   return (
-    <CutoutFrame location="카톡 상용구/서명 관리 · 보조개톡 앱" tag="5단계 · 카카오톡 자동 발송 화면 잘라내기" accent="#B45309">
+    <CutoutFrame location="카톡 상용구/서명 관리 · 보조개톡 앱" tag="6단계 · 카카오톡 자동 발송 화면 잘라내기" accent="#B45309">
       <Box
         sx={{
           display: "grid",
@@ -730,6 +882,7 @@ export default function PlanHNoticeVisual({ demoKey, highlight }) {
       {demoKey === "planh-workflow-overview" && <WorkflowOverviewDiagram />}
       {demoKey === "planh-step1-connect" && <Step1ConnectCutout />}
       {demoKey === "planh-step2-import" && <Step2ImportCutout />}
+      {demoKey === "planh-step3-consultation-sync" && <Step3ConsultationSyncCutout />}
       {demoKey === "planh-step3-google-contacts" && <Step3GoogleContactsCutout />}
       {demoKey === "planh-step4-proposal-contract" && <Step4ProposalContractCutout />}
       {demoKey === "planh-step5-kakao-send" && <Step5KakaoSendCutout />}
