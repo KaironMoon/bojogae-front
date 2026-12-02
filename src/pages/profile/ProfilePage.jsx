@@ -30,7 +30,15 @@ import './design/profile-utilities.css';
 import './design/profile-source.css';
 import './design/profile-integration.css';
 
-const emptyProfile = { email: "", name: "", nickname: "", phone: "", affiliation: "", branch_name: "" };
+const emptyProfile = {
+  email: "",
+  name: "",
+  nickname: "",
+  phone: "",
+  affiliation: "",
+  branch_name: "",
+  report_agent_source: "PROFILE",
+};
 
 const errorMessages = {
   invalid_profile_input: "GA 소속·이름·전화번호와 입력 형식을 확인해 주세요.",
@@ -96,6 +104,7 @@ function ProfilePage() {
           phone: data.phone || "",
           affiliation: data.affiliation || "",
           branch_name: data.branch_name || "",
+          report_agent_source: data.report_agent_source === "PROPOSAL" ? "PROPOSAL" : "PROFILE",
         });
         setSavedEmail(data.email || "");
         setPendingEmail(data.pending_email || "");
@@ -201,6 +210,7 @@ function ProfilePage() {
         phone: phoneRaw,
         affiliation,
         branch_name: profile.branch_name.trim() || null,
+        report_agent_source: profile.report_agent_source === "PROPOSAL" ? "PROPOSAL" : "PROFILE",
       });
       setProfile((value) => ({
         ...value,
@@ -209,6 +219,7 @@ function ProfilePage() {
         phone: updated.phone || "",
         affiliation: updated.affiliation || "",
         branch_name: updated.branch_name || "",
+        report_agent_source: updated.report_agent_source === "PROPOSAL" ? "PROPOSAL" : "PROFILE",
       }));
       await refreshUser().catch(() => {});
       setProfileMessage("내 정보가 저장되었습니다.");

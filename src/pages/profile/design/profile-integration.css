@@ -131,3 +131,128 @@
 .profile-design .profile-social-row + .profile-social-row { border-top: 1px solid #e6eaee; }
 .profile-design .profile-social-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-design .profile-social-row [data-connected="false"] { background: #e6eaee; color: #4e5968; }
+
+.profile-design .profile-agent-source-box {
+  padding: 16px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #e6eaee;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.profile-design .profile-agent-source-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.profile-design .profile-agent-source-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #121314;
+}
+.profile-design .profile-agent-source-subtitle {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b95a1;
+  margin-top: 2px;
+}
+.profile-design .profile-agent-source-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.profile-design .profile-agent-source-option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1.5px solid #d1d6db;
+  border-radius: 14px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.18s, background-color 0.18s, box-shadow 0.18s;
+}
+.profile-design .profile-agent-source-option:hover {
+  border-color: #94a3b8;
+}
+.profile-design .profile-agent-source-option.is-selected {
+  border: 2px solid #03c75a;
+  padding: 13.5px;
+  background: rgba(236, 253, 245, 0.65);
+  box-shadow: 0 2px 10px rgba(3, 199, 90, 0.08);
+}
+.profile-design .profile-agent-source-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.profile-design .profile-agent-source-option:has(input:focus-visible) {
+  outline: 2px solid #03c75a;
+  outline-offset: 2px;
+}
+.profile-design .profile-agent-source-option:has(input:disabled) {
+  cursor: default;
+  opacity: 0.6;
+}
+.profile-design .profile-agent-source-radio {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 9999px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  flex-shrink: 0;
+  position: relative;
+  transition: border-color 0.18s;
+}
+.profile-design .profile-agent-source-option.is-selected .profile-agent-source-radio {
+  border-color: #03c75a;
+}
+.profile-design .profile-agent-source-option.is-selected .profile-agent-source-radio::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  background: #03c75a;
+}
+.profile-design .profile-agent-source-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.profile-design .profile-agent-source-label-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.profile-design .profile-agent-source-label-row strong {
+  font-size: 13px;
+  font-weight: 900;
+  color: #121314;
+}
+.profile-design .profile-agent-source-badge {
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #00913f;
+  font-size: 10px;
+  font-weight: 900;
+}
+.profile-design .profile-agent-source-desc {
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #4e5968;
+}
+@media (max-width: 639px) {
+  .profile-design .profile-agent-source-options {
+    grid-template-columns: 1fr;
+  }
+}

@@ -81,6 +81,7 @@ const FIELD_NAMES = {
   grant_id: "지급 내역 번호",
   phone: "전화번호",
   affiliation: "소속",
+  report_agent_source: "보고서 설계사 표기 기준",
   display_name: "표시 이름",
   status: "상태",
   role: "권한",

@@ -154,6 +154,56 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                                 </div>
                             </div>
 
+                            <div className="profile-agent-source-box">
+                                <div className="profile-agent-source-header">
+                                    <div>
+                                        <p className="profile-agent-source-title">보고서 설계사 표기 기준</p>
+                                        <p className="profile-agent-source-subtitle">생성되는 보고서에 표기할 소속·이름·전화번호 기준을 선택합니다.</p>
+                                    </div>
+                                </div>
+                                <div className="profile-agent-source-options" role="radiogroup" aria-label="보고서 설계사 표기 기준">
+                                    <label className={`profile-agent-source-option${vm.profile.report_agent_source !== "PROPOSAL" ? " is-selected" : ""}`}>
+                                        <input
+                                            type="radio"
+                                            name="report_agent_source"
+                                            value="PROFILE"
+                                            checked={vm.profile.report_agent_source !== "PROPOSAL"}
+                                            onChange={vm.updateField("report_agent_source")}
+                                            disabled={vm.saving}
+                                        />
+                                        <span className="profile-agent-source-radio" aria-hidden="true" />
+                                        <span className="profile-agent-source-body">
+                                            <span className="profile-agent-source-label-row">
+                                                <strong>내 정보 기준 표기</strong>
+                                                <span className="profile-agent-source-badge">기본</span>
+                                            </span>
+                                            <span className="profile-agent-source-desc">
+                                                내 정보에 등록된 소속·지점·이름·전화번호로 보고서에 표기합니다.
+                                            </span>
+                                        </span>
+                                    </label>
+                                    <label className={`profile-agent-source-option${vm.profile.report_agent_source === "PROPOSAL" ? " is-selected" : ""}`}>
+                                        <input
+                                            type="radio"
+                                            name="report_agent_source"
+                                            value="PROPOSAL"
+                                            checked={vm.profile.report_agent_source === "PROPOSAL"}
+                                            onChange={vm.updateField("report_agent_source")}
+                                            disabled={vm.saving}
+                                        />
+                                        <span className="profile-agent-source-radio" aria-hidden="true" />
+                                        <span className="profile-agent-source-body">
+                                            <span className="profile-agent-source-label-row">
+                                                <strong>첨부된 제안서 기준 표기</strong>
+                                            </span>
+                                            <span className="profile-agent-source-desc">
+                                                첨부된 제안서 원문에 기재된 소속·이름·전화번호를 그대로 표기합니다.
+                                            </span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
                             {vm.profileFeedback}
 
                             <button tabIndex="0" type="submit" className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeLarge css-1p08or7 ns-hero-cta w-full py-3.5 px-6 rounded-2xl text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg" disabled={vm.saveDisabled}>
@@ -203,15 +253,27 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                                     <ProfileIcon name="sparkles" className="w-3.5 h-3.5" />
                                     <span >생성 보고서 하단 설계사 표기 미리보기</span>
                                 </span>
-                                <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-300">실시간 연동</span>
+                                <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-300">
+                                    {vm.profile.report_agent_source === "PROPOSAL" ? "제안서 기준" : "내 정보 기준 · 실시간 연동"}
+                                </span>
                             </div>
-                            <div className="p-3.5 rounded-xl bg-white text-[#121314] flex items-center justify-between gap-2 text-xs shadow-md">
-                                <div className="min-w-0">
-                                    <div className="text-[10px] font-extrabold text-primary" id="previewCardAffiliation">{[vm.profile.affiliation, vm.profile.branch_name].filter(Boolean).join(' · ') || '소속 미입력'}</div>
-                                    <div className="font-black text-sm text-[#121314] truncate mt-0.5" id="previewCardNamePhone">{`담당 컨설턴트: ${vm.profile.name || '이름 미입력'} ☎ ${vm.profile.phone || '전화번호 미입력'}`}</div>
+                            {vm.profile.report_agent_source === "PROPOSAL" ? (
+                                <div className="p-3.5 rounded-xl bg-white text-[#121314] text-xs shadow-md" id="previewProposalSourceNotice">
+                                    <div className="text-[10px] font-extrabold text-sub">첨부된 제안서 기준 표기 적용 중</div>
+                                    <div className="font-black text-sm text-[#121314] mt-0.5">첨부된 제안서의 소속 · 이름 · 전화번호가 그대로 표기됩니다.</div>
+                                    <p className="text-[11px] font-semibold text-[#4e5968] mt-1">
+                                        내 정보에 등록된 연락처 대신 보고서 생성 시 첨부한 제안서 원문의 담당자 정보를 사용합니다.
+                                    </p>
                                 </div>
-                                <span className="px-2 py-1 rounded-lg bg-[#f4f6f8] text-[#4e5968] text-[10px] font-extrabold shrink-0" id="previewCardNick">{`닉네임: ${vm.profile.nickname || '미입력'}`}</span>
-                            </div>
+                            ) : (
+                                <div className="p-3.5 rounded-xl bg-white text-[#121314] flex items-center justify-between gap-2 text-xs shadow-md">
+                                    <div className="min-w-0">
+                                        <div className="text-[10px] font-extrabold text-primary" id="previewCardAffiliation">{[vm.profile.affiliation, vm.profile.branch_name].filter(Boolean).join(' · ') || '소속 미입력'}</div>
+                                        <div className="font-black text-sm text-[#121314] truncate mt-0.5" id="previewCardNamePhone">{`담당 컨설턴트: ${vm.profile.name || '이름 미입력'} ☎ ${vm.profile.phone || '전화번호 미입력'}`}</div>
+                                    </div>
+                                    <span className="px-2 py-1 rounded-lg bg-[#f4f6f8] text-[#4e5968] text-[10px] font-extrabold shrink-0" id="previewCardNick">{`닉네임: ${vm.profile.nickname || '미입력'}`}</span>
+                                </div>
+                            )}
                         </div>
 
                         
