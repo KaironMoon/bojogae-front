@@ -39,6 +39,7 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 
+import { useAuth } from "@/auth/AuthContext";
 import { ASSISTANT_DISCLAIMER, assistantApi, extractAssistantError } from "@/services/assistant-service";
 import AssistantMarkdown from "./AssistantMarkdown";
 import KakaoSuggestionsPanel from "./KakaoSuggestionsPanel";
@@ -94,13 +95,13 @@ function formatShortTime(isoStr) {
 
 export default function AssistantPage() {
   const theme = useTheme();
+  const { user } = useAuth();
   const isCompact = useMediaQuery(theme.breakpoints.down("md"));
   const navigate = useNavigate();
 
   const [mode, setMode] = useState("chat");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const [config, setConfig] = useState(null);
   const [quota, setQuota] = useState({
     minute_used: 0,
     minute_limit: 10,
@@ -125,7 +126,7 @@ export default function AssistantPage() {
   const [renameDialog, setRenameDialog] = useState({ open: false, conv: null, title: "" });
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
 
-  const bottomRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const inputRef = useRef(null);
 
   const notify = useCallback((severity, message) => {
@@ -161,7 +162,6 @@ export default function AssistantPage() {
         assistantApi.getConfig(),
         assistantApi.listConversations(50),
       ]);
-      setConfig(cfg);
       if (listRes.quota) setQuota(listRes.quota);
       else if (cfg.quota) setQuota(cfg.quota);
       const items = listRes.items || [];
@@ -187,11 +187,14 @@ export default function AssistantPage() {
 
   useEffect(() => {
     if (mode === "chat") {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      const el = messagesContainerRef.current;
+      if (el) {
+        el.scrollTop = el.scrollHeight;
+      }
     }
   }, [messages, sending, mode]);
 
-  const handleNewConversation = async () => {
+  const handleNewConversation = async ({ focusInput = true } = {}) => {
     try {
       const res = await assistantApi.createConversation();
       const created = res.conversation;
@@ -201,7 +204,9 @@ export default function AssistantPage() {
       setMessages([]);
       setMode("chat");
       setSidebarOpen(false);
-      setTimeout(() => inputRef.current?.focus(), 60);
+      if (focusInput) {
+        setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
+      }
       return created;
     } catch (err) {
       notify("error", extractAssistantError(err, "새 대화를 만들지 못했습니다."));
@@ -219,7 +224,7 @@ export default function AssistantPage() {
 
     let targetConvId = activeConvId;
     if (!targetConvId) {
-      const created = await handleNewConversation();
+      const created = await handleNewConversation({ focusInput: false });
       if (!created) return;
       targetConvId = created.id;
     }
@@ -333,7 +338,7 @@ export default function AssistantPage() {
     setDraft(
       `아래 추천 카톡 문구를 내 고객 상황에 맞게 자연스럽게 수정해줘.\n\n[원본 제목: ${item.title}]\n${item.body}\n\n[요청사항: 예) 30대 직장인 고객 / 존댓말 유지 / 너무 길지 않게]`,
     );
-    setTimeout(() => inputRef.current?.focus(), 80);
+    setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 80);
   };
 
   const filteredConversations = useMemo(() => {
@@ -349,7 +354,7 @@ export default function AssistantPage() {
           fullWidth
           variant="contained"
           startIcon={<AddRoundedIcon />}
-          onClick={handleNewConversation}
+          onClick={() => handleNewConversation()}
           sx={{ py: 1, fontWeight: 800 }}
         >
           새 대화 시작
@@ -441,7 +446,7 @@ export default function AssistantPage() {
           <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: "#4E5968" }}>이용 한도</Typography>
           <Chip
             size="small"
-            label={config?.model || "gpt-6-luna"}
+            label="보조개 AI"
             sx={{ height: 20, fontSize: 10.5, fontWeight: 700, bgcolor: "#ECFDF5", color: "#006E43" }}
           />
         </Stack>
@@ -499,17 +504,12 @@ export default function AssistantPage() {
             <Box>
               <Stack direction="row" alignItems="center" spacing={0.8}>
                 <Typography sx={{ fontWeight: 800, fontSize: 16, color: "#121314" }}>
-                  보조개 AI 어시스턴트
+                  보조개 AI
                 </Typography>
                 <Chip
                   size="small"
                   label="BETA"
                   sx={{ height: 20, fontSize: 10.5, fontWeight: 800, bgcolor: "#F3EEFF", color: "#6B38FB" }}
-                />
-                <Chip
-                  size="small"
-                  label="운영자 전용"
-                  sx={{ height: 20, fontSize: 10.5, fontWeight: 800, bgcolor: "#ECFDF5", color: "#006E43" }}
                 />
               </Stack>
               <Typography sx={{ fontSize: 12, color: "#4E5968" }}>
@@ -580,10 +580,14 @@ export default function AssistantPage() {
             <Alert severity="warning">{schemaError}</Alert>
           </Box>
         ) : mode === "kakao" ? (
-          <KakaoSuggestionsPanel onCustomizeWithAi={handleCustomizeKakao} onNotify={notify} />
+          <KakaoSuggestionsPanel
+            isAdmin={user?.role === "ADMIN"}
+            onCustomizeWithAi={handleCustomizeKakao}
+            onNotify={notify}
+          />
         ) : (
           <>
-            <Box className="assistant-messages">
+            <Box className="assistant-messages" ref={messagesContainerRef}>
               {loadingInit || loadingConv ? (
                 <Box sx={{ py: 8, display: "grid", placeItems: "center" }}>
                   <CircularProgress size={30} />
@@ -819,7 +823,6 @@ export default function AssistantPage() {
                       </Typography>
                     </Box>
                   )}
-                  <div ref={bottomRef} />
                 </Stack>
               )}
             </Box>
@@ -836,7 +839,7 @@ export default function AssistantPage() {
                       clickable
                       onClick={() => {
                         setDraft((prev) => (prev ? `${prev}\n${chip.text}` : chip.text));
-                        inputRef.current?.focus();
+                        inputRef.current?.focus({ preventScroll: true });
                       }}
                       sx={{
                         bgcolor: "#F8FAFC",
@@ -864,7 +867,7 @@ export default function AssistantPage() {
                         handleSend();
                       }
                     }}
-                    disabled={sending}
+                    inputProps={{ readOnly: sending }}
                     sx={{
                       "& .MuiOutlinedInput-root": {
                         borderRadius: "14px",
@@ -874,6 +877,7 @@ export default function AssistantPage() {
                   />
                   <Button
                     variant="contained"
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleSend()}
                     disabled={sending || !draft.trim()}
                     sx={{ height: 54, px: 2.5, borderRadius: "14px", flexShrink: 0 }}

@@ -23,7 +23,7 @@ import {
 
 import { assistantApi, extractAssistantError } from "@/services/assistant-service";
 
-export default function KakaoSuggestionsPanel({ onCustomizeWithAi, onNotify }) {
+export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWithAi, onNotify }) {
   const [period, setPeriod] = useState("daily");
   const [category, setCategory] = useState("ALL");
   const [query, setQuery] = useState("");
@@ -139,16 +139,18 @@ export default function KakaoSuggestionsPanel({ onCustomizeWithAi, onNotify }) {
                 이번 주 카톡 (50)
               </ToggleButton>
             </ToggleButtonGroup>
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={refreshing ? <CircularProgress size={14} /> : <RefreshRoundedIcon />}
-              onClick={handleAiRefresh}
-              disabled={refreshing}
-              sx={{ bgcolor: "#FFFFFF" }}
-            >
-              AI 문구 추가 생성
-            </Button>
+            {isAdmin && (
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={refreshing ? <CircularProgress size={14} /> : <RefreshRoundedIcon />}
+                onClick={handleAiRefresh}
+                disabled={refreshing}
+                sx={{ bgcolor: "#FFFFFF" }}
+              >
+                AI 문구 추가 생성
+              </Button>
+            )}
           </Stack>
         </Stack>
       </Paper>

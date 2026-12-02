@@ -454,6 +454,100 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
             });
           }
 
+          if (item.key === "assistant") {
+            const aiActive = isActive(item.path);
+            return (
+              <ListItem key={item.key} disablePadding sx={{ px: 1.25, my: 0.75 }}>
+                <Button
+                  component={Link}
+                  to={item.path}
+                  onClick={onNavigate}
+                  aria-current={aiActive ? "page" : undefined}
+                  variant="contained"
+                  fullWidth
+                  disableElevation
+                  sx={{
+                    position: "relative",
+                    isolation: "isolate",
+                    overflow: "hidden",
+                    justifyContent: "flex-start",
+                    minHeight: 58,
+                    px: 1.5,
+                    gap: 1.15,
+                    borderRadius: "14px",
+                    color: "#FFFFFF",
+                    background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 55%, #06B6D4 100%)",
+                    boxShadow: aiActive
+                      ? "0 0 0 2px #FFFFFF, 0 0 0 4px #7C3AED, 0 10px 22px -6px rgba(109, 40, 217, 0.55)"
+                      : "0 8px 20px -6px rgba(109, 40, 217, 0.48)",
+                    transition: "transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease",
+                    "&:hover": {
+                      background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 55%, #06B6D4 100%)",
+                      filter: "brightness(1.07)",
+                      transform: "translateY(-1px)",
+                    },
+                    "&.Mui-focusVisible": { outline: "2px solid #6D28D9", outlineOffset: 2 },
+                    "&::after": {
+                      content: '""',
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: -1,
+                      pointerEvents: "none",
+                      background: "linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%)",
+                      transform: "translateX(-100%)",
+                      animation: "aiMenuShine 4.2s ease-in-out infinite",
+                    },
+                    "@keyframes aiMenuShine": {
+                      "0%, 20%": { transform: "translateX(-100%)" },
+                      "65%, 100%": { transform: "translateX(100%)" },
+                    },
+                    "@media (prefers-reduced-motion: reduce)": { "&::after": { animation: "none" } },
+                  }}
+                >
+                  <Box
+                    component="span"
+                    sx={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: "11px",
+                      display: "grid",
+                      placeItems: "center",
+                      bgcolor: "rgba(255,255,255,0.22)",
+                      border: "1px solid rgba(255,255,255,0.28)",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AutoAwesomeRoundedIcon sx={{ fontSize: 19, color: "#FFFFFF" }} />
+                  </Box>
+                  <Box component="span" sx={{ display: "grid", justifyItems: "start", gap: 0.2, minWidth: 0 }}>
+                    <Box
+                      component="span"
+                      sx={{
+                        fontSize: 9,
+                        fontWeight: 900,
+                        letterSpacing: "0.06em",
+                        lineHeight: 1.3,
+                        px: 0.6,
+                        py: 0.1,
+                        borderRadius: "999px",
+                        bgcolor: "rgba(255,255,255,0.22)",
+                        color: "#FFFFFF",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      AI ASSISTANT
+                    </Box>
+                    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.65, fontSize: 14.5, fontWeight: 850, letterSpacing: "-0.02em" }}>
+                      {item.label}
+                      <MenuBadge badge={item.badge} onHero compact />
+                    </Box>
+                  </Box>
+                  <ChevronRightRoundedIcon aria-hidden="true" sx={{ ml: "auto", fontSize: 18, opacity: 0.9 }} />
+                </Button>
+              </ListItem>
+            );
+          }
+
           return renderMenuItem(item);
         })}
       </List>

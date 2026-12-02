@@ -182,6 +182,7 @@ const router = createBrowserRouter([
           { path: '/crm/contracts/:contractId', element: <LazyPage><ContractDetailPage /></LazyPage> },
           { path: '/crm/tasks', element: <LazyPage><TasksPage /></LazyPage> },
           { path: "/tax", element: <LazyPage><TaxAutomationPage /></LazyPage> },
+          { path: "/assistant", element: <LazyPage><AssistantPage /></LazyPage> },
           { path: "/kakao-message-templates/snippets", element: <LazyPage><SnippetStudio key="snippets" /></LazyPage> },
           { path: "/kakao-message-templates/signatures", element: <LazyPage><SnippetStudio key="signatures" collection="signatures" /></LazyPage> },
           { path: "/insurers", element: <LazyPage><InsurersPage /></LazyPage> },
@@ -206,7 +207,6 @@ const router = createBrowserRouter([
         element: <PageLayout />,
         children: [
           { path: "/admin", element: <Navigate to="/admin/dashboard" replace /> },
-          { path: "/assistant", element: <LazyPage><AssistantPage /></LazyPage> },
           { path: "/admin/dashboard", element: <LazyPage><AdminDashboardPage /></LazyPage> },
           { path: "/admin/info", element: <LazyPage><Info /></LazyPage> },
           { path: "/admin/groups", element: <LazyPage><GroupsPage /></LazyPage> },
