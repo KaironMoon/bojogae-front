@@ -6,17 +6,12 @@ async function getMyProfile() {
 }
 
 async function updateMyProfile(profile) {
-  const response = await apiCaller.axiosInstance.patch(
-    `${apiCaller.baseUrl}/api/v1/users/me/profile`,
-    profile,
-  );
+  const response = await apiCaller.patch("/api/v1/users/me/profile", profile);
   return response.data;
 }
 
 async function savePaymentContact(contact) {
-  const response = await apiCaller.axiosInstance.patch(
-    `${apiCaller.baseUrl}/api/v1/users/me/profile/payment-contact`, contact,
-  );
+  const response = await apiCaller.patch("/api/v1/users/me/profile/payment-contact", contact);
   return response.data;
 }
 

@@ -69,6 +69,7 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                             </div>
 
                             
+                            <form className="space-y-4" noValidate onSubmit={(event) => { event.preventDefault(); vm.saveProfile(); }}>
                             <div className="MuiStack-root css-1ov46kg space-y-4">
 
                                 
@@ -153,13 +154,15 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                                 </div>
                             </div>
 
-                            
-                            <button tabIndex="0" type="button" className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeLarge css-1p08or7 ns-hero-cta w-full py-3.5 px-6 rounded-2xl text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg" onClick={vm.saveProfile} disabled={vm.saveDisabled}>
+                            {vm.profileFeedback}
+
+                            <button tabIndex="0" type="submit" className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeLarge css-1p08or7 ns-hero-cta w-full py-3.5 px-6 rounded-2xl text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg" disabled={vm.saveDisabled}>
                                 <span className="MuiButton-icon MuiButton-startIcon MuiButton-iconSizeLarge css-j2as55">
                                     <ProfileIcon name="save" className="w-4 h-4" />
                                 </span>
-                                <span >정보 저장</span>
+                                <span>{vm.saving ? "저장 중..." : "정보 저장"}</span>
                             </button>
+                            </form>
 
                             
                             <div className="MuiBox-root css-1iot13w pt-4 border-t border-[#e6eaee]">

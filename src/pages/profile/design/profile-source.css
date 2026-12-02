@@ -72,9 +72,13 @@
             25%  { left: 140%; }
             100%  { left: 140%; }
         }
-        .profile-design .ns-hero-cta:hover {
+        .profile-design .ns-hero-cta:hover:not(:disabled) {
             transform: translateY(-1px);
             filter: brightness(1.04);
+        }
+        .profile-design .ns-hero-cta:disabled::after {
+            animation: none;
+            display: none;
         }
 
         .profile-design .ns-input-box {

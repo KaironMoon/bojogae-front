@@ -71,6 +71,8 @@ function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [profileMessage, setProfileMessage] = useState("");
+  const [profileError, setProfileError] = useState("");
   const refreshBilling = useCallback(async () => { await refreshUser(); setBillingRevision(value => value + 1); }, [refreshUser]);
   const contactSaved = useCallback((updated) => {
     setProfile((value) => ({ ...value, name:updated.name || '', phone:updated.phone || '', email:updated.pending_email || updated.email || '' }));
@@ -139,6 +141,10 @@ function ProfilePage() {
     setProfile((value) => ({ ...value, [field]: event.target.value }));
     setMessage("");
     setError("");
+    if (field !== "email") {
+      setProfileMessage("");
+      setProfileError("");
+    }
     if (field === "email") {
       setRequestToken("");
       setCode("");
@@ -156,16 +162,45 @@ function ProfilePage() {
   };
 
   const saveProfile = async () => {
-    setSaving(true);
+    if (saving) return;
+    setProfileMessage("");
+    setProfileError("");
     setMessage("");
     setError("");
+
+    const affiliation = profile.affiliation.trim();
+    if (!affiliation) {
+      setProfileError("GA 소속을 입력해 주세요.");
+      document.getElementById(":r5t:")?.focus();
+      return;
+    }
+    const name = profile.name.trim();
+    if (!name) {
+      setProfileError("이름을 입력해 주세요.");
+      document.getElementById(":r61:")?.focus();
+      return;
+    }
+    const phoneRaw = profile.phone.trim();
+    if (!phoneRaw) {
+      setProfileError("전화번호를 입력해 주세요.");
+      document.getElementById(":r62:")?.focus();
+      return;
+    }
+    const phoneDigits = phoneRaw.replace(/\D/g, "");
+    if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+      setProfileError("전화번호는 숫자 8~15자리로 입력해 주세요.");
+      document.getElementById(":r62:")?.focus();
+      return;
+    }
+
+    setSaving(true);
     try {
       const updated = await updateMyProfile({
-        name: profile.name || null,
-        nickname: profile.nickname || null,
-        phone: profile.phone || null,
-        affiliation: profile.affiliation,
-        branch_name: profile.branch_name || null,
+        name,
+        nickname: profile.nickname.trim() || null,
+        phone: phoneRaw,
+        affiliation,
+        branch_name: profile.branch_name.trim() || null,
       });
       setProfile((value) => ({
         ...value,
@@ -175,10 +210,19 @@ function ProfilePage() {
         affiliation: updated.affiliation || "",
         branch_name: updated.branch_name || "",
       }));
-      await refreshUser();
-      setMessage("내 정보가 저장되었습니다.");
+      await refreshUser().catch(() => {});
+      setProfileMessage("내 정보가 저장되었습니다.");
     } catch (requestError) {
-      setError(Array.isArray(requestError.response?.data?.detail) ? "invalid_profile_input" : "profile_save_failed");
+      const detail = requestError.response?.data?.detail;
+      if (Array.isArray(detail)) {
+        setProfileError(errorMessages.invalid_profile_input);
+      } else if (typeof detail === "string" && errorMessages[detail]) {
+        setProfileError(errorMessages[detail]);
+      } else if (requestError.response?.status === 401) {
+        setProfileError("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.");
+      } else {
+        setProfileError("내 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      }
     } finally {
       setSaving(false);
     }
@@ -263,18 +307,24 @@ function ProfilePage() {
 
   const closeModal = () => { if (!saving && !pushBusy) setModal(null); };
   const feedback = <>{message && <Alert severity="success">{message}</Alert>}{error && <Alert severity="error">{errorMessages[error] || (error === 'profile_load_failed' ? '내 정보를 불러오지 못했습니다.' : '요청을 처리하지 못했습니다. 다시 시도해 주세요.')}</Alert>}</>;
+  const profileFeedback = (
+    <>
+      {profileMessage && <Alert severity="success">{profileMessage}</Alert>}
+      {profileError && <Alert severity="error">{profileError}</Alert>}
+    </>
+  );
   const pushFeedback = <>{pushMessage && <Alert severity="success">{pushMessage}</Alert>}{pushError && <Alert severity="error">{pushError}</Alert>}{pushState && !pushState.supported && <Alert severity="info">이 브라우저에서는 Web Push를 사용할 수 없습니다.</Alert>}{pushState?.supported && !pushState.configured && <Alert severity="warning">브라우저 알림 서버 설정이 아직 완료되지 않았습니다.</Alert>}{pushState?.permission === 'denied' && <Alert severity="warning">브라우저 사이트 설정에서 알림 권한을 허용해 주세요.</Alert>}</>;
-  const selectGa = value => {setProfile(p => ({...p,affiliation:value}));setGaOpen(false);setMessage('');setError('');};
+  const selectGa = value => {setProfile(p => ({...p,affiliation:value}));setGaOpen(false);setMessage('');setError('');setProfileMessage('');setProfileError('');};
   const gaKeyDown = event => {
     if(event.key === 'Escape')setGaOpen(false);
     if(event.key === 'ArrowDown' || event.key === 'ArrowUp') {event.preventDefault();setGaOpen(true);setGaIndex(i=>Math.max(0,Math.min(gaOptions.length-1,i+(event.key==='ArrowDown'?1:-1))));}
     if(event.key === 'Enter' && gaOpen && gaOptions[gaIndex]) {event.preventDefault();selectGa(gaOptions[gaIndex]);}
   };
   const vm = {user,profile,savedEmail,pendingEmail,saving,code,setCode,requestToken,emailChanged,
-    updateField,saveProfile,sendEmailChange,confirmEmailCode,resetOwnPassword,feedback,pushFeedback,
+    updateField,saveProfile,sendEmailChange,confirmEmailCode,resetOwnPassword,feedback,profileFeedback,pushFeedback,
     pushState,pushBusy,balance,billingRevision,modal,setModal,closeModal,navigate,gaOpen,setGaOpen,gaOptions,gaError,gaIndex,gaKeyDown,selectGa,
     openBilling:()=>setModal('billing'), confirmPush:async()=>{await changePushSubscription();},
-    saveDisabled:saving || !profile.name.trim() || !profile.affiliation.trim() || !/^\+?[\d\s()-]{8,30}$/.test(profile.phone.trim()),
+    saveDisabled:saving,
     extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}</>};
   return <><div className="profile-design profile-page"><ProfileReference vm={vm}/></div>
     <Dialog open={Boolean(modal)} onClose={closeModal} maxWidth={false} aria-label={{email:'새 이메일 주소 인증 및 변경',push:'브라우저 알림/푸시 알림 설정',billing:'월간 구독권 · 결제수단 관리',withdraw:'회원 탈퇴 확인'}[modal]} slotProps={{paper:{className:`profile-design profile-modal ${modal === 'billing' ? 'profile-billing-modal' : ''}`}}}>
