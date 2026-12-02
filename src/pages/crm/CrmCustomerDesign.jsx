@@ -12,15 +12,72 @@ import { Directions, LocationFields } from "./CrmShared";
 import { customerDefaults } from "./customer-defaults";
 import { STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, money, dateTime, formatPhone } from "./crm-utils";
 import { crmGet, crmPut, crmPost, crmError } from "@/services/crm-service";
+import { useAuth } from "@/auth/AuthContext";
+import { getPlanHgaStatus } from "@/services/planhga-service";
+import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
 import "./crm-customers.css";
 import "./customer-popup-reference.css";
 
-export function CustomerConsultationTimeline({ items = [] }) {
+export function PlanHgaConsultationSyncBadge({ item, canUsePlanHga = false, onSync }) {
+  if (!canUsePlanHga || !item) return null;
+  if (item.planhga_synced_at) {
+    return (
+      <span style={{ fontSize: 11, fontWeight: 700, color: "#006E43" }}>
+        PlanHGA 동기화됨{item.planhga_business_status_nm ? ` (${item.planhga_business_status_nm})` : ""}
+      </span>
+    );
+  }
+  if (item.planhga_source) {
+    return (
+      <span style={{ fontSize: 11, fontWeight: 700, color: "#2563EB" }}>
+        PlanHGA 불러옴{item.planhga_business_status_nm ? ` (${item.planhga_business_status_nm})` : ""}
+      </span>
+    );
+  }
+  if (item.planhga_sync_error) {
+    return (
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: "#B91C1C" }}>PlanHGA 동기화 실패</span>
+        {onSync && (
+          <Button
+            size="small"
+            color="error"
+            variant="outlined"
+            sx={{ py: 0, px: 1, minHeight: 22, fontSize: 11, fontWeight: 700 }}
+            onClick={() => onSync(item)}
+          >
+            다시 동기화
+          </Button>
+        )}
+      </span>
+    );
+  }
+  if (!onSync) return null;
+  return (
+    <Button
+      size="small"
+      variant="text"
+      sx={{ py: 0, px: 0.75, minHeight: 22, fontSize: 11, fontWeight: 700 }}
+      onClick={() => onSync(item)}
+    >
+      PlanHGA 동기화
+    </Button>
+  );
+}
+
+export function CustomerConsultationTimeline({ items = [], canUsePlanHga = false, onSyncPlanHga }) {
   return <div className="crm-customer-timeline" aria-label="최근 상담 내역">
     {!items.length && <p className="crm-customer-timeline-empty">등록된 상담 이력이 없습니다.</p>}
     {items.map(h => <article className="crm-customer-timeline-item" key={h.id}>
       <span className="crm-customer-timeline-dot" aria-hidden="true" />
-      <div className="crm-customer-timeline-content"><p>{h.content}</p><small>{[METHODS[h.method], RESULTS[h.result]].filter(Boolean).join(" · ")}</small>{h.contract_id && <Link to={`/crm/contracts/${h.contract_id}`}>관련 계약</Link>}</div>
+      <div className="crm-customer-timeline-content">
+        <p>{h.content}</p>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 2 }}>
+          <small>{[METHODS[h.method], RESULTS[h.result]].filter(Boolean).join(" · ")}</small>
+          <PlanHgaConsultationSyncBadge item={h} canUsePlanHga={canUsePlanHga} onSync={onSyncPlanHga} />
+        </div>
+        {h.contract_id && <Link to={`/crm/contracts/${h.contract_id}`}>관련 계약</Link>}
+      </div>
       <time dateTime={h.occurred_at}>{dateTime(h.occurred_at)}</time>
     </article>)}
   </div>;
@@ -52,8 +109,21 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [method, setMethod] = useState("PHONE");
   const [result, setResult] = useState("CONNECTED");
   const [note, setNote] = useState("");
+  const { user } = useAuth();
+  const canUsePlanHga = Boolean(user?.can_use_planhga);
+  const [planhgaStatus, setPlanHgaStatus] = useState(null);
+  const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
+  const [planhgaPullOpen, setPlanHgaPullOpen] = useState(false);
+  const [planhgaPushConsultation, setPlanHgaPushConsultation] = useState(null);
+  const [planhgaNotice, setPlanHgaNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!canUsePlanHga) return;
+    let active = true;
+    getPlanHgaStatus().then(s => { if (active) setPlanHgaStatus(s); }).catch(() => {});
+    return () => { active = false; };
+  }, [canUsePlanHga]);
   useEffect(() => {
     let active = true;
     crmGet(`/customers/${customer.id}`).then(c => {
@@ -75,8 +145,11 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
     setGroups(old => old.map(g => g.id === group.id ? updated : g));
   });
   const addNote = () => run(async () => {
-    await crmPost(`/customers/${customer.id}/consultations`, { occurred_at: new Date().toISOString(), method, result, content: note, contract_id: null });
+    const created = await crmPost(`/customers/${customer.id}/consultations`, { occurred_at: new Date().toISOString(), method, result, content: note, contract_id: null });
     const updated = await crmGet(`/customers/${customer.id}`); setHistory(updated.consultations || []); setNote("");
+    if (canUsePlanHga && planhgaStatus?.configured && created?.id) {
+      setPlanHgaPushConsultation(created);
+    }
   });
   const address = data && JSON.stringify(data.location) !== JSON.stringify(savedAddress.location)
     ? { state: "pending", label: "주소 변경사항 저장 필요" }
@@ -105,7 +178,11 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
           <CustomerField label="주민번호 앞 7자리" placeholder="850307-1" value={data.resident_number} inputProps={{ maxLength: 8 }} onChange={v => { set('resident_number', v); set('resident_number_manual', true); }} /><CustomerField label="상담 참고 월 보험료" placeholder="예: 월 25만원" value={data.premium_note} onChange={v => set('premium_note', v)} />
         </div></section>
         <section><div className="customer-popup-section-heading"><h3><Icon name="pin" />방문 주소 및 길찾기 좌표 설정</h3><span className="crm-customer-address-status" data-state={address.state}>{address.label}</span></div><LocationFields customerDesign compact value={data.location} onChange={v => set('location', v)} /><div className="crm-customer-form-grid"><CustomerField inputProps={{ "aria-label": "통화 가능 시간" }} placeholder="예: 평일 12~1시" value={data.call_preference} onChange={v => set('call_preference', v)} /><CustomerField inputProps={{ "aria-label": "방문 가능 시간" }} placeholder="예: 목요일 오후" value={data.visit_preference} onChange={v => set('visit_preference', v)} /></div></section>
-        <section><div className="customer-popup-section-heading"><h3><Icon name="message_plus" />상담 메모 및 최근 상담 이력</h3><small>최근 상담: {dateTime(history[0]?.occurred_at)}</small></div><details className="customer-ref-consultation-options"><summary>상담 방식·결과: {METHODS[method]} · {RESULTS[result]}</summary><div className="crm-customer-form-grid"><CustomerField label="상담 방식" options={METHODS} value={method} onChange={setMethod} /><CustomerField label="상담 결과" options={RESULTS} value={result} onChange={setResult} /></div></details><div className="crm-customer-note"><CustomerField multiline minRows={2} inputProps={{ "aria-label": "새 상담 내용" }} placeholder="새로운 상담 내용이나 보장 리모델링 포인트를 입력해 주세요." value={note} onChange={setNote} /><button type="button" disabled={busy || customer.archived || !note.trim()} onClick={addNote}>상담 일지<br />추가</button></div><CustomerConsultationTimeline items={history} /></section>
+        <section><div className="customer-popup-section-heading"><h3><Icon name="message_plus" />상담 메모 및 최근 상담 이력</h3><div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{canUsePlanHga && !customer.archived && <Button size="small" variant="outlined" onClick={() => setPlanHgaPullOpen(true)}><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>PlanHGA 불러오기<PlanHgaBetaBadge /></span></Button>}<small>최근 상담: {dateTime(history[0]?.occurred_at)}</small></div></div>{planhgaNotice && <p role="status" style={{ fontSize: 12, color: "#006E43", fontWeight: 700, margin: "4px 0 8px" }}>{planhgaNotice}</p>}<details className="customer-ref-consultation-options"><summary>상담 방식·결과: {METHODS[method]} · {RESULTS[result]}</summary><div className="crm-customer-form-grid"><CustomerField label="상담 방식" options={METHODS} value={method} onChange={setMethod} /><CustomerField label="상담 결과" options={RESULTS} value={result} onChange={setResult} /></div></details><div className="crm-customer-note"><CustomerField multiline minRows={2} inputProps={{ "aria-label": "새 상담 내용" }} placeholder="새로운 상담 내용이나 보장 리모델링 포인트를 입력해 주세요." value={note} onChange={setNote} /><button type="button" disabled={busy || customer.archived || !note.trim()} onClick={addNote}>상담 일지<br />추가</button></div><CustomerConsultationTimeline
+          items={history}
+          canUsePlanHga={canUsePlanHga && !customer.archived}
+          onSyncPlanHga={(item) => setPlanHgaPushConsultation(item)}
+        /></section>
         <section><h3><Icon name="clipboard" />보유 보험 계약<small>{contracts?.total ?? 0}건</small></h3><CustomerContractPreview contracts={contracts} customerId={customer.id} disabled={busy || customer.archived} onAdd={() => setContractFormOpen(true)} /></section>
       </>}
       <section><CustomerDocuments compact customerId={customer.id} disabled={customer.archived} onSaved={onSaved} /></section>
@@ -118,6 +195,51 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
         setContracts(refreshed.contracts);
       } catch (e) { setError(crmError(e)); }
     }} />}
+    {canUsePlanHga && <PlanHgaPullDialog
+      open={planhgaPullOpen}
+      customerId={customer.id}
+      customerName={customer.name}
+      onClose={() => setPlanHgaPullOpen(false)}
+      onStatusChange={setPlanHgaStatus}
+      onOpenSetup={() => setPlanHgaSetupOpen(true)}
+      onImported={async (res) => {
+        try {
+          const refreshed = await crmGet(`/customers/${customer.id}`);
+          setHistory(refreshed.consultations || []);
+        } catch (e) { setError(crmError(e)); }
+        setPlanHgaNotice(`PlanHGA에서 상담 이력 ${res?.imported_count || 0}건을 가져왔습니다.`);
+      }}
+    />}
+    {canUsePlanHga && <PlanHgaPushDialog
+      open={Boolean(planhgaPushConsultation)}
+      customerId={customer.id}
+      customerName={customer.name}
+      consultation={planhgaPushConsultation}
+      onClose={async () => {
+        setPlanHgaPushConsultation(null);
+        try {
+          const refreshed = await crmGet(`/customers/${customer.id}`);
+          setHistory(refreshed.consultations || []);
+        } catch {
+          /* ignore background refresh error on close */
+        }
+      }}
+      onStatusChange={setPlanHgaStatus}
+      onOpenSetup={() => setPlanHgaSetupOpen(true)}
+      onSynced={async (res) => {
+        setPlanHgaNotice(`PlanHGA(${res?.business_status_nm || ""})에 상담 내역을 동기화했습니다.`);
+        try {
+          const refreshed = await crmGet(`/customers/${customer.id}`);
+          setHistory(refreshed.consultations || []);
+        } catch (e) { setError(crmError(e)); }
+      }}
+    />}
+    {canUsePlanHga && <PlanHgaSetupDialog
+      open={planhgaSetupOpen}
+      status={planhgaStatus}
+      onClose={() => setPlanHgaSetupOpen(false)}
+      onStatusChange={setPlanHgaStatus}
+    />}
     <footer className="customer-popup-drawer-footer"><button type="button" disabled={busy} onClick={onDelete} className="customer-popup-delete"><Icon name="trash" />고객 삭제</button><div><button type="button" disabled={busy} onClick={onClose}>닫기</button><button type="button" disabled={busy || customer.archived || !data || !data.name.trim()} onClick={save} className="customer-popup-primary"><Icon name="check" />{busy ? "처리 중…" : "변경사항 저장"}</button></div></footer>
   </Drawer>;
 }

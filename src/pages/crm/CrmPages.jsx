@@ -6,7 +6,7 @@ import CustomerDocuments from "./CustomerDocuments";
 import { useCustomerSelection } from "./use-customer-selection";
 import useMediaQuery from "@mui/material/useMediaQuery";
 /* eslint-disable react/prop-types */
-import { CustomerDesignDrawer, CustomerConsultationTimeline, CustomerContractPreview } from "./CrmCustomerDesign";
+import { CustomerDesignDrawer, CustomerConsultationTimeline, CustomerContractPreview, PlanHgaConsultationSyncBadge } from "./CrmCustomerDesign";
 import ContractDesignIcon from "./ContractDesignIcon";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -31,10 +31,14 @@ import {
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import { crmGet, crmPost, crmPut, crmError, crmDeleteCustomers } from "@/services/crm-service";
 import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
+import { getPlanHgaStatus } from "@/services/planhga-service";
 import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
 import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
+import PlanHgaCustomerImportDialog from "./PlanHgaCustomerImportDialog";
+import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
 import { proposalFileUrl } from "@/services/proposal-service";
 import {
   useCrm,
@@ -155,6 +159,11 @@ export function CustomersPage() {
   );
   const [googleModal, setGoogleModal] = useState(null);
   const [googleStatus, setGoogleStatus] = useState(null);
+  const canUsePlanHga = Boolean(user?.can_use_planhga);
+  const [planhgaStatus, setPlanHgaStatus] = useState(null);
+  const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
+  const [planhgaImportOpen, setPlanHgaImportOpen] = useState(false);
+  const planhgaPromptChecked = useRef(false);
   const duplicateAliases = useCrm("/customers/duplicate-aliases");
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -162,6 +171,21 @@ export function CustomersPage() {
     if (!canUseGoogleContacts) return;
     getGoogleContactsStatus().then(setGoogleStatus).catch(() => {});
   }, [canUseGoogleContacts]);
+
+  useEffect(() => {
+    if (!canUsePlanHga) return;
+    getPlanHgaStatus()
+      .then((data) => {
+        setPlanHgaStatus(data);
+        if (!planhgaPromptChecked.current) {
+          planhgaPromptChecked.current = true;
+          if (!data.configured && !data.prompt_dismissed) {
+            setPlanHgaSetupOpen(true);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [canUsePlanHga]);
 
   useEffect(() => {
     const gcParam = searchParams.get("google_contacts");
@@ -250,6 +274,34 @@ export function CustomersPage() {
             >
               {googleStatus?.connected ? "구글 연락처 · 연동됨" : "구글 연락처"}
             </Button>
+          )}
+          {canUsePlanHga && (
+            <>
+              <Button
+                className={`crm-google-contacts-btn${planhgaStatus?.configured && planhgaStatus?.session_active ? " is-connected" : ""}`}
+                startIcon={<SyncRoundedIcon />}
+                onClick={() => setPlanHgaSetupOpen(true)}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  {planhgaStatus?.configured
+                    ? planhgaStatus?.session_active
+                      ? "PlanHGA · 연동됨"
+                      : "PlanHGA · 인증 필요"
+                    : "PlanHGA 연동"}
+                  <PlanHgaBetaBadge />
+                </span>
+              </Button>
+              <Button
+                className="crm-customer-group-button"
+                startIcon={<DownloadRoundedIcon />}
+                onClick={() => setPlanHgaImportOpen(true)}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  PlanH 고객 불러오기
+                  <PlanHgaBetaBadge />
+                </span>
+              </Button>
+            </>
           )}
           <Button className="crm-customer-group-button" startIcon={<ContractDesignIcon name="upload" />} onClick={() => setForm("import")}>자료 가져오기</Button>
           <Button className="crm-customer-primary" startIcon={<ContractDesignIcon name="user_plus" />} variant="contained" onClick={() => setForm("register")}>
@@ -365,6 +417,35 @@ export function CustomersPage() {
           }}
         />
       )}
+      {canUsePlanHga && (
+        <PlanHgaSetupDialog
+          open={planhgaSetupOpen}
+          status={planhgaStatus}
+          showDismissOption
+          onClose={() => setPlanHgaSetupOpen(false)}
+          onStatusChange={setPlanHgaStatus}
+        />
+      )}
+      {canUsePlanHga && (
+        <PlanHgaCustomerImportDialog
+          open={planhgaImportOpen}
+          status={planhgaStatus}
+          googleConnected={Boolean(canUseGoogleContacts && googleStatus?.connected)}
+          onClose={() => setPlanHgaImportOpen(false)}
+          onStatusChange={setPlanHgaStatus}
+          onOpenSetup={() => setPlanHgaSetupOpen(true)}
+          onImported={(res) => {
+            resource.reload();
+            groups.reload();
+            duplicateAliases.reload();
+            setActionNotice(`PlanHGA에서 ${res?.created_count || 0}명의 고객을 등록했습니다.`);
+          }}
+          onOpenGoogleContacts={(createdCustomers) => {
+            setPlanHgaImportOpen(false);
+            setGoogleModal({ customers: createdCustomers });
+          }}
+        />
+      )}
       <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
         onPrevious={resource.data?.items.indexOf(detail) > 0 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) - 1]) : undefined}
         onNext={detail && resource.data?.items.indexOf(detail) < resource.data?.items.length - 1 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) + 1]) : undefined} />
@@ -457,7 +538,7 @@ function TaskCard({ task: t, onEdit, customerLocation }) {
     </article>
   );
 }
-function Consultations({ customerId }) {
+function Consultations({ customerId, canUsePlanHga = false, onSyncPlanHga }) {
   const [page, setPage] = useState(1);
   const resource = useCrm(`/customers/${customerId}/consultations`, { page });
   return (
@@ -471,6 +552,7 @@ function Consultations({ customerId }) {
               <span className={`crm-detail-pill crm-detail-pill--${r.result === "CONNECTED" ? "active" : r.result === "REFUSED" || r.result === "WRONG_NUMBER" ? "danger" : "neutral"}`}>
                 {RESULTS[r.result]}
               </span>
+              <PlanHgaConsultationSyncBadge item={r} canUsePlanHga={canUsePlanHga} onSync={onSyncPlanHga} />
             </div>
             <time className="crm-detail-consultation-time">{dateTime(r.occurred_at)}</time>
           </div>
@@ -539,11 +621,24 @@ export function CustomerDetailPage() {
   const resource = useCrm(`/customers/${customerId}`);
   const c = resource.data;
   const hasCustomer = Boolean(c);
+  const { user } = useAuth();
+  const canUsePlanHga = Boolean(user?.can_use_planhga);
+  const [planhgaStatus, setPlanHgaStatus] = useState(null);
+  const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
+  const [planhgaPullOpen, setPlanHgaPullOpen] = useState(false);
+  const [planhgaPushConsultation, setPlanHgaPushConsultation] = useState(null);
+  const [planhgaDetailNotice, setPlanHgaDetailNotice] = useState("");
   const [tab, setTab] = useState(() => targetTab || "summary");
   const [editor, setEditor] = useState("");
   const [task, setTask] = useState(null);
+  const [planhgaSyncVersion, setPlanHgaSyncVersion] = useState(0);
   const tabsAnchorRef = useRef(null);
   const scrolledTabKeyRef = useRef("");
+
+  useEffect(() => {
+    if (!canUsePlanHga) return;
+    getPlanHgaStatus().then(setPlanHgaStatus).catch(() => {});
+  }, [canUsePlanHga]);
 
   useEffect(() => {
     if (targetTab) {
@@ -870,7 +965,11 @@ export function CustomerDetailPage() {
                       </Button>
                     </Stack>
                   </div>
-                  <CustomerConsultationTimeline items={(c.consultations || []).slice(0, 5)} />
+                  <CustomerConsultationTimeline
+                    items={(c.consultations || []).slice(0, 5)}
+                    canUsePlanHga={canUsePlanHga && !c.archived}
+                    onSyncPlanHga={(item) => setPlanHgaPushConsultation(item)}
+                  />
                 </Panel>
                 <Panel className="crm-customer-section-panel">
                   <div className="crm-customer-section-head">
@@ -933,20 +1032,42 @@ export function CustomerDetailPage() {
                   <p>전화·방문·메시지 상담 기록 전체</p>
                 </div>
                 {!c.archived && (
-                  <Button
-                    size="small"
-                    variant="contained"
-                    className="crm-customer-primary"
-                    startIcon={<ContractDesignIcon name="message_plus" />}
-                    onClick={() => setEditor("consultation")}
-                  >
-                    상담 기록 등록
-                  </Button>
+                  <Stack direction="row" gap={1} flexWrap="wrap">
+                    {canUsePlanHga && (
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<SyncRoundedIcon />}
+                        onClick={() => setPlanHgaPullOpen(true)}
+                      >
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                          PlanHGA 상담 이력 불러오기
+                          <PlanHgaBetaBadge />
+                        </span>
+                      </Button>
+                    )}
+                    <Button
+                      size="small"
+                      variant="contained"
+                      className="crm-customer-primary"
+                      startIcon={<ContractDesignIcon name="message_plus" />}
+                      onClick={() => setEditor("consultation")}
+                    >
+                      상담 기록 등록
+                    </Button>
+                  </Stack>
                 )}
               </div>
+              {planhgaDetailNotice && (
+                <Alert severity="success" onClose={() => setPlanHgaDetailNotice("")} sx={{ mb: 1.5 }}>
+                  {planhgaDetailNotice}
+                </Alert>
+              )}
               <Consultations
-                key={JSON.stringify(c.consultations.map((r) => r.id))}
+                key={`${planhgaSyncVersion}-${JSON.stringify(c.consultations.map((r) => r.id))}`}
                 customerId={c.id}
+                canUsePlanHga={canUsePlanHga && !c.archived}
+                onSyncPlanHga={(item) => setPlanHgaPushConsultation(item)}
               />
             </Panel>
           )}
@@ -1075,8 +1196,11 @@ export function CustomerDetailPage() {
               customerName={c.name}
               onClose={() => setEditor("")}
               onSave={async (data) => {
-                await crmPost(`/customers/${c.id}/consultations`, data);
+                const created = await crmPost(`/customers/${c.id}/consultations`, data);
                 resource.reload();
+                if (canUsePlanHga && planhgaStatus?.configured && created?.id) {
+                  setPlanHgaPushConsultation(created);
+                }
               }}
             />
           )}
@@ -1110,6 +1234,48 @@ export function CustomerDetailPage() {
               customers={[c]}
               onClose={() => setEditor("")}
               onDone={() => navigate("/crm/customers", { replace: true })}
+            />
+          )}
+          {canUsePlanHga && (
+            <PlanHgaPullDialog
+              open={planhgaPullOpen}
+              customerId={c.id}
+              customerName={c.name}
+              onClose={() => setPlanHgaPullOpen(false)}
+              onStatusChange={setPlanHgaStatus}
+              onOpenSetup={() => setPlanHgaSetupOpen(true)}
+              onImported={(res) => {
+                resource.reload();
+                setPlanHgaDetailNotice(`PlanHGA에서 상담 이력 ${res?.imported_count || 0}건을 가져왔습니다.`);
+              }}
+            />
+          )}
+          {canUsePlanHga && (
+            <PlanHgaPushDialog
+              open={Boolean(planhgaPushConsultation)}
+              customerId={c.id}
+              customerName={c.name}
+              consultation={planhgaPushConsultation}
+              onClose={() => {
+                setPlanHgaPushConsultation(null);
+                setPlanHgaSyncVersion((v) => v + 1);
+                resource.reload();
+              }}
+              onStatusChange={setPlanHgaStatus}
+              onOpenSetup={() => setPlanHgaSetupOpen(true)}
+              onSynced={(res) => {
+                setPlanHgaSyncVersion((v) => v + 1);
+                resource.reload();
+                setPlanHgaDetailNotice(`PlanHGA(${res?.business_status_nm || ""})에 상담 내역을 동기화했습니다.`);
+              }}
+            />
+          )}
+          {canUsePlanHga && (
+            <PlanHgaSetupDialog
+              open={planhgaSetupOpen}
+              status={planhgaStatus}
+              onClose={() => setPlanHgaSetupOpen(false)}
+              onStatusChange={setPlanHgaStatus}
             />
           )}
         </>

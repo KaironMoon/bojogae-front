@@ -13,6 +13,7 @@ import {
 import { requestOwnPasswordReset } from "@/services/group-service";
 import PlanSection from "@/pages/profile/PlanSection";
 import SocialConnections from "./SocialConnections";
+import PlanHgaConnectionSection from "./PlanHgaConnectionSection";
 import ReferralSection from "@/pages/profile/ReferralSection";
 import {
   disableBrowserPush,
@@ -274,7 +275,7 @@ function ProfilePage() {
     pushState,pushBusy,balance,billingRevision,modal,setModal,closeModal,navigate,gaOpen,setGaOpen,gaOptions,gaError,gaIndex,gaKeyDown,selectGa,
     openBilling:()=>setModal('billing'), confirmPush:async()=>{await changePushSubscription();},
     saveDisabled:saving || !profile.name.trim() || !profile.affiliation.trim() || !/^\+?[\d\s()-]{8,30}$/.test(profile.phone.trim()),
-    extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}</>};
+    extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}</>};
   return <><div className="profile-design profile-page"><ProfileReference vm={vm}/></div>
     <Dialog open={Boolean(modal)} onClose={closeModal} maxWidth={false} aria-label={{email:'새 이메일 주소 인증 및 변경',push:'브라우저 알림/푸시 알림 설정',billing:'월간 구독권 · 결제수단 관리',withdraw:'회원 탈퇴 확인'}[modal]} slotProps={{paper:{className:`profile-design profile-modal ${modal === 'billing' ? 'profile-billing-modal' : ''}`}}}>
       {modal === 'email' && <EmailReference vm={vm}/>}
