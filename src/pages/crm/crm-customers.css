@@ -342,15 +342,24 @@ button.crm-customer-address-status { cursor:pointer; }
 /* 내고객: filters, group bar and responsive list */
 .crm-customers-workspace { min-width:0; }
 .crm-customers-workspace .customer-ref-header { background:#fff; border:1px solid #e6eaee; border-radius:20px; }
+.crm-customers-workspace .customer-ref-header--mobile-detail { margin-bottom:0; padding:12px 14px; border-radius:14px; box-shadow:none; }
+.crm-customers-workspace .customer-ref-header--mobile-detail .crm-customer-header-badges { margin-bottom:6px; }
 .crm-customers-workspace .crm-customer-switches { padding:4px 12px; }
 .crm-customers-workspace .crm-customer-switches>div:first-child { border:0; padding:0; }
+.crm-customer-controls-row { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:12px; align-items:stretch; margin-bottom:12px; }
+.crm-customer-controls-row .crm-customer-filters.MuiPaper-root { margin-bottom:0; min-width:0; }
 .crm-customers-workspace .crm-customer-filter-grid { display:flex; flex-direction:column; align-items:stretch; }
 .customer-filter-search-row { display:flex; align-items:center; gap:8px; min-width:0; }
 .customer-filter-search-row .crm-customer-search { flex:1; min-width:0; }
 .customer-filter-search-row .customer-filter-toggle.MuiButton-root { display:none; }
 .customer-detailed-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.crm-customer-controls-row .customer-detailed-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .customer-group-bar { padding:12px 16px; background:#fff; border:1px solid #e6eaee; border-radius:20px; margin-bottom:12px; font-size:13px; }
+.crm-customer-controls-row .customer-group-bar { margin-bottom:0; min-width:0; padding:16px; box-shadow:0 2px 10px #12131408; display:flex; flex-direction:column; }
+.customer-group-bar-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.customer-group-bar-head .crm-customer-group-button.MuiButton-root { padding:5px 10px; font-size:11px; border-radius:999px; }
 .customer-group-bar .crm-customer-group-pills { margin-top:6px; }
+.crm-customer-controls-row .customer-group-bar .crm-customer-group-pills { margin-top:10px; align-content:flex-start; }
 .customer-group-bar .crm-customer-group-pills .MuiButton-root { max-width:100%; overflow-wrap:anywhere; }
 .customer-group-bar .crm-customer-group-pills [aria-pressed=true] { outline:2px solid var(--group-ink,#121314); outline-offset:-2px; }
 .customer-list-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
@@ -410,6 +419,10 @@ button.crm-customer-address-status { cursor:pointer; }
 .customer-list-card[data-selected] { border-color:#6ee7b7; }
 @media (max-width:1000px) {
  .customer-detailed-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:899.95px) {
+ .crm-customer-controls-row { grid-template-columns:minmax(0,1fr); }
+ .crm-customer-controls-row .customer-group-bar { display:none; }
 }
 @media (max-width:767px) {
  .customer-filter-search-row .customer-filter-toggle.MuiButton-root { display:inline-flex; white-space:nowrap; flex-shrink:0; padding:6px; }

@@ -318,29 +318,33 @@ export function CustomersPage() {
         <section className="crm-customer-map"><CrmMap /></section>
       ) : (
         <>
-          <Panel className="crm-customer-filters">
-            <Box component="form" className="crm-customer-filter-grid" onSubmit={e => { e.preventDefault(); setSearch(q); setPage(1); }}>
-              <div className="customer-filter-search-row">
-              <div className="crm-customer-search"><ContractDesignIcon name="search" /><CustomerField id=":r1ea:" inputProps={{ "aria-label": "이름·카톡대화명·연락처·주소·메모 검색" }} placeholder="이름·카톡대화명·연락처·주소·메모 검색" value={q} onChange={setQ} /><Button type="submit">검색</Button></div>
-                <Button className="customer-filter-toggle" type="button" aria-controls="customer-detailed-filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>필터 {filtersOpen ? "▲" : "▼"}</Button>
+          <div className="crm-customer-controls-row">
+            <Panel className="crm-customer-filters">
+              <Box component="form" className="crm-customer-filter-grid" onSubmit={e => { e.preventDefault(); setSearch(q); setPage(1); }}>
+                <div className="customer-filter-search-row">
+                <div className="crm-customer-search"><ContractDesignIcon name="search" /><CustomerField id=":r1ea:" inputProps={{ "aria-label": "이름·카톡대화명·연락처·주소·메모 검색" }} placeholder="이름·카톡대화명·연락처·주소·메모 검색" value={q} onChange={setQ} /><Button type="submit">검색</Button></div>
+                  <Button className="customer-filter-toggle" type="button" aria-controls="customer-detailed-filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>필터 {filtersOpen ? "▲" : "▼"}</Button>
+                </div>
+                <div id="customer-detailed-filters" className="customer-detailed-filters" data-open={filtersOpen}>
+                <CustomerField id=":r1ec:" inputProps={{ "aria-label": "상담 단계" }} SelectProps={{ displayEmpty: true }} value={stage} options={{ "": "상담 단계: 전체", ...STAGES }} onChange={v => { setStage(v); setPage(1); }} />
+                <CustomerField id=":r1ee:" inputProps={{ "aria-label": "보기" }} value={allCustomers ? "ALL" : archived ? "ARCHIVED" : missing ? "MISSING" : unconfirmed ? "UNCONFIRMED" : "ACTIVE"} options={{ ACTIVE: "보기: 관리 고객", ARCHIVED: "보관된 고객", ALL: "전체 고객", MISSING: "위치 미등록", UNCONFIRMED: "미확정 주소만 보기" }} onChange={v => { setAllCustomers(v === "ALL"); setArchived(v === "ARCHIVED"); setMissing(v === "MISSING"); setUnconfirmed(v === "UNCONFIRMED"); setPage(1); }} />
+                <CustomerField id=":r1eg:" inputProps={{ "aria-label": "태그" }} placeholder="#태그 (예: 현대홈쇼핑, 지점장)" value={tag} onChange={v => { setTag(v); setPage(1); }} />
+                <CustomerField id=":r1eh:" inputProps={{ "aria-label": "계약 보유" }} SelectProps={{ displayEmpty: true }} value={hasContract} options={{ "": "계약 보유: 전체", true: "계약 보유 (1건 이상)", false: "미보유 (0건)" }} onChange={v => { setHasContract(v); setPage(1); }} />
+                </div>
+              </Box>
+            </Panel>
+            <section className="customer-group-bar" aria-label="고객 그룹 필터">
+              <div className="customer-group-bar-head">
+                <strong>고객 그룹</strong>
+                <Button className="crm-customer-group-button" startIcon={<ContractDesignIcon name="folder" />} onClick={() => setGroupTargets([])}>고객 그룹 관리</Button>
               </div>
-              <div id="customer-detailed-filters" className="customer-detailed-filters" data-open={filtersOpen}>
-              <CustomerField id=":r1ec:" inputProps={{ "aria-label": "상담 단계" }} SelectProps={{ displayEmpty: true }} value={stage} options={{ "": "상담 단계: 전체", ...STAGES }} onChange={v => { setStage(v); setPage(1); }} />
-              <CustomerField id=":r1ee:" inputProps={{ "aria-label": "보기" }} value={allCustomers ? "ALL" : archived ? "ARCHIVED" : missing ? "MISSING" : unconfirmed ? "UNCONFIRMED" : "ACTIVE"} options={{ ACTIVE: "보기: 관리 고객", ARCHIVED: "보관된 고객", ALL: "전체 고객", MISSING: "위치 미등록", UNCONFIRMED: "미확정 주소만 보기" }} onChange={v => { setAllCustomers(v === "ALL"); setArchived(v === "ARCHIVED"); setMissing(v === "MISSING"); setUnconfirmed(v === "UNCONFIRMED"); setPage(1); }} />
-              <CustomerField id=":r1eg:" inputProps={{ "aria-label": "태그" }} placeholder="#태그 (예: 현대홈쇼핑, 지점장)" value={tag} onChange={v => { setTag(v); setPage(1); }} />
-              <CustomerField id=":r1eh:" inputProps={{ "aria-label": "계약 보유" }} SelectProps={{ displayEmpty: true }} value={hasContract} options={{ "": "계약 보유: 전체", true: "계약 보유 (1건 이상)", false: "미보유 (0건)" }} onChange={v => { setHasContract(v); setPage(1); }} />
+              <div className="crm-customer-group-pills">
+                <Button aria-pressed={!groupId} onClick={() => { setGroupId(""); setPage(1); }}>전체 고객</Button>
+                {groups.data?.items?.map(g => <Button key={g.id} aria-pressed={groupId === g.id} data-group-color={g.color || "green"} onClick={() => { setGroupId(g.id); setPage(1); }}>{g.name} {g.customer_count}명</Button>)}
               </div>
-            </Box>
-          </Panel>
-          <section className="customer-group-bar" aria-label="고객 그룹 필터">
-            <strong>고객 그룹</strong>
-            <div className="crm-customer-group-pills">
-              <Button aria-pressed={!groupId} onClick={() => { setGroupId(""); setPage(1); }}>전체 고객</Button>
-              {groups.data?.items?.map(g => <Button key={g.id} aria-pressed={groupId === g.id} data-group-color={g.color || "green"} onClick={() => { setGroupId(g.id); setPage(1); }}>{g.name} {g.customer_count}명</Button>)}
-              <Button className="crm-customer-group-button" startIcon={<ContractDesignIcon name="folder" />} onClick={() => setGroupTargets([])}>고객 그룹 관리</Button>
-            </div>
-            {groups.error && <Alert severity="warning">{groups.error}</Alert>}
-          </section>
+              {groups.error && <Alert severity="warning">{groups.error}</Alert>}
+            </section>
+          </div>
           <div className="customer-list-toolbar">
             <CustomerPageSize value={pageSize} onChange={v => { setPageSize(v); setPage(1); clearSelection(); }} />
             <div className="crm-customer-density"><ToggleButtonGroup exclusive size="small" value={cards ? "cards" : "table"} aria-label="리스트 뷰 전환" onChange={(_, v) => { if (v) setDensity(v); }}>

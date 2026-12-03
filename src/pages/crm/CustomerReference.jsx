@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useId } from "react";
-import { Box, Dialog } from "@mui/material";
+import { Box, Dialog, useMediaQuery } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import MobileCollapsibleInfo from "@/components/MobileCollapsibleInfo";
 import Icon from "./ContractDesignIcon";
@@ -24,15 +25,26 @@ export function CustomerField({ id, label, labelAside, inputAside, value, onChan
 }
 
 export function CustomerWorkspace({ title, description, badges, actions, children }) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const hasMobileDetail = Boolean(badges || description);
   return <div className="customer-ref-workspace">
     <MobileCollapsibleInfo title={title} badge="CRM">
-      <header className="customer-ref-header ns-card">
-        <div>{badges}<div className="customer-ref-heading"><h1>{title}</h1><p>{description}</p></div></div>
-        <div className="customer-ref-header-actions">{actions}</div>
-      </header>
+      {(!isMobile || hasMobileDetail) && (
+        <header className={`customer-ref-header ns-card${isMobile ? " customer-ref-header--mobile-detail" : ""}`}>
+          <div>
+            {badges}
+            <div className="customer-ref-heading">
+              {!isMobile && <h1>{title}</h1>}
+              {description && <p>{description}</p>}
+            </div>
+          </div>
+          {!isMobile && <div className="customer-ref-header-actions">{actions}</div>}
+        </header>
+      )}
     </MobileCollapsibleInfo>
-    {actions && (
-      <Box sx={{ display: { xs: "flex", md: "none" }, gap: 1, flexWrap: "wrap", mb: 1.5 }}>
+    {isMobile && actions && (
+      <Box className="customer-ref-mobile-actions" sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1.5 }}>
         {actions}
       </Box>
     )}
