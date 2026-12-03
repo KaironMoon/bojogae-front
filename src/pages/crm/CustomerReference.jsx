@@ -24,26 +24,35 @@ export function CustomerField({ id, label, labelAside, inputAside, value, onChan
   </div>;
 }
 
-export function CustomerWorkspace({ title, description, badges, actions, children }) {
+export function CustomerWorkspace({ title, description, badges, actions, collapseActionsOnMobile = false, children }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-  const hasMobileDetail = Boolean(badges || description);
+  const showMobileActionsInDetail = Boolean(isMobile && collapseActionsOnMobile && actions);
+  const hasHeadingContent = Boolean(!isMobile || badges || description);
+  const hasMobileDetail = Boolean(badges || description || showMobileActionsInDetail);
   return <div className="customer-ref-workspace">
     <MobileCollapsibleInfo title={title} badge="CRM">
       {(!isMobile || hasMobileDetail) && (
         <header className={`customer-ref-header ns-card${isMobile ? " customer-ref-header--mobile-detail" : ""}`}>
-          <div>
-            {badges}
-            <div className="customer-ref-heading">
-              {!isMobile && <h1>{title}</h1>}
-              {description && <p>{description}</p>}
+          {hasHeadingContent && (
+            <div>
+              {badges}
+              <div className="customer-ref-heading">
+                {!isMobile && <h1>{title}</h1>}
+                {description && <p>{description}</p>}
+              </div>
             </div>
-          </div>
-          {!isMobile && <div className="customer-ref-header-actions">{actions}</div>}
+          )}
+          {!isMobile && actions && <div className="customer-ref-header-actions">{actions}</div>}
+          {showMobileActionsInDetail && (
+            <div className={`customer-ref-mobile-actions customer-ref-mobile-actions--collapsed${hasHeadingContent ? " has-heading" : ""}`}>
+              {actions}
+            </div>
+          )}
         </header>
       )}
     </MobileCollapsibleInfo>
-    {isMobile && actions && (
+    {isMobile && !collapseActionsOnMobile && actions && (
       <Box className="customer-ref-mobile-actions" sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1.5 }}>
         {actions}
       </Box>

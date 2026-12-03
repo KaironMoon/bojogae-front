@@ -342,8 +342,10 @@ button.crm-customer-address-status { cursor:pointer; }
 /* 내고객: filters, group bar and responsive list */
 .crm-customers-workspace { min-width:0; }
 .crm-customers-workspace .customer-ref-header { background:#fff; border:1px solid #e6eaee; border-radius:20px; }
-.crm-customers-workspace .customer-ref-header--mobile-detail { margin-bottom:0; padding:12px 14px; border-radius:14px; box-shadow:none; }
+.crm-customers-workspace .customer-ref-header--mobile-detail { margin-bottom:0; padding:12px 14px; border-radius:14px; box-shadow:none; gap:12px; }
 .crm-customers-workspace .customer-ref-header--mobile-detail .crm-customer-header-badges { margin-bottom:6px; }
+.crm-customers-workspace .customer-ref-mobile-actions--collapsed { display:flex; flex-wrap:wrap; gap:8px; }
+.crm-customers-workspace .customer-ref-mobile-actions--collapsed.has-heading { padding-top:10px; border-top:1px solid #f1f5f9; }
 .crm-customers-workspace .crm-customer-switches { padding:4px 12px; }
 .crm-customers-workspace .crm-customer-switches>div:first-child { border:0; padding:0; }
 .crm-customer-controls-row { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:12px; align-items:stretch; margin-bottom:12px; }
