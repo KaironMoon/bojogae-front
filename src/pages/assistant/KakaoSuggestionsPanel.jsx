@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
@@ -10,6 +10,7 @@ import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import ShuffleRoundedIcon from "@mui/icons-material/ShuffleRounded";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
 import {
@@ -28,6 +29,7 @@ import {
 } from "@mui/material";
 
 import { assistantApi, extractAssistantError } from "@/services/assistant-service";
+import { createTalkComposeHandoff, launchBojogaeTalk, talkComposeError } from "@/services/talk-compose";
 
 export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWithAi, onNotify }) {
   const navigate = useNavigate();
@@ -47,6 +49,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     cache_key: "",
   });
   const [copiedId, setCopiedId] = useState("");
+  const [sendingTalkId, setSendingTalkId] = useState("");
   const [randomSeed, setRandomSeed] = useState(0);
   const [randomMode, setRandomMode] = useState(false);
   const [liveOnly, setLiveOnly] = useState(false);
@@ -102,6 +105,20 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     }
   };
 
+  const handleSendToTalk = async (item) => {
+    if (sendingTalkId) return;
+    setSendingTalkId(item.id);
+    try {
+      const handoff = await createTalkComposeHandoff({ text: item.body, title: item.title });
+      launchBojogaeTalk(handoff.launch_url);
+      onNotify?.("success", "보조개톡으로 문구를 전달했습니다. 앱이 열리지 않으면 설치형 보조개톡을 먼저 설치해 주세요.");
+    } catch (err) {
+      onNotify?.("error", talkComposeError(err));
+    } finally {
+      setSendingTalkId("");
+    }
+  };
+
   const handleAiRefresh = async () => {
     setRefreshing(true);
     try {
@@ -141,6 +158,20 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
             <Typography sx={{ fontSize: 13, color: "#006E43", mt: 0.3 }}>
               오늘 날짜·실시간 서울 날씨·보조개 업계소식·최신 뉴스를 기준으로 오늘 상황에 맞는 문구만 골라 추천합니다.
             </Typography>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
+              <Typography sx={{ fontSize: 12, color: "#065F46", fontWeight: 600 }}>
+                보조개톡(설치형)이 PC에 설치되어 있으면 메시지 작성창으로 바로 전달됩니다.
+              </Typography>
+              <Button
+                component={Link}
+                to="/talk/download"
+                size="small"
+                variant="text"
+                sx={{ minWidth: 0, p: 0, fontSize: 12, fontWeight: 800, color: "#075A3E", textDecoration: "underline" }}
+              >
+                설치형 다운로드
+              </Button>
+            </Stack>
           </Box>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <ToggleButtonGroup
@@ -431,7 +462,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                     {item.body}
                   </Box>
                 </Box>
-                <Stack direction="row" spacing={1} justifyContent="flex-end">
+                <Stack direction="row" spacing={1} justifyContent="flex-end" flexWrap="wrap" useFlexGap>
                   <Button
                     size="small"
                     variant="outlined"
@@ -439,6 +470,16 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                     onClick={() => handleCopy(item)}
                   >
                     {isCopied ? "복사됨" : "문구 복사"}
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    color="primary"
+                    startIcon={sendingTalkId === item.id ? <CircularProgress size={14} /> : <SendRoundedIcon />}
+                    disabled={Boolean(sendingTalkId)}
+                    onClick={() => handleSendToTalk(item)}
+                  >
+                    {sendingTalkId === item.id ? "전달 중…" : "보조개톡으로 보내기"}
                   </Button>
                   <Button
                     size="small"

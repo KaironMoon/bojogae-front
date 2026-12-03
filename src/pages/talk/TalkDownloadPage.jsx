@@ -4,7 +4,6 @@ import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineR
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import LaptopWindowsRoundedIcon from "@mui/icons-material/LaptopWindowsRounded";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import {
@@ -23,13 +22,12 @@ const sectionTitle = { fontSize: { xs: 23, sm: 27 }, fontWeight: 800, letterSpac
 const securityCases = [
   { id: "browser", label: "브라우저 다운로드 경고", summary: "공식 페이지에서 받기 시작한 파일인지 확인하세요. 브라우저가 보관 옵션을 제공하면 저장한 뒤 파일 이름과 SHA-256을 확인하세요." },
   { id: "installer", label: "설치형 EXE 차단 해제", summary: "다운로드한 EXE를 우클릭하고 속성 → 일반을 여세요. 하단에 ‘차단 해제’가 표시되면 체크하고 적용 → 확인을 누른 뒤 EXE를 실행하세요." },
-  { id: "portable", label: "무설치형 ZIP 차단 해제", summary: "ZIP을 ‘모두 추출’한 뒤, 나온 bojogaetalk.exe를 우클릭하세요. 속성 → 일반에서 ‘차단 해제’가 보이면 체크하고 적용 → 확인을 누른 뒤 실행하세요." },
   { id: "smartscreen", label: "SmartScreen 실행 경고", summary: "‘Windows에서 PC를 보호했습니다’ 화면에서 ‘추가 정보’를 누르세요. 앱 이름이 내려받은 파일과 일치하고 ‘실행’이 표시되면 선택하세요." },
   { id: "blocked", label: "실행 버튼이 없거나 백신이 차단한 경우", summary: "회사 PC의 보안 정책, Smart App Control 또는 백신이 차단할 수 있습니다. 경고 화면을 기록하고 PC 관리자나 보조개에 문의하세요." },
 ];
 const faq = [
   ["다운로드가 중단되거나 파일이 보이지 않아요", "브라우저의 다운로드 목록에서 중단 사유를 확인하고, 공식 다운로드 페이지에서 다시 받아 보세요. 악성 소프트웨어나 원치 않는 앱으로 탐지됐다면 Windows 보안 → 보호 기록에서 탐지 이름을 확인하고 문의해 주세요."],
-  ["압축을 풀었는데 앱이 열리지 않아요", "Windows 10/11 64비트와 .NET Framework 4.8이 필요합니다. 무설치형은 ZIP을 쓰기 가능한 폴더에 모두 풀고, support 폴더가 bojogaetalk.exe 옆에 있는 상태로 실행하세요. 압축 오류가 나면 동일 버전 ZIP의 SHA-256을 확인하세요."],
+  ["설치했는데 앱이 열리지 않아요", "Windows 10/11 64비트와 .NET Framework 4.8이 필요합니다. 설치 파일의 SHA-256을 확인한 뒤 다시 설치하고, 시작 메뉴 → 보조개톡의 ‘보조개톡 실행 문제 해결’을 실행해 보세요."],
   ["보조개 계정으로 로그인할 수 없어요", "개인·단체 계정 유형을 확인하고 보조개톡 앱에서 로그인을 다시 시작하세요. 브라우저에서 로그인한 뒤 앱으로 돌아오세요. 요청이 만료됐거나 브라우저 창을 닫았다면 앱에서 새 로그인 요청을 만들면 됩니다."],
   ["PC 카카오톡이 연결되지 않거나 친구가 안 보여요", "같은 Windows 사용자로 PC 카카오톡을 실행하고 로그인한 뒤, 보조개톡의 ‘친구 전체 갱신’을 누르세요. 첫 갱신에는 최대 3분이 걸릴 수 있습니다. 열린 채팅방을 대상으로 사용할 때는 해당 방을 별도 창으로 열어 두세요."],
   ["발송이 실패했거나 예약 발송이 보류됐어요", "PC가 절전 상태였는지, 보조개톡과 PC 카카오톡이 실행 중이고 로그인돼 있는지 확인하세요. 재시도 전에 보조개톡 발송 이력과 실제 카카오톡 채팅방에서 전송 여부를 확인해 주세요."],
@@ -38,20 +36,20 @@ const faq = [
 function ReleaseFiles({ release }) {
   return (
     <Stack spacing={2}>
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))" }, gap: 2 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "1fr", gap: 2 }}>
         {talkReleaseFiles.map(({ kind, label, extension, description }) => {
-          const file = release.files[kind];
-          const Icon = kind === "installer" ? LaptopWindowsRoundedIcon : Inventory2OutlinedIcon;
+          const file = release.files?.[kind];
+          if (!file) return null;
           return (
             <Paper key={kind} variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3, minWidth: 0 }}>
               <Stack spacing={1.5}>
                 <Stack direction="row" alignItems="center" gap={1}>
-                  <Icon color="primary" aria-hidden="true" />
+                  <LaptopWindowsRoundedIcon color="primary" aria-hidden="true" />
                   <Typography component="h3" fontSize={18} fontWeight={800}>{label}</Typography>
                   <Typography color="text.secondary" variant="caption">{extension} · {formatTalkFileSize(file.size)}</Typography>
                 </Stack>
                 <Typography variant="body2" color="text.secondary">{description}</Typography>
-                <Button variant={kind === "installer" ? "contained" : "outlined"}
+                <Button variant="contained"
                   href={talkDownloadUrl(release.id, kind)} startIcon={<DownloadRoundedIcon />}
                   aria-label={`${release.version} ${label} 다운로드`} sx={{ alignSelf: "flex-start" }}>
                   {label} 다운로드

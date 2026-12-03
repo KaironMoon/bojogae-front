@@ -41,7 +41,7 @@ import {
   AdminStatGrid,
 } from "./components/AdminPageShell";
 
-const EMPTY = { version: "", notes: "", is_public: false, installer: null, portable: null };
+const EMPTY = { version: "", notes: "", is_public: false, installer: null };
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 export default function TalkReleasesPage() {
@@ -133,7 +133,7 @@ export default function TalkReleasesPage() {
         icon={ChatBubbleOutlineRoundedIcon}
         badge={items ? `총 ${items.length}개` : undefined}
         title="보조개톡 배포 관리"
-        description="보조개톡 설치 파일과 무설치형 패키지를 등록하고 사용자 공개 여부를 제어합니다."
+        description="보조개톡 Windows 설치 파일(EXE)을 등록하고 사용자 공개 여부를 제어합니다."
         actions={(
           <>
             <Button component={Link} to="/talk/download" size="small" variant="outlined" endIcon={<OpenInNewRoundedIcon />}>
@@ -184,14 +184,18 @@ export default function TalkReleasesPage() {
                     <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: "pre-wrap" }}>{item.notes}</Typography>
                   )}
                   <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ pt: 0.25 }}>
-                    {talkReleaseFiles.map(({ kind, label }) => (
-                      <Chip
-                        key={kind}
-                        size="small"
-                        variant="outlined"
-                        label={`${label}: ${item.files[kind].filename} (${formatTalkFileSize(item.files[kind].size)})`}
-                      />
-                    ))}
+                    {talkReleaseFiles.map(({ kind, label }) => {
+                      const file = item.files?.[kind];
+                      if (!file) return null;
+                      return (
+                        <Chip
+                          key={kind}
+                          size="small"
+                          variant="outlined"
+                          label={`${label}: ${file.filename} (${formatTalkFileSize(file.size)})`}
+                        />
+                      );
+                    })}
                   </Stack>
                 </Stack>
                 <Stack direction="row" spacing={1} sx={{ flexShrink: 0, alignSelf: { xs: "flex-end", sm: "center" } }}>
@@ -257,7 +261,7 @@ export default function TalkReleasesPage() {
                     <Typography variant="subtitle2" fontWeight={750}>{label} ({extension})</Typography>
                     {editing ? (
                       <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2, bgcolor: "#F8FAFC" }}>
-                        <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>{editing.files[kind].filename}</Typography>
+                        <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>{editing.files?.[kind]?.filename || "-"}</Typography>
                       </Paper>
                     ) : (
                       <FileDropZone
@@ -273,7 +277,7 @@ export default function TalkReleasesPage() {
                 ))}
               </Stack>
               <Typography variant="caption" color="text.secondary">
-                {editing ? "배포 파일을 바꾸려면 새 버전을 등록해 주세요." : "무설치형 ZIP에는 bojogaetalk.exe와 support 폴더를 함께 넣어 주세요."}
+                {editing ? "배포 파일을 바꾸려면 새 버전을 등록해 주세요." : "Windows 64비트 설치 파일(EXE)을 선택해 주세요."}
               </Typography>
               <FormControlLabel
                 label="다운로드 페이지에 공개"
@@ -283,7 +287,7 @@ export default function TalkReleasesPage() {
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
             <Button disabled={busy} onClick={() => reset()}>취소</Button>
-            <Button type="submit" variant="contained" disabled={busy || (!editing && (!draft.installer || !draft.portable || !draft.version))}>
+            <Button type="submit" variant="contained" disabled={busy || (!editing && (!draft.installer || !draft.version))}>
               {busy && togglingId === null ? "저장 중…" : "저장"}
             </Button>
           </DialogActions>

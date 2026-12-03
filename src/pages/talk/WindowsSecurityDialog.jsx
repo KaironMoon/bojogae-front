@@ -27,8 +27,8 @@ function Figure({ caption, children }) {
   );
 }
 
-function PropertiesExample({ portable }) {
-  const filename = portable ? "bojogaetalk.exe" : "bojogaetalk-setup.exe";
+function PropertiesExample() {
+  const filename = "bojogaetalk-setup.exe";
   return (
     <Figure caption="화면 예시 · 속성의 일반 탭에서 ‘차단 해제’ 체크">
       <Box sx={{ ...windowStyle, color: "#172333", bgcolor: "#f7f8fa" }}>
@@ -82,24 +82,22 @@ function SmartScreenExample({ expanded }) {
   );
 }
 
-function FileUnblockGuide({ portable }) {
+function FileUnblockGuide() {
   return (
     <>
       <Alert severity="info">보조개 공식 페이지에서 받은 파일의 SHA-256이 일치하는지 먼저 확인하세요.</Alert>
       <Box component="ol" sx={{ pl: 2.5, my: 0, "& li + li": { mt: 0.75 } }}>
-        {portable && <li><Typography variant="body2">다운로드한 ZIP을 우클릭하고 <strong>모두 추출</strong>을 선택합니다. 압축을 푼 폴더를 엽니다.</Typography></li>}
         <li>
           <Typography variant="body2">
-            {portable ? <>압축을 푼 폴더의 <strong>bojogaetalk.exe</strong>를</> : "다운로드한 설치형 EXE를"} 우클릭하고 <strong>속성</strong>을 엽니다.
+            다운로드한 설치형 EXE를 우클릭하고 <strong>속성</strong>을 엽니다.
           </Typography>
         </li>
         <li>
           <Typography variant="body2"><strong>일반</strong> 탭 아래의 보안 영역에서 <strong>차단 해제</strong>를 체크하고 <strong>적용 → 확인</strong>을 누릅니다. 항목이 없으면 다음 단계로 넘어갑니다.</Typography>
-          <PropertiesExample portable={portable} />
+          <PropertiesExample />
         </li>
-        <li>{portable
-          ? <Typography variant="body2">함께 풀린 support 폴더를 실행 파일 옆에 둔 상태에서 <strong>bojogaetalk.exe</strong>를 실행합니다.</Typography>
-          : <Typography variant="body2">설치형 EXE를 실행하고 설치 마법사의 안내를 따릅니다.</Typography>}
+        <li>
+          <Typography variant="body2">설치형 EXE를 실행하고 설치 마법사의 안내를 따릅니다.</Typography>
         </li>
       </Box>
       <Link href="https://learn.microsoft.com/ko-kr/powershell/module/microsoft.powershell.utility/unblock-file#notes" target="_blank" rel="noopener noreferrer">Microsoft 파일 차단 해제 안내</Link>
@@ -167,7 +165,6 @@ function BlockedFileGuide() {
 const guides = {
   browser: <BrowserDownloadGuide />,
   installer: <FileUnblockGuide />,
-  portable: <FileUnblockGuide portable />,
   smartscreen: <SmartScreenGuide />,
   blocked: <BlockedFileGuide />,
 };

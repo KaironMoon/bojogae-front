@@ -41,6 +41,7 @@ import { useTheme } from "@mui/material/styles";
 
 import { useAuth } from "@/auth/AuthContext";
 import { ASSISTANT_DISCLAIMER, assistantApi, extractAssistantError } from "@/services/assistant-service";
+import { MAX_TALK_COMPOSE_CHARS, createTalkComposeHandoff, launchBojogaeTalk, talkComposeError } from "@/services/talk-compose";
 import AssistantMarkdown from "./AssistantMarkdown";
 import KakaoSuggestionsPanel from "./KakaoSuggestionsPanel";
 import "./assistant.css";
@@ -123,6 +124,7 @@ export default function AssistantPage() {
 
   const [draft, setDraft] = useState("");
   const [copiedMsgId, setCopiedMsgId] = useState(null);
+  const [sendingTalkMsgId, setSendingTalkMsgId] = useState(null);
   const [renameDialog, setRenameDialog] = useState({ open: false, conv: null, title: "" });
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
 
@@ -282,6 +284,29 @@ export default function AssistantPage() {
       setTimeout(() => setCopiedMsgId((prev) => (prev === msgId ? null : prev)), 1800);
     } catch {
       notify("error", "클립보드 복사에 실패했습니다.");
+    }
+  };
+
+  const handleSendMessageToTalk = async (msgId, text) => {
+    if (sendingTalkMsgId) return;
+    const normalized = String(text ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    if (!normalized.trim()) {
+      notify("error", "보낼 문구 내용이 비어 있습니다.");
+      return;
+    }
+    if (normalized.length > MAX_TALK_COMPOSE_CHARS) {
+      notify("error", `보조개톡에는 최대 ${MAX_TALK_COMPOSE_CHARS.toLocaleString()}자까지 전달할 수 있습니다.`);
+      return;
+    }
+    setSendingTalkMsgId(msgId);
+    try {
+      const handoff = await createTalkComposeHandoff({ text: normalized, title: "보조개 AI 답변" });
+      launchBojogaeTalk(handoff.launch_url);
+      notify("success", "보조개톡으로 문구를 전달했습니다. 앱이 열리지 않으면 설치형 보조개톡을 먼저 설치해 주세요.");
+    } catch (err) {
+      notify("error", talkComposeError(err));
+    } finally {
+      setSendingTalkMsgId(null);
     }
   };
 
@@ -764,6 +789,16 @@ export default function AssistantPage() {
                                 sx={{ minWidth: 0, py: 0.25, px: 0.9, fontSize: 12, color: "#334155" }}
                               >
                                 {copied ? "복사됨" : "답변 복사"}
+                              </Button>
+                              <Button
+                                size="small"
+                                variant="text"
+                                startIcon={sendingTalkMsgId === msg.id ? <CircularProgress size={12} /> : <SendRoundedIcon sx={{ fontSize: 14 }} />}
+                                onClick={() => handleSendMessageToTalk(msg.id, msg.content)}
+                                disabled={Boolean(sendingTalkMsgId)}
+                                sx={{ minWidth: 0, py: 0.25, px: 0.9, fontSize: 12, color: "#075A3E", fontWeight: 700 }}
+                              >
+                                {sendingTalkMsgId === msg.id ? "전달 중…" : "보조개톡 보내기"}
                               </Button>
                               {isPersisted && (
                                 <>
