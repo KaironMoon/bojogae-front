@@ -25,6 +25,7 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
@@ -35,7 +36,13 @@ import { Link as RouterLink } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
 import { planName } from "@/constants/plans";
-import { getAdminClaimDetail, getAdminClaims } from "@/services/claim-service";
+import {
+  claimError,
+  downloadAdminClaimDeliveryPdf,
+  downloadAdminClaimDocument,
+  getAdminClaimDetail,
+  getAdminClaims,
+} from "@/services/claim-service";
 import { customerError, signalIdentityChange, startImpersonation } from "@/services/customer-service";
 import CustomerDetailDialog from "./CustomerDetailDialog";
 import GrantFreePointsDialog, { createPointRequestKey } from "./GrantFreePointsDialog";
@@ -167,6 +174,7 @@ export default function AdminClaimsPage() {
 
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [downloadingKey, setDownloadingKey] = useState("");
 
   const [customerTarget, setCustomerTarget] = useState(null);
   const [customerRefreshKey, setCustomerRefreshKey] = useState(0);
@@ -220,6 +228,32 @@ export default function AdminClaimsPage() {
       setError("청구 서류 상세 정보를 불러오지 못했습니다.");
     } finally {
       setDetailLoading(false);
+    }
+  };
+
+  const handleDownloadDocument = async (requestId) => {
+    const key = `req:${requestId}`;
+    setDownloadingKey(key);
+    setError("");
+    try {
+      await downloadAdminClaimDocument(requestId);
+    } catch (err) {
+      setError(await claimError(err));
+    } finally {
+      setDownloadingKey("");
+    }
+  };
+
+  const handleDownloadDelivery = async (requestId, delivery) => {
+    const key = `del:${requestId}:${delivery.id}`;
+    setDownloadingKey(key);
+    setError("");
+    try {
+      await downloadAdminClaimDeliveryPdf(requestId, delivery.id, delivery.insurer_name);
+    } catch (err) {
+      setError(await claimError(err));
+    } finally {
+      setDownloadingKey("");
     }
   };
 
@@ -439,6 +473,15 @@ export default function AdminClaimsPage() {
                     </Typography>
                   )}
                   <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ pt: 0.75, borderTop: "1px solid #F1F5F9" }}>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={downloadingKey === `req:${item.id}` ? <CircularProgress size={14} /> : <DownloadRoundedIcon />}
+                      disabled={Boolean(downloadingKey)}
+                      onClick={() => handleDownloadDocument(item.id)}
+                    >
+                      전송용 PDF
+                    </Button>
                     <Button size="small" variant="outlined" onClick={() => openDetail(item.id)}>
                       상세
                     </Button>
@@ -516,6 +559,15 @@ export default function AdminClaimsPage() {
                     </TableCell>
                     <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                       <Stack direction="row" spacing={0.75} justifyContent="flex-end" onClick={(e) => e.stopPropagation()}>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={downloadingKey === `req:${item.id}` ? <CircularProgress size={14} /> : <DownloadRoundedIcon />}
+                          disabled={Boolean(downloadingKey)}
+                          onClick={() => handleDownloadDocument(item.id)}
+                        >
+                          전송용 PDF
+                        </Button>
                         <Button size="small" variant="outlined" onClick={() => openDetail(item.id)}>
                           상세
                         </Button>
@@ -558,7 +610,7 @@ export default function AdminClaimsPage() {
           ) : detail && (
             <Stack spacing={2}>
               <Alert severity="info">
-                개인정보 보호를 위해 피보험자·수익자 인적사항, 계좌번호, 팩스번호, 첨부 파일명 및 서류 원문은 관리자 화면에 표시하지 않습니다.
+                목록·상세 화면에서는 개인정보 보호를 위해 인적사항·계좌번호·팩스번호·첨부 파일명을 비공개로 유지하며, 모니터링을 위해 생성된 전송용 흑백 PDF는 다운로드할 수 있습니다.
               </Alert>
 
               <Paper variant="outlined" sx={{ p: 1.75, borderRadius: 2.5, bgcolor: "#F8FAFC" }}>
@@ -601,7 +653,22 @@ export default function AdminClaimsPage() {
                         <Typography variant="body2" fontWeight={750}>
                           {delivery.insurer_name} ({delivery.insurer_id}) · {delivery.pages}쪽
                         </Typography>
-                        <ClaimStatusChip status={delivery.status} />
+                        <Stack direction="row" spacing={1} alignItems="center">
+                          <ClaimStatusChip status={delivery.status} />
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={
+                              downloadingKey === `del:${detail.id}:${delivery.id}`
+                                ? <CircularProgress size={14} />
+                                : <DownloadRoundedIcon />
+                            }
+                            disabled={Boolean(downloadingKey)}
+                            onClick={() => handleDownloadDelivery(detail.id, delivery)}
+                          >
+                            전송용 PDF 다운로드
+                          </Button>
+                        </Stack>
                       </Stack>
                     </Paper>
                   ))}
@@ -693,6 +760,20 @@ export default function AdminClaimsPage() {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          {detail && detail.deliveries?.length > 0 && (
+            <Button
+              variant="contained"
+              startIcon={
+                downloadingKey === `req:${detail.id}`
+                  ? <CircularProgress size={14} color="inherit" />
+                  : <DownloadRoundedIcon />
+              }
+              disabled={Boolean(downloadingKey)}
+              onClick={() => handleDownloadDocument(detail.id)}
+            >
+              {detail.deliveries.length > 1 ? "전체 전송용 PDF (ZIP)" : "전송용 PDF 다운로드"}
+            </Button>
+          )}
           <Button variant="outlined" onClick={() => setDetail(null)}>
             닫기
           </Button>

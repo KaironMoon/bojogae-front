@@ -166,3 +166,20 @@ export async function getAdminClaims(params = {}, signal) {
 export async function getAdminClaimDetail(id, signal) {
   return (await apiCaller.get(`/api/v1/admin/claims/${id}`, {}, { signal, timeout: 30000 })).data;
 }
+
+async function downloadAdminClaimBlob(url, fallbackBase) {
+  const response = await apiCaller.get(url, {}, { responseType: 'blob', timeout: 120000 });
+  const encoded = response.headers['content-disposition']?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+  const extension = response.data?.type === 'application/pdf' ? 'pdf' : 'zip';
+  const filename = encoded ? decodeURIComponent(encoded) : `${fallbackBase}.${extension}`;
+  downloadClaimBlob(response.data, filename);
+}
+
+export async function downloadAdminClaimDocument(requestId) {
+  await downloadAdminClaimBlob(`/api/v1/admin/claims/${requestId}/download`, `청구서_${requestId}_흑백팩스용`);
+}
+
+export async function downloadAdminClaimDeliveryPdf(requestId, deliveryId, insurerName = '') {
+  const prefix = insurerName ? `${insurerName}_청구서_흑백` : `청구서_${requestId}_${deliveryId}_흑백`;
+  await downloadAdminClaimBlob(`/api/v1/admin/claims/${requestId}/deliveries/${deliveryId}/download`, prefix);
+}
