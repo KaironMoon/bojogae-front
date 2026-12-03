@@ -34,7 +34,7 @@ import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import { crmGet, crmPost, crmPut, crmError, crmDeleteCustomers } from "@/services/crm-service";
 import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
-import { getPlanHgaStatus } from "@/services/planhga-service";
+import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
 import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
 import PlanHgaCustomerImportDialog from "./PlanHgaCustomerImportDialog";
@@ -174,8 +174,10 @@ export function CustomersPage() {
 
   useEffect(() => {
     if (!canUsePlanHga) return;
+    let active = true;
     getPlanHgaStatus()
       .then((data) => {
+        if (!active) return;
         setPlanHgaStatus(data);
         if (!planhgaPromptChecked.current) {
           planhgaPromptChecked.current = true;
@@ -183,8 +185,18 @@ export function CustomersPage() {
             setPlanHgaSetupOpen(true);
           }
         }
+        if (data?.configured && !data?.session_active && data?.last_error !== "planhga_invalid_credentials") {
+          ensurePlanHgaSession()
+            .then((res) => {
+              if (active && res?.connection) setPlanHgaStatus(res.connection);
+            })
+            .catch(() => {});
+        }
       })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [canUsePlanHga]);
 
   useEffect(() => {
@@ -642,7 +654,23 @@ export function CustomerDetailPage() {
 
   useEffect(() => {
     if (!canUsePlanHga) return;
-    getPlanHgaStatus().then(setPlanHgaStatus).catch(() => {});
+    let active = true;
+    getPlanHgaStatus()
+      .then((data) => {
+        if (!active) return;
+        setPlanHgaStatus(data);
+        if (data?.configured && !data?.session_active && data?.last_error !== "planhga_invalid_credentials") {
+          ensurePlanHgaSession()
+            .then((res) => {
+              if (active && res?.connection) setPlanHgaStatus(res.connection);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [canUsePlanHga]);
 
   useEffect(() => {

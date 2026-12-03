@@ -4,6 +4,7 @@ import ProfileIcon from "./design/ProfileIcon";
 import { PlanHgaBetaBadge, PlanHgaSetupDialog } from "@/pages/crm/PlanHgaDialogs";
 import {
   deletePlanHgaCredentials,
+  ensurePlanHgaSession,
   getPlanHgaStatus,
   planhgaError,
 } from "@/services/planhga-service";
@@ -19,7 +20,15 @@ export default function PlanHgaConnectionSection() {
     let active = true;
     getPlanHgaStatus()
       .then((data) => {
-        if (active) setStatus(data);
+        if (!active) return;
+        setStatus(data);
+        if (data?.configured && !data?.session_active && data?.last_error !== "planhga_invalid_credentials") {
+          ensurePlanHgaSession()
+            .then((res) => {
+              if (active && res?.connection) setStatus(res.connection);
+            })
+            .catch(() => {});
+        }
       })
       .catch((err) => {
         if (active) setError(planhgaError(err));

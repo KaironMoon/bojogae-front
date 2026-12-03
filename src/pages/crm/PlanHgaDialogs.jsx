@@ -39,16 +39,35 @@ import {
   verifyPlanHgaAuth,
 } from "@/services/planhga-service";
 
-function formatKstTime(iso) {
+function formatKstExpiry(iso) {
   if (!iso) return "";
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return "";
-  return new Intl.DateTimeFormat("ko-KR", {
+  const nowDay = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const targetDay = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(dt);
+  const timePart = new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   }).format(dt);
+  if (nowDay === targetDay) return `오늘 ${timePart}`;
+  const datePart = new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(dt);
+  return `${datePart} ${timePart}`;
 }
 
 export function PlanHgaBetaBadge() {
@@ -115,7 +134,8 @@ export function PlanHgaTwoFactorPanel({
           </Typography>
         </Stack>
         <Typography variant="body2" color="text.secondary">
-          PlanHGA 로그인 세션이 없거나 만료되었습니다. 카카오톡 알림톡 인증번호를 받아 입력해 주세요.
+          PlanHGA 로그인 세션이 만료되어 추가 인증이 필요합니다. 카카오톡 알림톡 인증번호를 받아 입력해 주세요. (1회
+          인증 후에는 저장된 비밀번호로 세션을 자동 연장·유지합니다.)
         </Typography>
         {!pendingInfo ? (
           <Button
@@ -276,7 +296,7 @@ export function PlanHgaSetupDialog({
   const isPendingSession = Boolean(status?.configured && !status?.session_active);
   const hasIdChanged = Boolean(status?.configured) && loginId.trim() !== (status?.login_id || "").trim();
   const needsSave = !status?.configured || Boolean(password) || hasIdChanged;
-  const sessionExpiresLabel = formatKstTime(status?.session_expires_at);
+  const sessionExpiresLabel = formatKstExpiry(status?.session_expires_at);
 
   async function saveAndAuth(runAuthAfter) {
     if (!loginId.trim()) {
@@ -308,7 +328,7 @@ export function PlanHgaSetupDialog({
         setPendingInfo(authRes);
       } else {
         setPendingInfo(null);
-        setNotice("PlanHGA 연동 및 로그인이 완료되었습니다.");
+        setNotice("저장된 계정 정보로 PlanHGA 세션이 자동 연결되었습니다.");
       }
     } catch (err) {
       setError(planhgaError(err));
@@ -329,7 +349,7 @@ export function PlanHgaSetupDialog({
         setPendingInfo(authRes);
       } else {
         setPendingInfo(null);
-        setNotice("PlanHGA 로그인 세션이 연결되었습니다.");
+        setNotice("저장된 계정 정보로 PlanHGA 세션이 자동 연결되었습니다.");
       }
     } catch (err) {
       setError(planhgaError(err));
@@ -372,10 +392,10 @@ export function PlanHgaSetupDialog({
   const primaryButtonLabel = saving || startingAuth
     ? "요청 중..."
     : needsSave
-      ? "저장 후 알림톡 인증"
+      ? "저장 후 연결"
       : isConnected
-        ? "세션 재인증 (알림톡)"
-        : "알림톡 인증 요청";
+        ? "세션 수동 갱신"
+        : "자동 연결 · 알림톡 인증";
 
   return (
     <Dialog open={open} onClose={saving || verifyingAuth ? undefined : onClose} fullWidth maxWidth="sm">
@@ -395,20 +415,20 @@ export function PlanHgaSetupDialog({
           {isConnected ? (
             <Alert severity="success">
               PlanHGA 계정(<strong>{status.login_id}</strong>)이 이미 연동되어 있습니다
-              {sessionExpiresLabel ? ` (세션 유효: 오늘 ${sessionExpiresLabel}까지)` : ""}.{" "}
+              {sessionExpiresLabel ? ` (세션 자동 유지 중 · 다음 갱신 ${sessionExpiresLabel})` : " (세션 자동 유지 중)"}.{" "}
               비밀번호를 다시 입력하지 않아도 상담 이력 불러오기·동기화를 바로 이용할 수 있습니다. 계정을 변경하거나
-              세션을 갱신할 때만 아래에서 진행해 주세요.
+              세션을 수동 갱신할 때만 아래에서 진행해 주세요.
             </Alert>
           ) : isPendingSession ? (
             <Alert severity="warning">
-              PlanHGA 계정(<strong>{status.login_id}</strong>)이 저장되어 있지만 아직 알림톡 2차 인증이 완료되지
-              않았거나 세션이 만료되었습니다. 비밀번호는 변경할 때만 입력하고, 바로 <strong>알림톡 인증 요청</strong>을
-              눌러 인증을 완료해 주세요.
+              PlanHGA 계정(<strong>{status.login_id}</strong>)이 저장되어 있습니다. 아래{" "}
+              <strong>자동 연결 · 알림톡 인증</strong>을 누르면 먼저 저장된 비밀번호로 자동 로그인을 시도하며, PlanHGA가
+              2차 인증을 요구할 때만 알림톡 인증번호를 입력하면 됩니다.
             </Alert>
           ) : (
             <Alert severity="info">
               PlanHGA 아이디·비밀번호는 서버에 암호화되어 저장되며, 분배DB 조회 및 상담 이력 동기화에 사용됩니다.
-              새 세션 연결 시 카카오톡 알림톡 인증번호 입력이 필요합니다.
+              최초 1회 알림톡 인증 후에는 저장된 비밀번호로 세션을 자동 연장·유지합니다.
             </Alert>
           )}
           <TextField

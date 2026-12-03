@@ -77,6 +77,10 @@ export async function verifyPlanHgaAuth(code) {
   return (await apiCaller.post("/api/v1/crm/planhga/auth/verify", { code }, { timeout: 30000 })).data;
 }
 
+export async function ensurePlanHgaSession() {
+  return (await apiCaller.post("/api/v1/crm/planhga/session/ensure", {}, { timeout: 30000 })).data;
+}
+
 export async function lookupPlanHgaCustomer(customerId, payload = {}) {
   return (await apiCaller.post(`/api/v1/crm/planhga/customers/${customerId}/lookup`, payload, { timeout: 30000 })).data;
 }

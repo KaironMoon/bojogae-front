@@ -13,7 +13,7 @@ import { customerDefaults } from "./customer-defaults";
 import { STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, money, dateTime, formatPhone } from "./crm-utils";
 import { crmGet, crmPut, crmPost, crmError } from "@/services/crm-service";
 import { useAuth } from "@/auth/AuthContext";
-import { getPlanHgaStatus } from "@/services/planhga-service";
+import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
 import "./crm-customers.css";
 import "./customer-popup-reference.css";
@@ -121,7 +121,19 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   useEffect(() => {
     if (!canUsePlanHga) return;
     let active = true;
-    getPlanHgaStatus().then(s => { if (active) setPlanHgaStatus(s); }).catch(() => {});
+    getPlanHgaStatus()
+      .then((s) => {
+        if (!active) return;
+        setPlanHgaStatus(s);
+        if (s?.configured && !s?.session_active && s?.last_error !== "planhga_invalid_credentials") {
+          ensurePlanHgaSession()
+            .then((res) => {
+              if (active && res?.connection) setPlanHgaStatus(res.connection);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
     return () => { active = false; };
   }, [canUsePlanHga]);
   useEffect(() => {
