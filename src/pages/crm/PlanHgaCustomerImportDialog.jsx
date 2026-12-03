@@ -95,6 +95,14 @@ function toEditableRow(item) {
   };
 }
 
+function formatRegisteredLabel(row) {
+  const suffix = row.existing_customer_name ? ` · ${row.existing_customer_name}` : "";
+  if (row.match_reason === "linked") return `기존 연동됨${suffix}`;
+  if (row.match_reason === "phone") return `연락처 일치${suffix}`;
+  if (row.match_reason === "name_birth") return `이름·생년월일 일치${suffix}`;
+  return `등록됨${suffix}`;
+}
+
 export default function PlanHgaCustomerImportDialog({
   open,
   status,
@@ -111,6 +119,7 @@ export default function PlanHgaCustomerImportDialog({
   const [query, setQuery] = useState("");
   const [activeDays, setActiveDays] = useState(2);
   const [redistributedOnly, setRedistributedOnly] = useState(false);
+  const [includeRegistered, setIncludeRegistered] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -137,10 +146,13 @@ export default function PlanHgaCustomerImportDialog({
   const [importResult, setImportResult] = useState(null);
 
   const loadList = useCallback(
-    async ({ sDate, eDate, searchQuery, nextRedistributedOnly } = {}) => {
+    async ({ sDate, eDate, searchQuery, nextRedistributedOnly, nextIncludeRegistered } = {}) => {
       const resolvedRedistributed =
         typeof nextRedistributedOnly === "boolean" ? nextRedistributedOnly : redistributedOnly;
+      const resolvedIncludeRegistered =
+        typeof nextIncludeRegistered === "boolean" ? nextIncludeRegistered : includeRegistered;
       setRedistributedOnly(resolvedRedistributed);
+      setIncludeRegistered(resolvedIncludeRegistered);
       setLoading(true);
       setError("");
       setNotice("");
@@ -153,7 +165,7 @@ export default function PlanHgaCustomerImportDialog({
           query: searchQuery ?? query,
           include_details: true,
           redistributed_only: resolvedRedistributed,
-          exclude_registered: true,
+          exclude_registered: !resolvedIncludeRegistered,
         });
         const seenSeqs = new Set();
         const dedupedItems = [];
@@ -193,7 +205,7 @@ export default function PlanHgaCustomerImportDialog({
         setLoading(false);
       }
     },
-    [endDate, onStatusChange, query, redistributedOnly, startDate],
+    [endDate, includeRegistered, onStatusChange, query, redistributedOnly, startDate],
   );
 
   useEffect(() => {
@@ -204,6 +216,7 @@ export default function PlanHgaCustomerImportDialog({
     setEndDate(e);
     setActiveDays(2);
     setRedistributedOnly(false);
+    setIncludeRegistered(false);
     setQuery("");
     setRows([]);
     setSelectedSeqs([]);
@@ -213,7 +226,13 @@ export default function PlanHgaCustomerImportDialog({
     setNotice("");
     setError("");
     if (status?.configured) {
-      loadList({ sDate: s, eDate: e, searchQuery: "", nextRedistributedOnly: false });
+      loadList({
+        sDate: s,
+        eDate: e,
+        searchQuery: "",
+        nextRedistributedOnly: false,
+        nextIncludeRegistered: false,
+      });
     } else {
       setNeeds2FA(true);
     }
@@ -288,7 +307,7 @@ export default function PlanHgaCustomerImportDialog({
   function getAliasConflict(row) {
     const key = String(row.alias || "").trim().replace(/\s+/g, " ").toLowerCase();
     if (!key) return "";
-    if (!row.already_registered && existingAliasSet.has(key)) {
+    if ((!row.already_registered || selectedSet.has(row.customer_seq)) && existingAliasSet.has(key)) {
       return "이미 등록된 대화명과 중복됩니다.";
     }
     if (selectedSet.has(row.customer_seq) && (selectedAliasCounts[key] || 0) > 1) {
@@ -354,15 +373,18 @@ export default function PlanHgaCustomerImportDialog({
           const failed = (res.errors || []).some((e) => e.customer_seq === item.customer_seq);
           if (!failed) createdSeqSet.add(item.customer_seq);
         }
+        const newlyRegisteredCount = rows.filter(
+          (r) => createdSeqSet.has(r.customer_seq) && !r.already_registered,
+        ).length;
         const remainingRows = rows.filter((r) => !createdSeqSet.has(r.customer_seq));
         setRows(remainingRows);
         setSelectedSeqs((prev) => prev.filter((seq) => !createdSeqSet.has(seq)));
         setListMeta((prev) => {
-          const nextAlready = prev.alreadyRegisteredCount + createdSeqSet.size;
+          const nextAlready = prev.alreadyRegisteredCount + newlyRegisteredCount;
           return {
             ...prev,
             alreadyRegisteredCount: nextAlready,
-            allSynced: Boolean(prev.fetchedTotal > 0 && remainingRows.length === 0),
+            allSynced: Boolean(!includeRegistered && prev.fetchedTotal > 0 && remainingRows.length === 0),
           };
         });
         setExistingAliases((prev) => [
@@ -696,13 +718,30 @@ export default function PlanHgaCustomerImportDialog({
               <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ sm: "center" }} spacing={1}>
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                   <Typography variant="subtitle2" fontWeight={800}>
-                    신규 분배 고객 {rows.length}명
+                    {includeRegistered
+                      ? `분배 고객 ${rows.length}명 (신규 ${rows.filter((r) => !r.already_registered).length}명)`
+                      : `신규 분배 고객 ${rows.length}명`}
                   </Typography>
                   {listMeta.alreadyRegisteredCount > 0 && (
                     <Chip
                       size="small"
-                      variant="outlined"
-                      label={`이미 등록된 ${listMeta.alreadyRegisteredCount}명 제외됨`}
+                      color={includeRegistered ? "primary" : "default"}
+                      variant={includeRegistered ? "filled" : "outlined"}
+                      clickable={!loading && !importing}
+                      disabled={loading || importing}
+                      label={
+                        includeRegistered
+                          ? `이미 등록된 ${listMeta.alreadyRegisteredCount}명 포함 중 · 숨기기`
+                          : `이미 등록된 ${listMeta.alreadyRegisteredCount}명 제외됨 · 포함 보기`
+                      }
+                      onClick={() =>
+                        loadList({
+                          sDate: startDate,
+                          eDate: endDate,
+                          searchQuery: query,
+                          nextIncludeRegistered: !includeRegistered,
+                        })
+                      }
                     />
                   )}
                   {redistributedOnly && (
@@ -747,12 +786,36 @@ export default function PlanHgaCustomerImportDialog({
                   </Typography>
                 </Stack>
               ) : listMeta.allSynced && !rows.length ? (
-                <Alert severity="success" icon={<CheckCircleOutlineRoundedIcon />} sx={{ py: 2 }}>
+                <Alert
+                  severity="success"
+                  icon={<CheckCircleOutlineRoundedIcon />}
+                  sx={{ py: 2 }}
+                  action={
+                    <Button
+                      size="small"
+                      color="inherit"
+                      variant="outlined"
+                      disabled={loading || importing}
+                      onClick={() =>
+                        loadList({
+                          sDate: startDate,
+                          eDate: endDate,
+                          searchQuery: query,
+                          nextIncludeRegistered: true,
+                        })
+                      }
+                      sx={{ whiteSpace: "nowrap", fontWeight: 700 }}
+                    >
+                      제외된 {listMeta.alreadyRegisteredCount}명 확인 / 다시 가져오기
+                    </Button>
+                  }
+                >
                   <Typography variant="subtitle2" fontWeight={800}>
                     이미 다 동기화되어 있습니다.
                   </Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                    선택한 기간의 {redistributedOnly ? "재분배 " : ""}분배 고객 {listMeta.fetchedTotal}명이 모두 내 고객 리스트에 이미 등록되어 있습니다.
+                    선택한 기간의 {redistributedOnly ? "재분배 " : ""}분배 고객 {listMeta.fetchedTotal}명이 모두 내 고객 리스트에 등록되어 있습니다.
+                    (같은 연락처·이름의 기존 고객이 남아 있으면 제외되며, 우측 버튼으로 확인 후 다시 가져올 수 있습니다.)
                   </Typography>
                 </Alert>
               ) : !rows.length ? (
@@ -799,7 +862,7 @@ export default function PlanHgaCustomerImportDialog({
                                 />
                               )}
                               {row.already_registered && (
-                                <Chip size="small" color="warning" label="등록됨" />
+                                <Chip size="small" color="warning" label={formatRegisteredLabel(row)} />
                               )}
                             </Stack>
                             <Typography variant="caption" color="text.secondary">
@@ -951,7 +1014,7 @@ export default function PlanHgaCustomerImportDialog({
                                   <Chip
                                     size="small"
                                     color="warning"
-                                    label={row.match_reason === "linked" ? "연동됨" : "등록됨"}
+                                    label={formatRegisteredLabel(row)}
                                   />
                                 )}
                               </Stack>

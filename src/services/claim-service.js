@@ -29,7 +29,11 @@ export async function claimError(error) {
   if (data instanceof Blob) {
     try { data = JSON.parse(await data.text()); } catch { data = null; }
   }
-  return typeof data?.detail === 'string' ? data.detail : error?.message || '청구서를 처리하지 못했습니다.';
+  if (typeof data?.detail === 'string') return data.detail;
+  if (error?.code === 'ECONNABORTED' || /timeout/i.test(String(error?.message || ''))) {
+    return '파일을 불러오는 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  return error?.message || '청구서를 처리하지 못했습니다.';
 }
 
 export async function saveClaimRequest(requestKey, insurerIds, claim, files, faxNumbers = {}, saveMode = 'FILE', faxQuote = {}) {
@@ -45,7 +49,7 @@ export async function getClaimRequests(page = 1, signal, filters = {}) {
 }
 
 export async function getClaimRequest(id, signal) {
-  return (await apiCaller.get(`/api/v1/claims/requests/${id}`, {}, { signal })).data;
+  return (await apiCaller.get(`/api/v1/claims/requests/${id}`, {}, { signal, timeout: 30000 })).data;
 }
 
 export async function deleteClaimRequest(id) {
@@ -54,7 +58,7 @@ export async function deleteClaimRequest(id) {
 
 export async function getClaimFile(requestId, fileId, pdf = false, signal) {
   return (await apiCaller.get(`/api/v1/claims/requests/${requestId}/files/${fileId}`, { pdf },
-    { responseType: 'blob', signal })).data;
+    { responseType: 'blob', signal, timeout: 120000 })).data;
 }
 
 export async function sendClaimFax(requestId, requestKey, faxNumbers) {
@@ -152,5 +156,5 @@ export async function getClaimOriginalShare(requestId, deliveryId, signal) {
 
 export async function getClaimFaxReceipt(requestId, attemptId) {
   return (await apiCaller.get(`/api/v1/claims/requests/${requestId}/fax/${attemptId}/receipt`, {},
-    { responseType: 'blob' })).data;
+    { responseType: 'blob', timeout: 120000 })).data;
 }

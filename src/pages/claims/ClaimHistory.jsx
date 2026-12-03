@@ -134,14 +134,21 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
     setBusy(true);
     setError("");
     try {
-      const files = await Promise.all(
-        detail.files.map(
-          async (item) =>
-            new File([await getClaimFile(detail.id, item.id)], item.filename, {
-              type: item.content_type,
-            }),
-        ),
-      );
+      const items = detail.files || [];
+      const files = new Array(items.length);
+      const concurrency = Math.min(3, items.length);
+      let nextIndex = 0;
+      async function worker() {
+        while (nextIndex < items.length) {
+          const current = nextIndex++;
+          const item = items[current];
+          const blob = await getClaimFile(detail.id, item.id);
+          files[current] = new File([blob], item.filename, {
+            type: item.content_type,
+          });
+        }
+      }
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
       onReuse(detail, files);
     } catch (e) {
       setError(await claimError(e));
