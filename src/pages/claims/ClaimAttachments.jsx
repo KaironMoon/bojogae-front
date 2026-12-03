@@ -31,7 +31,7 @@ export default function ClaimAttachments({ files, rotations, disabled, onRotate,
       <Button type="button" color="error" variant="outlined" startIcon={<DeleteSweepOutlinedIcon />}
         disabled={disabled} onClick={onDeleteAll} aria-label="첨부서류 전체 삭제">전체 삭제</Button>
     </Stack>}
-    {files.map((file, index) => <Paper key={index} variant="outlined" sx={{ p: 1.5, minWidth: 0 }}>
+    {files.map((file, index) => <Paper key={`${file.name}-${file.size}-${file.lastModified ?? 0}-${index}`} variant="outlined" sx={{ p: 1.5, minWidth: 0 }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mb: 1 }}>
         <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{file.name}</Typography>
         <Button color="error" disabled={disabled} onClick={() => onDelete(index)} aria-label={`${file.name} 삭제`}>삭제</Button>

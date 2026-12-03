@@ -12,10 +12,17 @@ function loadLibrary() {
   return library;
 }
 
+function pdfAssetUrl(folder) {
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return new URL(`${normalizedBase}assets/pdfjs/${folder}/`, window.location.href).href;
+}
+
 // eslint-disable-next-line react/prop-types
 export default function ClaimPdfPreview({ blob, name }) {
   const container = useRef(null);
   const canvas = useRef(null);
+  const activeRenderRef = useRef(null);
   const [width, setWidth] = useState(600);
   const [document, setDocument] = useState(null);
   const [page, setPage] = useState(1);
@@ -23,8 +30,15 @@ export default function ClaimPdfPreview({ blob, name }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(100, entry.contentRect.width)));
-    observer.observe(container.current);
+    const element = container.current;
+    if (!element) return undefined;
+    const measure = nextRaw => {
+      const next = Math.round(Math.max(100, nextRaw));
+      setWidth(prev => (Math.abs(next - prev) >= 1 ? next : prev));
+    };
+    if (element.clientWidth > 0) measure(element.clientWidth);
+    const observer = new ResizeObserver(([entry]) => measure(entry.contentRect.width));
+    observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
@@ -40,8 +54,11 @@ export default function ClaimPdfPreview({ blob, name }) {
         task = pdf.getDocument({
           data: new Uint8Array(data),
           isEvalSupported: false,
-          cMapUrl: `${import.meta.env.BASE_URL}assets/pdfjs/cmaps/`,
+          cMapUrl: pdfAssetUrl('cmaps'),
           cMapPacked: true,
+          standardFontDataUrl: pdfAssetUrl('standard_fonts'),
+          wasmUrl: pdfAssetUrl('wasm'),
+          iccUrl: pdfAssetUrl('iccs'),
         });
         const result = await task.promise;
         if (!cancelled) setDocument(result);
@@ -49,34 +66,56 @@ export default function ClaimPdfPreview({ blob, name }) {
         if (!cancelled) { setError('미리보기를 열 수 없습니다. PDF를 다운로드해 확인해 주세요.'); setBusy(false); }
       }
     })();
-    return () => { cancelled = true; task?.destroy(); };
+    return () => {
+      cancelled = true;
+      activeRenderRef.current?.task.cancel();
+      task?.destroy();
+    };
   }, [blob]);
 
   useEffect(() => {
-    if (!document) return;
+    if (!document) return undefined;
     let cancelled = false;
-    let render;
+    setError('');
     setBusy(true);
     (async () => {
+      let renderEntry = null;
       try {
+        if (activeRenderRef.current) {
+          activeRenderRef.current.task.cancel();
+          await activeRenderRef.current.done;
+          if (cancelled) return;
+        }
         const pdfPage = await document.getPage(page);
-        if (cancelled) return;
-        const rotation = pdfPage.rotate;
-        const base = pdfPage.getViewport({ scale: 1, rotation });
-        const cssScale = width / base.width;
-        const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4000000 / (width * base.height * cssScale)));
-        const viewport = pdfPage.getViewport({ scale: cssScale * ratio, rotation });
         const target = canvas.current;
-        target.width = Math.floor(viewport.width); target.height = Math.floor(viewport.height);
-        target.style.width = `${width}px`; target.style.height = `${base.height * cssScale}px`;
-        render = pdfPage.render({ canvasContext: target.getContext('2d'), viewport });
-        await render.promise;
+        if (cancelled || !target) return;
+        const rotation = ((pdfPage.rotate || 0) % 360 + 360) % 360;
+        const base = pdfPage.getViewport({ scale: 1, rotation });
+        const cssScale = width / Math.max(1, base.width);
+        const cssPixelArea = Math.max(1, width * base.height * cssScale);
+        const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4000000 / cssPixelArea));
+        const viewport = pdfPage.getViewport({ scale: cssScale * ratio, rotation });
+        target.width = Math.max(1, Math.floor(viewport.width));
+        target.height = Math.max(1, Math.floor(viewport.height));
+        target.style.width = `${width}px`;
+        target.style.height = `${base.height * cssScale}px`;
+        const task = pdfPage.render({ canvasContext: target.getContext('2d'), viewport });
+        renderEntry = { task, done: task.promise.catch(() => {}) };
+        activeRenderRef.current = renderEntry;
+        await task.promise;
+        if (activeRenderRef.current === renderEntry) activeRenderRef.current = null;
         if (!cancelled) setBusy(false);
-      } catch {
-        if (!cancelled) { setError('이 페이지를 표시할 수 없습니다. PDF를 다운로드해 확인해 주세요.'); setBusy(false); }
+      } catch (err) {
+        if (activeRenderRef.current === renderEntry) activeRenderRef.current = null;
+        if (cancelled || err?.name === 'RenderingCancelledException') return;
+        setError('이 페이지를 표시할 수 없습니다. PDF를 다운로드해 확인해 주세요.');
+        setBusy(false);
       }
     })();
-    return () => { cancelled = true; render?.cancel(); };
+    return () => {
+      cancelled = true;
+      activeRenderRef.current?.task.cancel();
+    };
   }, [document, page, width]);
 
   return <Stack spacing={1}>

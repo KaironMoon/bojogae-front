@@ -158,3 +158,11 @@ export async function getClaimFaxReceipt(requestId, attemptId) {
   return (await apiCaller.get(`/api/v1/claims/requests/${requestId}/fax/${attemptId}/receipt`, {},
     { responseType: 'blob', timeout: 120000 })).data;
 }
+
+export async function getAdminClaims(params = {}, signal) {
+  return (await apiCaller.get('/api/v1/admin/claims', params, { signal })).data;
+}
+
+export async function getAdminClaimDetail(id, signal) {
+  return (await apiCaller.get(`/api/v1/admin/claims/${id}`, {}, { signal, timeout: 30000 })).data;
+}

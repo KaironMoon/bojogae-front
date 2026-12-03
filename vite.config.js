@@ -6,31 +6,59 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import process from "node:process";
 
-// Ship PDF.js character maps with the app so Korean PDFs also work offline.
-function pdfCharacterMaps() {
-  const directory = join(dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json")), "cmaps");
-  const assetDirectory = "assets/pdfjs/cmaps/";
-  const files = () => readdir(directory).then(names => names.filter(name => name.endsWith(".bcmap") || name === "LICENSE"));
+// Ship PDF.js runtime assets (CMaps, standard fonts, WASM decoders, ICC profiles)
+// so Korean text, scanned CCITTFax/JBIG2/JPEG2000 images, and CMYK PDFs render offline.
+function pdfJsAssets() {
+  const pkgRoot = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
+  const folders = [
+    { source: "cmaps", target: "assets/pdfjs/cmaps/", match: name => name.endsWith(".bcmap") || name === "LICENSE" },
+    { source: "standard_fonts", target: "assets/pdfjs/standard_fonts/", match: name => /\.(pfb|ttf)$/i.test(name) || name.startsWith("LICENSE") },
+    { source: "wasm", target: "assets/pdfjs/wasm/", match: name => /\.(wasm|js)$/i.test(name) || name.startsWith("LICENSE") },
+    { source: "iccs", target: "assets/pdfjs/iccs/", match: name => /\.icc$/i.test(name) || name.startsWith("LICENSE") },
+  ].map(entry => ({ ...entry, dir: join(pkgRoot, entry.source) }));
+
+  const listFiles = entry =>
+    readdir(entry.dir).then(names => names.filter(entry.match));
+
+  const contentTypeFor = name => {
+    if (name.endsWith(".wasm")) return "application/wasm";
+    if (name.endsWith(".js") || name.endsWith(".mjs")) return "application/javascript; charset=utf-8";
+    return "application/octet-stream";
+  };
+
   return {
-    name: "pdf-character-maps",
+    name: "pdfjs-runtime-assets",
     async configureServer(server) {
-      const names = new Set(await files());
-      server.middlewares.use(`${server.config.base}${assetDirectory}`, async (request, response, next) => {
-        const name = request.url?.split("?")[0].replace(/^\/+/, "");
-        if (!["GET", "HEAD"].includes(request.method) || !names.has(name)) return next();
-        try {
-          const data = await readFile(join(directory, name));
-          response.setHeader("Content-Type", "application/octet-stream");
-          response.setHeader("Content-Length", data.length);
-          response.end(request.method === "HEAD" ? undefined : data);
-        } catch (error) {
-          next(error);
-        }
-      });
+      const mounts = await Promise.all(
+        folders.map(async entry => ({
+          ...entry,
+          names: new Set(await listFiles(entry)),
+        })),
+      );
+      for (const mount of mounts) {
+        server.middlewares.use(`${server.config.base}${mount.target}`, async (request, response, next) => {
+          const name = request.url?.split("?")[0].replace(/^\/+/, "");
+          if (!["GET", "HEAD"].includes(request.method) || !mount.names.has(name)) return next();
+          try {
+            const data = await readFile(join(mount.dir, name));
+            response.setHeader("Content-Type", contentTypeFor(name));
+            response.setHeader("Content-Length", data.length);
+            response.end(request.method === "HEAD" ? undefined : data);
+          } catch (error) {
+            next(error);
+          }
+        });
+      }
     },
     async generateBundle() {
-      for (const name of await files()) {
-        this.emitFile({ type: "asset", fileName: `${assetDirectory}${name}`, source: await readFile(join(directory, name)) });
+      for (const entry of folders) {
+        for (const name of await listFiles(entry)) {
+          this.emitFile({
+            type: "asset",
+            fileName: `${entry.target}${name}`,
+            source: await readFile(join(entry.dir, name)),
+          });
+        }
       }
     },
   };
@@ -49,7 +77,7 @@ if (process.env.LOCALAPPDATA) {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), pdfCharacterMaps()],
+  plugins: [react(), pdfJsAssets()],
   server: {
     port: 3301,
     strictPort: true,

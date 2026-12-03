@@ -1,4 +1,4 @@
-import { createMenuEngine } from "./menu-tree-utils";
+import { createMenuEngine } from "./menu-tree-utils.js";
 
 export const DEFAULT_ADMIN_MENU_ITEMS = [
   {
@@ -112,6 +112,20 @@ export const DEFAULT_ADMIN_MENU_ITEMS = [
     prefix: null,
     icon_key: "library_books",
     tone: "indigo",
+    audience: "ALL",
+    visible: true,
+    badge: null,
+    children: [],
+  },
+  {
+    key: "admin_claims",
+    label: "청구 서류 관리",
+    default_label: "청구 서류 관리",
+    kind: "item",
+    path: "/admin/claims",
+    prefix: null,
+    icon_key: "receipt_long",
+    tone: "green",
     audience: "ALL",
     visible: true,
     badge: null,

@@ -38,6 +38,7 @@ const EmailChangeVerificationPage = lazy(() => import("../pages/profile/EmailCha
 const PromptsPage = lazy(() => import("../pages/prompts/PromptsPage"));
 const AdminDashboardPage = lazy(() => import("../pages/admin/AdminDashboardPage"));
 const AdminProposalsPage = lazy(() => import("../pages/admin/ProposalsPage"));
+const AdminClaimsPage = lazy(() => import("../pages/admin/AdminClaimsPage"));
 const AdminPopupNoticesPage = lazy(() => import("../pages/admin/AdminPopupNoticesPage"));
 const UsagePage = lazy(() => import("../pages/admin/UsagePage"));
 const ProposalSettingsPage = lazy(() => import("../pages/admin/ProposalSettingsPage"));
@@ -221,6 +222,7 @@ const router = createBrowserRouter([
           { path: "/admin/tax", element: <LazyPage><AdminTaxAutomationPage /></LazyPage> },
           { path: "/admin/prompts", element: <LazyPage><PromptsPage /></LazyPage> },
           { path: "/admin/proposals", element: <LazyPage><AdminProposalsPage /></LazyPage> },
+          { path: "/admin/claims", element: <LazyPage><AdminClaimsPage /></LazyPage> },
           { path: "/admin/usage", element: <LazyPage><UsagePage /></LazyPage> },
           { path: "/admin/proposal-settings", element: <LazyPage><ProposalSettingsPage /></LazyPage> },
           { path: "/admin/popup-notices", element: <LazyPage><AdminPopupNoticesPage /></LazyPage> },
