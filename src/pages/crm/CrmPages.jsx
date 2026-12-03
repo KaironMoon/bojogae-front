@@ -913,8 +913,8 @@ export function CustomerDetailPage() {
                     }}
                   >
                     {[
-                      ["통화 가능 시간", c.call_preference, false],
-                      ["방문 가능 시간", c.visit_preference, false],
+                      ...(c.call_preference ? [["통화 가능 시간", c.call_preference, false]] : []),
+                      ...(c.visit_preference ? [["방문 가능 시간", c.visit_preference, false]] : []),
                       ["상담 참고 보험료", c.premium_note, false],
                       ["방문 참고", c.visit_note, true],
                     ].map(([label, value, fullWidth]) => (

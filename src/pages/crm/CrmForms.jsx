@@ -292,7 +292,7 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
       {data.resident_number_manual && <Button onClick={() => setData((old) => ({ ...old, resident_number_manual: false, resident_number: "" }))}>
         생년월일·성별로 다시 자동 입력
       </Button>}
-      </section><section className="crm-customer-form-section"><h3><ContractDesignIcon name="pin" />3. 방문 주소 · 위치 좌표 · 통화/방문 가능 시간</h3>
+      </section><section className="crm-customer-form-section"><h3><ContractDesignIcon name="pin" />3. 방문 주소 · 위치 좌표 · 상세주소</h3>
       <LocationFields customerDesign addressId=":rfq:"
         value={data.location}
         onChange={(v) => set("location", v)}
@@ -310,20 +310,6 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
         onChange={(v) => set("visit_note", v)}
         placeholder="예: 1층 카페 미팅 선호, 주차 가능"
       /></div>
-      <div className="crm-customer-form-grid">
-        {[
-          ["call_preference", "통화 가능 시간"],
-          ["visit_preference", "방문 가능 시간"],
-        ].map(([key, label]) => (
-          <CustomerField
-            placeholder={key === "call_preference" ? "예: 평일 점심시간(12~1시) 또는 오후 6시 이후" : "예: 화·목 오후 2시~5시"}
-            key={key} id={key === "call_preference" ? ":rfv:" : ":rg0:"}
-            label={label}
-            value={data[key]}
-            onChange={(v) => set(key, v)}
-          />
-        ))}
-      </div>
       </section><section className="crm-customer-form-section"><h3><ContractDesignIcon name="clipboard" />4. 접수·유입경로·상담단계·태그 및 메모<small>CRM 필터 연동</small></h3>
       <div className="crm-customer-form-grid crm-customer-form-three"><CustomerField
         id=":rg1:" label="접수일"
