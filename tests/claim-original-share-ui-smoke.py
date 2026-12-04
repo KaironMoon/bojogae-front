@@ -102,7 +102,7 @@ def create_claim(page):
     page.get_by_role('checkbox').check()
     page.get_by_role('button', name='PDF 생성', exact=True).click()
     mobile = page.evaluate("matchMedia('(max-width: 600px), (pointer: coarse)').matches")
-    share = page.get_by_role('button', name='시험보험 공유하기' if mobile else '시험보험 PDF 다운로드', exact=True)
+    share = page.get_by_role('button', name='시험보험 모바일 팩스로 보내기' if mobile else '시험보험 PDF 다운로드', exact=True)
     expect(share).to_be_enabled()
     return share
 
@@ -140,9 +140,9 @@ with sync_playwright() as p:
         context = new_context(browser, mobile)
         page = context.new_page(); page.clock.install()
         page.goto(BASE + '/claims/history')
-        action = page.get_by_role('button', name='공유하기' if mobile else '다운로드', exact=True)
+        action = page.get_by_role('button', name='모바일 팩스로 보내기' if mobile else '다운로드', exact=True)
         expect(action).to_be_enabled()
-        expect(page.get_by_role('button', name='다운로드' if mobile else '공유하기', exact=True)).to_be_enabled()
+        expect(page.get_by_role('button', name='다운로드' if mobile else '모바일 팩스로 보내기', exact=True)).to_be_enabled()
         if mobile: assert_pc_download(page, page.get_by_role('button', name='다운로드', exact=True))
         if mobile:
             action.click(); page.wait_for_function('window.sharedPdfBytes.length === 1')
@@ -162,10 +162,10 @@ with sync_playwright() as p:
     before_save = requests.count('claims/requests')
     before_prepare = requests.count('claims/share-files')
     download = create_claim(page)
-    pc_share = page.get_by_role('button', name='시험보험 공유하기', exact=True)
+    pc_share = page.get_by_role('button', name='시험보험 모바일 팩스로 보내기', exact=True)
     expect(pc_share).to_be_enabled()
     pc_share.click()
-    expect(page.get_by_role('status').filter(has_text='공유되었습니다. 모바일에서 청구내역에 있는 공유버튼을 눌러주세요')).to_be_visible()
+    expect(page.get_by_role('status').filter(has_text="공유되었습니다. 안드로이드 모바일에서 청구내역의 [모바일 팩스로 보내기] 버튼을 누른 뒤 앱 목록에서 '모바일 팩스' 앱을 선택하면 보낼 문서가 자동으로 첨부됩니다. (아이폰은 파일 다운로드 후 모바일 팩스 앱에서 직접 추가해 주세요.)")).to_be_visible()
     assert requests.count('claims/requests') == before_save + 1
     assert_pc_download(page,download)
     assert requests.count('claims/requests')==before_save+1
@@ -207,7 +207,7 @@ with sync_playwright() as p:
         assert requests.count('claims/share-files')==before_prepare+1
         if scenario=='success':
             page.goto(BASE+'/claims/history')
-            action=page.get_by_role('button',name='공유하기',exact=True)
+            action=page.get_by_role('button',name='모바일 팩스로 보내기',exact=True)
             expect(action).to_be_enabled();action.click()
             page.wait_for_function('window.sharedPdfBytes.length === 1')
             assert [base64.b64decode(v) for v in page.evaluate('window.sharedPdfBytes[0]')] == MOBILE_PDFS

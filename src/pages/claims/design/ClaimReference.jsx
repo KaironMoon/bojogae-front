@@ -502,17 +502,19 @@ export default function ClaimReference({ vm }) {
                   </div>
 
                   <p className="text-xs font-bold text-[#4e5968] leading-relaxed">
-                    스마트폰(모바일)으로 보조개에 접속해{" "}
+                    안드로이드 스마트폰(모바일)으로 보조개에 접속해{" "}
                     <strong className="text-[#121314] underline decoration-[#03c75a] decoration-2">
                       [보험금 청구 &gt; 청구내역]
                     </strong>
                     으로 이동한 뒤,{" "}
-                    <strong className="text-primary">[공유하기]</strong>를 눌러{" "}
-                    <strong>‘모바일팩스’ 앱</strong>으로 전송하면{" "}
+                    <strong className="text-primary">[모바일 팩스로 보내기]</strong>를 눌러
+                    앱 목록에서 <strong>‘모바일팩스’ 앱</strong>을 선택하면 보낼 문서가
+                    자동으로 첨부되어{" "}
                     <strong className="text-primary">
                       꼬막 차감 없이 100% 무료로 팩스 발송
                     </strong>
-                    이 가능합니다!
+                    이 가능합니다! (아이폰은 파일을 다운로드한 뒤 모바일 팩스 앱에서
+                    다운받은 파일을 직접 추가해 주세요.)
                   </p>
 
                   <a

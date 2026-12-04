@@ -111,18 +111,20 @@ export default function HistoryReference({ vm }) {
                     <span className="w-6 h-6 rounded-lg bg-[#03c75a] text-white flex items-center justify-center">
                       <Icon name="smartphone" className="w-3.5 h-3.5" />
                     </span>
-                    <span>모바일에서 [공유하기]로 무료 팩스 보내기</span>
+                    <span>모바일에서 [모바일 팩스로 보내기]로 무료 팩스 보내기</span>
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-[#03c75a] text-white text-[10px] font-black">
                     꼬막 차감 0 · 무료
                   </span>
                 </div>
                 <p className="text-xs font-bold text-[#4e5968] leading-relaxed">
-                  스마트폰으로 이 페이지(<strong>청구내역</strong>)에 접속해{" "}
+                  안드로이드 스마트폰으로 이 페이지(<strong>청구내역</strong>)에 접속해{" "}
                   <strong>[팩스번호 복사]</strong> 후{" "}
-                  <strong>[모바일 분할본 공유]</strong>를 눌러{" "}
-                  <strong>‘모바일팩스’ 앱</strong>으로 보내면 꼬막 차감 없이 무료
-                  발송됩니다!
+                  <strong>[모바일 팩스로 보내기]</strong>를 누른 뒤, 앱 목록에서{" "}
+                  <strong>‘모바일팩스’ 앱</strong>을 선택하면 보낼 문서가 자동으로
+                  첨부되어 꼬막 차감 없이 무료 발송됩니다! (아이폰은{" "}
+                  <strong>[다운로드]</strong>로 파일을 받은 뒤 모바일 팩스 앱에서
+                  다운받은 파일을 직접 추가해 주세요.)
                 </p>
               </div>
 

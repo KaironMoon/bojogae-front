@@ -6,7 +6,7 @@ import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import { claimError, downloadClaimBlob, getClaimOriginalShare, getClaimOriginalDownload, prepareClaimShare } from '@/services/claim-service';
 
-export const PC_SHARE_NOTICE = '공유되었습니다. 모바일에서 청구내역에 있는 공유버튼을 눌러주세요';
+export const PC_SHARE_NOTICE = '공유되었습니다. 안드로이드 모바일에서 청구내역의 [모바일 팩스로 보내기] 버튼을 누른 뒤 앱 목록에서 \'모바일 팩스\' 앱을 선택하면 보낼 문서가 자동으로 첨부됩니다. (아이폰은 파일 다운로드 후 모바일 팩스 앱에서 직접 추가해 주세요.)';
 
 export default function ClaimOriginalShare({ result, requestId, deliveryId, prepare, disabled, showDownload = true, additionalActions, feedbackId }) {
   const mobile = useMediaQuery('(max-width: 600px), (pointer: coarse)');
@@ -77,8 +77,8 @@ export default function ClaimOriginalShare({ result, requestId, deliveryId, prep
       else share();
     }}
       disabled={disabled || sharing || (mobile && !files?.length && !error)} sx={{ alignSelf: 'flex-start' }}
-      aria-label={`${result?.name || ''} 공유하기`.trim()}>
-      {mobile && !files?.length ? (error ? '공유 파일 다시 준비' : '공유 파일 준비 중…') : sharing ? '저장 중…' : result ? '모바일 공유·팩스 (무료)' : '공유하기'}
+      aria-label={`${result?.name || ''} 모바일 팩스로 보내기`.trim()}>
+      {mobile && !files?.length ? (error ? '공유 파일 다시 준비' : '공유 파일 준비 중…') : sharing ? '저장 중…' : result ? '모바일 공유·팩스 (무료)' : '모바일 팩스로 보내기'}
     </Button>
     {!result && showDownload && <Button variant="outlined" startIcon={<DownloadOutlinedIcon />}
       disabled={disabled || downloading || (!mobile && !files?.length && !error)}
@@ -97,8 +97,11 @@ export default function ClaimOriginalShare({ result, requestId, deliveryId, prep
     </Button>}
     {additionalActions}
     </Stack>}
+    {!expired && <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.5 }}>
+      안드로이드 모바일에서만 지원되며, 앱 목록에서 &apos;모바일 팩스&apos; 앱을 선택하면 보낼 문서가 자동으로 첨부됩니다. 아이폰은 파일을 다운로드한 뒤 모바일 팩스 앱에서 다운로드한 파일을 직접 추가해 주세요.
+    </Typography>}
     {mobile && files?.length > 1 && !expired && <Typography variant="caption" color="text.secondary">
-      8MB 미만의 PDF {files.length}개로 나눴습니다. 공유하기를 누르면 모든 파일을 함께 전달합니다.
+      8MB 미만의 PDF {files.length}개로 나눴습니다. 모바일 팩스로 보내기를 누르면 모든 파일을 함께 전달합니다.
     </Typography>}
     {(notice || error) && !expired && !feedbackTarget && feedback}
   </Stack>{(notice || error) && !expired && feedbackTarget && createPortal(feedback, feedbackTarget)}</>;

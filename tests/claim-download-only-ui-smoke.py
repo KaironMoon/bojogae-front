@@ -182,15 +182,15 @@ with sync_playwright() as p:
     page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
     page.set_viewport_size({'width': 390, 'height': 844})
     for name in ['동양생명', '시험보험']:
-        page.get_by_role('button', name=name + ' 공유하기', exact=True).click()
+        page.get_by_role('button', name=name + ' 모바일 팩스로 보내기', exact=True).click()
     assert page.evaluate('window.shared') == [
         {'name': i['name'] + '_청구서.pdf', 'type': 'application/pdf', 'size': len(PDFS[i['id']])} for i in INSURERS]
     page.evaluate("window.shareError = 'AbortError'")
-    page.get_by_role('button', name='시험보험 공유하기', exact=True).click()
-    expect(page.get_by_role('button', name='시험보험 공유하기', exact=True)).to_be_enabled()
+    page.get_by_role('button', name='시험보험 모바일 팩스로 보내기', exact=True).click()
+    expect(page.get_by_role('button', name='시험보험 모바일 팩스로 보내기', exact=True)).to_be_enabled()
     expect(page.get_by_text('공유창을 열지 못했습니다.', exact=False)).to_have_count(0)
     page.evaluate("window.shareError = 'NotAllowedError'")
-    page.get_by_role('button', name='시험보험 공유하기', exact=True).click()
+    page.get_by_role('button', name='시험보험 모바일 팩스로 보내기', exact=True).click()
     expect(page.get_by_role('button', name='시험보험 PDF 다운로드', exact=True)).to_be_visible()
     page.evaluate('window.shareError = null')
     expect(page.get_by_role('img', name='동양생명 청구서 1쪽 미리보기')).to_be_visible()
