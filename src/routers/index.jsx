@@ -8,10 +8,12 @@ import LoginPage from "../pages/auth/LoginPage";
 import ProposalsPage from "../pages/proposals/ProposalsPage";
 import {
   ActiveUserRoute,
+  AdminPermissionRoute,
   AdminRoute,
   PublicOnlyRoute,
   RestrictedUserRoute,
 } from "../auth/RouteGuards";
+import { ADMIN_PERMISSIONS } from "../auth/admin-permissions";
 import LandingPage from "../pages/landing/LandingPage";
 
 const SnippetStudio = lazy(() => import("../pages/kakao-templates/SnippetStudio"));
@@ -43,6 +45,7 @@ const AdminPopupNoticesPage = lazy(() => import("../pages/admin/AdminPopupNotice
 const UsagePage = lazy(() => import("../pages/admin/UsagePage"));
 const ProposalSettingsPage = lazy(() => import("../pages/admin/ProposalSettingsPage"));
 const ManualSubscriptionsPage = lazy(() => import("../pages/admin/ManualSubscriptionsPage"));
+const AdminSubscriptionsBillingPage = lazy(() => import("../pages/admin/AdminSubscriptionsBillingPage"));
 const PointsPage = lazy(() => import("../pages/admin/PointsPage"));
 const PaymentSupportPage = lazy(() => import("../pages/admin/PaymentSupportPage"));
 const DashboardBannersPage = lazy(() => import("../pages/admin/DashboardBannersPage"));
@@ -71,7 +74,7 @@ const TaxAutomationPage = lazy(() => import('../pages/tax/TaxAutomationPage'));
 const AdminTaxAutomationPage = lazy(() => import('../pages/admin/AdminTaxAutomationPage'));
 const AssistantPage = lazy(() => import('../pages/assistant/AssistantPage'));
 
-function LazyPage({ children }) {
+function LazyPage({ children }) { // eslint-disable-line react/prop-types
   return (
     <Suspense fallback={<div role="status" style={{ padding: 24, textAlign: "center" }}>불러오는 중…</div>}>
       {children}
@@ -183,7 +186,12 @@ const router = createBrowserRouter([
           { path: '/crm/contracts', element: <LazyPage><ContractsPage /></LazyPage> },
           { path: '/crm/contracts/:contractId', element: <LazyPage><ContractDetailPage /></LazyPage> },
           { path: '/crm/tasks', element: <LazyPage><TasksPage /></LazyPage> },
-          { path: "/tax", element: <LazyPage><TaxAutomationPage /></LazyPage> },
+          {
+            element: <AdminPermissionRoute permission={ADMIN_PERMISSIONS.TAX} />,
+            children: [
+              { path: "/tax", element: <LazyPage><TaxAutomationPage /></LazyPage> },
+            ],
+          },
           { path: "/assistant", element: <LazyPage><AssistantPage /></LazyPage> },
           { path: "/kakao-message-templates/snippets", element: <LazyPage><SnippetStudio key="snippets" /></LazyPage> },
           { path: "/kakao-message-templates/signatures", element: <LazyPage><SnippetStudio key="signatures" collection="signatures" /></LazyPage> },
@@ -216,11 +224,22 @@ const router = createBrowserRouter([
           { path: "/admin/refund-requests", element: <LazyPage><RequestHistoryPage key="refund-admin" kind="refund" admin /></LazyPage> },
           { path: "/admin/document-suggestions", element: <LazyPage><RequestHistoryPage key="suggestion-admin" kind="suggestion" admin /></LazyPage> },
           { path: "/admin/users", element: <LazyPage><UsersPage /></LazyPage> },
-          { path: "/admin/points/manual-subscriptions", element: <LazyPage><ManualSubscriptionsPage /></LazyPage> },
           { path: "/admin/points", element: <LazyPage><PointsPage /></LazyPage> },
-          { path: "/admin/payment-support", element: <LazyPage><PaymentSupportPage /></LazyPage> },
-          { path: "/admin/payment-reservations", element: <LazyPage><PaymentHistoryPage key="admin-reservations" admin /></LazyPage> },
-          { path: "/admin/tax", element: <LazyPage><AdminTaxAutomationPage /></LazyPage> },
+          {
+            element: <AdminPermissionRoute permission={ADMIN_PERMISSIONS.BILLING} />,
+            children: [
+              { path: "/admin/billing", element: <LazyPage><AdminSubscriptionsBillingPage /></LazyPage> },
+              { path: "/admin/points/manual-subscriptions", element: <LazyPage><ManualSubscriptionsPage /></LazyPage> },
+              { path: "/admin/payment-support", element: <LazyPage><PaymentSupportPage /></LazyPage> },
+              { path: "/admin/payment-reservations", element: <LazyPage><PaymentHistoryPage key="admin-reservations" admin /></LazyPage> },
+            ],
+          },
+          {
+            element: <AdminPermissionRoute permission={ADMIN_PERMISSIONS.TAX} />,
+            children: [
+              { path: "/admin/tax", element: <LazyPage><AdminTaxAutomationPage /></LazyPage> },
+            ],
+          },
           { path: "/admin/prompts", element: <LazyPage><PromptsPage /></LazyPage> },
           { path: "/admin/proposals", element: <LazyPage><AdminProposalsPage /></LazyPage> },
           { path: "/admin/claims", element: <LazyPage><AdminClaimsPage /></LazyPage> },

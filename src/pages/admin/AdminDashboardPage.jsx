@@ -26,9 +26,11 @@ import {
   Typography,
 } from "@mui/material";
 
+import { useAuth } from "../../auth/AuthContext";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "../../auth/admin-permissions";
 import api from "../../services/api-caller";
 import { getAnalyticsOverview } from "../../services/analytics-service";
-import { isAdminMenuEligible } from "../../services/admin-menu-config";
+import { isAdminChildEligible, isAdminMenuEligible } from "../../services/admin-menu-config";
 import {
   getAdminMenu,
   getCachedAdminMenu,
@@ -91,6 +93,8 @@ function extractTotalCount(data) {
 }
 
 export default function AdminDashboardPage() {
+  const { user } = useAuth();
+  const canViewBilling = hasAdminPermission(user, ADMIN_PERMISSIONS.BILLING);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -136,7 +140,7 @@ export default function AdminDashboardPage() {
       listHelpInquiries(true, 1, "PENDING"),
       listRequests("refund", 1, true),
       listRequests("suggestion", 1, true),
-      api.get("/api/v1/payments/admin/reservations"),
+      canViewBilling ? api.get("/api/v1/payments/admin/reservations") : Promise.resolve({ data: { billing_health: null } }),
       getAdminProposals({ page: 1, page_size: 6 }),
     ]);
 
@@ -174,7 +178,7 @@ export default function AdminDashboardPage() {
       setError("일부 운영 지표를 불러오지 못했습니다. 새로고침으로 다시 확인해 주세요.");
     }
     setLoading(false);
-  }, []);
+  }, [canViewBilling]);
 
   useEffect(() => {
     loadDashboard();
@@ -188,10 +192,10 @@ export default function AdminDashboardPage() {
   const quickMenuEntries = useMemo(() => {
     const flattened = [];
     for (const item of adminMenuItems) {
-      if (!isAdminMenuEligible(item)) continue;
+      if (!isAdminMenuEligible(item, user)) continue;
       if (item.path === "/admin/dashboard") continue;
       if (item.kind === "group" || (item.children || []).length > 0) {
-        const visibleChildren = (item.children || []).filter((child) => child?.visible !== false && child?.path);
+        const visibleChildren = (item.children || []).filter((child) => isAdminChildEligible(child, user) && child?.path);
         for (const child of visibleChildren) {
           flattened.push({
             key: child.key || child.path,
@@ -218,7 +222,7 @@ export default function AdminDashboardPage() {
       }
     }
     return flattened;
-  }, [adminMenuItems]);
+  }, [adminMenuItems, user]);
 
   const pendingQueues = [
     {
@@ -261,18 +265,22 @@ export default function AdminDashboardPage() {
       color: "#9333EA",
       bg: "#FAF5FF",
     },
-    {
-      key: "billing-attention",
-      title: "예약결제 확인 필요",
-      count: billingAttention,
-      desc: billingHealth
-        ? `검토 ${billingHealth.review || 0} · 실패 ${billingHealth.failed || 0} · 누락 ${billingHealth.missing_renewals || 0}`
-        : "자동결제 실패 · 누락 점검",
-      path: "/admin/payment-reservations",
-      icon: WarningAmberRoundedIcon,
-      color: "#D97706",
-      bg: "#FFFBEB",
-    },
+    ...(canViewBilling
+      ? [
+          {
+            key: "billing-attention",
+            title: "예약결제 확인 필요",
+            count: billingAttention,
+            desc: billingHealth
+              ? `검토 ${billingHealth.review || 0} · 실패 ${billingHealth.failed || 0} · 누락 ${billingHealth.missing_renewals || 0}`
+              : "자동결제 실패 · 누락 점검",
+            path: "/admin/payment-reservations",
+            icon: WarningAmberRoundedIcon,
+            color: "#D97706",
+            bg: "#FFFBEB",
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -322,7 +330,7 @@ export default function AdminDashboardPage() {
         </Alert>
       )}
 
-      <AdminStatGrid columns={{ xs: "repeat(2, 1fr)", md: "repeat(3, 1fr)", lg: "repeat(5, 1fr)" }}>
+      <AdminStatGrid columns={{ xs: "repeat(2, 1fr)", md: "repeat(3, 1fr)", lg: canViewBilling ? "repeat(5, 1fr)" : "repeat(4, 1fr)" }}>
         <AdminStatCard
           label="최근 7일 신규 회원가입"
           value={`${(kpis?.new_person_signups || 0).toLocaleString()}명`}
@@ -359,15 +367,17 @@ export default function AdminDashboardPage() {
           bg="#F5F3FF"
           onClick={() => navigate("/admin/usage?tab=assistant")}
         />
-        <AdminStatCard
-          label="최근 7일 순매출"
-          value={`${(kpis?.revenue_krw || 0).toLocaleString()}원`}
-          subtext={`유료 ${(kpis?.paid_persons || 0).toLocaleString()}명 · 전환율 ${kpis?.paid_conversion_pct || 0}%`}
-          icon={MonetizationOnOutlinedIcon}
-          color="#D97706"
-          bg="#FFFBEB"
-          onClick={() => navigate("/admin/payment-reservations")}
-        />
+        {canViewBilling && (
+          <AdminStatCard
+            label="최근 7일 순매출"
+            value={`${(kpis?.revenue_krw || 0).toLocaleString()}원`}
+            subtext={`유료 ${(kpis?.paid_persons || 0).toLocaleString()}명 · 전환율 ${kpis?.paid_conversion_pct || 0}%`}
+            icon={MonetizationOnOutlinedIcon}
+            color="#D97706"
+            bg="#FFFBEB"
+            onClick={() => navigate("/admin/billing")}
+          />
+        )}
       </AdminStatGrid>
 
       <Paper variant="outlined" sx={{ p: { xs: 1.75, sm: 2.25 }, borderRadius: 3, mb: 2.5, bgcolor: "#FFFFFF" }}>
@@ -384,7 +394,7 @@ export default function AdminDashboardPage() {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(5, 1fr)" },
+            gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: canViewBilling ? "repeat(5, 1fr)" : "repeat(4, 1fr)" },
             gap: 1.25,
           }}
         >

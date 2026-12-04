@@ -17,7 +17,8 @@ const koreanDate = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric',
 });
 
-export default function ManualSubscriptionsPage() {
+// eslint-disable-next-line react/prop-types
+export default function ManualSubscriptionsPage({ embedded = false } = {}) {
   const compact = useMediaQuery(theme => theme.breakpoints.down('md'));
   const [members, setMembers] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -58,12 +59,14 @@ export default function ManualSubscriptionsPage() {
     </Button>
   );
 
-  return <AdminPageContainer>
-    <AdminPageHeader icon={EventRepeatRoundedIcon} title="수동 구독 관리"
-      badge={members ? `총 ${members.length.toLocaleString()}명` : undefined}
-      actions={<Button component={Link} to="/admin/users" variant="outlined" size="small"
-        startIcon={<PersonAddAltRoundedIcon />}>회원 찾아 구독 등록</Button>}
-    />
+  const body = <>
+    {!embedded && (
+      <AdminPageHeader icon={EventRepeatRoundedIcon} title="수동 구독 관리"
+        badge={members ? `총 ${members.length.toLocaleString()}명` : undefined}
+        actions={<Button component={Link} to="/admin/users" variant="outlined" size="small"
+          startIcon={<PersonAddAltRoundedIcon />}>회원 찾아 구독 등록</Button>}
+      />
+    )}
     <Tabs value={tab} onChange={(_, value) => setTab(value)} aria-label="수동 구독 관리 메뉴">
       <Tab value="members" label="수동 구독 회원" /><Tab value="reviews" label="입금 환불 검토" />
     </Tabs>
@@ -111,5 +114,7 @@ export default function ManualSubscriptionsPage() {
       </AdminTableCard>}
     </>}
     {target && <ManualSubscriptionDialog member={target.member} requestKey={target.key} onClose={close} onDone={close} />}
-  </AdminPageContainer>;
+  </>;
+
+  return embedded ? body : <AdminPageContainer>{body}</AdminPageContainer>;
 }

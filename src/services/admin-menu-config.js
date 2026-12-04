@@ -1,3 +1,4 @@
+import { hasAdminPermission } from "../auth/admin-permissions.js";
 import { createMenuEngine } from "./menu-tree-utils.js";
 
 export const DEFAULT_ADMIN_MENU_ITEMS = [
@@ -44,6 +45,21 @@ export const DEFAULT_ADMIN_MENU_ITEMS = [
     children: [],
   },
   {
+    key: "admin_billing",
+    label: "구독·결제 관리",
+    default_label: "구독·결제 관리",
+    kind: "item",
+    path: "/admin/billing",
+    prefix: "/admin/billing/",
+    icon_key: "wallet",
+    tone: "amber",
+    audience: "ALL",
+    required_permission: "billing_management",
+    visible: true,
+    badge: null,
+    children: [],
+  },
+  {
     key: "admin_points_group",
     label: "꼬막 관리",
     default_label: "꼬막 관리",
@@ -57,8 +73,8 @@ export const DEFAULT_ADMIN_MENU_ITEMS = [
     badge: null,
     children: [
       { key: "admin_points", label: "꼬막 지급·회수·내역", default_label: "꼬막 지급·회수·내역", path: "/admin/points", visible: true, badge: null },
-      { key: "admin_manual_subscriptions", label: "수동 구독 관리", default_label: "수동 구독 관리", path: "/admin/points/manual-subscriptions", visible: true, badge: null },
-      { key: "admin_payment_support", label: "결제·환불 처리", default_label: "결제·환불 처리", path: "/admin/payment-support", visible: true, badge: null },
+      { key: "admin_manual_subscriptions", label: "수동 구독 관리", default_label: "수동 구독 관리", path: "/admin/points/manual-subscriptions", required_permission: "billing_management", visible: true, badge: null },
+      { key: "admin_payment_support", label: "결제·환불 처리", default_label: "결제·환불 처리", path: "/admin/payment-support", required_permission: "billing_management", visible: true, badge: null },
     ],
   },
   {
@@ -71,6 +87,7 @@ export const DEFAULT_ADMIN_MENU_ITEMS = [
     icon_key: "wallet",
     tone: "slate",
     audience: "ALL",
+    required_permission: "billing_management",
     visible: true,
     badge: null,
     children: [],
@@ -85,6 +102,7 @@ export const DEFAULT_ADMIN_MENU_ITEMS = [
     icon_key: "calculate",
     tone: "green",
     audience: "ALL",
+    required_permission: "tax_automation",
     visible: true,
     badge: null,
     children: [],
@@ -359,9 +377,20 @@ export const dissolveAdminCustomGroup = engine.dissolveCustomGroup;
 export const promoteAdminChildToTop = engine.promoteChildToTop;
 export const hasAdminMenuChanges = engine.hasMenuChanges;
 
-export function isAdminMenuEligible(item) {
+export function isAdminChildEligible(child, user) {
+  if (!child?.visible) return false;
+  if (child.required_permission && user && "role" in user) {
+    return hasAdminPermission(user, child.required_permission);
+  }
+  return true;
+}
+
+export function isAdminMenuEligible(item, user) {
   if (!item?.visible) return false;
-  if (item.kind === "group" && !(item.children || []).some((child) => Boolean(child?.visible))) {
+  if (item.required_permission && user && "role" in user && !hasAdminPermission(user, item.required_permission)) {
+    return false;
+  }
+  if (item.kind === "group" && !(item.children || []).some((child) => isAdminChildEligible(child, user))) {
     return false;
   }
   return true;

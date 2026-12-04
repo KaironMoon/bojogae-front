@@ -1,3 +1,4 @@
+import { hasAdminPermission } from "../auth/admin-permissions.js";
 import {
   BADGE_PRESETS,
   BADGE_TONES,
@@ -148,7 +149,8 @@ export const DEFAULT_USER_MENU_ITEMS = [
     prefix: "/tax/",
     icon_key: "calculate",
     tone: "green",
-    audience: "ALL",
+    audience: "ADMIN_ONLY",
+    required_permission: "tax_automation",
     visible: true,
     badge: null,
     children: [],
@@ -294,6 +296,9 @@ export const hasMenuChanges = engine.hasMenuChanges;
 
 export function isChildEligibleForUser(child, user) {
   if (!child?.visible) return false;
+  if (child.required_permission && !hasAdminPermission(user, child.required_permission)) {
+    return false;
+  }
   if (child.audience === "ADMIN_ONLY") {
     return user?.role === "ADMIN";
   }
@@ -308,6 +313,9 @@ export function isChildEligibleForUser(child, user) {
 
 export function isMenuEligibleForUser(item, user) {
   if (!item?.visible) return false;
+  if (item.required_permission && !hasAdminPermission(user, item.required_permission)) {
+    return false;
+  }
   if (item.kind === "group" && !(item.children || []).some((child) => isChildEligibleForUser(child, user))) {
     return false;
   }

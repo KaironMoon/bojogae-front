@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 
 import {
   DEFAULT_ADMIN_MENU_ITEMS,
+  isAdminChildEligible,
+  isAdminMenuEligible,
   mergeAdminMenuConfig,
 } from "../src/services/admin-menu-config.js";
 
@@ -36,4 +38,40 @@ test("mergeAdminMenuConfig appends admin_claims when missing and preserves custo
   const customized = mergedWithCustom.find((item) => item.key === "admin_claims");
   assert.equal(customized.label, "청구 모니터링");
   assert.equal(customized.visible, false);
+});
+
+test("admin billing and tax menus require matching admin_permissions when user has role", () => {
+  const merged = mergeAdminMenuConfig([]);
+  const billingItem = merged.find((item) => item.key === "admin_billing");
+  const taxItem = merged.find((item) => item.key === "admin_tax_automation");
+  const pointsGroup = merged.find((item) => item.key === "admin_points_group");
+  const reservationsItem = merged.find((item) => item.key === "admin_payment_reservations");
+
+  assert.equal(billingItem?.path, "/admin/billing");
+  assert.equal(billingItem?.required_permission, "billing_management");
+  assert.equal(taxItem?.required_permission, "tax_automation");
+
+  const fullAdmin = {
+    role: "ADMIN",
+    status: "ACTIVE",
+    admin_permissions: ["billing_management", "tax_automation"],
+  };
+  const basicAdmin = {
+    role: "ADMIN",
+    status: "ACTIVE",
+    admin_permissions: [],
+  };
+
+  assert.equal(isAdminMenuEligible(billingItem, fullAdmin), true);
+  assert.equal(isAdminMenuEligible(taxItem, fullAdmin), true);
+  assert.equal(isAdminMenuEligible(reservationsItem, fullAdmin), true);
+
+  assert.equal(isAdminMenuEligible(billingItem, basicAdmin), false);
+  assert.equal(isAdminMenuEligible(taxItem, basicAdmin), false);
+  assert.equal(isAdminMenuEligible(reservationsItem, basicAdmin), false);
+
+  // admin_points_group stays visible via admin_points child, while billing-only children are hidden
+  assert.equal(isAdminMenuEligible(pointsGroup, basicAdmin), true);
+  const eligibleChildrenForBasic = pointsGroup.children.filter((c) => isAdminChildEligible(c, basicAdmin));
+  assert.deepEqual(eligibleChildrenForBasic.map((c) => c.key), ["admin_points"]);
 });

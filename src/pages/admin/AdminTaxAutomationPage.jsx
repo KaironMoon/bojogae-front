@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
@@ -6,6 +7,7 @@ import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
+import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
@@ -30,6 +32,8 @@ import {
   Typography,
 } from "@mui/material";
 
+import { useAuth } from "@/auth/AuthContext";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/auth/admin-permissions";
 import {
   AdminPageContainer,
   AdminPageHeader,
@@ -54,6 +58,7 @@ const PERIOD_OPTIONS = [
 ];
 
 export default function AdminTaxAutomationPage() {
+  const { user } = useAuth();
   const currentYear = new Date().getFullYear();
   const [taxYear, setTaxYear] = useState(currentYear);
   const [periodCode, setPeriodCode] = useState("ALL");
@@ -207,6 +212,16 @@ export default function AdminTaxAutomationPage() {
             >
               부가세 엑셀
             </Button>
+            {hasAdminPermission(user, ADMIN_PERMISSIONS.PERMISSIONS) && (
+              <Button
+                variant="outlined"
+                startIcon={<ShieldOutlinedIcon />}
+                component={RouterLink}
+                to="/admin/proposal-settings?tab=permissions"
+              >
+                조회 권한 관리
+              </Button>
+            )}
           </Stack>
         }
       />

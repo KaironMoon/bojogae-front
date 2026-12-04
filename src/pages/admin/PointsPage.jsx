@@ -32,6 +32,8 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useAuth } from "@/auth/AuthContext";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/auth/admin-permissions";
 import { getUsers, getPointGrants } from "@/services/auth-service";
 import { planName } from "@/constants/plans";
 import ManualSubscriptionDialog from "./ManualSubscriptionDialog";
@@ -63,6 +65,8 @@ const STATUS_META = {
 };
 
 function PointsPage() {
+  const { user: authUser } = useAuth();
+  const canViewBilling = hasAdminPermission(authUser, ADMIN_PERMISSIONS.BILLING);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [detailUser, setDetailUser] = useState(null);
@@ -144,7 +148,7 @@ function PointsPage() {
       >
         꼬막 지급·회수
       </Button>
-      {(user.manual_subscription_id || (!user.group_id && user.role === "USER" && user.status === "ACTIVE")) && (
+      {canViewBilling && (user.manual_subscription_id || (!user.group_id && user.role === "USER" && user.status === "ACTIVE")) && (
         <Button
           size="small"
           variant="outlined"

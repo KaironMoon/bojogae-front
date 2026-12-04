@@ -26,6 +26,8 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import { useTheme } from "@mui/material/styles";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/auth/AuthContext";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/auth/admin-permissions";
 import { planName } from "@/constants/plans";
 import { customerError, getCustomerDetail, getCustomerRecords } from "@/services/customer-service";
 import { canManageManualSubscription } from "./GrantFreePointsDialog";
@@ -318,6 +320,9 @@ export default function CustomerDetailDialog({
   working,
   actionError,
 }) {
+  const { user: authUser } = useAuth();
+  const canViewBilling = hasAdminPermission(authUser, ADMIN_PERMISSIONS.BILLING);
+  const visibleTabs = canViewBilling ? TABS : TABS.filter(([key]) => key !== "payments");
   const theme = useTheme();
   const mobile = useMediaQuery(theme.breakpoints.down("sm"));
   const customerId = customer?.id || null;
@@ -489,7 +494,7 @@ export default function CustomerDetailDialog({
             scrollButtons="auto"
             aria-label="설계사 상세 정보"
           >
-            {TABS.map(([key, label]) => (
+            {visibleTabs.map(([key, label]) => (
               <Tab
                 key={key}
                 value={key}
@@ -510,11 +515,13 @@ export default function CustomerDetailDialog({
                     완료 {number(summary.completed_reports)}건 · 실패 {number(summary.failed_reports)}건
                   </small>
                 </div>
-                <div className="admin-user-mini-stat">
-                  <span>누적 결제 (환불 제외)</span>
-                  <strong>{number(summary.total_paid_amount)}원</strong>
-                  <small>결제 완료 {number(summary.paid_orders)}건</small>
-                </div>
+                {canViewBilling && (
+                  <div className="admin-user-mini-stat">
+                    <span>누적 결제 (환불 제외)</span>
+                    <strong>{number(summary.total_paid_amount)}원</strong>
+                    <small>결제 완료 {number(summary.paid_orders)}건</small>
+                  </div>
+                )}
                 <div className="admin-user-mini-stat">
                   <span>최근 보고서 생성</span>
                   <strong style={{ fontSize: 13.5 }}>{date(summary.last_report_at)}</strong>
@@ -908,7 +915,7 @@ export default function CustomerDetailDialog({
               꼬막 지급·회수
             </Button>
           )}
-          {onManualSubscription && canManageManualSubscription(resolvedUser) && (
+          {canViewBilling && onManualSubscription && canManageManualSubscription(resolvedUser) && (
             <Button disabled={working || !resolvedUser} variant="outlined" onClick={() => onManualSubscription(resolvedUser)}>
               {resolvedUser?.manual_subscription_id ? "수동 구독 관리" : "수동 구독 적용"}
             </Button>

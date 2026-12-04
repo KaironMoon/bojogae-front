@@ -87,8 +87,11 @@ test("isMenuEligibleForUser respects visibility, group children, and audience ru
   assert.equal(isMenuEligibleForUser(hiddenChildrenGroup, normalUser), false);
 
   const taxItem = DEFAULT_USER_MENU_ITEMS.find((i) => i.key === "tax_automation");
-  assert.equal(taxItem?.audience, "ALL");
-  assert.equal(isMenuEligibleForUser(taxItem, normalUser), true);
+  assert.equal(taxItem?.audience, "ADMIN_ONLY");
+  assert.equal(taxItem?.required_permission, "tax_automation");
+  assert.equal(isMenuEligibleForUser(taxItem, normalUser), false);
+  assert.equal(isMenuEligibleForUser(taxItem, { role: "ADMIN", status: "ACTIVE", admin_permissions: [] }), false);
+  assert.equal(isMenuEligibleForUser(taxItem, { role: "ADMIN", status: "ACTIVE", admin_permissions: ["tax_automation"] }), true);
 });
 
 test("normalizeMenuBadge and menu config preserve and detect top-level and child badge updates", () => {

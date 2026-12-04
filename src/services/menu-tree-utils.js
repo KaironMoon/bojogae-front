@@ -59,6 +59,7 @@ export function createMenuEngine(defaultItems) {
           icon_key: child.icon_key || spec.icon_key,
           tone: child.tone || spec.tone,
           audience: child.audience || "ALL",
+          required_permission: child.required_permission || null,
           visible: true,
           badge: child.badge ?? null,
           default_parent_key: spec.key,
@@ -78,6 +79,7 @@ export function createMenuEngine(defaultItems) {
       default_label: spec.default_label,
       path: spec.path,
       audience: spec.audience || "ALL",
+      required_permission: spec.required_permission || null,
       visible: typeof savedChild?.visible === "boolean" ? savedChild.visible : true,
       badge: normalizeMenuBadge(savedChild?.badge ?? spec.badge),
     };
@@ -136,6 +138,7 @@ export function createMenuEngine(defaultItems) {
       icon_key: spec.icon_key,
       tone: spec.tone,
       audience: spec.audience || "ALL",
+      required_permission: spec.required_permission || null,
       visible: typeof savedItem?.visible === "boolean" ? savedItem.visible : true,
       badge: normalizeMenuBadge(
         savedItem && Object.prototype.hasOwnProperty.call(savedItem, "badge") ? savedItem.badge : spec.badge,

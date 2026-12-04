@@ -36,6 +36,7 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import WorkspacePremiumRoundedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
 
 import { useAuth } from "@/auth/AuthContext";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/auth/admin-permissions";
 import { planName } from "@/constants/plans";
 import {
   decidePersonalPlanRequest,
@@ -78,7 +79,8 @@ const STATUS_META = {
 };
 
 function UsersPage() {
-  const { clearIdentity } = useAuth();
+  const { user: authUser, clearIdentity } = useAuth();
+  const canViewBilling = hasAdminPermission(authUser, ADMIN_PERMISSIONS.BILLING);
   const [searchParams, setSearchParams] = useSearchParams();
   const userId = /^\d+$/.test(searchParams.get("userId") || "") && Number(searchParams.get("userId")) > 0
     ? searchParams.get("userId")
@@ -217,7 +219,7 @@ function UsersPage() {
       >
         꼬막 지급·회수
       </Button>
-      {canManageManualSubscription(user) && (
+      {canViewBilling && canManageManualSubscription(user) && (
         <Button
           size="small"
           variant="outlined"
@@ -252,7 +254,7 @@ function UsersPage() {
       >
         대행 로그인
       </Button>
-      {user.pending_plan_request_id && user.status !== "PENDING" && (
+      {canViewBilling && user.pending_plan_request_id && user.status !== "PENDING" && (
         <>
           <Button
             size="small"

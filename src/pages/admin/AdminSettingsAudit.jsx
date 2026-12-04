@@ -9,6 +9,8 @@ const AREAS = {
   point_cost: "문서별 꼬막",
   email: "관리자 이메일 알림",
   user_menu: "좌측 유저 메뉴",
+  admin_menu: "좌측 관리자 메뉴",
+  feature_permissions: "특수 권한 계정",
 };
 const FIELDS = {
   ai_collection_disallowed: "AI 수집 금지 안내",
@@ -33,6 +35,9 @@ const FIELDS = {
   hidden_menus: "숨김 메뉴",
   renamed_menus: "이름 변경",
   menu_badges: "메뉴 뱃지",
+  billing_management: "고객 구독·결제 관리 허용 계정",
+  tax_automation: "세무자동화 허용 계정",
+  permission_management: "권한 관리 허용 계정",
 };
 const KST = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "medium", timeZone: "Asia/Seoul" });
 

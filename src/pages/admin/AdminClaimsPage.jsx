@@ -35,6 +35,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/auth/admin-permissions";
 import { planName } from "@/constants/plans";
 import {
   claimError,
@@ -157,7 +158,8 @@ function ClaimOwnerLinks({ item, onSelectUser }) {
 export default function AdminClaimsPage() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const { clearIdentity } = useAuth();
+  const { user: authUser, clearIdentity } = useAuth();
+  const canViewBilling = hasAdminPermission(authUser, ADMIN_PERMISSIONS.BILLING);
 
   const [result, setResult] = useState({
     items: [],
@@ -296,17 +298,19 @@ export default function AdminClaimsPage() {
         description="개인정보와 서류 원문을 노출하지 않고 청구 생성, 보험사별 팩스 발송 상태, 첨부 용량, 꼬막 사용량을 모니터링합니다."
         actions={(
           <>
-            <Button
-              component={RouterLink}
-              to="/admin/payment-support"
-              variant={summary.review_required_count > 0 ? "contained" : "outlined"}
-              color={summary.review_required_count > 0 ? "warning" : "primary"}
-              size="small"
-            >
-              {summary.review_required_count > 0
-                ? `팩스 환불 검토 (${summary.review_required_count}건)`
-                : "결제·팩스 환불 처리"}
-            </Button>
+            {canViewBilling && (
+              <Button
+                component={RouterLink}
+                to="/admin/payment-support"
+                variant={summary.review_required_count > 0 ? "contained" : "outlined"}
+                color={summary.review_required_count > 0 ? "warning" : "primary"}
+                size="small"
+              >
+                {summary.review_required_count > 0
+                  ? `팩스 환불 검토 (${summary.review_required_count}건)`
+                  : "결제·팩스 환불 처리"}
+              </Button>
+            )}
             <Button
               variant="outlined"
               size="small"
@@ -789,11 +793,11 @@ export default function AdminClaimsPage() {
           setCustomerActionError("");
           setGrantTarget(targetUser);
         }}
-        onManualSubscription={(targetUser) => {
+        onManualSubscription={canViewBilling ? (targetUser) => {
           setCustomerActionMessage("");
           setCustomerActionError("");
           setManualTarget({ user: targetUser, requestKey: createPointRequestKey() });
-        }}
+        } : undefined}
         refreshKey={customerRefreshKey}
         actionMessage={customerActionMessage}
         working={customerWorking}

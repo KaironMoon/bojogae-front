@@ -17,8 +17,11 @@ import {
 } from "@mui/material";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/auth/AuthContext";
+import { ADMIN_PERMISSIONS, hasAdminPermission } from "@/auth/admin-permissions";
 import AdminEmailSettings from "./AdminEmailSettings";
+import AdminFeaturePermissionsSettings from "./AdminFeaturePermissionsSettings";
 import AdminMenuSettings from "./AdminMenuSettings";
 import AdminSettingsAudit from "./AdminSettingsAudit";
 import MaintenanceSettings from "./MaintenanceSettings";
@@ -46,13 +49,14 @@ const SETTING_TABS = [
   { key: "proposal", label: "AI · 생성 제한" },
   { key: "point-costs", label: "문서별 꼬막 · 혜택" },
   { key: "operations", label: "서비스 점검 · 알림" },
+  { key: "permissions", label: "특수 권한 계정", requiredPermission: ADMIN_PERMISSIONS.PERMISSIONS },
   { key: "audit", label: "설정 변경 이력" },
 ];
 
-function readInitialTab() {
+function readInitialTab(availableTabs) {
   if (typeof window === "undefined") return "user-menu";
   const tab = new URLSearchParams(window.location.search).get("tab");
-  return SETTING_TABS.some((item) => item.key === tab) ? tab : "user-menu";
+  return availableTabs.some((item) => item.key === tab) ? tab : "user-menu";
 }
 
 function formatBytesHelper(key, value) {
@@ -62,7 +66,20 @@ function formatBytesHelper(key, value) {
 }
 
 function ProposalSettingsPage() {
-  const [activeTab, setActiveTab] = useState(readInitialTab);
+  const { user } = useAuth();
+  const visibleTabs = useMemo(
+    () => SETTING_TABS.filter((tab) => !tab.requiredPermission || hasAdminPermission(user, tab.requiredPermission)),
+    [user],
+  );
+  const [activeTab, setActiveTab] = useState(() => readInitialTab(visibleTabs));
+  useEffect(() => {
+    const requested = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tab") : null;
+    if (requested && visibleTabs.some((t) => t.key === requested)) {
+      setActiveTab(requested);
+    } else if (!visibleTabs.some((t) => t.key === activeTab)) {
+      setActiveTab("user-menu");
+    }
+  }, [visibleTabs, activeTab]);
   const [values, setValues] = useState(null);
   const [proposalLoading, setProposalLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -159,17 +176,18 @@ function ProposalSettingsPage() {
             "& .MuiTab-root": { minHeight: 50, fontWeight: 750, fontSize: 14 },
           }}
         >
-          {SETTING_TABS.map((tab) => (
+          {visibleTabs.map((tab) => (
             <Tab key={tab.key} value={tab.key} label={tab.label} />
           ))}
         </Tabs>
       </Paper>
 
-      {activeTab !== "user-menu" && activeTab !== "admin-menu" && error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {activeTab !== "user-menu" && activeTab !== "admin-menu" && message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
+      {activeTab !== "user-menu" && activeTab !== "admin-menu" && activeTab !== "permissions" && error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {activeTab !== "user-menu" && activeTab !== "admin-menu" && activeTab !== "permissions" && message && <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert>}
 
       {activeTab === "user-menu" && <UserMenuSettings />}
       {activeTab === "admin-menu" && <AdminMenuSettings />}
+      {activeTab === "permissions" && hasAdminPermission(user, ADMIN_PERMISSIONS.PERMISSIONS) && <AdminFeaturePermissionsSettings />}
 
       {activeTab === "proposal" && (
         proposalLoading ? (

@@ -49,7 +49,7 @@ const verificationStatuses = {
 };
 const date = (value) => value ? new Date(value).toLocaleString("ko-KR") : "-";
 
-export default function PaymentHistoryPage({ admin = false }) {
+export default function PaymentHistoryPage({ admin = false, embedded = false }) {
   const [orders, setOrders] = useState(null);
   const [billingHealth, setBillingHealth] = useState(null);
   const [terminationJobs, setTerminationJobs] = useState([]);
@@ -94,19 +94,30 @@ export default function PaymentHistoryPage({ admin = false }) {
 
   if (admin) {
     const pagedOrders = (orders || []).slice(page * 10, (page + 1) * 10);
-    return (
-      <AdminPageContainer maxWidth={1280}>
-        <AdminPageHeader
-          icon={EventRepeatOutlinedIcon}
-          badge={orders ? `총 ${orders.length.toLocaleString()}건` : undefined}
-          title="예약결제 목록"
-          description="정기청구 예약 상태, 승인 확인 중 건수, 예약 누락 위험을 모니터링합니다."
-          actions={(
+    const adminContent = (
+      <>
+        {!embedded ? (
+          <AdminPageHeader
+            icon={EventRepeatOutlinedIcon}
+            badge={orders ? `총 ${orders.length.toLocaleString()}건` : undefined}
+            title="예약결제 목록"
+            description="정기청구 예약 상태, 승인 확인 중 건수, 예약 누락 위험을 모니터링합니다."
+            actions={(
+              <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} disabled={busy} onClick={() => perform(load)}>
+                새로고침
+              </Button>
+            )}
+          />
+        ) : (
+          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+            <Typography variant="subtitle1" fontWeight={800}>
+              예약결제 현황 {orders ? `(${orders.length.toLocaleString()}건)` : ""}
+            </Typography>
             <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} disabled={busy} onClick={() => perform(load)}>
               새로고침
             </Button>
-          )}
-        />
+          </Stack>
+        )}
 
         {billingHealth && (
           <AdminStatGrid columns={{ xs: "repeat(2, 1fr)", md: "repeat(5, 1fr)" }}>
@@ -216,6 +227,12 @@ export default function PaymentHistoryPage({ admin = false }) {
             </Paper>
           </>
         )}
+      </>
+    );
+
+    return embedded ? adminContent : (
+      <AdminPageContainer maxWidth={1280}>
+        {adminContent}
       </AdminPageContainer>
     );
   }

@@ -20,7 +20,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
 import { planName } from "@/constants/plans";
-import { isAdminMenuEligible } from "@/services/admin-menu-config";
+import { isAdminChildEligible, isAdminMenuEligible } from "@/services/admin-menu-config";
 import {
   getAdminMenu,
   getCachedAdminMenu,
@@ -276,7 +276,7 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
   };
 
   const visibleUserMenus = userMenuItems.filter((item) => isMenuEligibleForUser(item, user));
-  const visibleAdminMenus = adminMenuItems.filter((item) => isAdminMenuEligible(item));
+  const visibleAdminMenus = adminMenuItems.filter((item) => isAdminMenuEligible(item, user));
 
   return (
     <Box
@@ -564,7 +564,7 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
           </Typography>
           <List sx={{ py: 0 }}>
             {visibleAdminMenus.map((item) => {
-              const visibleChildren = (item.children || []).filter((child) => child?.visible !== false);
+              const visibleChildren = (item.children || []).filter((child) => isAdminChildEligible(child, user));
               if (item.kind === "group" || visibleChildren.length > 0) {
                 return renderMenuGroup({
                   label: item.label,

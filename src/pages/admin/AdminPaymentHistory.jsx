@@ -6,6 +6,7 @@ import {
   Chip,
   InputAdornment,
   LinearProgress,
+  MenuItem,
   Paper,
   Stack,
   Table,
@@ -36,6 +37,7 @@ const date = (value) => new Date(value).toLocaleString("ko-KR", { timeZone: "Asi
 export default function AdminPaymentHistory() {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(0);
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState({ items: [], total: 0 });
@@ -51,7 +53,12 @@ export default function AdminPaymentHistory() {
     const controller = new AbortController();
     setLoading(true);
     setListError("");
-    api.get("/api/v1/payments/admin/orders", { page: page + 1, page_size: PAGE_SIZE, q: query }, { signal: controller.signal })
+    api.get("/api/v1/payments/admin/orders", {
+      page: page + 1,
+      page_size: PAGE_SIZE,
+      q: query,
+      status: statusFilter || undefined,
+    }, { signal: controller.signal })
       .then(({ data: response }) => {
         if (controller.signal.aborted) return;
         const lastPage = Math.max(0, Math.ceil(response.total / PAGE_SIZE) - 1);
@@ -65,7 +72,7 @@ export default function AdminPaymentHistory() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [page, query, revision]);
+  }, [page, query, statusFilter, revision]);
 
   const submit = async (action) => {
     setBusy(true);
@@ -114,6 +121,22 @@ export default function AdminPaymentHistory() {
               InputProps={{ startAdornment: <InputAdornment position="start"><SearchRoundedIcon fontSize="small" /></InputAdornment> }}
               fullWidth
             />
+            <TextField
+              select
+              size="small"
+              label="결제 상태"
+              value={statusFilter}
+              onChange={(event) => {
+                setPage(0);
+                setStatusFilter(event.target.value);
+              }}
+              sx={{ minWidth: { xs: "100%", sm: 150 }, flexShrink: 0 }}
+            >
+              <MenuItem value="">전체 상태</MenuItem>
+              {Object.entries(orderStatuses).map(([key, label]) => (
+                <MenuItem key={key} value={key}>{label}</MenuItem>
+              ))}
+            </TextField>
             <Button type="submit" variant="contained" disabled={busy} sx={{ flexShrink: 0, px: 2.5 }}>
               검색
             </Button>
@@ -195,7 +218,12 @@ export default function AdminPaymentHistory() {
                     <TableCell sx={{ whiteSpace: "nowrap" }}>{date(order.paid_at || order.created_at)}</TableCell>
                     <TableCell>
                       <Typography variant="body2" fontWeight={750}>{order.customer_name || "이름 없음"}</Typography>
-                      <Typography variant="caption" color="text.secondary">회원 #{order.user_id}</Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>회원 #{order.user_id}</Typography>
+                      {order.customer_email && (
+                        <Typography variant="caption" color="text.secondary" sx={{ display: "block", overflowWrap: "anywhere" }}>
+                          {order.customer_email}
+                        </Typography>
+                      )}
                     </TableCell>
                     <TableCell sx={{ overflowWrap: "anywhere" }}>
                       <Typography variant="body2" fontWeight={750}>{order.order_name}</Typography>
