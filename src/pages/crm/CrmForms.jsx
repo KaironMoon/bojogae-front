@@ -18,6 +18,13 @@ import ContractParty from "./CrmContractParty";
 import ContractDocumentAutofill from "./ContractDocumentAutofill";
 import { ContractReminderPreview } from "./CrmContractReminders";
 import { crmError, crmGet, crmPost, residentNumberHelp } from "@/services/crm-service";
+import { MEDICATION_OPTIONS, normalizeMedications } from "./CrmCustomerQuickActions";
+import {
+  CustomerConsentPanel,
+  SensitiveInfoNotice,
+  hasFullResidentNumber,
+  maskResidentNumbers,
+} from "./CrmPrivacyControls";
 import {
   Field,
   Editor,
@@ -89,6 +96,11 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
       if (key === "tags") return Array.isArray(fields.tags) && fields.tags.length > 0 && tagsText === fields.tags.join(", ");
       if (key === "location") return Boolean(fields.location?.address) && data.location?.address === fields.location.address;
       if (key === "resident_number") return Boolean(fields.resident_number) && Object.is(data.resident_number, fields.resident_number);
+      if (key === "medical_medications") {
+        const expected = normalizeMedications(fields.medical_medications);
+        const current = normalizeMedications(data.medical_medications);
+        return MEDICATION_OPTIONS.every((opt) => expected[opt.key] === current[opt.key]);
+      }
       return Object.hasOwn(customerDefaults, key) && Boolean(fields[key]) && Object.is(data[key], fields[key]);
     });
     resolve(applied);
@@ -103,6 +115,9 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
     const extractedReceived = typeof changes.received_raw === "string" ? changes.received_raw.trim() : "";
     changes.received_raw = extractedReceived || today();
     changes.received_date = null;
+    if (Object.hasOwn(changes, "medical_medications")) {
+      changes.medical_medications = normalizeMedications(changes.medical_medications);
+    }
     if (Array.isArray(changes.tags)) setTagsText(changes.tags.join(", "));
     setData((old) => ({ ...old, ...changes }));
     setDuplicates(null);
@@ -165,16 +180,23 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
   async function submit() {
     if (aiBusy || spreadsheet?.busy) return;
     if (aliasDuplicate) return;
+    const sanitized = {
+      ...data,
+      memo: maskResidentNumbers(data.memo),
+      medical_history: maskResidentNumbers(data.medical_history),
+      visit_note: maskResidentNumbers(data.visit_note),
+      sensitive_consent_note: maskResidentNumbers(data.sensitive_consent_note),
+    };
     if (!value && !confirmed) {
       try {
-        const result = await crmPost("/customers/duplicates", data);
+        const result = await crmPost("/customers/duplicates", sanitized);
         setDuplicates(result.items);
         if (result.items.length) return;
       } catch {
         /* Save below returns full validation errors. */
       }
     }
-    state.save({ ...data, ...(value ? { version: value.version } : {}) });
+    state.save({ ...sanitized, ...(value ? { version: value.version } : {}) });
   }
   const draft = data !== initial ? data : null;
   const invalidResidentNumber = data.resident_number_manual
@@ -364,6 +386,57 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
         minRows={3}
         value={data.memo}
         onChange={(v) => set("memo", v)}
+      />
+      <div className="crm-med-field-block">
+        <span className="crm-med-field-label">현재 복용 중인 약 (고고당 · 현재 기준)</span>
+        <div className="crm-med-toggles" role="group" aria-label="현재 복용 중인 약">
+          {MEDICATION_OPTIONS.map((opt) => {
+            const meds = normalizeMedications(data.medical_medications);
+            const active = Boolean(meds[opt.key]);
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                className="crm-med-toggle"
+                aria-pressed={active}
+                onClick={() =>
+                  set("medical_medications", { ...meds, [opt.key]: !active })
+                }
+              >
+                <span className="crm-med-check" aria-hidden="true">
+                  {active ? "✓" : ""}
+                </span>
+                <span>{opt.label}</span>
+                <small>{active ? "복용 중" : "미복용"}</small>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <CustomerField
+        placeholder="진단·입원·수술·복약 등 추가 병력 이력을 간단히 기록하세요."
+        id=":rg8:" label="병력 이력"
+        multiline
+        minRows={2}
+        inputProps={{ maxLength: 5000 }}
+        value={data.medical_history}
+        onChange={(v) => set("medical_history", v)}
+      />
+      <SensitiveInfoNotice
+        compact
+        hasRrnWarning={hasFullResidentNumber(data.memo) || hasFullResidentNumber(data.medical_history)}
+        onMaskRrn={() => {
+          set("memo", maskResidentNumbers(data.memo));
+          set("medical_history", maskResidentNumbers(data.medical_history));
+        }}
+      />
+      <CustomerConsentPanel
+        customer={{ ...value, ...data, id: customerId }}
+        status={data.sensitive_consent_status || "NONE"}
+        consentAt={data.sensitive_consent_at}
+        consentNote={data.sensitive_consent_note}
+        editable
+        onChange={(patch) => setData((old) => ({ ...old, ...patch }))}
       />
       <FormControlLabel
         control={

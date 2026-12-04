@@ -566,7 +566,7 @@ export function PlanHgaPushDialog({
   useEffect(() => {
     if (!open || !customerId) return;
     setMemo((consultation?.content || "").trim());
-    setBusinessStatus(suggestPlanHgaStatus(consultation?.method, consultation?.result));
+    setBusinessStatus(consultation?.status_code || suggestPlanHgaStatus(consultation?.method, consultation?.result));
     setPendingInfo(null);
     setNeeds2fa(false);
     setNotConfigured(false);
@@ -576,7 +576,7 @@ export function PlanHgaPushDialog({
     setSearchInput("");
     setError("");
     void runLookup();
-  }, [open, customerId, consultation?.id, consultation?.content, consultation?.method, consultation?.result, runLookup]);
+  }, [open, customerId, consultation?.id, consultation?.content, consultation?.method, consultation?.result, consultation?.status_code, runLookup]);
 
   async function handleStartAuth() {
     setStartingAuth(true);

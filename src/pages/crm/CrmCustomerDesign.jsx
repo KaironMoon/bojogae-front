@@ -15,6 +15,13 @@ import { crmGet, crmPut, crmPost, crmError } from "@/services/crm-service";
 import { useAuth } from "@/auth/AuthContext";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
+import { DesignRequestDialog, MEDICATION_OPTIONS, normalizeMedications } from "./CrmCustomerQuickActions";
+import {
+  CustomerConsentPanel,
+  SensitiveInfoNotice,
+  hasFullResidentNumber,
+  maskResidentNumbers,
+} from "./CrmPrivacyControls";
 import "./crm-customers.css";
 import "./customer-popup-reference.css";
 
@@ -73,6 +80,7 @@ export function CustomerConsultationTimeline({ items = [], canUsePlanHga = false
       <div className="crm-customer-timeline-content">
         <p>{h.content}</p>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 2 }}>
+          {h.status_label && <span className="crm-consultation-status-pill">{h.status_label}</span>}
           <small>{[METHODS[h.method], RESULTS[h.result]].filter(Boolean).join(" · ")}</small>
           <PlanHgaConsultationSyncBadge item={h} canUsePlanHga={canUsePlanHga} onSync={onSyncPlanHga} />
         </div>
@@ -116,6 +124,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [planhgaPullOpen, setPlanHgaPullOpen] = useState(false);
   const [planhgaPushConsultation, setPlanHgaPushConsultation] = useState(null);
   const [planhgaNotice, setPlanHgaNotice] = useState("");
+  const [designRequestOpen, setDesignRequestOpen] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -181,6 +190,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
         <Link to="/claims/new"><Icon name="receipt" /><span>보험금 청구서</span></Link>
         <button type="button" disabled><Icon name="message" /><span>보조개톡 발송</span><small>준비중</small></button>
         <Directions label={<><Icon name="navigation" /><span>방문 길찾기</span></>} location={data?.location || customer.location || {}} />
+        <button type="button" className="customer-popup-design-launcher" onClick={() => setDesignRequestOpen(true)}><Icon name="sparkles" /><span>설계 의뢰</span></button>
       </div>
       <section><div className="customer-popup-section-heading"><h3><Icon name="folder" />소속 고객 그룹 (클릭하여 배정/해제)</h3><small>즉시 반영</small></div><div className="customer-popup-group-toggles">{groups.map(g => <button type="button" key={g.id} disabled={busy || customer.archived || !data} aria-pressed={g.customers.some(c => c.id === customer.id)} onClick={() => toggleGroup(g)}><span aria-hidden="true">●</span> {g.name} <span aria-hidden="true">{g.customers.some(c => c.id === customer.id) ? "✓" : "+"}</span></button>)}{!groups.length && <p>등록된 고객 그룹이 없습니다.</p>}</div></section>
       {!data ? <p role="status">고객 정보를 불러오는 중입니다.</p> : <>
@@ -191,6 +201,48 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
         </div></section>
         <section><div className="customer-popup-section-heading"><h3><Icon name="pin" />방문 주소 및 길찾기 좌표 설정</h3><span className="crm-customer-address-status" data-state={address.state}>{address.label}</span></div><LocationFields customerDesign compact value={data.location} onChange={v => set('location', v)} /><CustomerField inputProps={{ "aria-label": "상세주소", maxLength: 500 }} placeholder="동·호수 등 상세주소 입력" value={data.address_detail} onChange={v => set('address_detail', v)} /></section>
         <section><div className="customer-popup-section-heading customer-popup-section-heading-lined"><h3><Icon name="document" />고객 메모</h3><small>수정 후 하단 [저장] 클릭</small></div><CustomerField multiline minRows={3} inputProps={{ "aria-label": "고객 메모", maxLength: 5000 }} placeholder="가족력, 기왕증(고지사항), 리모델링 희망 담보 등 고객 메모를 자유롭게 기록하세요." value={data.memo} onChange={v => set('memo', v)} /></section>
+        <section>
+          <div className="customer-popup-section-heading customer-popup-section-heading-lined"><h3><Icon name="clipboard" />병력 · 복약 이력</h3><small>수정 후 하단 [저장] 클릭</small></div>
+          <div className="crm-med-field-block" style={{ marginBottom: 8 }}>
+            <span className="crm-med-field-label">현재 복용 중인 약 (고고당 · 현재 기준)</span>
+            <div className="crm-med-toggles" role="group" aria-label="현재 복용 중인 약">
+              {MEDICATION_OPTIONS.map((opt) => {
+                const meds = normalizeMedications(data.medical_medications);
+                const active = Boolean(meds[opt.key]);
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    className="crm-med-toggle"
+                    aria-pressed={active}
+                    onClick={() => set("medical_medications", { ...meds, [opt.key]: !active })}
+                  >
+                    <span className="crm-med-check" aria-hidden="true">{active ? "✓" : ""}</span>
+                    <span>{opt.label}</span>
+                    <small>{active ? "복용 중" : "미복용"}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <CustomerField multiline minRows={2} inputProps={{ "aria-label": "병력 이력", maxLength: 5000 }} placeholder="진단·입원·수술·복약 등 추가 병력 이력을 간단히 기록하세요." value={data.medical_history} onChange={v => set('medical_history', v)} />
+          <SensitiveInfoNotice
+            compact
+            hasRrnWarning={hasFullResidentNumber(data.memo) || hasFullResidentNumber(data.medical_history)}
+            onMaskRrn={() => {
+              set("memo", maskResidentNumbers(data.memo));
+              set("medical_history", maskResidentNumbers(data.medical_history));
+            }}
+          />
+          <CustomerConsentPanel
+            customer={{ ...customer, ...data }}
+            status={data.sensitive_consent_status || "NONE"}
+            consentAt={data.sensitive_consent_at}
+            consentNote={data.sensitive_consent_note}
+            editable
+            onChange={(patch) => setData((old) => ({ ...old, ...patch }))}
+          />
+        </section>
         <section><div className="customer-popup-section-heading"><h3><Icon name="message_plus" />상담 일지 및 최근 상담 이력</h3><div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{canUsePlanHga && !customer.archived && <Button size="small" variant="outlined" onClick={() => setPlanHgaPullOpen(true)}><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>PlanHGA 불러오기<PlanHgaBetaBadge /></span></Button>}<small>최근 상담: {dateTime(history[0]?.occurred_at)}</small></div></div>{planhgaNotice && <p role="status" style={{ fontSize: 12, color: "#006E43", fontWeight: 700, margin: "4px 0 8px" }}>{planhgaNotice}</p>}<details className="customer-ref-consultation-options"><summary>상담 방식·결과: {METHODS[method]} · {RESULTS[result]}</summary><div className="crm-customer-form-grid"><CustomerField label="상담 방식" options={METHODS} value={method} onChange={setMethod} /><CustomerField label="상담 결과" options={RESULTS} value={result} onChange={setResult} /></div></details><div className="crm-customer-note"><CustomerField multiline minRows={2} inputProps={{ "aria-label": "새 상담 내용" }} placeholder="새로운 상담 내용이나 보장 리모델링 포인트를 입력해 주세요." value={note} onChange={setNote} /><button type="button" disabled={busy || customer.archived || !note.trim()} onClick={addNote}>상담 일지<br />추가</button></div><CustomerConsultationTimeline
           items={history}
           canUsePlanHga={canUsePlanHga && !customer.archived}
@@ -252,6 +304,10 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       status={planhgaStatus}
       onClose={() => setPlanHgaSetupOpen(false)}
       onStatusChange={setPlanHgaStatus}
+    />}
+    {designRequestOpen && <DesignRequestDialog
+      customer={{ ...customer, ...data }}
+      onClose={() => setDesignRequestOpen(false)}
     />}
     <footer className="customer-popup-drawer-footer"><button type="button" disabled={busy} onClick={onDelete} className="customer-popup-delete"><Icon name="trash" />고객 삭제</button><div><button type="button" disabled={busy} onClick={onClose}>닫기</button><button type="button" disabled={busy || customer.archived || !data || !data.name.trim()} onClick={save} className="customer-popup-primary"><Icon name="check" />{busy ? "처리 중…" : "변경사항 저장"}</button></div></footer>
   </Drawer>;

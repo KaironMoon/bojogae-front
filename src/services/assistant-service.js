@@ -50,7 +50,7 @@ export const assistantApi = {
     const params = { period };
     if (category && category !== "ALL") params.category = category;
     if (q && q.trim()) params.q = q.trim();
-    return api.get("/api/v1/assistant/kakao-suggestions", params).then((r) => r.data);
+    return api.get("/api/v1/assistant/kakao-suggestions", params, { timeout: 30000 }).then((r) => r.data);
   },
   refreshKakaoSuggestions: (period = "daily", count = 5) =>
     api.post("/api/v1/assistant/kakao-suggestions/refresh", { period, count }, { timeout: 50000 }).then((r) => r.data),

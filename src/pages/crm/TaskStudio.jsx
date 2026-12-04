@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, Dialog, Drawer } from "@mui/material";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import { crmGet, crmPost, crmPut, crmError } from "@/services/crm-service";
-import { LocationFields, emptyLocation } from "./CrmShared";
+import { Directions, LocationFields, emptyLocation } from "./CrmShared";
 import { localDateTime } from "./crm-utils";
 import TaskReference from "./task-design/TaskReference";
 import TaskEditorReference from "./task-design/TaskEditorReference";
@@ -313,7 +313,12 @@ export default function TaskStudio() {
         location:
           form.kind === "VISIT" ? (
             <div className="task-location">
+              <div className="task-location-head">
+                <strong>방문 주소 · 위치 좌표</strong>
+                <Directions label="길찾기" location={form.location || emptyLocation()} />
+              </div>
               <LocationFields
+                customerDesign
                 value={form.location || emptyLocation()}
                 onChange={(location) => setForm((f) => ({ ...f, location }))}
               />

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "@mui/material";
 import { crmPost, crmError } from "@/services/crm-service";
 import Icon from "./ContractDesignIcon";
+import { hasFullResidentNumber, maskResidentNumbers } from "./CrmPrivacyControls";
 
 const SUPPORTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_BYTES = 5_000_000;
@@ -159,8 +160,10 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
     onBusy(true);
     setError("");
     setNotice("");
+    const safeText = maskResidentNumbers(text);
+    if (safeText !== text) setText(safeText);
     const form = new FormData();
-    form.append("text", text);
+    form.append("text", safeText);
     if (file) form.append("image", file);
     const requestId = globalThis.crypto?.randomUUID?.();
     if (requestId) form.append("request_id", requestId);
@@ -220,7 +223,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
             disabled={busy || disabled}
             onClick={() =>
               setText(
-                "고객명: 홍길동 / 19850307-1 / 010-0000-0000 / 서울 강남구 / 직업: 사무직 / 점심시간 통화 가능 / 보험 리모델링 상담 희망",
+                "고객명: 홍길동 / 19850307-1 / 010-0000-0000 / 서울 강남구 / 직업: 사무직 / 고혈압약 복용중, 2024년 대장용종 제거 / 보험 리모델링 상담 희망",
               )
             }
           >
@@ -339,11 +342,27 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
           </button>
         </div>
       </div>
+      {hasFullResidentNumber(text) && (
+        <Alert
+          severity="warning"
+          action={
+            <button
+              type="button"
+              className="crm-quick-chip"
+              onClick={() => setText((prev) => maskResidentNumbers(prev))}
+            >
+              뒤 7자리 마스킹
+            </button>
+          }
+        >
+          주민등록번호 13자리가 감지되었습니다. AI 전송 전 뒤 7자리는 자동 마스킹(*******)됩니다.
+        </Alert>
+      )}
       {error && <Alert severity="error">{error}</Alert>}
       {spreadsheet?.error && <Alert severity="error">{spreadsheet.error}</Alert>}
       {notice && <Alert severity="success">{notice}</Alert>}
       <p className="customer-ai-disclosure">
-        텍스트·이미지는 AI 추출을 위해 전송됩니다. 자동 채움에 실패하면 원인 확인을 위해 입력 자료가 7일간 보관됩니다.
+        텍스트·이미지는 AI 추출을 위해 OpenAI(국외 수탁사·학습 미사용)로 일시 전송되며, 주민등록번호 뒤 7자리는 자동 마스킹됩니다. 자동 채움에 실패하면 원인 확인을 위해 입력 자료가 7일간 보관됩니다.
       </p>
     </div>
   );

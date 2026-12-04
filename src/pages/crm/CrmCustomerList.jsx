@@ -7,6 +7,7 @@ import { Directions } from "./CrmShared";
 import { customerAddressDisplay } from "./customer-address-display";
 import { STAGES, formatPhone, localDateTime } from "./crm-utils";
 import { customerSortState, nextCustomerSort, residentPrefix } from "./customer-group-options";
+import { hasMedicalInfo } from "./CrmCustomerQuickActions";
 
 const SORT_TITLES = {
   updated: {
@@ -51,7 +52,7 @@ function SortHeaderButton({ field, label, sort, onSort }) {
   );
 }
 
-function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, groupColors }) {
+function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, onQuickAction, groupColors }) {
   const address = customerAddressDisplay(c);
   const prefix = residentPrefix(c.resident_number);
   const [copyStatus, setCopyStatus] = useState("");
@@ -80,7 +81,17 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
     {address.state !== "confirmed" && <button type="button" className="crm-customer-address-status" data-state={address.state} onClick={onDetails}>{address.label}</button>}
   </>;
   const dates = <div className="customer-list-dates">{[["수정", c.updated_at], ["등록", c.created_at]].map(([label, value]) => <span key={label}>{label} <time dateTime={value || undefined}>{value ? localDateTime(value).replace("T", " ") : "—"}</time></span>)}</div>;
-  const actions = <div className="customer-list-actions">{c.phone && cards && <Button component="a" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />전화</Button>}<Button component={Link} to={`/crm/customers/${c.id}`} onClick={detail}>상세</Button><Directions location={c.location || {}} /></div>;
+  const actions = <div className="customer-list-actions">
+    {!c.archived && onQuickAction && <>
+      <Button className="customer-quick-btn customer-quick-btn--appointment" onClick={() => onQuickAction("appointment", c)}><Icon name="calendar" />약속</Button>
+      <Button className={`customer-quick-btn customer-quick-btn--medical${hasMedicalInfo(c) ? " has-data" : ""}`} title={c.medical_history || "병력·복약 이력 등록"} onClick={() => onQuickAction("medical", c)}><Icon name="document" />병력</Button>
+      <Button className="customer-quick-btn customer-quick-btn--consultation" onClick={() => onQuickAction("consultation", c)}><Icon name="message_plus" />상담</Button>
+      <Button className="customer-quick-btn customer-quick-btn--design" onClick={() => onQuickAction("design", c)}><Icon name="sparkles" />설계 의뢰</Button>
+    </>}
+    {c.phone && cards && <Button component="a" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />전화</Button>}
+    <Button component={Link} to={`/crm/customers/${c.id}`} onClick={detail}>상세</Button>
+    <Directions location={c.location || {}} />
+  </div>;
   const row = { ...selection.row(c.id), "data-selected": checked || undefined };
   if (cards) return <article className="customer-list-card" {...row}>
     <div className="customer-list-card-heading"><div>{checkbox}{name}{rrn}</div><div>{stage}{contracts}</div></div>
@@ -96,7 +107,7 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
 export default function CrmCustomerList({ cards, customers, sort = "created_desc", onSort, ...entry }) {
   const rows = customers.map(customer => <CustomerListEntry key={customer.id} customer={customer} cards={cards}
     checked={entry.selectedIds.has(customer.id)} onDetails={() => entry.onDetails(customer)}
-    selection={entry.selection} groupColors={entry.groupColors} />);
+    onQuickAction={entry.onQuickAction} selection={entry.selection} groupColors={entry.groupColors} />);
   const dateHeaderAriaSort = sort === "updated_desc" || sort === "created_desc"
     ? "descending"
     : sort === "updated_asc" || sort === "created_asc"
@@ -135,7 +146,7 @@ export default function CrmCustomerList({ cards, customers, sort = "created_desc
           <SortHeaderButton field="updated" label="수정일" sort={sort} onSort={onSort} />
         </span>
       </th>
-      <th scope="col">상세 · 길찾기</th>
+      <th scope="col">빠른 등록 · 상세</th>
     </tr></thead><tbody>{rows}</tbody></table>
   </div>;
 }

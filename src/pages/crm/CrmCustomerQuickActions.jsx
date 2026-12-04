@@ -1,0 +1,1147 @@
+/* eslint-disable react/prop-types */
+import { useEffect, useState } from "react";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  FormControlLabel,
+  Stack,
+  Typography,
+} from "@mui/material";
+import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
+import { crmError, crmGet, crmPost, crmPut } from "@/services/crm-service";
+import { PLANHGA_STATUS_OPTIONS } from "@/services/planhga-service";
+import { CustomerField, CustomerPopupHeader } from "./CustomerReference";
+import { Directions, LocationFields, emptyLocation } from "./CrmShared";
+import { customerDefaults } from "./customer-defaults";
+import { METHODS, RESULTS, dateTime, formatPhone, today } from "./crm-utils";
+import {
+  CONSENT_STATUS_META,
+  SensitiveInfoNotice,
+  hasFullResidentNumber,
+  maskResidentNumbers,
+} from "./CrmPrivacyControls";
+
+function shiftSeoulDate(days = 0) {
+  const [year, month, day] = today().split("-").map(Number);
+  const dt = new Date(Date.UTC(year, month - 1, day + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+const CONSULTATION_STATUS_ORDER = ["30", "50", "60", "70", "80", "90", "20", "40", "99"];
+
+const ORDERED_CONSULTATION_STATUSES = [
+  ...CONSULTATION_STATUS_ORDER
+    .map((code) => PLANHGA_STATUS_OPTIONS.find((opt) => opt.code === code))
+    .filter(Boolean),
+  ...PLANHGA_STATUS_OPTIONS.filter((opt) => !CONSULTATION_STATUS_ORDER.includes(opt.code)),
+];
+
+function mapPlanHgaStatusToCrm(code) {
+  if (code === "30") return { method: "PHONE", result: "ABSENT" };
+  if (code === "50") return { method: "PHONE", result: "CALLBACK" };
+  if (code === "20") return { method: "PHONE", result: "REFUSED" };
+  if (code === "40") return { method: "PHONE", result: "WRONG_NUMBER" };
+  if (code === "60" || code === "70") return { method: "VISIT", result: "CONNECTED" };
+  return { method: "PHONE", result: "CONNECTED" };
+}
+
+export const MEDICATION_OPTIONS = [
+  { key: "hypertension", label: "고혈압약" },
+  { key: "hyperlipidemia", label: "고지혈증약" },
+  { key: "diabetes", label: "당뇨약" },
+];
+
+export function normalizeMedications(value) {
+  return {
+    hypertension: Boolean(value?.hypertension),
+    hyperlipidemia: Boolean(value?.hyperlipidemia),
+    diabetes: Boolean(value?.diabetes),
+  };
+}
+
+export function hasMedicalInfo(customer) {
+  const meds = normalizeMedications(customer?.medical_medications);
+  return (
+    Boolean(customer?.medical_history?.trim())
+    || MEDICATION_OPTIONS.some((opt) => meds[opt.key])
+  );
+}
+
+export function formatDisclosureText(medications, medicalHistory) {
+  const meds = normalizeMedications(medications);
+  const activeLabels = MEDICATION_OPTIONS.filter((opt) => meds[opt.key]).map((opt) => opt.label);
+  const extra = String(medicalHistory || "").trim();
+  const medLine = activeLabels.length
+    ? `현재 복용 중인 약: ${activeLabels.join(", ")}`
+    : "현재 복용 중인 약(고혈압·고지혈증·당뇨): 없음";
+  if (extra) return `${medLine}\n${extra}`;
+  return activeLabels.length ? medLine : `${medLine}\n특이 병력 없음`;
+}
+
+const MEDICAL_QUICK_CHIPS = [
+  { label: "오늘 날짜", value: () => today() },
+  { label: "5년내 입원·수술", value: () => "5년 내 입원·수술 이력" },
+  { label: "통원치료", value: () => "통원치료 중" },
+  { label: "용종 제거", value: () => "내시경 용종 제거" },
+  { label: "MRI·CT 검사", value: () => "MRI·CT 정밀검사 이력" },
+  { label: "특이사항 없음", value: () => "특이 병력 없음" },
+];
+
+const DESIGN_SPECIAL_TERM_CHIPS = [
+  "종합보험",
+  "암·뇌·심 3대진단",
+  "수술비",
+  "간병인·입원일당",
+  "운전자",
+  "간편(유병자)",
+];
+
+const DESIGN_TERM_CHIPS = [
+  "20년납 100세만기",
+  "20년납 90세만기",
+  "30년납 100세만기",
+  "20년납 80세만기",
+];
+
+const CONSULTATION_QUICK_NOTES = [
+  "부재중 통화 안됨",
+  "추후 재연락 요청",
+  "방문 일정 조율",
+  "보장분석 안내",
+];
+
+function appendQuickText(prev, addition) {
+  const trimmed = String(prev || "").trimEnd();
+  if (!trimmed) return addition;
+  const sep = trimmed.endsWith("\n") ? "" : "\n";
+  return `${trimmed}${sep}${addition}`;
+}
+
+function RecentHistorySection({ title, loading, emptyText, items = [], renderItem }) {
+  return (
+    <section className="crm-customer-form-section crm-quick-history">
+      <div className="crm-quick-section-head">
+        <h3>{title}</h3>
+        <small>최근 3건</small>
+      </div>
+      {loading ? (
+        <p className="crm-quick-history-empty">최근 이력을 불러오는 중입니다…</p>
+      ) : !items.length ? (
+        <p className="crm-quick-history-empty">{emptyText}</p>
+      ) : (
+        <ul className="crm-quick-history-list">
+          {items.slice(0, 3).map((item, idx) => (
+            <li key={item.id ?? item.recorded_at ?? idx} className="crm-quick-history-item">
+              {renderItem(item)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
+  const [dueDate, setDueDate] = useState(() => today());
+  const [dueTime, setDueTime] = useState("");
+  const [location, setLocation] = useState(() => ({
+    ...emptyLocation(),
+    ...(customer?.location || {}),
+  }));
+  const [note, setNote] = useState("");
+  const [recentVisits, setRecentVisits] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setHistoryLoading(true);
+    crmGet(`/customers/${customer.id}`)
+      .then((c) => {
+        if (!active) return;
+        const visits = (c.tasks?.items || [])
+          .filter((t) => t.kind === "VISIT")
+          .sort((a, b) => (b.id || 0) - (a.id || 0))
+          .slice(0, 3);
+        setRecentVisits(visits);
+      })
+      .catch(() => {
+        /* History section is supplemental. */
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [customer.id]);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy || !dueDate) return;
+    setBusy(true);
+    setError("");
+    const trimmedAddr = (location?.address || "").trim();
+    const firstNoteLine = note.trim().split(/\r?\n/)[0]?.trim() || "";
+    const title = trimmedAddr
+      ? `방문 약속 · ${trimmedAddr.slice(0, 60)}`
+      : firstNoteLine
+        ? firstNoteLine.slice(0, 60)
+        : "방문 약속";
+
+    try {
+      await crmPost("/tasks", {
+        customer_id: customer.id,
+        contract_id: null,
+        kind: "VISIT",
+        title: maskResidentNumbers(title),
+        note: maskResidentNumbers(note.trim()),
+        due_date: dueDate,
+        due_at: dueTime ? `${dueDate}T${dueTime}:00+09:00` : null,
+        status: "PENDING",
+        location: location || emptyLocation(),
+      });
+      onSaved?.(`${customer.name}님 약속을 등록했습니다.`);
+    } catch (e) {
+      setError(crmError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Dialog
+        open
+        onClose={busy ? undefined : onClose}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="quick-appointment-title"
+        slotProps={{ paper: { className: "crm-customer-dialog" } }}
+      >
+        <CustomerPopupHeader
+          id="quick-appointment-title"
+          title={`${customer.name}님 약속 등록`}
+          icon="calendar"
+          description="약속 시간·장소·메모를 간편하게 등록하면 내 업무 캘린더에 연동됩니다."
+          onClose={onClose}
+          busy={busy}
+        />
+        <form onSubmit={handleSubmit}>
+          <div className="customer-ref-modal-body">
+            <section className="crm-customer-form-section">
+              <div className="crm-quick-section-head">
+                <h3>약속 일시</h3>
+                <div className="crm-quick-chips">
+                  {[
+                    ["오늘", 0],
+                    ["내일", 1],
+                    ["+3일", 3],
+                    ["+1주", 7],
+                  ].map(([label, offset]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className="crm-quick-chip"
+                      onClick={() => setDueDate(shiftSeoulDate(offset))}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="crm-customer-form-grid">
+                <CustomerField
+                  label="약속 날짜"
+                  type="date"
+                  required
+                  value={dueDate}
+                  onChange={setDueDate}
+                />
+                <CustomerField
+                  label="약속 시간 (선택)"
+                  type="time"
+                  value={dueTime}
+                  onChange={setDueTime}
+                />
+              </div>
+            </section>
+
+            <section className="crm-customer-form-section">
+              <div className="crm-quick-section-head">
+                <h3>약속 장소</h3>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                  {customer?.location?.address && (
+                    <Button
+                      type="button"
+                      size="small"
+                      variant="text"
+                      sx={{ py: 0, minHeight: 24, fontSize: 11, fontWeight: 800 }}
+                      onClick={() =>
+                        setLocation({ ...emptyLocation(), ...customer.location })
+                      }
+                    >
+                      고객 기본 주소 채우기
+                    </Button>
+                  )}
+                  <Directions label="길찾기" location={location} />
+                </div>
+              </div>
+              <LocationFields
+                customerDesign
+                compact
+                value={location}
+                onChange={setLocation}
+              />
+              <Typography variant="caption" color="text.secondary">
+                장소를 비워두면 고객 기본 주소·위치 좌표가 자동 적용됩니다.
+              </Typography>
+            </section>
+
+            <section className="crm-customer-form-section">
+              <CustomerField
+                label="약속 메모"
+                multiline
+                minRows={3}
+                inputProps={{ maxLength: 5000 }}
+                placeholder="약속 목적, 준비 서류, 미팅 참고사항 등을 입력하세요."
+                value={note}
+                onChange={setNote}
+              />
+            </section>
+            <RecentHistorySection
+              title="최근 약속 이력"
+              loading={historyLoading}
+              emptyText="등록된 방문 약속 이력이 없습니다."
+              items={recentVisits}
+              renderItem={(visit) => {
+                const when = visit.due_at
+                  ? dateTime(visit.due_at)
+                  : visit.due_date || "일시 미확인";
+                const place = visit.location?.address || visit.title || "방문 약속";
+                return (
+                  <>
+                    <div className="crm-quick-history-meta">
+                      <span className="crm-quick-history-pill">
+                        {visit.status === "DONE" ? "완료" : "예정"}
+                      </span>
+                      <time>{when}</time>
+                    </div>
+                    <strong className="crm-quick-history-title">{place}</strong>
+                    {visit.note && <p className="crm-quick-history-body">{visit.note}</p>}
+                  </>
+                );
+              }}
+            />
+          </div>
+          <footer className="customer-ref-modal-footer">
+            <span>약속 일정은 내 업무 · 주변 고객 지도에도 연동됩니다.</span>
+            <button type="button" disabled={busy} onClick={onClose}>
+              취소
+            </button>
+            <button type="submit" className="customer-ref-primary" disabled={busy || !dueDate}>
+              {busy ? "저장 중…" : "약속 저장"}
+            </button>
+          </footer>
+        </form>
+      </Dialog>
+      <ErrorNoticeDialog message={error} onClose={() => setError("")} />
+    </>
+  );
+}
+
+export function QuickMedicalHistoryDialog({ customer, onClose, onSaved }) {
+  const [loading, setLoading] = useState(true);
+  const [fullData, setFullData] = useState(null);
+  const [version, setVersion] = useState(null);
+  const [medications, setMedications] = useState(() =>
+    normalizeMedications(customer?.medical_medications),
+  );
+  const [text, setText] = useState(customer?.medical_history || "");
+  const [recentLogs, setRecentLogs] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    crmGet(`/customers/${customer.id}`)
+      .then((c) => {
+        if (!active) return;
+        setFullData(
+          Object.fromEntries(
+            Object.entries(customerDefaults).map(([key, fallback]) => [
+              key,
+              c[key] ?? fallback,
+            ]),
+          ),
+        );
+        setVersion(c.version);
+        setMedications(normalizeMedications(c.medical_medications));
+        setText(c.medical_history ?? "");
+        const logs = Array.isArray(c.medical_history_logs) ? c.medical_history_logs.slice(0, 3) : [];
+        if (logs.length) {
+          setRecentLogs(logs);
+        } else if (hasMedicalInfo(c)) {
+          setRecentLogs([
+            {
+              recorded_at: c.updated_at || c.created_at || "",
+              medical_medications: normalizeMedications(c.medical_medications),
+              medical_history: c.medical_history || "",
+            },
+          ]);
+        } else {
+          setRecentLogs([]);
+        }
+      })
+      .catch((e) => {
+        if (active) setError(crmError(e));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [customer.id]);
+
+  function toggleMedication(key) {
+    setMedications((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy || loading || !fullData || !version) return;
+    setBusy(true);
+    setError("");
+    try {
+      await crmPut(`/customers/${customer.id}`, {
+        ...fullData,
+        medical_medications: medications,
+        medical_history: maskResidentNumbers(text.trim()),
+        version,
+      });
+      onSaved?.(`${customer.name}님 병력 및 복약 정보를 저장했습니다.`);
+    } catch (e) {
+      setError(crmError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Dialog
+        open
+        onClose={busy ? undefined : onClose}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="quick-medical-title"
+        slotProps={{ paper: { className: "crm-customer-dialog" } }}
+      >
+        <CustomerPopupHeader
+          id="quick-medical-title"
+          title={`${customer.name}님 병력 · 복약 이력`}
+          icon="document"
+          description="현재 기준 고고당(고혈압·고지혈증·당뇨) 복용 여부와 추가 병력을 관리합니다."
+          onClose={onClose}
+          busy={busy}
+        />
+        <form onSubmit={handleSubmit}>
+          <div className="customer-ref-modal-body">
+            {loading ? (
+              <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
+                고객 정보를 불러오는 중입니다…
+              </Typography>
+            ) : (
+              <>
+                <section className="crm-customer-form-section">
+                  <div className="crm-quick-section-head">
+                    <h3>현재 복용 중인 약 (현재 기준)</h3>
+                    {(() => {
+                      const consentKey = fullData?.sensitive_consent_status || customer?.sensitive_consent_status || "NONE";
+                      const meta = CONSENT_STATUS_META[consentKey] || CONSENT_STATUS_META.NONE;
+                      return (
+                        <span className={`crm-consent-badge crm-consent-badge--${meta.tone}`}>
+                          {meta.label}
+                        </span>
+                      );
+                    })()}
+                  </div>
+                  <div className="crm-med-toggles" role="group" aria-label="현재 복용 중인 약">
+                    {MEDICATION_OPTIONS.map((opt) => {
+                      const active = Boolean(medications[opt.key]);
+                      return (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          className="crm-med-toggle"
+                          aria-pressed={active}
+                          onClick={() => toggleMedication(opt.key)}
+                        >
+                          <span className="crm-med-check" aria-hidden="true">
+                            {active ? "✓" : ""}
+                          </span>
+                          <span>{opt.label}</span>
+                          <small>{active ? "복용 중" : "미복용"}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+                <section className="crm-customer-form-section">
+                  <div className="crm-quick-section-head">
+                    <h3>추가 병력 메모</h3>
+                  </div>
+                  <div className="crm-quick-chips">
+                    {MEDICAL_QUICK_CHIPS.map((chip) => (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        className="crm-quick-chip"
+                        onClick={() => setText((prev) => appendQuickText(prev, chip.value()))}
+                      >
+                        + {chip.label}
+                      </button>
+                    ))}
+                  </div>
+                  <CustomerField
+                    label="추가 병력 · 세부 복약 내용"
+                    multiline
+                    minRows={4}
+                    inputProps={{ maxLength: 5000 }}
+                    placeholder="예: 2022년 내시경 용종 제거 / 추가 병력이나 수술·입원·검사 이력을 입력하세요."
+                    value={text}
+                    onChange={setText}
+                  />
+                  <SensitiveInfoNotice
+                    compact
+                    hasRrnWarning={hasFullResidentNumber(text)}
+                    onMaskRrn={() => setText((prev) => maskResidentNumbers(prev))}
+                  />
+                </section>
+                <RecentHistorySection
+                  title="최근 병력 · 복약 변경 이력"
+                  loading={false}
+                  emptyText="저장된 병력·복약 변경 이력이 없습니다."
+                  items={recentLogs}
+                  renderItem={(entry) => {
+                    const entryMeds = normalizeMedications(entry.medical_medications);
+                    const activeMeds = MEDICATION_OPTIONS.filter((opt) => entryMeds[opt.key]);
+                    return (
+                      <>
+                        <div className="crm-quick-history-meta">
+                          <span className="crm-quick-history-pill crm-quick-history-pill--amber">
+                            {activeMeds.length
+                              ? activeMeds.map((m) => m.label).join(" · ")
+                              : "고고당 복용 없음"}
+                          </span>
+                          <time>{entry.recorded_at ? dateTime(entry.recorded_at) : "기존 기록"}</time>
+                        </div>
+                        <p className="crm-quick-history-body">
+                          {entry.medical_history || "추가 병력 메모 없음"}
+                        </p>
+                      </>
+                    );
+                  }}
+                />
+              </>
+            )}
+          </div>
+          <footer className="customer-ref-modal-footer">
+            <span>저장된 복약·병력 정보는 설계 의뢰 고지사항 작성에도 자동 반영됩니다.</span>
+            <button type="button" disabled={busy} onClick={onClose}>
+              취소
+            </button>
+            <button
+              type="submit"
+              className="customer-ref-primary"
+              disabled={busy || loading || !fullData || !version}
+            >
+              {busy ? "저장 중…" : "병력 저장"}
+            </button>
+          </footer>
+        </form>
+      </Dialog>
+      <ErrorNoticeDialog message={error} onClose={() => setError("")} />
+    </>
+  );
+}
+
+export function QuickConsultationDialog({
+  customer,
+  canUsePlanHga = false,
+  planhgaConfigured = false,
+  onClose,
+  onSaved,
+  onRequestPlanHgaPush,
+}) {
+  const [statusCode, setStatusCode] = useState("30");
+  const [memo, setMemo] = useState("");
+  const [syncToPlanHga, setSyncToPlanHga] = useState(false);
+  const [recentConsultations, setRecentConsultations] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setHistoryLoading(true);
+    crmGet(`/customers/${customer.id}`)
+      .then((c) => {
+        if (active) setRecentConsultations((c.consultations || []).slice(0, 3));
+      })
+      .catch(() => {
+        /* History section is supplemental. */
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [customer.id]);
+
+  const selectedOption =
+    ORDERED_CONSULTATION_STATUSES.find((opt) => opt.code === statusCode) ||
+    ORDERED_CONSULTATION_STATUSES[0];
+  const statusLabel = selectedOption?.label || "부재";
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    const { method, result } = mapPlanHgaStatusToCrm(statusCode);
+    const content = maskResidentNumbers(memo.trim()) || statusLabel;
+
+    try {
+      const created = await crmPost(`/customers/${customer.id}/consultations`, {
+        occurred_at: new Date().toISOString(),
+        method,
+        result,
+        content,
+        contract_id: null,
+        status_code: statusCode,
+        status_label: statusLabel,
+      });
+      if (syncToPlanHga && canUsePlanHga && planhgaConfigured && onRequestPlanHgaPush) {
+        onRequestPlanHgaPush(customer, created);
+      }
+      onSaved?.(`${customer.name}님 상담(${statusLabel})을 등록했습니다.`);
+    } catch (e) {
+      setError(crmError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Dialog
+        open
+        onClose={busy ? undefined : onClose}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="quick-consultation-title"
+        slotProps={{ paper: { className: "crm-customer-dialog" } }}
+      >
+        <CustomerPopupHeader
+          id="quick-consultation-title"
+          title={`${customer.name}님 상담 등록`}
+          icon="message_plus"
+          description="PlanH 상담 상태(부재·재연락요청 등)를 선택하고 상담 메모를 바로 기록하세요."
+          onClose={onClose}
+          busy={busy}
+        />
+        <form onSubmit={handleSubmit}>
+          <div className="customer-ref-modal-body">
+            <section className="crm-customer-form-section">
+              <div className="crm-quick-section-head">
+                <h3>상담 상태</h3>
+                <small>{statusLabel}</small>
+              </div>
+              <div className="crm-quick-status-pills" role="group" aria-label="상담 상태 선택">
+                {ORDERED_CONSULTATION_STATUSES.map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    className="crm-quick-status-pill"
+                    aria-pressed={statusCode === opt.code}
+                    onClick={() => setStatusCode(opt.code)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="crm-customer-form-section">
+              <div className="crm-quick-section-head">
+                <h3>빠른 메모 추가</h3>
+              </div>
+              <div className="crm-quick-chips">
+                {CONSULTATION_QUICK_NOTES.map((phrase) => (
+                  <button
+                    key={phrase}
+                    type="button"
+                    className="crm-quick-chip"
+                    onClick={() => setMemo((prev) => appendQuickText(prev, phrase))}
+                  >
+                    + {phrase}
+                  </button>
+                ))}
+              </div>
+              <CustomerField
+                label="상담 메모"
+                multiline
+                minRows={4}
+                inputProps={{ maxLength: 10000 }}
+                placeholder={`상담 내용을 입력하세요. (비워두면 '${statusLabel}' 상태로만 저장됩니다)`}
+                value={memo}
+                onChange={setMemo}
+              />
+              <SensitiveInfoNotice
+                compact
+                hasRrnWarning={hasFullResidentNumber(memo)}
+                onMaskRrn={() => setMemo((prev) => maskResidentNumbers(prev))}
+              />
+              {canUsePlanHga && planhgaConfigured && (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      size="small"
+                      checked={syncToPlanHga}
+                      onChange={(e) => setSyncToPlanHga(e.target.checked)}
+                    />
+                  }
+                  label={
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      <span>저장 후 PlanHGA에도 동기화</span>
+                    </Stack>
+                  }
+                />
+              )}
+            </section>
+            <RecentHistorySection
+              title="최근 상담 이력"
+              loading={historyLoading}
+              emptyText="등록된 상담 이력이 없습니다."
+              items={recentConsultations}
+              renderItem={(item) => (
+                <>
+                  <div className="crm-quick-history-meta">
+                    {item.status_label && (
+                      <span className="crm-consultation-status-pill">{item.status_label}</span>
+                    )}
+                    <small>
+                      {[METHODS[item.method], RESULTS[item.result]].filter(Boolean).join(" · ")}
+                    </small>
+                    <time>{dateTime(item.occurred_at)}</time>
+                  </div>
+                  <p className="crm-quick-history-body">{item.content}</p>
+                </>
+              )}
+            />
+          </div>
+          <footer className="customer-ref-modal-footer">
+            <span>상담 이력은 고객 상세 타임라인에 저장됩니다.</span>
+            <button type="button" disabled={busy} onClick={onClose}>
+              취소
+            </button>
+            <button type="submit" className="customer-ref-primary" disabled={busy}>
+              {busy ? "저장 중…" : "상담 저장"}
+            </button>
+          </footer>
+        </form>
+      </Dialog>
+      <ErrorNoticeDialog message={error} onClose={() => setError("")} />
+    </>
+  );
+}
+
+function buildDesignRequestText(customer, mode, specialTerms, termPeriod) {
+  const name = (customer?.name || "").trim() || "고객명";
+  const terms = (specialTerms || "").trim() || "요청할 보험 특약";
+  const period = (termPeriod || "").trim() || "20년납 100세만기";
+  const disclosure = formatDisclosureText(
+    customer?.medical_medications,
+    customer?.medical_history,
+  );
+
+  if (mode === "manager") {
+    const phone = formatPhone(customer?.phone) || (customer?.phone || "").trim() || "미입력";
+    const resident =
+      (customer?.resident_number || "").trim()
+      || (customer?.birth_raw || "").trim()
+      || "미입력";
+    const address =
+      [customer?.location?.address, customer?.address_detail]
+        .map((part) => (part || "").trim())
+        .filter(Boolean)
+        .join(" ")
+      || "미입력";
+    const occupation = (customer?.occupation || "").trim() || "미입력";
+
+    return [
+      `이름: ${name}`,
+      `전화번호: ${phone}`,
+      `주민번호: ${resident}`,
+      `주소: ${address}`,
+      `직업: ${occupation}`,
+      "",
+      terms,
+      "",
+      period,
+      "",
+      "고지사항",
+      disclosure,
+    ].join("\n");
+  }
+
+  return [
+    name,
+    terms,
+    "",
+    period,
+    "",
+    "고지사항",
+    disclosure,
+  ].join("\n");
+}
+
+export function DesignRequestDialog({ customer, onClose }) {
+  const [loading, setLoading] = useState(true);
+  const [loadedCustomer, setLoadedCustomer] = useState(customer);
+  const [formatMode, setFormatMode] = useState("simple");
+  const [specialTerms, setSpecialTerms] = useState("");
+  const [termPeriod, setTermPeriod] = useState("20년납 100세만기");
+  const [edited, setEdited] = useState(false);
+  const [draftText, setDraftText] = useState(() =>
+    buildDesignRequestText(customer, "simple", "", "20년납 100세만기"),
+  );
+  const [recentLogs, setRecentLogs] = useState([]);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    crmGet(`/customers/${customer.id}`)
+      .then((c) => {
+        if (!active) return;
+        setLoadedCustomer(c);
+        setRecentLogs(Array.isArray(c.design_request_logs) ? c.design_request_logs.slice(0, 3) : []);
+      })
+      .catch((e) => {
+        if (active) setError(crmError(e));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [customer.id]);
+
+  useEffect(() => {
+    if (edited) return;
+    setDraftText(
+      buildDesignRequestText(loadedCustomer, formatMode, specialTerms, termPeriod),
+    );
+  }, [loadedCustomer, formatMode, specialTerms, termPeriod, edited]);
+
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(false), 2500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  function handleFormatChange(nextMode) {
+    setFormatMode(nextMode);
+    setEdited(false);
+    setCopied(false);
+  }
+
+  function handleRegenerate() {
+    setEdited(false);
+    setCopied(false);
+    setDraftText(
+      buildDesignRequestText(loadedCustomer, formatMode, specialTerms, termPeriod),
+    );
+  }
+
+  async function copyText(value) {
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return;
+    }
+    const textarea = document.createElement("textarea");
+    textarea.value = value;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textarea);
+  }
+
+  async function handleCopy() {
+    if (!draftText.trim()) return;
+    const maskedDraft = maskResidentNumbers(draftText);
+    if (maskedDraft !== draftText) setDraftText(maskedDraft);
+    try {
+      await copyText(maskedDraft);
+      setCopied(true);
+    } catch {
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = maskedDraft;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        setCopied(true);
+      } catch {
+        setError("클립보드 복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.");
+        return;
+      }
+    }
+    crmPost(`/customers/${customer.id}/design-requests`, {
+      format_mode: formatMode,
+      special_terms: specialTerms.trim(),
+      term_period: termPeriod.trim(),
+      content: maskedDraft,
+    })
+      .then((res) => {
+        if (Array.isArray(res?.items)) {
+          setRecentLogs(res.items.slice(0, 3));
+        }
+      })
+      .catch(() => {
+        /* Copy succeeded; history logging is best-effort. */
+      });
+  }
+
+  const activeMeds = MEDICATION_OPTIONS.filter(
+    (opt) => normalizeMedications(loadedCustomer?.medical_medications)[opt.key],
+  );
+
+  return (
+    <>
+      <Dialog
+        open
+        onClose={onClose}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="design-request-title"
+        slotProps={{ paper: { className: "crm-customer-dialog" } }}
+      >
+        <CustomerPopupHeader
+          id="design-request-title"
+          title={`${loadedCustomer?.name || customer.name}님 설계 의뢰`}
+          icon="sparkles"
+          description="고고당 복약·병력과 고객 정보를 바탕으로 설계 의뢰 문구를 자동 생성합니다."
+          onClose={onClose}
+        />
+        <div className="customer-ref-modal-body">
+          <section className="crm-customer-form-section">
+            <div className="crm-quick-section-head">
+              <h3>의뢰 양식 선택</h3>
+              <button
+                type="button"
+                className="crm-quick-chip"
+                onClick={handleRegenerate}
+              >
+                ↻ 양식 다시 생성
+              </button>
+            </div>
+            <div className="crm-design-format-tabs" role="tablist" aria-label="설계 의뢰 양식">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={formatMode === "simple"}
+                className={`crm-design-format-tab${formatMode === "simple" ? " active" : ""}`}
+                onClick={() => handleFormatChange("simple")}
+              >
+                <strong>간편형 (기존 고객)</strong>
+                <small>이름 · 특약 · 납기만기 · 고지사항</small>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={formatMode === "manager"}
+                className={`crm-design-format-tab${formatMode === "manager" ? " active" : ""}`}
+                onClick={() => handleFormatChange("manager")}
+              >
+                <strong>매니저 고객등록 포함</strong>
+                <small>이름·연락처·주민번호·주소·직업 포함</small>
+              </button>
+            </div>
+          </section>
+
+          <section className="crm-customer-form-section">
+            <CustomerField
+              label="요청할 보험 특약"
+              placeholder="예: 종합보험(암·뇌·심 진단비 + 수술비), 운전자보험 등"
+              value={specialTerms}
+              onChange={(v) => {
+                setSpecialTerms(v);
+                setCopied(false);
+              }}
+            />
+            <div className="crm-quick-chips">
+              {DESIGN_SPECIAL_TERM_CHIPS.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  className="crm-quick-chip"
+                  onClick={() => {
+                    setSpecialTerms((prev) => {
+                      const trimmed = prev.trim();
+                      return trimmed ? `${trimmed}, ${term}` : term;
+                    });
+                    setCopied(false);
+                  }}
+                >
+                  + {term}
+                </button>
+              ))}
+            </div>
+            <CustomerField
+              label="납기 · 만기"
+              placeholder="20년납 100세만기"
+              value={termPeriod}
+              onChange={(v) => {
+                setTermPeriod(v);
+                setCopied(false);
+              }}
+            />
+            <div className="crm-quick-chips">
+              {DESIGN_TERM_CHIPS.map((period) => (
+                <button
+                  key={period}
+                  type="button"
+                  className="crm-quick-chip"
+                  onClick={() => {
+                    setTermPeriod(period);
+                    setCopied(false);
+                  }}
+                >
+                  {period}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="crm-customer-form-section">
+            <div className="crm-quick-section-head">
+              <h3>자동 생성된 설계 의뢰 내용 (직접 수정 가능)</h3>
+              <Typography variant="caption" color="text.secondary">
+                {loading
+                  ? "최신 고객 정보 불러오는 중…"
+                  : activeMeds.length
+                    ? `고고당: ${activeMeds.map((m) => m.label).join(", ")}`
+                    : "고고당 복용 없음"}
+              </Typography>
+            </div>
+            <CustomerField
+              multiline
+              minRows={10}
+              inputProps={{ "aria-label": "설계 의뢰 내용" }}
+              value={draftText}
+              onChange={(v) => {
+                setDraftText(v);
+                setEdited(true);
+                setCopied(false);
+              }}
+            />
+            <SensitiveInfoNotice
+              compact
+              hasRrnWarning={hasFullResidentNumber(draftText)}
+              onMaskRrn={() => setDraftText((prev) => maskResidentNumbers(prev))}
+            />
+            {copied && (
+              <p className="crm-design-notice" role="status">
+                설계 의뢰 내용을 클립보드에 복사했습니다.
+              </p>
+            )}
+          </section>
+          <RecentHistorySection
+            title="최근 설계 의뢰 이력"
+            loading={loading && !recentLogs.length}
+            emptyText="클립보드 복사한 설계 의뢰 이력이 없습니다."
+            items={recentLogs}
+            renderItem={(entry) => (
+              <>
+                <div className="crm-quick-history-meta">
+                  <span className="crm-quick-history-pill crm-quick-history-pill--blue">
+                    {entry.format_mode === "manager" ? "매니저 등록 포함" : "간편형"}
+                  </span>
+                  {(entry.special_terms || entry.term_period) && (
+                    <small>
+                      {[entry.special_terms, entry.term_period].filter(Boolean).join(" · ")}
+                    </small>
+                  )}
+                  <time>{dateTime(entry.recorded_at)}</time>
+                </div>
+                <p className="crm-quick-history-body crm-quick-history-body--clamp">
+                  {entry.content}
+                </p>
+                <div className="crm-quick-history-actions">
+                  <button
+                    type="button"
+                    className="crm-quick-chip"
+                    onClick={() => {
+                      setDraftText(entry.content || "");
+                      setEdited(true);
+                      setCopied(false);
+                    }}
+                  >
+                    이 내용 불러오기
+                  </button>
+                  <button
+                    type="button"
+                    className="crm-quick-chip"
+                    onClick={() => {
+                      if (!entry.content) return;
+                      void copyText(entry.content)
+                        .then(() => setCopied(true))
+                        .catch(() => setError("클립보드 복사에 실패했습니다."));
+                    }}
+                  >
+                    다시 복사
+                  </button>
+                </div>
+              </>
+            )}
+          />
+        </div>
+        <footer className="customer-ref-modal-footer">
+          <span>
+            {edited ? "직접 수정된 내용이 복사됩니다." : "필요시 위 내용을 수정한 뒤 복사하세요."}
+          </span>
+          <button type="button" onClick={onClose}>
+            닫기
+          </button>
+          <button
+            type="button"
+            className="customer-ref-primary"
+            disabled={!draftText.trim()}
+            onClick={handleCopy}
+          >
+            {copied ? "✓ 복사 완료" : "클립보드 복사"}
+          </button>
+        </footer>
+      </Dialog>
+      <ErrorNoticeDialog message={error} onClose={() => setError("")} />
+    </>
+  );
+}

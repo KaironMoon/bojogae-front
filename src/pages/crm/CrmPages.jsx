@@ -7,6 +7,19 @@ import { useCustomerSelection } from "./use-customer-selection";
 import useMediaQuery from "@mui/material/useMediaQuery";
 /* eslint-disable react/prop-types */
 import { CustomerDesignDrawer, CustomerConsultationTimeline, CustomerContractPreview, PlanHgaConsultationSyncBadge } from "./CrmCustomerDesign";
+import {
+  DesignRequestDialog,
+  MEDICATION_OPTIONS,
+  QuickAppointmentDialog,
+  QuickConsultationDialog,
+  QuickMedicalHistoryDialog,
+  normalizeMedications,
+} from "./CrmCustomerQuickActions";
+import {
+  CrmPrivacyAgreementDialog,
+  CrmPrivacyDashboardDialog,
+  CustomerConsentPanel,
+} from "./CrmPrivacyControls";
 import ContractDesignIcon from "./ContractDesignIcon";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -163,9 +176,25 @@ export function CustomersPage() {
   const [planhgaStatus, setPlanHgaStatus] = useState(null);
   const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
   const [planhgaImportOpen, setPlanHgaImportOpen] = useState(false);
+  const [quickAction, setQuickAction] = useState(null);
+  const [quickPlanHgaPush, setQuickPlanHgaPush] = useState(null);
+  const [privacyStatus, setPrivacyStatus] = useState(null);
+  const [privacyDashboardOpen, setPrivacyDashboardOpen] = useState(false);
   const planhgaPromptChecked = useRef(false);
   const duplicateAliases = useCrm("/customers/duplicate-aliases");
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    let active = true;
+    crmGet("/privacy/status")
+      .then((res) => {
+        if (active) setPrivacyStatus(res);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!canUseGoogleContacts) return;
@@ -316,6 +345,13 @@ export function CustomersPage() {
               </Button>
             </>
           )}
+          <Button
+            className="crm-customer-group-button"
+            startIcon={<ContractDesignIcon name="shield" />}
+            onClick={() => setPrivacyDashboardOpen(true)}
+          >
+            보안 · 동의 관리
+          </Button>
           <Button className="crm-customer-group-button" startIcon={<ContractDesignIcon name="upload" />} onClick={() => setForm("import")}>자료 가져오기</Button>
           <Button className="crm-customer-primary" startIcon={<ContractDesignIcon name="user_plus" />} variant="contained" onClick={() => setForm("register")}>
             고객 등록
@@ -382,7 +418,7 @@ export function CustomersPage() {
             </div>
             {!!selected.length && <div className="customer-selection-tray" aria-label="선택한 고객" tabIndex={0}>{selected.map(c => <button type="button" key={c.id} aria-label={`${c.name} 선택 해제`} onClick={() => selectCustomers(activeIds.filter(id => id !== c.id))}>{c.name} ×</button>)}</div>}
           </div>
-          <CrmCustomerList cards={cards} customers={selectable} sort={sort} onSort={v => { setSort(v); setPage(1); }} selectedIds={selectedIds} selection={rowSelection} groupColors={groupColors} onDetails={setDetail} />
+          <CrmCustomerList cards={cards} customers={selectable} sort={sort} onSort={v => { setSort(v); setPage(1); }} selectedIds={selectedIds} selection={rowSelection} groupColors={groupColors} onDetails={setDetail} onQuickAction={(type, customer) => setQuickAction({ type, customer })} />
           {resource.data && !resource.data.items.length && <Empty />}
           <div className="crm-customer-pagination"><span>전체 {resource.data?.total || 0}명 중 {resource.data?.page_start ?? "—"} - {resource.data?.page_end ?? "—"}번째 고객 표시 (페이지당 {pageSize}명 고밀도 뷰)</span><CustomerPageSize bottom value={pageSize} onChange={v => { setPageSize(v); setPage(1); selectCustomers([]); }} /><Pages data={resource.data} onChange={setPage} /></div>
         </>
@@ -463,6 +499,81 @@ export function CustomersPage() {
           }}
         />
       )}
+      {quickAction?.type === "appointment" && (
+        <QuickAppointmentDialog
+          customer={quickAction.customer}
+          onClose={() => setQuickAction(null)}
+          onSaved={(msg) => {
+            setQuickAction(null);
+            setActionNotice(msg);
+            resource.reload();
+          }}
+        />
+      )}
+      {quickAction?.type === "medical" && (
+        <QuickMedicalHistoryDialog
+          customer={quickAction.customer}
+          onClose={() => setQuickAction(null)}
+          onSaved={(msg) => {
+            setQuickAction(null);
+            setActionNotice(msg);
+            resource.reload();
+          }}
+        />
+      )}
+      {quickAction?.type === "consultation" && (
+        <QuickConsultationDialog
+          customer={quickAction.customer}
+          canUsePlanHga={canUsePlanHga}
+          planhgaConfigured={Boolean(planhgaStatus?.configured)}
+          onClose={() => setQuickAction(null)}
+          onSaved={(msg) => {
+            setQuickAction(null);
+            setActionNotice(msg);
+            resource.reload();
+          }}
+          onRequestPlanHgaPush={(customer, consultation) =>
+            setQuickPlanHgaPush({ customer, consultation })
+          }
+        />
+      )}
+      {quickAction?.type === "design" && (
+        <DesignRequestDialog
+          customer={quickAction.customer}
+          onClose={() => setQuickAction(null)}
+        />
+      )}
+      {canUsePlanHga && quickPlanHgaPush && (
+        <PlanHgaPushDialog
+          open
+          customerId={quickPlanHgaPush.customer.id}
+          customerName={quickPlanHgaPush.customer.name}
+          consultation={quickPlanHgaPush.consultation}
+          onClose={() => setQuickPlanHgaPush(null)}
+          onStatusChange={setPlanHgaStatus}
+          onOpenSetup={() => setPlanHgaSetupOpen(true)}
+          onSynced={(res) => {
+            setActionNotice(
+              `${quickPlanHgaPush.customer.name}님 상담 이력을 PlanHGA(${res?.business_status_nm || "동기화 완료"})에 반영했습니다.`,
+            );
+            resource.reload();
+          }}
+        />
+      )}
+      <CrmPrivacyAgreementDialog
+        open={Boolean(privacyStatus && !privacyStatus.agreed)}
+        status={privacyStatus}
+        onAgreed={(nextStatus) => {
+          setPrivacyStatus(nextStatus);
+          setActionNotice("CRM 개인정보 처리위탁 및 민감정보 보안 고지 동의가 완료되었습니다.");
+        }}
+      />
+      <CrmPrivacyDashboardDialog
+        open={privacyDashboardOpen}
+        status={privacyStatus}
+        onClose={() => setPrivacyDashboardOpen(false)}
+        onStatusChange={setPrivacyStatus}
+      />
       <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
         onPrevious={resource.data?.items.indexOf(detail) > 0 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) - 1]) : undefined}
         onNext={detail && resource.data?.items.indexOf(detail) < resource.data?.items.length - 1 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) + 1]) : undefined} />
@@ -975,6 +1086,76 @@ export function CustomerDetailPage() {
                       {c.memo || "미확인"}
                     </Typography>
                   </Box>
+                  {(() => {
+                    const meds = normalizeMedications(c.medical_medications);
+                    const activeMeds = MEDICATION_OPTIONS.filter((opt) => meds[opt.key]);
+                    const hasAnyMedical = Boolean(c.medical_history || activeMeds.length);
+                    return (
+                      <Box
+                        sx={{
+                          mt: 1.5,
+                          p: 1.75,
+                          borderRadius: "12px",
+                          bgcolor: hasAnyMedical ? "#FFF7ED" : "#F8FAFC",
+                          border: "1px solid",
+                          borderColor: hasAnyMedical ? "#FED7AA" : "#F1F5F9",
+                        }}
+                      >
+                        <Typography sx={{ fontSize: 12, fontWeight: 800, color: hasAnyMedical ? "#9A3412" : "#64748B", mb: 0.75 }}>
+                          병력 · 복약 이력
+                        </Typography>
+                        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 0.75 }}>
+                          {activeMeds.length ? (
+                            activeMeds.map((opt) => (
+                              <Chip
+                                key={opt.key}
+                                size="small"
+                                label={`${opt.label} 복용`}
+                                sx={{
+                                  height: 22,
+                                  fontSize: 11,
+                                  fontWeight: 800,
+                                  bgcolor: "#FEF3C7",
+                                  color: "#92400E",
+                                  border: "1px solid #F59E0B",
+                                }}
+                              />
+                            ))
+                          ) : (
+                            <Chip
+                              size="small"
+                              label="고고당 복용약 없음"
+                              sx={{
+                                height: 22,
+                                fontSize: 11,
+                                fontWeight: 700,
+                                bgcolor: "#F1F5F9",
+                                color: "#64748B",
+                              }}
+                            />
+                          )}
+                        </Stack>
+                        <Typography
+                          sx={{
+                            fontSize: 13.5,
+                            fontWeight: c.medical_history ? 600 : 500,
+                            color: c.medical_history ? "#1E293B" : "#94A3B8",
+                            lineHeight: 1.65,
+                            whiteSpace: "pre-wrap",
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          {c.medical_history || "등록된 추가 병력 이력이 없습니다."}
+                        </Typography>
+                        <CustomerConsentPanel
+                          customer={c}
+                          status={c.sensitive_consent_status || "NONE"}
+                          consentAt={c.sensitive_consent_at}
+                          consentNote={c.sensitive_consent_note}
+                        />
+                      </Box>
+                    );
+                  })()}
                 </Panel>
               </div>
               <div className="crm-customer-overview-side">

@@ -36,6 +36,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
   const [period, setPeriod] = useState("daily");
   const [category, setCategory] = useState("ALL");
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -47,6 +48,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     total_pool_size: 0,
     cached: false,
     cache_key: "",
+    ai_generating: false,
   });
   const [copiedId, setCopiedId] = useState("");
   const [sendingTalkId, setSendingTalkId] = useState("");
@@ -54,9 +56,16 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
   const [randomMode, setRandomMode] = useState(false);
   const [liveOnly, setLiveOnly] = useState(false);
 
-  const loadPool = useCallback(async (targetPeriod, targetCategory, targetQuery) => {
-    setLoading(true);
-    setError("");
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 250);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const loadPool = useCallback(async (targetPeriod, targetCategory, targetQuery, { silent = false } = {}) => {
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
     try {
       const data = await assistantApi.listKakaoSuggestions({
         period: targetPeriod,
@@ -65,15 +74,47 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
       });
       setPoolData(data);
     } catch (err) {
-      setError(extractAssistantError(err, "카톡 추천 문구를 불러오지 못했습니다."));
+      if (!silent) {
+        setError(extractAssistantError(err, "카톡 추천 문구를 불러오지 못했습니다."));
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadPool(period, category, query);
-  }, [period, category, query, loadPool]);
+    loadPool(period, category, debouncedQuery);
+  }, [period, category, debouncedQuery, loadPool]);
+
+  useEffect(() => {
+    if (!poolData.ai_generating) return undefined;
+    let cancelled = false;
+    let attempts = 0;
+    const timer = setInterval(async () => {
+      if (cancelled || attempts >= 8) {
+        clearInterval(timer);
+        return;
+      }
+      attempts += 1;
+      try {
+        const data = await assistantApi.listKakaoSuggestions({
+          period,
+          category,
+          q: debouncedQuery,
+        });
+        if (!cancelled) {
+          setPoolData(data);
+          if (!data.ai_generating) clearInterval(timer);
+        }
+      } catch {
+        /* Keep curated pool visible even if background refresh fails. */
+      }
+    }, 4000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [poolData.ai_generating, period, category, debouncedQuery]);
 
   const hasLiveItems = useMemo(
     () => (poolData.live_item_count || 0) > 0 || (poolData.items || []).some((i) => i.source === "ai_live" || i.source === "ai"),
@@ -375,6 +416,12 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
+        </Alert>
+      )}
+
+      {poolData.ai_generating && !loading && (
+        <Alert severity="info" icon={<CircularProgress size={16} />} sx={{ mb: 2 }}>
+          오늘 이슈·날씨 맞춤 AI 추천 문구를 생성 중입니다. 기본 추천 문구를 먼저 복사해 사용하실 수 있으며 완료 시 자동 반영됩니다.
         </Alert>
       )}
 

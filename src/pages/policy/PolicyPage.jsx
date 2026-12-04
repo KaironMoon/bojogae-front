@@ -1,12 +1,28 @@
 /* eslint-disable react/prop-types */
-import { Fragment, useEffect } from "react";
-import { Box, Button, Container, Paper, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { Fragment, useEffect, useState } from "react";
+import {
+  Box,
+  Button,
+  Chip,
+  Container,
+  MenuItem,
+  Paper,
+  Skeleton,
+  Stack,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import GavelRoundedIcon from "@mui/icons-material/GavelRounded";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 
+import BoardContent from "@/pages/boards/BoardContent";
+import "@/pages/boards/boards.css";
+import { getPublicPolicy } from "@/services/policy-service";
 import policyDocuments from "./policyContent";
 
 const POLICY_META = {
@@ -92,18 +108,48 @@ function PolicyBlock({ block }) {
 
 function PolicyPage({ kind }) {
   const navigate = useNavigate();
-  const policy = policyDocuments[kind];
+  const fallbackPolicy = policyDocuments[kind];
   const meta = POLICY_META[kind];
+  const [selectedVersionId, setSelectedVersionId] = useState("");
+  const [remoteState, setRemoteState] = useState({ loading: true, document: null, versions: [] });
+
+  useEffect(() => {
+    setSelectedVersionId("");
+  }, [kind]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = `${meta.label} | 보조개`;
   }, [meta.label]);
 
+  useEffect(() => {
+    let active = true;
+    setRemoteState((prev) => ({ ...prev, loading: true }));
+    getPublicPolicy(kind, selectedVersionId ? Number(selectedVersionId) : null)
+      .then((data) => {
+        if (!active) return;
+        setRemoteState({
+          loading: false,
+          document: data?.document || null,
+          versions: data?.versions || [],
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setRemoteState({ loading: false, document: null, versions: [] });
+      });
+    return () => {
+      active = false;
+    };
+  }, [kind, selectedVersionId]);
+
   const goBack = () => {
     if (window.history.length > 1) navigate(-1);
     else navigate("/");
   };
+
+  const remoteDoc = remoteState.document;
+  const versions = remoteState.versions || [];
 
   return (
     <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.default", py: { xs: 3, sm: 6 } }}>
@@ -133,11 +179,50 @@ function PolicyPage({ kind }) {
 
         <Paper elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 4, overflow: "hidden" }}>
           <Box sx={{ px: { xs: 2.5, sm: 4 }, pt: { xs: 3, sm: 4 }, borderBottom: "1px solid", borderColor: "divider" }}>
-            <Stack direction="row" spacing={1.25} alignItems="center">
-              <meta.Icon color={meta.tone} />
-              <Typography variant="h5" component="h1" fontWeight={850} letterSpacing="-0.03em">
-                {meta.label}
-              </Typography>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1.5}
+              alignItems={{ xs: "flex-start", sm: "center" }}
+              justifyContent="space-between"
+            >
+              <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap">
+                <meta.Icon color={meta.tone} />
+                <Typography variant="h5" component="h1" fontWeight={850} letterSpacing="-0.03em">
+                  {remoteDoc?.title || meta.label}
+                </Typography>
+                {remoteDoc?.version_label && (
+                  <Chip
+                    size="small"
+                    label={`버전 ${remoteDoc.version_label}`}
+                    color={remoteDoc.is_active ? meta.tone : "default"}
+                    variant={remoteDoc.is_active ? "filled" : "outlined"}
+                    sx={{ fontWeight: 700 }}
+                  />
+                )}
+                {remoteDoc?.effective_at && (
+                  <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                    시행일: {remoteDoc.effective_at}
+                  </Typography>
+                )}
+              </Stack>
+              {versions.length > 1 && (
+                <TextField
+                  select
+                  size="small"
+                  label="버전 선택"
+                  value={selectedVersionId || String(remoteDoc?.id || "")}
+                  onChange={(event) => setSelectedVersionId(event.target.value)}
+                  sx={{ minWidth: { xs: "100%", sm: 210 } }}
+                >
+                  {versions.map((ver) => (
+                    <MenuItem key={ver.id} value={String(ver.id)}>
+                      {ver.version_label}
+                      {ver.effective_at ? ` (${ver.effective_at})` : ""}
+                      {ver.is_active ? " · 현재 적용" : ""}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
             </Stack>
             <Tabs value={kind} onChange={(_, value) => navigate(POLICY_META[value].path, { replace: true })} sx={{ mt: 2 }}>
               {Object.entries(POLICY_META).map(([value, item]) => (
@@ -146,32 +231,62 @@ function PolicyPage({ kind }) {
             </Tabs>
           </Box>
 
-          <Stack spacing={3.5} sx={{ px: { xs: 2.5, sm: 4 }, py: { xs: 3, sm: 4 } }}>
-            <Box
-              sx={(theme) => ({
-                p: 2.25,
-                borderRadius: 3,
-                border: "1px solid",
-                borderColor: alpha(theme.palette[meta.tone].main, 0.3),
-                bgcolor: alpha(theme.palette[meta.tone].main, 0.06),
-              })}
-            >
-              <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.8 }}>
-                <Inline nodes={policy.notice.c} />
-              </Typography>
-            </Box>
-
-            {policy.sections.map((section, index) => (
-              <Box key={index} component="section" sx={{ display: "grid", gap: 1.25 }}>
-                <Typography variant="subtitle1" component="h2" fontWeight={850} letterSpacing="-0.02em">
-                  <Inline nodes={section.heading} />
+          {remoteState.loading && !remoteDoc ? (
+            <Stack spacing={2} sx={{ px: { xs: 2.5, sm: 4 }, py: { xs: 3, sm: 4 } }}>
+              <Skeleton variant="rounded" height={84} />
+              <Skeleton variant="text" width="42%" height={32} />
+              <Skeleton variant="rounded" height={180} />
+            </Stack>
+          ) : remoteDoc ? (
+            <Stack spacing={3} sx={{ px: { xs: 2.5, sm: 4 }, py: { xs: 3, sm: 4 } }}>
+              {remoteDoc.notice && (
+                <Box
+                  sx={(theme) => ({
+                    p: 2.25,
+                    borderRadius: 3,
+                    border: "1px solid",
+                    borderColor: alpha(theme.palette[meta.tone].main, 0.3),
+                    bgcolor: alpha(theme.palette[meta.tone].main, 0.06),
+                  })}
+                >
+                  <Typography
+                    variant="body2"
+                    sx={{ color: "text.secondary", lineHeight: 1.8, whiteSpace: "pre-line", wordBreak: "keep-all" }}
+                  >
+                    {remoteDoc.notice}
+                  </Typography>
+                </Box>
+              )}
+              <BoardContent post={{ content: remoteDoc.content, content_format: remoteDoc.content_format || "HTML" }} />
+            </Stack>
+          ) : (
+            <Stack spacing={3.5} sx={{ px: { xs: 2.5, sm: 4 }, py: { xs: 3, sm: 4 } }}>
+              <Box
+                sx={(theme) => ({
+                  p: 2.25,
+                  borderRadius: 3,
+                  border: "1px solid",
+                  borderColor: alpha(theme.palette[meta.tone].main, 0.3),
+                  bgcolor: alpha(theme.palette[meta.tone].main, 0.06),
+                })}
+              >
+                <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.8 }}>
+                  <Inline nodes={fallbackPolicy.notice.c} />
                 </Typography>
-                {section.blocks.map((block, blockIndex) => (
-                  <PolicyBlock key={blockIndex} block={block} />
-                ))}
               </Box>
-            ))}
-          </Stack>
+
+              {fallbackPolicy.sections.map((section, index) => (
+                <Box key={index} component="section" sx={{ display: "grid", gap: 1.25 }}>
+                  <Typography variant="subtitle1" component="h2" fontWeight={850} letterSpacing="-0.02em">
+                    <Inline nodes={section.heading} />
+                  </Typography>
+                  {section.blocks.map((block, blockIndex) => (
+                    <PolicyBlock key={blockIndex} block={block} />
+                  ))}
+                </Box>
+              ))}
+            </Stack>
+          )}
         </Paper>
 
         <Typography variant="caption" component="p" color="text.disabled" textAlign="center" sx={{ mt: 3 }}>

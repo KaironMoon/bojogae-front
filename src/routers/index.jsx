@@ -60,6 +60,7 @@ const QnaPage = lazy(() => import("../pages/help/QnaPage"));
 const HelpContactPage = lazy(() => import("../pages/help/HelpContactPage"));
 const FaqPage = lazy(() => import("../pages/help/FaqPage"));
 const FaqsPage = lazy(() => import("../pages/admin/FaqsPage"));
+const AdminPoliciesPage = lazy(() => import("../pages/admin/AdminPoliciesPage"));
 
 const CustomersPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomersPage })));
 const CustomerDetailPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomerDetailPage })));
@@ -233,6 +234,7 @@ const router = createBrowserRouter([
           { path: "/admin/group-inquiries", element: <LazyPage><GroupInquiriesPage /></LazyPage> },
           { path: "/admin/help-inquiries", element: <LazyPage><QnaPage key="admin-qna" admin /></LazyPage> },
           { path: "/admin/faqs", element: <LazyPage><FaqsPage /></LazyPage> },
+          { path: "/admin/policies", element: <LazyPage><AdminPoliciesPage /></LazyPage> },
           { path: "/admin/boards/:boardType", element: <LazyPage><BoardListPage admin /></LazyPage> },
           { path: "/admin/boards/:boardType/new", element: <LazyPage><BoardEditorPage /></LazyPage> },
           { path: "/admin/boards/:boardType/:postId", element: <LazyPage><BoardPostPage admin /></LazyPage> },
