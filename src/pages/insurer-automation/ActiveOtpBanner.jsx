@@ -1,0 +1,149 @@
+/* eslint-disable react/prop-types */
+import { useEffect, useState } from "react";
+import SmsOutlinedIcon from "@mui/icons-material/SmsOutlined";
+import { Alert, Box, Button, Chip, Paper, Stack, TextField, Typography } from "@mui/material";
+import InsurerLogoBadge from "./InsurerLogoBadge";
+
+function remainingSeconds(expiresAtIso, nowMs) {
+  if (!expiresAtIso) return 0;
+  const target = new Date(expiresAtIso).getTime();
+  if (Number.isNaN(target)) return 0;
+  return Math.max(0, Math.floor((target - nowMs) / 1000));
+}
+
+export default function ActiveOtpBanner({ jobs, directoryByCode = {}, onSubmitOtp, busy }) {
+  const [codes, setCodes] = useState({});
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const waitingJobs = (jobs || []).filter(
+    (job) =>
+      job.status === "WAITING_OTP" &&
+      job.otp_challenge &&
+      job.otp_challenge.status === "PENDING"
+  );
+
+  useEffect(() => {
+    if (waitingJobs.length === 0) return undefined;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [waitingJobs.length]);
+
+  if (waitingJobs.length === 0) {
+    return null;
+  }
+
+  return (
+    <Stack spacing={1.5} sx={{ mb: 2.5 }}>
+      {waitingJobs.map((job) => {
+        const challenge = job.otp_challenge;
+        const leftSec = remainingSeconds(challenge.expires_at, nowMs);
+        const codeValue = codes[job.job_id] || "";
+        const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
+        const ss = String(leftSec % 60).padStart(2, "0");
+
+        return (
+          <Paper
+            key={job.job_id}
+            elevation={0}
+            sx={{
+              p: 2,
+              borderRadius: 2.5,
+              border: "2px solid",
+              borderColor: "warning.main",
+              bgcolor: "#FFFBEB",
+            }}
+          >
+            <Stack
+              direction={{ xs: "column", md: "row" }}
+              spacing={2}
+              alignItems={{ xs: "stretch", md: "center" }}
+              justifyContent="space-between"
+            >
+              <Stack direction="row" spacing={1.5} alignItems="flex-start">
+                <Box
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 2,
+                    bgcolor: "warning.main",
+                    color: "#fff",
+                    display: "grid",
+                    placeItems: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <SmsOutlinedIcon fontSize="small" />
+                </Box>
+                <Box>
+                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                    <InsurerLogoBadge
+                      logo={directoryByCode[job.insurer_code]?.logo}
+                      code={job.insurer_code}
+                      name={job.insurer_name}
+                      size="sm"
+                    />
+                    <Typography variant="subtitle1" fontWeight={800}>
+                      실시간 SMS 인증번호 입력 필요
+                    </Typography>
+                    <Chip size="small" color="warning" label={job.insurer_name} />
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      label={`고객: ${job.customer_name}`}
+                    />
+                    <Chip
+                      size="small"
+                      color={leftSec <= 30 ? "error" : "default"}
+                      label={`남은 시간 ${mm}:${ss}`}
+                    />
+                  </Stack>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                    {challenge.prompt || "설계사 휴대폰으로 수신된 인증번호 6자리를 입력해 주세요."}
+                  </Typography>
+                </Box>
+              </Stack>
+
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
+                <TextField
+                  size="small"
+                  label="인증번호 6자리"
+                  placeholder="예: 123456"
+                  value={codeValue}
+                  disabled={busy || leftSec === 0}
+                  onChange={(e) =>
+                    setCodes((prev) => ({
+                      ...prev,
+                      [job.job_id]: e.target.value.replace(/\s+/g, ""),
+                    }))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && codeValue.trim().length >= 4 && !busy) {
+                      onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim());
+                    }
+                  }}
+                  sx={{ width: 170, bgcolor: "#fff" }}
+                />
+                <Button
+                  variant="contained"
+                  color="warning"
+                  disabled={busy || codeValue.trim().length < 4 || leftSec === 0}
+                  onClick={() =>
+                    onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim())
+                  }
+                  sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                >
+                  인증번호 전송
+                </Button>
+              </Stack>
+            </Stack>
+            {leftSec === 0 && (
+              <Alert severity="error" sx={{ mt: 1.5 }}>
+                인증 입력 제한 시간이 만료되었습니다. 작업 상태를 새로고침한 뒤 필요 시 재신청해 주세요.
+              </Alert>
+            )}
+          </Paper>
+        );
+      })}
+    </Stack>
+  );
+}

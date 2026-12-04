@@ -73,6 +73,7 @@ const TasksPage = lazy(() => import('../pages/crm/TaskStudio'));
 const TaxAutomationPage = lazy(() => import('../pages/tax/TaxAutomationPage'));
 const AdminTaxAutomationPage = lazy(() => import('../pages/admin/AdminTaxAutomationPage'));
 const AssistantPage = lazy(() => import('../pages/assistant/AssistantPage'));
+const InsurerRegistrationPage = lazy(() => import('../pages/insurer-automation/InsurerRegistrationPage'));
 
 function LazyPage({ children }) { // eslint-disable-line react/prop-types
   return (
@@ -190,6 +191,15 @@ const router = createBrowserRouter([
             element: <AdminPermissionRoute permission={ADMIN_PERMISSIONS.TAX} />,
             children: [
               { path: "/tax", element: <LazyPage><TaxAutomationPage /></LazyPage> },
+            ],
+          },
+          {
+            element: <AdminRoute />,
+            children: [
+              { path: "/insurer-registration", element: <Navigate to="/insurer-registration/apply" replace /> },
+              { path: "/insurer-registration/apply", element: <LazyPage><InsurerRegistrationPage section="apply" /></LazyPage> },
+              { path: "/insurer-registration/history", element: <LazyPage><InsurerRegistrationPage section="history" /></LazyPage> },
+              { path: "/insurer-registration/accounts", element: <LazyPage><InsurerRegistrationPage section="accounts" /></LazyPage> },
             ],
           },
           { path: "/assistant", element: <LazyPage><AssistantPage /></LazyPage> },

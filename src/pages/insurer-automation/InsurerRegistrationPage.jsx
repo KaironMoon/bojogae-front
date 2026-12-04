@@ -1,0 +1,1594 @@
+/* eslint-disable react/prop-types */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
+import FaxOutlinedIcon from "@mui/icons-material/FaxOutlined";
+import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
+import PeopleOutlineIcon from "@mui/icons-material/PeopleOutline";
+import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
+import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
+import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
+import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
+import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import {
+  Alert,
+  Box,
+  Button,
+  Checkbox,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  FormControlLabel,
+  Grid,
+  InputAdornment,
+  MenuItem,
+  Paper,
+  Snackbar,
+  Stack,
+  Step,
+  StepLabel,
+  Stepper,
+  Switch,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+} from "@mui/material";
+
+import { AdminPageContainer, AdminPageHeader } from "@/pages/admin/components/AdminPageShell";
+import SignaturePad from "@/pages/claims/SignaturePad";
+import {
+  ACQUIRE_PATHS,
+  ACTIVE_JOB_STATUSES,
+  FAX_STATUS_META,
+  INSURER_DIRECTORY_ID_MAP,
+  INSURER_JOBS_CHANGED_EVENT,
+  JOB_STATUS_META,
+  LOGIN_CHECK_META,
+  VEHICLE_TYPES,
+  extractAutomationError,
+  getInsurerCiColor,
+  insurerAutomationApi,
+  mapCrmCustomerToAutomationForm,
+  notifyInsurerJobsChanged,
+} from "@/services/insurer-automation-service";
+import { getInsurers } from "@/services/insurer-service";
+import ActiveOtpBanner from "./ActiveOtpBanner";
+import AddressSearchDialog from "./AddressSearchDialog";
+import CrmCustomerPickerDialog from "./CrmCustomerPickerDialog";
+import InsurerLogoBadge from "./InsurerLogoBadge";
+import InsurerOccupationSearchDialog from "./InsurerOccupationSearchDialog";
+import MultiInsurerOccupationSelector from "./MultiInsurerOccupationSelector";
+
+const DEFAULT_OCCUPATION_BY_INSURER = {
+  KB_INSURE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "B037",
+    insurer_job_name: "회사 사무직 종사자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "1급",
+    category_major: "사무·관리직",
+  },
+};
+
+function getDefaultOccupation(code) {
+  return (
+    DEFAULT_OCCUPATION_BY_INSURER[code] || {
+      locked: false,
+      job_preset: "OFFICE_WORKER",
+      insurer_job_code: "",
+      insurer_job_name: "회사 사무직 종사자",
+      insurer_job_search_keyword: "사무직",
+      injury_grade: "",
+      category_major: "",
+    }
+  );
+}
+
+const SECTION_TABS = [
+  { key: "apply", label: "고객등록 신청", path: "/insurer-registration/apply", icon: <PersonAddAlt1OutlinedIcon fontSize="small" /> },
+  { key: "history", label: "고객등록 이력", path: "/insurer-registration/history", icon: <HistoryOutlinedIcon fontSize="small" /> },
+  { key: "accounts", label: "보험사 계정 등록", path: "/insurer-registration/accounts", icon: <AccountBalanceOutlinedIcon fontSize="small" /> },
+];
+
+const PIPELINE_STEPS = [
+  "대기열 등록",
+  "포털 로그인·SMS",
+  "동의서 팩스",
+  "동의 반영 확인",
+  "고객 등록 완료",
+];
+
+function formatDateTime(iso) {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString("ko-KR", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
+function getPipelineStepIndex(job) {
+  if (job.status === "QUEUED") return 0;
+  if (job.status === "CLAIMED" || job.status === "WAITING_OTP") return 1;
+  if (job.status === "FAX_PENDING") return 2;
+  if (job.status === "FAX_SENT") return 3;
+  if (job.status === "RUNNING") {
+    if (job.fax_status?.status === "SUCCESS") return 4;
+    if (job.consent_fax_job_id) return 2;
+    return 1;
+  }
+  if (job.status === "COMPLETED") return 5;
+  if (job.status === "FAILED") {
+    if (job.error_code === "FAX_CONSENT_TIMEOUT") return 3;
+    if (job.consent_fax_job_id) return 2;
+    return 1;
+  }
+  return 0;
+}
+
+export default function InsurerRegistrationPage({ section = "apply" }) {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [schemaNotice, setSchemaNotice] = useState("");
+  const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
+
+  const [insurers, setInsurers] = useState([]);
+  const [directoryItems, setDirectoryItems] = useState([]);
+  const [accounts, setAccounts] = useState([]);
+  const [jobs, setJobs] = useState([]);
+
+  // Apply form state (up to 3 insurers simultaneously, mirroring INSUAI)
+  const [selectedInsurers, setSelectedInsurers] = useState(["KB_INSURE"]);
+  const [jobMappingsByInsurer, setJobMappingsByInsurer] = useState({
+    KB_INSURE: getDefaultOccupation("KB_INSURE"),
+  });
+  const [occupationDialogInsurerCode, setOccupationDialogInsurerCode] = useState(null);
+  const [sharedOccupationQuery, setSharedOccupationQuery] = useState("");
+  const [crmOccupationHint, setCrmOccupationHint] = useState("");
+  const [customerForm, setCustomerForm] = useState({
+    name: "",
+    rrn: "",
+    phone: "",
+    postal_code: "",
+    address_base: "",
+    address_detail: "",
+    vehicle_type: "자가용 승용차",
+    acquire_path: "소개",
+  });
+  const [signatureDataUrl, setSignatureDataUrl] = useState("");
+  const [requireFaxConsent, setRequireFaxConsent] = useState(true);
+  const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
+  const [addressSearchOpen, setAddressSearchOpen] = useState(false);
+  const [loadedCrmCustomer, setLoadedCrmCustomer] = useState(null);
+  const [consents, setConsents] = useState({
+    privacy: false,
+    delegation: false,
+    faxConsent: false,
+  });
+
+  // History filters & retry dialog
+  const [historyFilter, setHistoryFilter] = useState("ALL");
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyInsurer, setHistoryInsurer] = useState("ALL");
+  const [retryTarget, setRetryTarget] = useState(null);
+  const [retryRequireFax, setRetryRequireFax] = useState(true);
+  const [retrySignatureUrl, setRetrySignatureUrl] = useState("");
+
+  // Accounts tab & modal
+  const [accountCategory, setAccountCategory] = useState("ALL");
+  const [editingInsurer, setEditingInsurer] = useState(null);
+  const [accountForm, setAccountForm] = useState({
+    agent_id: "",
+    password: "",
+    extra_fields: {},
+  });
+
+  const notify = useCallback((severity, message) => {
+    setToast({ open: true, severity, message });
+  }, []);
+
+  const loadAll = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
+    try {
+      const [catalogRes, accountsRes, jobsRes, directoryRes] = await Promise.all([
+        insurerAutomationApi.listInsurers(),
+        insurerAutomationApi.listAccounts(),
+        insurerAutomationApi.listJobs({ limit: 50 }),
+        getInsurers("").catch(() => ({ items: [] })),
+      ]);
+      setInsurers(catalogRes);
+      setAccounts(accountsRes);
+      setJobs(jobsRes);
+      setDirectoryItems(directoryRes?.items || []);
+      setSchemaNotice("");
+    } catch (error) {
+      const msg = extractAutomationError(error);
+      if (error?.response?.status === 503) {
+        setSchemaNotice(msg);
+      } else if (!silent) {
+        notify("error", msg);
+      }
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, [notify]);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  const hasActiveJobs = useMemo(
+    () => jobs.some((job) => ACTIVE_JOB_STATUSES.has(job.status)),
+    [jobs]
+  );
+
+  useEffect(() => {
+    if (!hasActiveJobs && section !== "history") return undefined;
+    const intervalMs = hasActiveJobs ? 3000 : 12000;
+    const timer = setInterval(() => {
+      loadAll({ silent: true });
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [hasActiveJobs, section, loadAll]);
+
+  useEffect(() => {
+    const onChanged = () => {
+      loadAll({ silent: true });
+    };
+    window.addEventListener(INSURER_JOBS_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(INSURER_JOBS_CHANGED_EVENT, onChanged);
+  }, [loadAll]);
+
+  const directoryByCode = useMemo(() => {
+    const byId = {};
+    for (const item of directoryItems) {
+      if (item?.id) byId[item.id] = item;
+    }
+    const map = {};
+    for (const [code, dirId] of Object.entries(INSURER_DIRECTORY_ID_MAP)) {
+      if (byId[dirId]) map[code] = byId[dirId];
+    }
+    return map;
+  }, [directoryItems]);
+
+  const accountByCode = useMemo(() => {
+    const map = {};
+    for (const acct of accounts) {
+      map[acct.insurer_code] = acct;
+    }
+    return map;
+  }, [accounts]);
+
+  const handleSubmitOtp = async (jobId, challengeId, code) => {
+    setBusy(true);
+    try {
+      await insurerAutomationApi.submitOtp(jobId, { challenge_id: challengeId, code });
+      notifyInsurerJobsChanged();
+      notify("success", "SMS 인증번호를 전달했습니다. 워커가 포털 로그인을 재개합니다.");
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleSelectedInsurer = (code) => {
+    setSelectedInsurers((prev) => {
+      if (prev.includes(code)) {
+        return prev.filter((item) => item !== code);
+      }
+      if (prev.length >= 3) {
+        notify("warning", "한 번에 최대 3개 보험사까지만 동시 선택할 수 있습니다.");
+        return prev;
+      }
+      return [...prev, code];
+    });
+    setJobMappingsByInsurer((prev) =>
+      prev[code]
+        ? prev
+        : {
+            ...prev,
+            [code]: getDefaultOccupation(code),
+          }
+    );
+  };
+
+  const updateJobMapping = (code, patch) => {
+    setJobMappingsByInsurer((prev) => ({
+      ...prev,
+      [code]: {
+        ...getDefaultOccupation(code),
+        ...(prev[code] || {}),
+        ...patch,
+      },
+    }));
+  };
+
+  const handleCreateJob = async (e) => {
+    e.preventDefault();
+    if (selectedInsurers.length === 0) {
+      notify("warning", "STEP 2에서 최소 1개 이상의 보험사를 선택해 주세요.");
+      return;
+    }
+    if (!consents.privacy || !consents.delegation || (requireFaxConsent && !consents.faxConsent)) {
+      notify("warning", "필수 동의 항목을 모두 체크해 주세요.");
+      return;
+    }
+    const rrnDigits = customerForm.rrn.replace(/[-\s]/g, "");
+    if (rrnDigits.length !== 13 || !/^\d{13}$/.test(rrnDigits)) {
+      notify("warning", "주민등록번호 13자리를 정확히 입력해 주세요.");
+      return;
+    }
+    if (requireFaxConsent && !signatureDataUrl) {
+      notify("warning", "서명 패드에 고객 자필 서명을 입력해 주세요.");
+      return;
+    }
+    const missingAccounts = selectedInsurers.filter((code) => !accountByCode[code]);
+    if (missingAccounts.length > 0) {
+      notify("warning", "계정이 미등록된 보험사가 포함되어 있습니다. 먼저 계정을 등록해 주세요.");
+      navigate("/insurer-registration/accounts");
+      return;
+    }
+
+    for (const code of selectedInsurers) {
+      const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
+      if (
+        !String(mapping.job_preset || "").trim() &&
+        !String(mapping.insurer_job_name || "").trim() &&
+        !String(mapping.insurer_job_code || "").trim()
+      ) {
+        const insName = insurers.find((i) => i.code === code)?.name || code;
+        notify("warning", `${insName}의 피보험자 직업을 조회해 선택해 주세요.`);
+        return;
+      }
+    }
+
+    setBusy(true);
+    try {
+      for (const code of selectedInsurers) {
+        const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
+        await insurerAutomationApi.createJob({
+          insurer_code: code,
+          customer: {
+            name: customerForm.name.trim(),
+            rrn: rrnDigits,
+            phone: customerForm.phone.trim(),
+            postal_code: (customerForm.postal_code || "").trim(),
+            address_base: customerForm.address_base.trim(),
+            address_detail: customerForm.address_detail.trim(),
+            vehicle_type: customerForm.vehicle_type,
+            acquire_path: customerForm.acquire_path,
+            job_preset: mapping.job_preset || null,
+            insurer_job_code: String(mapping.insurer_job_code || "").trim() || null,
+            insurer_job_name: String(mapping.insurer_job_name || "").trim() || null,
+            insurer_job_search_keyword:
+              String(mapping.insurer_job_search_keyword || "").trim() || null,
+          },
+          signature_data_url: signatureDataUrl || null,
+          require_fax_consent: requireFaxConsent,
+        });
+      }
+      notifyInsurerJobsChanged();
+      notify(
+        "success",
+        `${selectedInsurers.length}개 보험사 고객등록 자동화가 신청되었습니다. 인증번호 발송 및 팩스 반영이 확인되면 어느 화면에서든 팝업으로 알려드리니 다른 업무를 보셔도 됩니다.`
+      );
+      navigate("/insurer-registration/history");
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCancelJob = async (jobId) => {
+    setBusy(true);
+    try {
+      await insurerAutomationApi.cancelJob(jobId);
+      notifyInsurerJobsChanged();
+      notify("info", "작업을 취소했습니다.");
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openRetryDialog = (job) => {
+    setRetryTarget(job);
+    setRetryRequireFax(Boolean(job.require_fax_consent));
+    setRetrySignatureUrl("");
+  };
+
+  const handleConfirmRetry = async () => {
+    if (!retryTarget) return;
+    if (retryRequireFax && !retryTarget.has_saved_signature && !retrySignatureUrl) {
+      notify("warning", "저장된 서명이 없어 고객 자필 서명을 다시 입력해 주세요.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await insurerAutomationApi.retryJob(retryTarget.job_id, {
+        require_fax_consent: retryRequireFax,
+        signature_data_url: retrySignatureUrl || null,
+      });
+      setRetryTarget(null);
+      notifyInsurerJobsChanged();
+      notify("success", "재신청 작업이 대기열에 등록되었습니다.");
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openAccountDialog = (insurer) => {
+    const existing = accountByCode[insurer.code];
+    setEditingInsurer(insurer);
+    setAccountForm({
+      agent_id: existing?.agent_id || "",
+      password: "",
+      extra_fields: {},
+    });
+  };
+
+  const handleSaveAccount = async (e) => {
+    e.preventDefault();
+    if (!editingInsurer) return;
+    setBusy(true);
+    try {
+      await insurerAutomationApi.saveAccount(editingInsurer.code, {
+        insurer_code: editingInsurer.code,
+        agent_id: accountForm.agent_id.trim(),
+        password: accountForm.password,
+        extra_fields: accountForm.extra_fields,
+      });
+      notify("success", `${editingInsurer.name} 계정이 암호화되어 저장되었습니다.`);
+      setEditingInsurer(null);
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteAccount = async (insurer) => {
+    setBusy(true);
+    try {
+      await insurerAutomationApi.deleteAccount(insurer.code);
+      notify("info", `${insurer.name} 계정을 삭제했습니다.`);
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const historyCounts = useMemo(() => {
+    const summary = { ALL: jobs.length, ACTIVE: 0, WAITING_OTP: 0, COMPLETED: 0, FAILED: 0 };
+    for (const j of jobs) {
+      if (ACTIVE_JOB_STATUSES.has(j.status)) summary.ACTIVE += 1;
+      if (j.status === "WAITING_OTP") summary.WAITING_OTP += 1;
+      if (j.status === "COMPLETED") summary.COMPLETED += 1;
+      if (j.status === "FAILED") summary.FAILED += 1;
+    }
+    return summary;
+  }, [jobs]);
+
+  const filteredJobs = useMemo(() => {
+    const q = historySearch.trim().toLowerCase();
+    return jobs.filter((job) => {
+      if (historyFilter === "ACTIVE" && !ACTIVE_JOB_STATUSES.has(job.status)) return false;
+      if (historyFilter === "WAITING_OTP" && job.status !== "WAITING_OTP") return false;
+      if (historyFilter === "COMPLETED" && job.status !== "COMPLETED") return false;
+      if (historyFilter === "FAILED" && job.status !== "FAILED") return false;
+      if (historyInsurer !== "ALL" && job.insurer_code !== historyInsurer) return false;
+      if (q && !job.customer_name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [jobs, historyFilter, historyInsurer, historySearch]);
+
+  const filteredInsurers = useMemo(() => {
+    if (accountCategory === "ALL") return insurers;
+    return insurers.filter((item) => item.category === accountCategory);
+  }, [insurers, accountCategory]);
+
+  const activeTabIdx = Math.max(0, SECTION_TABS.findIndex((t) => t.key === section));
+
+  return (
+    <AdminPageContainer maxWidth={1240}>
+      <AdminPageHeader
+        icon={SmartToyOutlinedIcon}
+        badge="ADMIN BETA"
+        title="보험사 고객등록 자동화"
+        description="보험사 설계사 전산 계정 연동, 고객 정보·자필 서명 동의서 자동 팩스 발송, 실시간 SMS 인증 중계 및 이력·재신청을 한곳에서 관리합니다."
+        actions={
+          <Button
+            variant="outlined"
+            startIcon={<RefreshOutlinedIcon />}
+            onClick={() => loadAll()}
+            disabled={loading || busy}
+          >
+            새로고침
+          </Button>
+        }
+      />
+
+      {schemaNotice && (
+        <Alert severity="warning" sx={{ mb: 2.5 }}>
+          {schemaNotice}
+        </Alert>
+      )}
+
+      <Paper variant="outlined" sx={{ mb: 2.5, borderRadius: 2.5, overflow: "hidden" }}>
+        <Tabs
+          value={activeTabIdx}
+          onChange={(_e, nextIdx) => {
+            const target = SECTION_TABS[nextIdx];
+            if (target) navigate(target.path);
+          }}
+          variant="scrollable"
+          scrollButtons="auto"
+        >
+          {SECTION_TABS.map((tab) => (
+            <Tab
+              key={tab.key}
+              icon={tab.icon}
+              iconPosition="start"
+              label={
+                tab.key === "history" && historyCounts.WAITING_OTP > 0
+                  ? `${tab.label} (OTP ${historyCounts.WAITING_OTP})`
+                  : tab.label
+              }
+              sx={{ fontWeight: 700, minHeight: 52 }}
+            />
+          ))}
+        </Tabs>
+      </Paper>
+
+      <ActiveOtpBanner
+        jobs={jobs}
+        directoryByCode={directoryByCode}
+        onSubmitOtp={handleSubmitOtp}
+        busy={busy}
+      />
+
+      {loading ? (
+        <Paper variant="outlined" sx={{ p: 6, textAlign: "center", borderRadius: 3 }}>
+          <CircularProgress size={32} />
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+            자동화 데이터를 불러오는 중입니다...
+          </Typography>
+        </Paper>
+      ) : (
+        <>
+          {section === "apply" && (
+            <Box component="form" onSubmit={handleCreateJob}>
+              <Stack spacing={3}>
+                {/* STEP 1 */}
+                <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    justifyContent="space-between"
+                    alignItems={{ xs: "flex-start", sm: "center" }}
+                    spacing={1.5}
+                    sx={{ mb: 2 }}
+                  >
+                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                      <Chip size="small" color="primary" label="STEP 1" />
+                      <Typography variant="h6" fontWeight={800}>
+                        고객 기본정보 입력
+                      </Typography>
+                      {loadedCrmCustomer && (
+                        <Chip
+                          size="small"
+                          color="success"
+                          variant="outlined"
+                          label={`불러온 고객: ${loadedCrmCustomer.name}`}
+                          onDelete={() => setLoadedCrmCustomer(null)}
+                        />
+                      )}
+                    </Stack>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={<PeopleOutlineIcon />}
+                      onClick={() => setCustomerPickerOpen(true)}
+                      disabled={busy}
+                    >
+                      내 고객 불러오기
+                    </Button>
+                  </Stack>
+                  <Alert severity="info" sx={{ mb: 2.5 }}>
+                    보험사 전산 보안 정책상 <strong>설계사 본인의 주소·연락처와 동일하면 등록이 거절</strong>될 수 있습니다. 실제 고객 정보를 입력해 주세요.
+                  </Alert>
+
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} sm={4}>
+                      <TextField
+                        required
+                        fullWidth
+                        label="고객 성명"
+                        placeholder="예: 홍길동"
+                        value={customerForm.name}
+                        onChange={(e) => setCustomerForm((p) => ({ ...p, name: e.target.value }))}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <TextField
+                        required
+                        fullWidth
+                        label="주민등록번호 (13자리)"
+                        placeholder="예: 800101-1234567"
+                        value={customerForm.rrn}
+                        helperText={
+                          loadedCrmCustomer && customerForm.rrn.replace(/\D/g, "").length < 13
+                            ? "CRM에서 앞자리까지 불러왔습니다. 나머지 숫자를 마저 입력해 주세요."
+                            : ""
+                        }
+                        onChange={(e) => setCustomerForm((p) => ({ ...p, rrn: e.target.value }))}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <TextField
+                        required
+                        fullWidth
+                        label="휴대폰 번호"
+                        placeholder="예: 010-1234-5678"
+                        value={customerForm.phone}
+                        onChange={(e) => setCustomerForm((p) => ({ ...p, phone: e.target.value }))}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={7}>
+                      <Stack direction="row" spacing={1} alignItems="flex-start">
+                        <TextField
+                          fullWidth
+                          label="도로명 주소"
+                          placeholder="우측 [주소 검색] 버튼을 눌러 도로명 주소를 조회해 주세요"
+                          value={customerForm.address_base}
+                          onChange={(e) =>
+                            setCustomerForm((p) => ({ ...p, address_base: e.target.value }))
+                          }
+                        />
+                        <Button
+                          variant="outlined"
+                          startIcon={<SearchOutlinedIcon />}
+                          onClick={() => setAddressSearchOpen(true)}
+                          disabled={busy}
+                          sx={{ height: 56, px: 2, whiteSpace: "nowrap", flexShrink: 0 }}
+                        >
+                          주소 검색
+                        </Button>
+                      </Stack>
+                    </Grid>
+                    <Grid item xs={12} sm={5}>
+                      <TextField
+                        fullWidth
+                        label="상세 주소"
+                        placeholder="예: 102동 301호"
+                        value={customerForm.address_detail}
+                        onChange={(e) => setCustomerForm((p) => ({ ...p, address_detail: e.target.value }))}
+                      />
+                    </Grid>
+
+                    <Grid item xs={12} sm={6}>
+                      <TextField
+                        select
+                        fullWidth
+                        label="운행 차량"
+                        value={customerForm.vehicle_type}
+                        onChange={(e) => setCustomerForm((p) => ({ ...p, vehicle_type: e.target.value }))}
+                      >
+                        {VEHICLE_TYPES.map((vt) => (
+                          <MenuItem key={vt} value={vt}>
+                            {vt}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <TextField
+                        select
+                        fullWidth
+                        label="정보 취득 경로"
+                        value={customerForm.acquire_path}
+                        onChange={(e) => setCustomerForm((p) => ({ ...p, acquire_path: e.target.value }))}
+                      >
+                        {ACQUIRE_PATHS.map((ap) => (
+                          <MenuItem key={ap} value={ap}>
+                            {ap}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    </Grid>
+                  </Grid>
+                </Paper>
+
+                {/* STEP 2 */}
+                <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    justifyContent="space-between"
+                    alignItems={{ xs: "flex-start", sm: "center" }}
+                    spacing={1}
+                    sx={{ mb: 2 }}
+                  >
+                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                      <Chip size="small" color="primary" label="STEP 2" />
+                      <Typography variant="h6" fontWeight={800}>
+                        대상 보험사 선택 & 직업 매핑
+                      </Typography>
+                      <Chip
+                        size="small"
+                        variant="outlined"
+                        color="primary"
+                        label={`최대 3개사 동시 신청 · ${selectedInsurers.length}개 선택`}
+                      />
+                    </Stack>
+                    <Button
+                      size="small"
+                      variant="text"
+                      onClick={() => navigate("/insurer-registration/accounts")}
+                    >
+                      보험사 계정 관리로 이동 →
+                    </Button>
+                  </Stack>
+
+                  {selectedInsurers.some((code) => !accountByCode[code]) && (
+                    <Alert
+                      severity="warning"
+                      sx={{ mb: 2 }}
+                      action={
+                        <Button
+                          color="inherit"
+                          size="small"
+                          onClick={() => navigate("/insurer-registration/accounts")}
+                        >
+                          계정 등록하기
+                        </Button>
+                      }
+                    >
+                      선택한 보험사 중 계정이 아직 등록되지 않은 곳이 있습니다. 먼저 설계사 포털 계정을 등록해 주세요.
+                    </Alert>
+                  )}
+
+                  <Grid container spacing={1.5} sx={{ mb: 3 }}>
+                    {insurers.map((ins) => {
+                      const acct = accountByCode[ins.code];
+                      const dirItem = directoryByCode[ins.code];
+                      const ciColor = getInsurerCiColor(ins.code, dirItem);
+                      const isSelected = selectedInsurers.includes(ins.code);
+                      const disabled = !ins.automation_ready;
+                      return (
+                        <Grid item xs={12} sm={6} md={4} key={ins.code}>
+                          <Paper
+                            variant="outlined"
+                            onClick={() => {
+                              if (!disabled) toggleSelectedInsurer(ins.code);
+                            }}
+                            sx={{
+                              borderRadius: 2.5,
+                              overflow: "hidden",
+                              cursor: disabled ? "not-allowed" : "pointer",
+                              opacity: disabled ? 0.58 : 1,
+                              borderColor: isSelected ? "primary.main" : "divider",
+                              borderWidth: isSelected ? 2 : 1,
+                              bgcolor: isSelected ? "rgba(25, 118, 210, 0.04)" : "#fff",
+                            }}
+                          >
+                            <Box sx={{ height: 4, bgcolor: ciColor }} />
+                            <Stack spacing={1.25} sx={{ p: 1.75 }}>
+                              <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                                <Box title={ins.name}>
+                                  <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size="md" />
+                                </Box>
+                                <Stack direction="row" spacing={0.5} alignItems="center">
+                                  <Chip
+                                    size="small"
+                                    label={ins.category_label}
+                                    variant="outlined"
+                                    sx={{ height: 20, fontSize: "0.7rem" }}
+                                  />
+                                  {isSelected && <CheckCircleOutlineIcon color="primary" fontSize="small" />}
+                                </Stack>
+                              </Stack>
+                              <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                <Chip
+                                  size="small"
+                                  label={ins.automation_ready ? "자동화 지원" : "연동 준비중"}
+                                  color={ins.automation_ready ? "primary" : "default"}
+                                  variant={ins.automation_ready ? "filled" : "outlined"}
+                                  sx={{ height: 20, fontSize: "0.7rem" }}
+                                />
+                                <Chip
+                                  size="small"
+                                  label={acct ? "계정 등록됨" : "계정 미등록"}
+                                  color={acct ? "success" : "default"}
+                                  variant="outlined"
+                                  sx={{ height: 20, fontSize: "0.7rem" }}
+                                />
+                              </Stack>
+                            </Stack>
+                          </Paper>
+                        </Grid>
+                      );
+                    })}
+                  </Grid>
+
+                  <Divider sx={{ my: 2 }} />
+                  <MultiInsurerOccupationSelector
+                    selectedInsurers={selectedInsurers}
+                    insurers={insurers}
+                    directoryByCode={directoryByCode}
+                    jobMappingsByInsurer={jobMappingsByInsurer}
+                    sharedQuery={sharedOccupationQuery}
+                    onSharedQueryChange={setSharedOccupationQuery}
+                    crmOccupationHint={crmOccupationHint}
+                    busy={busy}
+                    onLockOccupation={(code, item) =>
+                      updateJobMapping(code, {
+                        locked: true,
+                        job_preset: item.preset_key || null,
+                        insurer_job_code: item.job_code || "",
+                        insurer_job_name: item.job_name || "",
+                        insurer_job_search_keyword: item.search_keyword || item.job_name || "",
+                        injury_grade: item.injury_grade || "",
+                        category_major: item.category_major || "",
+                      })
+                    }
+                    onUnlockOccupation={(code) => updateJobMapping(code, { locked: false })}
+                    onUnlockAll={() =>
+                      setJobMappingsByInsurer((prev) => {
+                        const next = { ...prev };
+                        for (const code of selectedInsurers) {
+                          next[code] = { ...getDefaultOccupation(code), ...(prev[code] || {}), locked: false };
+                        }
+                        return next;
+                      })
+                    }
+                    onOpenDetailDialog={(code) => setOccupationDialogInsurerCode(code)}
+                  />
+                </Paper>
+
+                {/* STEP 3 */}
+                <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
+                  <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
+                    <Chip size="small" color="primary" label="STEP 3" />
+                    <Typography variant="h6" fontWeight={800}>
+                      고객 자필 서명 & 자동 동의서 팩스 동의
+                    </Typography>
+                  </Stack>
+
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        checked={requireFaxConsent}
+                        onChange={(e) => setRequireFaxConsent(e.target.checked)}
+                      />
+                    }
+                    label="서명된 가입설계동의서 PDF를 보조개 팩스로 자동 발송 후 반영 확인(Y)까지 대기"
+                    sx={{ mb: 2, display: "block" }}
+                  />
+
+                  <Box sx={{ mb: 2.5 }}>
+                    <SignaturePad
+                      label="고객 자필 서명"
+                      value={signatureDataUrl}
+                      onChange={setSignatureDataUrl}
+                      disabled={busy}
+                    />
+                  </Box>
+
+                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, bgcolor: "#F8FAFC", mb: 2.5 }}>
+                    <Stack spacing={0.5}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={consents.privacy}
+                            onChange={(e) =>
+                              setConsents((p) => ({ ...p, privacy: e.target.checked }))
+                            }
+                          />
+                        }
+                        label="[필수] 고객 개인(신용)정보의 암호화 저장 및 선택 보험사 고객등록 위임에 동의합니다."
+                      />
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={consents.delegation}
+                            onChange={(e) =>
+                              setConsents((p) => ({ ...p, delegation: e.target.checked }))
+                            }
+                          />
+                        }
+                        label="[필수] 설계사 계정 1세션 FIFO 실행 및 실시간 SMS OTP 중계 방식(5회 오류 잠금 주의)을 확인했습니다."
+                      />
+                      {requireFaxConsent && (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={consents.faxConsent}
+                              onChange={(e) =>
+                                setConsents((p) => ({ ...p, faxConsent: e.target.checked }))
+                              }
+                            />
+                          }
+                          label="[필수] 입력한 서명으로 KB손해보험 가입설계동의서(SP101001) 서명·날인 및 팩스 자동 전송을 진행합니다."
+                        />
+                      )}
+                    </Stack>
+                  </Paper>
+
+                  <Stack direction="row" justifyContent="flex-end" spacing={1.5}>
+                    <Button
+                      variant="contained"
+                      size="large"
+                      type="submit"
+                      disabled={busy}
+                      startIcon={<SmartToyOutlinedIcon />}
+                      sx={{ px: 4, fontWeight: 800 }}
+                    >
+                      {busy ? "신청 처리 중..." : "고객등록 자동화 신청"}
+                    </Button>
+                  </Stack>
+                </Paper>
+              </Stack>
+            </Box>
+          )}
+
+          {section === "history" && (
+            <Stack spacing={2.5}>
+              <Paper variant="outlined" sx={{ p: 2, borderRadius: 2.5 }}>
+                <Stack
+                  direction={{ xs: "column", md: "row" }}
+                  spacing={2}
+                  justifyContent="space-between"
+                  alignItems={{ xs: "stretch", md: "center" }}
+                >
+                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    {[
+                      { key: "ALL", label: `전체 (${historyCounts.ALL})` },
+                      { key: "ACTIVE", label: `진행중 (${historyCounts.ACTIVE})`, color: "primary" },
+                      { key: "WAITING_OTP", label: `OTP 대기 (${historyCounts.WAITING_OTP})`, color: "warning" },
+                      { key: "COMPLETED", label: `성공 (${historyCounts.COMPLETED})`, color: "success" },
+                      { key: "FAILED", label: `실패 (${historyCounts.FAILED})`, color: "error" },
+                    ].map((chip) => (
+                      <Chip
+                        key={chip.key}
+                        clickable
+                        label={chip.label}
+                        color={historyFilter === chip.key ? chip.color || "primary" : "default"}
+                        variant={historyFilter === chip.key ? "filled" : "outlined"}
+                        onClick={() => setHistoryFilter(chip.key)}
+                      />
+                    ))}
+                  </Stack>
+
+                  <Stack direction="row" spacing={1.5}>
+                    <TextField
+                      size="small"
+                      placeholder="고객명 검색"
+                      value={historySearch}
+                      onChange={(e) => setHistorySearch(e.target.value)}
+                      sx={{ width: 170 }}
+                    />
+                    <TextField
+                      select
+                      size="small"
+                      value={historyInsurer}
+                      onChange={(e) => setHistoryInsurer(e.target.value)}
+                      sx={{ width: 160 }}
+                    >
+                      <MenuItem value="ALL">전체 보험사</MenuItem>
+                      {insurers.map((ins) => (
+                        <MenuItem key={ins.code} value={ins.code}>
+                          {ins.name}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Stack>
+                </Stack>
+              </Paper>
+
+              {filteredJobs.length === 0 ? (
+                <Paper variant="outlined" sx={{ p: 5, textAlign: "center", borderRadius: 3 }}>
+                  <FactCheckOutlinedIcon color="disabled" sx={{ fontSize: 42, mb: 1 }} />
+                  <Typography variant="subtitle1" fontWeight={700}>
+                    조건에 해당하는 자동화 신청 이력이 없습니다
+                  </Typography>
+                  <Button
+                    variant="contained"
+                    sx={{ mt: 2 }}
+                    onClick={() => navigate("/insurer-registration/apply")}
+                  >
+                    첫 고객등록 자동화 신청하기
+                  </Button>
+                </Paper>
+              ) : (
+                filteredJobs.map((job) => {
+                  const statusMeta = JOB_STATUS_META[job.status] || {
+                    label: job.status,
+                    color: "default",
+                  };
+                  const faxMeta = job.fax_status
+                    ? FAX_STATUS_META[job.fax_status.status] || {
+                        label: job.fax_status.status,
+                        color: "default",
+                      }
+                    : null;
+                  const stepIdx = getPipelineStepIndex(job);
+
+                  return (
+                    <Paper
+                      key={job.job_id}
+                      variant="outlined"
+                      sx={{ p: 2.5, borderRadius: 3 }}
+                    >
+                      <Stack spacing={2}>
+                        <Stack
+                          direction={{ xs: "column", sm: "row" }}
+                          justifyContent="space-between"
+                          alignItems={{ xs: "flex-start", sm: "center" }}
+                          spacing={1}
+                        >
+                          <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <InsurerLogoBadge
+                              logo={directoryByCode[job.insurer_code]?.logo}
+                              code={job.insurer_code}
+                              name={job.insurer_name}
+                              size="md"
+                            />
+                            <Typography variant="h6" fontWeight={800}>
+                              {job.customer_name}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              ({job.customer_rrn_masked})
+                            </Typography>
+                            <Chip size="small" variant="outlined" label={job.insurer_name} />
+                            <Chip size="small" color={statusMeta.color} label={statusMeta.label} />
+                            {job.outcome === "ALREADY_REGISTERED" && (
+                              <Chip size="small" color="info" label="기등록 고객" />
+                            )}
+                            {job.retry_of_job_id && (
+                              <Chip size="small" variant="outlined" label="재신청 작업" />
+                            )}
+                          </Stack>
+
+                          <Stack direction="row" spacing={1}>
+                            {(job.status === "QUEUED" || job.status === "WAITING_OTP") && (
+                              <Button
+                                size="small"
+                                color="error"
+                                variant="outlined"
+                                disabled={busy}
+                                onClick={() => handleCancelJob(job.job_id)}
+                              >
+                                작업 취소
+                              </Button>
+                            )}
+                            {job.status === "FAILED" && (
+                              <Button
+                                size="small"
+                                color="primary"
+                                variant="contained"
+                                startIcon={<ReplayOutlinedIcon />}
+                                disabled={busy}
+                                onClick={() => openRetryDialog(job)}
+                              >
+                                재신청
+                              </Button>
+                            )}
+                          </Stack>
+                        </Stack>
+
+                        <Stepper activeStep={stepIdx} alternativeLabel>
+                          {PIPELINE_STEPS.map((label, idx) => (
+                            <Step
+                              key={label}
+                              completed={job.status === "COMPLETED" || idx < stepIdx}
+                            >
+                              <StepLabel
+                                error={job.status === "FAILED" && idx === stepIdx}
+                              >
+                                {label}
+                              </StepLabel>
+                            </Step>
+                          ))}
+                        </Stepper>
+
+                        <Stack direction="row" spacing={1.5} flexWrap="wrap" alignItems="center" useFlexGap>
+                          {faxMeta && (
+                            <Chip
+                              size="small"
+                              icon={<FaxOutlinedIcon />}
+                              color={faxMeta.color}
+                              label={`팩스 ${faxMeta.label}${job.fax_number_masked ? ` · ${job.fax_number_masked}` : ""}`}
+                            />
+                          )}
+                          {!faxMeta && job.fax_number_masked && (
+                            <Chip
+                              size="small"
+                              icon={<FaxOutlinedIcon />}
+                              label={`수신팩스 ${job.fax_number_masked}`}
+                            />
+                          )}
+                          <Typography variant="caption" color="text.secondary">
+                            신청: {formatDateTime(job.created_at)}
+                            {job.completed_at ? ` · 완료: ${formatDateTime(job.completed_at)}` : ""}
+                            {job.duration_seconds > 0 ? ` · 소요 ${job.duration_seconds}초` : ""}
+                          </Typography>
+                        </Stack>
+
+                        {job.message && (
+                          <Alert
+                            severity={
+                              job.status === "FAILED"
+                                ? "error"
+                                : job.status === "COMPLETED"
+                                  ? "success"
+                                  : job.status === "WAITING_OTP"
+                                    ? "warning"
+                                    : "info"
+                            }
+                            variant="outlined"
+                          >
+                            {job.error_code ? `[${job.error_code}] ` : ""}
+                            {job.message}
+                          </Alert>
+                        )}
+                      </Stack>
+                    </Paper>
+                  );
+                })
+              )}
+            </Stack>
+          )}
+
+          {section === "accounts" && (
+            <Stack spacing={2.5}>
+              <Alert severity="warning">
+                <strong>계정 보안 및 잠금 방지 안내:</strong> 모든 포털 비밀번호와 생년월일은 Fernet 대칭 암호화 후 DB에 저장되며, Windows 워커 실행 직전에만 복호화됩니다. <strong>KB손해보험 등은 1차 로그인 5회 연속 실패 시 계정이 잠기므로</strong> 실패 시 자동 재시도를 수행하지 않습니다.
+              </Alert>
+
+              <Paper variant="outlined" sx={{ px: 2, borderRadius: 2.5 }}>
+                <Tabs
+                  value={accountCategory}
+                  onChange={(_e, val) => setAccountCategory(val)}
+                >
+                  <Tab value="ALL" label={`전체 (${insurers.length})`} />
+                  <Tab
+                    value="GENERAL"
+                    label={`손해보험 (${insurers.filter((i) => i.category === "GENERAL").length})`}
+                  />
+                  <Tab
+                    value="LIFE"
+                    label={`생명보험 (${insurers.filter((i) => i.category === "LIFE").length})`}
+                  />
+                </Tabs>
+              </Paper>
+
+              <Grid container spacing={2}>
+                {filteredInsurers.map((ins) => {
+                  const acct = accountByCode[ins.code];
+                  const dirItem = directoryByCode[ins.code];
+                  const ciColor = getInsurerCiColor(ins.code, dirItem);
+                  const checkMeta = acct
+                    ? LOGIN_CHECK_META[acct.login_check_state] || {
+                        label: acct.login_check_state,
+                        color: "default",
+                      }
+                    : null;
+
+                  return (
+                    <Grid item xs={12} sm={6} md={4} key={ins.code}>
+                      <Paper
+                        variant="outlined"
+                        sx={{
+                          borderRadius: 3,
+                          overflow: "hidden",
+                          height: "100%",
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <Box>
+                          <Box sx={{ height: 6, bgcolor: ciColor }} />
+                          <Box sx={{ p: 2.5, pb: 0 }}>
+                            <Stack
+                              direction="row"
+                              justifyContent="space-between"
+                              alignItems="center"
+                              spacing={1}
+                              sx={{ mb: 1.25 }}
+                            >
+                              <Box title={ins.name}>
+                                <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size="md" />
+                              </Box>
+                              <Stack direction="row" spacing={0.5} flexShrink={0} flexWrap="wrap" justifyContent="flex-end">
+                                <Chip
+                                  size="small"
+                                  label={ins.category_label}
+                                  variant="outlined"
+                                  sx={{ height: 22 }}
+                                />
+                                <Chip
+                                  size="small"
+                                  label={ins.automation_ready ? "자동화 지원" : "준비중"}
+                                  color={ins.automation_ready ? "primary" : "default"}
+                                  variant={ins.automation_ready ? "filled" : "outlined"}
+                                  sx={{ height: 22 }}
+                                />
+                                {checkMeta && (
+                                  <Chip
+                                    size="small"
+                                    label={checkMeta.label}
+                                    color={checkMeta.color}
+                                    sx={{ height: 22 }}
+                                  />
+                                )}
+                              </Stack>
+                            </Stack>
+
+                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5, minHeight: 38 }}>
+                              {ins.note}
+                            </Typography>
+
+                            {acct ? (
+                              <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2, bgcolor: "#F8FAFC" }}>
+                                <Typography variant="body2" fontWeight={700}>
+                                  ID: {acct.agent_id}
+                                </Typography>
+                                <Typography variant="caption" color="text.secondary" display="block">
+                                  비밀번호: 저장됨 (암호화)
+                                </Typography>
+                                {Object.entries(acct.extra_masked || {}).map(([k, v]) => (
+                                  <Typography key={k} variant="caption" color="text.secondary" display="block">
+                                    추가필드({k}): {v}
+                                  </Typography>
+                                ))}
+                                {acct.login_checked_at && (
+                                  <Typography variant="caption" color="text.secondary" display="block">
+                                    최근 실행: {formatDateTime(acct.login_checked_at)}
+                                  </Typography>
+                                )}
+                              </Paper>
+                            ) : (
+                              <Alert severity="info" variant="outlined">
+                                아직 등록된 계정이 없습니다.
+                              </Alert>
+                            )}
+                          </Box>
+                        </Box>
+
+                        <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ p: 2.5, pt: 2 }}>
+                          {acct && (
+                            <Button
+                              size="small"
+                              color="error"
+                              startIcon={<DeleteOutlineIcon />}
+                              disabled={busy}
+                              onClick={() => handleDeleteAccount(ins)}
+                            >
+                              삭제
+                            </Button>
+                          )}
+                          <Button
+                            size="small"
+                            variant={acct ? "outlined" : "contained"}
+                            startIcon={<EditOutlinedIcon />}
+                            disabled={busy}
+                            onClick={() => openAccountDialog(ins)}
+                          >
+                            {acct ? "수정" : "계정 등록"}
+                          </Button>
+                        </Stack>
+                      </Paper>
+                    </Grid>
+                  );
+                })}
+              </Grid>
+            </Stack>
+          )}
+        </>
+      )}
+
+      {/* Account Upsert Dialog */}
+      <Dialog
+        open={Boolean(editingInsurer)}
+        onClose={() => !busy && setEditingInsurer(null)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <Box component="form" onSubmit={handleSaveAccount}>
+          <DialogTitle fontWeight={800}>
+            <Stack direction="row" spacing={1.25} alignItems="center">
+              {editingInsurer && (
+                <InsurerLogoBadge
+                  logo={directoryByCode[editingInsurer.code]?.logo}
+                  insurer={editingInsurer}
+                  size="md"
+                />
+              )}
+              <span>
+                {editingInsurer?.name} 포털 계정 {accountByCode[editingInsurer?.code] ? "수정" : "등록"}
+              </span>
+            </Stack>
+          </DialogTitle>
+          <DialogContent>
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              <TextField
+                required
+                fullWidth
+                label="설계사 포털 ID"
+                value={accountForm.agent_id}
+                onChange={(e) => setAccountForm((p) => ({ ...p, agent_id: e.target.value }))}
+              />
+              <TextField
+                required
+                fullWidth
+                type="password"
+                label="포털 비밀번호"
+                placeholder="변경 또는 신규 입력"
+                value={accountForm.password}
+                onChange={(e) => setAccountForm((p) => ({ ...p, password: e.target.value }))}
+              />
+              {(editingInsurer?.extra_fields || []).map((field) => (
+                <TextField
+                  key={field.key}
+                  required={Boolean(field.required)}
+                  fullWidth
+                  label={field.label}
+                  placeholder={field.placeholder}
+                  value={accountForm.extra_fields[field.key] || ""}
+                  onChange={(e) =>
+                    setAccountForm((p) => ({
+                      ...p,
+                      extra_fields: {
+                        ...p.extra_fields,
+                        [field.key]: e.target.value.replace(/\D/g, ""),
+                      },
+                    }))
+                  }
+                  InputProps={
+                    field.digits
+                      ? {
+                          endAdornment: (
+                            <InputAdornment position="end">{field.digits}자리</InputAdornment>
+                          ),
+                        }
+                      : undefined
+                  }
+                />
+              ))}
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2.5 }}>
+            <Button onClick={() => setEditingInsurer(null)} disabled={busy}>
+              취소
+            </Button>
+            <Button type="submit" variant="contained" disabled={busy}>
+              {busy ? "저장 중..." : "암호화 저장"}
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
+
+      {/* Retry Dialog */}
+      <Dialog
+        open={Boolean(retryTarget)}
+        onClose={() => !busy && setRetryTarget(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle fontWeight={800}>
+          <Stack direction="row" spacing={1.25} alignItems="center">
+            {retryTarget && (
+              <InsurerLogoBadge
+                logo={directoryByCode[retryTarget.insurer_code]?.logo}
+                code={retryTarget.insurer_code}
+                name={retryTarget.insurer_name}
+                size="md"
+              />
+            )}
+            <span>고객등록 자동화 재신청 ({retryTarget?.customer_name})</span>
+          </Stack>
+        </DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            {retryTarget?.message && (
+              <Alert severity="error" variant="outlined">
+                이전 실패 사유: {retryTarget.error_code ? `[${retryTarget.error_code}] ` : ""}
+                {retryTarget.message}
+              </Alert>
+            )}
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={retryRequireFax}
+                  onChange={(e) => setRetryRequireFax(e.target.checked)}
+                />
+              }
+              label="서명 동의서 자동 팩스 발송 포함 (이미 팩스가 정상 접수되었다면 체크 해제 가능)"
+            />
+            {retryRequireFax && (
+              <Box>
+                <Alert severity={retryTarget?.has_saved_signature ? "info" : "warning"} sx={{ mb: 1.5 }}>
+                  {retryTarget?.has_saved_signature
+                    ? "이전 신청 시 암호화 저장된 고객 서명이 남아 있어 그대로 재사용하거나 아래에서 새 서명으로 교체할 수 있습니다."
+                    : "저장된 서명이 없어 아래에 고객 자필 서명을 새로 입력해 주세요."}
+                </Alert>
+                <SignaturePad
+                  label="새 자필 서명 (선택/필요시)"
+                  value={retrySignatureUrl}
+                  onChange={setRetrySignatureUrl}
+                  disabled={busy}
+                />
+              </Box>
+            )}
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setRetryTarget(null)} disabled={busy}>
+            취소
+          </Button>
+          <Button variant="contained" onClick={handleConfirmRetry} disabled={busy}>
+            {busy ? "재신청 중..." : "재신청 대기열 등록"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <CrmCustomerPickerDialog
+        open={customerPickerOpen}
+        onClose={() => setCustomerPickerOpen(false)}
+        onSelect={async (detail) => {
+          const {
+            job_preset,
+            insurer_job_name,
+            insurer_job_code,
+            ...baseFields
+          } = mapCrmCustomerToAutomationForm(detail);
+          const occHint = String(detail?.occupation || "").trim();
+          setCrmOccupationHint(occHint);
+          if (occHint) {
+            setSharedOccupationQuery(occHint);
+          }
+          setCustomerForm((prev) => ({
+            ...prev,
+            ...baseFields,
+          }));
+          setJobMappingsByInsurer((prev) => {
+            const next = { ...prev };
+            for (const code of selectedInsurers) {
+              next[code] = {
+                ...getDefaultOccupation(code),
+                locked: false,
+                job_preset: job_preset === "CUSTOM" ? null : job_preset,
+                insurer_job_name:
+                  insurer_job_name ||
+                  (job_preset === "HOMEMAKER"
+                    ? "전업주부"
+                    : job_preset === "PRESCHOOL_CHILD"
+                      ? "미취학 아동"
+                      : "회사 사무직 종사자"),
+                insurer_job_code: insurer_job_code || (code === "KB_INSURE" && job_preset === "OFFICE_WORKER" ? "B037" : ""),
+                insurer_job_search_keyword: occHint || (job_preset === "HOMEMAKER" ? "주부" : job_preset === "PRESCHOOL_CHILD" ? "미취학" : "사무직"),
+                injury_grade: "",
+                category_major: "",
+              };
+            }
+            return next;
+          });
+          setLoadedCrmCustomer(detail);
+          setCustomerPickerOpen(false);
+          notify(
+            "success",
+            `${detail.name} 고객 정보를 불러왔습니다. 주민등록번호 뒷자리와 보험사별 직업을 확인해 주세요.`
+          );
+          if (occHint) {
+            await Promise.all(
+              selectedInsurers.map(async (code) => {
+                try {
+                  const res = await insurerAutomationApi.searchOccupations(code, {
+                    q: occHint,
+                    limit: 5,
+                  });
+                  const first = res?.items?.[0];
+                  if (first) {
+                    updateJobMapping(code, {
+                      locked: false,
+                      job_preset: first.preset_key || null,
+                      insurer_job_code: first.job_code || "",
+                      insurer_job_name: first.job_name || "",
+                      insurer_job_search_keyword: first.search_keyword || first.job_name || "",
+                      injury_grade: first.injury_grade || "",
+                      category_major: first.category_major || "",
+                    });
+                  }
+                } catch {
+                  // CRM 직업 자동 매칭 실패 시 기본/힌트 값 유지
+                }
+              })
+            );
+          }
+        }}
+      />
+
+      <InsurerOccupationSearchDialog
+        open={Boolean(occupationDialogInsurerCode)}
+        insurer={insurers.find((i) => i.code === occupationDialogInsurerCode) || null}
+        directoryLogo={directoryByCode[occupationDialogInsurerCode]?.logo}
+        initialQuery={sharedOccupationQuery || crmOccupationHint || ""}
+        selectedCode={jobMappingsByInsurer[occupationDialogInsurerCode]?.insurer_job_code || ""}
+        onClose={() => setOccupationDialogInsurerCode(null)}
+        onSelect={(item) => {
+          if (!occupationDialogInsurerCode) return;
+          updateJobMapping(occupationDialogInsurerCode, {
+            locked: true,
+            job_preset: item.preset_key || null,
+            insurer_job_code: item.job_code || "",
+            insurer_job_name: item.job_name || "",
+            insurer_job_search_keyword: item.search_keyword || item.job_name || "",
+            injury_grade: item.injury_grade || "",
+            category_major: item.category_major || "",
+          });
+          setOccupationDialogInsurerCode(null);
+        }}
+      />
+
+      <AddressSearchDialog
+        open={addressSearchOpen}
+        onClose={() => setAddressSearchOpen(false)}
+        onSelect={({ address_base, building_name, postal_code }) => {
+          setCustomerForm((prev) => ({
+            ...prev,
+            address_base: address_base || prev.address_base,
+            address_detail:
+              !prev.address_detail && building_name ? building_name : prev.address_detail,
+            postal_code: postal_code || prev.postal_code,
+          }));
+          setAddressSearchOpen(false);
+          notify("success", "도로명 주소를 입력했습니다. 동·호수 등 상세 주소를 확인해 주세요.");
+        }}
+      />
+
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={4500}
+        onClose={() => setToast((p) => ({ ...p, open: false }))}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity={toast.severity}
+          variant="filled"
+          onClose={() => setToast((p) => ({ ...p, open: false }))}
+        >
+          {toast.message}
+        </Alert>
+      </Snackbar>
+    </AdminPageContainer>
+  );
+}

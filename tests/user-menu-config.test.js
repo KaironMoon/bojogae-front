@@ -92,6 +92,21 @@ test("isMenuEligibleForUser respects visibility, group children, and audience ru
   assert.equal(isMenuEligibleForUser(taxItem, normalUser), false);
   assert.equal(isMenuEligibleForUser(taxItem, { role: "ADMIN", status: "ACTIVE", admin_permissions: [] }), false);
   assert.equal(isMenuEligibleForUser(taxItem, { role: "ADMIN", status: "ACTIVE", admin_permissions: ["tax_automation"] }), true);
+
+  const insurerGroup = DEFAULT_USER_MENU_ITEMS.find((i) => i.key === "insurer_registration");
+  assert.equal(insurerGroup?.audience, "ADMIN_ONLY");
+  assert.equal(isMenuEligibleForUser(insurerGroup, normalUser), false);
+  assert.equal(isMenuEligibleForUser(insurerGroup, leaderUser), false);
+  assert.equal(isMenuEligibleForUser(insurerGroup, { role: "ADMIN", status: "ACTIVE" }), true);
+  assert.deepEqual(
+    insurerGroup.children.map((c) => c.key),
+    ["insurer_reg_apply", "insurer_reg_history", "insurer_reg_accounts"],
+  );
+  for (const child of insurerGroup.children) {
+    assert.equal(child.audience, "ADMIN_ONLY");
+    assert.equal(isChildEligibleForUser(child, normalUser), false);
+    assert.equal(isChildEligibleForUser(child, { role: "ADMIN", status: "ACTIVE" }), true);
+  }
 });
 
 test("normalizeMenuBadge and menu config preserve and detect top-level and child badge updates", () => {
