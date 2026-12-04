@@ -653,7 +653,7 @@ export function QuickConsultationDialog({
           id="quick-consultation-title"
           title={`${customer.name}님 상담 등록`}
           icon="message_plus"
-          description="PlanH 상담 상태(부재·재연락요청 등)를 선택하고 상담 메모를 바로 기록하세요."
+          description="상담 상태(부재·재연락요청 등)를 선택하고 상담 메모를 바로 기록하세요."
           onClose={onClose}
           busy={busy}
         />
