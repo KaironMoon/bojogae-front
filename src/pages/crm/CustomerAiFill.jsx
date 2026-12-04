@@ -264,7 +264,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
       >
         <textarea
           id="aiCustomerPromptInput"
-          rows={2}
+          rows={5}
           maxLength={10000}
           aria-label="AI 고객정보 입력"
           placeholder="제공받은 고객 DB 텍스트를 붙여넣거나, 캡처·명함 이미지를 Ctrl+V로 바로 붙여넣어 주세요."
@@ -297,22 +297,24 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
               hidden
               onChange={attach}
             />
-            <div className="customer-ai-image-action">
-              <button type="button" disabled={busy || disabled} onClick={() => input.current?.click()}>
-                <Icon name="image_plus" />
-                이미지 첨부 (고객 DB 캡처·명함)
-              </button>
-              <button
-                type="button"
-                className="customer-ai-paste"
-                disabled={busy || disabled}
-                onClick={pasteFromClipboard}
-              >
-                <Icon name="clipboard" />
-                클립보드 이미지 붙여넣기
-              </button>
-              <small>JPG, PNG, WEBP (최대 5MB · Ctrl+V 지원)</small>
-            </div>
+            <button
+              type="button"
+              title="고객 DB 캡처·명함 이미지 첨부"
+              disabled={busy || disabled}
+              onClick={() => input.current?.click()}
+            >
+              <Icon name="image_plus" />
+              이미지 첨부
+            </button>
+            <button
+              type="button"
+              className="customer-ai-paste"
+              disabled={busy || disabled}
+              onClick={pasteFromClipboard}
+            >
+              <Icon name="clipboard" />
+              클립보드 붙여넣기
+            </button>
             {spreadsheet && <>
               <input ref={spreadsheetInput} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(event) => {
                 const files = Array.from(event.target.files);
@@ -327,7 +329,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
                   if (!busy && !disabled) spreadsheet.onFiles(Array.from(event.dataTransfer.files));
                 }}>
                 <Icon name="sheet" />
-                {spreadsheet.busy ? <span className="crm-import-reading">엑셀 읽는 중<span aria-hidden="true">...</span></span> : "엑셀 · CSV 가져오기"}
+                {spreadsheet.busy ? <span className="crm-import-reading">엑셀 읽는 중<span aria-hidden="true">...</span></span> : "엑셀 · CSV"}
               </button>
             </>}
           </div>
@@ -341,6 +343,9 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
             {busy ? "AI 분석 중…" : "AI 자동 채움 실행"}
           </button>
         </div>
+        <p className="customer-ai-hint">
+          JPG, PNG, WEBP (최대 5MB · 입력창 Ctrl+V 이미지 붙여넣기 및 드래그 첨부 지원)
+        </p>
       </div>
       {hasFullResidentNumber(text) && (
         <Alert
