@@ -29,6 +29,7 @@
 .customer-popup-launchers>a:first-child { background:#ecfdf5; color:#00b04e; border-color:#a7f3d0; }
 .customer-popup-launchers>a:nth-child(2) { background:#f5f3ff; color:#5b21b6; border-color:#e9d5ff; }
 .customer-popup-launchers>button:nth-child(3) { background:#fffbeb; color:#b45309; border-color:#fde68a; opacity:1; }
+.customer-popup-launchers>button:nth-child(3):not(:disabled):hover { background:#fef3c7; border-color:#f59e0b; }
 .customer-popup-launchers>button.customer-popup-design-launcher { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
 .customer-popup-launchers>button.customer-popup-design-launcher:hover { background:#dbeafe; }
 .customer-popup-launchers small { font-size:9px; line-height:10px; position:absolute; bottom:1px; }

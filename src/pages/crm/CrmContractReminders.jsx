@@ -5,6 +5,8 @@ import { Alert, Button, Checkbox, Chip, Drawer, IconButton, Paper, Typography } 
 import { Link } from "react-router-dom";
 import { crmGet, crmPut, crmError, crmPost } from "@/services/crm-service";
 import { CYCLES, PROGRESS, money } from "./crm-utils";
+import CrmTalkComposeDialog from "./CrmTalkComposeDialog";
+import { buildContractTalkDraft, extractContractRecipients } from "./crm-talk-drafts";
 import "./crm-contracts.css";
 
 const kinds = [
@@ -162,6 +164,7 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [talkMode, setTalkMode] = useState("");
   useEffect(() => {
     let active = true;
     crmGet(`/contracts/${contract.id}`).then(data => {
@@ -181,6 +184,14 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
       onSaved();
     } catch (e) { setError(crmError(e)); } finally { setBusy(false); }
   }
+  const activeContract = loaded
+    ? {
+        ...contract,
+        ...loaded,
+        reminders: loaded.reminders || contract.reminders || [],
+        parties: loaded.parties || contract.parties || [],
+      }
+    : contract;
   const parties = contract.parties || [];
   const reminders = contract.reminders || [];
   const canSchedule = !contract.archived && parties.some(party => party.customer_id);
@@ -191,7 +202,8 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
     ["계약 성립일", contract.establishment_date || "미확인"],
     ["보장 개시일", contract.coverage_start || "미확인"],
   ];
-  return <Drawer anchor="right" open onClose={busy ? undefined : onClose} sx={{ zIndex: theme => theme.zIndex.modal }} slotProps={{
+  return <>
+  <Drawer anchor="right" open onClose={busy ? undefined : onClose} sx={{ zIndex: theme => theme.zIndex.modal }} slotProps={{
     paper: { className: "crm-contract-drawer", role: "dialog", "aria-modal": true, "aria-labelledby": "crm-contract-drawer-title" },
   }}>
     <header className="crm-contract-drawer-header">
@@ -224,8 +236,8 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
         <p className="crm-contract-drawer-disclaimer">실제 면책·감액 적용 여부는 약관과 증권을 확인해 주세요.</p>
       </section>
       <div className="crm-contract-drawer-launchers">
-        <Button className="crm-contract-drawer-launcher crm-contract-drawer-launcher--message" disabled startIcon={<ContractDesignIcon name="message" />}><span>면책·감액종료 카톡</span><small>준비중</small></Button>
-        <Button className="crm-contract-drawer-launcher crm-contract-drawer-launcher--age" disabled startIcon={<ContractDesignIcon name="trend" />}><span>상령일 안내 카톡</span><small>준비중</small></Button>
+        <Button className="crm-contract-drawer-launcher crm-contract-drawer-launcher--message" disabled={busy || contract.archived} onClick={() => setTalkMode("coverage")} startIcon={<ContractDesignIcon name="message" />}><span>면책·감액종료 카톡</span></Button>
+        <Button className="crm-contract-drawer-launcher crm-contract-drawer-launcher--age" disabled={busy || contract.archived} onClick={() => setTalkMode("insurance_age")} startIcon={<ContractDesignIcon name="trend" />}><span>상령일 안내 카톡</span></Button>
         <Button className="crm-contract-drawer-launcher" onClick={onSchedule} disabled={!canSchedule} startIcon={<ContractDesignIcon name="calendar" />}>할 일·일정에 알림등록</Button>
       </div>
       <section className="crm-contract-drawer-summary" aria-labelledby="crm-contract-drawer-info">
@@ -257,7 +269,16 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
       <Button onClick={onClose} disabled={busy} variant="outlined">닫기</Button>
       <Button className="crm-contract-drawer-edit" onClick={save} disabled={!draft || busy || contract.archived} variant="contained" startIcon={<ContractDesignIcon name="check" />}>{busy ? "저장 중…" : "변경사항 저장"}</Button>
     </footer>
-  </Drawer>;
+  </Drawer>
+  <CrmTalkComposeDialog
+    open={Boolean(talkMode)}
+    onClose={() => setTalkMode("")}
+    heading={talkMode === "insurance_age" ? "상령일 안내 카톡·문자 보내기" : "면책·감액종료 안내 카톡·문자 보내기"}
+    recipients={extractContractRecipients([activeContract])}
+    initialDraft={buildContractTalkDraft({ contract: activeContract, mode: talkMode || "coverage" })}
+    contractId={contract.id}
+  />
+  </>;
 }
 
 export function ContractListEntry({ contract, selected, onSchedule, onDetails, checked, onCheck }) {

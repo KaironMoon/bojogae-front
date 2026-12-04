@@ -61,7 +61,7 @@ export default function TaskDrawerReference({ vm }) {
             type="button"
             className="p-3 rounded-2xl bg-sub-soft hover:bg-purple-100 border border-purple-200 text-sub font-black flex flex-col items-center gap-1"
             disabled={vm.busy}
-            onClick={vm.guide}
+            onClick={vm.sendTalk || vm.guide}
           >
             <TemplateIcon name="message-circle" className="w-4 h-4" />
             <span>보조개톡 발송</span>

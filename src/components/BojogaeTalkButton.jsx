@@ -1,0 +1,54 @@
+/* eslint-disable react/prop-types */
+import { Button, CircularProgress } from "@mui/material";
+import {
+  BOJOGAE_TALK_BUTTON_COMPACT_SX,
+  BOJOGAE_TALK_BUTTON_SX,
+  TALK_MESSAGE_CIRCLE_PATH,
+} from "./bojogae-talk-button-style";
+
+export function TalkMessageCircleIcon({ size = 14 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={TALK_MESSAGE_CIRCLE_PATH} />
+    </svg>
+  );
+}
+
+export default function BojogaeTalkButton({
+  loading = false,
+  compact = false,
+  children,
+  sx,
+  disabled,
+  ...props
+}) {
+  const baseSx = compact ? BOJOGAE_TALK_BUTTON_COMPACT_SX : BOJOGAE_TALK_BUTTON_SX;
+  const mergedSx = Array.isArray(sx) ? [baseSx, ...sx] : sx ? [baseSx, sx] : baseSx;
+  return (
+    <Button
+      variant="outlined"
+      startIcon={
+        loading ? (
+          <CircularProgress size={compact ? 12 : 14} sx={{ color: "#B45309" }} />
+        ) : (
+          <TalkMessageCircleIcon size={compact ? 13 : 14} />
+        )
+      }
+      disabled={disabled || loading}
+      sx={mergedSx}
+      {...props}
+    >
+      {children}
+    </Button>
+  );
+}

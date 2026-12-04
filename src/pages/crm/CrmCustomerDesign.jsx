@@ -16,6 +16,8 @@ import { useAuth } from "@/auth/AuthContext";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
 import { DesignRequestDialog, MEDICATION_OPTIONS, normalizeMedications } from "./CrmCustomerQuickActions";
+import CrmTalkComposeDialog from "./CrmTalkComposeDialog";
+import { buildCustomerTalkDraft } from "./crm-talk-drafts";
 import {
   CustomerConsentPanel,
   SensitiveInfoNotice,
@@ -125,6 +127,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [planhgaPushConsultation, setPlanHgaPushConsultation] = useState(null);
   const [planhgaNotice, setPlanHgaNotice] = useState("");
   const [designRequestOpen, setDesignRequestOpen] = useState(false);
+  const [talkOpen, setTalkOpen] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -175,7 +178,8 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const address = data && JSON.stringify(data.location) !== JSON.stringify(savedAddress.location)
     ? { state: "pending", label: "주소 변경사항 저장 필요" }
     : customerAddressDisplay(savedAddress);
-  return <Drawer sx={{ zIndex: theme => theme.zIndex.modal }} anchor="right" open onClose={busy ? undefined : onClose} slotProps={{ paper: { className: "crm-customer-drawer", role: "dialog", "aria-modal": true, "aria-labelledby": "customer-drawer-title" } }}>
+  return <>
+  <Drawer sx={{ zIndex: theme => theme.zIndex.modal }} anchor="right" open onClose={busy ? undefined : onClose} slotProps={{ paper: { className: "crm-customer-drawer", role: "dialog", "aria-modal": true, "aria-labelledby": "customer-drawer-title" } }}>
     <header className="customer-popup-drawer-header">
       <div className="customer-popup-customer-heading">
         <span className="crm-customer-avatar">{customer.name?.slice(0, 1)}</span>
@@ -188,7 +192,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       <div className="customer-popup-launchers">
         <Link to="/proposals"><Icon name="sparkles" /><span>AI 보고서 생성</span></Link>
         <Link to="/claims/new"><Icon name="receipt" /><span>보험금 청구서</span></Link>
-        <button type="button" disabled><Icon name="message" /><span>보조개톡 발송</span><small>준비중</small></button>
+        <button type="button" disabled={busy || customer.archived} onClick={() => setTalkOpen(true)}><Icon name="message" /><span>보조개톡 발송</span></button>
         <Directions label={<><Icon name="navigation" /><span>방문 길찾기</span></>} location={data?.location || customer.location || {}} />
         <button type="button" className="customer-popup-design-launcher" onClick={() => setDesignRequestOpen(true)}><Icon name="sparkles" /><span>설계 의뢰</span></button>
       </div>
@@ -310,5 +314,30 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       onClose={() => setDesignRequestOpen(false)}
     />}
     <footer className="customer-popup-drawer-footer"><button type="button" disabled={busy} onClick={onDelete} className="customer-popup-delete"><Icon name="trash" />고객 삭제</button><div><button type="button" disabled={busy} onClick={onClose}>닫기</button><button type="button" disabled={busy || customer.archived || !data || !data.name.trim()} onClick={save} className="customer-popup-primary"><Icon name="check" />{busy ? "처리 중…" : "변경사항 저장"}</button></div></footer>
-  </Drawer>;
+  </Drawer>
+  <CrmTalkComposeDialog
+    open={talkOpen}
+    onClose={() => setTalkOpen(false)}
+    heading={`${data?.name || customer.name}님 보조개톡·문자 보내기`}
+    recipients={[
+      {
+        customerId: customer.id,
+        name: data?.name || customer.name,
+        alias: data?.alias ?? customer.alias ?? "",
+        phone: data?.phone ?? customer.phone ?? "",
+        archived: customer.archived,
+        doNotContact: data?.do_not_contact ?? customer.do_not_contact ?? false,
+      },
+    ]}
+    initialDraft={buildCustomerTalkDraft({ customers: [{ ...customer, ...(data || {}) }] })}
+    onConsultationLogged={async () => {
+      try {
+        const refreshed = await crmGet(`/customers/${customer.id}`);
+        setHistory(refreshed.consultations || []);
+      } catch {
+        /* ignore background refresh error */
+      }
+    }}
+  />
+  </>;
 }

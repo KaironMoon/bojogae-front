@@ -22,7 +22,7 @@ const styles = {
     "bg-sub-soft text-sub border-purple-200",
   ],
 };
-export default function TaskEvents({ items, busy, onAdd, onCopy, onGuide }) {
+export default function TaskEvents({ items, busy, onAdd, onCopy, onTalk, onGuide }) {
   return items.length ? (
     items.map((e) => {
       const [label, accent, badge] = styles[e.category];
@@ -91,7 +91,8 @@ export default function TaskEvents({ items, busy, onAdd, onCopy, onGuide }) {
             )}
             <button
               type="button"
-              onClick={onGuide}
+              disabled={busy}
+              onClick={() => (onTalk || onGuide)?.(e)}
               className="px-2.5 py-1.5 rounded-lg bg-[#fffbeb] hover:bg-amber-100 text-[#b45309] border border-amber-300 text-[11.5px] font-black shrink-0 flex items-center gap-1 transition-colors"
             >
               <Icon name="message-circle" className="w-3.5 h-3.5" />

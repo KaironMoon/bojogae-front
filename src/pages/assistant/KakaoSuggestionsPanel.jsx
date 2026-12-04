@@ -10,7 +10,6 @@ import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import ShuffleRoundedIcon from "@mui/icons-material/ShuffleRounded";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
 import {
@@ -30,6 +29,7 @@ import {
 
 import { assistantApi, extractAssistantError } from "@/services/assistant-service";
 import { createTalkComposeHandoff, launchBojogaeTalk, talkComposeError } from "@/services/talk-compose";
+import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 
 export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWithAi, onNotify }) {
   const navigate = useNavigate();
@@ -518,16 +518,14 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                   >
                     {isCopied ? "복사됨" : "문구 복사"}
                   </Button>
-                  <Button
+                  <BojogaeTalkButton
                     size="small"
-                    variant="outlined"
-                    color="primary"
-                    startIcon={sendingTalkId === item.id ? <CircularProgress size={14} /> : <SendRoundedIcon />}
+                    loading={sendingTalkId === item.id}
                     disabled={Boolean(sendingTalkId)}
                     onClick={() => handleSendToTalk(item)}
                   >
                     {sendingTalkId === item.id ? "전달 중…" : "보조개톡으로 보내기"}
-                  </Button>
+                  </BojogaeTalkButton>
                   <Button
                     size="small"
                     variant="contained"

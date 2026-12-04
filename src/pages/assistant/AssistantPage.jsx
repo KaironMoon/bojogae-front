@@ -42,6 +42,7 @@ import { useTheme } from "@mui/material/styles";
 import { useAuth } from "@/auth/AuthContext";
 import { ASSISTANT_DISCLAIMER, assistantApi, extractAssistantError } from "@/services/assistant-service";
 import { MAX_TALK_COMPOSE_CHARS, createTalkComposeHandoff, launchBojogaeTalk, talkComposeError } from "@/services/talk-compose";
+import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 import AssistantMarkdown from "./AssistantMarkdown";
 import KakaoSuggestionsPanel from "./KakaoSuggestionsPanel";
 import "./assistant.css";
@@ -790,16 +791,15 @@ export default function AssistantPage() {
                               >
                                 {copied ? "복사됨" : "답변 복사"}
                               </Button>
-                              <Button
+                              <BojogaeTalkButton
                                 size="small"
-                                variant="text"
-                                startIcon={sendingTalkMsgId === msg.id ? <CircularProgress size={12} /> : <SendRoundedIcon sx={{ fontSize: 14 }} />}
-                                onClick={() => handleSendMessageToTalk(msg.id, msg.content)}
+                                compact
+                                loading={sendingTalkMsgId === msg.id}
                                 disabled={Boolean(sendingTalkMsgId)}
-                                sx={{ minWidth: 0, py: 0.25, px: 0.9, fontSize: 12, color: "#075A3E", fontWeight: 700 }}
+                                onClick={() => handleSendMessageToTalk(msg.id, msg.content)}
                               >
                                 {sendingTalkMsgId === msg.id ? "전달 중…" : "보조개톡 보내기"}
-                              </Button>
+                              </BojogaeTalkButton>
                               {isPersisted && (
                                 <>
                                   <Button

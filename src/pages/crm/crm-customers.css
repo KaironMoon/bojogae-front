@@ -376,6 +376,8 @@ button.crm-customer-address-status { cursor:pointer; }
 .customer-selection-tray button { border:1px solid #a7f3d0; background:#ecfdf5; color:#065f46; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; border-radius:999px; padding:4px 8px; font:inherit; font-size:11px; cursor:pointer; }
 .crm-customer-batch .customer-group-register.MuiButton-root:not(.Mui-disabled) { background:#03c75a; color:#fff; }
 .crm-customer-batch .customer-group-register.MuiButton-root:not(.Mui-disabled):hover { background:#00913f; color:#fff; }
+.crm-customer-batch .customer-batch-talk.MuiButton-root:not(.Mui-disabled) { background:#fffbeb; color:#b45309; border-color:#fcd34d; font-weight:900; }
+.crm-customer-batch .customer-batch-talk.MuiButton-root:not(.Mui-disabled):hover { background:#fef3c7; border-color:#f59e0b; }
 [data-group-color] { --group-bg:#ecfdf5; --group-ink:#065f46; --group-dot:#03c75a; }
 [data-group-color=blue] { --group-bg:#eff6ff; --group-ink:#1e40af; --group-dot:#2563eb; }
 [data-group-color=violet] { --group-bg:#f5f3ff; --group-ink:#5b21b6; --group-dot:#6b38fb; }

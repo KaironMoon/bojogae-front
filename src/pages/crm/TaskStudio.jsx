@@ -9,6 +9,8 @@ import TaskEditorReference from "./task-design/TaskEditorReference";
 import TaskDrawerReference from "./task-design/TaskDrawerReference";
 import TaskRows from "./task-design/TaskRows";
 import TaskEvents from "./task-design/TaskEvents";
+import CrmTalkComposeDialog from "./CrmTalkComposeDialog";
+import { buildTaskEventTalkDraft, buildTaskTalkDraft } from "./crm-talk-drafts";
 import "./task-design/task-utilities.css";
 import "./task-design/task-source.css";
 import "./task-design/task-integration.css";
@@ -68,7 +70,7 @@ export default function TaskStudio() {
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [removing, setRemoving] = useState(false),
-    [guide, setGuide] = useState(false);
+    [talkDialog, setTalkDialog] = useState(null);
   const [page, setPage] = useState(1);
   useEffect(() => setPage(1), [scope, kind, search, customerId]);
   useEffect(() => {
@@ -200,6 +202,36 @@ export default function TaskStudio() {
       setError("클립보드 권한을 확인해 주세요.");
     }
   };
+  const openEventTalk = (event) => {
+    setTalkDialog({
+      heading: `${event.customer_name || "고객"}님 카톡·문자 보내기`,
+      recipients: [
+        {
+          customerId: event.customer_id || null,
+          name: event.customer_name || "고객",
+          phone: event.phone || "",
+        },
+      ],
+      initialDraft: buildTaskEventTalkDraft(event),
+      contractId: event.contract_id || null,
+    });
+  };
+  const openTaskTalk = () => {
+    if (!item) return;
+    setTalkDialog({
+      heading: `${item.customer_name || "고객"}님 보조개톡·문자 보내기`,
+      recipients: [
+        {
+          customerId: item.customer_id || null,
+          name: item.customer_name || "고객",
+          alias: item.customer_alias || "",
+          phone: item.customer_phone || "",
+        },
+      ],
+      initialDraft: buildTaskTalkDraft({ ...item, ...form }),
+      contractId: item.contract_id || null,
+    });
+  };
   const feedback = (
     <>
       <ErrorNoticeDialog message={error} onClose={() => setError("")} />
@@ -253,7 +285,7 @@ export default function TaskStudio() {
         busy={busy}
         onAdd={add}
         onCopy={copy}
-        onGuide={() => setGuide(true)}
+        onTalk={openEventTalk}
       />
     ) : (
       <p role="status">자동 이벤트를 불러오는 중…</p>
@@ -309,7 +341,7 @@ export default function TaskStudio() {
           setForm((f) => ({ ...f, customerQuery: f.customerQuery.trim() })),
         action: (command) => action(item, command),
         remove: () => setRemoving(true),
-        guide: () => setGuide(true),
+        sendTalk: openTaskTalk,
         location:
           form.kind === "VISIT" ? (
             <div className="task-location">
@@ -374,25 +406,15 @@ export default function TaskStudio() {
           </div>
         </div>
       </Dialog>
-      <Dialog
-        open={guide}
-        onClose={() => setGuide(false)}
-        slotProps={{ paper: { className: "task-design task-confirm" } }}
-      >
-        <h2>보조개톡 발송 안내</h2>
-        <div className="p-5 space-y-4">
-          <p>
-            웹에서 보조개톡을 실행하는 기능은 준비 중입니다. Windows 보조개톡
-            앱에서 고객을 선택해 발송해 주세요.
-          </p>
-          <button
-            className="px-4 py-2 bg-[#121314] text-white rounded-xl"
-            onClick={() => setGuide(false)}
-          >
-            확인
-          </button>
-        </div>
-      </Dialog>
+      <CrmTalkComposeDialog
+        open={Boolean(talkDialog)}
+        onClose={() => setTalkDialog(null)}
+        heading={talkDialog?.heading}
+        recipients={talkDialog?.recipients || []}
+        initialDraft={talkDialog?.initialDraft}
+        contractId={talkDialog?.contractId || null}
+        onSent={() => setNotice("보조개톡으로 문구를 전달했습니다.")}
+      />
     </>
   );
 }

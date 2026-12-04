@@ -1,5 +1,13 @@
 import { useAuth } from "@/auth/AuthContext";
+import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
+import CrmTalkComposeDialog from "./CrmTalkComposeDialog";
+import {
+  buildContractBatchTalkDraft,
+  buildContractTalkDraft,
+  buildCustomerTalkDraft,
+  extractContractRecipients,
+} from "./crm-talk-drafts";
 import { CustomerWorkspace, CustomerField } from "./CustomerReference";
 import CrmCustomerList from "./CrmCustomerList";
 import CustomerDocuments from "./CustomerDocuments";
@@ -163,6 +171,7 @@ export function CustomersPage() {
   const [form, setForm] = useState(false);
   const [selection, setSelection] = useState({ data: null, scope: "", ids: [] });
   const [actionNotice, setActionNotice] = useState("");
+  const [talkTargets, setTalkTargets] = useState(null);
   const [googleBannerError, setGoogleBannerError] = useState("");
   const [groupTargets, setGroupTargets] = useState(null);
   const [duplicateAliasesModal, setDuplicateAliasesModal] = useState(false);
@@ -413,6 +422,7 @@ export function CustomersPage() {
               {canUseGoogleContacts && (
                 <Button className="customer-google-sync" startIcon={<SyncRoundedIcon />} disabled={!selected.length || resource.loading} onClick={() => setGoogleModal({ customers: selected })}>구글 연락처 동기화</Button>
               )}
+              <Button className="customer-batch-talk" startIcon={<ContractDesignIcon name="message" />} disabled={!selected.length || selected.some(c => c.archived) || resource.loading} onClick={() => setTalkTargets(selected)}>보조개톡 발송</Button>
               <Button className="customer-group-register" startIcon={<ContractDesignIcon name="folder" />} disabled={!selected.length || selected.some(c => c.archived)} onClick={() => setGroupTargets(selected)}>선택 그룹 등록</Button>
               <Button className="customer-bulk-delete" startIcon={<ContractDesignIcon name="trash" />} disabled={!selected.length || resource.loading} onClick={() => setDeleteTargets(selected)}>선택 고객 삭제</Button>
             </div>
@@ -577,6 +587,26 @@ export function CustomersPage() {
       <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
         onPrevious={resource.data?.items.indexOf(detail) > 0 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) - 1]) : undefined}
         onNext={detail && resource.data?.items.indexOf(detail) < resource.data?.items.length - 1 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) + 1]) : undefined} />
+      <CrmTalkComposeDialog
+        open={Boolean(talkTargets?.length)}
+        onClose={() => setTalkTargets(null)}
+        heading={
+          talkTargets?.length === 1
+            ? `${talkTargets[0].name}님 보조개톡·문자 보내기`
+            : `선택 고객 ${talkTargets?.length || 0}명 보조개톡 발송`
+        }
+        recipients={(talkTargets || []).map((cust) => ({
+          customerId: cust.id,
+          name: cust.name,
+          alias: cust.alias || "",
+          phone: cust.phone || "",
+          archived: Boolean(cust.archived),
+          doNotContact: Boolean(cust.do_not_contact),
+        }))}
+        initialDraft={talkTargets ? buildCustomerTalkDraft({ customers: talkTargets }) : undefined}
+        onSent={() => setActionNotice("보조개톡으로 문구를 전달했습니다.")}
+        onConsultationLogged={() => resource.reload()}
+      />
     </CustomerWorkspace></div>
   );
 }
@@ -758,6 +788,7 @@ export function CustomerDetailPage() {
   const [planhgaDetailNotice, setPlanHgaDetailNotice] = useState("");
   const [tab, setTab] = useState(() => targetTab || "summary");
   const [editor, setEditor] = useState("");
+  const [talkOpen, setTalkOpen] = useState(false);
   const [task, setTask] = useState(null);
   const [planhgaSyncVersion, setPlanHgaSyncVersion] = useState(0);
   const tabsAnchorRef = useRef(null);
@@ -926,6 +957,13 @@ export function CustomerDetailPage() {
                   전화
                 </Button>
               )}
+              <BojogaeTalkButton
+                size="small"
+                disabled={c.archived}
+                onClick={() => setTalkOpen(true)}
+              >
+                보조개톡·문자
+              </BojogaeTalkButton>
               <Directions location={c.location} />
               <Button
                 disabled={c.archived}
@@ -1492,6 +1530,23 @@ export function CustomerDetailPage() {
               onStatusChange={setPlanHgaStatus}
             />
           )}
+          <CrmTalkComposeDialog
+            open={talkOpen}
+            onClose={() => setTalkOpen(false)}
+            heading={`${c.name}님 보조개톡·문자 보내기`}
+            recipients={[
+              {
+                customerId: c.id,
+                name: c.name,
+                alias: c.alias || "",
+                phone: c.phone || "",
+                archived: Boolean(c.archived),
+                doNotContact: Boolean(c.do_not_contact),
+              },
+            ]}
+            initialDraft={buildCustomerTalkDraft({ customers: [c] })}
+            onConsultationLogged={() => resource.reload()}
+          />
         </>
         );
       })()}
@@ -1555,6 +1610,7 @@ export function ContractsPage() {
   const [dateTo, setDateTo] = useState("");
   const [selection, setSelection] = useState(null);
   const [batch, setBatch] = useState(null);
+  const [talkBatch, setTalkBatch] = useState(null);
   const [batchNotice, setBatchNotice] = useState("");
   const customerId = new URLSearchParams(window.location.search).get(
     "customer_id",
@@ -1677,7 +1733,8 @@ export function ContractsPage() {
         <div>
           <Button variant="outlined" size="small" className="crm-contract-batch-schedule" disabled={!selected.length}
             startIcon={<ContractDesignIcon name="calendar" />} onClick={() => setBatch({ action: "schedule", contracts: selected, reminder })}>선택 계약 [할 일·방문 일정]에 알림 등록</Button>
-          <Button variant="outlined" size="small" className="crm-contract-batch-coming" disabled startIcon={<ContractDesignIcon name="message" />}>보조개톡 안부·종료안내 발송 <span>준비중</span></Button>
+          <Button variant="outlined" size="small" className="crm-contract-batch-talk" disabled={!selected.length}
+            startIcon={<ContractDesignIcon name="message" />} onClick={() => setTalkBatch({ contracts: selected, reminder })}>보조개톡 안부·종료안내 발송</Button>
           <Button variant="outlined" size="small" className="crm-contract-batch-archive" disabled={!selected.length}
             startIcon={<ContractDesignIcon name="archive" />} onClick={() => setBatch({ action: "archive", contracts: selected })}>선택 계약 보관</Button>
         </div>
@@ -1728,6 +1785,15 @@ export function ContractsPage() {
         onNext={detailIndex >= 0 && detailIndex < pageContracts.length - 1 ? () => setDetailContract(pageContracts[detailIndex + 1]) : undefined}
         onSchedule={() => setBatch({ action: "schedule", contracts: [detailContract], reminder: "" })} />
       {batch && <ContractBatchDialog {...batch} onClose={() => setBatch(null)} onDone={batchDone} />}
+      <CrmTalkComposeDialog
+        open={Boolean(talkBatch)}
+        onClose={() => setTalkBatch(null)}
+        heading="선택 계약 보조개톡·문자 발송"
+        recipients={talkBatch ? extractContractRecipients(talkBatch.contracts) : []}
+        initialDraft={talkBatch ? buildContractBatchTalkDraft(talkBatch) : undefined}
+        contractId={talkBatch?.contracts?.length === 1 ? talkBatch.contracts[0].id : null}
+        onSent={() => setBatchNotice("보조개톡으로 문구를 전달했습니다.")}
+      />
     </Page></div>
   );
 }
@@ -1736,6 +1802,7 @@ export function ContractDetailPage() {
   const resource = useCrm(`/contracts/${contractId}`);
   const c = resource.data;
   const [editor, setEditor] = useState("");
+  const [talkOpen, setTalkOpen] = useState(false);
   const navigate = useNavigate();
   const doc = c?.proposal_document;
   const maintTone = c?.maintenance === "ACTIVE" ? "active" : ["LAPSED", "TERMINATED"].includes(c?.maintenance) ? "danger" : "neutral";
@@ -1802,6 +1869,12 @@ export function ContractDetailPage() {
             )}
             {c && !c.archived && (
               <>
+                <BojogaeTalkButton
+                  size="small"
+                  onClick={() => setTalkOpen(true)}
+                >
+                  보조개톡·문자
+                </BojogaeTalkButton>
                 <Button
                   variant="outlined"
                   className="crm-contract-detail-status-btn"
@@ -2117,6 +2190,14 @@ export function ContractDetailPage() {
                 }}
               />
             )}
+            <CrmTalkComposeDialog
+              open={Boolean(talkOpen && c)}
+              onClose={() => setTalkOpen(false)}
+              heading={`${c.product || "계약"} 보조개톡·문자 보내기`}
+              recipients={extractContractRecipients([c])}
+              initialDraft={buildContractTalkDraft({ contract: c, mode: "coverage" })}
+              contractId={c.id}
+            />
           </div>
         )}
       </Page>
