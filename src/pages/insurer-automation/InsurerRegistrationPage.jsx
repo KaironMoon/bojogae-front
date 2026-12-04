@@ -233,6 +233,12 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
     loadAll();
   }, [loadAll]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+  }, [section]);
+
   const hasActiveJobs = useMemo(
     () => jobs.some((job) => ACTIVE_JOB_STATUSES.has(job.status)),
     [jobs]
@@ -391,6 +397,9 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
         `${selectedInsurers.length}개 보험사 고객등록 자동화가 신청되었습니다. 인증번호 발송 및 팩스 반영이 확인되면 어느 화면에서든 팝업으로 알려드리니 다른 업무를 보셔도 됩니다.`
       );
       navigate("/insurer-registration/history");
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      }
       await loadAll({ silent: true });
     } catch (error) {
       notify("error", extractAutomationError(error));
@@ -1157,6 +1166,11 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                           >
                             {job.error_code ? `[${job.error_code}] ` : ""}
                             {job.message}
+                            {job.status === "QUEUED" && (
+                              <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 0.5 }}>
+                                Windows PC에서 브라우저 워커(start-worker.bat 또는 uv run bojogae-worker run)가 실행 중이면 자동으로 이 작업을 픽업해 진행합니다.
+                              </Typography>
+                            )}
                           </Alert>
                         )}
                       </Stack>
