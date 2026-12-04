@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, Button, Chip, CircularProgress, Paper, Stack, Table, TableBody,
-  TableCell, TableHead, TableRow, Typography, useMediaQuery } from '@mui/material';
+  TableCell, TableHead, TableRow, Tabs, Tab, Typography, useMediaQuery } from '@mui/material';
 import EventRepeatRoundedIcon from '@mui/icons-material/EventRepeatRounded';
 import PersonAddAltRoundedIcon from '@mui/icons-material/PersonAddAltRounded';
 import { planName } from '@/constants/plans';
@@ -10,7 +10,9 @@ import { AdminEmptyState, AdminFilterBar, AdminPageContainer, AdminPageHeader, A
 import { createPointRequestKey } from './GrantFreePointsDialog';
 import ManualSubscriptionDialog from './ManualSubscriptionDialog';
 
-const statuses = { OVERDUE: '미입금', PREPAID: '선입금 완료', UPCOMING: '입금 예정' };
+import ManualRefundReviews from './ManualRefundReviews';
+
+const statuses = { OVERDUE: '미입금', PREPAID: '선입금 완료', UPCOMING: '입금 예정', CONVERTING: '자동결제 전환 중', ENDING: '해지 예정' };
 const koreanDate = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric',
 });
@@ -21,6 +23,7 @@ export default function ManualSubscriptionsPage() {
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [target, setTarget] = useState(null);
+  const [tab, setTab] = useState('members');
   const [filter, setFilter] = useState('전체');
   useEffect(() => {
     let active = true;
@@ -47,7 +50,7 @@ export default function ManualSubscriptionsPage() {
   );
   const statusChip = member => (
     <Chip size="small" label={statuses[member.payment_status]}
-      color={({ OVERDUE: 'error', PREPAID: 'success', UPCOMING: 'info' })[member.payment_status]} />
+      color={({ OVERDUE: 'error', PREPAID: 'success', UPCOMING: 'info', CONVERTING: 'info' })[member.payment_status]} />
   );
   const manage = member => (
     <Button size="small" variant="outlined" onClick={() => setTarget({ member, key: createPointRequestKey() })}>
@@ -61,9 +64,13 @@ export default function ManualSubscriptionsPage() {
       actions={<Button component={Link} to="/admin/users" variant="outlined" size="small"
         startIcon={<PersonAddAltRoundedIcon />}>회원 찾아 구독 등록</Button>}
     />
+    <Tabs value={tab} onChange={(_, value) => setTab(value)} aria-label="수동 구독 관리 메뉴">
+      <Tab value="members" label="수동 구독 회원" /><Tab value="reviews" label="입금 환불 검토" />
+    </Tabs>
+    {tab === 'reviews' ? <ManualRefundReviews /> : <>
     <AdminFilterBar>
       <Stack direction="row" gap={1} flexWrap="wrap" role="group" aria-label="입금 상태 필터">
-        {['전체', '미입금', '3일 이내', '선입금 완료'].map(label =>
+        {['전체', '미입금', '3일 이내', '선입금 완료', '자동결제 전환 중', '해지 예정'].map(label =>
           <Button key={label} size="small" variant={filter === label ? 'contained' : 'outlined'}
             aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}</Button>)}
       </Stack>
@@ -80,7 +87,7 @@ export default function ManualSubscriptionsPage() {
               {identity(member)}{statusChip(member)}
             </Stack>
             <Typography variant="body2">
-              {planName(member.plan_code)} · 갱신일 {koreanDate.format(new Date(member.renewal_at))}
+              {planName(member.plan_code)} · {member.payment_status === 'ENDING' ? '해지일' : '갱신일'} {koreanDate.format(new Date(member.renewal_at))}
             </Typography>
             <Stack alignItems="flex-end">{manage(member)}</Stack>
           </Stack>
@@ -88,7 +95,7 @@ export default function ManualSubscriptionsPage() {
       </Stack> : <AdminTableCard>
         <Table size="small" aria-label="갱신일 임박순 수동 구독 회원">
           <TableHead><TableRow>
-            <TableCell sortDirection="asc">구독 갱신일 ↑</TableCell><TableCell>회원</TableCell>
+            <TableCell sortDirection="asc">갱신·해지 예정일 ↑</TableCell><TableCell>회원</TableCell>
             <TableCell>요금제</TableCell><TableCell>입금 상태</TableCell><TableCell align="right">관리</TableCell>
           </TableRow></TableHead>
           <TableBody>{visible.map(member => <TableRow key={member.id} hover>
@@ -102,6 +109,7 @@ export default function ManualSubscriptionsPage() {
           </TableRow>)}</TableBody>
         </Table>
       </AdminTableCard>}
+    </>}
     {target && <ManualSubscriptionDialog member={target.member} requestKey={target.key} onClose={close} onDone={close} />}
   </AdminPageContainer>;
 }

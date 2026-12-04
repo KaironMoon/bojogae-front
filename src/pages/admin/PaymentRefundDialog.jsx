@@ -30,7 +30,7 @@ export default function PaymentRefundDialog({ order, busy, error, onClose, onSub
       <Typography fontWeight={700}>사용자 #{order?.user_id} · {order?.order_name}</Typography>
       <TextField label="결제 ID" value={order?.id || ''} slotProps={{ input:{ readOnly:true } }} fullWidth />
       <Typography variant="body2">결제금액 {order?.amount.toLocaleString()}원 · 기환불액 {order?.refunded_amount.toLocaleString()}원</Typography>
-      <Typography variant="body2" color="text.secondary">결제·사용 내역을 검토한 뒤 취소 금액을 입력해 주세요. 취소 가능 여부와 금액은 서버에서 다시 확인합니다.</Typography>
+      <Typography variant="body2" color="text.secondary">결제·사용 내역을 검토한 뒤 취소 금액을 입력해 주세요. 현재 회차 구독료(업그레이드 차액 포함)는 일부만 환불해도 구독이 즉시 종료되고 다음 자동결제 예약도 취소됩니다.</Typography>
       <TextField label="취소 금액 (원)" type="number" value={amount} disabled={busy} onChange={e => { requestKey.current = null; setAmount(e.target.value); }} autoFocus />
       <TextField label="취소 사유" value={reason} disabled={busy} onChange={e => { requestKey.current = null; setReason(e.target.value); }} slotProps={{ htmlInput:{ maxLength:200 } }} multiline />
       <FormControlLabel control={<Checkbox checked={deductCockles} disabled={busy}

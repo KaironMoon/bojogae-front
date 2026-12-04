@@ -1,4 +1,5 @@
 import PaymentSection from "./PaymentSection";
+import ManualSubscriptionSection from "./ManualSubscriptionSection";
 import { getPaymentConfig } from "@/services/payment-service";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -193,8 +194,10 @@ function PlanSection({ onChanged, onContactSaved, sectionId = "plan" }) {
   const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
-    Promise.all([getPaymentConfig(), getMyPlan()]).then(([config, plan]) => {
-      if (active) setData({ config, plan });
+    Promise.all([getPaymentConfig().catch(() => null), getMyPlan()]).then(([config, plan]) => {
+      if (!active) return;
+      if (config || plan.is_manual_subscription) setData({ config: config || { enabled: false }, plan });
+      else setError(true);
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
   }, []);
@@ -204,15 +207,14 @@ function PlanSection({ onChanged, onContactSaved, sectionId = "plan" }) {
   if (error) return <Alert severity="error">구독 정보를 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
   if (!data) return <CircularProgress size={24} />;
   const { config, plan } = data;
-  if (plan.is_manual_subscription) return (
-    <Paper id={sectionId} variant="outlined" sx={{ p: { xs: 2, md: 3 }, mb: 3, borderRadius: 3 }}>
-      <Stack spacing={1}>
-        <Typography variant="h6" fontWeight={800}>{planName(plan.plan_code)} · 수동 구독</Typography>
-        <Typography variant="body2">월 {plan.monthly_points.toLocaleString()}꼬막 · 현재 이용 주기 종료 {formatDate(plan.current_period_end)}</Typography>
-        <Typography variant="body2" color="text.secondary">입금이 확인된 회차의 월 꼬막은 회차 시작 시 지급됩니다. 구독 종료는 관리자에게 문의해 주세요.</Typography>
-      </Stack>
-    </Paper>
-  );
+  async function refreshPlan() {
+    const updated = await getMyPlan();
+    setData({ config, plan: updated });
+    if (!updated.is_manual_subscription) await onChanged?.();
+    return updated.is_manual_subscription;
+  }
+  if (plan.is_manual_subscription) return <ManualSubscriptionSection sectionId={sectionId} config={config} plan={plan}
+    refreshPlan={refreshPlan} onChanged={onChanged} onContactSaved={onContactSaved} />;
   if (config.requestedEnabled && !config.enabled) return <Alert severity="error">결제 연동 설정이 완료되지 않았습니다. 관리자에게 문의해 주세요.</Alert>;
   if (config.enabled && !config.eligible) return (
     <Paper id={sectionId} variant="outlined" sx={{ p: { xs: 2, md: 3 }, mb: 3, borderRadius: 3 }}>
@@ -221,7 +223,7 @@ function PlanSection({ onChanged, onContactSaved, sectionId = "plan" }) {
         <Alert severity="info">
           {config.ineligibleReason === 'GROUP_ACCOUNT'
             ? '그룹 계정은 그룹 관리에서 이용 내역을 확인합니다. 개인 정기결제는 그룹에 속하지 않은 일반 회원 계정에서 이용할 수 있습니다.'
-            : '관리자 계정은 개인 정기결제 대상이 아닙니다. 빌링 테스트는 그룹에 속하지 않은 일반 회원 계정으로 로그인해 진행해 주세요.'}
+            : '관리자 계정은 개인 정기결제 대상이 아닙니다. 개인 정기결제는 그룹에 속하지 않은 일반 회원 계정에서 이용해 주세요.'}
         </Alert>
       </Stack>
     </Paper>

@@ -12,6 +12,8 @@ const errors = {
   manual_subscription_account_unavailable: '활성 상태인 개인회원만 수동 구독을 시작할 수 있습니다.',
   manual_subscription_card_conflict: '카드 구독 또는 확인이 필요한 카드 결제가 있습니다. 결제 상태를 확인해 주세요.',
   manual_subscription_usage_pending: '처리 중인 월 꼬막 사용 건이 있습니다. 사용 결과를 확정한 뒤 다시 시도해 주세요.',
+  manual_conversion_pending: '자동결제 전환이 진행 중입니다. 창을 닫고 최신 상태를 확인해 주세요.',
+  manual_termination_scheduled: '기간 종료 후 해지가 예약되어 있습니다. 최신 상태를 확인해 주세요.',
   manual_subscription_changed: '구독 상태가 바뀌었습니다. 창을 닫고 다시 열어 주세요.',
   manual_subscription_balance_changed: '월 꼬막 잔액이 바뀌었습니다. 창을 닫고 잔액을 다시 확인해 주세요.',
   manual_subscription_schema_required: '수동 구독 기능에 필요한 서버 설정이 아직 적용되지 않았습니다.',
@@ -85,14 +87,16 @@ export default function ManualSubscriptionDialog({ member, requestKey, onClose, 
           <Typography variant="body2">현재 {planName(preview.plan_code)} · 월 꼬막 {preview.monthly_points.toLocaleString()}개</Typography>
           {ending && !showEnd && <>
             {notice && <Alert severity="success">{notice}</Alert>}
+            {preview.termination_effective_at ? <Alert severity="info">이용기간 종료 후 해지 예정 · {formatDate(preview.termination_effective_at)}</Alert> : preview.conversion_charge_at ? <Alert severity="info">자동결제 전환 중 · 첫 카드 청구 {formatDate(preview.conversion_charge_at)}</Alert> : <>
             <Typography>{preview.overdue ? '미입금 · 지급 유보' : '다음 입금 예정'} · {formatDate(preview.collection_start)}</Typography>
             <Typography variant="body2">미리 입금을 확인하면 회차 시작 시 자동 지급합니다. 이미 시작한 회차는 확인 즉시 지급합니다.</Typography>
             <Button variant="contained" disabled={working} onClick={confirmPayment}>이 회차 1개월 입금 확인</Button>
+            </>}
             <Typography variant="subtitle2">회차별 입금 내역</Typography>
             {preview.receipts.map(item => <Typography key={item.period_start} variant="body2">
               {formatDate(item.period_start)} 시작 · {formatDate(item.confirmed_at)} 확인 · 관리자 #{item.actor_id}
             </Typography>)}
-            <Button color="error" disabled={working} onClick={() => setShowEnd(true)}>구독 종료하기</Button>
+            {!preview.termination_effective_at && !preview.conversion_charge_at && <Button color="error" disabled={working} onClick={() => setShowEnd(true)}>구독 종료하기</Button>}
           </>}
           {(!ending || showEnd) && <>{ending ? <Alert severity="warning">즉시 무료 티어로 전환하고 남은 월 꼬막을 만료합니다.</Alert> : <>
             <TextField select required label="구독 티어" value={tier} disabled={working} onChange={event => setTier(event.target.value)}>
