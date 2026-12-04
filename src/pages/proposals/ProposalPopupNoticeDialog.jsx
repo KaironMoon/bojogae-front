@@ -187,7 +187,7 @@ function BlogArticleBody({ content, onNavigate, onImageClick }) {
                 }}
                 sx={{
                   position: "relative",
-                  maxWidth: 420,
+                  maxWidth: { xs: "100%", sm: 520 },
                   width: "100%",
                   cursor: "zoom-in",
                   borderRadius: "14px",
@@ -346,7 +346,10 @@ export default function ProposalPopupNoticeDialog({
       aria-labelledby="proposal-popup-notice-title"
       PaperProps={{
         sx: {
-          borderRadius: "22px",
+          m: { xs: 1.5, sm: 4 },
+          width: { xs: "calc(100% - 24px)", sm: "100%" },
+          maxHeight: { xs: "calc(100dvh - 24px)", sm: "calc(100% - 64px)" },
+          borderRadius: { xs: "18px", sm: "22px" },
           overflow: "hidden",
           border: "1px solid rgba(15, 23, 42, 0.08)",
         },
@@ -355,9 +358,9 @@ export default function ProposalPopupNoticeDialog({
       <DialogTitle
         sx={{
           bgcolor: "#FFFFFF",
-          px: { xs: 2.5, sm: 3.5 },
-          pt: 2.75,
-          pb: 2,
+          px: { xs: 2, sm: 3.5 },
+          pt: { xs: 2, sm: 2.75 },
+          pb: { xs: 1.5, sm: 2 },
           borderBottom: "1px solid #EEF2F6",
           display: "flex",
           alignItems: "flex-start",
@@ -408,10 +411,11 @@ export default function ProposalPopupNoticeDialog({
             variant="h5"
             sx={{
               fontWeight: 900,
-              fontSize: { xs: 19, sm: 23 },
+              fontSize: { xs: 18, sm: 23 },
               color: "#0F172A",
               lineHeight: 1.35,
               letterSpacing: "-0.02em",
+              wordBreak: "keep-all",
             }}
           >
             {active.title}
@@ -422,7 +426,7 @@ export default function ProposalPopupNoticeDialog({
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ bgcolor: "#F8FAFC", px: { xs: 2.5, sm: 3.5 }, py: 2.75 }}>
+      <DialogContent sx={{ bgcolor: "#F8FAFC", px: { xs: 1.5, sm: 3.5 }, py: { xs: 1.75, sm: 2.75 } }}>
         {notices.length > 1 && (
           <Stack direction="row" gap={0.75} flexWrap="wrap" sx={{ mb: 2 }}>
             {notices.map((entry, idx) => {
@@ -452,7 +456,7 @@ export default function ProposalPopupNoticeDialog({
         <Paper
           variant="outlined"
           sx={{
-            p: { xs: 2.25, sm: 3 },
+            p: { xs: 1.75, sm: 3 },
             borderRadius: "18px",
             bgcolor: "#FFFFFF",
             borderColor: "rgba(15, 23, 42, 0.08)",
@@ -486,10 +490,13 @@ export default function ProposalPopupNoticeDialog({
 
       <DialogActions
         sx={{
-          px: { xs: 2.5, sm: 3.5 },
-          py: 1.75,
+          px: { xs: 2, sm: 3.5 },
+          py: { xs: 1.5, sm: 1.75 },
           bgcolor: "#FFFFFF",
           borderTop: "1px solid #EEF2F6",
+          display: "flex",
+          flexDirection: { xs: "column-reverse", sm: "row" },
+          alignItems: { xs: "stretch", sm: "center" },
           justifyContent: "space-between",
           gap: 1,
           flexWrap: "wrap",
@@ -501,7 +508,13 @@ export default function ProposalPopupNoticeDialog({
             color="inherit"
             startIcon={<VisibilityOffOutlinedIcon fontSize="small" />}
             onClick={() => onHideToday?.(notices.map((n) => n.id))}
-            sx={{ color: "text.secondary", fontWeight: 750, borderRadius: "10px" }}
+            sx={{
+              color: "text.secondary",
+              fontWeight: 750,
+              borderRadius: "10px",
+              width: { xs: "100%", sm: "auto" },
+              justifyContent: "center",
+            }}
           >
             오늘 더 이상 보지 않기
           </Button>
@@ -510,7 +523,14 @@ export default function ProposalPopupNoticeDialog({
             실제 사용자 화면에서는 좌측 하단에 &lsquo;오늘 더 이상 보지 않기&rsquo; 버튼이 표시됩니다.
           </Typography>
         )}
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" justifyContent="flex-end">
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          flexWrap="wrap"
+          justifyContent="flex-end"
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        >
           {hasDetailLink && (
             <Button
               variant="contained"
@@ -525,6 +545,7 @@ export default function ProposalPopupNoticeDialog({
                 borderRadius: "10px",
                 fontWeight: 850,
                 px: 2.5,
+                flex: { xs: "1 1 0", sm: "0 0 auto" },
                 bgcolor: "#03C75A",
                 "&:hover": { bgcolor: "#00A84B" },
               }}
@@ -540,10 +561,12 @@ export default function ProposalPopupNoticeDialog({
               borderRadius: "10px",
               fontWeight: 800,
               px: 2.25,
+              flex: { xs: "0 0 auto", sm: "0 0 auto" },
             } : {
               borderRadius: "10px",
               fontWeight: 850,
               px: 3,
+              width: { xs: "100%", sm: "auto" },
               bgcolor: "#03C75A",
               "&:hover": { bgcolor: "#00A84B" },
             }}

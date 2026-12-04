@@ -856,7 +856,7 @@ const policyDocuments = {
                   {
                     "t": "strong",
                     "c": [
-                      "support@bojogae.net"
+                      "tangeedad@gmail.com"
                     ]
                   }
                 ]
