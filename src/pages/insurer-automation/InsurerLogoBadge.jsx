@@ -4,6 +4,7 @@ import { Box, Typography } from "@mui/material";
 import { getInsurerLogoPath } from "@/services/insurer-automation-service";
 
 const SIZE_MAP = {
+  xs: { width: 76, height: 24, font: "0.68rem" },
   sm: { width: 88, height: 30, font: "0.7rem" },
   md: { width: 112, height: 40, font: "0.75rem" },
   lg: { width: 148, height: 44, font: "0.85rem" },

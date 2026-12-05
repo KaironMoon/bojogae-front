@@ -703,6 +703,20 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
     return insurers.filter((item) => item.category === accountCategory);
   }, [insurers, accountCategory]);
 
+  const insurerGroups = useMemo(() => {
+    const general = insurers.filter((ins) => ins.category === "GENERAL");
+    const life = insurers.filter((ins) => ins.category === "LIFE");
+    const other = insurers.filter((ins) => ins.category !== "GENERAL" && ins.category !== "LIFE");
+    const groups = [
+      { key: "GENERAL", label: "손해보험", items: general },
+      { key: "LIFE", label: "생명보험", items: life },
+    ];
+    if (other.length > 0) {
+      groups.push({ key: "OTHER", label: "기타 보험사", items: other });
+    }
+    return groups.filter((group) => group.items.length > 0);
+  }, [insurers]);
+
   const activeTabIdx = Math.max(0, SECTION_TABS.findIndex((t) => t.key === section));
 
   return (
@@ -972,130 +986,202 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                     </Alert>
                   )}
 
-                  <Grid container spacing={1.5} sx={{ mb: 3 }}>
-                    {insurers.map((ins) => {
-                      const acct = accountByCode[ins.code];
-                      const dirItem = directoryByCode[ins.code];
-                      const ciColor = getInsurerCiColor(ins.code, dirItem);
-                      const isSelected = selectedInsurers.includes(ins.code);
-                      const disabled = !ins.automation_ready;
-                      const regInfo = customerRegStatus.byCode[ins.code];
-                      const isCompletedForCustomer = regInfo?.state === "COMPLETED";
-                      const isActiveForCustomer = regInfo?.state === "ACTIVE";
-                      let borderColor = "divider";
-                      let borderWidth = 1;
-                      let bgcolor = "#fff";
-                      if (isSelected) {
-                        borderColor = "primary.main";
-                        borderWidth = 2;
-                        bgcolor = "rgba(25, 118, 210, 0.04)";
-                      } else if (isCompletedForCustomer) {
-                        borderColor = "success.main";
-                        borderWidth = 1.5;
-                        bgcolor = "rgba(22, 163, 74, 0.06)";
-                      } else if (isActiveForCustomer) {
-                        borderColor = "info.main";
-                        borderWidth = 1.5;
-                        bgcolor = "rgba(2, 132, 199, 0.05)";
-                      }
+                  <Stack spacing={2} sx={{ mb: 2.5 }}>
+                    {insurerGroups.map((group) => {
+                      const readyCount = group.items.filter((ins) => ins.automation_ready).length;
+                      const selectedInGroupCount = group.items.filter((ins) =>
+                        selectedInsurers.includes(ins.code)
+                      ).length;
                       return (
-                        <Grid item xs={12} sm={6} md={4} key={ins.code}>
-                          <Paper
-                            variant="outlined"
-                            onClick={() => {
-                              if (!disabled) toggleSelectedInsurer(ins.code);
-                            }}
+                        <Box key={group.key}>
+                          <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mb: 0.75 }}>
+                            <Typography variant="subtitle2" fontWeight={800} color="text.primary">
+                              {group.label}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {readyCount > 0
+                                ? `${group.items.length}개사 · 자동화 ${readyCount}`
+                                : `${group.items.length}개사 · 연동 준비중`}
+                            </Typography>
+                            {selectedInGroupCount > 0 && (
+                              <Chip
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                                label={`${selectedInGroupCount}개 선택`}
+                                sx={{ height: 18, fontSize: "0.66rem", "& .MuiChip-label": { px: 0.75 } }}
+                              />
+                            )}
+                          </Stack>
+                          <Box
                             sx={{
-                              borderRadius: 2.5,
-                              overflow: "hidden",
-                              cursor: disabled ? "not-allowed" : "pointer",
-                              opacity: disabled ? 0.58 : 1,
-                              borderColor,
-                              borderWidth,
-                              bgcolor,
+                              display: "grid",
+                              gridTemplateColumns: {
+                                xs: "repeat(2, minmax(0, 1fr))",
+                                sm: "repeat(3, minmax(0, 1fr))",
+                                md: "repeat(5, minmax(0, 1fr))",
+                                lg: "repeat(6, minmax(0, 1fr))",
+                              },
+                              gap: 1,
                             }}
                           >
-                            <Box sx={{ height: 4, bgcolor: ciColor }} />
-                            <Stack spacing={1.25} sx={{ p: 1.75 }}>
-                              <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-                                <Box title={ins.name}>
-                                  <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size="md" />
-                                </Box>
-                                <Stack direction="row" spacing={0.5} alignItems="center">
-                                  <Chip
-                                    size="small"
-                                    label={ins.category_label}
-                                    variant="outlined"
-                                    sx={{ height: 20, fontSize: "0.7rem" }}
-                                  />
-                                  {isSelected && <CheckCircleOutlineIcon color="primary" fontSize="small" />}
-                                </Stack>
-                              </Stack>
-                              <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                                <Chip
-                                  size="small"
-                                  label={ins.automation_ready ? "자동화 지원" : "연동 준비중"}
-                                  color={ins.automation_ready ? "primary" : "default"}
-                                  variant={ins.automation_ready ? "filled" : "outlined"}
-                                  sx={{ height: 20, fontSize: "0.7rem" }}
-                                />
-                                <Chip
-                                  size="small"
-                                  label={acct ? "계정 등록됨" : "계정 미등록"}
-                                  color={acct ? "success" : "default"}
+                            {group.items.map((ins) => {
+                              const acct = accountByCode[ins.code];
+                              const dirItem = directoryByCode[ins.code];
+                              const ciColor = getInsurerCiColor(ins.code, dirItem);
+                              const isSelected = selectedInsurers.includes(ins.code);
+                              const disabled = !ins.automation_ready;
+                              const regInfo = customerRegStatus.byCode[ins.code];
+                              const isCompletedForCustomer = regInfo?.state === "COMPLETED";
+                              const isActiveForCustomer = regInfo?.state === "ACTIVE";
+                              let borderColor = "divider";
+                              let borderWidth = 1;
+                              let bgcolor = "#fff";
+                              if (isSelected) {
+                                borderColor = "primary.main";
+                                borderWidth = 2;
+                                bgcolor = "rgba(25, 118, 210, 0.04)";
+                              } else if (isCompletedForCustomer) {
+                                borderColor = "success.main";
+                                borderWidth = 1.5;
+                                bgcolor = "rgba(22, 163, 74, 0.06)";
+                              } else if (isActiveForCustomer) {
+                                borderColor = "info.main";
+                                borderWidth = 1.5;
+                                bgcolor = "rgba(2, 132, 199, 0.05)";
+                              }
+                              const completedHintText = isSelected
+                                ? "재등록 선택됨"
+                                : `${formatShortDate(regInfo?.completedAt) || "이전"} 완료 · 클릭 재등록`;
+                              return (
+                                <Paper
+                                  key={ins.code}
                                   variant="outlined"
-                                  sx={{ height: 20, fontSize: "0.7rem" }}
-                                />
-                                {customerRegStatus.matched && ins.automation_ready && (
-                                  isCompletedForCustomer ? (
-                                    <Chip
-                                      size="small"
-                                      icon={<CheckCircleOutlineIcon sx={{ fontSize: 14 }} />}
-                                      label={
-                                        regInfo.outcome === "ALREADY_REGISTERED"
-                                          ? "기등록 완료"
-                                          : "등록 완료"
-                                      }
-                                      color="success"
-                                      variant="filled"
-                                      sx={{ height: 20, fontSize: "0.7rem", fontWeight: 700 }}
-                                    />
-                                  ) : isActiveForCustomer ? (
-                                    <Chip
-                                      size="small"
-                                      label={JOB_STATUS_META[regInfo.status]?.label || "진행중"}
-                                      color="info"
-                                      variant="filled"
-                                      sx={{ height: 20, fontSize: "0.7rem", fontWeight: 700 }}
-                                    />
-                                  ) : (
-                                    <Chip
-                                      size="small"
-                                      label="미등록"
-                                      color="default"
-                                      variant="outlined"
-                                      sx={{ height: 20, fontSize: "0.7rem" }}
-                                    />
-                                  )
-                                )}
-                              </Stack>
-                              {isCompletedForCustomer && (
-                                <Typography
-                                  variant="caption"
-                                  color={isSelected ? "warning.dark" : "success.dark"}
-                                  sx={{ fontWeight: 600 }}
+                                  onClick={() => {
+                                    if (!disabled) toggleSelectedInsurer(ins.code);
+                                  }}
+                                  sx={{
+                                    borderRadius: 2,
+                                    overflow: "hidden",
+                                    cursor: disabled ? "not-allowed" : "pointer",
+                                    opacity: disabled ? 0.56 : 1,
+                                    borderColor,
+                                    borderWidth,
+                                    bgcolor,
+                                    transition: "border-color 0.15s, background-color 0.15s",
+                                    ...(!disabled && {
+                                      "&:hover": {
+                                        borderColor: isSelected ? "primary.main" : "primary.light",
+                                      },
+                                    }),
+                                  }}
                                 >
-                                  {isSelected
-                                    ? "이미 등록 완료됨 · 재등록 선택됨"
-                                    : `${formatShortDate(regInfo.completedAt) || "이전"} 등록 완료 (클릭 시 재등록)`}
-                                </Typography>
-                              )}
-                            </Stack>
-                          </Paper>
-                        </Grid>
+                                  <Box sx={{ height: 3, bgcolor: ciColor }} />
+                                  <Stack spacing={0.5} sx={{ p: 1 }}>
+                                    <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={0.5}>
+                                      <Box title={ins.name} sx={{ minWidth: 0 }}>
+                                        <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size="xs" />
+                                      </Box>
+                                      {isSelected && (
+                                        <CheckCircleOutlineIcon color="primary" sx={{ fontSize: 16, flexShrink: 0 }} />
+                                      )}
+                                    </Stack>
+                                    <Stack direction="row" spacing={0.4} flexWrap="wrap" useFlexGap>
+                                      <Chip
+                                        size="small"
+                                        label={ins.automation_ready ? "자동화" : "준비중"}
+                                        color={ins.automation_ready ? "primary" : "default"}
+                                        variant={ins.automation_ready ? "filled" : "outlined"}
+                                        sx={{
+                                          height: 18,
+                                          fontSize: "0.65rem",
+                                          "& .MuiChip-label": { px: 0.65 },
+                                        }}
+                                      />
+                                      {(ins.automation_ready || acct) && (
+                                        <Chip
+                                          size="small"
+                                          label={acct ? "계정등록" : "계정없음"}
+                                          color={acct ? "success" : "default"}
+                                          variant="outlined"
+                                          sx={{
+                                            height: 18,
+                                            fontSize: "0.65rem",
+                                            "& .MuiChip-label": { px: 0.65 },
+                                          }}
+                                        />
+                                      )}
+                                      {customerRegStatus.matched && ins.automation_ready && (
+                                        isCompletedForCustomer ? (
+                                          <Chip
+                                            size="small"
+                                            icon={<CheckCircleOutlineIcon sx={{ fontSize: "12px !important" }} />}
+                                            label={
+                                              regInfo.outcome === "ALREADY_REGISTERED"
+                                                ? "기등록"
+                                                : "등록완료"
+                                            }
+                                            color="success"
+                                            variant="filled"
+                                            sx={{
+                                              height: 18,
+                                              fontSize: "0.65rem",
+                                              fontWeight: 700,
+                                              "& .MuiChip-label": { px: 0.65 },
+                                            }}
+                                          />
+                                        ) : isActiveForCustomer ? (
+                                          <Chip
+                                            size="small"
+                                            label={JOB_STATUS_META[regInfo.status]?.label || "진행중"}
+                                            color="info"
+                                            variant="filled"
+                                            sx={{
+                                              height: 18,
+                                              fontSize: "0.65rem",
+                                              fontWeight: 700,
+                                              "& .MuiChip-label": { px: 0.65 },
+                                            }}
+                                          />
+                                        ) : (
+                                          <Chip
+                                            size="small"
+                                            label="미등록"
+                                            color="default"
+                                            variant="outlined"
+                                            sx={{
+                                              height: 18,
+                                              fontSize: "0.65rem",
+                                              "& .MuiChip-label": { px: 0.65 },
+                                            }}
+                                          />
+                                        )
+                                      )}
+                                    </Stack>
+                                    {isCompletedForCustomer && (
+                                      <Typography
+                                        variant="caption"
+                                        noWrap
+                                        title={
+                                          isSelected
+                                            ? "이미 등록 완료됨 · 재등록 선택됨"
+                                            : `${formatShortDate(regInfo.completedAt) || "이전"} 등록 완료 (클릭 시 재등록)`
+                                        }
+                                        color={isSelected ? "warning.dark" : "success.dark"}
+                                        sx={{ fontSize: "0.66rem", fontWeight: 600, lineHeight: 1.2 }}
+                                      >
+                                        {completedHintText}
+                                      </Typography>
+                                    )}
+                                  </Stack>
+                                </Paper>
+                              );
+                            })}
+                          </Box>
+                        </Box>
                       );
                     })}
-                  </Grid>
+                  </Stack>
 
                   <Divider sx={{ my: 2 }} />
                   <MultiInsurerOccupationSelector
