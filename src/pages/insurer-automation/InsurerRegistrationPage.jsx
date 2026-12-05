@@ -44,6 +44,7 @@ import {
 } from "@mui/material";
 
 import { AdminPageContainer, AdminPageHeader } from "@/pages/admin/components/AdminPageShell";
+import ClaimPdfPreview from "@/pages/claims/ClaimPdfPreview";
 import SignaturePad from "@/pages/claims/SignaturePad";
 import {
   ACQUIRE_PATHS,
@@ -240,6 +241,7 @@ function getPipelineStepIndex(job) {
 export default function InsurerRegistrationPage({ section = "apply" }) {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [faxReceipt, setFaxReceipt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [schemaNotice, setSchemaNotice] = useState("");
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
@@ -558,6 +560,18 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
       setBusy(false);
     }
   };
+
+  async function openFaxReceipt(job) {
+    setBusy(true);
+    try {
+      const blob = await insurerAutomationApi.getFaxReceipt(job.job_id);
+      setFaxReceipt({ blob, name: `${job.insurer_name} 동의서 팩스 회신` });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const handleCancelJob = async (jobId) => {
     setBusy(true);
@@ -1357,6 +1371,12 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                               label={`팩스 ${faxMeta.label}${job.fax_number_masked ? ` · ${job.fax_number_masked}` : ""}`}
                             />
                           )}
+                          {job.fax_status?.receipt_received_at && (
+                            <Button size="small" disabled={busy || !job.fax_status.receipt_available}
+                              onClick={() => openFaxReceipt(job)}>
+                              {job.fax_status.receipt_available ? "회신 PDF 보기" : "회신 보관기간 만료"}
+                            </Button>
+                          )}
                           {!faxMeta && job.fax_number_masked && (
                             <Chip
                               size="small"
@@ -1835,6 +1855,13 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
         }}
       />
 
+      <Dialog open={Boolean(faxReceipt)} onClose={() => setFaxReceipt(null)} fullWidth maxWidth="md">
+        <DialogTitle>{faxReceipt?.name}</DialogTitle>
+        <DialogContent>
+          {faxReceipt && <ClaimPdfPreview blob={faxReceipt.blob} name={faxReceipt.name} />}
+        </DialogContent>
+        <DialogActions><Button onClick={() => setFaxReceipt(null)}>닫기</Button></DialogActions>
+      </Dialog>
       <Snackbar
         open={toast.open}
         autoHideDuration={4500}

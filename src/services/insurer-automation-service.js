@@ -223,6 +223,9 @@ export const insurerAutomationApi = {
     api.post("/api/v1/insurer-automation/jobs", body).then((r) => r.data),
   getJob: (jobId) =>
     api.get(`/api/v1/insurer-automation/jobs/${jobId}`).then((r) => r.data),
+  getFaxReceipt: (jobId) =>
+    api.get(`/api/v1/insurer-automation/jobs/${jobId}/fax-receipt`, {}, { responseType: "blob" })
+      .then((r) => r.data),
   retryJob: (jobId, body = {}) =>
     api.post(`/api/v1/insurer-automation/jobs/${jobId}/retry`, body).then((r) => r.data),
   submitOtp: (jobId, body) =>
