@@ -99,6 +99,7 @@ export default function GlobalInsurerOtpHost() {
 
   const seenChallengesRef = useRef(new Set());
   const seenReflectionToastRef = useRef(new Set());
+  const dispatchedResultKeysRef = useRef(new Set());
   const acknowledgedResultsRef = useRef(loadAcknowledgedResultKeys());
   const loadedDirRef = useRef(false);
   const cardRefs = useRef({});
@@ -164,6 +165,14 @@ export default function GlobalInsurerOtpHost() {
         return key !== ":" && !acknowledgedResultsRef.current.has(key);
       });
       if (freshResults.length > 0) {
+        let hasNewResultForBroadcast = false;
+        for (const item of freshResults) {
+          const key = makeResultKey(item);
+          if (key !== ":" && !dispatchedResultKeysRef.current.has(key)) {
+            dispatchedResultKeysRef.current.add(key);
+            hasNewResultForBroadcast = true;
+          }
+        }
         setPendingResults((prev) => {
           const prevKeys = new Set(prev.map(makeResultKey));
           const merged = [...prev];
@@ -176,6 +185,9 @@ export default function GlobalInsurerOtpHost() {
           }
           return merged;
         });
+        if (hasNewResultForBroadcast) {
+          notifyInsurerJobsChanged();
+        }
         if (!hasNewChallenge && items.length === 0) {
           setResultDialogOpen(true);
         }
@@ -338,6 +350,7 @@ export default function GlobalInsurerOtpHost() {
     saveAcknowledgedResultKeys(nextSet);
     setPendingResults([]);
     setResultDialogOpen(false);
+    notifyInsurerJobsChanged();
     if (targetPath) {
       navigate(targetPath);
     }
@@ -568,7 +581,7 @@ export default function GlobalInsurerOtpHost() {
             })}
           </Stack>
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ flexWrap: "wrap", gap: 1 }}>
           <Button
             onClick={() => {
               setProgressDialogOpen(false);
@@ -704,6 +717,7 @@ export default function GlobalInsurerOtpHost() {
                         placeholder="예: 123456"
                         value={codeVal}
                         disabled={isSending || leftSec === 0}
+                        inputProps={{ inputMode: "numeric", autoComplete: "one-time-code" }}
                         onChange={(e) =>
                           setCodes((prev) => ({
                             ...prev,
@@ -734,7 +748,7 @@ export default function GlobalInsurerOtpHost() {
             })}
           </Stack>
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ flexWrap: "wrap", gap: 1 }}>
           <Button
             onClick={() => {
               setOtpDialogOpen(false);
@@ -823,7 +837,7 @@ export default function GlobalInsurerOtpHost() {
             })}
           </Stack>
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ flexWrap: "wrap", gap: 1 }}>
           <Button onClick={() => acknowledgeResultsAndClose("/insurer-registration/history")}>
             고객등록 이력 보기
           </Button>

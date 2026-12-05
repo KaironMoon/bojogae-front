@@ -16,11 +16,13 @@ import {
   Stack,
   TextField,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import { crmError, crmGet } from "@/services/crm-service";
 import { formatKoreanPhone } from "@/services/insurer-automation-service";
 
 export default function CrmCustomerPickerDialog({ open, onClose, onSelect }) {
+  const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const [text, setText] = useState("");
   const [search, setSearch] = useState({ q: "", page: 1 });
   const [result, setResult] = useState({ items: [], total: 0 });
@@ -84,7 +86,7 @@ export default function CrmCustomerPickerDialog({ open, onClose, onSelect }) {
   };
 
   return (
-    <Dialog open={open} fullWidth maxWidth="sm" onClose={() => !selecting && onClose()}>
+    <Dialog open={open} fullWidth maxWidth="sm" fullScreen={isMobile} onClose={() => !selecting && onClose()}>
       <DialogTitle fontWeight={800}>등록된 내 고객 불러오기</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>

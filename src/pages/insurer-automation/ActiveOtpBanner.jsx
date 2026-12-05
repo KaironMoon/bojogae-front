@@ -60,7 +60,7 @@ export default function ActiveOtpBanner({
             key={job.job_id}
             elevation={0}
             sx={{
-              p: 2,
+              p: { xs: 1.5, sm: 2 },
               borderRadius: 2.5,
               border: "2px solid",
               borderColor: "warning.main",
@@ -142,6 +142,7 @@ export default function ActiveOtpBanner({
                   placeholder="예: 123456"
                   value={codeValue}
                   disabled={isJobSubmitting || leftSec === 0}
+                  inputProps={{ inputMode: "numeric", autoComplete: "one-time-code" }}
                   onChange={(e) =>
                     setCodes((prev) => ({
                       ...prev,
@@ -153,7 +154,7 @@ export default function ActiveOtpBanner({
                       onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim());
                     }
                   }}
-                  sx={{ width: 170, bgcolor: "#fff" }}
+                  sx={{ flex: { xs: 1, md: "0 0 auto" }, width: { xs: "100%", md: 170 }, bgcolor: "#fff" }}
                 />
                 <Button
                   variant="contained"

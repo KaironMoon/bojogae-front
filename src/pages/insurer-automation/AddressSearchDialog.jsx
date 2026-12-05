@@ -10,6 +10,7 @@ import {
   DialogContent,
   DialogTitle,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 
 const POSTCODE_SCRIPT_URL =
@@ -66,6 +67,7 @@ function loadPostcodeScript() {
 }
 
 export default function AddressSearchDialog({ open, onClose, onSelect }) {
+  const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const containerRef = useRef(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
@@ -117,9 +119,9 @@ export default function AddressSearchDialog({ open, onClose, onSelect }) {
   }, [open]);
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" fullScreen={isMobile}>
       <DialogTitle fontWeight={800}>도로명 주소 조회</DialogTitle>
-      <DialogContent dividers sx={{ p: 0 }}>
+      <DialogContent dividers sx={{ p: 0, display: "flex", flexDirection: "column" }}>
         {error ? (
           <Box sx={{ p: 3 }}>
             <Alert severity="warning">
@@ -127,7 +129,16 @@ export default function AddressSearchDialog({ open, onClose, onSelect }) {
             </Alert>
           </Box>
         ) : (
-          <Box sx={{ position: "relative", width: "100%", height: 460, bgcolor: "#fff" }}>
+          <Box
+            sx={{
+              position: "relative",
+              width: "100%",
+              flex: isMobile ? 1 : "none",
+              height: isMobile ? "100%" : 460,
+              minHeight: isMobile ? 420 : undefined,
+              bgcolor: "#fff",
+            }}
+          >
             {loading && (
               <Box
                 sx={{

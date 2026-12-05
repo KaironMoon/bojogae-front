@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
+import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
+import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -37,6 +39,7 @@ import {
   Tabs,
   TextField,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 
 import { AdminPageContainer, AdminPageHeader } from "@/pages/admin/components/AdminPageShell";
@@ -211,9 +214,15 @@ function getDefaultOccupation(code) {
 }
 
 const SECTION_TABS = [
-  { key: "apply", label: "고객등록 신청", path: "/insurer-registration/apply", icon: <PersonAddAlt1OutlinedIcon fontSize="small" /> },
-  { key: "history", label: "고객등록 현황", path: "/insurer-registration/history", icon: <HistoryOutlinedIcon fontSize="small" /> },
-  { key: "accounts", label: "보험사 계정 등록", path: "/insurer-registration/accounts", icon: <AccountBalanceOutlinedIcon fontSize="small" /> },
+  { key: "apply", label: "고객등록 신청", mobileLabel: "신청", path: "/insurer-registration/apply", icon: <PersonAddAlt1OutlinedIcon fontSize="small" /> },
+  { key: "history", label: "고객등록 현황", mobileLabel: "이력", path: "/insurer-registration/history", icon: <HistoryOutlinedIcon fontSize="small" /> },
+  { key: "accounts", label: "보험사 계정 등록", mobileLabel: "계정", path: "/insurer-registration/accounts", icon: <AccountBalanceOutlinedIcon fontSize="small" /> },
+];
+
+const MOBILE_APPLY_STEPS = [
+  { key: "customer", shortLabel: "고객 정보" },
+  { key: "insurer", shortLabel: "보험사·직업" },
+  { key: "submit", shortLabel: "서명·신청" },
 ];
 
 function formatDateTime(iso) {
@@ -231,6 +240,8 @@ function formatDateTime(iso) {
 
 export default function InsurerRegistrationPage({ section = "apply" }) {
   const navigate = useNavigate();
+  const isMobile = useMediaQuery((theme) => theme.breakpoints.down("md"));
+  const [applyStep, setApplyStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [faxReceipt, setFaxReceipt] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -476,8 +487,70 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
     }));
   };
 
+  const validateApplyStep = (stepIdx) => {
+    if (stepIdx === 0) {
+      if (!customerForm.name.trim()) {
+        notify("warning", "고객 성명을 입력해 주세요.");
+        return false;
+      }
+      const rrnDigits = customerForm.rrn.replace(/[-\s]/g, "");
+      if (rrnDigits.length !== 13 || !/^\d{13}$/.test(rrnDigits)) {
+        notify("warning", "주민등록번호 13자리를 정확히 입력해 주세요.");
+        return false;
+      }
+      if (!customerForm.phone.trim()) {
+        notify("warning", "휴대폰 번호를 입력해 주세요.");
+        return false;
+      }
+    }
+    if (stepIdx === 1) {
+      if (selectedInsurers.length === 0) {
+        notify("warning", "최소 1개 이상의 보험사를 선택해 주세요.");
+        return false;
+      }
+      const missingAccounts = selectedInsurers.filter((code) => !accountByCode[code]);
+      if (missingAccounts.length > 0) {
+        notify("warning", "계정이 미등록된 보험사가 포함되어 있습니다. 먼저 계정을 등록해 주세요.");
+        return false;
+      }
+      for (const code of selectedInsurers) {
+        const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
+        if (
+          !String(mapping.job_preset || "").trim() &&
+          !String(mapping.insurer_job_name || "").trim() &&
+          !String(mapping.insurer_job_code || "").trim()
+        ) {
+          const insName = insurers.find((i) => i.code === code)?.name || code;
+          notify("warning", `${insName}의 피보험자 직업을 조회해 선택해 주세요.`);
+          return false;
+        }
+      }
+    }
+    return true;
+  };
+
+  const goToApplyStep = (targetStep) => {
+    if (targetStep === applyStep) return;
+    if (targetStep > applyStep) {
+      for (let i = applyStep; i < targetStep; i += 1) {
+        if (!validateApplyStep(i)) return;
+      }
+    }
+    setApplyStep(targetStep);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleNextApplyStep = () => goToApplyStep(Math.min(2, applyStep + 1));
+  const handlePrevApplyStep = () => goToApplyStep(Math.max(0, applyStep - 1));
+
   const handleCreateJob = async (e) => {
     e.preventDefault();
+    if (isMobile && applyStep < 2) {
+      handleNextApplyStep();
+      return;
+    }
     if (selectedInsurers.length === 0) {
       notify("warning", "STEP 2에서 최소 1개 이상의 보험사를 선택해 주세요.");
       return;
@@ -562,6 +635,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
             `${succeeded.length}개 보험사 고객등록 자동화가 신청되었습니다. 인증번호 발송 및 팩스 반영이 확인되면 어느 화면에서든 팝업으로 알려드리니 다른 업무를 보셔도 됩니다.`
           );
         }
+        setApplyStep(0);
         navigate("/insurer-registration/history");
         if (typeof window !== "undefined") {
           window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
@@ -718,6 +792,9 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
   }, [insurers]);
 
   const activeTabIdx = Math.max(0, SECTION_TABS.findIndex((t) => t.key === section));
+  const showStep1 = !isMobile || applyStep === 0;
+  const showStep2 = !isMobile || applyStep === 1;
+  const showStep3 = !isMobile || applyStep === 2;
 
   return (
     <AdminPageContainer maxWidth={1240}>
@@ -725,10 +802,15 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
         icon={SmartToyOutlinedIcon}
         badge="ADMIN BETA"
         title="보험사 고객등록 자동화"
-        description="보험사 설계사 전산 계정 연동, 고객 정보·자필 서명 동의서 자동 팩스 발송, 실시간 SMS 인증 중계 및 이력·재신청을 한곳에서 관리합니다."
+        description={
+          isMobile
+            ? "보험사 고객등록 신청·현황·계정 관리"
+            : "보험사 설계사 전산 계정 연동, 고객 정보·자필 서명 동의서 자동 팩스 발송, 실시간 SMS 인증 중계 및 이력·재신청을 한곳에서 관리합니다."
+        }
         actions={
           <Button
             variant="outlined"
+            size={isMobile ? "small" : "medium"}
             startIcon={<RefreshOutlinedIcon />}
             onClick={() => loadAll()}
             disabled={loading || busy}
@@ -751,22 +833,33 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
             const target = SECTION_TABS[nextIdx];
             if (target) navigate(target.path);
           }}
-          variant="scrollable"
-          scrollButtons="auto"
+          variant={isMobile ? "fullWidth" : "scrollable"}
+          scrollButtons={isMobile ? false : "auto"}
         >
-          {SECTION_TABS.map((tab) => (
-            <Tab
-              key={tab.key}
-              icon={tab.icon}
-              iconPosition="start"
-              label={
-                tab.key === "history" && historyCounts.WAITING_OTP > 0
-                  ? `${tab.label} (OTP ${historyCounts.WAITING_OTP})`
-                  : tab.label
-              }
-              sx={{ fontWeight: 700, minHeight: 52 }}
-            />
-          ))}
+          {SECTION_TABS.map((tab) => {
+            const baseLabel = isMobile ? tab.mobileLabel : tab.label;
+            const label =
+              tab.key === "history" && historyCounts.WAITING_OTP > 0
+                ? isMobile
+                  ? `${baseLabel} (${historyCounts.WAITING_OTP})`
+                  : `${baseLabel} (OTP ${historyCounts.WAITING_OTP})`
+                : baseLabel;
+            return (
+              <Tab
+                key={tab.key}
+                icon={tab.icon}
+                iconPosition="start"
+                label={label}
+                sx={{
+                  fontWeight: 700,
+                  minHeight: { xs: 44, sm: 52 },
+                  minWidth: 0,
+                  px: { xs: 0.75, sm: 2 },
+                  fontSize: { xs: "0.82rem", sm: "0.875rem" },
+                }}
+              />
+            );
+          })}
         </Tabs>
       </Paper>
 
@@ -790,9 +883,90 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
         <>
           {section === "apply" && (
             <Box component="form" onSubmit={handleCreateJob}>
-              <Stack spacing={3}>
+              <Stack spacing={isMobile ? 2 : 3}>
+                {isMobile && (
+                  <Paper variant="outlined" sx={{ p: 1, borderRadius: 2.5, bgcolor: "#F8FAFC" }}>
+                    <Box
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                        gap: 0.75,
+                      }}
+                    >
+                      {MOBILE_APPLY_STEPS.map((step, idx) => {
+                        const active = applyStep === idx;
+                        const completed = applyStep > idx;
+                        return (
+                          <Box
+                            key={step.key}
+                            component="button"
+                            type="button"
+                            onClick={() => goToApplyStep(idx)}
+                            sx={{
+                              border: "1px solid",
+                              borderColor: active
+                                ? "primary.main"
+                                : completed
+                                  ? "success.light"
+                                  : "divider",
+                              bgcolor: active
+                                ? "primary.main"
+                                : completed
+                                  ? "#F0FDF4"
+                                  : "#fff",
+                              color: active ? "#fff" : "text.primary",
+                              borderRadius: 2,
+                              py: 0.85,
+                              px: 0.5,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: 0.5,
+                              cursor: "pointer",
+                              fontFamily: "inherit",
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                width: 18,
+                                height: 18,
+                                borderRadius: "50%",
+                                display: "grid",
+                                placeItems: "center",
+                                fontSize: "0.7rem",
+                                fontWeight: 800,
+                                flexShrink: 0,
+                                bgcolor: active
+                                  ? "rgba(255,255,255,0.24)"
+                                  : completed
+                                    ? "success.main"
+                                    : "#E2E8F0",
+                                color: active || completed ? "#fff" : "#475569",
+                              }}
+                            >
+                              {completed ? "✓" : idx + 1}
+                            </Box>
+                            <Typography
+                              variant="caption"
+                              noWrap
+                              sx={{
+                                fontWeight: active ? 800 : 700,
+                                fontSize: "0.75rem",
+                                color: "inherit",
+                              }}
+                            >
+                              {step.shortLabel}
+                            </Typography>
+                          </Box>
+                        );
+                      })}
+                    </Box>
+                  </Paper>
+                )}
+
                 {/* STEP 1 */}
-                <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
+                {showStep1 && (
+                <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: { xs: 2.5, sm: 3 } }}>
                   <Stack
                     direction={{ xs: "column", sm: "row" }}
                     justifyContent="space-between"
@@ -821,19 +995,28 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       startIcon={<PeopleOutlineIcon />}
                       onClick={() => setCustomerPickerOpen(true)}
                       disabled={busy}
+                      sx={{ width: { xs: "100%", sm: "auto" } }}
                     >
                       내 고객 불러오기
                     </Button>
                   </Stack>
-                  <Alert severity="info" sx={{ mb: 2.5 }}>
+                  <Alert
+                    severity="info"
+                    sx={{
+                      mb: { xs: 2, sm: 2.5 },
+                      py: { xs: 0.75, sm: 1 },
+                      fontSize: { xs: "0.8rem", sm: "0.875rem" },
+                    }}
+                  >
                     보험사 전산 보안 정책상 <strong>설계사 본인의 주소·연락처와 동일하면 등록이 거절</strong>될 수 있습니다. 실제 고객 정보를 입력해 주세요.
                   </Alert>
 
-                  <Grid container spacing={2}>
+                  <Grid container spacing={{ xs: 1.5, sm: 2 }}>
                     <Grid item xs={12} sm={4}>
                       <TextField
                         required
                         fullWidth
+                        size={isMobile ? "small" : "medium"}
                         label="고객 성명"
                         placeholder="예: 홍길동"
                         value={customerForm.name}
@@ -844,9 +1027,11 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       <TextField
                         required
                         fullWidth
+                        size={isMobile ? "small" : "medium"}
                         label="주민등록번호 (13자리)"
                         placeholder="예: 800101-1234567"
                         value={customerForm.rrn}
+                        inputProps={{ inputMode: "numeric" }}
                         helperText={
                           loadedCrmCustomer && customerForm.rrn.replace(/\D/g, "").length < 13
                             ? "CRM에서 앞자리까지 불러왔습니다. 나머지 숫자를 마저 입력해 주세요."
@@ -859,9 +1044,11 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       <TextField
                         required
                         fullWidth
+                        size={isMobile ? "small" : "medium"}
                         label="휴대폰 번호"
                         placeholder="예: 010-1234-5678"
                         value={customerForm.phone}
+                        inputProps={{ inputMode: "tel" }}
                         onChange={(e) => setCustomerForm((p) => ({ ...p, phone: e.target.value }))}
                       />
                     </Grid>
@@ -870,8 +1057,9 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       <Stack direction="row" spacing={1} alignItems="flex-start">
                         <TextField
                           fullWidth
+                          size={isMobile ? "small" : "medium"}
                           label="도로명 주소"
-                          placeholder="우측 [주소 검색] 버튼을 눌러 도로명 주소를 조회해 주세요"
+                          placeholder={isMobile ? "주소 검색 버튼으로 조회" : "우측 [주소 검색] 버튼을 눌러 도로명 주소를 조회해 주세요"}
                           value={customerForm.address_base}
                           onChange={(e) =>
                             setCustomerForm((p) => ({ ...p, address_base: e.target.value }))
@@ -882,7 +1070,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                           startIcon={<SearchOutlinedIcon />}
                           onClick={() => setAddressSearchOpen(true)}
                           disabled={busy}
-                          sx={{ height: 56, px: 2, whiteSpace: "nowrap", flexShrink: 0 }}
+                          sx={{ height: { xs: 40, sm: 56 }, px: { xs: 1.5, sm: 2 }, whiteSpace: "nowrap", flexShrink: 0 }}
                         >
                           주소 검색
                         </Button>
@@ -891,6 +1079,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                     <Grid item xs={12} sm={5}>
                       <TextField
                         fullWidth
+                        size={isMobile ? "small" : "medium"}
                         label="상세 주소"
                         placeholder="예: 102동 301호"
                         value={customerForm.address_detail}
@@ -902,6 +1091,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       <TextField
                         select
                         fullWidth
+                        size={isMobile ? "small" : "medium"}
                         label="운행 차량"
                         value={customerForm.vehicle_type}
                         onChange={(e) => setCustomerForm((p) => ({ ...p, vehicle_type: e.target.value }))}
@@ -917,6 +1107,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       <TextField
                         select
                         fullWidth
+                        size={isMobile ? "small" : "medium"}
                         label="정보 취득 경로"
                         value={customerForm.acquire_path}
                         onChange={(e) => setCustomerForm((p) => ({ ...p, acquire_path: e.target.value }))}
@@ -930,9 +1121,40 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                     </Grid>
                   </Grid>
                 </Paper>
+                )}
 
                 {/* STEP 2 */}
-                <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
+                {showStep2 && (
+                <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: { xs: 2.5, sm: 3 } }}>
+                  {isMobile && customerForm.name.trim() && (
+                    <Paper
+                      variant="outlined"
+                      sx={{
+                        px: 1.25,
+                        py: 0.75,
+                        mb: 1.5,
+                        borderRadius: 2,
+                        bgcolor: "#F8FAFC",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1,
+                      }}
+                    >
+                      <Typography variant="caption" noWrap sx={{ fontWeight: 700, color: "text.secondary" }}>
+                        고객: <strong style={{ color: "#0F172A" }}>{customerForm.name.trim()}</strong>
+                        {customerForm.phone ? ` · ${customerForm.phone}` : ""}
+                      </Typography>
+                      <Button
+                        size="small"
+                        type="button"
+                        onClick={() => goToApplyStep(0)}
+                        sx={{ py: 0, px: 0.75, minWidth: "auto", fontSize: "0.75rem", flexShrink: 0 }}
+                      >
+                        정보 수정
+                      </Button>
+                    </Paper>
+                  )}
                   <Stack
                     direction={{ xs: "column", sm: "row" }}
                     justifyContent="space-between"
@@ -1080,7 +1302,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                   <Stack spacing={0.75} sx={{ px: 1.15, py: 1 }}>
                                     <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={0.5}>
                                       <Box title={ins.name} sx={{ minWidth: 0 }}>
-                                        <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size="md" />
+                                        <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size={isMobile ? "sm" : "md"} />
                                       </Box>
                                       {isSelected && (
                                         <CheckCircleOutlineIcon color="primary" sx={{ fontSize: 18, flexShrink: 0 }} />
@@ -1217,15 +1439,56 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                     onOpenDetailDialog={(code) => setOccupationDialogInsurerCode(code)}
                   />
                 </Paper>
+                )}
 
                 {/* STEP 3 */}
-                <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
+                {showStep3 && (
+                <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: { xs: 2.5, sm: 3 } }}>
                   <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
                     <Chip size="small" color="primary" label="STEP 3" />
                     <Typography variant="h6" fontWeight={800}>
                       고객 자필 서명 & 자동 동의서 팩스 동의
                     </Typography>
                   </Stack>
+
+                  {isMobile && (
+                    <Paper variant="outlined" sx={{ p: 1.5, mb: 2, borderRadius: 2, bgcolor: "#F8FAFC" }}>
+                      <Stack spacing={0.5}>
+                        <Stack direction="row" justifyContent="space-between" alignItems="center">
+                          <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                            신청 요약
+                          </Typography>
+                          <Button
+                            size="small"
+                            type="button"
+                            onClick={() => goToApplyStep(1)}
+                            sx={{ py: 0, px: 0.75, minWidth: "auto", fontSize: "0.75rem" }}
+                          >
+                            보험사 변경
+                          </Button>
+                        </Stack>
+                        <Typography variant="body2" fontWeight={700}>
+                          {customerForm.name.trim() || "고객 미입력"}
+                          {customerForm.phone ? ` · ${customerForm.phone}` : ""}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          대상 보험사: {selectedInsurerLabel}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          직업 매핑:{" "}
+                          {selectedInsurers
+                            .map((code) => {
+                              const name = insurers.find((i) => i.code === code)?.name || code;
+                              const jobName =
+                                (jobMappingsByInsurer[code] || getDefaultOccupation(code))
+                                  .insurer_job_name || "미선택";
+                              return `${name}(${jobName})`;
+                            })
+                            .join(", ")}
+                        </Typography>
+                      </Stack>
+                    </Paper>
+                  )}
 
                   <FormControlLabel
                     control={
@@ -1235,7 +1498,15 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       />
                     }
                     label="서명된 가입설계동의서 PDF를 보조개 팩스로 자동 발송 후 반영 확인(Y)까지 대기"
-                    sx={{ mb: 2, display: "block" }}
+                    sx={{
+                      mb: 2,
+                      display: "flex",
+                      alignItems: "flex-start",
+                      "& .MuiFormControlLabel-label": {
+                        fontSize: { xs: "0.85rem", sm: "0.95rem" },
+                        lineHeight: 1.4,
+                      },
+                    }}
                   />
 
                   <Box sx={{ mb: 2.5 }}>
@@ -1247,8 +1518,8 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                     />
                   </Box>
 
-                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, bgcolor: "#F8FAFC", mb: 2.5 }}>
-                    <Stack spacing={0.5}>
+                  <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2, bgcolor: "#F8FAFC", mb: { xs: 1, sm: 2.5 } }}>
+                    <Stack spacing={0.75}>
                       <FormControlLabel
                         control={
                           <Checkbox
@@ -1259,6 +1530,14 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                           />
                         }
                         label="[필수] 고객 개인(신용)정보의 암호화 저장 및 선택 보험사 고객등록 위임에 동의합니다."
+                        sx={{
+                          alignItems: "flex-start",
+                          "& .MuiCheckbox-root": { pt: 0.25 },
+                          "& .MuiFormControlLabel-label": {
+                            fontSize: { xs: "0.84rem", sm: "0.95rem" },
+                            lineHeight: 1.45,
+                          },
+                        }}
                       />
                       <FormControlLabel
                         control={
@@ -1270,6 +1549,14 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                           />
                         }
                         label="[필수] 설계사 계정 1세션 FIFO 실행 및 실시간 SMS OTP 중계 방식(5회 오류 잠금 주의)을 확인했습니다."
+                        sx={{
+                          alignItems: "flex-start",
+                          "& .MuiCheckbox-root": { pt: 0.25 },
+                          "& .MuiFormControlLabel-label": {
+                            fontSize: { xs: "0.84rem", sm: "0.95rem" },
+                            lineHeight: 1.45,
+                          },
+                        }}
                       />
                       {requireFaxConsent && (
                         <FormControlLabel
@@ -1282,38 +1569,116 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                             />
                           }
                           label={`[필수] 입력한 서명으로 ${selectedInsurerLabel} 가입설계동의서 서명·날인 및 팩스 자동 전송을 진행합니다.`}
+                          sx={{
+                            alignItems: "flex-start",
+                            "& .MuiCheckbox-root": { pt: 0.25 },
+                            "& .MuiFormControlLabel-label": {
+                              fontSize: { xs: "0.84rem", sm: "0.95rem" },
+                              lineHeight: 1.45,
+                            },
+                          }}
                         />
                       )}
                     </Stack>
                   </Paper>
 
-                  <Stack direction="row" justifyContent="flex-end" spacing={1.5}>
-                    <Button
-                      variant="contained"
-                      size="large"
-                      type="submit"
-                      disabled={busy}
-                      startIcon={<SmartToyOutlinedIcon />}
-                      sx={{ px: 4, fontWeight: 800 }}
-                    >
-                      {busy ? "신청 처리 중..." : "고객등록 자동화 신청"}
-                    </Button>
-                  </Stack>
+                  {!isMobile && (
+                    <Stack direction="row" justifyContent="flex-end" spacing={1.5}>
+                      <Button
+                        variant="contained"
+                        size="large"
+                        type="submit"
+                        disabled={busy}
+                        startIcon={<SmartToyOutlinedIcon />}
+                        sx={{ px: 4, fontWeight: 800 }}
+                      >
+                        {busy ? "신청 처리 중..." : "고객등록 자동화 신청"}
+                      </Button>
+                    </Stack>
+                  )}
                 </Paper>
+                )}
+
+                {isMobile && (
+                  <Paper
+                    elevation={3}
+                    sx={{
+                      position: "sticky",
+                      bottom: 0,
+                      zIndex: 10,
+                      p: 1.25,
+                      borderRadius: 2.5,
+                      bgcolor: "rgba(255, 255, 255, 0.96)",
+                      backdropFilter: "blur(8px)",
+                      border: "1px solid",
+                      borderColor: "divider",
+                    }}
+                  >
+                    <Stack direction="row" spacing={1}>
+                      {applyStep > 0 && (
+                        <Button
+                          type="button"
+                          variant="outlined"
+                          startIcon={<ArrowBackOutlinedIcon />}
+                          onClick={handlePrevApplyStep}
+                          disabled={busy}
+                          sx={{ flexShrink: 0, fontWeight: 700 }}
+                        >
+                          이전
+                        </Button>
+                      )}
+                      {applyStep < 2 ? (
+                        <Button
+                          type="button"
+                          variant="contained"
+                          size="large"
+                          endIcon={<ArrowForwardOutlinedIcon />}
+                          onClick={handleNextApplyStep}
+                          disabled={busy}
+                          sx={{ flex: 1, fontWeight: 800 }}
+                        >
+                          {applyStep === 0
+                            ? "다음 · 보험사 선택"
+                            : `다음 · 서명 및 신청 (${selectedInsurers.length}개사)`}
+                        </Button>
+                      ) : (
+                        <Button
+                          type="submit"
+                          variant="contained"
+                          size="large"
+                          disabled={busy}
+                          startIcon={<SmartToyOutlinedIcon />}
+                          sx={{ flex: 1, fontWeight: 800 }}
+                        >
+                          {busy ? "신청 처리 중..." : "고객등록 자동화 신청"}
+                        </Button>
+                      )}
+                    </Stack>
+                  </Paper>
+                )}
               </Stack>
             </Box>
           )}
 
           {section === "history" && (
-            <Stack spacing={2.5}>
-              <Paper variant="outlined" sx={{ p: 2, borderRadius: 2.5 }}>
+            <Stack spacing={2}>
+              <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2.5 }}>
                 <Stack
                   direction={{ xs: "column", md: "row" }}
-                  spacing={2}
+                  spacing={{ xs: 1.25, md: 2 }}
                   justifyContent="space-between"
                   alignItems={{ xs: "stretch", md: "center" }}
                 >
-                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  <Stack
+                    direction="row"
+                    spacing={0.75}
+                    sx={{
+                      flexWrap: { xs: "nowrap", sm: "wrap" },
+                      overflowX: { xs: "auto", sm: "visible" },
+                      pb: { xs: 0.5, sm: 0 },
+                      "& .MuiChip-root": { flexShrink: 0 },
+                    }}
+                  >
                     {[
                       { key: "ALL", label: `전체 (${historyCounts.ALL})` },
                       { key: "ACTIVE", label: `진행중 (${historyCounts.ACTIVE})`, color: "primary" },
@@ -1324,6 +1689,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       <Chip
                         key={chip.key}
                         clickable
+                        size={isMobile ? "small" : "medium"}
                         label={chip.label}
                         color={historyFilter === chip.key ? chip.color || "primary" : "default"}
                         variant={historyFilter === chip.key ? "filled" : "outlined"}
@@ -1332,20 +1698,20 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                     ))}
                   </Stack>
 
-                  <Stack direction="row" spacing={1.5}>
+                  <Stack direction="row" spacing={1} sx={{ width: { xs: "100%", md: "auto" } }}>
                     <TextField
                       size="small"
                       placeholder="고객명 검색"
                       value={historySearch}
                       onChange={(e) => setHistorySearch(e.target.value)}
-                      sx={{ width: 170 }}
+                      sx={{ flex: { xs: 1, md: "0 0 auto" }, width: { md: 170 }, minWidth: 0 }}
                     />
                     <TextField
                       select
                       size="small"
                       value={historyInsurer}
                       onChange={(e) => setHistoryInsurer(e.target.value)}
-                      sx={{ width: 160 }}
+                      sx={{ flex: { xs: 1, md: "0 0 auto" }, width: { md: 160 }, minWidth: 0 }}
                     >
                       <MenuItem value="ALL">전체 보험사</MenuItem>
                       {insurers.map((ins) => (
@@ -1359,7 +1725,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
               </Paper>
 
               {filteredJobs.length === 0 ? (
-                <Paper variant="outlined" sx={{ p: 5, textAlign: "center", borderRadius: 3 }}>
+                <Paper variant="outlined" sx={{ p: { xs: 3.5, sm: 5 }, textAlign: "center", borderRadius: 3 }}>
                   <FactCheckOutlinedIcon color="disabled" sx={{ fontSize: 42, mb: 1 }} />
                   <Typography variant="subtitle1" fontWeight={700}>
                     조건에 해당하는 자동화 신청 이력이 없습니다
@@ -1389,13 +1755,13 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                     <Paper
                       key={job.job_id}
                       variant="outlined"
-                      sx={{ p: 2, borderRadius: 2.5 }}
+                      sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2.5 }}
                     >
                       <Stack spacing={1.25}>
                         <Stack
                           direction={{ xs: "column", sm: "row" }}
                           justifyContent="space-between"
-                          alignItems={{ xs: "flex-start", sm: "center" }}
+                          alignItems={{ xs: "stretch", sm: "center" }}
                           spacing={1}
                         >
                           <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
@@ -1403,9 +1769,9 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                               logo={directoryByCode[job.insurer_code]?.logo}
                               code={job.insurer_code}
                               name={job.insurer_name}
-                              size="md"
+                              size={isMobile ? "sm" : "md"}
                             />
-                            <Box>
+                            <Box sx={{ minWidth: 0, flex: 1 }}>
                               <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
                                 <Typography variant="subtitle1" fontWeight={800}>
                                   {job.customer_name}
@@ -1413,7 +1779,9 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                 <Typography variant="caption" color="text.secondary">
                                   ({job.customer_rrn_masked})
                                 </Typography>
-                                <Chip size="small" variant="outlined" label={job.insurer_name} />
+                                {!isMobile && (
+                                  <Chip size="small" variant="outlined" label={job.insurer_name} />
+                                )}
                                 <Chip size="small" color={statusMeta.color} label={statusMeta.label} />
                                 {job.outcome === "ALREADY_REGISTERED" && (
                                   <Chip size="small" color="info" label="기등록 고객" />
@@ -1427,7 +1795,17 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                             </Box>
                           </Stack>
 
-                          <Stack direction="row" spacing={1} flexShrink={0}>
+                          <Stack
+                            direction="row"
+                            spacing={1}
+                            flexWrap="wrap"
+                            useFlexGap
+                            sx={{
+                              width: { xs: "100%", sm: "auto" },
+                              flexShrink: 0,
+                              "& .MuiButton-root": { flex: { xs: "1 1 auto", sm: "0 0 auto" } },
+                            }}
+                          >
                             {job.status === "WAITING_OTP" &&
                               job.otp_challenge?.status === "PENDING" && (
                                 <Button
@@ -1494,29 +1872,39 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
           )}
 
           {section === "accounts" && (
-            <Stack spacing={2.5}>
-              <Alert severity="warning">
+            <Stack spacing={{ xs: 2, sm: 2.5 }}>
+              <Alert
+                severity="warning"
+                sx={{ py: { xs: 0.75, sm: 1 }, fontSize: { xs: "0.8rem", sm: "0.875rem" } }}
+              >
                 <strong>계정 보안 및 잠금 방지 안내:</strong> 모든 포털 비밀번호와 생년월일은 Fernet 대칭 암호화 후 DB에 저장되며, Windows 워커 실행 직전에만 복호화됩니다. <strong>KB손해보험 등은 1차 로그인 5회 연속 실패 시 계정이 잠기므로</strong> 실패 시 자동 재시도를 수행하지 않습니다.
               </Alert>
 
-              <Paper variant="outlined" sx={{ px: 2, borderRadius: 2.5 }}>
+              <Paper variant="outlined" sx={{ px: { xs: 0.5, sm: 2 }, borderRadius: 2.5 }}>
                 <Tabs
                   value={accountCategory}
                   onChange={(_e, val) => setAccountCategory(val)}
+                  variant={isMobile ? "fullWidth" : "standard"}
                 >
-                  <Tab value="ALL" label={`전체 (${insurers.length})`} />
+                  <Tab
+                    value="ALL"
+                    label={`전체 (${insurers.length})`}
+                    sx={{ minHeight: { xs: 42, sm: 48 }, px: { xs: 1, sm: 2 }, fontSize: { xs: "0.8rem", sm: "0.875rem" } }}
+                  />
                   <Tab
                     value="GENERAL"
                     label={`손해보험 (${insurers.filter((i) => i.category === "GENERAL").length})`}
+                    sx={{ minHeight: { xs: 42, sm: 48 }, px: { xs: 1, sm: 2 }, fontSize: { xs: "0.8rem", sm: "0.875rem" } }}
                   />
                   <Tab
                     value="LIFE"
                     label={`생명보험 (${insurers.filter((i) => i.category === "LIFE").length})`}
+                    sx={{ minHeight: { xs: 42, sm: 48 }, px: { xs: 1, sm: 2 }, fontSize: { xs: "0.8rem", sm: "0.875rem" } }}
                   />
                 </Tabs>
               </Paper>
 
-              <Grid container spacing={2}>
+              <Grid container spacing={{ xs: 1.5, sm: 2 }}>
                 {filteredInsurers.map((ins) => {
                   const acct = accountByCode[ins.code];
                   const dirItem = directoryByCode[ins.code];
@@ -1533,7 +1921,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       <Paper
                         variant="outlined"
                         sx={{
-                          borderRadius: 3,
+                          borderRadius: { xs: 2.5, sm: 3 },
                           overflow: "hidden",
                           height: "100%",
                           display: "flex",
@@ -1542,17 +1930,17 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                         }}
                       >
                         <Box>
-                          <Box sx={{ height: 6, bgcolor: ciColor }} />
-                          <Box sx={{ p: 2.5, pb: 0 }}>
+                          <Box sx={{ height: { xs: 4, sm: 6 }, bgcolor: ciColor }} />
+                          <Box sx={{ p: { xs: 1.5, sm: 2.5 }, pb: 0 }}>
                             <Stack
                               direction="row"
                               justifyContent="space-between"
                               alignItems="center"
                               spacing={1}
-                              sx={{ mb: 1.25 }}
+                              sx={{ mb: { xs: 1, sm: 1.25 } }}
                             >
                               <Box title={ins.name}>
-                                <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size="md" />
+                                <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size={isMobile ? "sm" : "md"} />
                               </Box>
                               <Stack direction="row" spacing={0.5} flexShrink={0} flexWrap="wrap" justifyContent="flex-end">
                                 <Chip
@@ -1579,12 +1967,20 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                               </Stack>
                             </Stack>
 
-                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5, minHeight: 38 }}>
+                            <Typography
+                              variant="body2"
+                              color="text.secondary"
+                              sx={{
+                                mb: { xs: 1, sm: 1.5 },
+                                minHeight: { xs: "auto", sm: 38 },
+                                fontSize: { xs: "0.8rem", sm: "0.875rem" },
+                              }}
+                            >
                               {ins.note}
                             </Typography>
 
                             {acct ? (
-                              <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2, bgcolor: "#F8FAFC" }}>
+                              <Paper variant="outlined" sx={{ p: { xs: 1.25, sm: 1.5 }, borderRadius: 2, bgcolor: "#F8FAFC" }}>
                                 <Typography variant="body2" fontWeight={700}>
                                   ID: {acct.agent_id}
                                 </Typography>
@@ -1603,14 +1999,18 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                 )}
                               </Paper>
                             ) : (
-                              <Alert severity="info" variant="outlined">
+                              <Alert
+                                severity="info"
+                                variant="outlined"
+                                sx={{ py: { xs: 0.25, sm: 0.75 }, fontSize: { xs: "0.8rem", sm: "0.875rem" } }}
+                              >
                                 아직 등록된 계정이 없습니다.
                               </Alert>
                             )}
                           </Box>
                         </Box>
 
-                        <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ p: 2.5, pt: 2 }}>
+                        <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ p: { xs: 1.5, sm: 2.5 }, pt: { xs: 1.25, sm: 2 } }}>
                           {acct && (
                             <Button
                               size="small"
@@ -1618,6 +2018,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                               startIcon={<DeleteOutlineIcon />}
                               disabled={busy}
                               onClick={() => handleDeleteAccount(ins)}
+                              sx={{ minHeight: { xs: 36, sm: "auto" } }}
                             >
                               삭제
                             </Button>
@@ -1628,6 +2029,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                             startIcon={<EditOutlinedIcon />}
                             disabled={busy}
                             onClick={() => openAccountDialog(ins)}
+                            sx={{ flex: { xs: 1, sm: "0 0 auto" }, minHeight: { xs: 36, sm: "auto" } }}
                           >
                             {acct ? "수정" : "계정 등록"}
                           </Button>
@@ -1651,12 +2053,12 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
       >
         <Box component="form" onSubmit={handleSaveAccount}>
           <DialogTitle fontWeight={800}>
-            <Stack direction="row" spacing={1.25} alignItems="center">
+            <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
               {editingInsurer && (
                 <InsurerLogoBadge
                   logo={directoryByCode[editingInsurer.code]?.logo}
                   insurer={editingInsurer}
-                  size="md"
+                  size={isMobile ? "sm" : "md"}
                 />
               )}
               <span>
@@ -1690,6 +2092,10 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                   label={field.label}
                   placeholder={field.placeholder}
                   value={accountForm.extra_fields[field.key] || ""}
+                  inputProps={{
+                    inputMode: "numeric",
+                    maxLength: field.digits || undefined,
+                  }}
                   onChange={(e) =>
                     setAccountForm((p) => ({
                       ...p,
@@ -1729,6 +2135,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
         onClose={() => !busy && setRetryTarget(null)}
         maxWidth="sm"
         fullWidth
+        fullScreen={isMobile}
       >
         <DialogTitle fontWeight={800}>
           <Stack direction="row" spacing={1.25} alignItems="center">
@@ -1926,7 +2333,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
         }}
       />
 
-      <Dialog open={Boolean(faxReceipt)} onClose={() => setFaxReceipt(null)} fullWidth maxWidth="md">
+      <Dialog open={Boolean(faxReceipt)} onClose={() => setFaxReceipt(null)} fullWidth maxWidth="md" fullScreen={isMobile}>
         <DialogTitle>{faxReceipt?.name}</DialogTitle>
         <DialogContent>
           {faxReceipt && <ClaimPdfPreview blob={faxReceipt.blob} name={faxReceipt.name} />}

@@ -225,15 +225,25 @@ export default function MultiInsurerOccupationSelector({
           startIcon={<DoneAllIcon />}
           disabled={busy || lockableTopCandidates.length === 0}
           onClick={handleLockFirstAll}
-          sx={{ whiteSpace: "nowrap", height: 40, fontWeight: 700 }}
+          sx={{ whiteSpace: "nowrap", height: 40, fontWeight: 700, width: { xs: "100%", sm: "auto" } }}
         >
           1순위 일괄 고정
         </Button>
       </Stack>
 
       {/* Quick select chips */}
-      <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-        <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5, fontWeight: 700 }}>
+      <Stack
+        direction="row"
+        spacing={0.75}
+        alignItems="center"
+        sx={{
+          flexWrap: { xs: "nowrap", sm: "wrap" },
+          overflowX: { xs: "auto", sm: "visible" },
+          pb: { xs: 0.5, sm: 0 },
+          "& .MuiChip-root": { flexShrink: 0 },
+        }}
+      >
+        <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5, fontWeight: 700, flexShrink: 0, whiteSpace: "nowrap" }}>
           빠른 선택:
         </Typography>
         {QUICK_OCCUPATION_CHIPS.map((chip) => {
@@ -285,7 +295,7 @@ export default function MultiInsurerOccupationSelector({
               <Paper
                 variant="outlined"
                 sx={{
-                  p: 2,
+                  p: { xs: 1.5, sm: 2 },
                   height: "100%",
                   borderRadius: 2.5,
                   bgcolor: isLocked ? "#F0FDF4" : "#F8FAFC",
@@ -450,7 +460,7 @@ export default function MultiInsurerOccupationSelector({
                         borderColor: "divider",
                         borderRadius: 2,
                         bgcolor: "#fff",
-                        maxHeight: 260,
+                        maxHeight: { xs: 220, sm: 260 },
                         overflowY: "auto",
                         flexGrow: 1,
                       }}

@@ -56,7 +56,7 @@ export default function SignaturePad({ label, value, onChange, disabled }) {
     if (moved.current) onChange(ref.current.toDataURL('image/png'));
   }
   return <Box className="claim-signature-pad" sx={{ width: '100%', maxWidth: 480 }}>
-    <Stack direction="row" justifyContent="space-between" alignItems="center">
+    <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.5} sx={{ mb: 0.5 }}>
       <Typography variant="body2" fontWeight={700}>{label}</Typography>
       <Stack direction="row" spacing={1} flexWrap="wrap">
       <Button size="small" disabled title="자동 서명 생성은 준비 중입니다.">자동 서명 생성 · 준비중</Button>

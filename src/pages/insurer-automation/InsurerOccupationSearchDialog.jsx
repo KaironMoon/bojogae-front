@@ -22,6 +22,7 @@ import {
   Stack,
   TextField,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 
 import {
@@ -40,6 +41,7 @@ export default function InsurerOccupationSearchDialog({
   onClose,
   onSelect,
 }) {
+  const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const [queryText, setQueryText] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [grade, setGrade] = useState("");
@@ -130,7 +132,7 @@ export default function InsurerOccupationSearchDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" fullScreen={isMobile}>
       <DialogTitle sx={{ fontWeight: 850 }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1.5} flexWrap="wrap" useFlexGap>
           <Stack direction="row" spacing={1.25} alignItems="center">

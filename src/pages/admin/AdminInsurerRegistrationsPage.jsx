@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import FaxOutlinedIcon from "@mui/icons-material/FaxOutlined";
@@ -46,6 +46,7 @@ import {
   ADMIN_JOB_STATUS_META,
   FAX_STATUS_META,
   INSURER_DIRECTORY_ID_MAP,
+  INSURER_JOBS_CHANGED_EVENT,
   LOGIN_CHECK_META,
   adminInsurerAutomationApi,
   extractAutomationError,
@@ -190,6 +191,11 @@ export default function AdminInsurerRegistrationsPage() {
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
+  const pageRef = useRef(result.page);
+  pageRef.current = result.page;
+  const detailJobIdRef = useRef(detail?.job_id || "");
+  detailJobIdRef.current = detail?.job_id || "";
+
   const [customerTarget, setCustomerTarget] = useState(null);
   const [customerRefreshKey, setCustomerRefreshKey] = useState(0);
   const [customerActionMessage, setCustomerActionMessage] = useState("");
@@ -251,6 +257,20 @@ export default function AdminInsurerRegistrationsPage() {
 
   useEffect(() => {
     load(1);
+  }, [load]);
+
+  useEffect(() => {
+    const handleJobsChanged = () => {
+      load(pageRef.current || 1);
+      if (detailJobIdRef.current) {
+        adminInsurerAutomationApi
+          .getJobDetail(detailJobIdRef.current)
+          .then(setDetail)
+          .catch(() => {});
+      }
+    };
+    window.addEventListener(INSURER_JOBS_CHANGED_EVENT, handleJobsChanged);
+    return () => window.removeEventListener(INSURER_JOBS_CHANGED_EVENT, handleJobsChanged);
   }, [load]);
 
   const handleSearch = (event) => {
