@@ -373,7 +373,7 @@ export default function GlobalInsurerOtpHost() {
           sx={{
             position: "fixed",
             right: { xs: 16, sm: 28 },
-            bottom: { xs: 84, md: 28 },
+            bottom: { xs: "calc(76px + env(safe-area-inset-bottom, 0px))", md: 28 },
             zIndex: (theme) => theme.zIndex.modal - 1,
           }}
         >
@@ -866,6 +866,7 @@ export default function GlobalInsurerOtpHost() {
         autoHideDuration={4500}
         onClose={() => setFoldedToastOpen(false)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        sx={{ bottom: { xs: "calc(76px + env(safe-area-inset-bottom, 0px))", md: 24 } }}
       >
         <Alert
           severity="warning"

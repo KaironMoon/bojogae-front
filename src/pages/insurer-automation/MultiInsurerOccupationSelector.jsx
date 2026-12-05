@@ -12,7 +12,6 @@ import {
   Button,
   Chip,
   CircularProgress,
-  Grid,
   IconButton,
   List,
   ListItemButton,
@@ -146,7 +145,6 @@ export default function MultiInsurerOccupationSelector({
   const lockableTopCandidates = unlockedCodes.filter(
     (code) => (resultsByCode[code]?.items || []).length > 0 && !resultsByCode[code]?.loading
   );
-  const colMd = selectedInsurers.length === 1 ? 12 : selectedInsurers.length === 2 ? 6 : 4;
 
   const handleLockFirstAll = () => {
     for (const code of lockableTopCandidates) {
@@ -232,18 +230,8 @@ export default function MultiInsurerOccupationSelector({
       </Stack>
 
       {/* Quick select chips */}
-      <Stack
-        direction="row"
-        spacing={0.75}
-        alignItems="center"
-        sx={{
-          flexWrap: { xs: "nowrap", sm: "wrap" },
-          overflowX: { xs: "auto", sm: "visible" },
-          pb: { xs: 0.5, sm: 0 },
-          "& .MuiChip-root": { flexShrink: 0 },
-        }}
-      >
-        <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5, fontWeight: 700, flexShrink: 0, whiteSpace: "nowrap" }}>
+      <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+        <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5, fontWeight: 700 }}>
           빠른 선택:
         </Typography>
         {QUICK_OCCUPATION_CHIPS.map((chip) => {
@@ -276,7 +264,16 @@ export default function MultiInsurerOccupationSelector({
       </Stack>
 
       {/* Side-by-side columns per selected insurer */}
-      <Grid container spacing={2}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            md: `repeat(${Math.min(3, Math.max(1, selectedInsurers.length))}, minmax(0, 1fr))`,
+          },
+          gap: 2,
+        }}
+      >
         {selectedInsurers.map((code) => {
           const ins = insurers.find((i) => i.code === code);
           const dirItem = directoryByCode[code];
@@ -291,21 +288,22 @@ export default function MultiInsurerOccupationSelector({
           };
 
           return (
-            <Grid item xs={12} md={colMd} key={code}>
-              <Paper
-                variant="outlined"
-                sx={{
-                  p: { xs: 1.5, sm: 2 },
-                  height: "100%",
-                  borderRadius: 2.5,
-                  bgcolor: isLocked ? "#F0FDF4" : "#F8FAFC",
-                  borderColor: isLocked ? "success.main" : "divider",
-                  borderWidth: isLocked ? 2 : 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 1.25,
-                }}
-              >
+            <Paper
+              key={code}
+              variant="outlined"
+              sx={{
+                p: { xs: 1.5, sm: 2 },
+                height: "100%",
+                minWidth: 0,
+                borderRadius: 2.5,
+                bgcolor: isLocked ? "#F0FDF4" : "#F8FAFC",
+                borderColor: isLocked ? "success.main" : "divider",
+                borderWidth: isLocked ? 2 : 1,
+                display: "flex",
+                flexDirection: "column",
+                gap: 1.25,
+              }}
+            >
                 {/* Card Header */}
                 <Stack
                   direction="row"
@@ -545,11 +543,10 @@ export default function MultiInsurerOccupationSelector({
                     </Box>
                   </>
                 )}
-              </Paper>
-            </Grid>
+            </Paper>
           );
         })}
-      </Grid>
+      </Box>
     </Stack>
   );
 }

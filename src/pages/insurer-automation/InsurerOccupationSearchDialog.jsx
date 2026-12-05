@@ -14,7 +14,6 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
-  Grid,
   List,
   ListItemButton,
   ListItemText,
@@ -149,39 +148,42 @@ export default function InsurerOccupationSearchDialog({
       </DialogTitle>
       <DialogContent dividers>
         <Stack spacing={2}>
-          <Grid container spacing={1.5} alignItems="center">
-            <Grid item xs={12} sm={8}>
-              <TextField
-                autoFocus
-                fullWidth
-                size="small"
-                label="직업명 · 키워드 · 직업코드 검색"
-                placeholder="예: 사무직, 간호사, 개발자, 음식점, 화물, B037"
-                value={queryText}
-                onChange={(e) => setQueryText(e.target.value)}
-                InputProps={{
-                  startAdornment: <SearchOutlinedIcon fontSize="small" color="action" sx={{ mr: 1 }} />,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField
-                select
-                fullWidth
-                size="small"
-                label="대분류"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                <MenuItem value="">전체 분류</MenuItem>
-                {data.categories.map((cat) => (
-                  <MenuItem key={cat} value={cat}>
-                    {cat}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-          </Grid>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", sm: "2fr 1fr" },
+              gap: 1.5,
+              alignItems: "center",
+            }}
+          >
+            <TextField
+              autoFocus
+              fullWidth
+              size="small"
+              label="직업명 · 키워드 · 직업코드 검색"
+              placeholder="예: 사무직, 간호사, 개발자, 음식점, 화물, B037"
+              value={queryText}
+              onChange={(e) => setQueryText(e.target.value)}
+              InputProps={{
+                startAdornment: <SearchOutlinedIcon fontSize="small" color="action" sx={{ mr: 1 }} />,
+              }}
+            />
+            <TextField
+              select
+              fullWidth
+              size="small"
+              label="대분류"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <MenuItem value="">전체 분류</MenuItem>
+              {data.categories.map((cat) => (
+                <MenuItem key={cat} value={cat}>
+                  {cat}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Box>
 
           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
             <Chip
@@ -297,51 +299,50 @@ export default function InsurerOccupationSearchDialog({
                 <Typography variant="caption" color="text.secondary">
                   전산에 특수 직업명을 직접 입력해야 할 경우 보험사 직업명과 코드·검색어를 입력하세요.
                 </Typography>
-                <Grid container spacing={1.5} alignItems="center">
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      label="보험사 직업명"
-                      placeholder="예: 소프트웨어 개발자"
-                      value={manualName}
-                      onChange={(e) => setManualName(e.target.value)}
-                      sx={{ bgcolor: "#fff" }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={3}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      label="직업 코드 (선택)"
-                      placeholder="예: C101"
-                      value={manualCode}
-                      onChange={(e) => setManualCode(e.target.value)}
-                      sx={{ bgcolor: "#fff" }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={3}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      label="포털 검색어 (선택)"
-                      placeholder="예: 개발자"
-                      value={manualKeyword}
-                      onChange={(e) => setManualKeyword(e.target.value)}
-                      sx={{ bgcolor: "#fff" }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={2}>
-                    <Button
-                      fullWidth
-                      variant="contained"
-                      disabled={!manualName.trim() && !manualCode.trim()}
-                      onClick={handleManualApply}
-                    >
-                      적용
-                    </Button>
-                  </Grid>
-                </Grid>
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: { xs: "1fr", sm: "4fr 3fr 3fr 2fr" },
+                    gap: 1.5,
+                    alignItems: "center",
+                  }}
+                >
+                  <TextField
+                    fullWidth
+                    size="small"
+                    label="보험사 직업명"
+                    placeholder="예: 소프트웨어 개발자"
+                    value={manualName}
+                    onChange={(e) => setManualName(e.target.value)}
+                    sx={{ bgcolor: "#fff" }}
+                  />
+                  <TextField
+                    fullWidth
+                    size="small"
+                    label="직업 코드 (선택)"
+                    placeholder="예: C101"
+                    value={manualCode}
+                    onChange={(e) => setManualCode(e.target.value)}
+                    sx={{ bgcolor: "#fff" }}
+                  />
+                  <TextField
+                    fullWidth
+                    size="small"
+                    label="포털 검색어 (선택)"
+                    placeholder="예: 개발자"
+                    value={manualKeyword}
+                    onChange={(e) => setManualKeyword(e.target.value)}
+                    sx={{ bgcolor: "#fff" }}
+                  />
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    disabled={!manualName.trim() && !manualCode.trim()}
+                    onClick={handleManualApply}
+                  >
+                    적용
+                  </Button>
+                </Box>
               </Stack>
             </Collapse>
           </Box>
