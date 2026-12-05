@@ -1019,9 +1019,10 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                               gridTemplateColumns: {
                                 xs: "repeat(2, minmax(0, 1fr))",
                                 sm: "repeat(3, minmax(0, 1fr))",
-                                md: "repeat(4, minmax(0, 1fr))",
+                                md: "repeat(5, minmax(0, 1fr))",
+                                lg: "repeat(6, minmax(0, 1fr))",
                               },
-                              gap: 1.25,
+                              gap: 1,
                             }}
                           >
                             {group.items.map((ins) => {
@@ -1076,7 +1077,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                   }}
                                 >
                                   <Box sx={{ height: 3, bgcolor: ciColor }} />
-                                  <Stack spacing={0.75} sx={{ p: 1.25 }}>
+                                  <Stack spacing={0.75} sx={{ px: 1.15, py: 1 }}>
                                     <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={0.5}>
                                       <Box title={ins.name} sx={{ minWidth: 0 }}>
                                         <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size="md" />
@@ -1085,7 +1086,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                         <CheckCircleOutlineIcon color="primary" sx={{ fontSize: 18, flexShrink: 0 }} />
                                       )}
                                     </Stack>
-                                    <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                    <Stack direction="row" spacing={0.4} flexWrap="wrap" useFlexGap>
                                       <Chip
                                         size="small"
                                         label={ins.automation_ready ? "자동화" : "준비중"}
@@ -1094,7 +1095,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                         sx={{
                                           height: 20,
                                           fontSize: "0.7rem",
-                                          "& .MuiChip-label": { px: 0.75 },
+                                          "& .MuiChip-label": { px: 0.7 },
                                         }}
                                       />
                                       {(ins.automation_ready || acct) && (
@@ -1106,7 +1107,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                           sx={{
                                             height: 20,
                                             fontSize: "0.7rem",
-                                            "& .MuiChip-label": { px: 0.75 },
+                                            "& .MuiChip-label": { px: 0.7 },
                                           }}
                                         />
                                       )}
@@ -1126,7 +1127,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                               height: 20,
                                               fontSize: "0.7rem",
                                               fontWeight: 700,
-                                              "& .MuiChip-label": { px: 0.75 },
+                                              "& .MuiChip-label": { px: 0.7 },
                                             }}
                                           />
                                         ) : isActiveForCustomer ? (
@@ -1139,7 +1140,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                               height: 20,
                                               fontSize: "0.7rem",
                                               fontWeight: 700,
-                                              "& .MuiChip-label": { px: 0.75 },
+                                              "& .MuiChip-label": { px: 0.7 },
                                             }}
                                           />
                                         ) : (
@@ -1151,7 +1152,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                             sx={{
                                               height: 20,
                                               fontSize: "0.7rem",
-                                              "& .MuiChip-label": { px: 0.75 },
+                                              "& .MuiChip-label": { px: 0.7 },
                                             }}
                                           />
                                         )
