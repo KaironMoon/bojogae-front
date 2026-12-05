@@ -11,16 +11,29 @@ function remainingSeconds(expiresAtIso, nowMs) {
   return Math.max(0, Math.floor((target - nowMs) / 1000));
 }
 
-export default function ActiveOtpBanner({ jobs, directoryByCode = {}, onSubmitOtp, busy }) {
+export default function ActiveOtpBanner({
+  jobs,
+  directoryByCode = {},
+  onSubmitOtp,
+  busy = false,
+  submittingJobIds = {},
+  onOpenModal,
+}) {
   const [codes, setCodes] = useState({});
   const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const waitingJobs = (jobs || []).filter(
-    (job) =>
-      job.status === "WAITING_OTP" &&
-      job.otp_challenge &&
-      job.otp_challenge.status === "PENDING"
-  );
+  const waitingJobs = (jobs || [])
+    .filter(
+      (job) =>
+        job.status === "WAITING_OTP" &&
+        job.otp_challenge &&
+        job.otp_challenge.status === "PENDING"
+    )
+    .sort((a, b) => {
+      const aExp = a?.otp_challenge?.expires_at ? new Date(a.otp_challenge.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
+      const bExp = b?.otp_challenge?.expires_at ? new Date(b.otp_challenge.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
+      return aExp - bExp;
+    });
 
   useEffect(() => {
     if (waitingJobs.length === 0) return undefined;
@@ -34,10 +47,11 @@ export default function ActiveOtpBanner({ jobs, directoryByCode = {}, onSubmitOt
 
   return (
     <Stack spacing={1.5} sx={{ mb: 2.5 }}>
-      {waitingJobs.map((job) => {
+      {waitingJobs.map((job, idx) => {
         const challenge = job.otp_challenge;
         const leftSec = remainingSeconds(challenge.expires_at, nowMs);
         const codeValue = codes[job.job_id] || "";
+        const isJobSubmitting = Boolean(busy || submittingJobIds?.[job.job_id]);
         const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
         const ss = String(leftSec % 60).padStart(2, "0");
 
@@ -76,6 +90,13 @@ export default function ActiveOtpBanner({ jobs, directoryByCode = {}, onSubmitOt
                 </Box>
                 <Box>
                   <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                    {waitingJobs.length > 1 && (
+                      <Chip
+                        size="small"
+                        label={`${idx + 1} / ${waitingJobs.length}`}
+                        sx={{ fontWeight: 800, height: 22 }}
+                      />
+                    )}
                     <InsurerLogoBadge
                       logo={directoryByCode[job.insurer_code]?.logo}
                       code={job.insurer_code}
@@ -96,6 +117,17 @@ export default function ActiveOtpBanner({ jobs, directoryByCode = {}, onSubmitOt
                       color={leftSec <= 30 ? "error" : "default"}
                       label={`남은 시간 ${mm}:${ss}`}
                     />
+                    {onOpenModal && (
+                      <Button
+                        size="small"
+                        variant="text"
+                        color="warning"
+                        onClick={() => onOpenModal(job.job_id)}
+                        sx={{ fontWeight: 700, minHeight: 24, px: 0.75 }}
+                      >
+                        팝업으로 크게 보기
+                      </Button>
+                    )}
                   </Stack>
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                     {challenge.prompt || "설계사 휴대폰으로 수신된 인증번호 6자리를 입력해 주세요."}
@@ -109,7 +141,7 @@ export default function ActiveOtpBanner({ jobs, directoryByCode = {}, onSubmitOt
                   label="인증번호 6자리"
                   placeholder="예: 123456"
                   value={codeValue}
-                  disabled={busy || leftSec === 0}
+                  disabled={isJobSubmitting || leftSec === 0}
                   onChange={(e) =>
                     setCodes((prev) => ({
                       ...prev,
@@ -117,7 +149,7 @@ export default function ActiveOtpBanner({ jobs, directoryByCode = {}, onSubmitOt
                     }))
                   }
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && codeValue.trim().length >= 4 && !busy) {
+                    if (e.key === "Enter" && codeValue.trim().length >= 4 && !isJobSubmitting && leftSec > 0) {
                       onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim());
                     }
                   }}
@@ -126,13 +158,13 @@ export default function ActiveOtpBanner({ jobs, directoryByCode = {}, onSubmitOt
                 <Button
                   variant="contained"
                   color="warning"
-                  disabled={busy || codeValue.trim().length < 4 || leftSec === 0}
+                  disabled={isJobSubmitting || codeValue.trim().length < 4 || leftSec === 0}
                   onClick={() =>
                     onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim())
                   }
                   sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
                 >
-                  인증번호 전송
+                  {isJobSubmitting ? "전송 중..." : "인증번호 전송"}
                 </Button>
               </Stack>
             </Stack>

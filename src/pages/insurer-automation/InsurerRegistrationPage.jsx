@@ -56,6 +56,7 @@ import {
   insurerAutomationApi,
   mapCrmCustomerToAutomationForm,
   notifyInsurerJobsChanged,
+  requestOpenInsurerOtpDialog,
 } from "@/services/insurer-automation-service";
 import { getInsurers } from "@/services/insurer-service";
 import ActiveOtpBanner from "./ActiveOtpBanner";
@@ -233,6 +234,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
   const [loading, setLoading] = useState(true);
   const [faxReceipt, setFaxReceipt] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [submittingOtpIds, setSubmittingOtpIds] = useState({});
   const [schemaNotice, setSchemaNotice] = useState("");
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
 
@@ -425,16 +427,20 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
   }, [customerRegStatus, insurers, selectedInsurers, accountByCode]);
 
   const handleSubmitOtp = async (jobId, challengeId, code) => {
-    setBusy(true);
+    setSubmittingOtpIds((prev) => ({ ...prev, [jobId]: true }));
     try {
       await insurerAutomationApi.submitOtp(jobId, { challenge_id: challengeId, code });
       notifyInsurerJobsChanged();
-      notify("success", "SMS 인증번호를 전달했습니다. 워커가 포털 로그인을 재개합니다.");
+      notify("success", "SMS 인증번호를 전달했습니다. 진행이 재개됩니다.");
       await loadAll({ silent: true });
     } catch (error) {
       notify("error", extractAutomationError(error));
     } finally {
-      setBusy(false);
+      setSubmittingOtpIds((prev) => {
+        const next = { ...prev };
+        delete next[jobId];
+        return next;
+      });
     }
   };
 
@@ -510,42 +516,60 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
     }
 
     setBusy(true);
+    const succeeded = [];
+    const failed = [];
     try {
       for (const code of selectedInsurers) {
         const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
-        await insurerAutomationApi.createJob({
-          insurer_code: code,
-          customer: {
-            name: customerForm.name.trim(),
-            rrn: rrnDigits,
-            phone: customerForm.phone.trim(),
-            postal_code: (customerForm.postal_code || "").trim(),
-            address_base: customerForm.address_base.trim(),
-            address_detail: customerForm.address_detail.trim(),
-            vehicle_type: customerForm.vehicle_type,
-            acquire_path: customerForm.acquire_path,
-            job_preset: mapping.job_preset || null,
-            insurer_job_code: String(mapping.insurer_job_code || "").trim() || null,
-            insurer_job_name: String(mapping.insurer_job_name || "").trim() || null,
-            insurer_job_search_keyword:
-              String(mapping.insurer_job_search_keyword || "").trim() || null,
-          },
-          signature_data_url: signatureDataUrl || null,
-          require_fax_consent: requireFaxConsent,
-        });
+        const insName = insurers.find((i) => i.code === code)?.name || code;
+        try {
+          await insurerAutomationApi.createJob({
+            insurer_code: code,
+            customer: {
+              name: customerForm.name.trim(),
+              rrn: rrnDigits,
+              phone: customerForm.phone.trim(),
+              postal_code: (customerForm.postal_code || "").trim(),
+              address_base: customerForm.address_base.trim(),
+              address_detail: customerForm.address_detail.trim(),
+              vehicle_type: customerForm.vehicle_type,
+              acquire_path: customerForm.acquire_path,
+              job_preset: mapping.job_preset || null,
+              insurer_job_code: String(mapping.insurer_job_code || "").trim() || null,
+              insurer_job_name: String(mapping.insurer_job_name || "").trim() || null,
+              insurer_job_search_keyword:
+                String(mapping.insurer_job_search_keyword || "").trim() || null,
+            },
+            signature_data_url: signatureDataUrl || null,
+            require_fax_consent: requireFaxConsent,
+          });
+          succeeded.push(insName);
+        } catch (err) {
+          failed.push(`${insName}: ${extractAutomationError(err)}`);
+        }
       }
-      notifyInsurerJobsChanged();
-      notify(
-        "success",
-        `${selectedInsurers.length}개 보험사 고객등록 자동화가 신청되었습니다. 인증번호 발송 및 팩스 반영이 확인되면 어느 화면에서든 팝업으로 알려드리니 다른 업무를 보셔도 됩니다.`
-      );
-      navigate("/insurer-registration/history");
-      if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+
+      if (succeeded.length > 0) {
+        notifyInsurerJobsChanged();
+        if (failed.length > 0) {
+          notify(
+            "warning",
+            `${succeeded.length}건 신청 완료, ${failed.length}건 실패 (${failed.join(" / ")})`
+          );
+        } else {
+          notify(
+            "success",
+            `${succeeded.length}개 보험사 고객등록 자동화가 신청되었습니다. 인증번호 발송 및 팩스 반영이 확인되면 어느 화면에서든 팝업으로 알려드리니 다른 업무를 보셔도 됩니다.`
+          );
+        }
+        navigate("/insurer-registration/history");
+        if (typeof window !== "undefined") {
+          window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+        }
+        await loadAll({ silent: true });
+      } else if (failed.length > 0) {
+        notify("error", failed.join(" / "));
       }
-      await loadAll({ silent: true });
-    } catch (error) {
-      notify("error", extractAutomationError(error));
     } finally {
       setBusy(false);
     }
@@ -737,6 +761,8 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
         directoryByCode={directoryByCode}
         onSubmitOtp={handleSubmitOtp}
         busy={busy}
+        submittingJobIds={submittingOtpIds}
+        onOpenModal={(jobId) => requestOpenInsurerOtpDialog(jobId)}
       />
 
       {loading ? (
@@ -1316,6 +1342,18 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                           </Stack>
 
                           <Stack direction="row" spacing={1} flexShrink={0}>
+                            {job.status === "WAITING_OTP" &&
+                              job.otp_challenge?.status === "PENDING" && (
+                                <Button
+                                  size="small"
+                                  color="warning"
+                                  variant="contained"
+                                  disabled={busy}
+                                  onClick={() => requestOpenInsurerOtpDialog(job.job_id)}
+                                >
+                                  인증번호 입력
+                                </Button>
+                              )}
                             {job.fax_status?.receipt_received_at && (
                               <Button
                                 size="small"

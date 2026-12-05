@@ -25,6 +25,7 @@ import { useAuth } from "@/auth/AuthContext";
 import {
   INSURER_DIRECTORY_ID_MAP,
   INSURER_JOBS_CHANGED_EVENT,
+  INSURER_OPEN_OTP_DIALOG_EVENT,
   JOB_STATUS_META,
   extractAutomationError,
   getCustomerFriendlyJobMessage,
@@ -85,19 +86,23 @@ export default function GlobalInsurerOtpHost() {
   const [directoryItems, setDirectoryItems] = useState([]);
 
   const [otpDialogOpen, setOtpDialogOpen] = useState(false);
+  const [foldedToastOpen, setFoldedToastOpen] = useState(false);
   const [progressDialogOpen, setProgressDialogOpen] = useState(false);
   const [resultDialogOpen, setResultDialogOpen] = useState(false);
   const [reflectionToast, setReflectionToast] = useState({ open: false, message: "" });
 
   const [codes, setCodes] = useState({});
-  const [submittingId, setSubmittingId] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [submittingByJobId, setSubmittingByJobId] = useState({});
+  const [errorByJobId, setErrorByJobId] = useState({});
+  const [focusedJobId, setFocusedJobId] = useState("");
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const seenChallengesRef = useRef(new Set());
   const seenReflectionToastRef = useRef(new Set());
   const acknowledgedResultsRef = useRef(loadAcknowledgedResultKeys());
   const loadedDirRef = useRef(false);
+  const cardRefs = useRef({});
+  const inputRefs = useRef({});
 
   const fetchPending = useCallback(async () => {
     if (!isAdmin) return;
@@ -122,9 +127,22 @@ export default function GlobalInsurerOtpHost() {
       }
       if (items.length === 0) {
         setOtpDialogOpen(false);
-        setErrorMsg("");
-      } else if (hasNewChallenge) {
-        setOtpDialogOpen(true);
+        setErrorByJobId({});
+        setFocusedJobId("");
+      } else {
+        const activePendingIds = new Set(items.map((job) => job.job_id));
+        setErrorByJobId((prev) => {
+          const keys = Object.keys(prev);
+          if (keys.every((k) => activePendingIds.has(k))) return prev;
+          const next = {};
+          for (const k of keys) {
+            if (activePendingIds.has(k)) next[k] = prev[k];
+          }
+          return next;
+        });
+        if (hasNewChallenge) {
+          setOtpDialogOpen(true);
+        }
       }
 
       for (const job of activeList) {
@@ -190,10 +208,21 @@ export default function GlobalInsurerOtpHost() {
     const handleRefresh = () => {
       fetchPending();
     };
+    const handleOpenOtp = (event) => {
+      const targetJobId = String(event?.detail?.jobId || "");
+      setFoldedToastOpen(false);
+      if (targetJobId) {
+        setFocusedJobId(targetJobId);
+      }
+      fetchPending();
+      setOtpDialogOpen(true);
+    };
     window.addEventListener(INSURER_JOBS_CHANGED_EVENT, handleRefresh);
+    window.addEventListener(INSURER_OPEN_OTP_DIALOG_EVENT, handleOpenOtp);
     document.addEventListener("visibilitychange", handleRefresh);
     return () => {
       window.removeEventListener(INSURER_JOBS_CHANGED_EVENT, handleRefresh);
+      window.removeEventListener(INSURER_OPEN_OTP_DIALOG_EVENT, handleOpenOtp);
       document.removeEventListener("visibilitychange", handleRefresh);
     };
   }, [isAdmin, fetchPending]);
@@ -238,25 +267,65 @@ export default function GlobalInsurerOtpHost() {
     return map;
   }, [directoryItems]);
 
+  const sortedPendingJobs = useMemo(() => {
+    return [...pendingJobs].sort((a, b) => {
+      const aExp = a?.otp_challenge?.expires_at ? new Date(a.otp_challenge.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
+      const bExp = b?.otp_challenge?.expires_at ? new Date(b.otp_challenge.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
+      return aExp - bExp;
+    });
+  }, [pendingJobs]);
+
+  useEffect(() => {
+    if (!otpDialogOpen || !focusedJobId) return;
+    const cardEl = cardRefs.current[focusedJobId];
+    const inputEl = inputRefs.current[focusedJobId];
+    if (cardEl && typeof cardEl.scrollIntoView === "function") {
+      cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    if (inputEl && typeof inputEl.focus === "function") {
+      inputEl.focus();
+    }
+  }, [otpDialogOpen, focusedJobId, sortedPendingJobs.length]);
+
   const handleSubmit = async (job) => {
     const cid = job?.otp_challenge?.challenge_id;
     const code = (codes[job.job_id] || "").trim();
     if (!cid || code.length < 4) return;
-    setSubmittingId(job.job_id);
-    setErrorMsg("");
+    setSubmittingByJobId((prev) => ({ ...prev, [job.job_id]: true }));
+    setErrorByJobId((prev) => {
+      if (!prev[job.job_id]) return prev;
+      const next = { ...prev };
+      delete next[job.job_id];
+      return next;
+    });
     try {
       await insurerAutomationApi.submitOtp(job.job_id, { challenge_id: cid, code });
+      const remaining = sortedPendingJobs.filter((item) => item.job_id !== job.job_id).length;
       setCodes((prev) => {
         const next = { ...prev };
         delete next[job.job_id];
         return next;
       });
+      if (remaining > 0) {
+        setOtpDialogOpen(true);
+        setReflectionToast({
+          open: true,
+          message: `${job.insurer_name || job.insurer_code} (${job.customer_name}) 인증번호를 전달했습니다. 남은 ${remaining}건을 이어서 입력해 주세요.`,
+        });
+      }
       notifyInsurerJobsChanged();
       await fetchPending();
     } catch (err) {
-      setErrorMsg(extractAutomationError(err));
+      setErrorByJobId((prev) => ({
+        ...prev,
+        [job.job_id]: extractAutomationError(err),
+      }));
     } finally {
-      setSubmittingId("");
+      setSubmittingByJobId((prev) => {
+        const next = { ...prev };
+        delete next[job.job_id];
+        return next;
+      });
     }
   };
 
@@ -278,8 +347,11 @@ export default function GlobalInsurerOtpHost() {
     return null;
   }
 
-  const showOtpPill = pendingJobs.length > 0 && !otpDialogOpen;
+  const showOtpPill = sortedPendingJobs.length > 0 && !otpDialogOpen;
   const showActivePill = !showOtpPill && activeJobs.length > 0;
+  const otherActiveCount = Math.max(0, activeJobs.length - sortedPendingJobs.length);
+  const visibleFloatingJobs = sortedPendingJobs.slice(0, 3);
+  const extraFloatingCount = Math.max(0, sortedPendingJobs.length - visibleFloatingJobs.length);
 
   return (
     <>
@@ -293,22 +365,114 @@ export default function GlobalInsurerOtpHost() {
           }}
         >
           {showOtpPill ? (
-            <Button
-              variant="contained"
-              color="warning"
-              size="large"
-              startIcon={<SmsOutlinedIcon />}
-              onClick={() => setOtpDialogOpen(true)}
+            <Paper
+              elevation={8}
               sx={{
-                fontWeight: 800,
-                borderRadius: 99,
-                px: 2.5,
-                py: 1.25,
-                boxShadow: 6,
+                p: 1.5,
+                borderRadius: 3,
+                border: "2px solid",
+                borderColor: "warning.main",
+                bgcolor: "#FFFBEB",
+                width: { xs: "calc(100vw - 32px)", sm: 360 },
+                maxWidth: 380,
               }}
             >
-              SMS 인증번호 입력 대기 ({pendingJobs.length}건)
-            </Button>
+              <Stack spacing={1}>
+                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+                  <Stack direction="row" spacing={0.75} alignItems="center">
+                    <SmsOutlinedIcon color="warning" fontSize="small" />
+                    <Typography variant="subtitle2" fontWeight={850}>
+                      인증번호 입력 대기 ({sortedPendingJobs.length}건)
+                    </Typography>
+                  </Stack>
+                  {extraFloatingCount > 0 && (
+                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                      외 {extraFloatingCount}건
+                    </Typography>
+                  )}
+                </Stack>
+
+                <Stack spacing={0.75}>
+                  {visibleFloatingJobs.map((job) => {
+                    const sec = remainingSeconds(job?.otp_challenge?.expires_at, nowMs);
+                    const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+                    const ss = String(sec % 60).padStart(2, "0");
+                    return (
+                      <Paper
+                        key={job.job_id}
+                        variant="outlined"
+                        onClick={() => {
+                          setFocusedJobId(job.job_id);
+                          setOtpDialogOpen(true);
+                          setFoldedToastOpen(false);
+                        }}
+                        sx={{
+                          px: 1.25,
+                          py: 0.75,
+                          borderRadius: 2,
+                          bgcolor: "#fff",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 1,
+                          "&:hover": { borderColor: "warning.main", bgcolor: "#FEF3C7" },
+                        }}
+                      >
+                        <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minWidth: 0 }}>
+                          <InsurerLogoBadge
+                            logo={directoryByCode[job.insurer_code]?.logo}
+                            code={job.insurer_code}
+                            name={job.insurer_name}
+                            size="xs"
+                          />
+                          <Typography variant="caption" fontWeight={750} noWrap>
+                            {job.insurer_name || job.insurer_code} · {job.customer_name}
+                          </Typography>
+                        </Stack>
+                        <Chip
+                          size="small"
+                          color={sec <= 30 ? "error" : "warning"}
+                          label={`${mm}:${ss}`}
+                          sx={{ fontWeight: 800, height: 20, fontSize: "0.7rem" }}
+                        />
+                      </Paper>
+                    );
+                  })}
+                </Stack>
+
+                <Button
+                  fullWidth
+                  variant="contained"
+                  color="warning"
+                  size="medium"
+                  startIcon={<SmsOutlinedIcon />}
+                  onClick={() => {
+                    setFocusedJobId("");
+                    setOtpDialogOpen(true);
+                    setFoldedToastOpen(false);
+                  }}
+                  sx={{ fontWeight: 800, borderRadius: 2 }}
+                >
+                  {sortedPendingJobs.length > 1
+                    ? `인증번호 입력창 다시 열기 (${sortedPendingJobs.length}건)`
+                    : "인증번호 입력창 다시 열기"}
+                </Button>
+
+                {otherActiveCount > 0 && (
+                  <Button
+                    fullWidth
+                    size="small"
+                    variant="text"
+                    color="inherit"
+                    onClick={() => setProgressDialogOpen(true)}
+                    sx={{ fontWeight: 700, color: "text.secondary" }}
+                  >
+                    진행중 {otherActiveCount}건 함께 보기
+                  </Button>
+                )}
+              </Stack>
+            </Paper>
           ) : (
             <Button
               variant="contained"
@@ -377,9 +541,27 @@ export default function GlobalInsurerOtpHost() {
                       </Stack>
                       <Chip size="small" label={meta.label} color={meta.color} />
                     </Stack>
-                    <Typography variant="body2" color="text.secondary">
-                      {getCustomerFriendlyJobMessage(job)}
-                    </Typography>
+                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1}>
+                      <Typography variant="body2" color="text.secondary">
+                        {getCustomerFriendlyJobMessage(job)}
+                      </Typography>
+                      {job.status === "WAITING_OTP" && job.otp_challenge?.status === "PENDING" && (
+                        <Button
+                          size="small"
+                          variant="contained"
+                          color="warning"
+                          startIcon={<SmsOutlinedIcon />}
+                          onClick={() => {
+                            setProgressDialogOpen(false);
+                            setFocusedJobId(job.job_id);
+                            setOtpDialogOpen(true);
+                            setFoldedToastOpen(false);
+                          }}
+                        >
+                          인증번호 입력
+                        </Button>
+                      )}
+                    </Stack>
                   </Stack>
                 </Paper>
               );
@@ -404,7 +586,13 @@ export default function GlobalInsurerOtpHost() {
       {/* SMS OTP input dialog (auto-opens only after SMS dispatch is confirmed) */}
       <Dialog
         open={otpDialogOpen}
-        onClose={() => setOtpDialogOpen(false)}
+        onClose={(_event, reason) => {
+          if (reason === "backdropClick") return;
+          setOtpDialogOpen(false);
+          if (pendingJobs.length > 0) {
+            setFoldedToastOpen(true);
+          }
+        }}
         maxWidth="sm"
         fullWidth
       >
@@ -417,7 +605,7 @@ export default function GlobalInsurerOtpHost() {
             <Chip
               size="small"
               color="warning"
-              label={`${pendingJobs.length}건 대기중`}
+              label={`${sortedPendingJobs.length}건 대기중`}
               sx={{ fontWeight: 800 }}
             />
           </Stack>
@@ -427,20 +615,32 @@ export default function GlobalInsurerOtpHost() {
             <Typography variant="body2" color="text.secondary">
               보험사 SMS 발송이 확인되어 인증번호 입력창이 자동으로 열렸습니다. 입력 후에는 다른 업무를 계속 보셔도 되며, 팩스 반영·등록이 완료되면 다시 팝업으로 알려드립니다.
             </Typography>
-            {errorMsg && <Alert severity="error">{errorMsg}</Alert>}
-            {pendingJobs.map((job) => {
+            {sortedPendingJobs.map((job, idx) => {
               const challenge = job.otp_challenge;
               const leftSec = remainingSeconds(challenge?.expires_at, nowMs);
               const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
               const ss = String(leftSec % 60).padStart(2, "0");
               const codeVal = codes[job.job_id] || "";
-              const isSending = submittingId === job.job_id;
+              const isSending = Boolean(submittingByJobId[job.job_id]);
+              const jobError = errorByJobId[job.job_id] || "";
+              const isFocused = sortedPendingJobs.length > 1 && focusedJobId === job.job_id;
 
               return (
                 <Paper
                   key={job.job_id}
+                  ref={(el) => {
+                    if (el) cardRefs.current[job.job_id] = el;
+                    else delete cardRefs.current[job.job_id];
+                  }}
                   variant="outlined"
-                  sx={{ p: 2, borderRadius: 2.5, bgcolor: "#FFFBEB", borderColor: "warning.main" }}
+                  sx={{
+                    p: 2,
+                    borderRadius: 2.5,
+                    bgcolor: "#FFFBEB",
+                    borderColor: isFocused ? "warning.dark" : "warning.main",
+                    borderWidth: isFocused ? 2 : 1,
+                    boxShadow: isFocused ? 4 : 0,
+                  }}
                 >
                   <Stack spacing={1.5}>
                     <Stack
@@ -452,6 +652,14 @@ export default function GlobalInsurerOtpHost() {
                       useFlexGap
                     >
                       <Stack direction="row" spacing={1} alignItems="center">
+                        {sortedPendingJobs.length > 1 && (
+                          <Chip
+                            size="small"
+                            color={isFocused ? "warning" : "default"}
+                            label={`${idx + 1} / ${sortedPendingJobs.length}`}
+                            sx={{ fontWeight: 800, height: 22 }}
+                          />
+                        )}
                         <InsurerLogoBadge
                           logo={directoryByCode[job.insurer_code]?.logo}
                           code={job.insurer_code}
@@ -459,7 +667,7 @@ export default function GlobalInsurerOtpHost() {
                           size="sm"
                         />
                         <Typography variant="subtitle2" fontWeight={800}>
-                          {job.customer_name} ({job.customer_rrn_masked})
+                          {job.insurer_name || job.insurer_code} · {job.customer_name} ({job.customer_rrn_masked})
                         </Typography>
                       </Stack>
                       <Chip
@@ -473,9 +681,23 @@ export default function GlobalInsurerOtpHost() {
                       {challenge?.prompt || "보험사 휴대폰 SMS 인증번호 6자리를 입력해 주세요."}
                     </Typography>
 
+                    {jobError && <Alert severity="error">{jobError}</Alert>}
+                    {leftSec === 0 && (
+                      <Alert severity="error">
+                        입력 시간이 만료되었습니다.
+                        {sortedPendingJobs.length > 1 ? " 다른 대기 건은 계속 입력할 수 있습니다." : " 필요 시 현황에서 다시 신청해 주세요."}
+                      </Alert>
+                    )}
+
                     <Stack direction="row" spacing={1} alignItems="center">
                       <TextField
-                        autoFocus={pendingJobs.length === 1}
+                        inputRef={(el) => {
+                          if (el) inputRefs.current[job.job_id] = el;
+                          else delete inputRefs.current[job.job_id];
+                        }}
+                        autoFocus={
+                          focusedJobId ? focusedJobId === job.job_id : idx === 0 && sortedPendingJobs.length === 1
+                        }
                         fullWidth
                         size="small"
                         label="인증번호"
@@ -513,7 +735,16 @@ export default function GlobalInsurerOtpHost() {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOtpDialogOpen(false)}>잠시 접기 (우측 하단 버튼으로 다시 열기)</Button>
+          <Button
+            onClick={() => {
+              setOtpDialogOpen(false);
+              if (pendingJobs.length > 0) {
+                setFoldedToastOpen(true);
+              }
+            }}
+          >
+            잠시 접기 (우측 하단 버튼으로 다시 열기)
+          </Button>
         </DialogActions>
       </Dialog>
 
@@ -614,6 +845,20 @@ export default function GlobalInsurerOtpHost() {
           onClose={() => setReflectionToast((prev) => ({ ...prev, open: false }))}
         >
           {reflectionToast.message}
+        </Alert>
+      </Snackbar>
+      <Snackbar
+        open={foldedToastOpen}
+        autoHideDuration={4500}
+        onClose={() => setFoldedToastOpen(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity="warning"
+          variant="filled"
+          onClose={() => setFoldedToastOpen(false)}
+        >
+          인증번호 입력창이 접혔습니다. 화면 하단의 [인증번호 입력창 다시 열기] 버튼으로 언제든 다시 열 수 있습니다.
         </Alert>
       </Snackbar>
     </>

@@ -294,6 +294,18 @@ export function notifyInsurerJobsChanged() {
   }
 }
 
+export const INSURER_OPEN_OTP_DIALOG_EVENT = "bojogae:insurer-open-otp-dialog";
+
+export function requestOpenInsurerOtpDialog(jobId = "") {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(INSURER_OPEN_OTP_DIALOG_EVENT, {
+        detail: { jobId: jobId || "" },
+      })
+    );
+  }
+}
+
 export const insurerAutomationApi = {
   listInsurers: () =>
     api.get("/api/v1/insurer-automation/insurers").then((r) => r.data.items || []),
