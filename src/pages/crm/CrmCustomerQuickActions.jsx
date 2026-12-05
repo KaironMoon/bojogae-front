@@ -278,7 +278,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
                       type="button"
                       size="small"
                       variant="text"
-                      sx={{ py: 0, minHeight: 24, fontSize: 11, fontWeight: 800 }}
+                      sx={{ py: 0, minHeight: 24, fontSize: 12, fontWeight: 800 }}
                       onClick={() =>
                         setLocation({ ...emptyLocation(), ...customer.location })
                       }

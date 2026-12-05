@@ -201,9 +201,7 @@ const router = createBrowserRouter([
             element: <AdminRoute />,
             children: [
               { path: "/insurer-registration", element: <Navigate to="/insurer-registration/apply" replace /> },
-              { path: "/insurer-registration/apply", element: <LazyPage><InsurerRegistrationPage section="apply" /></LazyPage> },
-              { path: "/insurer-registration/history", element: <LazyPage><InsurerRegistrationPage section="history" /></LazyPage> },
-              { path: "/insurer-registration/accounts", element: <LazyPage><InsurerRegistrationPage section="accounts" /></LazyPage> },
+              { path: "/insurer-registration/:section", element: <LazyPage><InsurerRegistrationPage /></LazyPage> },
             ],
           },
           { path: "/assistant", element: <LazyPage><AssistantPage /></LazyPage> },

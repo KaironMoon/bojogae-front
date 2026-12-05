@@ -1,6 +1,34 @@
 import apiCaller from "@/services/api-caller";
 
+const DIRECTORY_CACHE_TTL_MS = 5 * 60 * 1000;
+let defaultDirectoryCache = null;
+let defaultDirectoryPromise = null;
+
+export function invalidateInsurersCache() {
+  defaultDirectoryCache = null;
+  defaultDirectoryPromise = null;
+}
+
 export async function getInsurers(query, signal, kind = "all") {
+  const normalizedQuery = String(query || "").trim();
+  if (!normalizedQuery && kind === "all" && !signal) {
+    const now = Date.now();
+    if (defaultDirectoryCache && now - defaultDirectoryCache.fetchedAt < DIRECTORY_CACHE_TTL_MS) {
+      return defaultDirectoryCache.data;
+    }
+    if (!defaultDirectoryPromise) {
+      defaultDirectoryPromise = apiCaller
+        .get("/api/v1/insurers", { q: "" })
+        .then((res) => {
+          defaultDirectoryCache = { fetchedAt: Date.now(), data: res.data };
+          return res.data;
+        })
+        .finally(() => {
+          defaultDirectoryPromise = null;
+        });
+    }
+    return defaultDirectoryPromise;
+  }
   return (await apiCaller.get("/api/v1/insurers", { q: query, ...(kind !== "all" ? { kind } : {}) }, { signal })).data;
 }
 
@@ -17,7 +45,9 @@ export async function getAdminInsurers() {
 }
 
 export async function saveInsurer(insurer) {
-  return (await apiCaller.put(`/api/v1/admin/insurers/${insurer.id}`, insurer)).data;
+  const data = (await apiCaller.put(`/api/v1/admin/insurers/${insurer.id}`, insurer)).data;
+  invalidateInsurersCache();
+  return data;
 }
 
 export function insurerError(error) {

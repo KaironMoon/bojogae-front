@@ -31,14 +31,14 @@ export function PlanHgaConsultationSyncBadge({ item, canUsePlanHga = false, onSy
   if (!canUsePlanHga || !item) return null;
   if (item.planhga_synced_at) {
     return (
-      <span style={{ fontSize: 11, fontWeight: 700, color: "#006E43" }}>
+      <span style={{ fontSize: 12, fontWeight: 700, color: "#006E43" }}>
         PlanHGA 동기화됨{item.planhga_business_status_nm ? ` (${item.planhga_business_status_nm})` : ""}
       </span>
     );
   }
   if (item.planhga_source) {
     return (
-      <span style={{ fontSize: 11, fontWeight: 700, color: "#2563EB" }}>
+      <span style={{ fontSize: 12, fontWeight: 700, color: "#2563EB" }}>
         PlanHGA 불러옴{item.planhga_business_status_nm ? ` (${item.planhga_business_status_nm})` : ""}
       </span>
     );
@@ -46,13 +46,13 @@ export function PlanHgaConsultationSyncBadge({ item, canUsePlanHga = false, onSy
   if (item.planhga_sync_error) {
     return (
       <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: "#B91C1C" }}>PlanHGA 동기화 실패</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: "#B91C1C" }}>PlanHGA 동기화 실패</span>
         {onSync && (
           <Button
             size="small"
             color="error"
             variant="outlined"
-            sx={{ py: 0, px: 1, minHeight: 22, fontSize: 11, fontWeight: 700 }}
+            sx={{ py: 0, px: 1, minHeight: 24, fontSize: 12, fontWeight: 700 }}
             onClick={() => onSync(item)}
           >
             다시 동기화
@@ -66,7 +66,7 @@ export function PlanHgaConsultationSyncBadge({ item, canUsePlanHga = false, onSy
     <Button
       size="small"
       variant="text"
-      sx={{ py: 0, px: 0.75, minHeight: 22, fontSize: 11, fontWeight: 700 }}
+      sx={{ py: 0, px: 0.75, minHeight: 24, fontSize: 12, fontWeight: 700 }}
       onClick={() => onSync(item)}
     >
       PlanHGA 동기화

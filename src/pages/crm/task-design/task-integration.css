@@ -12,9 +12,9 @@
 .task-design.task-modal.MuiDialog-paper.MuiPaper-rounded{width:calc(100% - 32px);max-width:672px;margin:16px;border:0;border-radius:24px;box-shadow:none;background:#fff;line-height:1.5;max-height:92dvh;padding:0;overflow:hidden}
 .task-design.task-modal>form{min-height:0}
 .task-design.task-drawer.MuiDrawer-paper{width:min(576px,100%);border:0;padding:0;background:#fff;line-height:1.5}
-.task-design.task-confirm.MuiDialog-paper{border-radius:24px;border:0;padding:0;background:#fff;font-size:13px;line-height:1.6}
+.task-design.task-confirm.MuiDialog-paper{border-radius:24px;border:0;padding:0;background:#fff;font-size:14px;line-height:1.6}
 .task-design.task-confirm>h2{padding:16px 24px;background:#121314;color:#fff;font-weight:900;font-size:16px}
-.task-design .reg-input{border:1.5px solid #d1d6db;font-size:12px;line-height:1.5}
+.task-design .reg-input{border:1.5px solid #d1d6db;font-size:13px;line-height:1.5}
 .task-design .task-filter-active{background:#121314!important;color:#fff!important;border-color:#121314!important}
 .task-design #typeBtn_ALL:not([aria-pressed="true"]),.task-design #evFilter_ALL:not([aria-pressed="true"]){background:#f4f6f8;color:#334155}
 .task-design [id^="scopeCard_"]{text-align:left}
@@ -22,13 +22,13 @@
 .task-design #scopeCard_TODAY:not([aria-pressed="true"]){border:1px solid #e6eaee;background:#f8fafc}
 .task-design .task-location{padding:16px;border:1px solid #e6eaee;background:#f8fafc;border-radius:16px;margin-top:16px;display:flex;flex-direction:column;gap:10px}
 .task-design .task-location-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.task-design .task-location-head strong{font-size:12px;font-weight:800;color:#121314}
+.task-design .task-location-head strong{font-size:13px;font-weight:800;color:#121314}
 .task-design .task-location .customer-ref-field{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.task-design .task-location .customer-ref-field>span{font-size:11px;font-weight:700;color:#4e5968}
-.task-design .task-location .customer-ref-field>input{width:100%;height:40px;padding:0 12px;border:1px solid #d1d6db;border-radius:10px;background:#fff;color:#121314;font-size:13px;font-weight:600}
+.task-design .task-location .customer-ref-field>span{font-size:12px;font-weight:700;color:#4e5968}
+.task-design .task-location .customer-ref-field>input{width:100%;height:40px;padding:0 12px;border:1px solid #d1d6db;border-radius:10px;background:#fff;color:#121314;font-size:14px;font-weight:600}
 .task-design .task-location .customer-ref-field>input:focus{outline:none;border-color:#03c75a}
-.task-design .task-location .customer-ref-field>small{font-size:11px;color:#64748b;line-height:1.4}
-.task-design .task-location .MuiButton-root{height:38px;padding:0 14px;border:1px solid #d1d6db;border-radius:10px;background:#fff;color:#121314;font-size:12px;font-weight:800;white-space:nowrap}
+.task-design .task-location .customer-ref-field>small{font-size:12px;color:#64748b;line-height:1.4}
+.task-design .task-location .MuiButton-root{height:38px;padding:0 14px;border:1px solid #d1d6db;border-radius:10px;background:#fff;color:#121314;font-size:13px;font-weight:800;white-space:nowrap}
 .task-design .task-location .MuiButton-root:hover{background:#ecfdf5;border-color:#03c75a;color:#065f46}
 .task-design .task-location-head .MuiButton-root{height:30px;padding:0 10px;background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
 .task-design button:focus-visible{outline:2px solid #03c75a;outline-offset:2px}
@@ -40,5 +40,5 @@
 
 .task-design .ns-card.bg-gradient-to-br{background:linear-gradient(135deg,#ecfdf5,#f8fafc,#f5f3ff);border-color:rgb(3 199 90 / .35)}
 .task-design .ns-card.border-2{border:2px solid rgb(3 199 90 / .4)}
-.task-design .task-pagination{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px;font-size:12px;font-weight:800}
+.task-design .task-pagination{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px;font-size:13px;font-weight:800}
 .task-design .task-pagination button{padding:8px 16px;border:1px solid #d1d6db;border-radius:12px;background:#fff}

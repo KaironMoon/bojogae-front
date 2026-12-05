@@ -60,6 +60,8 @@ export default function InsurerLogoBadge({ logo, insurer, code, name, size = "md
           component="img"
           src={logoSrc}
           alt={`${label} 로고`}
+          loading="lazy"
+          decoding="async"
           onError={() => setFailedPath(logoSrc)}
           sx={{
             width: "100%",

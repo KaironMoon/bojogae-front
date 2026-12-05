@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
@@ -42,8 +42,8 @@ import {
   useMediaQuery,
 } from "@mui/material";
 
+import { useAuth } from "@/auth/AuthContext";
 import { AdminPageContainer, AdminPageHeader } from "@/pages/admin/components/AdminPageShell";
-import ClaimPdfPreview from "@/pages/claims/ClaimPdfPreview";
 import SignaturePad from "@/pages/claims/SignaturePad";
 import {
   ACQUIRE_PATHS,
@@ -63,11 +63,35 @@ import {
 } from "@/services/insurer-automation-service";
 import { getInsurers } from "@/services/insurer-service";
 import ActiveOtpBanner from "./ActiveOtpBanner";
-import AddressSearchDialog from "./AddressSearchDialog";
-import CrmCustomerPickerDialog from "./CrmCustomerPickerDialog";
 import InsurerLogoBadge from "./InsurerLogoBadge";
-import InsurerOccupationSearchDialog from "./InsurerOccupationSearchDialog";
 import MultiInsurerOccupationSelector from "./MultiInsurerOccupationSelector";
+
+const ClaimPdfPreview = lazy(() => import("@/pages/claims/ClaimPdfPreview"));
+const AddressSearchDialog = lazy(() => import("./AddressSearchDialog"));
+const CrmCustomerPickerDialog = lazy(() => import("./CrmCustomerPickerDialog"));
+const InsurerOccupationSearchDialog = lazy(() => import("./InsurerOccupationSearchDialog"));
+
+let insurerAutomationPageCache = {
+  userId: null,
+  insurers: null,
+  accounts: null,
+  jobs: null,
+  directoryItems: null,
+};
+
+function getAutomationCacheForUser(userId) {
+  const normalizedId = userId || null;
+  if (insurerAutomationPageCache.userId !== normalizedId) {
+    insurerAutomationPageCache = {
+      userId: normalizedId,
+      insurers: null,
+      accounts: null,
+      jobs: null,
+      directoryItems: null,
+    };
+  }
+  return insurerAutomationPageCache;
+}
 
 const DEFAULT_OCCUPATION_BY_INSURER = {
   KB_INSURE: {
@@ -245,21 +269,37 @@ function formatDateTime(iso) {
   });
 }
 
-export default function InsurerRegistrationPage({ section = "apply" }) {
+export default function InsurerRegistrationPage({ section: sectionProp = "apply" }) {
   const navigate = useNavigate();
+  const { section: routeSection } = useParams();
+  const { user } = useAuth();
+  const userId = user?.id || null;
+  const cachedData = getAutomationCacheForUser(userId);
+  const section =
+    routeSection === "apply" || routeSection === "history" || routeSection === "accounts"
+      ? routeSection
+      : sectionProp;
+
+  useEffect(() => {
+    if (routeSection && !["apply", "history", "accounts"].includes(routeSection)) {
+      navigate("/insurer-registration/apply", { replace: true });
+    }
+  }, [routeSection, navigate]);
+
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("md"));
   const [applyStep, setApplyStep] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !(cachedData.insurers && cachedData.accounts));
+  const [jobsLoading, setJobsLoading] = useState(() => !cachedData.jobs);
   const [faxReceipt, setFaxReceipt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [submittingOtpIds, setSubmittingOtpIds] = useState({});
   const [schemaNotice, setSchemaNotice] = useState("");
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
 
-  const [insurers, setInsurers] = useState([]);
-  const [directoryItems, setDirectoryItems] = useState([]);
-  const [accounts, setAccounts] = useState([]);
-  const [jobs, setJobs] = useState([]);
+  const [insurers, setInsurers] = useState(() => cachedData.insurers || []);
+  const [directoryItems, setDirectoryItems] = useState(() => cachedData.directoryItems || []);
+  const [accounts, setAccounts] = useState(() => cachedData.accounts || []);
+  const [jobs, setJobs] = useState(() => cachedData.jobs || []);
 
   // Apply form state (up to 3 insurers simultaneously, mirroring INSUAI)
   const [selectedInsurers, setSelectedInsurers] = useState(["KB_INSURE"]);
@@ -312,19 +352,19 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
     setToast({ open: true, severity, message });
   }, []);
 
-  const loadAll = useCallback(async ({ silent = false } = {}) => {
-    if (!silent) setLoading(true);
+  const loadCore = useCallback(async ({ silent = false, force = false } = {}) => {
+    const cache = getAutomationCacheForUser(userId);
+    const hasCoreCache = Boolean(cache.insurers && cache.accounts);
+    if (!silent && !hasCoreCache) setLoading(true);
     try {
-      const [catalogRes, accountsRes, jobsRes, directoryRes] = await Promise.all([
-        insurerAutomationApi.listInsurers(),
+      const [catalogRes, accountsRes] = await Promise.all([
+        !force && cache.insurers ? Promise.resolve(cache.insurers) : insurerAutomationApi.listInsurers(),
         insurerAutomationApi.listAccounts(),
-        insurerAutomationApi.listJobs({ limit: 100 }),
-        getInsurers("").catch(() => ({ items: [] })),
       ]);
+      cache.insurers = catalogRes;
+      cache.accounts = accountsRes;
       setInsurers(catalogRes);
       setAccounts(accountsRes);
-      setJobs(jobsRes);
-      setDirectoryItems(directoryRes?.items || []);
       setSchemaNotice("");
     } catch (error) {
       const msg = extractAutomationError(error);
@@ -336,11 +376,56 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [notify]);
+  }, [notify, userId]);
+
+  const loadJobs = useCallback(async ({ silent = false } = {}) => {
+    const cache = getAutomationCacheForUser(userId);
+    if (!silent && !cache.jobs) setJobsLoading(true);
+    try {
+      const jobsRes = await insurerAutomationApi.listJobs({ limit: 50 });
+      cache.jobs = jobsRes;
+      setJobs(jobsRes);
+    } catch (error) {
+      const msg = extractAutomationError(error);
+      if (error?.response?.status === 503) {
+        setSchemaNotice(msg);
+      } else if (!silent) {
+        notify("error", msg);
+      }
+    } finally {
+      setJobsLoading(false);
+    }
+  }, [notify, userId]);
+
+  const loadDirectory = useCallback(async () => {
+    const cache = getAutomationCacheForUser(userId);
+    if (cache.directoryItems && cache.directoryItems.length > 0) return;
+    try {
+      const directoryRes = await getInsurers("");
+      const items = directoryRes?.items || [];
+      cache.directoryItems = items;
+      setDirectoryItems(items);
+    } catch {
+      // 디렉터리 로고/CI 색상은 로컬 맵 폴백이 있으므로 비차단 처리
+    }
+  }, [userId]);
+
+  const loadAll = useCallback(async ({ silent = false, forceCatalog = false } = {}) => {
+    loadDirectory();
+    await Promise.all([
+      loadCore({ silent, force: forceCatalog }),
+      loadJobs({ silent }),
+    ]);
+  }, [loadCore, loadJobs, loadDirectory]);
 
   useEffect(() => {
-    loadAll();
-  }, [loadAll]);
+    const cache = getAutomationCacheForUser(userId);
+    const hasCore = Boolean(cache.insurers && cache.accounts);
+    const hasJobs = Boolean(cache.jobs);
+    loadDirectory();
+    loadCore({ silent: hasCore });
+    loadJobs({ silent: hasJobs });
+  }, [userId, loadDirectory, loadCore, loadJobs]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -357,18 +442,24 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
     if (!hasActiveJobs && section !== "history") return undefined;
     const intervalMs = hasActiveJobs ? 3000 : 12000;
     const timer = setInterval(() => {
-      loadAll({ silent: true });
+      loadJobs({ silent: true });
+      if (section === "accounts") {
+        loadCore({ silent: true });
+      }
     }, intervalMs);
     return () => clearInterval(timer);
-  }, [hasActiveJobs, section, loadAll]);
+  }, [hasActiveJobs, section, loadJobs, loadCore]);
 
   useEffect(() => {
     const onChanged = () => {
-      loadAll({ silent: true });
+      loadJobs({ silent: true });
+      if (section === "accounts") {
+        loadCore({ silent: true });
+      }
     };
     window.addEventListener(INSURER_JOBS_CHANGED_EVENT, onChanged);
     return () => window.removeEventListener(INSURER_JOBS_CHANGED_EVENT, onChanged);
-  }, [loadAll]);
+  }, [loadJobs, loadCore, section]);
 
   const directoryByCode = useMemo(() => {
     const byId = {};
@@ -860,7 +951,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
             variant="outlined"
             size={isMobile ? "small" : "medium"}
             startIcon={<RefreshOutlinedIcon />}
-            onClick={() => loadAll()}
+            onClick={() => loadAll({ forceCatalog: true })}
             disabled={loading || busy}
           >
             새로고침
@@ -1802,7 +1893,14 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                 </Stack>
               </Paper>
 
-              {filteredJobs.length === 0 ? (
+              {jobsLoading && jobs.length === 0 ? (
+                <Paper variant="outlined" sx={{ p: 5, textAlign: "center", borderRadius: 3 }}>
+                  <CircularProgress size={28} />
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+                    고객등록 현황을 불러오는 중입니다...
+                  </Typography>
+                </Paper>
+              ) : filteredJobs.length === 0 ? (
                 <Paper variant="outlined" sx={{ p: { xs: 3.5, sm: 5 }, textAlign: "center", borderRadius: 3 }}>
                   <FactCheckOutlinedIcon color="disabled" sx={{ fontSize: 42, mb: 1 }} />
                   <Typography variant="subtitle1" fontWeight={700}>
@@ -2281,8 +2379,10 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
         </DialogActions>
       </Dialog>
 
-      <CrmCustomerPickerDialog
-        open={customerPickerOpen}
+      <Suspense fallback={null}>
+        {customerPickerOpen && (
+          <CrmCustomerPickerDialog
+            open={customerPickerOpen}
         onClose={() => setCustomerPickerOpen(false)}
         onSelect={async (detail) => {
           const {
@@ -2379,13 +2479,15 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                   // CRM 직업 자동 매칭 실패 시 기본/힌트 값 유지
                 }
               })
-            );
-          }
-        }}
-      />
+              );
+            }
+          }}
+        />
+        )}
 
-      <InsurerOccupationSearchDialog
-        open={Boolean(occupationDialogInsurerCode)}
+        {Boolean(occupationDialogInsurerCode) && (
+          <InsurerOccupationSearchDialog
+            open={Boolean(occupationDialogInsurerCode)}
         insurer={insurers.find((i) => i.code === occupationDialogInsurerCode) || null}
         directoryLogo={directoryByCode[occupationDialogInsurerCode]?.logo}
         initialQuery={sharedOccupationQuery || crmOccupationHint || ""}
@@ -2402,12 +2504,14 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
             injury_grade: item.injury_grade || "",
             category_major: item.category_major || "",
           });
-          setOccupationDialogInsurerCode(null);
-        }}
-      />
+            setOccupationDialogInsurerCode(null);
+          }}
+        />
+        )}
 
-      <AddressSearchDialog
-        open={addressSearchOpen}
+        {addressSearchOpen && (
+          <AddressSearchDialog
+            open={addressSearchOpen}
         onClose={() => setAddressSearchOpen(false)}
         onSelect={({ address_base, building_name, postal_code }) => {
           setCustomerForm((prev) => ({
@@ -2421,11 +2525,17 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
           notify("success", "도로명 주소를 입력했습니다. 동·호수 등 상세 주소를 확인해 주세요.");
         }}
       />
+        )}
+      </Suspense>
 
       <Dialog open={Boolean(faxReceipt)} onClose={() => setFaxReceipt(null)} fullWidth maxWidth="md" fullScreen={isMobile}>
         <DialogTitle>{faxReceipt?.name}</DialogTitle>
         <DialogContent>
-          {faxReceipt && <ClaimPdfPreview blob={faxReceipt.blob} name={faxReceipt.name} />}
+          {faxReceipt && (
+            <Suspense fallback={<Box sx={{ p: 4, textAlign: "center" }}><CircularProgress size={28} /></Box>}>
+              <ClaimPdfPreview blob={faxReceipt.blob} name={faxReceipt.name} />
+            </Suspense>
+          )}
         </DialogContent>
         <DialogActions><Button onClick={() => setFaxReceipt(null)}>닫기</Button></DialogActions>
       </Dialog>

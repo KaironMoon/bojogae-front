@@ -80,7 +80,7 @@ export function PlanHgaBetaBadge() {
         px: "6px",
         py: "1px",
         borderRadius: "6px",
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: 800,
         lineHeight: 1.4,
         letterSpacing: "0.04em",

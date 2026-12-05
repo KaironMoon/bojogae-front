@@ -749,12 +749,12 @@ function CustomerInfoTile({ label, value, fullWidth = false }) {
         gridColumn: fullWidth ? "1 / -1" : undefined,
       }}
     >
-      <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: "#64748B", mb: 0.4 }}>
+      <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: "#64748B", mb: 0.4 }}>
         {label}
       </Typography>
       <Typography
         sx={{
-          fontSize: hasValue ? 14 : 13,
+          fontSize: hasValue ? 14.5 : 13.5,
           fontWeight: hasValue ? 750 : 500,
           color: hasValue ? "#121314" : "#94A3B8",
           lineHeight: 1.45,
@@ -1057,7 +1057,7 @@ export function CustomerDetailPage() {
                       </Button>
                     )}
                   </div>
-                  <Typography sx={{ fontSize: 12, fontWeight: 800, color: "#4E5968", mb: 1 }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 800, color: "#4E5968", mb: 1 }}>
                     기본 인적 · 유입 정보
                   </Typography>
                   <Box
@@ -1079,7 +1079,7 @@ export function CustomerDetailPage() {
                     ))}
                   </Box>
                   <Divider sx={{ my: 2, borderColor: "#F1F5F9" }} />
-                  <Typography sx={{ fontSize: 12, fontWeight: 800, color: "#4E5968", mb: 1 }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 800, color: "#4E5968", mb: 1 }}>
                     연락 · 방문 · 상담 참고
                   </Typography>
                   <Box
@@ -1108,12 +1108,12 @@ export function CustomerDetailPage() {
                       borderColor: c.memo ? "#FDE68A" : "#F1F5F9",
                     }}
                   >
-                    <Typography sx={{ fontSize: 12, fontWeight: 800, color: c.memo ? "#92400E" : "#64748B", mb: 0.5 }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 800, color: c.memo ? "#92400E" : "#64748B", mb: 0.5 }}>
                       메모
                     </Typography>
                     <Typography
                       sx={{
-                        fontSize: 13.5,
+                        fontSize: 14.5,
                         fontWeight: c.memo ? 600 : 500,
                         color: c.memo ? "#1E293B" : "#94A3B8",
                         lineHeight: 1.65,
@@ -1139,7 +1139,7 @@ export function CustomerDetailPage() {
                           borderColor: hasAnyMedical ? "#FED7AA" : "#F1F5F9",
                         }}
                       >
-                        <Typography sx={{ fontSize: 12, fontWeight: 800, color: hasAnyMedical ? "#9A3412" : "#64748B", mb: 0.75 }}>
+                        <Typography sx={{ fontSize: 13, fontWeight: 800, color: hasAnyMedical ? "#9A3412" : "#64748B", mb: 0.75 }}>
                           병력 · 복약 이력
                         </Typography>
                         <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 0.75 }}>
@@ -1150,8 +1150,8 @@ export function CustomerDetailPage() {
                                 size="small"
                                 label={`${opt.label} 복용`}
                                 sx={{
-                                  height: 22,
-                                  fontSize: 11,
+                                  height: 24,
+                                  fontSize: 12,
                                   fontWeight: 800,
                                   bgcolor: "#FEF3C7",
                                   color: "#92400E",
@@ -1164,8 +1164,8 @@ export function CustomerDetailPage() {
                               size="small"
                               label="고고당 복용약 없음"
                               sx={{
-                                height: 22,
-                                fontSize: 11,
+                                height: 24,
+                                fontSize: 12,
                                 fontWeight: 700,
                                 bgcolor: "#F1F5F9",
                                 color: "#64748B",
@@ -1175,7 +1175,7 @@ export function CustomerDetailPage() {
                         </Stack>
                         <Typography
                           sx={{
-                            fontSize: 13.5,
+                            fontSize: 14.5,
                             fontWeight: c.medical_history ? 600 : 500,
                             color: c.medical_history ? "#1E293B" : "#94A3B8",
                             lineHeight: 1.65,

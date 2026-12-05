@@ -322,7 +322,7 @@ function CrmTalkComposeDialogBody({
             <Typography sx={{ fontWeight: 900, fontSize: 15.5, color: "#FFFFFF" }} noWrap>
               {heading}
             </Typography>
-            <Typography sx={{ fontSize: 11.5, color: "#94A3B8" }} noWrap>
+            <Typography sx={{ fontSize: 12.5, color: "#94A3B8" }} noWrap>
               보조개톡(PC 설치형) 전달 · 모바일 문자(SMS) · 문구 복사를 한곳에서 처리합니다.
             </Typography>
           </Box>
@@ -349,7 +349,7 @@ function CrmTalkComposeDialogBody({
           }}
         >
           <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1} sx={{ mb: resolvedRecipients.length ? 0.9 : 0 }}>
-            <Typography sx={{ fontSize: 12, fontWeight: 800, color: "#334155" }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 800, color: "#334155" }}>
               발송 대상 {resolvedRecipients.length ? `(${resolvedRecipients.length}명)` : ""}
             </Typography>
             {resolvedRecipients.length === 1 && primaryRecipient?.alias && (
@@ -361,7 +361,7 @@ function CrmTalkComposeDialogBody({
                 onClick={handleCopyAlias}
                 sx={{
                   height: 24,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 800,
                   bgcolor: "#FFFBEB",
                   color: "#B45309",
@@ -385,7 +385,7 @@ function CrmTalkComposeDialogBody({
                     .join(" ")}
                   sx={{
                     height: 24,
-                    fontSize: 11.5,
+                    fontSize: 12.5,
                     fontWeight: 700,
                     bgcolor: "#F1F5F9",
                     color: "#1E293B",
@@ -396,17 +396,17 @@ function CrmTalkComposeDialogBody({
                 <Chip
                   size="small"
                   label={`외 ${resolvedRecipients.length - 8}명`}
-                  sx={{ height: 24, fontSize: 11.5, fontWeight: 700, bgcolor: "#ECFDF5", color: "#006E43" }}
+                  sx={{ height: 24, fontSize: 12.5, fontWeight: 700, bgcolor: "#ECFDF5", color: "#006E43" }}
                 />
               )}
             </Stack>
           ) : (
-            <Typography sx={{ fontSize: 12, color: "#64748B" }}>
+            <Typography sx={{ fontSize: 13, color: "#64748B" }}>
               연결된 고객 정보가 없습니다. 문구를 작성해 보조개톡에서 대상을 직접 선택해 발송할 수 있습니다.
             </Typography>
           )}
           {multiRecipient && (
-            <Typography sx={{ mt: 0.9, fontSize: 11.5, fontWeight: 600, color: "#006E43" }}>
+            <Typography sx={{ mt: 0.9, fontSize: 12.5, fontWeight: 600, color: "#006E43" }}>
               여러 고객 대상 발송 시 <code style={{ fontWeight: 800 }}>[[[이름]]]</code> 태그는 보조개톡에서 각 고객 실명으로 자동 치환됩니다.
             </Typography>
           )}
@@ -432,7 +432,7 @@ function CrmTalkComposeDialogBody({
         >
           {presets.length > 0 && (
             <Box>
-              <Typography sx={{ fontSize: 11.5, fontWeight: 800, color: "#475569", mb: 0.75 }}>
+              <Typography sx={{ fontSize: 12.5, fontWeight: 800, color: "#475569", mb: 0.75 }}>
                 상황별 추천 문구
               </Typography>
               <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
@@ -444,8 +444,8 @@ function CrmTalkComposeDialogBody({
                     label={preset.label}
                     onClick={() => handlePresetClick(preset)}
                     sx={{
-                      height: 26,
-                      fontSize: 11.5,
+                      height: 28,
+                      fontSize: 12.5,
                       fontWeight: 700,
                       bgcolor: "#F8FAFC",
                       border: "1px solid #CBD5E1",
@@ -465,7 +465,7 @@ function CrmTalkComposeDialogBody({
             }}
           >
             <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span style={{ fontSize: 11.5, fontWeight: 800, color: "#475569" }}>
+              <span style={{ fontSize: 12.5, fontWeight: 800, color: "#475569" }}>
                 내 카톡 상용구 불러오기
               </span>
               <select
@@ -477,7 +477,7 @@ function CrmTalkComposeDialogBody({
                   borderRadius: "10px",
                   border: "1px solid #CBD5E1",
                   background: "#FFFFFF",
-                  fontSize: "12.5px",
+                  fontSize: "13.5px",
                   fontWeight: 700,
                   color: "#121314",
                 }}
@@ -494,7 +494,7 @@ function CrmTalkComposeDialogBody({
             </label>
 
             <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span style={{ fontSize: 11.5, fontWeight: 800, color: "#475569" }}>
+              <span style={{ fontSize: 12.5, fontWeight: 800, color: "#475569" }}>
                 내 카톡 서명 추가
               </span>
               <select
@@ -506,7 +506,7 @@ function CrmTalkComposeDialogBody({
                   borderRadius: "10px",
                   border: "1px solid #CBD5E1",
                   background: "#FFFFFF",
-                  fontSize: "12.5px",
+                  fontSize: "13.5px",
                   fontWeight: 700,
                   color: "#121314",
                 }}
@@ -537,12 +537,12 @@ function CrmTalkComposeDialogBody({
           }}
         >
           <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography sx={{ fontSize: 12, fontWeight: 800, color: "#334155" }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 800, color: "#334155" }}>
               발송 메시지 내용
             </Typography>
             <Typography
               sx={{
-                fontSize: 11.5,
+                fontSize: 12.5,
                 fontWeight: 700,
                 color: overLimit ? "#E11D48" : "#64748B",
               }}
@@ -563,7 +563,7 @@ function CrmTalkComposeDialogBody({
               "& .MuiOutlinedInput-root": {
                 borderRadius: "10px",
                 bgcolor: "#F8FAFC",
-                fontSize: 13.5,
+                fontSize: 14.5,
                 lineHeight: 1.65,
               },
             }}
@@ -578,10 +578,10 @@ function CrmTalkComposeDialogBody({
                 border: "1px dashed #CBD5E1",
               }}
             >
-              <Typography sx={{ fontSize: 11, fontWeight: 800, color: "#006E43", mb: 0.4 }}>
+              <Typography sx={{ fontSize: 12, fontWeight: 800, color: "#006E43", mb: 0.4 }}>
                 첨부될 서명 미리보기 · {selectedSignature.title}
               </Typography>
-              <Typography sx={{ fontSize: 12, color: "#334155", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
+              <Typography sx={{ fontSize: 13, color: "#334155", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
                 {selectedSignature.body}
               </Typography>
             </Box>
@@ -603,7 +603,7 @@ function CrmTalkComposeDialogBody({
                 />
               }
               label={
-                <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: "#334155" }}>
+                <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: "#334155" }}>
                   발송 내용을 상담 이력(메시지)으로 함께 기록
                 </Typography>
               }
@@ -612,7 +612,7 @@ function CrmTalkComposeDialogBody({
         </Box>
 
         <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
-          <Typography sx={{ fontSize: 11.5, color: "#64748B", fontWeight: 600 }}>
+          <Typography sx={{ fontSize: 12.5, color: "#64748B", fontWeight: 600 }}>
             PC에 설치된 보조개톡 작성창으로 문구가 전달되며, 모바일에서는 문자 앱 연결을 지원합니다.
           </Typography>
           <Button
@@ -620,7 +620,7 @@ function CrmTalkComposeDialogBody({
             to="/talk/download"
             size="small"
             variant="text"
-            sx={{ minWidth: 0, p: 0, fontSize: 12, fontWeight: 800, color: "#075A3E", textDecoration: "underline" }}
+            sx={{ minWidth: 0, p: 0, fontSize: 13, fontWeight: 800, color: "#075A3E", textDecoration: "underline" }}
           >
             설치형 보조개톡 다운로드
           </Button>
