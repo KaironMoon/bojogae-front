@@ -6,17 +6,20 @@ import router from "@/routers";
 import { AuthProvider } from "@/auth/AuthContext";
 import ImpersonationBanner from "@/auth/ImpersonationBanner";
 import MaintenanceBanner from "@/components/MaintenanceBanner";
+import AppErrorBoundary from "@/pages/error/AppErrorBoundary";
 import { lightTheme } from "@/styles/theme";
 
 function App() {
   return (
     <ThemeProvider theme={lightTheme}>
       <CssBaseline />
-      <AuthProvider>
-        <MaintenanceBanner />
-        <ImpersonationBanner />
-        <RouterProvider router={router} />
-      </AuthProvider>
+      <AppErrorBoundary>
+        <AuthProvider>
+          <MaintenanceBanner />
+          <ImpersonationBanner />
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </AppErrorBoundary>
     </ThemeProvider>
   );
 }
