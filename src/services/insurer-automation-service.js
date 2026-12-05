@@ -143,6 +143,17 @@ export function mapCrmCustomerToAutomationForm(detail) {
 }
 
 export const JOB_STATUS_META = {
+  QUEUED: { label: "접수 대기", color: "default" },
+  CLAIMED: { label: "진행 준비중", color: "info" },
+  RUNNING: { label: "등록 진행중", color: "primary" },
+  WAITING_OTP: { label: "인증번호 입력 필요", color: "warning" },
+  FAX_PENDING: { label: "동의서 발송중", color: "secondary" },
+  FAX_SENT: { label: "동의서 확인중", color: "info" },
+  COMPLETED: { label: "등록 완료", color: "success" },
+  FAILED: { label: "처리 실패", color: "error" },
+};
+
+export const ADMIN_JOB_STATUS_META = {
   QUEUED: { label: "대기열 등록", color: "default" },
   CLAIMED: { label: "워커 할당", color: "info" },
   RUNNING: { label: "자동화 진행중", color: "primary" },
@@ -152,6 +163,87 @@ export const JOB_STATUS_META = {
   COMPLETED: { label: "등록 완료", color: "success" },
   FAILED: { label: "실패", color: "error" },
 };
+
+export const ADMIN_ERROR_CODE_OPTIONS = [
+  { value: "", label: "전체 오류코드" },
+  { value: "VALIDATION_ERROR", label: "VALIDATION_ERROR (입력/유효성)" },
+  { value: "OTP_TIMEOUT", label: "OTP_TIMEOUT (인증 만료)" },
+  { value: "FAX_CONSENT_TIMEOUT", label: "FAX_CONSENT_TIMEOUT (동의 반영 지연)" },
+  { value: "LOGIN_FAILED", label: "LOGIN_FAILED (로그인 실패)" },
+  { value: "ACCOUNT_LOCKED", label: "ACCOUNT_LOCKED (계정 잠금)" },
+  { value: "PASSWORD_EXPIRED", label: "PASSWORD_EXPIRED (비번 만료)" },
+  { value: "SECURITY_MODULE_MISSING", label: "SECURITY_MODULE_MISSING (보안모듈)" },
+  { value: "PORTAL_CHANGED", label: "PORTAL_CHANGED (포털 UI/변경)" },
+  { value: "WORKER_LEASE_EXPIRED", label: "WORKER_LEASE_EXPIRED (워커 리스 만료)" },
+  { value: "CANCELLED_BY_USER", label: "CANCELLED_BY_USER (사용자 취소)" },
+  { value: "UNKNOWN_ERROR", label: "UNKNOWN_ERROR (기타 오류)" },
+];
+
+const INTERNAL_MESSAGE_PATTERN =
+  /(websquare|playwright|chrome|locator|traceback|exception|cipa\d+|cipm\d+|\(warn\)|\(info\)|\(error\)|worker|lease|bojogae-worker)/i;
+
+export function getCustomerFriendlyJobMessage(job) {
+  if (!job) return "";
+  const status = String(job.status || "").toUpperCase();
+  const outcome = String(job.outcome || "").toUpperCase();
+  const errorCode = String(job.error_code || "").toUpperCase();
+  const raw = String(job.customer_message || job.message || "").trim();
+
+  if (status === "COMPLETED") {
+    if (outcome === "ALREADY_REGISTERED") {
+      return "이미 등록된 고객으로 확인되었습니다.";
+    }
+    return "보험사 고객등록이 완료되었습니다.";
+  }
+
+  if (status === "FAILED") {
+    if (errorCode === "CANCELLED_BY_USER") {
+      return "요청이 취소되었습니다.";
+    }
+    if (errorCode === "OTP_TIMEOUT") {
+      return "휴대폰 인증번호 입력 시간이 만료되었습니다. 재신청 후 새 인증번호를 입력해 주세요.";
+    }
+    if (errorCode === "LOGIN_FAILED") {
+      return "보험사 계정 로그인에 실패했습니다. [보험사 계정 등록]에서 아이디·비밀번호를 확인해 주세요.";
+    }
+    if (errorCode === "ACCOUNT_LOCKED") {
+      return "보험사 계정이 잠겨 있어 진행할 수 없습니다. 보험사 포털에서 잠금 해제 후 다시 시도해 주세요.";
+    }
+    if (errorCode === "PASSWORD_EXPIRED") {
+      return "보험사 비밀번호 유효기간이 만료되었습니다. 보험사 포털에서 비밀번호를 변경한 뒤 계정을 수정해 주세요.";
+    }
+    if (errorCode === "FAX_CONSENT_TIMEOUT") {
+      return "가입설계동의서 반영이 지연되고 있습니다. 잠시 후 다시 시도하거나, 이미 동의가 완료된 경우 팩스 발송 옵션을 해제해 재신청해 주세요.";
+    }
+    if (errorCode === "VALIDATION_ERROR") {
+      if (raw && !INTERNAL_MESSAGE_PATTERN.test(raw)) {
+        return raw;
+      }
+      return "입력하신 고객 정보(성함·연락처·주소·직업)를 확인한 뒤 다시 신청해 주세요.";
+    }
+    if (
+      errorCode === "SECURITY_MODULE_MISSING" ||
+      errorCode === "PORTAL_CHANGED" ||
+      errorCode === "WORKER_LEASE_EXPIRED" ||
+      errorCode === "UNKNOWN_ERROR"
+    ) {
+      return "일시적인 처리 오류가 발생했습니다. 잠시 후 다시 신청해 주시고, 문제가 반복되면 고객센터로 문의해 주세요.";
+    }
+    if (raw && !INTERNAL_MESSAGE_PATTERN.test(raw)) {
+      return raw;
+    }
+    return "일시적인 처리 오류가 발생했습니다. 잠시 후 다시 신청해 주세요.";
+  }
+
+  if (raw && !INTERNAL_MESSAGE_PATTERN.test(raw)) {
+    return raw;
+  }
+  if (status === "QUEUED") return "고객등록 요청이 접수되었습니다. 순서대로 자동 진행됩니다.";
+  if (status === "WAITING_OTP") return "휴대폰으로 발송된 인증번호를 입력해 주세요.";
+  if (status === "FAX_PENDING") return "가입설계동의서 팩스를 발송하고 있습니다.";
+  if (status === "FAX_SENT") return "동의서 팩스 발송이 완료되어 보험사 반영을 기다리고 있습니다.";
+  return "보험사 고객등록을 진행하고 있습니다.";
+}
 
 export const FAX_STATUS_META = {
   QUEUED: { label: "팩스 대기", color: "default" },
@@ -232,4 +324,11 @@ export const insurerAutomationApi = {
     api.post(`/api/v1/insurer-automation/jobs/${jobId}/otp`, body).then((r) => r.data),
   cancelJob: (jobId) =>
     api.post(`/api/v1/insurer-automation/jobs/${jobId}/cancel`, {}).then((r) => r.data),
+};
+
+export const adminInsurerAutomationApi = {
+  listJobs: (params = {}) =>
+    api.get("/api/v1/admin/insurer-automation/jobs", params).then((r) => r.data),
+  getJobDetail: (jobId) =>
+    api.get(`/api/v1/admin/insurer-automation/jobs/${jobId}`).then((r) => r.data),
 };

@@ -6,7 +6,6 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
-import FaxOutlinedIcon from "@mui/icons-material/FaxOutlined";
 import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import PeopleOutlineIcon from "@mui/icons-material/PeopleOutline";
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
@@ -33,9 +32,6 @@ import {
   Paper,
   Snackbar,
   Stack,
-  Step,
-  StepLabel,
-  Stepper,
   Switch,
   Tab,
   Tabs,
@@ -49,13 +45,13 @@ import SignaturePad from "@/pages/claims/SignaturePad";
 import {
   ACQUIRE_PATHS,
   ACTIVE_JOB_STATUSES,
-  FAX_STATUS_META,
   INSURER_DIRECTORY_ID_MAP,
   INSURER_JOBS_CHANGED_EVENT,
   JOB_STATUS_META,
   LOGIN_CHECK_META,
   VEHICLE_TYPES,
   extractAutomationError,
+  getCustomerFriendlyJobMessage,
   getInsurerCiColor,
   insurerAutomationApi,
   mapCrmCustomerToAutomationForm,
@@ -97,11 +93,33 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     injury_grade: "1급",
     category_major: "사무·관리직",
   },
+  MERITZ_FIRE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "12021",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "1급",
+    category_major: "사무·관리직",
+  },
+  HANWHA_GENERAL: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "12021",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "1급",
+    category_major: "사무·관리직",
+  },
 };
 
 function getPresetJobCodeFallback(insurerCode, jobPreset) {
   if (insurerCode === "KB_INSURE" && jobPreset === "OFFICE_WORKER") return "B037";
-  if (insurerCode === "HYUNDAI_MARINE") {
+  if (
+    insurerCode === "HYUNDAI_MARINE" ||
+    insurerCode === "MERITZ_FIRE" ||
+    insurerCode === "HANWHA_GENERAL"
+  ) {
     if (jobPreset === "OFFICE_WORKER") return "12021";
     if (jobPreset === "HOMEMAKER") return "B3200";
     if (jobPreset === "PRESCHOOL_CHILD") return "B6100";
@@ -193,16 +211,8 @@ function getDefaultOccupation(code) {
 
 const SECTION_TABS = [
   { key: "apply", label: "고객등록 신청", path: "/insurer-registration/apply", icon: <PersonAddAlt1OutlinedIcon fontSize="small" /> },
-  { key: "history", label: "고객등록 이력", path: "/insurer-registration/history", icon: <HistoryOutlinedIcon fontSize="small" /> },
+  { key: "history", label: "고객등록 현황", path: "/insurer-registration/history", icon: <HistoryOutlinedIcon fontSize="small" /> },
   { key: "accounts", label: "보험사 계정 등록", path: "/insurer-registration/accounts", icon: <AccountBalanceOutlinedIcon fontSize="small" /> },
-];
-
-const PIPELINE_STEPS = [
-  "대기열 등록",
-  "포털 로그인·SMS",
-  "동의서 팩스",
-  "동의 반영 확인",
-  "고객 등록 완료",
 ];
 
 function formatDateTime(iso) {
@@ -215,27 +225,7 @@ function formatDateTime(iso) {
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit",
   });
-}
-
-function getPipelineStepIndex(job) {
-  if (job.status === "QUEUED") return 0;
-  if (job.status === "CLAIMED" || job.status === "WAITING_OTP") return 1;
-  if (job.status === "FAX_PENDING") return 2;
-  if (job.status === "FAX_SENT") return 3;
-  if (job.status === "RUNNING") {
-    if (job.fax_status?.status === "SUCCESS") return 4;
-    if (job.consent_fax_job_id) return 2;
-    return 1;
-  }
-  if (job.status === "COMPLETED") return 5;
-  if (job.status === "FAILED") {
-    if (job.error_code === "FAX_CONSENT_TIMEOUT") return 3;
-    if (job.consent_fax_job_id) return 2;
-    return 1;
-  }
-  return 0;
 }
 
 export default function InsurerRegistrationPage({ section = "apply" }) {
@@ -1272,25 +1262,24 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                 </Paper>
               ) : (
                 filteredJobs.map((job) => {
-                  const statusMeta = JOB_STATUS_META[job.status] || {
-                    label: job.status,
-                    color: "default",
-                  };
-                  const faxMeta = job.fax_status
-                    ? FAX_STATUS_META[job.fax_status.status] || {
-                        label: job.fax_status.status,
+                  const isCancelled = job.status === "FAILED" && job.error_code === "CANCELLED_BY_USER";
+                  const statusMeta = isCancelled
+                    ? { label: "취소됨", color: "default" }
+                    : JOB_STATUS_META[job.status] || {
+                        label: job.status,
                         color: "default",
-                      }
-                    : null;
-                  const stepIdx = getPipelineStepIndex(job);
+                      };
+                  const customerMsg = getCustomerFriendlyJobMessage(job);
+                  const showNoticeBox =
+                    job.status === "FAILED" || job.status === "WAITING_OTP";
 
                   return (
                     <Paper
                       key={job.job_id}
                       variant="outlined"
-                      sx={{ p: 2.5, borderRadius: 3 }}
+                      sx={{ p: 2, borderRadius: 2.5 }}
                     >
-                      <Stack spacing={2}>
+                      <Stack spacing={1.25}>
                         <Stack
                           direction={{ xs: "column", sm: "row" }}
                           justifyContent="space-between"
@@ -1304,23 +1293,39 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                               name={job.insurer_name}
                               size="md"
                             />
-                            <Typography variant="h6" fontWeight={800}>
-                              {job.customer_name}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                              ({job.customer_rrn_masked})
-                            </Typography>
-                            <Chip size="small" variant="outlined" label={job.insurer_name} />
-                            <Chip size="small" color={statusMeta.color} label={statusMeta.label} />
-                            {job.outcome === "ALREADY_REGISTERED" && (
-                              <Chip size="small" color="info" label="기등록 고객" />
-                            )}
-                            {job.retry_of_job_id && (
-                              <Chip size="small" variant="outlined" label="재신청 작업" />
-                            )}
+                            <Box>
+                              <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                <Typography variant="subtitle1" fontWeight={800}>
+                                  {job.customer_name}
+                                </Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                  ({job.customer_rrn_masked})
+                                </Typography>
+                                <Chip size="small" variant="outlined" label={job.insurer_name} />
+                                <Chip size="small" color={statusMeta.color} label={statusMeta.label} />
+                                {job.outcome === "ALREADY_REGISTERED" && (
+                                  <Chip size="small" color="info" label="기등록 고객" />
+                                )}
+                              </Stack>
+                              <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
+                                신청 {formatDateTime(job.created_at)}
+                                {job.completed_at ? ` · 완료 ${formatDateTime(job.completed_at)}` : ""}
+                                {!showNoticeBox && customerMsg ? ` · ${customerMsg}` : ""}
+                              </Typography>
+                            </Box>
                           </Stack>
 
-                          <Stack direction="row" spacing={1}>
+                          <Stack direction="row" spacing={1} flexShrink={0}>
+                            {job.fax_status?.receipt_received_at && (
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                disabled={busy || !job.fax_status.receipt_available}
+                                onClick={() => openFaxReceipt(job)}
+                              >
+                                {job.fax_status.receipt_available ? "회신 PDF 보기" : "회신 보관기간 만료"}
+                              </Button>
+                            )}
                             {(job.status === "QUEUED" || job.status === "WAITING_OTP") && (
                               <Button
                                 size="small"
@@ -1329,7 +1334,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                 disabled={busy}
                                 onClick={() => handleCancelJob(job.job_id)}
                               >
-                                작업 취소
+                                요청 취소
                               </Button>
                             )}
                             {job.status === "FAILED" && (
@@ -1341,76 +1346,19 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                 disabled={busy}
                                 onClick={() => openRetryDialog(job)}
                               >
-                                재신청
+                                다시 신청
                               </Button>
                             )}
                           </Stack>
                         </Stack>
 
-                        <Stepper activeStep={stepIdx} alternativeLabel>
-                          {PIPELINE_STEPS.map((label, idx) => (
-                            <Step
-                              key={label}
-                              completed={job.status === "COMPLETED" || idx < stepIdx}
-                            >
-                              <StepLabel
-                                error={job.status === "FAILED" && idx === stepIdx}
-                              >
-                                {label}
-                              </StepLabel>
-                            </Step>
-                          ))}
-                        </Stepper>
-
-                        <Stack direction="row" spacing={1.5} flexWrap="wrap" alignItems="center" useFlexGap>
-                          {faxMeta && (
-                            <Chip
-                              size="small"
-                              icon={<FaxOutlinedIcon />}
-                              color={faxMeta.color}
-                              label={`팩스 ${faxMeta.label}${job.fax_number_masked ? ` · ${job.fax_number_masked}` : ""}`}
-                            />
-                          )}
-                          {job.fax_status?.receipt_received_at && (
-                            <Button size="small" disabled={busy || !job.fax_status.receipt_available}
-                              onClick={() => openFaxReceipt(job)}>
-                              {job.fax_status.receipt_available ? "회신 PDF 보기" : "회신 보관기간 만료"}
-                            </Button>
-                          )}
-                          {!faxMeta && job.fax_number_masked && (
-                            <Chip
-                              size="small"
-                              icon={<FaxOutlinedIcon />}
-                              label={`수신팩스 ${job.fax_number_masked}`}
-                            />
-                          )}
-                          <Typography variant="caption" color="text.secondary">
-                            신청: {formatDateTime(job.created_at)}
-                            {job.completed_at ? ` · 완료: ${formatDateTime(job.completed_at)}` : ""}
-                            {job.duration_seconds > 0 ? ` · 소요 ${job.duration_seconds}초` : ""}
-                          </Typography>
-                        </Stack>
-
-                        {job.message && (
+                        {showNoticeBox && customerMsg && (
                           <Alert
-                            severity={
-                              job.status === "FAILED"
-                                ? "error"
-                                : job.status === "COMPLETED"
-                                  ? "success"
-                                  : job.status === "WAITING_OTP"
-                                    ? "warning"
-                                    : "info"
-                            }
+                            severity={isCancelled ? "info" : job.status === "FAILED" ? "error" : "warning"}
                             variant="outlined"
+                            sx={{ py: 0.5 }}
                           >
-                            {job.error_code ? `[${job.error_code}] ` : ""}
-                            {job.message}
-                            {job.status === "QUEUED" && (
-                              <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 0.5 }}>
-                                Windows PC에서 브라우저 워커(start-worker.bat 또는 uv run bojogae-worker run)가 실행 중이면 자동으로 이 작업을 픽업해 진행합니다.
-                              </Typography>
-                            )}
+                            {customerMsg}
                           </Alert>
                         )}
                       </Stack>
@@ -1673,10 +1621,9 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
         </DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
-            {retryTarget?.message && (
-              <Alert severity="error" variant="outlined">
-                이전 실패 사유: {retryTarget.error_code ? `[${retryTarget.error_code}] ` : ""}
-                {retryTarget.message}
+            {retryTarget && (
+              <Alert severity="info" variant="outlined">
+                안내: {getCustomerFriendlyJobMessage(retryTarget)}
               </Alert>
             )}
             <FormControlLabel

@@ -1,8 +1,9 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { RootTelemetryLayout } from "../components/AnalyticsTracker";
 import Home from "../pages/home";
 import NotFound from "../pages/error/NotFound";
+import RouteErrorPage from "../pages/error/RouteErrorPage";
 import PageLayout from "../pages/PageLayout";
 import LoginPage from "../pages/auth/LoginPage";
 import ProposalsPage from "../pages/proposals/ProposalsPage";
@@ -15,65 +16,67 @@ import {
 } from "../auth/RouteGuards";
 import { ADMIN_PERMISSIONS } from "../auth/admin-permissions";
 import LandingPage from "../pages/landing/LandingPage";
+import lazyWithRetry from "../utils/lazy-with-retry";
 
-const SnippetStudio = lazy(() => import("../pages/kakao-templates/SnippetStudio"));
-const RefundCreatePage = lazy(() => import("../pages/document-requests/RefundCreatePage"));
-const SuggestionCreatePage = lazy(() => import("../pages/document-requests/SuggestionCreatePage"));
-const RequestHistoryPage = lazy(() => import("../pages/document-requests/RequestHistoryPage"));
-const GroupSignupPage = lazy(() => import("../pages/auth/GroupSignupPage"));
-const GroupsPage = lazy(() => import("../pages/groups/GroupsPage"));
-const MyCoinsPage = lazy(() => import("../pages/groups/MyCoinsPage"));
-const GroupPasswordPage = lazy(() => import("../pages/auth/GroupPasswordPage"));
-const Info = lazy(() => import("../pages/info"));
-const TalkLoginPage = lazy(() => import("../pages/auth/TalkLoginPage"));
-const TalkDownloadPage = lazy(() => import("../pages/talk/TalkDownloadPage"));
-const AccessRestrictedPage = lazy(() => import("../pages/auth/AccessRestrictedPage"));
-const UsersPage = lazy(() => import("../pages/admin/UsersPage"));
-const SignupCompletePage = lazy(() => import("../pages/auth/SignupCompletePage"));
-const EmailVerificationPage = lazy(() => import("../pages/auth/EmailVerificationPage"));
-const ProfilePage = lazy(() => import("../pages/profile/ProfilePage"));
-const PlanGuidePage = lazy(() => import("../pages/profile/PlanGuidePage"));
-const NotificationTargetPage = lazy(() => import("../pages/profile/NotificationTargetPage"));
-const PaymentMethodsPage = lazy(() => import("../pages/profile/PaymentMethodsPage"));
-const PaymentHistoryPage = lazy(() => import("../pages/profile/PaymentHistoryPage"));
-const EmailChangeVerificationPage = lazy(() => import("../pages/profile/EmailChangeVerificationPage"));
-const PromptsPage = lazy(() => import("../pages/prompts/PromptsPage"));
-const AdminDashboardPage = lazy(() => import("../pages/admin/AdminDashboardPage"));
-const AdminProposalsPage = lazy(() => import("../pages/admin/ProposalsPage"));
-const AdminClaimsPage = lazy(() => import("../pages/admin/AdminClaimsPage"));
-const AdminPopupNoticesPage = lazy(() => import("../pages/admin/AdminPopupNoticesPage"));
-const UsagePage = lazy(() => import("../pages/admin/UsagePage"));
-const ProposalSettingsPage = lazy(() => import("../pages/admin/ProposalSettingsPage"));
-const ManualSubscriptionsPage = lazy(() => import("../pages/admin/ManualSubscriptionsPage"));
-const AdminSubscriptionsBillingPage = lazy(() => import("../pages/admin/AdminSubscriptionsBillingPage"));
-const PointsPage = lazy(() => import("../pages/admin/PointsPage"));
-const PaymentSupportPage = lazy(() => import("../pages/admin/PaymentSupportPage"));
-const DashboardBannersPage = lazy(() => import("../pages/admin/DashboardBannersPage"));
-const TalkReleasesPage = lazy(() => import("../pages/admin/TalkReleasesPage"));
-const TalkErrorReportsPage = lazy(() => import("../pages/admin/TalkErrorReportsPage"));
-const GroupInquiriesPage = lazy(() => import("../pages/admin/GroupInquiriesPage"));
-const BoardListPage = lazy(() => import("../pages/boards/BoardListPage"));
-const BoardPostPage = lazy(() => import("../pages/boards/BoardPostPage"));
-const BoardEditorPage = lazy(() => import("../pages/boards/BoardEditorPage"));
-const PolicyPage = lazy(() => import("../pages/policy/PolicyPage"));
-const InsurersPage = lazy(() => import("../pages/insurers/InsurersPage"));
-const InsurersAdminPage = lazy(() => import("../pages/admin/InsurersAdminPage"));
-const ClaimsPage = lazy(() => import("../pages/claims/ClaimsPage"));
-const QnaPage = lazy(() => import("../pages/help/QnaPage"));
-const HelpContactPage = lazy(() => import("../pages/help/HelpContactPage"));
-const FaqPage = lazy(() => import("../pages/help/FaqPage"));
-const FaqsPage = lazy(() => import("../pages/admin/FaqsPage"));
-const AdminPoliciesPage = lazy(() => import("../pages/admin/AdminPoliciesPage"));
+const SnippetStudio = lazyWithRetry(() => import("../pages/kakao-templates/SnippetStudio"));
+const RefundCreatePage = lazyWithRetry(() => import("../pages/document-requests/RefundCreatePage"));
+const SuggestionCreatePage = lazyWithRetry(() => import("../pages/document-requests/SuggestionCreatePage"));
+const RequestHistoryPage = lazyWithRetry(() => import("../pages/document-requests/RequestHistoryPage"));
+const GroupSignupPage = lazyWithRetry(() => import("../pages/auth/GroupSignupPage"));
+const GroupsPage = lazyWithRetry(() => import("../pages/groups/GroupsPage"));
+const MyCoinsPage = lazyWithRetry(() => import("../pages/groups/MyCoinsPage"));
+const GroupPasswordPage = lazyWithRetry(() => import("../pages/auth/GroupPasswordPage"));
+const Info = lazyWithRetry(() => import("../pages/info"));
+const TalkLoginPage = lazyWithRetry(() => import("../pages/auth/TalkLoginPage"));
+const TalkDownloadPage = lazyWithRetry(() => import("../pages/talk/TalkDownloadPage"));
+const AccessRestrictedPage = lazyWithRetry(() => import("../pages/auth/AccessRestrictedPage"));
+const UsersPage = lazyWithRetry(() => import("../pages/admin/UsersPage"));
+const SignupCompletePage = lazyWithRetry(() => import("../pages/auth/SignupCompletePage"));
+const EmailVerificationPage = lazyWithRetry(() => import("../pages/auth/EmailVerificationPage"));
+const ProfilePage = lazyWithRetry(() => import("../pages/profile/ProfilePage"));
+const PlanGuidePage = lazyWithRetry(() => import("../pages/profile/PlanGuidePage"));
+const NotificationTargetPage = lazyWithRetry(() => import("../pages/profile/NotificationTargetPage"));
+const PaymentMethodsPage = lazyWithRetry(() => import("../pages/profile/PaymentMethodsPage"));
+const PaymentHistoryPage = lazyWithRetry(() => import("../pages/profile/PaymentHistoryPage"));
+const EmailChangeVerificationPage = lazyWithRetry(() => import("../pages/profile/EmailChangeVerificationPage"));
+const PromptsPage = lazyWithRetry(() => import("../pages/prompts/PromptsPage"));
+const AdminDashboardPage = lazyWithRetry(() => import("../pages/admin/AdminDashboardPage"));
+const AdminProposalsPage = lazyWithRetry(() => import("../pages/admin/ProposalsPage"));
+const AdminClaimsPage = lazyWithRetry(() => import("../pages/admin/AdminClaimsPage"));
+const AdminInsurerRegistrationsPage = lazyWithRetry(() => import("../pages/admin/AdminInsurerRegistrationsPage"));
+const AdminPopupNoticesPage = lazyWithRetry(() => import("../pages/admin/AdminPopupNoticesPage"));
+const UsagePage = lazyWithRetry(() => import("../pages/admin/UsagePage"));
+const ProposalSettingsPage = lazyWithRetry(() => import("../pages/admin/ProposalSettingsPage"));
+const ManualSubscriptionsPage = lazyWithRetry(() => import("../pages/admin/ManualSubscriptionsPage"));
+const AdminSubscriptionsBillingPage = lazyWithRetry(() => import("../pages/admin/AdminSubscriptionsBillingPage"));
+const PointsPage = lazyWithRetry(() => import("../pages/admin/PointsPage"));
+const PaymentSupportPage = lazyWithRetry(() => import("../pages/admin/PaymentSupportPage"));
+const DashboardBannersPage = lazyWithRetry(() => import("../pages/admin/DashboardBannersPage"));
+const TalkReleasesPage = lazyWithRetry(() => import("../pages/admin/TalkReleasesPage"));
+const TalkErrorReportsPage = lazyWithRetry(() => import("../pages/admin/TalkErrorReportsPage"));
+const GroupInquiriesPage = lazyWithRetry(() => import("../pages/admin/GroupInquiriesPage"));
+const BoardListPage = lazyWithRetry(() => import("../pages/boards/BoardListPage"));
+const BoardPostPage = lazyWithRetry(() => import("../pages/boards/BoardPostPage"));
+const BoardEditorPage = lazyWithRetry(() => import("../pages/boards/BoardEditorPage"));
+const PolicyPage = lazyWithRetry(() => import("../pages/policy/PolicyPage"));
+const InsurersPage = lazyWithRetry(() => import("../pages/insurers/InsurersPage"));
+const InsurersAdminPage = lazyWithRetry(() => import("../pages/admin/InsurersAdminPage"));
+const ClaimsPage = lazyWithRetry(() => import("../pages/claims/ClaimsPage"));
+const QnaPage = lazyWithRetry(() => import("../pages/help/QnaPage"));
+const HelpContactPage = lazyWithRetry(() => import("../pages/help/HelpContactPage"));
+const FaqPage = lazyWithRetry(() => import("../pages/help/FaqPage"));
+const FaqsPage = lazyWithRetry(() => import("../pages/admin/FaqsPage"));
+const AdminPoliciesPage = lazyWithRetry(() => import("../pages/admin/AdminPoliciesPage"));
 
-const CustomersPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomersPage })));
-const CustomerDetailPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomerDetailPage })));
-const ContractsPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractsPage })));
-const ContractDetailPage = lazy(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractDetailPage })));
-const TasksPage = lazy(() => import('../pages/crm/TaskStudio'));
-const TaxAutomationPage = lazy(() => import('../pages/tax/TaxAutomationPage'));
-const AdminTaxAutomationPage = lazy(() => import('../pages/admin/AdminTaxAutomationPage'));
-const AssistantPage = lazy(() => import('../pages/assistant/AssistantPage'));
-const InsurerRegistrationPage = lazy(() => import('../pages/insurer-automation/InsurerRegistrationPage'));
+const CustomersPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomersPage })));
+const CustomerDetailPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomerDetailPage })));
+const ContractsPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractsPage })));
+const ContractDetailPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractDetailPage })));
+const TasksPage = lazyWithRetry(() => import('../pages/crm/TaskStudio'));
+const TaxAutomationPage = lazyWithRetry(() => import('../pages/tax/TaxAutomationPage'));
+const AdminTaxAutomationPage = lazyWithRetry(() => import('../pages/admin/AdminTaxAutomationPage'));
+const AssistantPage = lazyWithRetry(() => import('../pages/assistant/AssistantPage'));
+const InsurerRegistrationPage = lazyWithRetry(() => import('../pages/insurer-automation/InsurerRegistrationPage'));
 
 function LazyPage({ children }) { // eslint-disable-line react/prop-types
   return (
@@ -83,9 +86,9 @@ function LazyPage({ children }) { // eslint-disable-line react/prop-types
   );
 }
 
-const ProductLayout = lazy(() => import("../pages/product/ProductLayout"));
-const ProductList = lazy(() => import("../pages/product"));
-const ProductDetail = lazy(() => import("../pages/product/ProductDetail"));
+const ProductLayout = lazyWithRetry(() => import("../pages/product/ProductLayout"));
+const ProductList = lazyWithRetry(() => import("../pages/product"));
+const ProductDetail = lazyWithRetry(() => import("../pages/product/ProductDetail"));
 
 const ProductRouter = [
   {
@@ -107,6 +110,7 @@ const ProductRouter = [
 const router = createBrowserRouter([
   {
     element: <RootTelemetryLayout />,
+    errorElement: <RouteErrorPage />,
     children: [
   { path: "/talk/login", element: <LazyPage><TalkLoginPage /></LazyPage> },
   {
@@ -253,6 +257,7 @@ const router = createBrowserRouter([
           { path: "/admin/prompts", element: <LazyPage><PromptsPage /></LazyPage> },
           { path: "/admin/proposals", element: <LazyPage><AdminProposalsPage /></LazyPage> },
           { path: "/admin/claims", element: <LazyPage><AdminClaimsPage /></LazyPage> },
+          { path: "/admin/insurer-registrations", element: <LazyPage><AdminInsurerRegistrationsPage /></LazyPage> },
           { path: "/admin/usage", element: <LazyPage><UsagePage /></LazyPage> },
           { path: "/admin/proposal-settings", element: <LazyPage><ProposalSettingsPage /></LazyPage> },
           { path: "/admin/popup-notices", element: <LazyPage><AdminPopupNoticesPage /></LazyPage> },

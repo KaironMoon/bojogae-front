@@ -27,6 +27,7 @@ import {
   INSURER_JOBS_CHANGED_EVENT,
   JOB_STATUS_META,
   extractAutomationError,
+  getCustomerFriendlyJobMessage,
   insurerAutomationApi,
   notifyInsurerJobsChanged,
 } from "@/services/insurer-automation-service";
@@ -377,7 +378,7 @@ export default function GlobalInsurerOtpHost() {
                       <Chip size="small" label={meta.label} color={meta.color} />
                     </Stack>
                     <Typography variant="body2" color="text.secondary">
-                      {job.message || "진행 중..."}
+                      {getCustomerFriendlyJobMessage(job)}
                     </Typography>
                   </Stack>
                 </Paper>
@@ -583,8 +584,7 @@ export default function GlobalInsurerOtpHost() {
                       />
                     </Stack>
                     <Typography variant="body2">
-                      {job.error_code ? `[${job.error_code}] ` : ""}
-                      {job.message || (isCompleted ? "처리가 완료되었습니다." : "오류가 발생했습니다.")}
+                      {getCustomerFriendlyJobMessage(job)}
                     </Typography>
                   </Stack>
                 </Paper>
