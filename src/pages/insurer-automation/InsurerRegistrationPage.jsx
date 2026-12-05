@@ -78,6 +78,15 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     injury_grade: "1급",
     category_major: "사무·관리직",
   },
+  HYUNDAI_MARINE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "12021",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "1급",
+    category_major: "사무·관리직",
+  },
   SAMSUNG_FIRE: {
     locked: false,
     job_preset: "OFFICE_WORKER",
@@ -91,6 +100,11 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
 
 function getPresetJobCodeFallback(insurerCode, jobPreset) {
   if (insurerCode === "KB_INSURE" && jobPreset === "OFFICE_WORKER") return "B037";
+  if (insurerCode === "HYUNDAI_MARINE") {
+    if (jobPreset === "OFFICE_WORKER") return "12021";
+    if (jobPreset === "HOMEMAKER") return "B3200";
+    if (jobPreset === "PRESCHOOL_CHILD") return "B6100";
+  }
   if (insurerCode === "SAMSUNG_FIRE") {
     if (jobPreset === "OFFICE_WORKER") return "311109";
     if (jobPreset === "HOMEMAKER") return "B32000";
