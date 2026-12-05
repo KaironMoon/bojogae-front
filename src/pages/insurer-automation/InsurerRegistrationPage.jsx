@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
@@ -78,7 +78,89 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     injury_grade: "1급",
     category_major: "사무·관리직",
   },
+  SAMSUNG_FIRE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "311109",
+    insurer_job_name: "회사 사무직종사자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "1급",
+    category_major: "사무·관리직",
+  },
 };
+
+function getPresetJobCodeFallback(insurerCode, jobPreset) {
+  if (insurerCode === "KB_INSURE" && jobPreset === "OFFICE_WORKER") return "B037";
+  if (insurerCode === "SAMSUNG_FIRE") {
+    if (jobPreset === "OFFICE_WORKER") return "311109";
+    if (jobPreset === "HOMEMAKER") return "B32000";
+    if (jobPreset === "PRESCHOOL_CHILD") return "B60000";
+  }
+  return "";
+}
+
+function formatShortDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}.${m}.${day}`;
+}
+
+function getCustomerInsurerStatusMap(jobs, name, rrn) {
+  const trimmedName = String(name || "").trim();
+  const rrnDigits = String(rrn || "").replace(/\D/g, "");
+  if (!trimmedName || rrnDigits.length < 6) {
+    return { matched: false, byCode: {}, customerKey: "" };
+  }
+  const rrnPrefix =
+    rrnDigits.length >= 7 ? `${rrnDigits.slice(0, 6)}-${rrnDigits[6]}` : `${rrnDigits.slice(0, 6)}-`;
+  const byCode = {};
+  for (const job of jobs || []) {
+    if (String(job.customer_name || "").trim() !== trimmedName) continue;
+    if (!String(job.customer_rrn_masked || "").startsWith(rrnPrefix)) continue;
+    const code = job.insurer_code;
+    if (!code) continue;
+    if (job.status === "COMPLETED") {
+      const completedAt = job.completed_at || job.created_at || "";
+      const prev = byCode[code];
+      if (!prev || prev.state !== "COMPLETED" || (completedAt && completedAt > (prev.completedAt || ""))) {
+        byCode[code] = {
+          state: "COMPLETED",
+          outcome: job.outcome || "SUCCESS",
+          completedAt,
+          jobId: job.job_id,
+        };
+      }
+    } else if (ACTIVE_JOB_STATUSES.has(job.status) && !byCode[code]) {
+      byCode[code] = {
+        state: "ACTIVE",
+        status: job.status,
+        jobId: job.job_id,
+      };
+    }
+  }
+  return {
+    matched: true,
+    byCode,
+    customerKey: `${trimmedName}|${rrnDigits.slice(0, 6)}`,
+  };
+}
+
+function pickFallbackUncompletedInsurer(insurers, byCode, accountByCode) {
+  return (
+    insurers.find(
+      (ins) =>
+        ins.automation_ready &&
+        byCode[ins.code]?.state !== "COMPLETED" &&
+        Boolean(accountByCode[ins.code])
+    ) ||
+    insurers.find((ins) => ins.automation_ready && byCode[ins.code]?.state !== "COMPLETED") ||
+    null
+  );
+}
 
 function getDefaultOccupation(code) {
   return (
@@ -176,6 +258,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
   const [addressSearchOpen, setAddressSearchOpen] = useState(false);
   const [loadedCrmCustomer, setLoadedCrmCustomer] = useState(null);
+  const lastAutoAdjustedCustomerKeyRef = useRef("");
   const [consents, setConsents] = useState({
     privacy: false,
     delegation: false,
@@ -209,7 +292,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
       const [catalogRes, accountsRes, jobsRes, directoryRes] = await Promise.all([
         insurerAutomationApi.listInsurers(),
         insurerAutomationApi.listAccounts(),
-        insurerAutomationApi.listJobs({ limit: 50 }),
+        insurerAutomationApi.listJobs({ limit: 100 }),
         getInsurers("").catch(() => ({ items: [] })),
       ]);
       setInsurers(catalogRes);
@@ -280,6 +363,60 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
     }
     return map;
   }, [accounts]);
+
+  const customerRegStatus = useMemo(
+    () => getCustomerInsurerStatusMap(jobs, customerForm.name, customerForm.rrn),
+    [jobs, customerForm.name, customerForm.rrn]
+  );
+
+  const completedInsurerNames = useMemo(() => {
+    if (!customerRegStatus.matched) return [];
+    return insurers
+      .filter((ins) => customerRegStatus.byCode[ins.code]?.state === "COMPLETED")
+      .map((ins) => ins.name);
+  }, [customerRegStatus, insurers]);
+
+  const selectedInsurerLabel = useMemo(() => {
+    if (selectedInsurers.length === 0) return "선택 보험사";
+    return selectedInsurers
+      .map((code) => insurers.find((ins) => ins.code === code)?.name || code)
+      .join(", ");
+  }, [selectedInsurers, insurers]);
+
+  useEffect(() => {
+    if (!customerRegStatus.matched || insurers.length === 0) return;
+    if (lastAutoAdjustedCustomerKeyRef.current === customerRegStatus.customerKey) return;
+    lastAutoAdjustedCustomerKeyRef.current = customerRegStatus.customerKey;
+
+    const hasCompletedSelected = selectedInsurers.some(
+      (code) => customerRegStatus.byCode[code]?.state === "COMPLETED"
+    );
+    if (!hasCompletedSelected) return;
+
+    const remaining = selectedInsurers.filter(
+      (code) => customerRegStatus.byCode[code]?.state !== "COMPLETED"
+    );
+    if (remaining.length > 0) {
+      setSelectedInsurers(remaining);
+      return;
+    }
+    const fallback = pickFallbackUncompletedInsurer(
+      insurers,
+      customerRegStatus.byCode,
+      accountByCode
+    );
+    if (fallback) {
+      setSelectedInsurers([fallback.code]);
+      setJobMappingsByInsurer((prev) =>
+        prev[fallback.code]
+          ? prev
+          : {
+              ...prev,
+              [fallback.code]: getDefaultOccupation(fallback.code),
+            }
+      );
+    }
+  }, [customerRegStatus, insurers, selectedInsurers, accountByCode]);
 
   const handleSubmitOtp = async (jobId, challengeId, code) => {
     setBusy(true);
@@ -784,6 +921,13 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                     </Alert>
                   )}
 
+                  {customerRegStatus.matched && completedInsurerNames.length > 0 && (
+                    <Alert severity="success" sx={{ mb: 2 }}>
+                      {customerForm.name.trim()} 고객은 {completedInsurerNames.join(", ")}에 이미 등록
+                      완료되었습니다. 미등록 자동화 보험사를 선택해 신청할 수 있습니다.
+                    </Alert>
+                  )}
+
                   <Grid container spacing={1.5} sx={{ mb: 3 }}>
                     {insurers.map((ins) => {
                       const acct = accountByCode[ins.code];
@@ -791,6 +935,25 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                       const ciColor = getInsurerCiColor(ins.code, dirItem);
                       const isSelected = selectedInsurers.includes(ins.code);
                       const disabled = !ins.automation_ready;
+                      const regInfo = customerRegStatus.byCode[ins.code];
+                      const isCompletedForCustomer = regInfo?.state === "COMPLETED";
+                      const isActiveForCustomer = regInfo?.state === "ACTIVE";
+                      let borderColor = "divider";
+                      let borderWidth = 1;
+                      let bgcolor = "#fff";
+                      if (isSelected) {
+                        borderColor = "primary.main";
+                        borderWidth = 2;
+                        bgcolor = "rgba(25, 118, 210, 0.04)";
+                      } else if (isCompletedForCustomer) {
+                        borderColor = "success.main";
+                        borderWidth = 1.5;
+                        bgcolor = "rgba(22, 163, 74, 0.06)";
+                      } else if (isActiveForCustomer) {
+                        borderColor = "info.main";
+                        borderWidth = 1.5;
+                        bgcolor = "rgba(2, 132, 199, 0.05)";
+                      }
                       return (
                         <Grid item xs={12} sm={6} md={4} key={ins.code}>
                           <Paper
@@ -803,9 +966,9 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                               overflow: "hidden",
                               cursor: disabled ? "not-allowed" : "pointer",
                               opacity: disabled ? 0.58 : 1,
-                              borderColor: isSelected ? "primary.main" : "divider",
-                              borderWidth: isSelected ? 2 : 1,
-                              bgcolor: isSelected ? "rgba(25, 118, 210, 0.04)" : "#fff",
+                              borderColor,
+                              borderWidth,
+                              bgcolor,
                             }}
                           >
                             <Box sx={{ height: 4, bgcolor: ciColor }} />
@@ -839,7 +1002,50 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                                   variant="outlined"
                                   sx={{ height: 20, fontSize: "0.7rem" }}
                                 />
+                                {customerRegStatus.matched && ins.automation_ready && (
+                                  isCompletedForCustomer ? (
+                                    <Chip
+                                      size="small"
+                                      icon={<CheckCircleOutlineIcon sx={{ fontSize: 14 }} />}
+                                      label={
+                                        regInfo.outcome === "ALREADY_REGISTERED"
+                                          ? "기등록 완료"
+                                          : "등록 완료"
+                                      }
+                                      color="success"
+                                      variant="filled"
+                                      sx={{ height: 20, fontSize: "0.7rem", fontWeight: 700 }}
+                                    />
+                                  ) : isActiveForCustomer ? (
+                                    <Chip
+                                      size="small"
+                                      label={JOB_STATUS_META[regInfo.status]?.label || "진행중"}
+                                      color="info"
+                                      variant="filled"
+                                      sx={{ height: 20, fontSize: "0.7rem", fontWeight: 700 }}
+                                    />
+                                  ) : (
+                                    <Chip
+                                      size="small"
+                                      label="미등록"
+                                      color="default"
+                                      variant="outlined"
+                                      sx={{ height: 20, fontSize: "0.7rem" }}
+                                    />
+                                  )
+                                )}
                               </Stack>
+                              {isCompletedForCustomer && (
+                                <Typography
+                                  variant="caption"
+                                  color={isSelected ? "warning.dark" : "success.dark"}
+                                  sx={{ fontWeight: 600 }}
+                                >
+                                  {isSelected
+                                    ? "이미 등록 완료됨 · 재등록 선택됨"
+                                    : `${formatShortDate(regInfo.completedAt) || "이전"} 등록 완료 (클릭 시 재등록)`}
+                                </Typography>
+                              )}
                             </Stack>
                           </Paper>
                         </Grid>
@@ -945,7 +1151,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                               }
                             />
                           }
-                          label="[필수] 입력한 서명으로 KB손해보험 가입설계동의서(SP101001) 서명·날인 및 팩스 자동 전송을 진행합니다."
+                          label={`[필수] 입력한 서명으로 ${selectedInsurerLabel} 가입설계동의서 서명·날인 및 팩스 자동 전송을 진행합니다.`}
                         />
                       )}
                     </Stack>
@@ -1494,9 +1700,35 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
             ...prev,
             ...baseFields,
           }));
+          const crmRegStatus = getCustomerInsurerStatusMap(jobs, baseFields.name, baseFields.rrn);
+          let targetSelected = selectedInsurers;
+          if (crmRegStatus.matched) {
+            lastAutoAdjustedCustomerKeyRef.current = crmRegStatus.customerKey;
+            const remaining = selectedInsurers.filter(
+              (code) => crmRegStatus.byCode[code]?.state !== "COMPLETED"
+            );
+            if (remaining.length > 0) {
+              targetSelected = remaining;
+            } else {
+              const fallback = pickFallbackUncompletedInsurer(
+                insurers,
+                crmRegStatus.byCode,
+                accountByCode
+              );
+              if (fallback) {
+                targetSelected = [fallback.code];
+              }
+            }
+            if (
+              targetSelected.length !== selectedInsurers.length ||
+              targetSelected.some((code, idx) => code !== selectedInsurers[idx])
+            ) {
+              setSelectedInsurers(targetSelected);
+            }
+          }
           setJobMappingsByInsurer((prev) => {
             const next = { ...prev };
-            for (const code of selectedInsurers) {
+            for (const code of targetSelected) {
               next[code] = {
                 ...getDefaultOccupation(code),
                 locked: false,
@@ -1508,7 +1740,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
                     : job_preset === "PRESCHOOL_CHILD"
                       ? "미취학 아동"
                       : "회사 사무직 종사자"),
-                insurer_job_code: insurer_job_code || (code === "KB_INSURE" && job_preset === "OFFICE_WORKER" ? "B037" : ""),
+                insurer_job_code: insurer_job_code || getPresetJobCodeFallback(code, job_preset),
                 insurer_job_search_keyword: occHint || (job_preset === "HOMEMAKER" ? "주부" : job_preset === "PRESCHOOL_CHILD" ? "미취학" : "사무직"),
                 injury_grade: "",
                 category_major: "",
@@ -1524,7 +1756,7 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
           );
           if (occHint) {
             await Promise.all(
-              selectedInsurers.map(async (code) => {
+              targetSelected.map(async (code) => {
                 try {
                   const res = await insurerAutomationApi.searchOccupations(code, {
                     q: occHint,
