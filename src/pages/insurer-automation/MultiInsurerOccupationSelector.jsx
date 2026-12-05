@@ -74,7 +74,7 @@ export default function MultiInsurerOccupationSelector({
 
   useEffect(() => {
     const codesToFetch = unlockedKey ? unlockedKey.split(",").filter(Boolean) : [];
-    if (codesToFetch.length === 0) return undefined;
+    if (codesToFetch.length === 0 || !debouncedQuery) return undefined;
 
     let cancelled = false;
     setResultsByCode((prev) => {
@@ -142,6 +142,7 @@ export default function MultiInsurerOccupationSelector({
   }
 
   const lockedCount = selectedInsurers.filter((code) => jobMappingsByInsurer[code]?.locked).length;
+  const hasQuery = Boolean(debouncedQuery);
 
   const triggerImmediateSearch = (rawValue = sharedQuery) => {
     const trimmed = String(rawValue || "").trim();
@@ -212,7 +213,10 @@ export default function MultiInsurerOccupationSelector({
               <IconButton
                 size="small"
                 aria-label="검색어 지우기"
-                onClick={() => onSharedQueryChange("")}
+                onClick={() => {
+                  onSharedQueryChange("");
+                  setDebouncedQuery("");
+                }}
               >
                 <ClearIcon fontSize="small" />
               </IconButton>
@@ -248,7 +252,10 @@ export default function MultiInsurerOccupationSelector({
               color={isActive ? "primary" : "default"}
               variant={isActive ? "filled" : "outlined"}
               disabled={busy || unlockedCodes.length === 0}
-              onClick={() => onSharedQueryChange(chip.query)}
+              onClick={() => {
+                onSharedQueryChange(chip.query);
+                triggerImmediateSearch(chip.query);
+              }}
             />
           );
         })}
@@ -261,7 +268,10 @@ export default function MultiInsurerOccupationSelector({
             icon={<SearchOutlinedIcon />}
             label={`CRM 직업 "${crmOccupationHint}"`}
             disabled={busy || unlockedCodes.length === 0}
-            onClick={() => onSharedQueryChange(crmOccupationHint)}
+            onClick={() => {
+              onSharedQueryChange(crmOccupationHint);
+              triggerImmediateSearch(crmOccupationHint);
+            }}
           />
         )}
       </Stack>
@@ -454,96 +464,102 @@ export default function MultiInsurerOccupationSelector({
                       </Paper>
                     )}
 
-                    {/* Live Search Candidates */}
-                    <Box
-                      sx={{
-                        border: "1px solid",
-                        borderColor: "divider",
-                        borderRadius: 2,
-                        bgcolor: "#fff",
-                        maxHeight: { xs: 220, sm: 260 },
-                        overflowY: "auto",
-                        flexGrow: 1,
-                      }}
-                    >
-                      {resState.loading ? (
-                        <Stack alignItems="center" justifyContent="center" sx={{ py: 5 }}>
-                          <CircularProgress size={22} />
-                        </Stack>
-                      ) : resState.error ? (
-                        <Box sx={{ p: 2 }}>
-                          <Alert severity="error">{resState.error}</Alert>
-                        </Box>
-                      ) : resState.items.length === 0 ? (
-                        <Box sx={{ p: 2.5, textAlign: "center" }}>
-                          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                            &quot;{debouncedQuery}&quot; 일치 항목 없음
-                          </Typography>
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            onClick={() => onOpenDetailDialog(code)}
-                          >
-                            직접 입력 열기
-                          </Button>
-                        </Box>
-                      ) : (
-                        <List disablePadding dense>
-                          {resState.items.map((item) => (
-                            <ListItemButton
-                              key={item.job_code}
-                              divider
-                              onClick={() => onLockOccupation(code, item)}
-                              sx={{ py: 1, px: 1.5 }}
+                    {/* Live Search Candidates (shown only when a keyword is entered) */}
+                    {hasQuery ? (
+                      <Box
+                        sx={{
+                          border: "1px solid",
+                          borderColor: "divider",
+                          borderRadius: 2,
+                          bgcolor: "#fff",
+                          maxHeight: { xs: 220, sm: 260 },
+                          overflowY: "auto",
+                          flexGrow: 1,
+                        }}
+                      >
+                        {resState.loading ? (
+                          <Stack alignItems="center" justifyContent="center" sx={{ py: 5 }}>
+                            <CircularProgress size={22} />
+                          </Stack>
+                        ) : resState.error ? (
+                          <Box sx={{ p: 2 }}>
+                            <Alert severity="error">{resState.error}</Alert>
+                          </Box>
+                        ) : resState.items.length === 0 ? (
+                          <Box sx={{ p: 2.5, textAlign: "center" }}>
+                            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                              &quot;{debouncedQuery}&quot; 일치 항목 없음
+                            </Typography>
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              onClick={() => onOpenDetailDialog(code)}
                             >
-                              <ListItemText
-                                primary={
-                                  <Stack
-                                    direction="row"
-                                    spacing={0.75}
-                                    alignItems="center"
-                                    flexWrap="wrap"
-                                    useFlexGap
-                                  >
-                                    <Chip
-                                      size="small"
-                                      label={item.job_code}
-                                      variant="outlined"
-                                      sx={{
-                                        fontFamily: "monospace",
-                                        fontWeight: 700,
-                                        height: 20,
-                                        fontSize: "0.72rem",
-                                      }}
-                                    />
-                                    <Typography variant="body2" fontWeight={800}>
-                                      {item.job_name}
-                                    </Typography>
-                                    {item.injury_grade && (
+                              직접 입력 열기
+                            </Button>
+                          </Box>
+                        ) : (
+                          <List disablePadding dense>
+                            {resState.items.map((item) => (
+                              <ListItemButton
+                                key={item.job_code}
+                                divider
+                                onClick={() => onLockOccupation(code, item)}
+                                sx={{ py: 1, px: 1.5 }}
+                              >
+                                <ListItemText
+                                  primary={
+                                    <Stack
+                                      direction="row"
+                                      spacing={0.75}
+                                      alignItems="center"
+                                      flexWrap="wrap"
+                                      useFlexGap
+                                    >
                                       <Chip
                                         size="small"
-                                        label={item.injury_grade}
-                                        color={getOccupationGradeColor(item.injury_grade)}
-                                        sx={{ height: 20, fontWeight: 700, fontSize: "0.7rem" }}
+                                        label={item.job_code}
+                                        variant="outlined"
+                                        sx={{
+                                          fontFamily: "monospace",
+                                          fontWeight: 700,
+                                          height: 20,
+                                          fontSize: "0.72rem",
+                                        }}
                                       />
-                                    )}
-                                  </Stack>
-                                }
-                                secondary={
-                                  item.category_major
-                                    ? `${item.category_major}${item.description ? ` · ${item.description}` : ""}`
-                                    : item.description || null
-                                }
-                                secondaryTypographyProps={{
-                                  noWrap: true,
-                                  fontSize: "0.73rem",
-                                }}
-                              />
-                            </ListItemButton>
-                          ))}
-                        </List>
-                      )}
-                    </Box>
+                                      <Typography variant="body2" fontWeight={800}>
+                                        {item.job_name}
+                                      </Typography>
+                                      {item.injury_grade && (
+                                        <Chip
+                                          size="small"
+                                          label={item.injury_grade}
+                                          color={getOccupationGradeColor(item.injury_grade)}
+                                          sx={{ height: 20, fontWeight: 700, fontSize: "0.7rem" }}
+                                        />
+                                      )}
+                                    </Stack>
+                                  }
+                                  secondary={
+                                    item.category_major
+                                      ? `${item.category_major}${item.description ? ` · ${item.description}` : ""}`
+                                      : item.description || null
+                                  }
+                                  secondaryTypographyProps={{
+                                    noWrap: true,
+                                    fontSize: "0.73rem",
+                                  }}
+                                />
+                              </ListItemButton>
+                            ))}
+                          </List>
+                        )}
+                      </Box>
+                    ) : (
+                      <Typography variant="caption" color="text.secondary" sx={{ px: 0.5 }}>
+                        위에서 직업 키워드를 검색하거나 빠른 선택을 누르면 조회 결과가 표시됩니다.
+                      </Typography>
+                    )}
                   </>
                 )}
             </Paper>
