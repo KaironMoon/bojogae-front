@@ -1,5 +1,6 @@
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
+import { randomBytes } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -75,9 +76,38 @@ if (process.env.LOCALAPPDATA) {
   allowedFsRoots.push(join(process.env.LOCALAPPDATA, "Bojogae", "LocalInfra"));
 }
 
+const buildId = `${Date.now().toString(36)}-${randomBytes(4).toString("hex")}`;
+
+function buildVersionManifest(id) {
+  const payload = JSON.stringify({ buildId: id });
+  return {
+    name: "bojogae-build-version-manifest",
+    configureServer(server) {
+      server.middlewares.use(`${server.config.base}version.json`, (request, response, next) => {
+        if (!["GET", "HEAD"].includes(request.method)) return next();
+        response.statusCode = 200;
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Content-Length", new TextEncoder().encode(payload).byteLength);
+        response.end(request.method === "HEAD" ? undefined : payload);
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "version.json",
+        source: payload,
+      });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), pdfJsAssets()],
+  plugins: [react(), pdfJsAssets(), buildVersionManifest(buildId)],
+  define: {
+    __BOJOGAE_BUILD_ID__: JSON.stringify(buildId),
+  },
   server: {
     port: 3301,
     strictPort: true,

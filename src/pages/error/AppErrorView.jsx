@@ -13,7 +13,7 @@ import {
 } from "@mui/material";
 
 import { brand } from "@/styles/palette";
-import { reloadPageNow } from "@/utils/chunk-recovery";
+import { buildCacheBustedUrl, reloadPageNow } from "@/utils/chunk-recovery";
 
 function resolveCopy({ isChunkError, statusCode }) {
   if (isChunkError) {
@@ -88,7 +88,7 @@ export default function AppErrorView({
   const handleGoHome =
     onGoHome ||
     (() => {
-      window.location.assign("/");
+      window.location.assign(buildCacheBustedUrl(`${window.location.origin}/`));
     });
 
   const copy = resolveCopy({ isChunkError, statusCode });

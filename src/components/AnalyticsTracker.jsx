@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
+import AppUpdateWatcher from "@/components/AppUpdateWatcher";
 import { createPageSessionTracker } from "@/services/analytics-tracker";
 
 function AnalyticsTracker() {
@@ -57,6 +58,7 @@ export function RootTelemetryLayout() {
   return (
     <>
       <AnalyticsTracker />
+      <AppUpdateWatcher />
       <Outlet />
     </>
   );

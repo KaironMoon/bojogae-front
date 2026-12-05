@@ -3,12 +3,17 @@ import assert from "node:assert/strict";
 
 import {
   CHUNK_RELOAD_COOLDOWN_MS,
+  CHUNK_RELOAD_PARAM,
   CHUNK_RELOAD_STORAGE_KEY,
+  buildCacheBustedUrl,
   canAttemptChunkReload,
   clearChunkReloadMark,
   createLazyLoader,
   isChunkLoadError,
+  isLazyImportError,
+  normalizeLocationKey,
   reloadPageNow,
+  stripChunkReloadParam,
   tryChunkReload,
 } from "../src/utils/chunk-recovery.js";
 
@@ -38,7 +43,9 @@ test("isChunkLoadError detects browser chunk/module/css errors and nested causes
     new Error("Failed to load module script: Expected a JavaScript module script but the server responded with a MIME type of \"text/html\"."),
     new Error("Unable to preload CSS for /assets/PlanGuidePage-123.css"),
     new Error("Loading chunk 42 failed."),
+    new SyntaxError("Unexpected token '<'"),
     Object.assign(new Error("ChunkLoadError wrapper"), { name: "ChunkLoadError" }),
+    Object.assign(new Error("Tagged error"), { isChunkLoadError: true }),
     new Error("Route failed", {
       cause: new TypeError("Failed to fetch dynamically imported module: /assets/Foo.js"),
     }),
@@ -261,6 +268,111 @@ test("createLazyLoader auto-reloads and stays pending on first chunk error, reje
       throw runtimeErr;
     }, { storage, locationKey: "/other", reload, now: 12_000 }),
     (err) => err === runtimeErr,
+  );
+  assert.equal(reloads, 1);
+});
+
+test("buildCacheBustedUrl, normalizeLocationKey, and stripChunkReloadParam manage _r parameter cleanly", () => {
+  assert.equal(
+    buildCacheBustedUrl("https://bojogae.net/plans?tab=pro#section", 12345),
+    `https://bojogae.net/plans?tab=pro&${CHUNK_RELOAD_PARAM}=12345#section`,
+  );
+  assert.equal(
+    buildCacheBustedUrl(`https://bojogae.net/plans?${CHUNK_RELOAD_PARAM}=111&tab=pro`, 222),
+    `https://bojogae.net/plans?${CHUNK_RELOAD_PARAM}=222&tab=pro`,
+  );
+
+  assert.equal(normalizeLocationKey("/plans", `?_r=999`), "/plans");
+  assert.equal(normalizeLocationKey("/plans", `?tab=pro&_r=999`), "/plans?tab=pro");
+  assert.equal(normalizeLocationKey(`/plans?_r=999&tab=pro`), "/plans?tab=pro");
+
+  // Cooldown matches across cache-busted reload URL and stripped URL
+  const storage = createMemoryStorage();
+  let reloads = 0;
+  assert.equal(
+    tryChunkReload({
+      storage,
+      locationKey: "/plans",
+      reload: () => {
+        reloads += 1;
+      },
+      now: 10_000,
+    }),
+    true,
+  );
+  assert.equal(
+    tryChunkReload({
+      storage,
+      locationKey: `/plans?${CHUNK_RELOAD_PARAM}=10000`,
+      reload: () => {
+        reloads += 1;
+      },
+      now: 12_000,
+    }),
+    false,
+  );
+  assert.equal(reloads, 1);
+
+  const historyCalls = [];
+  stripChunkReloadParam({
+    location: { href: `https://bojogae.net/plans?tab=pro&${CHUNK_RELOAD_PARAM}=123#top` },
+    history: {
+      state: { idx: 1 },
+      replaceState(state, title, url) {
+        historyCalls.push({ state, title, url });
+      },
+    },
+  });
+  assert.deepEqual(historyCalls, [{ state: { idx: 1 }, title: "", url: "/plans?tab=pro#top" }]);
+
+  // Skips replaceState when _r is absent
+  stripChunkReloadParam({
+    location: { href: "https://bojogae.net/plans?tab=pro" },
+    history: {
+      state: null,
+      replaceState() {
+        throw new Error("Should not be called when _r is absent");
+      },
+    },
+  });
+});
+
+test("isLazyImportError and createLazyLoader handle Safari/Chrome/Firefox import errors and tag blocked errors", async () => {
+  const safariErr = new TypeError("Load failed");
+  const chromeErr = new TypeError("Failed to fetch");
+  const firefoxErr = new TypeError("NetworkError when attempting to fetch resource.");
+
+  for (const err of [safariErr, chromeErr, firefoxErr]) {
+    assert.equal(isLazyImportError(err), true);
+  }
+  assert.equal(isLazyImportError(new TypeError("Cannot read properties of undefined")), false);
+
+  const storage = createMemoryStorage();
+  let reloads = 0;
+  const reload = () => {
+    reloads += 1;
+  };
+
+  // Safari Load failed -> auto-reloads on first occurrence
+  const p = createLazyLoader(async () => {
+    throw safariErr;
+  }, { storage, locationKey: "/plans", reload, now: 20_000 });
+  const outcome = await Promise.race([
+    p.then(
+      () => "resolved",
+      () => "rejected",
+    ),
+    new Promise((resolve) => setTimeout(() => resolve("pending"), 25)),
+  ]);
+  assert.equal(outcome, "pending");
+  assert.equal(reloads, 1);
+
+  // Within cooldown -> rejects AND tags error.isChunkLoadError = true for RouteErrorPage
+  await assert.rejects(
+    createLazyLoader(async () => {
+      throw chromeErr;
+    }, { storage, locationKey: "/plans", reload, now: 22_000 }),
+    (err) => err === chromeErr && err.isChunkLoadError === true && isChunkLoadError(err) === true,
   );
   assert.equal(reloads, 1);
 });
