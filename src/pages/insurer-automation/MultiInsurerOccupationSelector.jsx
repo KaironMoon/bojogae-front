@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useState } from "react";
 import ClearIcon from "@mui/icons-material/Clear";
-import DoneAllIcon from "@mui/icons-material/DoneAll";
 import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
@@ -55,6 +54,7 @@ export default function MultiInsurerOccupationSelector({
   onOpenDetailDialog,
 }) {
   const [debouncedQuery, setDebouncedQuery] = useState(String(sharedQuery || "").trim());
+  const [searchNonce, setSearchNonce] = useState(0);
   const [resultsByCode, setResultsByCode] = useState({});
 
   useEffect(() => {
@@ -135,24 +135,18 @@ export default function MultiInsurerOccupationSelector({
     return () => {
       cancelled = true;
     };
-  }, [unlockedKey, debouncedQuery]);
+  }, [unlockedKey, debouncedQuery, searchNonce]);
 
   if (selectedInsurers.length === 0) {
     return <Alert severity="info">위에서 자동화할 보험사를 1개 이상 선택해 주세요.</Alert>;
   }
 
   const lockedCount = selectedInsurers.filter((code) => jobMappingsByInsurer[code]?.locked).length;
-  const lockableTopCandidates = unlockedCodes.filter(
-    (code) => (resultsByCode[code]?.items || []).length > 0 && !resultsByCode[code]?.loading
-  );
 
-  const handleLockFirstAll = () => {
-    for (const code of lockableTopCandidates) {
-      const topItem = resultsByCode[code]?.items?.[0];
-      if (topItem) {
-        onLockOccupation(code, topItem);
-      }
-    }
+  const triggerImmediateSearch = (rawValue = sharedQuery) => {
+    const trimmed = String(rawValue || "").trim();
+    setDebouncedQuery(trimmed);
+    setSearchNonce((n) => n + 1);
   };
 
   return (
@@ -193,16 +187,25 @@ export default function MultiInsurerOccupationSelector({
         공통 직업 키워드를 검색하면 아직 고정되지 않은 모든 보험사의 직업 코드·상해급수 후보가 동시에 표시됩니다. 한 보험사 직업을 클릭해 고정한 뒤, 다른 키워드로 나머지 보험사도 차례대로 선택할 수 있습니다.
       </Typography>
 
-      {/* Shared keyword search & 1-click lock all top matches */}
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ sm: "center" }}>
+      {/* Shared keyword search */}
+      <Stack direction="row" spacing={1} alignItems="center">
         <TextField
           fullWidth
           size="small"
           label="공통 직업 키워드 검색"
-          placeholder="공통 키워드 입력 (예: 사무직, 대학생, 소규모 상점, 자영업, 간호사, 화물)"
+          placeholder="키워드 입력 (예: 사무직, 대학생, 자영업, 간호사)"
           value={sharedQuery}
           onChange={(e) => onSharedQueryChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              e.stopPropagation();
+              triggerImmediateSearch(e.target.value);
+              e.target.blur();
+            }
+          }}
           disabled={busy || unlockedCodes.length === 0}
+          inputProps={{ enterKeyHint: "search" }}
           InputProps={{
             startAdornment: <SearchOutlinedIcon fontSize="small" color="action" sx={{ mr: 1 }} />,
             endAdornment: sharedQuery ? (
@@ -218,14 +221,14 @@ export default function MultiInsurerOccupationSelector({
           sx={{ bgcolor: "#fff" }}
         />
         <Button
-          variant="outlined"
+          type="button"
+          variant="contained"
           color="primary"
-          startIcon={<DoneAllIcon />}
-          disabled={busy || lockableTopCandidates.length === 0}
-          onClick={handleLockFirstAll}
-          sx={{ whiteSpace: "nowrap", height: 40, fontWeight: 700, width: { xs: "100%", sm: "auto" } }}
+          disabled={busy || unlockedCodes.length === 0}
+          onClick={() => triggerImmediateSearch(sharedQuery)}
+          sx={{ whiteSpace: "nowrap", height: 40, px: 2, fontWeight: 700, flexShrink: 0 }}
         >
-          1순위 일괄 고정
+          검색
         </Button>
       </Stack>
 

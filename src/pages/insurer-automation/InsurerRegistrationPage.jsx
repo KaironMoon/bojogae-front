@@ -556,6 +556,9 @@ export default function InsurerRegistrationPage({ section = "apply" }) {
 
   const handleCreateJob = async (e) => {
     e.preventDefault();
+    if (isMobile && applyStep === 2) {
+      return;
+    }
     if (isMobile && applyStep < 3) {
       handleNextApplyStep();
       return;
