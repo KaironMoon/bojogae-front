@@ -10,6 +10,7 @@ import PageHeader from "@/pages/components/layout/PageHeader";
 import PageLeftMenu from "@/pages/components/layout/PageLeftMenu";
 import PageFooter from "@/pages/components/layout/PageFooter";
 import PagePopupNoticeHost from "@/pages/components/layout/PagePopupNoticeHost";
+import GlobalBrowserPushPromptHost from "@/components/GlobalBrowserPushPromptHost";
 import GlobalInsurerOtpHost from "@/pages/insurer-automation/GlobalInsurerOtpHost";
 import MobileBottomNav from "@/pages/components/layout/MobileBottomNav";
 
@@ -84,6 +85,7 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
           </Alert>}
           <Outlet />
           <PagePopupNoticeHost />
+          {!publicAccess && <GlobalBrowserPushPromptHost />}
           {!publicAccess && <GlobalInsurerOtpHost />}
         </Box>
       </Box>

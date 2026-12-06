@@ -435,6 +435,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     try {
       const next = await enableBrowserPush(pushState.publicKey);
       setPushState(next);
+      if (userId && typeof window !== "undefined") {
+        try {
+          window.localStorage.removeItem(`bojogae.pushExplicitlyDisabled.v1:${userId}`);
+        } catch {
+          // ignore storage errors
+        }
+      }
       window.dispatchEvent(new Event("bojogae:push-state-changed"));
       notify("success", "브라우저 알림이 등록되었습니다. OTP 요청·등록 완료·오류 알림을 기본으로 받습니다.");
     } catch (err) {

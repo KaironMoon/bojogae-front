@@ -285,6 +285,19 @@ function ProfilePage() {
         ? await disableBrowserPush()
         : await enableBrowserPush(pushState?.publicKey);
       setPushState(next);
+      if (user?.id && typeof window !== "undefined") {
+        try {
+          const disabledKey = `bojogae.pushExplicitlyDisabled.v1:${user.id}`;
+          if (next.subscribed) {
+            window.localStorage.removeItem(disabledKey);
+          } else {
+            window.localStorage.setItem(disabledKey, "1");
+          }
+        } catch {
+          // ignore storage errors
+        }
+      }
+      window.dispatchEvent(new Event("bojogae:push-state-changed"));
       setModal(null);
       setPushMessage(next.subscribed ? "이 브라우저에서 알림을 받습니다." : "이 브라우저의 알림을 해제했습니다.");
     } catch (pushRequestError) {
