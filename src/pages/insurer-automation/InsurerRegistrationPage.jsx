@@ -647,12 +647,21 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   );
 
   const unitKkomakCost = useMemo(() => getInsurerRegistrationUnitCost(pricing), [pricing]);
+  const betaFreeDays = Number(pricing?.beta_free_days) || 7;
+  const isBetaFree = Boolean(pricing?.is_beta_free && unitKkomakCost === 0);
+  const betaUntilMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(pricing?.beta_free_until || ""));
+  const betaFreeUntilShort = betaUntilMatch
+    ? `${Number(betaUntilMatch[2])}월 ${Number(betaUntilMatch[3])}일`
+    : "베타 종료일";
+  const betaFreeUntilFull = betaUntilMatch
+    ? `${betaUntilMatch[1]}년 ${Number(betaUntilMatch[2])}월 ${Number(betaUntilMatch[3])}일`
+    : "베타 기간 종료일";
   const totalRegistrationCost = selectedInsurers.length * unitKkomakCost;
   const currentTotalPoints = Number(pointBalance?.total_points || 0);
   const insufficientPoints =
     pointBalanceLoaded && totalRegistrationCost > 0 && currentTotalPoints < totalRegistrationCost;
   const insufficientRetryPoints =
-    pointBalanceLoaded && currentTotalPoints < unitKkomakCost;
+    pointBalanceLoaded && unitKkomakCost > 0 && currentTotalPoints < unitKkomakCost;
 
   useEffect(() => {
     if (!customerRegStatus.matched || insurers.length === 0 || jobsLoading) return;
@@ -1443,6 +1452,27 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         </Alert>
       )}
 
+      {isBetaFree && (
+        <Alert
+          severity="success"
+          variant="outlined"
+          sx={{
+            mb: 2.5,
+            borderRadius: 2.5,
+            bgcolor: "#F0FDF4",
+            borderColor: "success.main",
+          }}
+        >
+          <Typography variant="body2" fontWeight={800}>
+            베타테스트 기간 {betaFreeDays}일간({betaFreeUntilFull}까지) 꼬막 차감 없이 무료로 사용 가능합니다.
+          </Typography>
+          <Typography variant="caption" color="text.secondary" display="block">
+            오픈 대상 계정 전용 베타 혜택으로, 기간 중 보험사 고객등록 신청 및 재신청 시 꼬막이 차감되지 않습니다.
+            (베타 종료 후 12월 31일까지 건당 3꼬막, 내년 1월부터 5꼬막)
+          </Typography>
+        </Alert>
+      )}
+
       <Paper variant="outlined" sx={{ mb: 2.5, borderRadius: 2.5, overflow: "hidden" }}>
         <Tabs
           value={activeTabIdx}
@@ -1814,7 +1844,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                   </Stack>
 
                   <Alert
-                    severity={insufficientPoints ? "warning" : "info"}
+                    severity={isBetaFree ? "success" : insufficientPoints ? "warning" : "info"}
                     variant="outlined"
                     sx={{ mb: 2, borderRadius: 2 }}
                     action={
@@ -1825,17 +1855,33 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       ) : null
                     }
                   >
-                    <Typography variant="body2" fontWeight={700}>
-                      보험사 1건당 {unitKkomakCost}꼬막 차감 · 선택 {selectedInsurers.length}개사 = 총{" "}
-                      <strong>{totalRegistrationCost.toLocaleString()}꼬막</strong>
-                      {pointBalanceLoaded ? ` (현재 보유 ${currentTotalPoints.toLocaleString()}꼬막)` : ""}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" display="block">
-                      {pricing?.is_promo !== false
-                        ? "2026년 12월 31일까지 건당 3꼬막 할인 적용 (2027년 1월 1일부터 건당 5꼬막) · "
-                        : "2027년 1월 1일부터 건당 5꼬막 적용 · "}
-                      고객등록 실패 또는 취소 시 차감된 꼬막은 즉시 자동 환불됩니다.
-                    </Typography>
+                    {isBetaFree ? (
+                      <>
+                        <Typography variant="body2" fontWeight={700}>
+                          베타테스트 {betaFreeDays}일간 무료 ({betaFreeUntilShort}까지) · 선택 {selectedInsurers.length}개사 ={" "}
+                          <strong>0꼬막 차감</strong>
+                          {pointBalanceLoaded ? ` (현재 보유 ${currentTotalPoints.toLocaleString()}꼬막)` : ""}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          베타테스트 기간 {betaFreeDays}일간은 꼬막 차감 없이 무료로 이용하실 수 있습니다. (종료 후
+                          2026년 12월 31일까지 건당 3꼬막, 2027년 1월 1일부터 5꼬막)
+                        </Typography>
+                      </>
+                    ) : (
+                      <>
+                        <Typography variant="body2" fontWeight={700}>
+                          보험사 1건당 {unitKkomakCost}꼬막 차감 · 선택 {selectedInsurers.length}개사 = 총{" "}
+                          <strong>{totalRegistrationCost.toLocaleString()}꼬막</strong>
+                          {pointBalanceLoaded ? ` (현재 보유 ${currentTotalPoints.toLocaleString()}꼬막)` : ""}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          {pricing?.is_promo !== false
+                            ? "2026년 12월 31일까지 건당 3꼬막 할인 적용 (2027년 1월 1일부터 건당 5꼬막) · "
+                            : "2027년 1월 1일부터 건당 5꼬막 적용 · "}
+                          고객등록 실패 또는 취소 시 차감된 꼬막은 즉시 자동 환불됩니다.
+                        </Typography>
+                      </>
+                    )}
                   </Alert>
 
                   {selectedInsurers.some((code) => !accountByCode[code]) && (
@@ -2280,19 +2326,42 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       spacing={1}
                     >
                       <Box>
-                        <Typography variant="body2" fontWeight={800}>
-                          차감 예정 꼬막: {selectedInsurers.length}개 보험사 × {unitKkomakCost}꼬막 ={" "}
-                          {totalRegistrationCost.toLocaleString()}꼬막
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary" display="block">
-                          신청 시 즉시 차감되며, 등록 실패·취소 시 차감된 꼬막이 즉시 환불됩니다.
-                          {pricing?.is_promo !== false ? " (12월 31일까지 건당 3꼬막, 내년 1월부터 5꼬막)" : ""}
-                        </Typography>
+                        {isBetaFree ? (
+                          <>
+                            <Typography variant="body2" fontWeight={800}>
+                              차감 예정 꼬막: 무료 (베타테스트 {betaFreeDays}일간 0꼬막)
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              베타테스트 기간 {betaFreeDays}일간({betaFreeUntilFull}까지) 꼬막 차감 없이 무료로
+                              진행됩니다. (종료 후 12월 31일까지 건당 3꼬막, 내년 1월부터 5꼬막)
+                            </Typography>
+                          </>
+                        ) : (
+                          <>
+                            <Typography variant="body2" fontWeight={800}>
+                              차감 예정 꼬막: {selectedInsurers.length}개 보험사 × {unitKkomakCost}꼬막 ={" "}
+                              {totalRegistrationCost.toLocaleString()}꼬막
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              신청 시 즉시 차감되며, 등록 실패·취소 시 차감된 꼬막이 즉시 환불됩니다.
+                              {pricing?.is_promo !== false ? " (12월 31일까지 건당 3꼬막, 내년 1월부터 5꼬막)" : ""}
+                            </Typography>
+                          </>
+                        )}
                       </Box>
                       <Stack direction="row" spacing={1} alignItems="center">
+                        {isBetaFree && (
+                          <Chip
+                            size="small"
+                            color="success"
+                            label={`베타 무료 (${betaFreeUntilShort}까지)`}
+                            sx={{ fontWeight: 800 }}
+                          />
+                        )}
                         <Chip
                           size="small"
                           color={insufficientPoints ? "warning" : "success"}
+                          variant={isBetaFree ? "outlined" : "filled"}
                           label={
                             pointBalanceLoaded
                               ? `보유 ${currentTotalPoints.toLocaleString()}꼬막`
@@ -2321,7 +2390,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       >
                         {busy
                           ? "신청 처리 중..."
-                          : `고객등록 자동화 신청 (${totalRegistrationCost}꼬막)`}
+                          : isBetaFree
+                            ? "고객등록 자동화 신청 (베타 무료)"
+                            : `고객등록 자동화 신청 (${totalRegistrationCost}꼬막)`}
                       </Button>
                     </Stack>
                   )}
@@ -2383,7 +2454,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         >
                           {busy
                             ? "신청 처리 중..."
-                            : `고객등록 신청 (${totalRegistrationCost}꼬막)`}
+                            : isBetaFree
+                              ? "고객등록 신청 (베타 무료)"
+                              : `고객등록 신청 (${totalRegistrationCost}꼬막)`}
                         </Button>
                       )}
                     </Stack>
@@ -2643,7 +2716,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 {job.outcome === "ALREADY_REGISTERED" && (
                                   <Chip size="small" color="info" label="기등록 고객" />
                                 )}
-                                {job.point_cost > 0 && (
+                                {job.point_cost > 0 ? (
                                   <Chip
                                     size="small"
                                     variant="outlined"
@@ -2662,7 +2735,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                           : `${job.point_cost}꼬막 차감`
                                     }
                                   />
-                                )}
+                                ) : !job.point_status ? (
+                                  <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    color="success"
+                                    label="베타 무료 (0꼬막)"
+                                  />
+                                ) : null}
                               </Stack>
                               <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
                                 신청 {formatDateTime(job.created_at)}
@@ -3056,9 +3136,18 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 안내: {getCustomerFriendlyJobMessage(retryTarget)}
               </Alert>
             )}
-            <Alert severity={insufficientRetryPoints ? "warning" : "info"} variant="outlined">
-              재신청 시 <strong>{unitKkomakCost}꼬막</strong>이 차감되며, 실패·취소 시 즉시 자동 환불됩니다.
-              {pointBalanceLoaded ? ` (현재 보유 ${currentTotalPoints.toLocaleString()}꼬막)` : ""}
+            <Alert severity={isBetaFree ? "success" : insufficientRetryPoints ? "warning" : "info"} variant="outlined">
+              {isBetaFree ? (
+                <>
+                  베타테스트 기간({betaFreeDays}일간 · {betaFreeUntilFull}까지) 동안 재신청도{" "}
+                  <strong>꼬막 차감 없이 무료</strong>로 진행됩니다.
+                </>
+              ) : (
+                <>
+                  재신청 시 <strong>{unitKkomakCost}꼬막</strong>이 차감되며, 실패·취소 시 즉시 자동 환불됩니다.
+                  {pointBalanceLoaded ? ` (현재 보유 ${currentTotalPoints.toLocaleString()}꼬막)` : ""}
+                </>
+              )}
             </Alert>
             <FormControlLabel
               control={
@@ -3095,7 +3184,11 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             onClick={handleConfirmRetry}
             disabled={busy || insufficientRetryPoints}
           >
-            {busy ? "재신청 중..." : `재신청 대기열 등록 (${unitKkomakCost}꼬막)`}
+            {busy
+              ? "재신청 중..."
+              : isBetaFree
+                ? "재신청 대기열 등록 (베타 무료)"
+                : `재신청 대기열 등록 (${unitKkomakCost}꼬막)`}
           </Button>
         </DialogActions>
       </Dialog>

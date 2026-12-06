@@ -314,8 +314,11 @@ export function requestOpenInsurerOtpDialog(jobId = "") {
 }
 
 export function getInsurerRegistrationUnitCost(pricing) {
+  if (pricing?.is_beta_free) {
+    return 0;
+  }
   const apiCost = Number(pricing?.point_cost);
-  if (Number.isFinite(apiCost) && apiCost > 0) {
+  if (Number.isFinite(apiCost) && apiCost >= 0) {
     return apiCost;
   }
   const kstYear = Number(
