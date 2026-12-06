@@ -11,7 +11,7 @@ import './kkomak/wallet-source.css';
 import './kkomak/wallet-integration.css';
 
 const emptyLedger = { items: [], page: 1, total: 0, total_pages: 0, category_counts: {} };
-const categories = { PLUS: '충전·지급', DOC: '문서생성', FAX: 'PC팩스', EXPIRE: '기간만료', OTHER: '기타' };
+const categories = { PLUS: '충전·지급', DOC: '문서생성', FAX: 'PC팩스', REG: '고객등록', EXPIRE: '기간만료', OTHER: '기타' };
 
 export default function MyCoinsPage() {
   const [page, setPage] = useState(1);

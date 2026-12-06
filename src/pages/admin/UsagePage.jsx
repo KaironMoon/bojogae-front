@@ -515,6 +515,7 @@ function UsagePage() {
       return {
         series: [
           { key: "doc_kkomak", label: "문서 생성 꼬막", color: "#03C75A", type: "bar" },
+          { key: "insurer_reg_kkomak", label: "고객등록 꼬막", color: "#0D9488", type: "line" },
           { key: "kkomak_used", label: "총 사용 꼬막", color: "#6B38FB", type: "line" },
         ],
         formatter: (v) => `${Number(v || 0).toLocaleString()}꼬막`,
@@ -1360,7 +1361,7 @@ function UsagePage() {
             <Box
               sx={{
                 display: "grid",
-                gridTemplateColumns: { xs: "repeat(2, 1fr)", lg: "repeat(5, 1fr)" },
+                gridTemplateColumns: { xs: "repeat(2, 1fr)", sm: "repeat(3, 1fr)", lg: "repeat(6, 1fr)" },
                 gap: 1.5,
               }}
             >
@@ -1375,6 +1376,12 @@ function UsagePage() {
                 value={`${(kkomak.totals?.doc_kkomak || 0).toLocaleString()}개`}
                 subtext={`${(kkomak.totals?.doc_count || 0).toLocaleString()}건 생성`}
                 accentColor="#03C75A"
+              />
+              <KpiStatCard
+                title="고객등록 꼬막"
+                value={`${(kkomak.totals?.insurer_reg_kkomak || 0).toLocaleString()}개`}
+                subtext={`${(kkomak.totals?.insurer_reg_count || 0).toLocaleString()}건 등록`}
+                accentColor="#0D9488"
               />
               <KpiStatCard
                 title="팩스 발송 꼬막"
@@ -1405,6 +1412,7 @@ function UsagePage() {
                 series={[
                   { key: "doc_kkomak", label: "문서 생성 꼬막", color: "#03C75A", type: "bar" },
                   { key: "kkomak_used", label: "총 사용 꼬막", color: "#6B38FB", type: "line" },
+                  { key: "insurer_reg_kkomak", label: "고객등록 꼬막", color: "#0D9488", type: "line" },
                   { key: "fax_kkomak", label: "팩스 꼬막", color: "#0EA5E9", type: "line" },
                 ]}
                 valueFormatter={(v) => `${Number(v || 0).toLocaleString()}꼬막`}
@@ -1425,7 +1433,7 @@ function UsagePage() {
                         <TableCell>계정</TableCell>
                         <TableCell>통합 회사</TableCell>
                         <TableCell align="right">사용 꼬막</TableCell>
-                        <TableCell align="right">문서/팩스</TableCell>
+                        <TableCell align="right">문서/등록/팩스</TableCell>
                         <TableCell align="right">보유</TableCell>
                       </TableRow>
                     </TableHead>
@@ -1447,7 +1455,7 @@ function UsagePage() {
                             {u.kkomak_used.toLocaleString()}
                           </TableCell>
                           <TableCell align="right">
-                            {u.doc_count} / {u.fax_count}
+                            {u.doc_count} / {u.insurer_reg_count || 0} / {u.fax_count}
                           </TableCell>
                           <TableCell align="right">{u.remaining_points.toLocaleString()}</TableCell>
                         </TableRow>

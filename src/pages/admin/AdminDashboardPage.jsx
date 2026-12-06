@@ -352,7 +352,7 @@ export default function AdminDashboardPage() {
         <AdminStatCard
           label="최근 7일 꼬막 사용량"
           value={`${(kpis?.kkomak_used || 0).toLocaleString()}개`}
-          subtext={`총 ${(kpis?.kkomak_count || 0).toLocaleString()}회 생성 · 인당 ${(kpis?.kkomak_per_spender || 0).toLocaleString()}개`}
+          subtext={`총 ${(kpis?.kkomak_count || 0).toLocaleString()}회 사용 · 인당 ${(kpis?.kkomak_per_spender || 0).toLocaleString()}개`}
           icon={LibraryBooksOutlinedIcon}
           color="#6B38FB"
           bg="#F5F3FF"

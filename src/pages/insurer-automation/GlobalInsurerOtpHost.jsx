@@ -831,6 +831,13 @@ export default function GlobalInsurerOtpHost() {
                     <Typography variant="body2">
                       {getCustomerFriendlyJobMessage(job)}
                     </Typography>
+                    {job.status === "FAILED" &&
+                      job.point_cost > 0 &&
+                      job.point_status === "REFUNDED" && (
+                        <Alert severity="info" variant="outlined" sx={{ py: 0.25 }}>
+                          차감된 {Number(job.point_cost).toLocaleString()}꼬막이 즉시 환불되었습니다.
+                        </Alert>
+                      )}
                   </Stack>
                 </Paper>
               );

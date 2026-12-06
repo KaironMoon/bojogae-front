@@ -37,6 +37,7 @@ const TABS = [
   ["overview", "기본 정보"],
   ["points", "꼬막 내역"],
   ["reports", "보고서"],
+  ["insurer_regs", "고객등록"],
   ["payments", "결제·환불"],
   ["requests", "문의·신청"],
   ["logins", "로그인"],
@@ -64,6 +65,7 @@ const TABLE_NAMES = {
   document_refund_requests: "문서 환불",
   group_point_transfers: "조직 꼬막 이동",
   group_purchase_requests: "조직 구매 신청",
+  insurer_automation_jobs: "고객등록 자동화",
   prompt_favorites: "즐겨찾기",
   notification_preferences: "알림 설정",
   web_push_subscriptions: "알림 수신",
@@ -123,6 +125,7 @@ const FIELD_NAMES = {
   revoked_reason: "종료 사유",
   prompt_id: "프롬프트 번호",
   generation_id: "보고서 번호",
+  insurer_job_id: "고객등록 작업 번호",
   requested_plan_code: "신청 요금제",
   completed_at: "완료 시각",
 };
@@ -162,6 +165,7 @@ const LEDGER_CATEGORIES = {
   PLUS: { label: "충전·지급", tone: "green" },
   DOC: { label: "문서생성", tone: "violet" },
   FAX: { label: "PC팩스", tone: "blue" },
+  REG: { label: "고객등록", tone: "teal" },
   EXPIRE: { label: "기간만료", tone: "rose" },
   OTHER: { label: "기타", tone: "slate" },
 };
@@ -473,12 +477,12 @@ export default function CustomerDetailDialog({
             <div className="admin-user-kpi">
               <span>누적 사용 (환불 제외)</span>
               <strong>{number(resolvedUser.used_points)}개</strong>
-              <small>전체 보고서·팩스 사용 합계</small>
+              <small>전체 보고서·팩스·고객등록 사용 합계</small>
             </div>
             <div className={`admin-user-kpi${Number(resolvedUser.reserved_points || 0) > 0 ? " admin-user-kpi--amber" : ""}`}>
               <span>예약 중</span>
               <strong>{number(resolvedUser.reserved_points)}개</strong>
-              <small>생성 대기·진행 중인 차감 예약</small>
+              <small>생성·고객등록 진행 중인 차감 예약</small>
             </div>
           </div>
         )}
@@ -750,6 +754,53 @@ export default function CustomerDetailDialog({
                         </td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : kind === "insurer_regs" ? (
+              <div className="admin-user-table-wrap">
+                <table className="admin-user-table">
+                  <thead>
+                    <tr>
+                      <th>보험사 · 고객명</th>
+                      <th>상태</th>
+                      <th style={{ textAlign: "right" }}>꼬막</th>
+                      <th>신청 시각</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activeRecords.items.map((item) => {
+                      const pointText = item.amount
+                        ? `${number(item.amount)}개 (${
+                            item.point_status === "REFUNDED"
+                              ? "즉시 환불"
+                              : item.point_status === "RESERVED"
+                                ? "차감·진행중"
+                                : "차감 완료"
+                          })`
+                        : "-";
+                      return (
+                        <tr key={item.id}>
+                          <td>
+                            <div style={{ fontWeight: 800 }}>
+                              {item.insurer_code} · {item.title}
+                            </div>
+                            <span className="admin-user-cell-sub admin-mono">
+                              {item.customer_rrn_masked || "-"} · #{String(item.id).slice(0, 8)}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`admin-pill admin-pill--${statusTone(item.status)}`}>
+                              {STATUS_NAMES[item.status] || item.status}
+                            </span>
+                          </td>
+                          <td className="admin-user-cell-num">{pointText}</td>
+                          <td className="admin-mono" style={{ whiteSpace: "nowrap", fontSize: 11.5, color: "#64748b" }}>
+                            {date(item.created_at)}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

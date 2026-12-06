@@ -306,9 +306,25 @@ export function requestOpenInsurerOtpDialog(jobId = "") {
   }
 }
 
+export function getInsurerRegistrationUnitCost(pricing) {
+  const apiCost = Number(pricing?.point_cost);
+  if (Number.isFinite(apiCost) && apiCost > 0) {
+    return apiCost;
+  }
+  const kstYear = Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Seoul",
+      year: "numeric",
+    }).format(new Date())
+  );
+  return kstYear < 2027 ? 3 : 5;
+}
+
 export const insurerAutomationApi = {
   listInsurers: () =>
     api.get("/api/v1/insurer-automation/insurers").then((r) => r.data.items || []),
+  getPricing: () =>
+    api.get("/api/v1/insurer-automation/pricing").then((r) => r.data),
   searchOccupations: (insurerCode, params = {}) =>
     api
       .get(`/api/v1/insurer-automation/insurers/${insurerCode}/occupations`, params)

@@ -56,12 +56,14 @@ import {
   extractAutomationError,
   getCustomerFriendlyJobMessage,
   getInsurerCiColor,
+  getInsurerRegistrationUnitCost,
   insurerAutomationApi,
   mapCrmCustomerToAutomationForm,
   notifyInsurerJobsChanged,
   requestOpenInsurerOtpDialog,
 } from "@/services/insurer-automation-service";
 import { getInsurers } from "@/services/insurer-service";
+import { getPointBalance } from "@/services/proposal-service";
 import ActiveOtpBanner from "./ActiveOtpBanner";
 import InsurerLogoBadge from "./InsurerLogoBadge";
 import MultiInsurerOccupationSelector from "./MultiInsurerOccupationSelector";
@@ -300,6 +302,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [directoryItems, setDirectoryItems] = useState(() => cachedData.directoryItems || []);
   const [accounts, setAccounts] = useState(() => cachedData.accounts || []);
   const [jobs, setJobs] = useState(() => cachedData.jobs || []);
+  const [pricing, setPricing] = useState(null);
+  const [pointBalance, setPointBalance] = useState({ total_points: 0, free_points: 0, paid_points: 0 });
+  const [pointBalanceLoaded, setPointBalanceLoaded] = useState(false);
 
   // Apply form state (up to 3 insurers simultaneously, mirroring INSUAI)
   const [selectedInsurers, setSelectedInsurers] = useState(["KB_INSURE"]);
@@ -410,13 +415,32 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     }
   }, [userId]);
 
+  const loadPointWallet = useCallback(async () => {
+    try {
+      const [balRes, priceRes] = await Promise.allSettled([
+        getPointBalance(),
+        insurerAutomationApi.getPricing(),
+      ]);
+      if (balRes.status === "fulfilled" && balRes.value) {
+        setPointBalance(balRes.value);
+        setPointBalanceLoaded(true);
+      }
+      if (priceRes.status === "fulfilled" && priceRes.value) {
+        setPricing(priceRes.value);
+      }
+    } catch {
+      // 잔액/단가 로드 실패 시 백엔드 검증으로 폴백
+    }
+  }, []);
+
   const loadAll = useCallback(async ({ silent = false, forceCatalog = false } = {}) => {
     loadDirectory();
     await Promise.all([
       loadCore({ silent, force: forceCatalog }),
       loadJobs({ silent }),
+      loadPointWallet(),
     ]);
-  }, [loadCore, loadJobs, loadDirectory]);
+  }, [loadCore, loadJobs, loadDirectory, loadPointWallet]);
 
   useEffect(() => {
     const cache = getAutomationCacheForUser(userId);
@@ -425,7 +449,8 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     loadDirectory();
     loadCore({ silent: hasCore });
     loadJobs({ silent: hasJobs });
-  }, [userId, loadDirectory, loadCore, loadJobs]);
+    loadPointWallet();
+  }, [userId, loadDirectory, loadCore, loadJobs, loadPointWallet]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -453,13 +478,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   useEffect(() => {
     const onChanged = () => {
       loadJobs({ silent: true });
+      loadPointWallet();
       if (section === "accounts") {
         loadCore({ silent: true });
       }
     };
     window.addEventListener(INSURER_JOBS_CHANGED_EVENT, onChanged);
     return () => window.removeEventListener(INSURER_JOBS_CHANGED_EVENT, onChanged);
-  }, [loadJobs, loadCore, section]);
+  }, [loadJobs, loadCore, loadPointWallet, section]);
 
   const directoryByCode = useMemo(() => {
     const byId = {};
@@ -499,6 +525,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       .map((code) => insurers.find((ins) => ins.code === code)?.name || code)
       .join(", ");
   }, [selectedInsurers, insurers]);
+
+  const unitKkomakCost = useMemo(() => getInsurerRegistrationUnitCost(pricing), [pricing]);
+  const totalRegistrationCost = selectedInsurers.length * unitKkomakCost;
+  const currentTotalPoints = Number(pointBalance?.total_points || 0);
+  const insufficientPoints =
+    pointBalanceLoaded && totalRegistrationCost > 0 && currentTotalPoints < totalRegistrationCost;
+  const insufficientRetryPoints =
+    pointBalanceLoaded && currentTotalPoints < unitKkomakCost;
 
   useEffect(() => {
     if (!customerRegStatus.matched || insurers.length === 0) return;
@@ -658,6 +692,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       notify("warning", "STEP 2에서 최소 1개 이상의 보험사를 선택해 주세요.");
       return;
     }
+    if (insufficientPoints) {
+      notify(
+        "warning",
+        `보유 꼬막(${currentTotalPoints.toLocaleString()}개)이 부족합니다. 필요 꼬막: ${totalRegistrationCost.toLocaleString()}개`
+      );
+      return;
+    }
     if (!consents.privacy || !consents.delegation || (requireFaxConsent && !consents.faxConsent)) {
       notify("warning", "필수 동의 항목을 모두 체크해 주세요.");
       return;
@@ -786,6 +827,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
 
   const handleConfirmRetry = async () => {
     if (!retryTarget) return;
+    if (insufficientRetryPoints) {
+      notify(
+        "warning",
+        `보유 꼬막(${currentTotalPoints.toLocaleString()}개)이 부족합니다. 재신청 시 ${unitKkomakCost}꼬막이 필요합니다.`
+      );
+      return;
+    }
     if (retryRequireFax && !retryTarget.has_saved_signature && !retrySignatureUrl) {
       notify("warning", "저장된 서명이 없어 고객 자필 서명을 다시 입력해 주세요.");
       return;
@@ -1316,7 +1364,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         size="small"
                         variant="outlined"
                         color="primary"
-                        label={`최대 3개사 동시 신청 · ${selectedInsurers.length}개 선택`}
+                        label={`최대 3개사 동시 신청 · ${selectedInsurers.length}개 선택 (${totalRegistrationCost}꼬막)`}
                       />
                     </Stack>
                     <Button
@@ -1327,6 +1375,31 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       보험사 계정 관리로 이동 →
                     </Button>
                   </Stack>
+
+                  <Alert
+                    severity={insufficientPoints ? "warning" : "info"}
+                    variant="outlined"
+                    sx={{ mb: 2, borderRadius: 2 }}
+                    action={
+                      insufficientPoints ? (
+                        <Button size="small" color="inherit" onClick={() => navigate("/my-coins")}>
+                          내꼬막 확인
+                        </Button>
+                      ) : null
+                    }
+                  >
+                    <Typography variant="body2" fontWeight={700}>
+                      보험사 1건당 {unitKkomakCost}꼬막 차감 · 선택 {selectedInsurers.length}개사 = 총{" "}
+                      <strong>{totalRegistrationCost.toLocaleString()}꼬막</strong>
+                      {pointBalanceLoaded ? ` (현재 보유 ${currentTotalPoints.toLocaleString()}꼬막)` : ""}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" display="block">
+                      {pricing?.is_promo !== false
+                        ? "2026년 12월 31일까지 건당 3꼬막 할인 적용 (2027년 1월 1일부터 건당 5꼬막) · "
+                        : "2027년 1월 1일부터 건당 5꼬막 적용 · "}
+                      고객등록 실패 또는 취소 시 차감된 꼬막은 즉시 자동 환불됩니다.
+                    </Typography>
+                  </Alert>
 
                   {selectedInsurers.some((code) => !accountByCode[code]) && (
                     <Alert
@@ -1749,17 +1822,65 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                     </Stack>
                   </Paper>
 
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: { xs: 1.5, sm: 2 },
+                      borderRadius: 2,
+                      bgcolor: insufficientPoints ? "#FFFBEB" : "#F0FDF4",
+                      borderColor: insufficientPoints ? "warning.main" : "success.light",
+                      mb: 2,
+                    }}
+                  >
+                    <Stack
+                      direction={{ xs: "column", sm: "row" }}
+                      justifyContent="space-between"
+                      alignItems={{ xs: "flex-start", sm: "center" }}
+                      spacing={1}
+                    >
+                      <Box>
+                        <Typography variant="body2" fontWeight={800}>
+                          차감 예정 꼬막: {selectedInsurers.length}개 보험사 × {unitKkomakCost}꼬막 ={" "}
+                          {totalRegistrationCost.toLocaleString()}꼬막
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          신청 시 즉시 차감되며, 등록 실패·취소 시 차감된 꼬막이 즉시 환불됩니다.
+                          {pricing?.is_promo !== false ? " (12월 31일까지 건당 3꼬막, 내년 1월부터 5꼬막)" : ""}
+                        </Typography>
+                      </Box>
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <Chip
+                          size="small"
+                          color={insufficientPoints ? "warning" : "success"}
+                          label={
+                            pointBalanceLoaded
+                              ? `보유 ${currentTotalPoints.toLocaleString()}꼬막`
+                              : "잔액 확인 중"
+                          }
+                          sx={{ fontWeight: 800 }}
+                        />
+                        {insufficientPoints && (
+                          <Button size="small" variant="outlined" onClick={() => navigate("/my-coins")}>
+                            충전/내꼬막
+                          </Button>
+                        )}
+                      </Stack>
+                    </Stack>
+                  </Paper>
+
                   {!isMobile && (
                     <Stack direction="row" justifyContent="flex-end" spacing={1.5}>
                       <Button
                         variant="contained"
                         size="large"
                         type="submit"
-                        disabled={busy}
+                        disabled={busy || insufficientPoints}
                         startIcon={<SmartToyOutlinedIcon />}
                         sx={{ px: 4, fontWeight: 800 }}
                       >
-                        {busy ? "신청 처리 중..." : "고객등록 자동화 신청"}
+                        {busy
+                          ? "신청 처리 중..."
+                          : `고객등록 자동화 신청 (${totalRegistrationCost}꼬막)`}
                       </Button>
                     </Stack>
                   )}
@@ -1815,11 +1936,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           type="submit"
                           variant="contained"
                           size="large"
-                          disabled={busy}
+                          disabled={busy || insufficientPoints}
                           startIcon={<SmartToyOutlinedIcon />}
                           sx={{ flex: 1, fontWeight: 800 }}
                         >
-                          {busy ? "신청 처리 중..." : "고객등록 자동화 신청"}
+                          {busy
+                            ? "신청 처리 중..."
+                            : `고객등록 신청 (${totalRegistrationCost}꼬막)`}
                         </Button>
                       )}
                     </Stack>
@@ -1961,6 +2084,26 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 <Chip size="small" color={statusMeta.color} label={statusMeta.label} />
                                 {job.outcome === "ALREADY_REGISTERED" && (
                                   <Chip size="small" color="info" label="기등록 고객" />
+                                )}
+                                {job.point_cost > 0 && (
+                                  <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    color={
+                                      job.point_status === "REFUNDED"
+                                        ? "info"
+                                        : job.point_status === "RESERVED"
+                                          ? "warning"
+                                          : "default"
+                                    }
+                                    label={
+                                      job.point_status === "REFUNDED"
+                                        ? `${job.point_cost}꼬막 즉시 환불`
+                                        : job.point_status === "RESERVED"
+                                          ? `${job.point_cost}꼬막 차감 (진행중)`
+                                          : `${job.point_cost}꼬막 차감`
+                                    }
+                                  />
                                 )}
                               </Stack>
                               <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
@@ -2343,6 +2486,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 안내: {getCustomerFriendlyJobMessage(retryTarget)}
               </Alert>
             )}
+            <Alert severity={insufficientRetryPoints ? "warning" : "info"} variant="outlined">
+              재신청 시 <strong>{unitKkomakCost}꼬막</strong>이 차감되며, 실패·취소 시 즉시 자동 환불됩니다.
+              {pointBalanceLoaded ? ` (현재 보유 ${currentTotalPoints.toLocaleString()}꼬막)` : ""}
+            </Alert>
             <FormControlLabel
               control={
                 <Checkbox
@@ -2373,8 +2520,12 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
           <Button onClick={() => setRetryTarget(null)} disabled={busy}>
             취소
           </Button>
-          <Button variant="contained" onClick={handleConfirmRetry} disabled={busy}>
-            {busy ? "재신청 중..." : "재신청 대기열 등록"}
+          <Button
+            variant="contained"
+            onClick={handleConfirmRetry}
+            disabled={busy || insufficientRetryPoints}
+          >
+            {busy ? "재신청 중..." : `재신청 대기열 등록 (${unitKkomakCost}꼬막)`}
           </Button>
         </DialogActions>
       </Dialog>

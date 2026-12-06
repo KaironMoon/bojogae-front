@@ -94,6 +94,11 @@ const EMPTY_SUMMARY = {
   waiting_otp_count: 0,
   completed_count: 0,
   failed_count: 0,
+  consumed_kkomak: 0,
+  reserved_kkomak: 0,
+  refunded_kkomak: 0,
+  consumed_count: 0,
+  refunded_count: 0,
 };
 
 function formatKst(value) {
@@ -365,7 +370,7 @@ export default function AdminInsurerRegistrationsPage() {
         <AdminStatCard
           label="등록 완료"
           value={`${summary.completed_count.toLocaleString()}건`}
-          subtext="포털 저장 또는 기등록 확인"
+          subtext={`확정 차감 ${(summary.consumed_kkomak || 0).toLocaleString()}꼬막`}
           icon={CheckCircleOutlineRoundedIcon}
           color="#087A43"
           bg="#ECFDF5"
@@ -375,7 +380,7 @@ export default function AdminInsurerRegistrationsPage() {
         <AdminStatCard
           label="실패 · 점검 필요"
           value={`${summary.failed_count.toLocaleString()}건`}
-          subtext="오류 코드·원문 로그 확인"
+          subtext={`즉시 환불 ${(summary.refunded_kkomak || 0).toLocaleString()}꼬막`}
           icon={ErrorOutlineRoundedIcon}
           color="#DC2626"
           bg="#FEF2F2"
@@ -546,6 +551,26 @@ export default function AdminInsurerRegistrationsPage() {
                       {item.retry_of_job_id && (
                         <Chip size="small" variant="outlined" label={`재신청 <- ${shortId(item.retry_of_job_id)}`} />
                       )}
+                      {item.point_cost > 0 && (
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          color={
+                            item.point_status === "REFUNDED"
+                              ? "info"
+                              : item.point_status === "RESERVED"
+                                ? "warning"
+                                : "success"
+                          }
+                          label={
+                            item.point_status === "REFUNDED"
+                              ? `${item.point_cost}꼬막 환불`
+                              : item.point_status === "RESERVED"
+                                ? `${item.point_cost}꼬막 예약`
+                                : `${item.point_cost}꼬막 차감`
+                          }
+                        />
+                      )}
                     </Stack>
 
                     <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
@@ -680,6 +705,27 @@ export default function AdminInsurerRegistrationsPage() {
                               color={faxMeta.color}
                               variant="outlined"
                               label={`팩스 ${faxMeta.label}${item.fax_status?.error_code ? ` (${item.fax_status.error_code})` : ""}`}
+                              sx={{ height: 20, fontSize: "0.7rem" }}
+                            />
+                          )}
+                          {item.point_cost > 0 && (
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              color={
+                                item.point_status === "REFUNDED"
+                                  ? "info"
+                                  : item.point_status === "RESERVED"
+                                    ? "warning"
+                                    : "success"
+                              }
+                              label={
+                                item.point_status === "REFUNDED"
+                                  ? `${item.point_cost}꼬막 환불`
+                                  : item.point_status === "RESERVED"
+                                    ? `${item.point_cost}꼬막 예약`
+                                    : `${item.point_cost}꼬막 차감`
+                              }
                               sx={{ height: 20, fontSize: "0.7rem" }}
                             />
                           )}
@@ -830,6 +876,18 @@ export default function AdminInsurerRegistrationsPage() {
                       <strong>동의서 옵션 · 서명:</strong>{" "}
                       {detail.require_fax_consent ? "팩스 동의 포함" : "팩스 생략"} ·{" "}
                       {detail.has_saved_signature ? "암호화 서명 보존중" : "폐기/없음"}
+                    </Typography>
+                    <Typography variant="body2">
+                      <strong>꼬막 과금:</strong>{" "}
+                      {detail.point_cost > 0
+                        ? `${detail.point_cost}꼬막 (${
+                            detail.point_status === "REFUNDED"
+                              ? "즉시 환불"
+                              : detail.point_status === "RESERVED"
+                                ? "차감(진행중)"
+                                : "확정 차감"
+                          })`
+                        : "과금 없음 (이전 이력)"}
                     </Typography>
                   </Box>
                 </Paper>
