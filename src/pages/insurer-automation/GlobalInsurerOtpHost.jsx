@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
@@ -22,6 +22,7 @@ import {
 } from "@mui/material";
 
 import { useAuth } from "@/auth/AuthContext";
+import api from "@/services/api-caller";
 import {
   INSURER_DIRECTORY_ID_MAP,
   INSURER_JOBS_CHANGED_EVENT,
@@ -33,6 +34,7 @@ import {
   notifyInsurerJobsChanged,
 } from "@/services/insurer-automation-service";
 import { getInsurers } from "@/services/insurer-service";
+import { getBrowserPushState } from "@/services/web-push-service";
 import InsurerLogoBadge from "./InsurerLogoBadge";
 
 const NOTIFIED_RESULTS_STORAGE_KEY = "bojogae.insurerNotifiedResults.v1";
@@ -74,6 +76,7 @@ function remainingSeconds(expiresAtIso, nowMs) {
 }
 
 export default function GlobalInsurerOtpHost() {
+  const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const canUseAutomation =
@@ -103,9 +106,74 @@ export default function GlobalInsurerOtpHost() {
   const seenReflectionToastRef = useRef(new Set());
   const dispatchedResultKeysRef = useRef(new Set());
   const acknowledgedResultsRef = useRef(loadAcknowledgedResultKeys());
+  const serverPushSubscribedRef = useRef(false);
+  const insurerRegEnabledRef = useRef(true);
   const loadedDirRef = useRef(false);
   const cardRefs = useRef({});
   const inputRefs = useRef({});
+
+  const refreshPushNotificationState = useCallback(async () => {
+    if (!canUseAutomation) {
+      serverPushSubscribedRef.current = false;
+      insurerRegEnabledRef.current = true;
+      return;
+    }
+    try {
+      const pushState = await getBrowserPushState();
+      serverPushSubscribedRef.current = Boolean(pushState?.subscribed);
+    } catch {
+      serverPushSubscribedRef.current = false;
+    }
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") {
+      return;
+    }
+    try {
+      const { data } = await api.get("/api/v1/notification-preferences");
+      const pref = Array.isArray(data?.preferences)
+        ? data.preferences.find(
+            (item) => item?.category === "INSURER_REG" && item?.channel === "WEB_PUSH"
+          )
+        : null;
+      if (pref) {
+        insurerRegEnabledRef.current = Boolean(pref.enabled);
+      }
+    } catch {
+      // 알림 설정 미적용 환경에서는 기본 수신(true)을 유지한다.
+    }
+  }, [canUseAutomation]);
+
+  const showLocalInsurerNotification = useCallback(
+    ({ title, body, tag, requireInteraction = false, onClick }) => {
+      if (typeof window === "undefined" || !("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+      if (insurerRegEnabledRef.current === false) return;
+      if (serverPushSubscribedRef.current) return;
+      try {
+        const notice = new Notification(title, {
+          body,
+          icon: "/bojogae-icon.png",
+          badge: "/favicon-32.png",
+          tag,
+          renotify: Boolean(requireInteraction),
+          requireInteraction: Boolean(requireInteraction),
+        });
+        notice.onclick = () => {
+          try {
+            window.focus();
+          } catch {
+            // ignore
+          }
+          notice.close();
+          if (typeof onClick === "function") {
+            onClick();
+          }
+        };
+      } catch {
+        // 일부 브라우저/환경에서는 직접 new Notification 생성이 제한될 수 있다.
+      }
+    },
+    []
+  );
 
   const fetchPending = useCallback(async () => {
     if (!canUseAutomation) return;
@@ -121,11 +189,13 @@ export default function GlobalInsurerOtpHost() {
       setActiveJobCount(Number(data?.active_job_count || activeList.length || 0));
 
       let hasNewChallenge = false;
+      const newlySeenChallenges = [];
       for (const job of items) {
         const cid = job?.otp_challenge?.challenge_id;
         if (cid && !seenChallengesRef.current.has(cid)) {
           seenChallengesRef.current.add(cid);
           hasNewChallenge = true;
+          newlySeenChallenges.push(job);
         }
       }
       if (items.length === 0) {
@@ -145,6 +215,20 @@ export default function GlobalInsurerOtpHost() {
         });
         if (hasNewChallenge) {
           setOtpDialogOpen(true);
+          for (const otpJob of newlySeenChallenges) {
+            const cid = otpJob?.otp_challenge?.challenge_id || otpJob.job_id;
+            showLocalInsurerNotification({
+              title: "보험사 인증번호(OTP) 입력 필요",
+              body: `${otpJob.insurer_name || otpJob.insurer_code} · ${otpJob.customer_name} 휴대폰 인증번호를 입력해 주세요.`,
+              tag: `insurer-otp:${cid}`,
+              requireInteraction: true,
+              onClick: () => {
+                setFoldedToastOpen(false);
+                setFocusedJobId(otpJob.job_id);
+                setOtpDialogOpen(true);
+              },
+            });
+          }
         }
       }
 
@@ -173,6 +257,15 @@ export default function GlobalInsurerOtpHost() {
           if (key !== ":" && !dispatchedResultKeysRef.current.has(key)) {
             dispatchedResultKeysRef.current.add(key);
             hasNewResultForBroadcast = true;
+            const isDone = item.status === "COMPLETED";
+            showLocalInsurerNotification({
+              title: isDone ? "보험사 고객등록 완료" : "보험사 고객등록 오류",
+              body: `${item.insurer_name || item.insurer_code} · ${item.customer_name} - ${getCustomerFriendlyJobMessage(item)}`,
+              tag: `insurer-result:${key}`,
+              onClick: () => {
+                navigate(`/insurer-registration/history?jobId=${encodeURIComponent(item.job_id)}`);
+              },
+            });
           }
         }
         setPendingResults((prev) => {
@@ -197,7 +290,35 @@ export default function GlobalInsurerOtpHost() {
     } catch {
       // 전역 폴링 실패 시 다른 화면 흐름을 방해하지 않는다.
     }
-  }, [canUseAutomation]);
+  }, [canUseAutomation, navigate, showLocalInsurerNotification]);
+
+  useEffect(() => {
+    refreshPushNotificationState();
+    if (!canUseAutomation) return undefined;
+    const handlePushStateChanged = () => {
+      refreshPushNotificationState();
+    };
+    window.addEventListener("bojogae:push-state-changed", handlePushStateChanged);
+    window.addEventListener("focus", handlePushStateChanged);
+    return () => {
+      window.removeEventListener("bojogae:push-state-changed", handlePushStateChanged);
+      window.removeEventListener("focus", handlePushStateChanged);
+    };
+  }, [canUseAutomation, refreshPushNotificationState]);
+
+  useEffect(() => {
+    if (!canUseAutomation) return;
+    const params = new URLSearchParams(location.search);
+    const openOtpJobId = (params.get("openOtp") || "").trim();
+    if (!openOtpJobId) return;
+    setFoldedToastOpen(false);
+    setFocusedJobId(openOtpJobId);
+    setOtpDialogOpen(true);
+    fetchPending();
+    params.delete("openOtp");
+    const nextSearch = params.toString();
+    navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ""}`, { replace: true });
+  }, [canUseAutomation, location.pathname, location.search, navigate, fetchPending]);
 
   useEffect(() => {
     if (!canUseAutomation) {

@@ -9,6 +9,8 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
+import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsActiveOutlined";
+import NotificationsOffOutlinedIcon from "@mui/icons-material/NotificationsOffOutlined";
 import PeopleOutlineIcon from "@mui/icons-material/PeopleOutline";
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
@@ -66,6 +68,7 @@ import {
 import { crmError, crmGet } from "@/services/crm-service";
 import { getInsurers } from "@/services/insurer-service";
 import { getPointBalance } from "@/services/proposal-service";
+import { enableBrowserPush, getBrowserPushState } from "@/services/web-push-service";
 import ActiveOtpBanner from "./ActiveOtpBanner";
 import InsurerLogoBadge from "./InsurerLogoBadge";
 import MultiInsurerOccupationSelector from "./MultiInsurerOccupationSelector";
@@ -337,6 +340,8 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [jobsLoading, setJobsLoading] = useState(() => !cachedData.jobs);
   const [faxReceipt, setFaxReceipt] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [pushState, setPushState] = useState(null);
+  const [pushBusy, setPushBusy] = useState(false);
   const [submittingOtpIds, setSubmittingOtpIds] = useState({});
   const [schemaNotice, setSchemaNotice] = useState("");
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
@@ -406,6 +411,44 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const notify = useCallback((severity, message) => {
     setToast({ open: true, severity, message });
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const syncPush = () => {
+      getBrowserPushState()
+        .then((state) => {
+          if (active) setPushState(state);
+        })
+        .catch(() => {});
+    };
+    syncPush();
+    window.addEventListener("bojogae:push-state-changed", syncPush);
+    return () => {
+      active = false;
+      window.removeEventListener("bojogae:push-state-changed", syncPush);
+    };
+  }, []);
+
+  const handleEnableBrowserPush = async () => {
+    if (!pushState?.publicKey || pushBusy) return;
+    setPushBusy(true);
+    try {
+      const next = await enableBrowserPush(pushState.publicKey);
+      setPushState(next);
+      window.dispatchEvent(new Event("bojogae:push-state-changed"));
+      notify("success", "브라우저 알림이 등록되었습니다. OTP 요청·등록 완료·오류 알림을 기본으로 받습니다.");
+    } catch (err) {
+      const code = err?.response?.data?.detail || err?.message;
+      if (code === "browser_push_permission_denied") {
+        notify("warning", "브라우저에서 알림 권한이 차단되었습니다. 브라우저 사이트 설정에서 권한을 허용해 주세요.");
+      } else {
+        notify("error", "브라우저 알림 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      }
+      getBrowserPushState().then(setPushState).catch(() => {});
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   const loadCore = useCallback(async ({ silent = false, force = false } = {}) => {
     const cache = getAutomationCacheForUser(userId);
@@ -1337,15 +1380,53 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             : "보험사 설계사 전산 계정 연동, 고객 정보·자필 서명 동의서 자동 팩스 발송, 실시간 SMS 인증 중계 및 이력·재신청을 한곳에서 관리합니다."
         }
         actions={
-          <Button
-            variant="outlined"
-            size={isMobile ? "small" : "medium"}
-            startIcon={<RefreshOutlinedIcon />}
-            onClick={() => loadAll({ forceCatalog: true })}
-            disabled={loading || busy}
-          >
-            새로고침
-          </Button>
+          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+            {pushState?.supported && pushState?.configured && (
+              pushState.subscribed ? (
+                <Chip
+                  clickable
+                  size="small"
+                  color="success"
+                  variant="outlined"
+                  icon={<NotificationsActiveOutlinedIcon fontSize="small" />}
+                  label={isMobile ? "알림 ON" : "브라우저 알림 수신중"}
+                  onClick={() => navigate("/profile")}
+                  sx={{ fontWeight: 700 }}
+                />
+              ) : pushState.permission === "denied" ? (
+                <Chip
+                  size="small"
+                  color="default"
+                  variant="outlined"
+                  icon={<NotificationsOffOutlinedIcon fontSize="small" />}
+                  label={isMobile ? "알림 차단됨" : "브라우저 알림 차단됨"}
+                  title="브라우저 주소창 왼쪽 사이트 설정에서 알림 권한을 허용해 주세요."
+                  sx={{ fontWeight: 600 }}
+                />
+              ) : (
+                <Button
+                  variant="contained"
+                  color="success"
+                  size={isMobile ? "small" : "medium"}
+                  startIcon={<NotificationsActiveOutlinedIcon />}
+                  onClick={handleEnableBrowserPush}
+                  disabled={pushBusy}
+                  sx={{ fontWeight: 700 }}
+                >
+                  {pushBusy ? "등록 중..." : isMobile ? "알림 등록" : "브라우저 알림 등록"}
+                </Button>
+              )
+            )}
+            <Button
+              variant="outlined"
+              size={isMobile ? "small" : "medium"}
+              startIcon={<RefreshOutlinedIcon />}
+              onClick={() => loadAll({ forceCatalog: true })}
+              disabled={loading || busy}
+            >
+              새로고침
+            </Button>
+          </Stack>
         }
       />
 

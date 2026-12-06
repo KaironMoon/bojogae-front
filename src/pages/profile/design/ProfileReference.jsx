@@ -294,7 +294,7 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                                                 <span data-enabled={Boolean(vm.pushState?.subscribed)} id="notifMasterStatusBadge" className="px-2 py-0.5 rounded-full bg-primary-soft text-primary text-[10.5px] font-black">{vm.pushState?.subscribed ? '알림 허용됨' : '알림 꺼짐'}</span>
                                             </div>
                                             <p className="MuiTypography-root MuiTypography-body2 css-15bh5wv text-xs font-semibold text-[#4e5968] mt-1 leading-relaxed">
-                                                보고서 처리 결과, 결제 실패, 승인 요청과 답변을 이 브라우저로 알려드립니다.
+                                                고객등록 OTP·완료·오류, 보고서 처리 결과, 결제 실패, 승인 요청과 답변을 이 브라우저로 알려드립니다.
                                             </p>
                                         </div>
                                     </div>
