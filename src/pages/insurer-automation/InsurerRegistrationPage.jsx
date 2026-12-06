@@ -344,6 +344,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [retryRequireFax, setRetryRequireFax] = useState(true);
   const [retrySignatureUrl, setRetrySignatureUrl] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [selectedFailedJobIds, setSelectedFailedJobIds] = useState([]);
 
   // Accounts tab & modal
   const [accountCategory, setAccountCategory] = useState("ALL");
@@ -866,6 +867,16 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         await insurerAutomationApi.deleteFailedJob(deleteTarget.job.job_id);
         removedIds = new Set([deleteTarget.job.job_id]);
         deletedCount = 1;
+      } else if (deleteTarget.mode === "selected") {
+        const res = await insurerAutomationApi.deleteSelectedFailedJobs({
+          job_ids: deleteTarget.jobIds,
+        });
+        deletedCount = Number(res?.deleted_count || 0);
+        if (Array.isArray(res?.deleted_job_ids)) {
+          removedIds = new Set(res.deleted_job_ids);
+        } else {
+          removedIds = new Set(deleteTarget.jobIds);
+        }
       } else {
         const params = deleteTarget.insurerCode ? { insurer_code: deleteTarget.insurerCode } : {};
         const res = await insurerAutomationApi.deleteFailedJobs(params);
@@ -883,6 +894,11 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         });
         getAutomationCacheForUser(userId).jobs = next;
         return next;
+      });
+      setSelectedFailedJobIds((prev) => {
+        if (prev.length === 0) return prev;
+        if (removedIds) return prev.filter((id) => !removedIds.has(id));
+        return [];
       });
       setDeleteTarget(null);
       notifyInsurerJobsChanged();
@@ -977,6 +993,62 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       ).length,
     [jobs, historyInsurer]
   );
+
+  useEffect(() => {
+    const validFailedIds = new Set(
+      jobs.filter((job) => job.status === "FAILED").map((job) => job.job_id)
+    );
+    setSelectedFailedJobIds((prev) => {
+      if (prev.length === 0) return prev;
+      const next = prev.filter((id) => validFailedIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [jobs]);
+
+  const visibleFailedJobIds = useMemo(
+    () => filteredJobs.filter((job) => job.status === "FAILED").map((job) => job.job_id),
+    [filteredJobs]
+  );
+
+  const selectedFailedIdSet = useMemo(
+    () => new Set(selectedFailedJobIds),
+    [selectedFailedJobIds]
+  );
+
+  const selectedVisibleFailedCount = useMemo(
+    () => visibleFailedJobIds.filter((id) => selectedFailedIdSet.has(id)).length,
+    [visibleFailedJobIds, selectedFailedIdSet]
+  );
+
+  const allVisibleFailedSelected =
+    visibleFailedJobIds.length > 0 && selectedVisibleFailedCount === visibleFailedJobIds.length;
+  const someVisibleFailedSelected =
+    selectedVisibleFailedCount > 0 && !allVisibleFailedSelected;
+
+  const toggleSelectFailedJob = useCallback((jobId) => {
+    setSelectedFailedJobIds((prev) =>
+      prev.includes(jobId) ? prev.filter((id) => id !== jobId) : [...prev, jobId]
+    );
+  }, []);
+
+  const toggleSelectAllVisibleFailed = useCallback(() => {
+    setSelectedFailedJobIds((prev) => {
+      const prevSet = new Set(prev);
+      const isAllSelected =
+        visibleFailedJobIds.length > 0 && visibleFailedJobIds.every((id) => prevSet.has(id));
+      if (isAllSelected) {
+        const visibleSet = new Set(visibleFailedJobIds);
+        return prev.filter((id) => !visibleSet.has(id));
+      }
+      const merged = [...prev];
+      for (const id of visibleFailedJobIds) {
+        if (!prevSet.has(id)) {
+          merged.push(id);
+        }
+      }
+      return merged;
+    });
+  }, [visibleFailedJobIds]);
 
   const filteredInsurers = useMemo(() => {
     if (accountCategory === "ALL") return insurers;
@@ -2067,34 +2139,105 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         </MenuItem>
                       ))}
                     </TextField>
-                    {bulkDeletableFailedCount > 0 && (
-                      <Button
-                        size="small"
-                        color="error"
-                        variant="outlined"
-                        startIcon={<DeleteOutlineIcon />}
-                        disabled={busy}
-                        onClick={() => {
-                          const insurerName =
-                            historyInsurer === "ALL"
-                              ? ""
-                              : insurers.find((ins) => ins.code === historyInsurer)?.name || historyInsurer;
-                          setDeleteTarget({
-                            mode: "bulk",
-                            count: bulkDeletableFailedCount,
-                            insurerCode: historyInsurer === "ALL" ? "" : historyInsurer,
-                            insurerName,
-                          });
-                        }}
-                        sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
-                      >
-                        {historyInsurer === "ALL"
-                          ? `실패 이력 전체 삭제 (${bulkDeletableFailedCount})`
-                          : `선택 보험사 실패 삭제 (${bulkDeletableFailedCount})`}
-                      </Button>
-                    )}
                   </Stack>
                 </Stack>
+
+                {(bulkDeletableFailedCount > 0 ||
+                  visibleFailedJobIds.length > 0 ||
+                  selectedFailedJobIds.length > 0) && (
+                  <>
+                    <Divider sx={{ my: 1.25 }} />
+                    <Stack
+                      direction={{ xs: "column", sm: "row" }}
+                      spacing={1}
+                      justifyContent="space-between"
+                      alignItems={{ xs: "stretch", sm: "center" }}
+                    >
+                      <FormControlLabel
+                        sx={{ m: 0 }}
+                        control={
+                          <Checkbox
+                            size="small"
+                            color="error"
+                            checked={allVisibleFailedSelected}
+                            indeterminate={someVisibleFailedSelected}
+                            onChange={toggleSelectAllVisibleFailed}
+                            disabled={busy || visibleFailedJobIds.length === 0}
+                          />
+                        }
+                        label={
+                          <Typography variant="body2" fontWeight={600}>
+                            {selectedFailedJobIds.length > selectedVisibleFailedCount
+                              ? `실패 항목 전체 선택 (총 ${selectedFailedJobIds.length}건 선택됨)`
+                              : `실패 항목 전체 선택 (${selectedFailedJobIds.length}/${visibleFailedJobIds.length}건)`}
+                          </Typography>
+                        }
+                      />
+
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        flexWrap="wrap"
+                        useFlexGap
+                        justifyContent={{ xs: "flex-end", sm: "flex-end" }}
+                      >
+                        <Button
+                          size="small"
+                          color="error"
+                          variant="contained"
+                          startIcon={<DeleteOutlineIcon />}
+                          disabled={busy || selectedFailedJobIds.length === 0}
+                          onClick={() =>
+                            setDeleteTarget({
+                              mode: "selected",
+                              jobIds: [...selectedFailedJobIds],
+                              count: selectedFailedJobIds.length,
+                            })
+                          }
+                          sx={{ whiteSpace: "nowrap" }}
+                        >
+                          {`선택 삭제 (${selectedFailedJobIds.length})`}
+                        </Button>
+                        {selectedFailedJobIds.length > 0 && (
+                          <Button
+                            size="small"
+                            disabled={busy}
+                            onClick={() => setSelectedFailedJobIds([])}
+                            sx={{ whiteSpace: "nowrap" }}
+                          >
+                            선택 해제
+                          </Button>
+                        )}
+                        {bulkDeletableFailedCount > 0 && (
+                          <Button
+                            size="small"
+                            color="error"
+                            variant="outlined"
+                            startIcon={<DeleteOutlineIcon />}
+                            disabled={busy}
+                            onClick={() => {
+                              const insurerName =
+                                historyInsurer === "ALL"
+                                  ? ""
+                                  : insurers.find((ins) => ins.code === historyInsurer)?.name || historyInsurer;
+                              setDeleteTarget({
+                                mode: "bulk",
+                                count: bulkDeletableFailedCount,
+                                insurerCode: historyInsurer === "ALL" ? "" : historyInsurer,
+                                insurerName,
+                              });
+                            }}
+                            sx={{ whiteSpace: "nowrap" }}
+                          >
+                            {historyInsurer === "ALL"
+                              ? `실패 전체 삭제 (${bulkDeletableFailedCount})`
+                              : `선택 보험사 실패 삭제 (${bulkDeletableFailedCount})`}
+                          </Button>
+                        )}
+                      </Stack>
+                    </Stack>
+                  </>
+                )}
               </Paper>
 
               {jobsLoading && jobs.length === 0 ? (
@@ -2130,12 +2273,19 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                   const customerMsg = getCustomerFriendlyJobMessage(job);
                   const showNoticeBox =
                     job.status === "FAILED" || job.status === "WAITING_OTP";
+                  const isSelectedFailed =
+                    job.status === "FAILED" && selectedFailedIdSet.has(job.job_id);
 
                   return (
                     <Paper
                       key={job.job_id}
                       variant="outlined"
-                      sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2.5 }}
+                      sx={{
+                        p: { xs: 1.5, sm: 2 },
+                        borderRadius: 2.5,
+                        borderColor: isSelectedFailed ? "error.main" : "divider",
+                        bgcolor: isSelectedFailed ? "rgba(211, 47, 47, 0.03)" : "background.paper",
+                      }}
                     >
                       <Stack spacing={1.25}>
                         <Stack
@@ -2145,6 +2295,19 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           spacing={1}
                         >
                           <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
+                            {job.status === "FAILED" && (
+                              <Checkbox
+                                size="small"
+                                color="error"
+                                checked={isSelectedFailed}
+                                onChange={() => toggleSelectFailedJob(job.job_id)}
+                                disabled={busy}
+                                inputProps={{
+                                  "aria-label": `${job.customer_name} ${job.insurer_name} 실패 이력 선택`,
+                                }}
+                                sx={{ p: 0.5, ml: -0.5 }}
+                              />
+                            )}
                             <InsurerLogoBadge
                               logo={directoryByCode[job.insurer_code]?.logo}
                               code={job.insurer_code}
@@ -2638,6 +2801,11 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 <>
                   <strong>{deleteTarget.job.customer_name}</strong> ({deleteTarget.job.insurer_name})
                   실패 이력을 내 고객등록 현황에서 삭제하시겠습니까?
+                </>
+              ) : deleteTarget?.mode === "selected" ? (
+                <>
+                  선택한 실패한 고객등록 이력 <strong>{deleteTarget.count}건</strong>을 내 현황에서
+                  삭제하시겠습니까?
                 </>
               ) : deleteTarget?.insurerCode ? (
                 <>

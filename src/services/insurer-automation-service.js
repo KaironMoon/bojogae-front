@@ -363,6 +363,8 @@ export const insurerAutomationApi = {
     api.delete(`/api/v1/insurer-automation/jobs/${jobId}`).then((r) => r.data),
   deleteFailedJobs: (params = {}) =>
     api.delete("/api/v1/insurer-automation/jobs/failed", params).then((r) => r.data),
+  deleteSelectedFailedJobs: (body) =>
+    api.post("/api/v1/insurer-automation/jobs/failed/delete", body).then((r) => r.data),
 };
 
 export const adminInsurerAutomationApi = {
