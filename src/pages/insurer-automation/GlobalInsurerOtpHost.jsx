@@ -76,8 +76,10 @@ function remainingSeconds(expiresAtIso, nowMs) {
 export default function GlobalInsurerOtpHost() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const isAdmin =
-    user?.status === "ACTIVE" && user?.role === "ADMIN" && !user?.must_change_password;
+  const canUseAutomation =
+    user?.status === "ACTIVE" &&
+    !user?.must_change_password &&
+    (user?.role === "ADMIN" || Boolean(user?.can_use_insurer_automation));
 
   const [pendingJobs, setPendingJobs] = useState([]);
   const [activeJobs, setActiveJobs] = useState([]);
@@ -106,7 +108,7 @@ export default function GlobalInsurerOtpHost() {
   const inputRefs = useRef({});
 
   const fetchPending = useCallback(async () => {
-    if (!isAdmin) return;
+    if (!canUseAutomation) return;
     if (typeof document !== "undefined" && document.hidden) return;
     try {
       const data = await insurerAutomationApi.listPendingOtps();
@@ -195,10 +197,10 @@ export default function GlobalInsurerOtpHost() {
     } catch {
       // 전역 폴링 실패 시 다른 화면 흐름을 방해하지 않는다.
     }
-  }, [isAdmin]);
+  }, [canUseAutomation]);
 
   useEffect(() => {
-    if (!isAdmin) {
+    if (!canUseAutomation) {
       setPendingJobs([]);
       setActiveJobs([]);
       setActiveJobCount(0);
@@ -213,10 +215,10 @@ export default function GlobalInsurerOtpHost() {
       activeJobCount > 0 || activeJobs.length > 0 || pendingJobs.length > 0 ? 3000 : 15000;
     const timer = setInterval(fetchPending, delayMs);
     return () => clearInterval(timer);
-  }, [isAdmin, activeJobCount, activeJobs.length, pendingJobs.length, fetchPending]);
+  }, [canUseAutomation, activeJobCount, activeJobs.length, pendingJobs.length, fetchPending]);
 
   useEffect(() => {
-    if (!isAdmin) return undefined;
+    if (!canUseAutomation) return undefined;
     const handleRefresh = () => {
       fetchPending();
     };
@@ -237,7 +239,7 @@ export default function GlobalInsurerOtpHost() {
       window.removeEventListener(INSURER_OPEN_OTP_DIALOG_EVENT, handleOpenOtp);
       document.removeEventListener("visibilitychange", handleRefresh);
     };
-  }, [isAdmin, fetchPending]);
+  }, [canUseAutomation, fetchPending]);
 
   useEffect(() => {
     if (!otpDialogOpen && pendingResults.length > 0 && pendingJobs.length === 0) {
@@ -247,7 +249,7 @@ export default function GlobalInsurerOtpHost() {
 
   useEffect(() => {
     if (
-      !isAdmin ||
+      !canUseAutomation ||
       (pendingJobs.length === 0 && activeJobs.length === 0 && pendingResults.length === 0) ||
       loadedDirRef.current
     ) {
@@ -259,7 +261,7 @@ export default function GlobalInsurerOtpHost() {
       .catch(() => {
         loadedDirRef.current = false;
       });
-  }, [isAdmin, pendingJobs.length, activeJobs.length, pendingResults.length]);
+  }, [canUseAutomation, pendingJobs.length, activeJobs.length, pendingResults.length]);
 
   useEffect(() => {
     if (pendingJobs.length === 0) return undefined;
@@ -356,7 +358,7 @@ export default function GlobalInsurerOtpHost() {
     }
   };
 
-  if (!isAdmin) {
+  if (!canUseAutomation) {
     return null;
   }
 

@@ -11,6 +11,7 @@ import {
   ActiveUserRoute,
   AdminPermissionRoute,
   AdminRoute,
+  InsurerAutomationRoute,
   PublicOnlyRoute,
   RestrictedUserRoute,
 } from "../auth/RouteGuards";
@@ -198,7 +199,7 @@ const router = createBrowserRouter([
             ],
           },
           {
-            element: <AdminRoute />,
+            element: <InsurerAutomationRoute />,
             children: [
               { path: "/insurer-registration", element: <Navigate to="/insurer-registration/apply" replace /> },
               { path: "/insurer-registration/:section", element: <LazyPage><InsurerRegistrationPage /></LazyPage> },

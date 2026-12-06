@@ -66,6 +66,16 @@ function AdminRoute() {
   );
 }
 
+function InsurerAutomationRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <LoadingScreen />;
+  const allowed =
+    user?.status === "ACTIVE" &&
+    !user.must_change_password &&
+    (user.role === "ADMIN" || Boolean(user.can_use_insurer_automation));
+  return allowed ? <Outlet /> : <Navigate to={destinationFor(user)} replace />;
+}
+
 // eslint-disable-next-line react/prop-types
 function AdminPermissionRoute({ permission }) {
   const { user, loading } = useAuth();
@@ -108,4 +118,11 @@ function AdminPermissionRoute({ permission }) {
   return <Outlet />;
 }
 
-export { ActiveUserRoute, AdminPermissionRoute, AdminRoute, PublicOnlyRoute, RestrictedUserRoute };
+export {
+  ActiveUserRoute,
+  AdminPermissionRoute,
+  AdminRoute,
+  InsurerAutomationRoute,
+  PublicOnlyRoute,
+  RestrictedUserRoute,
+};

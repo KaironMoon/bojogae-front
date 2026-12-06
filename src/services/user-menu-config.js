@@ -336,12 +336,28 @@ export const dissolveUserCustomGroup = engine.dissolveCustomGroup;
 export const promoteChildToTop = engine.promoteChildToTop;
 export const hasMenuChanges = engine.hasMenuChanges;
 
+const INSURER_REGISTRATION_MENU_KEYS = new Set([
+  "insurer_registration",
+  "insurer_reg_apply",
+  "insurer_reg_history",
+  "insurer_reg_accounts",
+]);
+
+export function canUseInsurerRegistration(user) {
+  if (!user || user.status !== "ACTIVE" || user.must_change_password) return false;
+  if (user.role === "ADMIN") return true;
+  return Boolean(user.can_use_insurer_automation);
+}
+
 export function isChildEligibleForUser(child, user) {
   if (!child?.visible) return false;
   if (child.required_permission && !hasAdminPermission(user, child.required_permission)) {
     return false;
   }
   if (child.audience === "ADMIN_ONLY") {
+    if (INSURER_REGISTRATION_MENU_KEYS.has(child.key)) {
+      return canUseInsurerRegistration(user);
+    }
     return user?.role === "ADMIN";
   }
   if (child.audience === "GROUP_LEADER") {
@@ -362,6 +378,9 @@ export function isMenuEligibleForUser(item, user) {
     return false;
   }
   if (item.audience === "ADMIN_ONLY") {
+    if (INSURER_REGISTRATION_MENU_KEYS.has(item.key)) {
+      return canUseInsurerRegistration(user);
+    }
     return user?.role === "ADMIN";
   }
   if (item.audience === "GROUP_LEADER") {

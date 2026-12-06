@@ -1164,7 +1164,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     <AdminPageContainer maxWidth={1240}>
       <AdminPageHeader
         icon={SmartToyOutlinedIcon}
-        badge="ADMIN BETA"
+        badge={user?.role === "ADMIN" ? "ADMIN BETA" : "BETA"}
         title="보험사 고객등록 자동화"
         description={
           isMobile
