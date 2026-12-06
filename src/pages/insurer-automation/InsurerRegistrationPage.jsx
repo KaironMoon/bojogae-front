@@ -15,6 +15,7 @@ import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import {
   Alert,
   Box,
@@ -141,6 +142,33 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     injury_grade: "1급",
     category_major: "사무·관리직",
   },
+  HEUNGKUK_FIRE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "31110A",
+    insurer_job_name: "회사 사무직 종사자",
+    insurer_job_search_keyword: "회사 사무직 종사자",
+    injury_grade: "1급 3군",
+    category_major: "사무·관리직",
+  },
+  LOTTE_INSURE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "12021",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "1급",
+    category_major: "사무·관리직",
+  },
+  NH_NONGHYUP: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "12021",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "1급",
+    category_major: "사무·관리직",
+  },
 };
 
 function getPresetJobCodeFallback(insurerCode, jobPreset) {
@@ -148,11 +176,18 @@ function getPresetJobCodeFallback(insurerCode, jobPreset) {
   if (
     insurerCode === "HYUNDAI_MARINE" ||
     insurerCode === "MERITZ_FIRE" ||
-    insurerCode === "HANWHA_GENERAL"
+    insurerCode === "HANWHA_GENERAL" ||
+    insurerCode === "LOTTE_INSURE" ||
+    insurerCode === "NH_NONGHYUP"
   ) {
     if (jobPreset === "OFFICE_WORKER") return "12021";
     if (jobPreset === "HOMEMAKER") return "B3200";
     if (jobPreset === "PRESCHOOL_CHILD") return "B6100";
+  }
+  if (insurerCode === "HEUNGKUK_FIRE") {
+    if (jobPreset === "OFFICE_WORKER") return "31110A";
+    if (jobPreset === "HOMEMAKER") return "B3200A";
+    if (jobPreset === "PRESCHOOL_CHILD") return "B6100A";
   }
   if (insurerCode === "SAMSUNG_FIRE") {
     if (jobPreset === "OFFICE_WORKER") return "311109";
@@ -330,6 +365,8 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [addressSearchOpen, setAddressSearchOpen] = useState(false);
   const [loadedCrmCustomer, setLoadedCrmCustomer] = useState(null);
   const lastAutoAdjustedCustomerKeyRef = useRef("");
+  const occupationSectionRef = useRef(null);
+  const [occupationRequiredModal, setOccupationRequiredModal] = useState(null);
   const [consents, setConsents] = useState({
     privacy: false,
     delegation: false,
@@ -528,6 +565,26 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       .join(", ");
   }, [selectedInsurers, insurers]);
 
+  const unconfirmedOccupationInsurers = useMemo(
+    () =>
+      selectedInsurers
+        .map((code) => {
+          const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
+          const hasCode = Boolean(String(mapping?.insurer_job_code || "").trim());
+          const isConfirmed = Boolean(mapping?.locked && hasCode);
+          if (isConfirmed) return null;
+          const name = insurers.find((ins) => ins.code === code)?.name || code;
+          return {
+            code,
+            name,
+            reason: hasCode ? "선택 고정 필요" : "직업 코드 미선택",
+            currentJobName: String(mapping?.insurer_job_name || "").trim(),
+          };
+        })
+        .filter(Boolean),
+    [selectedInsurers, jobMappingsByInsurer, insurers]
+  );
+
   const unitKkomakCost = useMemo(() => getInsurerRegistrationUnitCost(pricing), [pricing]);
   const totalRegistrationCost = selectedInsurers.length * unitKkomakCost;
   const currentTotalPoints = Number(pointBalance?.total_points || 0);
@@ -649,17 +706,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       }
     }
     if (stepIdx === 2) {
-      for (const code of selectedInsurers) {
-        const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
-        if (
-          !String(mapping.job_preset || "").trim() &&
-          !String(mapping.insurer_job_name || "").trim() &&
-          !String(mapping.insurer_job_code || "").trim()
-        ) {
-          const insName = insurers.find((i) => i.code === code)?.name || code;
-          notify("warning", `${insName}의 피보험자 직업을 조회해 선택해 주세요.`);
-          return false;
-        }
+      if (unconfirmedOccupationInsurers.length > 0) {
+        setOccupationRequiredModal({ missing: unconfirmedOccupationInsurers });
+        return false;
       }
     }
     return true;
@@ -694,6 +743,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       notify("warning", "STEP 2에서 최소 1개 이상의 보험사를 선택해 주세요.");
       return;
     }
+    if (unconfirmedOccupationInsurers.length > 0) {
+      setOccupationRequiredModal({ missing: unconfirmedOccupationInsurers });
+      return;
+    }
     if (insufficientPoints) {
       notify(
         "warning",
@@ -723,13 +776,8 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
 
     for (const code of selectedInsurers) {
       const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
-      if (
-        !String(mapping.job_preset || "").trim() &&
-        !String(mapping.insurer_job_name || "").trim() &&
-        !String(mapping.insurer_job_code || "").trim()
-      ) {
-        const insName = insurers.find((i) => i.code === code)?.name || code;
-        notify("warning", `${insName}의 피보험자 직업을 조회해 선택해 주세요.`);
+      if (!mapping?.locked || !String(mapping?.insurer_job_code || "").trim()) {
+        setOccupationRequiredModal({ missing: unconfirmedOccupationInsurers });
         return;
       }
     }
@@ -1076,38 +1124,40 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const showSubmitStep = !isMobile || applyStep === 3;
 
   const occupationSelectorNode = (
-    <MultiInsurerOccupationSelector
-      selectedInsurers={selectedInsurers}
-      insurers={insurers}
-      directoryByCode={directoryByCode}
-      jobMappingsByInsurer={jobMappingsByInsurer}
-      sharedQuery={sharedOccupationQuery}
-      onSharedQueryChange={setSharedOccupationQuery}
-      crmOccupationHint={crmOccupationHint}
-      busy={busy}
-      onLockOccupation={(code, item) =>
-        updateJobMapping(code, {
-          locked: true,
-          job_preset: item.preset_key || null,
-          insurer_job_code: item.job_code || "",
-          insurer_job_name: item.job_name || "",
-          insurer_job_search_keyword: item.search_keyword || item.job_name || "",
-          injury_grade: item.injury_grade || "",
-          category_major: item.category_major || "",
-        })
-      }
-      onUnlockOccupation={(code) => updateJobMapping(code, { locked: false })}
-      onUnlockAll={() =>
-        setJobMappingsByInsurer((prev) => {
-          const next = { ...prev };
-          for (const code of selectedInsurers) {
-            next[code] = { ...getDefaultOccupation(code), ...(prev[code] || {}), locked: false };
-          }
-          return next;
-        })
-      }
-      onOpenDetailDialog={(code) => setOccupationDialogInsurerCode(code)}
-    />
+    <Box ref={occupationSectionRef}>
+      <MultiInsurerOccupationSelector
+        selectedInsurers={selectedInsurers}
+        insurers={insurers}
+        directoryByCode={directoryByCode}
+        jobMappingsByInsurer={jobMappingsByInsurer}
+        sharedQuery={sharedOccupationQuery}
+        onSharedQueryChange={setSharedOccupationQuery}
+        crmOccupationHint={crmOccupationHint}
+        busy={busy}
+        onLockOccupation={(code, item) =>
+          updateJobMapping(code, {
+            locked: true,
+            job_preset: item.preset_key || null,
+            insurer_job_code: item.job_code || "",
+            insurer_job_name: item.job_name || "",
+            insurer_job_search_keyword: item.search_keyword || item.job_name || "",
+            injury_grade: item.injury_grade || "",
+            category_major: item.category_major || "",
+          })
+        }
+        onUnlockOccupation={(code) => updateJobMapping(code, { locked: false })}
+        onUnlockAll={() =>
+          setJobMappingsByInsurer((prev) => {
+            const next = { ...prev };
+            for (const code of selectedInsurers) {
+              next[code] = { ...getDefaultOccupation(code), ...(prev[code] || {}), locked: false };
+            }
+            return next;
+          })
+        }
+        onOpenDetailDialog={(code) => setOccupationDialogInsurerCode(code)}
+      />
+    </Box>
   );
 
   return (
@@ -1846,10 +1896,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           {selectedInsurers
                             .map((code) => {
                               const name = insurers.find((i) => i.code === code)?.name || code;
-                              const jobName =
-                                (jobMappingsByInsurer[code] || getDefaultOccupation(code))
-                                  .insurer_job_name || "미선택";
-                              return `${name}(${jobName})`;
+                              const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
+                              const jobCode = String(mapping.insurer_job_code || "").trim();
+                              const isConfirmed = Boolean(mapping.locked && jobCode);
+                              if (!isConfirmed) {
+                                return `${name}(미확정)`;
+                              }
+                              const jobName = mapping.insurer_job_name || jobCode;
+                              return `${name}([${jobCode}] ${jobName})`;
                             })
                             .join(", ")}
                         </Typography>
@@ -2782,6 +2836,109 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             disabled={busy || insufficientRetryPoints}
           >
             {busy ? "재신청 중..." : `재신청 대기열 등록 (${unitKkomakCost}꼬막)`}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Occupation Required Confirmation Modal Dialog */}
+      <Dialog
+        open={Boolean(occupationRequiredModal)}
+        onClose={() => setOccupationRequiredModal(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle fontWeight={800}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <WarningAmberOutlinedIcon color="warning" />
+            <span>직업 코드를 정확하게 선택해 주세요</span>
+          </Stack>
+        </DialogTitle>
+        <DialogContent>
+          <Stack spacing={1.5} sx={{ pt: 0.5 }}>
+            <Alert severity="warning" variant="outlined">
+              보험사별 피보험자 <strong>직업 코드가 확정되지 않으면</strong> 고객등록을 신청할 수 없습니다.
+              아래 보험사의 직업을 정확하게 조회·선택하여 고정한 뒤 다시 신청해 주세요.
+            </Alert>
+            <Stack spacing={1}>
+              {(occupationRequiredModal?.missing || []).map((item) => (
+                <Paper
+                  key={item.code}
+                  variant="outlined"
+                  sx={{
+                    p: 1.25,
+                    borderRadius: 2,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 1.5,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
+                    <InsurerLogoBadge
+                      logo={directoryByCode[item.code]?.logo}
+                      code={item.code}
+                      name={item.name}
+                      size="sm"
+                    />
+                    <Box sx={{ minWidth: 0 }}>
+                      <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Typography variant="subtitle2" fontWeight={800}>
+                          {item.name}
+                        </Typography>
+                        <Chip
+                          size="small"
+                          color="warning"
+                          variant="outlined"
+                          label={item.reason}
+                          sx={{ height: 22, fontWeight: 700 }}
+                        />
+                      </Stack>
+                      {item.currentJobName && (
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          현재 입력값: {item.currentJobName}
+                        </Typography>
+                      )}
+                    </Box>
+                  </Stack>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => {
+                      setOccupationRequiredModal(null);
+                      if (isMobile) {
+                        setApplyStep(2);
+                      }
+                      setOccupationDialogInsurerCode(item.code);
+                    }}
+                  >
+                    직업 조회
+                  </Button>
+                </Paper>
+              ))}
+            </Stack>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setOccupationRequiredModal(null)}>닫기</Button>
+          <Button
+            variant="contained"
+            onClick={() => {
+              setOccupationRequiredModal(null);
+              if (isMobile) {
+                setApplyStep(2);
+                if (typeof window !== "undefined") {
+                  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+                }
+              } else {
+                occupationSectionRef.current?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
+              }
+            }}
+          >
+            직업 선택하러 가기
           </Button>
         </DialogActions>
       </Dialog>

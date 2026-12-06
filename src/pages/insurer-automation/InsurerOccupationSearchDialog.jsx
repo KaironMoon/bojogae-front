@@ -119,10 +119,10 @@ export default function InsurerOccupationSearchDialog({
   const handleManualApply = () => {
     const cleanName = manualName.trim();
     const cleanCode = manualCode.trim();
-    if (!cleanName && !cleanCode) return;
+    if (!cleanName || !cleanCode) return;
     onSelect({
-      job_code: cleanCode || null,
-      job_name: cleanName || cleanCode,
+      job_code: cleanCode,
+      job_name: cleanName,
       search_keyword: (manualKeyword || cleanName || cleanCode).trim(),
       injury_grade: "",
       category_major: "직접 입력",
@@ -297,7 +297,7 @@ export default function InsurerOccupationSearchDialog({
             <Collapse in={manualOpen}>
               <Stack spacing={1.5} sx={{ mt: 1.5, p: 2, borderRadius: 2, bgcolor: "#F8FAFC" }}>
                 <Typography variant="caption" color="text.secondary">
-                  전산에 특수 직업명을 직접 입력해야 할 경우 보험사 직업명과 코드·검색어를 입력하세요.
+                  전산에 특수 직업명을 직접 입력해야 할 경우 보험사 직업명과 정확한 직업 코드를 모두 입력하세요.
                 </Typography>
                 <Box
                   sx={{
@@ -310,7 +310,7 @@ export default function InsurerOccupationSearchDialog({
                   <TextField
                     fullWidth
                     size="small"
-                    label="보험사 직업명"
+                    label="보험사 직업명 (필수)"
                     placeholder="예: 소프트웨어 개발자"
                     value={manualName}
                     onChange={(e) => setManualName(e.target.value)}
@@ -319,7 +319,7 @@ export default function InsurerOccupationSearchDialog({
                   <TextField
                     fullWidth
                     size="small"
-                    label="직업 코드 (선택)"
+                    label="직업 코드 (필수)"
                     placeholder="예: C101"
                     value={manualCode}
                     onChange={(e) => setManualCode(e.target.value)}
@@ -337,7 +337,7 @@ export default function InsurerOccupationSearchDialog({
                   <Button
                     fullWidth
                     variant="contained"
-                    disabled={!manualName.trim() && !manualCode.trim()}
+                    disabled={!manualName.trim() || !manualCode.trim()}
                     onClick={handleManualApply}
                   >
                     적용

@@ -141,7 +141,10 @@ export default function MultiInsurerOccupationSelector({
     return <Alert severity="info">위에서 자동화할 보험사를 1개 이상 선택해 주세요.</Alert>;
   }
 
-  const lockedCount = selectedInsurers.filter((code) => jobMappingsByInsurer[code]?.locked).length;
+  const confirmedCount = selectedInsurers.filter((code) => {
+    const m = jobMappingsByInsurer[code];
+    return Boolean(m?.locked && String(m?.insurer_job_code || "").trim());
+  }).length;
   const hasQuery = Boolean(debouncedQuery);
 
   const triggerImmediateSearch = (rawValue = sharedQuery) => {
@@ -165,13 +168,13 @@ export default function MultiInsurerOccupationSelector({
           <Chip
             size="small"
             icon={<LockOutlinedIcon fontSize="small" />}
-            color={lockedCount === selectedInsurers.length ? "success" : "default"}
-            variant={lockedCount === selectedInsurers.length ? "filled" : "outlined"}
-            label={`${lockedCount}/${selectedInsurers.length} 선택 고정`}
+            color={confirmedCount === selectedInsurers.length ? "success" : "warning"}
+            variant={confirmedCount === selectedInsurers.length ? "filled" : "outlined"}
+            label={`${confirmedCount}/${selectedInsurers.length} 직업 확정`}
             sx={{ fontWeight: 700 }}
           />
         </Stack>
-        {lockedCount > 0 && (
+        {confirmedCount > 0 && (
           <Button
             size="small"
             color="inherit"
@@ -291,7 +294,8 @@ export default function MultiInsurerOccupationSelector({
           const ins = insurers.find((i) => i.code === code);
           const dirItem = directoryByCode[code];
           const mapping = jobMappingsByInsurer[code] || {};
-          const isLocked = Boolean(mapping.locked);
+          const hasJobCode = Boolean(String(mapping.insurer_job_code || "").trim());
+          const isLocked = Boolean(mapping.locked && hasJobCode);
           const resState = resultsByCode[code] || {
             loading: false,
             error: "",
@@ -363,9 +367,10 @@ export default function MultiInsurerOccupationSelector({
                     <Stack direction="row" spacing={0.5} alignItems="center">
                       <Chip
                         size="small"
+                        color="warning"
                         variant="outlined"
-                        label="선택 대기"
-                        sx={{ height: 24, fontSize: "0.72rem", bgcolor: "#fff" }}
+                        label="직업 확정 필요"
+                        sx={{ height: 24, fontSize: "0.72rem", fontWeight: 700, bgcolor: "#fff" }}
                       />
                       <Button
                         size="small"
@@ -439,28 +444,41 @@ export default function MultiInsurerOccupationSelector({
                         }}
                       >
                         <Typography variant="caption" color="text.secondary" noWrap>
-                          기본 설정: {mapping.insurer_job_code ? `[${mapping.insurer_job_code}] ` : ""}
+                          기본 설정: {hasJobCode ? `[${mapping.insurer_job_code}] ` : ""}
                           <strong>{mapping.insurer_job_name}</strong>
                           {mapping.injury_grade ? ` (${mapping.injury_grade})` : ""}
+                          {!hasJobCode ? " · 코드 미지정" : ""}
                         </Typography>
-                        <Button
-                          size="small"
-                          variant="text"
-                          sx={{ py: 0, px: 0.75, fontSize: "0.72rem", whiteSpace: "nowrap" }}
-                          onClick={() =>
-                            onLockOccupation(code, {
-                              preset_key: mapping.job_preset || null,
-                              job_code: mapping.insurer_job_code || "",
-                              job_name: mapping.insurer_job_name || "",
-                              search_keyword:
-                                mapping.insurer_job_search_keyword || mapping.insurer_job_name || "",
-                              injury_grade: mapping.injury_grade || "",
-                              category_major: mapping.category_major || "",
-                            })
-                          }
-                        >
-                          이대로 고정
-                        </Button>
+                        {hasJobCode ? (
+                          <Button
+                            size="small"
+                            variant="text"
+                            sx={{ py: 0, px: 0.75, fontSize: "0.72rem", whiteSpace: "nowrap" }}
+                            onClick={() =>
+                              onLockOccupation(code, {
+                                preset_key: mapping.job_preset || null,
+                                job_code: mapping.insurer_job_code || "",
+                                job_name: mapping.insurer_job_name || "",
+                                search_keyword:
+                                  mapping.insurer_job_search_keyword || mapping.insurer_job_name || "",
+                                injury_grade: mapping.injury_grade || "",
+                                category_major: mapping.category_major || "",
+                              })
+                            }
+                          >
+                            이대로 고정
+                          </Button>
+                        ) : (
+                          <Button
+                            size="small"
+                            variant="text"
+                            color="warning"
+                            sx={{ py: 0, px: 0.75, fontSize: "0.72rem", whiteSpace: "nowrap", fontWeight: 700 }}
+                            onClick={() => onOpenDetailDialog(code)}
+                          >
+                            직업 조회
+                          </Button>
+                        )}
                       </Paper>
                     )}
 
