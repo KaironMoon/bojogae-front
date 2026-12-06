@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
@@ -63,6 +63,7 @@ import {
   notifyInsurerJobsChanged,
   requestOpenInsurerOtpDialog,
 } from "@/services/insurer-automation-service";
+import { crmError, crmGet } from "@/services/crm-service";
 import { getInsurers } from "@/services/insurer-service";
 import { getPointBalance } from "@/services/proposal-service";
 import ActiveOtpBanner from "./ActiveOtpBanner";
@@ -307,8 +308,11 @@ function formatDateTime(iso) {
 }
 
 export default function InsurerRegistrationPage({ section: sectionProp = "apply" }) {
+  const location = useLocation();
   const navigate = useNavigate();
   const { section: routeSection } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const prefillCustomerId = searchParams.get("customerId");
   const { user } = useAuth();
   const userId = user?.id || null;
   const cachedData = getAutomationCacheForUser(userId);
@@ -364,6 +368,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
   const [addressSearchOpen, setAddressSearchOpen] = useState(false);
   const [loadedCrmCustomer, setLoadedCrmCustomer] = useState(null);
+  const [prefillingCrmCustomer, setPrefillingCrmCustomer] = useState(false);
+  const prefilledCustomerIdRef = useRef("");
+  const applyCrmCustomerRef = useRef(null);
   const lastAutoAdjustedCustomerKeyRef = useRef("");
   const occupationSectionRef = useRef(null);
   const [occupationRequiredModal, setOccupationRequiredModal] = useState(null);
@@ -594,7 +601,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     pointBalanceLoaded && currentTotalPoints < unitKkomakCost;
 
   useEffect(() => {
-    if (!customerRegStatus.matched || insurers.length === 0) return;
+    if (!customerRegStatus.matched || insurers.length === 0 || jobsLoading) return;
     if (lastAutoAdjustedCustomerKeyRef.current === customerRegStatus.customerKey) return;
     lastAutoAdjustedCustomerKeyRef.current = customerRegStatus.customerKey;
 
@@ -626,7 +633,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             }
       );
     }
-  }, [customerRegStatus, insurers, selectedInsurers, accountByCode]);
+  }, [customerRegStatus, insurers, jobsLoading, selectedInsurers, accountByCode]);
 
   const handleSubmitOtp = async (jobId, challengeId, code) => {
     setSubmittingOtpIds((prev) => ({ ...prev, [jobId]: true }));
@@ -677,6 +684,160 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       },
     }));
   };
+
+  const applyCrmCustomer = async (detail, { fromPicker = false } = {}) => {
+    if (!detail) return;
+    const {
+      job_preset,
+      insurer_job_name,
+      insurer_job_code,
+      ...baseFields
+    } = mapCrmCustomerToAutomationForm(detail);
+    const occHint = String(detail?.occupation || "").trim();
+    setCrmOccupationHint(occHint);
+    setSharedOccupationQuery(occHint);
+    setCustomerForm((prev) => ({
+      ...prev,
+      postal_code: "",
+      ...baseFields,
+      rrn: formatResidentNumberInput(baseFields.rrn),
+    }));
+    setApplyStep(0);
+    const crmRegStatus = getCustomerInsurerStatusMap(jobs, baseFields.name, baseFields.rrn);
+    let targetSelected = selectedInsurers;
+    if (crmRegStatus.matched && insurers.length > 0 && !jobsLoading) {
+      lastAutoAdjustedCustomerKeyRef.current = crmRegStatus.customerKey;
+      const remaining = selectedInsurers.filter(
+        (code) => crmRegStatus.byCode[code]?.state !== "COMPLETED"
+      );
+      if (remaining.length > 0) {
+        targetSelected = remaining;
+      } else {
+        const fallback = pickFallbackUncompletedInsurer(
+          insurers,
+          crmRegStatus.byCode,
+          accountByCode
+        );
+        if (fallback) {
+          targetSelected = [fallback.code];
+        }
+      }
+      if (
+        targetSelected.length !== selectedInsurers.length ||
+        targetSelected.some((code, idx) => code !== selectedInsurers[idx])
+      ) {
+        setSelectedInsurers(targetSelected);
+      }
+    } else {
+      lastAutoAdjustedCustomerKeyRef.current = "";
+    }
+    setJobMappingsByInsurer((prev) => {
+      const next = { ...prev };
+      for (const code of targetSelected) {
+        next[code] = {
+          ...getDefaultOccupation(code),
+          locked: false,
+          job_preset: job_preset === "CUSTOM" ? null : job_preset,
+          insurer_job_name:
+            insurer_job_name ||
+            (job_preset === "HOMEMAKER"
+              ? "전업주부"
+              : job_preset === "PRESCHOOL_CHILD"
+                ? "미취학 아동"
+                : "회사 사무직 종사자"),
+          insurer_job_code: insurer_job_code || getPresetJobCodeFallback(code, job_preset),
+          insurer_job_search_keyword:
+            occHint ||
+            (job_preset === "HOMEMAKER"
+              ? "주부"
+              : job_preset === "PRESCHOOL_CHILD"
+                ? "미취학"
+                : "사무직"),
+          injury_grade: "",
+          category_major: "",
+        };
+      }
+      return next;
+    });
+    setLoadedCrmCustomer(detail);
+    setCustomerPickerOpen(false);
+    if (fromPicker) {
+      prefilledCustomerIdRef.current = String(detail?.id || "");
+      if (searchParams.has("customerId")) {
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete("customerId");
+        setSearchParams(nextParams, { replace: true });
+      }
+    }
+    notify(
+      "success",
+      `${detail.name} 고객 정보를 불러왔습니다. 주민등록번호 뒷자리와 보험사별 직업을 확인해 주세요.`
+    );
+    if (occHint) {
+      await Promise.all(
+        targetSelected.map(async (code) => {
+          try {
+            const res = await insurerAutomationApi.searchOccupations(code, {
+              q: occHint,
+              limit: 5,
+            });
+            const first = res?.items?.[0];
+            if (first) {
+              updateJobMapping(code, {
+                locked: false,
+                job_preset: first.preset_key || null,
+                insurer_job_code: first.job_code || "",
+                insurer_job_name: first.job_name || "",
+                insurer_job_search_keyword: first.search_keyword || first.job_name || "",
+                injury_grade: first.injury_grade || "",
+                category_major: first.category_major || "",
+              });
+            }
+          } catch {
+            // CRM 직업 자동 매칭 실패 시 기본/힌트 값 유지
+          }
+        })
+      );
+    }
+  };
+  applyCrmCustomerRef.current = applyCrmCustomer;
+
+  useEffect(() => {
+    if (section !== "apply" || !prefillCustomerId) return undefined;
+    if (!/^[1-9]\d*$/.test(prefillCustomerId)) return undefined;
+    if (prefilledCustomerIdRef.current === prefillCustomerId) return undefined;
+
+    const controller = new AbortController();
+    const stateCustomer =
+      location.state?.crmCustomer &&
+      String(location.state.crmCustomer.id) === prefillCustomerId
+        ? location.state.crmCustomer
+        : null;
+
+    setPrefillingCrmCustomer(true);
+    crmGet(`/customers/${prefillCustomerId}`, {}, { signal: controller.signal })
+      .then((detail) => {
+        if (controller.signal.aborted) return;
+        prefilledCustomerIdRef.current = prefillCustomerId;
+        applyCrmCustomerRef.current?.(detail);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        if (stateCustomer) {
+          prefilledCustomerIdRef.current = prefillCustomerId;
+          applyCrmCustomerRef.current?.(stateCustomer);
+        } else {
+          notify("error", crmError(err));
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setPrefillingCrmCustomer(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [section, prefillCustomerId, location.state, notify]);
 
   const validateApplyStep = (stepIdx) => {
     if (stepIdx === 0) {
@@ -1344,6 +1505,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       <Typography variant="h6" fontWeight={800}>
                         고객 기본정보 입력
                       </Typography>
+                      {prefillingCrmCustomer && !loadedCrmCustomer && (
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          label="고객 정보 불러오는 중…"
+                        />
+                      )}
                       {loadedCrmCustomer && (
                         <Chip
                           size="small"
@@ -1359,7 +1527,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       variant="outlined"
                       startIcon={<PeopleOutlineIcon />}
                       onClick={() => setCustomerPickerOpen(true)}
-                      disabled={busy}
+                      disabled={busy || prefillingCrmCustomer}
                       sx={{ width: { xs: "100%", sm: "auto" } }}
                     >
                       내 고객 불러오기
@@ -3000,106 +3168,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         {customerPickerOpen && (
           <CrmCustomerPickerDialog
             open={customerPickerOpen}
-        onClose={() => setCustomerPickerOpen(false)}
-        onSelect={async (detail) => {
-          const {
-            job_preset,
-            insurer_job_name,
-            insurer_job_code,
-            ...baseFields
-          } = mapCrmCustomerToAutomationForm(detail);
-          const occHint = String(detail?.occupation || "").trim();
-          setCrmOccupationHint(occHint);
-          if (occHint) {
-            setSharedOccupationQuery(occHint);
-          }
-          setCustomerForm((prev) => ({
-            ...prev,
-            ...baseFields,
-            rrn: formatResidentNumberInput(baseFields.rrn),
-          }));
-          const crmRegStatus = getCustomerInsurerStatusMap(jobs, baseFields.name, baseFields.rrn);
-          let targetSelected = selectedInsurers;
-          if (crmRegStatus.matched) {
-            lastAutoAdjustedCustomerKeyRef.current = crmRegStatus.customerKey;
-            const remaining = selectedInsurers.filter(
-              (code) => crmRegStatus.byCode[code]?.state !== "COMPLETED"
-            );
-            if (remaining.length > 0) {
-              targetSelected = remaining;
-            } else {
-              const fallback = pickFallbackUncompletedInsurer(
-                insurers,
-                crmRegStatus.byCode,
-                accountByCode
-              );
-              if (fallback) {
-                targetSelected = [fallback.code];
-              }
-            }
-            if (
-              targetSelected.length !== selectedInsurers.length ||
-              targetSelected.some((code, idx) => code !== selectedInsurers[idx])
-            ) {
-              setSelectedInsurers(targetSelected);
-            }
-          }
-          setJobMappingsByInsurer((prev) => {
-            const next = { ...prev };
-            for (const code of targetSelected) {
-              next[code] = {
-                ...getDefaultOccupation(code),
-                locked: false,
-                job_preset: job_preset === "CUSTOM" ? null : job_preset,
-                insurer_job_name:
-                  insurer_job_name ||
-                  (job_preset === "HOMEMAKER"
-                    ? "전업주부"
-                    : job_preset === "PRESCHOOL_CHILD"
-                      ? "미취학 아동"
-                      : "회사 사무직 종사자"),
-                insurer_job_code: insurer_job_code || getPresetJobCodeFallback(code, job_preset),
-                insurer_job_search_keyword: occHint || (job_preset === "HOMEMAKER" ? "주부" : job_preset === "PRESCHOOL_CHILD" ? "미취학" : "사무직"),
-                injury_grade: "",
-                category_major: "",
-              };
-            }
-            return next;
-          });
-          setLoadedCrmCustomer(detail);
-          setCustomerPickerOpen(false);
-          notify(
-            "success",
-            `${detail.name} 고객 정보를 불러왔습니다. 주민등록번호 뒷자리와 보험사별 직업을 확인해 주세요.`
-          );
-          if (occHint) {
-            await Promise.all(
-              targetSelected.map(async (code) => {
-                try {
-                  const res = await insurerAutomationApi.searchOccupations(code, {
-                    q: occHint,
-                    limit: 5,
-                  });
-                  const first = res?.items?.[0];
-                  if (first) {
-                    updateJobMapping(code, {
-                      locked: false,
-                      job_preset: first.preset_key || null,
-                      insurer_job_code: first.job_code || "",
-                      insurer_job_name: first.job_name || "",
-                      insurer_job_search_keyword: first.search_keyword || first.job_name || "",
-                      injury_grade: first.injury_grade || "",
-                      category_major: first.category_major || "",
-                    });
-                  }
-                } catch {
-                  // CRM 직업 자동 매칭 실패 시 기본/힌트 값 유지
-                }
-              })
-              );
-            }
-          }}
-        />
+            onClose={() => setCustomerPickerOpen(false)}
+            onSelect={(detail) => applyCrmCustomer(detail, { fromPicker: true })}
+          />
         )}
 
         {Boolean(occupationDialogInsurerCode) && (

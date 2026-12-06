@@ -56,6 +56,7 @@ import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import { crmGet, crmPost, crmPut, crmError, crmDeleteCustomers } from "@/services/crm-service";
 import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
+import { canUseInsurerRegistration } from "@/services/user-menu-config";
 import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
 import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
 import PlanHgaCustomerImportDialog from "./PlanHgaCustomerImportDialog";
@@ -182,6 +183,7 @@ export function CustomersPage() {
   const [googleModal, setGoogleModal] = useState(null);
   const [googleStatus, setGoogleStatus] = useState(null);
   const canUsePlanHga = Boolean(user?.can_use_planhga);
+  const canUseInsurerAutomation = canUseInsurerRegistration(user);
   const [planhgaStatus, setPlanHgaStatus] = useState(null);
   const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
   const [planhgaImportOpen, setPlanHgaImportOpen] = useState(false);
@@ -428,7 +430,7 @@ export function CustomersPage() {
             </div>
             {!!selected.length && <div className="customer-selection-tray" aria-label="선택한 고객" tabIndex={0}>{selected.map(c => <button type="button" key={c.id} aria-label={`${c.name} 선택 해제`} onClick={() => selectCustomers(activeIds.filter(id => id !== c.id))}>{c.name} ×</button>)}</div>}
           </div>
-          <CrmCustomerList cards={cards} customers={selectable} sort={sort} onSort={v => { setSort(v); setPage(1); }} selectedIds={selectedIds} selection={rowSelection} groupColors={groupColors} onDetails={setDetail} onQuickAction={(type, customer) => setQuickAction({ type, customer })} />
+          <CrmCustomerList cards={cards} customers={selectable} sort={sort} onSort={v => { setSort(v); setPage(1); }} selectedIds={selectedIds} selection={rowSelection} groupColors={groupColors} canInsurerRegister={canUseInsurerAutomation} onDetails={setDetail} onQuickAction={(type, customer) => setQuickAction({ type, customer })} />
           {resource.data && !resource.data.items.length && <Empty />}
           <div className="crm-customer-pagination"><span>전체 {resource.data?.total || 0}명 중 {resource.data?.page_start ?? "—"} - {resource.data?.page_end ?? "—"}번째 고객 표시 (페이지당 {pageSize}명 고밀도 뷰)</span><CustomerPageSize bottom value={pageSize} onChange={v => { setPageSize(v); setPage(1); selectCustomers([]); }} /><Pages data={resource.data} onChange={setPage} /></div>
         </>

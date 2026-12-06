@@ -52,7 +52,7 @@ function SortHeaderButton({ field, label, sort, onSort }) {
   );
 }
 
-function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, onQuickAction, groupColors }) {
+function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, onQuickAction, groupColors, canInsurerRegister }) {
   const address = customerAddressDisplay(c);
   const prefix = residentPrefix(c.resident_number);
   const [copyStatus, setCopyStatus] = useState("");
@@ -88,6 +88,17 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
       <Button className="customer-quick-btn customer-quick-btn--consultation" onClick={() => onQuickAction("consultation", c)}><Icon name="message_plus" />상담</Button>
       <Button className="customer-quick-btn customer-quick-btn--design" onClick={() => onQuickAction("design", c)}><Icon name="sparkles" />설계 의뢰</Button>
     </>}
+    {!c.archived && canInsurerRegister && (
+      <Button
+        className="customer-quick-btn customer-quick-btn--insurer-register"
+        component={Link}
+        to={`/insurer-registration/apply?customerId=${encodeURIComponent(c.id)}`}
+        state={{ crmCustomer: c }}
+        title="이 고객 정보로 보험사 고객등록 신청"
+      >
+        <Icon name="user_plus" />고객등록
+      </Button>
+    )}
     {c.phone && cards && <Button component="a" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />전화</Button>}
     <Button component={Link} to={`/crm/customers/${c.id}`} onClick={detail}>상세</Button>
     <Directions location={c.location || {}} />
@@ -107,7 +118,8 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
 export default function CrmCustomerList({ cards, customers, sort = "created_desc", onSort, ...entry }) {
   const rows = customers.map(customer => <CustomerListEntry key={customer.id} customer={customer} cards={cards}
     checked={entry.selectedIds.has(customer.id)} onDetails={() => entry.onDetails(customer)}
-    onQuickAction={entry.onQuickAction} selection={entry.selection} groupColors={entry.groupColors} />);
+    onQuickAction={entry.onQuickAction} selection={entry.selection} groupColors={entry.groupColors}
+    canInsurerRegister={entry.canInsurerRegister} />);
   const dateHeaderAriaSort = sort === "updated_desc" || sort === "created_desc"
     ? "descending"
     : sort === "updated_asc" || sort === "created_asc"

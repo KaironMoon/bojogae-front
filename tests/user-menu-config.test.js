@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   BADGE_PRESETS,
   DEFAULT_USER_MENU_ITEMS,
+  canUseInsurerRegistration,
   hasMenuChanges,
   isChildEligibleForUser,
   isMenuEligibleForUser,
@@ -107,6 +108,35 @@ test("isMenuEligibleForUser respects visibility, group children, and audience ru
     assert.equal(isChildEligibleForUser(child, normalUser), false);
     assert.equal(isChildEligibleForUser(child, { role: "ADMIN", status: "ACTIVE" }), true);
   }
+
+  assert.equal(canUseInsurerRegistration(null), false);
+  assert.equal(canUseInsurerRegistration({ status: "ACTIVE", role: "USER" }), false);
+  assert.equal(
+    canUseInsurerRegistration({ status: "ACTIVE", role: "USER", can_use_insurer_automation: false }),
+    false,
+  );
+  assert.equal(
+    canUseInsurerRegistration({ status: "PENDING", role: "ADMIN", can_use_insurer_automation: true }),
+    false,
+  );
+  assert.equal(
+    canUseInsurerRegistration({ status: "ACTIVE", role: "ADMIN", must_change_password: true }),
+    false,
+  );
+  assert.equal(
+    canUseInsurerRegistration({ status: "ACTIVE", role: "ADMIN" }),
+    true,
+  );
+  assert.equal(
+    canUseInsurerRegistration({
+      id: 63,
+      email: "bojogae@bojogae.net",
+      status: "ACTIVE",
+      role: "USER",
+      can_use_insurer_automation: true,
+    }),
+    true,
+  );
 });
 
 test("normalizeMenuBadge and menu config preserve and detect top-level and child badge updates", () => {
