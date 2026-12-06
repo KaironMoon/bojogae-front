@@ -197,6 +197,13 @@ export function getCustomerFriendlyJobMessage(job) {
   }
 
   if (status === "FAILED") {
+    if (
+      raw &&
+      !INTERNAL_MESSAGE_PATTERN.test(raw) &&
+      /(서약서|금융소비자|금소법|필수\s*서명|전자서명|필수\s*교육|보수교육|의무교육)/.test(raw)
+    ) {
+      return raw;
+    }
     if (errorCode === "CANCELLED_BY_USER") {
       return "요청이 취소되었습니다.";
     }
@@ -352,6 +359,10 @@ export const insurerAutomationApi = {
     api.post(`/api/v1/insurer-automation/jobs/${jobId}/otp`, body).then((r) => r.data),
   cancelJob: (jobId) =>
     api.post(`/api/v1/insurer-automation/jobs/${jobId}/cancel`, {}).then((r) => r.data),
+  deleteFailedJob: (jobId) =>
+    api.delete(`/api/v1/insurer-automation/jobs/${jobId}`).then((r) => r.data),
+  deleteFailedJobs: (params = {}) =>
+    api.delete("/api/v1/insurer-automation/jobs/failed", params).then((r) => r.data),
 };
 
 export const adminInsurerAutomationApi = {

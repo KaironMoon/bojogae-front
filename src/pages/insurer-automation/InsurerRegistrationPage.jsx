@@ -343,6 +343,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [retryTarget, setRetryTarget] = useState(null);
   const [retryRequireFax, setRetryRequireFax] = useState(true);
   const [retrySignatureUrl, setRetrySignatureUrl] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   // Accounts tab & modal
   const [accountCategory, setAccountCategory] = useState("ALL");
@@ -855,6 +856,50 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     }
   };
 
+  const handleConfirmDeleteFailed = async () => {
+    if (!deleteTarget) return;
+    setBusy(true);
+    try {
+      let deletedCount = 0;
+      let removedIds = null;
+      if (deleteTarget.mode === "single") {
+        await insurerAutomationApi.deleteFailedJob(deleteTarget.job.job_id);
+        removedIds = new Set([deleteTarget.job.job_id]);
+        deletedCount = 1;
+      } else {
+        const params = deleteTarget.insurerCode ? { insurer_code: deleteTarget.insurerCode } : {};
+        const res = await insurerAutomationApi.deleteFailedJobs(params);
+        deletedCount = Number(res?.deleted_count || 0);
+        if (Array.isArray(res?.deleted_job_ids)) {
+          removedIds = new Set(res.deleted_job_ids);
+        }
+      }
+      setJobs((prev) => {
+        const next = prev.filter((job) => {
+          if (job.status !== "FAILED") return true;
+          if (removedIds) return !removedIds.has(job.job_id);
+          if (deleteTarget.insurerCode && job.insurer_code !== deleteTarget.insurerCode) return true;
+          return false;
+        });
+        getAutomationCacheForUser(userId).jobs = next;
+        return next;
+      });
+      setDeleteTarget(null);
+      notifyInsurerJobsChanged();
+      notify(
+        "success",
+        deletedCount > 0
+          ? `실패한 고객등록 이력 ${deletedCount}건을 삭제했습니다.`
+          : "삭제할 실패 이력이 없습니다."
+      );
+      await loadJobs({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const openAccountDialog = (insurer) => {
     const existing = accountByCode[insurer.code];
     setEditingInsurer(insurer);
@@ -922,6 +967,16 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       return true;
     });
   }, [jobs, historyFilter, historyInsurer, historySearch]);
+
+  const bulkDeletableFailedCount = useMemo(
+    () =>
+      jobs.filter(
+        (job) =>
+          job.status === "FAILED" &&
+          (historyInsurer === "ALL" || job.insurer_code === historyInsurer)
+      ).length,
+    [jobs, historyInsurer]
+  );
 
   const filteredInsurers = useMemo(() => {
     if (accountCategory === "ALL") return insurers;
@@ -2012,6 +2067,32 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         </MenuItem>
                       ))}
                     </TextField>
+                    {bulkDeletableFailedCount > 0 && (
+                      <Button
+                        size="small"
+                        color="error"
+                        variant="outlined"
+                        startIcon={<DeleteOutlineIcon />}
+                        disabled={busy}
+                        onClick={() => {
+                          const insurerName =
+                            historyInsurer === "ALL"
+                              ? ""
+                              : insurers.find((ins) => ins.code === historyInsurer)?.name || historyInsurer;
+                          setDeleteTarget({
+                            mode: "bulk",
+                            count: bulkDeletableFailedCount,
+                            insurerCode: historyInsurer === "ALL" ? "" : historyInsurer,
+                            insurerName,
+                          });
+                        }}
+                        sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
+                      >
+                        {historyInsurer === "ALL"
+                          ? `실패 이력 전체 삭제 (${bulkDeletableFailedCount})`
+                          : `선택 보험사 실패 삭제 (${bulkDeletableFailedCount})`}
+                      </Button>
+                    )}
                   </Stack>
                 </Stack>
               </Paper>
@@ -2159,16 +2240,28 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               </Button>
                             )}
                             {job.status === "FAILED" && (
-                              <Button
-                                size="small"
-                                color="primary"
-                                variant="contained"
-                                startIcon={<ReplayOutlinedIcon />}
-                                disabled={busy}
-                                onClick={() => openRetryDialog(job)}
-                              >
-                                다시 신청
-                              </Button>
+                              <>
+                                <Button
+                                  size="small"
+                                  color="primary"
+                                  variant="contained"
+                                  startIcon={<ReplayOutlinedIcon />}
+                                  disabled={busy}
+                                  onClick={() => openRetryDialog(job)}
+                                >
+                                  다시 신청
+                                </Button>
+                                <Button
+                                  size="small"
+                                  color="error"
+                                  variant="outlined"
+                                  startIcon={<DeleteOutlineIcon />}
+                                  disabled={busy}
+                                  onClick={() => setDeleteTarget({ mode: "single", job })}
+                                >
+                                  삭제
+                                </Button>
+                              </>
                             )}
                           </Stack>
                         </Stack>
@@ -2526,6 +2619,54 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             disabled={busy || insufficientRetryPoints}
           >
             {busy ? "재신청 중..." : `재신청 대기열 등록 (${unitKkomakCost}꼬막)`}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Failed History Confirmation Dialog */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onClose={() => !busy && setDeleteTarget(null)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle fontWeight={800}>실패한 고객등록 이력 삭제</DialogTitle>
+        <DialogContent>
+          <Stack spacing={1.5} sx={{ pt: 0.5 }}>
+            <Typography variant="body2">
+              {deleteTarget?.mode === "single" ? (
+                <>
+                  <strong>{deleteTarget.job.customer_name}</strong> ({deleteTarget.job.insurer_name})
+                  실패 이력을 내 고객등록 현황에서 삭제하시겠습니까?
+                </>
+              ) : deleteTarget?.insurerCode ? (
+                <>
+                  선택한 <strong>{deleteTarget.insurerName}</strong>의 실패한 고객등록 이력{" "}
+                  <strong>{deleteTarget.count}건</strong>을 내 현황에서 모두 삭제하시겠습니까?
+                </>
+              ) : (
+                <>
+                  실패한 고객등록 이력 <strong>{deleteTarget?.count || 0}건</strong>을 내 현황에서 모두
+                  삭제하시겠습니까?
+                </>
+              )}
+            </Typography>
+            <Alert severity="info" variant="outlined">
+              내 고객등록 현황 목록에서만 삭제되며, 꼬막 환불·정산 내역에는 영향을 주지 않습니다.
+            </Alert>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setDeleteTarget(null)} disabled={busy}>
+            취소
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleConfirmDeleteFailed}
+            disabled={busy}
+          >
+            {busy ? "삭제 중..." : "삭제"}
           </Button>
         </DialogActions>
       </Dialog>
