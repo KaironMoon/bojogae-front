@@ -385,15 +385,25 @@ button.crm-customer-address-status { cursor:pointer; }
 [data-group-color=amber] { --group-bg:#fffbeb; --group-ink:#92400e; --group-dot:#f59e0b; }
 [data-group-color=teal] { --group-bg:#f0fdfa; --group-ink:#115e59; --group-dot:#0d9488; }
 .customer-group-bar .MuiButton-root[data-group-color],.customer-list-group { background:var(--group-bg); color:var(--group-ink); }
-.customer-list-table-wrap { width:100%; overflow:auto; border:1px solid #e6eaee; border-radius:16px; background:#fff; }
-.customer-list-table { width:100%; min-width:830px; border-collapse:collapse; text-align:left; font-size:13px; }
-.customer-list-table :is(th,td) { padding:8px; border-bottom:1px solid #f1f5f9; }
-.customer-list-table th { color:#4e5968; background:#f8fafc; font-size:12px; white-space:nowrap; }
+.customer-list-table-wrap { width:100%; overflow:auto; border:1px solid #dce3ec; border-radius:16px; background:#fff; }
+.customer-list-table { width:100%; min-width:960px; border-collapse:collapse; text-align:left; font-size:13px; }
+.customer-list-table :is(th,td) { padding:11px 10px; border-bottom:1px solid #dde4ee; vertical-align:middle; }
+.customer-list-table thead th { color:#4e5968; background:#f4f7fa; font-size:12px; white-space:nowrap; border-bottom:1.5px solid #cbd5e1; }
+.customer-list-table tbody tr { background:#ffffff; transition:background-color 0.14s ease; }
+.customer-list-table tbody tr:nth-child(even) { background:#f8fafc; }
+.customer-list-table tbody tr:hover { background:#eefbf3; }
+.customer-list-table tbody tr:hover td { border-bottom-color:#bbf7d0; }
+.customer-list-table tbody tr:hover td:first-child { box-shadow:inset 3px 0 0 #03c75a; }
+.customer-list-table tbody tr[data-selected] { background:#e6f9ee; }
+.customer-list-table tbody tr[data-selected] td:first-child { box-shadow:inset 3px 0 0 #00a84b; }
+.customer-list-table tbody tr[data-selected]:hover { background:#d6f5e3; }
 .customer-list-table td:nth-child(2),.customer-list-table td:nth-child(4) { max-width:200px; }
+.customer-list-table td:nth-child(2) small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:17px; margin-top:2px; }
 .customer-list-table tr:last-child td { border:0; }
 .customer-list-table .MuiCheckbox-root,.customer-list-card .MuiCheckbox-root { padding:4px; }
-.customer-list-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.customer-list-card { min-width:0; padding:10px 12px; display:grid; gap:8px; background:#fff; border:1px solid #e6eaee; border-radius:16px; font-size:13px; }
+.customer-list-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.customer-list-card { min-width:0; padding:12px 14px; display:grid; gap:8px; background:#fff; border:1px solid #d9e2ec; border-radius:16px; font-size:13px; transition:border-color 0.14s ease,background-color 0.14s ease,box-shadow 0.14s ease,transform 0.14s ease; }
+.customer-list-card:hover { border-color:#6ee7b7; background:#f4fdf8; box-shadow:0 6px 16px rgba(3, 199, 90, 0.1); transform:translateY(-1px); }
 .customer-list-card-heading,.customer-list-card-footer { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:6px; min-width:0; }
 .customer-list-card-heading>div { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
 .customer-list-card-heading>div:last-child { margin-left:auto; }
@@ -427,7 +437,8 @@ button.crm-customer-address-status { cursor:pointer; }
 .customer-card-sort-bar .customer-sort-btn[data-active] { background:#ecfdf5; border-color:#a7f3d0; color:#00b04e; }
 [data-selection-row] { cursor:pointer; user-select:none; }
 [data-selection-row][data-selected] { background:#ecfdf5; }
-.customer-list-card[data-selected] { border-color:#6ee7b7; }
+.customer-list-card[data-selected] { border-color:#6ee7b7; background:#e6f9ee; }
+.customer-list-card[data-selected]:hover { background:#d6f5e3; }
 @media (max-width:1000px) {
  .customer-detailed-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
@@ -2056,10 +2067,14 @@ button.crm-customer-address-status { cursor:pointer; }
   }
 }
 
+.crm-customer-stage--CLOSED {
+  background: #ecfdf5;
+  color: #047857;
+}
 .crm-customer-stage-select {
   appearance: none;
   -webkit-appearance: none;
-  border: 1px solid rgba(15, 23, 42, 0.1);
+  border: 1px solid rgba(15, 23, 42, 0.12);
   border-radius: 6px;
   padding: 2px 22px 2px 8px;
   font: 900 11.5px/18px Pretendard, system-ui, sans-serif;
@@ -2071,8 +2086,24 @@ button.crm-customer-address-status { cursor:pointer; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='none' stroke='%23475569' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
   transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
 }
+.crm-customer-stage-select.crm-customer-stage--UNCONTACTED {
+  border-color: #cbd5e1;
+}
+.crm-customer-stage-select.crm-customer-stage--CONTACTING,
+.crm-customer-stage-select.crm-customer-stage--CONSULTING {
+  border-color: #bfdbfe;
+}
+.crm-customer-stage-select.crm-customer-stage--PROPOSING {
+  border-color: #ddd6fe;
+}
+.crm-customer-stage-select.crm-customer-stage--HOLD {
+  border-color: #fde68a;
+}
+.crm-customer-stage-select.crm-customer-stage--CLOSED {
+  border-color: #a7f3d0;
+}
 .crm-customer-stage-select:hover:not(:disabled) {
-  border-color: rgba(15, 23, 42, 0.25);
+  border-color: rgba(15, 23, 42, 0.3);
 }
 .crm-customer-stage-select:focus-visible {
   outline: none;
@@ -2089,14 +2120,27 @@ button.crm-customer-address-status { cursor:pointer; }
 }
 
 .customer-list-table td:nth-child(5) {
-  min-width: 195px;
-  max-width: 260px;
+  min-width: 112px;
+}
+.customer-list-table td:nth-child(6) {
+  min-width: 175px;
+  max-width: 240px;
 }
 .customer-list-stage-cell {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+}
+.customer-list-stage-cell .customer-list-badges {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.customer-list-card-body .customer-list-consult {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
 }
 .customer-list-consult {
   display: flex;
@@ -2169,12 +2213,6 @@ button.crm-customer-address-status { cursor:pointer; }
   line-height: 17px;
   color: #334155;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.customer-list-card .customer-list-consult-text {
-  white-space: normal;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

@@ -58,6 +58,16 @@ function shortConsultationDate(occurredAt) {
   return `${formatted.slice(2, 4)}.${formatted.slice(5, 7)}.${formatted.slice(8, 10)}`;
 }
 
+function formatListDateTime(value) {
+  if (!value) return "—";
+  const formatted = localDateTime(value);
+  const currentYear = localDateTime().slice(0, 4);
+  if (formatted.slice(0, 4) === currentYear) {
+    return `${formatted.slice(5, 7)}.${formatted.slice(8, 10)} ${formatted.slice(11, 16)}`;
+  }
+  return `${formatted.slice(0, 4)}.${formatted.slice(5, 7)}.${formatted.slice(8, 10)} ${formatted.slice(11, 16)}`;
+}
+
 function shortConsultationSummary(consultation, categoryLabel) {
   if (!consultation) return { text: "", full: "" };
   const normalized = String(consultation.content || "").replace(/\s+/g, " ").trim();
@@ -121,7 +131,7 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
   };
   const checkbox = <Checkbox size="small" checked={checked} onChange={e => selection.change(c.id, e.target.checked, e.nativeEvent.shiftKey)} inputProps={{ "aria-label": `${c.name} 고객 선택` }} />;
   const name = <Link className="customer-list-name" to={`/crm/customers/${c.id}`} onClick={detail}>{c.name}</Link>;
-  const notes = <>{c.alias && <small>{c.alias}</small>}{c.memo && <small title={c.memo}>{c.memo}</small>}</>;
+  const notes = c.alias ? <small>{c.alias}</small> : null;
   const rrn = prefix ? <span className="customer-list-rrn">{prefix}</span> : null;
   const stage = !c.archived && onStageChange ? (
     <select
@@ -174,7 +184,7 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
     {c.location?.address && <small title={c.location.address}>{c.location.address}</small>}
     {address.state !== "confirmed" && <button type="button" className="crm-customer-address-status" data-state={address.state} onClick={onDetails}>{address.label}</button>}
   </>;
-  const dates = <div className="customer-list-dates">{[["수정", c.updated_at], ["등록", c.created_at]].map(([label, value]) => <span key={label}>{label} <time dateTime={value || undefined}>{value ? localDateTime(value).replace("T", " ") : "—"}</time></span>)}</div>;
+  const dates = <div className="customer-list-dates">{[["수정", c.updated_at], ["등록", c.created_at]].map(([label, value]) => <span key={label}>{label} <time dateTime={value || undefined} title={value ? localDateTime(value).replace("T", " ") : undefined}>{formatListDateTime(value)}</time></span>)}</div>;
   const actions = <div className="customer-list-actions">
     {!c.archived && onQuickAction && <>
       <Button className="customer-quick-btn customer-quick-btn--appointment" onClick={() => onQuickAction("appointment", c)}><Icon name="calendar" />약속</Button>
@@ -205,7 +215,7 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
   </article>;
   return <tr {...row}>
     <td>{checkbox}</td><td>{name}{notes}</td><td>{rrn ?? "—"}</td><td>{contact}</td>
-    <td><div className="customer-list-stage-cell"><div className="customer-list-badges">{stage}{contracts}{stopBadge}</div>{latestConsultation}</div></td><td>{dates}</td><td>{actions}</td>
+    <td><div className="customer-list-stage-cell"><div className="customer-list-badges">{stage}{contracts}{stopBadge}</div></div></td><td>{latestConsultation}</td><td>{dates}</td><td>{actions}</td>
   </tr>;
 }
 
@@ -238,14 +248,15 @@ export default function CrmCustomerList({ cards, customers, sort = "created_desc
       <th scope="col" aria-sort={sort === "name_asc" ? "ascending" : sort === "name_desc" ? "descending" : "none"}>
         <span className="customer-th-sort-group">
           <SortHeaderButton field="name" label="고객명" sort={sort} onSort={onSort} />
-          <span className="customer-th-sub">· 별칭/메모</span>
+          <span className="customer-th-sub">· 별칭</span>
         </span>
       </th>
       <th scope="col" aria-sort={sort === "rrn_asc" ? "ascending" : sort === "rrn_desc" ? "descending" : "none"}>
         <SortHeaderButton field="rrn" label="주민번호" sort={sort} onSort={onSort} />
       </th>
       <th scope="col">연락처 · 주소</th>
-      <th scope="col">상담단계 · 최근 상담</th>
+      <th scope="col">상담단계</th>
+      <th scope="col">최근 상담</th>
       <th scope="col" aria-sort={dateHeaderAriaSort}>
         <span className="customer-th-sort-group">
           <SortHeaderButton field="created" label="등록일" sort={sort} onSort={onSort} />
