@@ -22,7 +22,6 @@ import {
   Typography,
 } from "@mui/material";
 import BojogaeTalkButton, { TalkMessageCircleIcon } from "@/components/BojogaeTalkButton";
-import { allTemplateOptions } from "@/services/kakao-template-service";
 import { crmGet, crmPost } from "@/services/crm-service";
 import {
   MAX_TALK_COMPOSE_CHARS,
@@ -36,11 +35,7 @@ import {
   hasFullResidentNumber,
   maskResidentNumbers,
 } from "./CrmPrivacyControls";
-import {
-  applyTemplateWithCustomer,
-  buildSmsHref,
-  composeFinalTalkText,
-} from "./crm-talk-drafts";
+import { buildSmsHref } from "./crm-talk-drafts";
 
 async function copyClipboardText(value) {
   if (navigator?.clipboard?.writeText) {
@@ -68,10 +63,6 @@ function CrmTalkComposeDialogBody({
   onConsultationLogged,
 }) {
   const [enrichedCustomer, setEnrichedCustomer] = useState(null);
-  const [snippets, setSnippets] = useState([]);
-  const [signatures, setSignatures] = useState([]);
-  const [selectedSnippetId, setSelectedSnippetId] = useState("");
-  const [selectedSignatureId, setSelectedSignatureId] = useState("");
   const [title, setTitle] = useState(() => initialDraft?.title || "");
   const [body, setBody] = useState(() => initialDraft?.text || "");
   const [logConsultation, setLogConsultation] = useState(false);
@@ -103,24 +94,6 @@ function CrmTalkComposeDialogBody({
       active = false;
     };
   }, [needsEnrichment, singleCustomerId]);
-
-  useEffect(() => {
-    const ctl = new AbortController();
-    Promise.all([
-      allTemplateOptions("snippets", ctl.signal),
-      allTemplateOptions("signatures", ctl.signal),
-    ])
-      .then(([snippetList, signatureList]) => {
-        if (!ctl.signal.aborted) {
-          setSnippets(Array.isArray(snippetList) ? snippetList : []);
-          setSignatures(Array.isArray(signatureList) ? signatureList : []);
-        }
-      })
-      .catch(() => {
-        /* Saved templates are optional. */
-      });
-    return () => ctl.abort();
-  }, []);
 
   useEffect(() => {
     if (!copied) return undefined;
@@ -161,14 +134,9 @@ function CrmTalkComposeDialogBody({
       !primaryRecipient?.archived,
   );
 
-  const selectedSignature = useMemo(
-    () => signatures.find((s) => String(s.id) === String(selectedSignatureId)) || null,
-    [signatures, selectedSignatureId],
-  );
-
   const finalText = useMemo(
-    () => composeFinalTalkText(body, selectedSignature?.body || ""),
-    [body, selectedSignature],
+    () => String(body ?? "").replace(/\s+$/g, ""),
+    [body],
   );
   const maskedFinalText = useMemo(
     () => maskResidentNumbers(finalText),
@@ -181,7 +149,7 @@ function CrmTalkComposeDialogBody({
   }, [resolvedRecipients.length, primaryRecipient?.phone, maskedFinalText]);
 
   const presets = Array.isArray(initialDraft?.presets) ? initialDraft.presets : [];
-  const overLimit = finalText.length > MAX_TALK_COMPOSE_CHARS;
+  const overLimit = body.length > MAX_TALK_COMPOSE_CHARS;
 
   const maybeRecordConsultation = () => {
     if (!canLogConsultation || !logConsultation || !maskedFinalText.trim()) return;
@@ -200,24 +168,9 @@ function CrmTalkComposeDialogBody({
       });
   };
 
-  const handleSnippetChange = (nextId) => {
-    setSelectedSnippetId(nextId);
-    const snippet = snippets.find((s) => String(s.id) === String(nextId));
-    if (!snippet) return;
-    setBody(
-      applyTemplateWithCustomer(snippet.body, {
-        customerName: primaryRecipient?.name || "",
-        multiRecipient,
-      }),
-    );
-    if (snippet.title) setTitle(snippet.title);
-    setFeedback(null);
-  };
-
   const handlePresetClick = (preset) => {
     setBody(preset.text || "");
     if (preset.title) setTitle(preset.title);
-    setSelectedSnippetId("");
     setFeedback(null);
   };
 
@@ -418,111 +371,40 @@ function CrmTalkComposeDialogBody({
           </Alert>
         )}
 
-        {/* Quick presets & saved templates */}
-        <Box
-          sx={{
-            p: 1.5,
-            borderRadius: "12px",
-            bgcolor: "#FFFFFF",
-            border: "1px solid #E2E8F0",
-            display: "flex",
-            flexDirection: "column",
-            gap: 1.25,
-          }}
-        >
-          {presets.length > 0 && (
-            <Box>
-              <Typography sx={{ fontSize: 12.5, fontWeight: 800, color: "#475569", mb: 0.75 }}>
-                상황별 추천 문구
-              </Typography>
-              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-                {presets.map((preset) => (
-                  <Chip
-                    key={preset.id}
-                    size="small"
-                    clickable
-                    label={preset.label}
-                    onClick={() => handlePresetClick(preset)}
-                    sx={{
-                      height: 28,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      bgcolor: "#F8FAFC",
-                      border: "1px solid #CBD5E1",
-                      "&:hover": { bgcolor: "#ECFDF5", borderColor: "#03C75A", color: "#006E43" },
-                    }}
-                  />
-                ))}
-              </Stack>
-            </Box>
-          )}
-
+        {/* Quick presets */}
+        {presets.length > 0 && (
           <Box
             sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-              gap: 1.25,
+              p: 1.5,
+              borderRadius: "12px",
+              bgcolor: "#FFFFFF",
+              border: "1px solid #E2E8F0",
             }}
           >
-            <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span style={{ fontSize: 12.5, fontWeight: 800, color: "#475569" }}>
-                내 카톡 상용구 불러오기
-              </span>
-              <select
-                aria-label="내 카톡 상용구 불러오기"
-                value={selectedSnippetId}
-                onChange={(e) => handleSnippetChange(e.target.value)}
-                style={{
-                  padding: "8px 10px",
-                  borderRadius: "10px",
-                  border: "1px solid #CBD5E1",
-                  background: "#FFFFFF",
-                  fontSize: "13.5px",
-                  fontWeight: 700,
-                  color: "#121314",
-                }}
-              >
-                <option value="">
-                  {snippets.length ? "상용구 선택 (선택 시 본문 교체)" : "등록된 상용구 없음"}
-                </option>
-                {snippets.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span style={{ fontSize: 12.5, fontWeight: 800, color: "#475569" }}>
-                내 카톡 서명 추가
-              </span>
-              <select
-                aria-label="내 카톡 서명 추가"
-                value={selectedSignatureId}
-                onChange={(e) => setSelectedSignatureId(e.target.value)}
-                style={{
-                  padding: "8px 10px",
-                  borderRadius: "10px",
-                  border: "1px solid #CBD5E1",
-                  background: "#FFFFFF",
-                  fontSize: "13.5px",
-                  fontWeight: 700,
-                  color: "#121314",
-                }}
-              >
-                <option value="">
-                  {signatures.length ? "서명 미첨부" : "등록된 서명 없음"}
-                </option>
-                {signatures.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.title}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Typography sx={{ fontSize: 12.5, fontWeight: 800, color: "#475569", mb: 0.75 }}>
+              상황별 추천 문구
+            </Typography>
+            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+              {presets.map((preset) => (
+                <Chip
+                  key={preset.id}
+                  size="small"
+                  clickable
+                  label={preset.label}
+                  onClick={() => handlePresetClick(preset)}
+                  sx={{
+                    height: 28,
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    bgcolor: "#F8FAFC",
+                    border: "1px solid #CBD5E1",
+                    "&:hover": { bgcolor: "#ECFDF5", borderColor: "#03C75A", color: "#006E43" },
+                  }}
+                />
+              ))}
+            </Stack>
           </Box>
-        </Box>
+        )}
 
         {/* Message editor */}
         <Box
@@ -547,7 +429,7 @@ function CrmTalkComposeDialogBody({
                 color: overLimit ? "#E11D48" : "#64748B",
               }}
             >
-              {finalText.length.toLocaleString()} / {MAX_TALK_COMPOSE_CHARS.toLocaleString()}자
+              {body.length.toLocaleString()} / {MAX_TALK_COMPOSE_CHARS.toLocaleString()}자
             </Typography>
           </Stack>
           <TextField
@@ -557,7 +439,7 @@ function CrmTalkComposeDialogBody({
             fullWidth
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder="고객에게 보낼 카톡·문자 내용을 입력하거나 상용구를 선택해 주세요."
+            placeholder="고객에게 보낼 카톡·문자 내용을 입력해 주세요."
             inputProps={{ "aria-label": "발송 메시지 내용" }}
             sx={{
               "& .MuiOutlinedInput-root": {
@@ -568,24 +450,6 @@ function CrmTalkComposeDialogBody({
               },
             }}
           />
-
-          {selectedSignature && (
-            <Box
-              sx={{
-                p: 1.25,
-                borderRadius: "10px",
-                bgcolor: "#F8FAFC",
-                border: "1px dashed #CBD5E1",
-              }}
-            >
-              <Typography sx={{ fontSize: 12, fontWeight: 800, color: "#006E43", mb: 0.4 }}>
-                첨부될 서명 미리보기 · {selectedSignature.title}
-              </Typography>
-              <Typography sx={{ fontSize: 13, color: "#334155", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
-                {selectedSignature.body}
-              </Typography>
-            </Box>
-          )}
 
           <SensitiveInfoNotice
             compact
@@ -613,7 +477,7 @@ function CrmTalkComposeDialogBody({
 
         <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
           <Typography sx={{ fontSize: 12.5, color: "#64748B", fontWeight: 600 }}>
-            PC에 설치된 보조개톡 작성창으로 문구가 전달되며, 모바일에서는 문자 앱 연결을 지원합니다.
+            PC에 설치된 보조개톡 작성창으로 문구가 전달되며(상용구·서명은 보조개톡에서 지정), 모바일에서는 문자 앱 연결을 지원합니다.
           </Typography>
           <Button
             component={Link}
