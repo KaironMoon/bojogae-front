@@ -65,7 +65,7 @@ export function useCrm(path, params = {}) {
       generation.current += 1;
     };
   }, [path, reload]);
-  return { data, error, loading, reload };
+  return { data, error, loading, reload, setData };
 }
 export function Page({ title, description, actions, headerClassName, badges, children }) {
   return (

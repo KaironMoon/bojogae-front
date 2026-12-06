@@ -5,9 +5,66 @@ import { Link } from "react-router-dom";
 import Icon from "./ContractDesignIcon";
 import { Directions } from "./CrmShared";
 import { customerAddressDisplay } from "./customer-address-display";
-import { STAGES, formatPhone, localDateTime } from "./crm-utils";
+import { METHODS, RESULTS, STAGES, formatPhone, localDateTime } from "./crm-utils";
 import { customerSortState, nextCustomerSort, residentPrefix } from "./customer-group-options";
 import { hasMedicalInfo } from "./CrmCustomerQuickActions";
+
+function consultationTone(label, result) {
+  const normalized = String(label || "").trim();
+  if (
+    normalized === "부재" ||
+    normalized === "결번" ||
+    normalized === "번호 오류" ||
+    result === "ABSENT" ||
+    result === "WRONG_NUMBER"
+  ) {
+    return "amber";
+  }
+  if (normalized === "재연락요청" || normalized === "재통화 요청" || result === "CALLBACK") {
+    return "violet";
+  }
+  if (normalized === "방문약속" || normalized === "방문" || normalized === "청약진행") {
+    return "blue";
+  }
+  if (normalized === "계약완료" || normalized === "연결" || result === "CONNECTED") {
+    return "green";
+  }
+  if (normalized === "거절" || result === "REFUSED") {
+    return "rose";
+  }
+  if (normalized === "상담종료") {
+    return "slate";
+  }
+  return "neutral";
+}
+
+function consultationCategoryMeta(consultation) {
+  if (!consultation) return null;
+  const label =
+    (consultation.status_label || "").trim() ||
+    RESULTS[consultation.result] ||
+    METHODS[consultation.method] ||
+    "상담";
+  return { label, tone: consultationTone(label, consultation.result) };
+}
+
+function shortConsultationDate(occurredAt) {
+  if (!occurredAt) return "";
+  const formatted = localDateTime(occurredAt);
+  const currentYear = localDateTime().slice(0, 4);
+  if (formatted.slice(0, 4) === currentYear) {
+    return `${formatted.slice(5, 7)}.${formatted.slice(8, 10)} ${formatted.slice(11, 16)}`;
+  }
+  return `${formatted.slice(2, 4)}.${formatted.slice(5, 7)}.${formatted.slice(8, 10)}`;
+}
+
+function shortConsultationSummary(consultation, categoryLabel) {
+  if (!consultation) return { text: "", full: "" };
+  const normalized = String(consultation.content || "").replace(/\s+/g, " ").trim();
+  if (!normalized || normalized === categoryLabel) return { text: "", full: "" };
+  const text = normalized.length > 80 ? `${normalized.slice(0, 80)}…` : normalized;
+  return { text, full: normalized };
+}
 
 const SORT_TITLES = {
   updated: {
@@ -52,7 +109,7 @@ function SortHeaderButton({ field, label, sort, onSort }) {
   );
 }
 
-function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, onQuickAction, groupColors, canInsurerRegister }) {
+function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, onQuickAction, onStageChange, stageUpdatingIds, canInsurerRegister }) {
   const address = customerAddressDisplay(c);
   const prefix = residentPrefix(c.resident_number);
   const [copyStatus, setCopyStatus] = useState("");
@@ -66,9 +123,46 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
   const name = <Link className="customer-list-name" to={`/crm/customers/${c.id}`} onClick={detail}>{c.name}</Link>;
   const notes = <>{c.alias && <small>{c.alias}</small>}{c.memo && <small title={c.memo}>{c.memo}</small>}</>;
   const rrn = prefix ? <span className="customer-list-rrn">{prefix}</span> : null;
-  const stage = <span className={`crm-customer-stage crm-customer-stage--${c.stage}`}>{STAGES[c.stage] || "미확인"}</span>;
+  const stage = !c.archived && onStageChange ? (
+    <select
+      className={`crm-customer-stage-select crm-customer-stage--${c.stage || "UNCONTACTED"}`}
+      aria-label={`${c.name} 상담 단계`}
+      value={c.stage || "UNCONTACTED"}
+      disabled={Boolean(stageUpdatingIds?.[c.id])}
+      onClick={(e) => e.stopPropagation()}
+      onChange={(e) => onStageChange(c, e.target.value)}
+    >
+      {Object.entries(STAGES).map(([key, label]) => (
+        <option key={key} value={key}>{label}</option>
+      ))}
+    </select>
+  ) : (
+    <span className={`crm-customer-stage crm-customer-stage--${c.stage}`}>{STAGES[c.stage] || "미확인"}</span>
+  );
   const contracts = <span className="customer-list-contracts">계약 {c.contract_count || 0}건</span>;
-  const groups = <>{c.do_not_contact && <span className="crm-customer-stop">연락 중단</span>}{c.groups?.map(group => <span className="customer-list-group" data-group-color={groupColors.get(group.id) || "green"} key={group.id}>{group.name}</span>)}</>;
+  const stopBadge = c.do_not_contact ? <span className="crm-customer-stop">연락 중단</span> : null;
+  const consultMeta = consultationCategoryMeta(c.last_consultation);
+  const consultSummary = shortConsultationSummary(c.last_consultation, consultMeta?.label);
+  const consultTime = shortConsultationDate(c.last_consultation?.occurred_at);
+  const latestConsultation = c.last_consultation ? (
+    <div className="customer-list-consult">
+      <div className="customer-list-consult-head">
+        {consultMeta && (
+          <span className={`customer-list-consult-cat customer-list-consult-cat--${consultMeta.tone}`}>
+            {consultMeta.label}
+          </span>
+        )}
+        {consultTime && <time className="customer-list-consult-time">{consultTime}</time>}
+      </div>
+      {consultSummary.text && (
+        <p className="customer-list-consult-text" title={consultSummary.full}>
+          {consultSummary.text}
+        </p>
+      )}
+    </div>
+  ) : (
+    <span className="customer-list-consult-empty">최근 상담 이력 없음</span>
+  );
   const contact = <>
     {c.phone ? <button className="customer-list-copy" type="button" title="전화번호 복사" onClick={async () => {
       try {
@@ -105,20 +199,21 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
   </div>;
   const row = { ...selection.row(c.id), "data-selected": checked || undefined };
   if (cards) return <article className="customer-list-card" {...row}>
-    <div className="customer-list-card-heading"><div>{checkbox}{name}{rrn}</div><div>{stage}{contracts}</div></div>
-    <div className="customer-list-card-body">{contact}{notes}<div className="customer-list-badges">{groups}</div></div>
+    <div className="customer-list-card-heading"><div>{checkbox}{name}{rrn}</div><div>{stage}{contracts}{stopBadge}</div></div>
+    <div className="customer-list-card-body">{contact}{notes}{latestConsultation}</div>
     <div className="customer-list-card-footer">{dates}{actions}</div>
   </article>;
   return <tr {...row}>
     <td>{checkbox}</td><td>{name}{notes}</td><td>{rrn ?? "—"}</td><td>{contact}</td>
-    <td><div className="customer-list-badges">{stage}{contracts}{groups}</div></td><td>{dates}</td><td>{actions}</td>
+    <td><div className="customer-list-stage-cell"><div className="customer-list-badges">{stage}{contracts}{stopBadge}</div>{latestConsultation}</div></td><td>{dates}</td><td>{actions}</td>
   </tr>;
 }
 
 export default function CrmCustomerList({ cards, customers, sort = "created_desc", onSort, ...entry }) {
   const rows = customers.map(customer => <CustomerListEntry key={customer.id} customer={customer} cards={cards}
     checked={entry.selectedIds.has(customer.id)} onDetails={() => entry.onDetails(customer)}
-    onQuickAction={entry.onQuickAction} selection={entry.selection} groupColors={entry.groupColors}
+    onQuickAction={entry.onQuickAction} onStageChange={entry.onStageChange}
+    stageUpdatingIds={entry.stageUpdatingIds} selection={entry.selection}
     canInsurerRegister={entry.canInsurerRegister} />);
   const dateHeaderAriaSort = sort === "updated_desc" || sort === "created_desc"
     ? "descending"
@@ -150,7 +245,7 @@ export default function CrmCustomerList({ cards, customers, sort = "created_desc
         <SortHeaderButton field="rrn" label="주민번호" sort={sort} onSort={onSort} />
       </th>
       <th scope="col">연락처 · 주소</th>
-      <th scope="col">소속 그룹 · 상담단계</th>
+      <th scope="col">상담단계 · 최근 상담</th>
       <th scope="col" aria-sort={dateHeaderAriaSort}>
         <span className="customer-th-sort-group">
           <SortHeaderButton field="created" label="등록일" sort={sort} onSort={onSort} />

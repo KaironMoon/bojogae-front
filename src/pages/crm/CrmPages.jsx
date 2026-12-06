@@ -191,6 +191,8 @@ export function CustomersPage() {
   const [quickPlanHgaPush, setQuickPlanHgaPush] = useState(null);
   const [privacyStatus, setPrivacyStatus] = useState(null);
   const [privacyDashboardOpen, setPrivacyDashboardOpen] = useState(false);
+  const [stageUpdatingIds, setStageUpdatingIds] = useState({});
+  const [stageError, setStageError] = useState("");
   const planhgaPromptChecked = useRef(false);
   const duplicateAliases = useCrm("/customers/duplicate-aliases");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -277,7 +279,51 @@ export function CustomersPage() {
     ? selection.ids : [];
   const selectedIds = new Set(activeIds);
   const selected = selectable.filter(customer => selectedIds.has(customer.id));
-  const groupColors = new Map(groups.data?.items?.map(group => [group.id, group.color]));
+  async function handleStageChange(customer, nextStage) {
+    if (!customer || customer.archived || nextStage === customer.stage || stageUpdatingIds[customer.id]) {
+      return;
+    }
+    setStageUpdatingIds((prev) => ({ ...prev, [customer.id]: true }));
+    setStageError("");
+    try {
+      const updated = await crmPut(`/customers/${customer.id}/stage`, {
+        stage: nextStage,
+        version: customer.version,
+      });
+      if (stage) {
+        resource.reload();
+      } else {
+        resource.setData((prev) => {
+          if (!prev?.items) return prev;
+          return {
+            ...prev,
+            items: prev.items.map((item) =>
+              item.id === customer.id
+                ? {
+                    ...item,
+                    stage: updated.stage ?? nextStage,
+                    version: updated.version ?? item.version,
+                    updated_at: updated.updated_at ?? item.updated_at,
+                  }
+                : item,
+            ),
+          };
+        });
+      }
+      setActionNotice(`${customer.name}님 상담 단계를 '${STAGES[nextStage] || nextStage}'(으)로 변경했습니다.`);
+    } catch (e) {
+      setStageError(crmError(e));
+      if (e?.response?.status === 409) {
+        resource.reload();
+      }
+    } finally {
+      setStageUpdatingIds((prev) => {
+        const next = { ...prev };
+        delete next[customer.id];
+        return next;
+      });
+    }
+  }
   function selectCustomers(ids) {
     setSelection({ data: resource.data, scope: selectionScope, ids });
   }
@@ -430,7 +476,7 @@ export function CustomersPage() {
             </div>
             {!!selected.length && <div className="customer-selection-tray" aria-label="선택한 고객" tabIndex={0}>{selected.map(c => <button type="button" key={c.id} aria-label={`${c.name} 선택 해제`} onClick={() => selectCustomers(activeIds.filter(id => id !== c.id))}>{c.name} ×</button>)}</div>}
           </div>
-          <CrmCustomerList cards={cards} customers={selectable} sort={sort} onSort={v => { setSort(v); setPage(1); }} selectedIds={selectedIds} selection={rowSelection} groupColors={groupColors} canInsurerRegister={canUseInsurerAutomation} onDetails={setDetail} onQuickAction={(type, customer) => setQuickAction({ type, customer })} />
+          <CrmCustomerList cards={cards} customers={selectable} sort={sort} onSort={v => { setSort(v); setPage(1); }} selectedIds={selectedIds} selection={rowSelection} onStageChange={handleStageChange} stageUpdatingIds={stageUpdatingIds} canInsurerRegister={canUseInsurerAutomation} onDetails={setDetail} onQuickAction={(type, customer) => setQuickAction({ type, customer })} />
           {resource.data && !resource.data.items.length && <Empty />}
           <div className="crm-customer-pagination"><span>전체 {resource.data?.total || 0}명 중 {resource.data?.page_start ?? "—"} - {resource.data?.page_end ?? "—"}번째 고객 표시 (페이지당 {pageSize}명 고밀도 뷰)</span><CustomerPageSize bottom value={pageSize} onChange={v => { setPageSize(v); setPage(1); selectCustomers([]); }} /><Pages data={resource.data} onChange={setPage} /></div>
         </>
@@ -586,6 +632,7 @@ export function CustomersPage() {
         onClose={() => setPrivacyDashboardOpen(false)}
         onStatusChange={setPrivacyStatus}
       />
+      <ErrorNoticeDialog message={stageError} onClose={() => setStageError("")} />
       <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
         onPrevious={resource.data?.items.indexOf(detail) > 0 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) - 1]) : undefined}
         onNext={detail && resource.data?.items.indexOf(detail) < resource.data?.items.length - 1 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) + 1]) : undefined} />
