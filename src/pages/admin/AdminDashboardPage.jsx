@@ -5,6 +5,7 @@ import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
+import FaxOutlinedIcon from "@mui/icons-material/FaxOutlined";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import LibraryBooksOutlinedIcon from "@mui/icons-material/LibraryBooksOutlined";
@@ -29,6 +30,8 @@ import {
 import { useAuth } from "../../auth/AuthContext";
 import { ADMIN_PERMISSIONS, hasAdminPermission } from "../../auth/admin-permissions";
 import api from "../../services/api-caller";
+import { getAdminFaxSummary } from "../../services/admin-fax-service";
+import { FAX_SOURCE_META, UNIFIED_FAX_STATUS_META } from "../../services/admin-fax-utils";
 import { getAnalyticsOverview } from "../../services/analytics-service";
 import { isAdminChildEligible, isAdminMenuEligible } from "../../services/admin-menu-config";
 import {
@@ -105,6 +108,7 @@ export default function AdminDashboardPage() {
   const [suggestionPendingCount, setSuggestionPendingCount] = useState(0);
   const [billingHealth, setBillingHealth] = useState(null);
   const [recentProposals, setRecentProposals] = useState([]);
+  const [faxData, setFaxData] = useState(null);
   const [adminMenuItems, setAdminMenuItems] = useState(() => getCachedAdminMenu());
 
   useEffect(() => {
@@ -134,6 +138,7 @@ export default function AdminDashboardPage() {
       suggestionRes,
       reservationsRes,
       proposalsRes,
+      faxRes,
     ] = await Promise.allSettled([
       getAnalyticsOverview({ preset: "7d" }),
       listGroupInquiries(1, "PENDING"),
@@ -142,6 +147,7 @@ export default function AdminDashboardPage() {
       listRequests("suggestion", 1, true),
       canViewBilling ? api.get("/api/v1/payments/admin/reservations") : Promise.resolve({ data: { billing_health: null } }),
       getAdminProposals({ page: 1, page_size: 6 }),
+      getAdminFaxSummary(),
     ]);
 
     let failedCount = 0;
@@ -172,7 +178,11 @@ export default function AdminDashboardPage() {
       setRecentProposals(proposalsRes.value?.items || []);
     } else failedCount += 1;
 
-    if (failedCount === 7) {
+    if (faxRes.status === "fulfilled") {
+      setFaxData(faxRes.value || null);
+    } else failedCount += 1;
+
+    if (failedCount === 8) {
       setError("관리자 대시보드 데이터를 불러오지 못했습니다.");
     } else if (failedCount > 0) {
       setError("일부 운영 지표를 불러오지 못했습니다. 새로고침으로 다시 확인해 주세요.");
@@ -188,6 +198,16 @@ export default function AdminDashboardPage() {
   const signupSum = overview?.signup_summary;
   const assistantSum = overview?.assistant_summary;
   const billingAttention = getBillingAttentionCount(billingHealth);
+  const faxSummary = useMemo(() => {
+    const overviewFax = overview?.fax_summary || null;
+    const liveFax = faxData?.summary || null;
+    if (!overviewFax && !liveFax) return null;
+    return {
+      ...(liveFax || {}),
+      ...(overviewFax || {}),
+    };
+  }, [overview, faxData]);
+  const recentFaxItems = faxData?.recent_items || [];
 
   const quickMenuEntries = useMemo(() => {
     const flattened = [];
@@ -265,6 +285,16 @@ export default function AdminDashboardPage() {
       color: "#9333EA",
       bg: "#FAF5FF",
     },
+    {
+      key: "fax-attention",
+      title: "팩스 발송 확인 필요",
+      count: faxSummary?.issue_count || 0,
+      desc: `실패·미상 ${(faxSummary?.issue_count || 0).toLocaleString()} · 대기 ${(faxSummary?.pending_count || 0).toLocaleString()}${canViewBilling ? ` · 환불검토 ${(faxSummary?.review_required_count || 0).toLocaleString()}` : ""}`,
+      path: "/admin/fax-history?status=ISSUE",
+      icon: FaxOutlinedIcon,
+      color: "#DC2626",
+      bg: "#FEF2F2",
+    },
     ...(canViewBilling
       ? [
           {
@@ -330,7 +360,14 @@ export default function AdminDashboardPage() {
         </Alert>
       )}
 
-      <AdminStatGrid columns={{ xs: "repeat(2, 1fr)", md: "repeat(3, 1fr)", lg: canViewBilling ? "repeat(5, 1fr)" : "repeat(4, 1fr)" }}>
+      <AdminStatGrid
+        columns={{
+          xs: "repeat(2, 1fr)",
+          md: "repeat(3, 1fr)",
+          lg: canViewBilling ? "repeat(3, 1fr)" : "repeat(5, 1fr)",
+          xl: canViewBilling ? "repeat(6, 1fr)" : "repeat(5, 1fr)",
+        }}
+      >
         <AdminStatCard
           label="최근 7일 신규 회원가입"
           value={`${(kpis?.new_person_signups || 0).toLocaleString()}명`}
@@ -367,6 +404,15 @@ export default function AdminDashboardPage() {
           bg="#F5F3FF"
           onClick={() => navigate("/admin/usage?tab=assistant")}
         />
+        <AdminStatCard
+          label="팩스 발송 현황"
+          value={`${(faxSummary?.total_count || 0).toLocaleString()}건 (${faxSummary?.success_rate_pct ?? 0}%)`}
+          subtext={`성공 ${(faxSummary?.success_count || 0).toLocaleString()} · 실패/미상 ${(faxSummary?.issue_count || 0).toLocaleString()} · 대기 ${(faxSummary?.pending_count || 0).toLocaleString()}`}
+          icon={FaxOutlinedIcon}
+          color="#0284C7"
+          bg="#F0F9FF"
+          onClick={() => navigate("/admin/fax-history")}
+        />
         {canViewBilling && (
           <AdminStatCard
             label="최근 7일 순매출"
@@ -394,7 +440,12 @@ export default function AdminDashboardPage() {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: canViewBilling ? "repeat(5, 1fr)" : "repeat(4, 1fr)" },
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, 1fr)",
+              lg: canViewBilling ? "repeat(3, 1fr)" : "repeat(5, 1fr)",
+              xl: canViewBilling ? "repeat(6, 1fr)" : "repeat(5, 1fr)",
+            },
             gap: 1.25,
           }}
         >
@@ -465,77 +516,169 @@ export default function AdminDashboardPage() {
           alignItems: "start",
         }}
       >
-        <Paper variant="outlined" sx={{ p: { xs: 1.75, sm: 2.25 }, borderRadius: 3, bgcolor: "#FFFFFF" }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-            <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 850, color: "#0F172A" }}>
-                최근 보고서 생성 현황
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                최근 요청된 보고서 6건의 처리 상태를 확인합니다.
-              </Typography>
-            </Box>
-            <Button
-              size="small"
-              endIcon={<ArrowForwardRoundedIcon />}
-              component={RouterLink}
-              to="/admin/proposals"
-            >
-              전체 보기
-            </Button>
-          </Stack>
-
-          {loading && recentProposals.length === 0 ? (
-            <Box sx={{ py: 6, display: "grid", placeItems: "center" }}>
-              <CircularProgress size={26} />
-            </Box>
-          ) : recentProposals.length === 0 ? (
-            <AdminEmptyState
-              icon={LibraryBooksOutlinedIcon}
-              title="최근 생성된 보고서가 없습니다."
-              description="보고서 생성 이력이 쌓이면 이곳에 표시됩니다."
-            />
-          ) : (
-            <Stack spacing={1}>
-              {recentProposals.map((item) => (
-                <Paper
-                  key={item.id}
-                  variant="outlined"
-                  onClick={() => navigate("/admin/proposals")}
-                  sx={{
-                    p: 1.35,
-                    borderRadius: 2,
-                    cursor: "pointer",
-                    borderColor: "#E2E8F0",
-                    "&:hover": { bgcolor: "#F8FAFC", borderColor: "#CBD5E1" },
-                  }}
-                >
-                  <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1.25}>
-                    <Box sx={{ minWidth: 0 }}>
-                      <Typography variant="body2" fontWeight={800} noWrap>
-                        {item.title || `보고서 #${item.id}`}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }} noWrap>
-                        #{item.id} · {item.prompt_title || "-"} · {item.user_name || item.user_email || `회원 #${item.user_id}`}
-                      </Typography>
-                    </Box>
-                    <Stack alignItems="flex-end" spacing={0.35} sx={{ flexShrink: 0 }}>
-                      <Chip
-                        size="small"
-                        label={STATUS_LABEL[item.status] || item.status || "-"}
-                        color={STATUS_COLOR[item.status] || "default"}
-                        sx={{ height: 22, fontWeight: 750 }}
-                      />
-                      <Typography variant="caption" color="text.secondary">
-                        {formatDateTime(item.started_at || item.created_at)}
-                      </Typography>
-                    </Stack>
-                  </Stack>
-                </Paper>
-              ))}
+        <Stack spacing={2.5}>
+          <Paper variant="outlined" sx={{ p: { xs: 1.75, sm: 2.25 }, borderRadius: 3, bgcolor: "#FFFFFF" }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+              <Box>
+                <Typography variant="subtitle1" sx={{ fontWeight: 850, color: "#0F172A" }}>
+                  최근 보고서 생성 현황
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  최근 요청된 보고서 6건의 처리 상태를 확인합니다.
+                </Typography>
+              </Box>
+              <Button
+                size="small"
+                endIcon={<ArrowForwardRoundedIcon />}
+                component={RouterLink}
+                to="/admin/proposals"
+              >
+                전체 보기
+              </Button>
             </Stack>
-          )}
-        </Paper>
+
+            {loading && recentProposals.length === 0 ? (
+              <Box sx={{ py: 6, display: "grid", placeItems: "center" }}>
+                <CircularProgress size={26} />
+              </Box>
+            ) : recentProposals.length === 0 ? (
+              <AdminEmptyState
+                icon={LibraryBooksOutlinedIcon}
+                title="최근 생성된 보고서가 없습니다."
+                description="보고서 생성 이력이 쌓이면 이곳에 표시됩니다."
+              />
+            ) : (
+              <Stack spacing={1}>
+                {recentProposals.map((item) => (
+                  <Paper
+                    key={item.id}
+                    variant="outlined"
+                    onClick={() => navigate("/admin/proposals")}
+                    sx={{
+                      p: 1.35,
+                      borderRadius: 2,
+                      cursor: "pointer",
+                      borderColor: "#E2E8F0",
+                      "&:hover": { bgcolor: "#F8FAFC", borderColor: "#CBD5E1" },
+                    }}
+                  >
+                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1.25}>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography variant="body2" fontWeight={800} noWrap>
+                          {item.title || `보고서 #${item.id}`}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }} noWrap>
+                          #{item.id} · {item.prompt_title || "-"} · {item.user_name || item.user_email || `회원 #${item.user_id}`}
+                        </Typography>
+                      </Box>
+                      <Stack alignItems="flex-end" spacing={0.35} sx={{ flexShrink: 0 }}>
+                        <Chip
+                          size="small"
+                          label={STATUS_LABEL[item.status] || item.status || "-"}
+                          color={STATUS_COLOR[item.status] || "default"}
+                          sx={{ height: 22, fontWeight: 750 }}
+                        />
+                        <Typography variant="caption" color="text.secondary">
+                          {formatDateTime(item.started_at || item.created_at)}
+                        </Typography>
+                      </Stack>
+                    </Stack>
+                  </Paper>
+                ))}
+              </Stack>
+            )}
+          </Paper>
+
+          <Paper variant="outlined" sx={{ p: { xs: 1.75, sm: 2.25 }, borderRadius: 3, bgcolor: "#FFFFFF" }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+              <Box>
+                <Typography variant="subtitle1" sx={{ fontWeight: 850, color: "#0F172A" }}>
+                  최근 팩스 발송 현황
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  청구 서류·동의서 팩스 최근 5건의 발송 상태를 확인합니다.
+                </Typography>
+              </Box>
+              <Button
+                size="small"
+                endIcon={<ArrowForwardRoundedIcon />}
+                component={RouterLink}
+                to="/admin/fax-history"
+              >
+                전체 보기
+              </Button>
+            </Stack>
+
+            {loading && recentFaxItems.length === 0 ? (
+              <Box sx={{ py: 5, display: "grid", placeItems: "center" }}>
+                <CircularProgress size={26} />
+              </Box>
+            ) : recentFaxItems.length === 0 ? (
+              <AdminEmptyState
+                icon={FaxOutlinedIcon}
+                title="최근 팩스 발송 내역이 없습니다."
+                description="청구 서류 또는 동의서 팩스가 발송되면 이곳에 표시됩니다."
+              />
+            ) : (
+              <Stack spacing={1}>
+                {recentFaxItems.map((item) => {
+                  const sourceMeta = FAX_SOURCE_META[item.source_type] || FAX_SOURCE_META.OTHER;
+                  const statusMeta = UNIFIED_FAX_STATUS_META[item.status] || {
+                    label: item.status || "-",
+                    color: "default",
+                  };
+                  return (
+                    <Paper
+                      key={item.id}
+                      variant="outlined"
+                      onClick={() => navigate("/admin/fax-history")}
+                      sx={{
+                        p: 1.35,
+                        borderRadius: 2,
+                        cursor: "pointer",
+                        borderColor: "#E2E8F0",
+                        "&:hover": { bgcolor: "#F8FAFC", borderColor: "#CBD5E1" },
+                      }}
+                    >
+                      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1.25}>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Stack direction="row" spacing={0.75} alignItems="center">
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              color={sourceMeta.color}
+                              label={sourceMeta.shortLabel}
+                              sx={{ height: 20, fontSize: "0.7rem", fontWeight: 750 }}
+                            />
+                            <Typography variant="body2" fontWeight={800} noWrap>
+                              {item.insurer_name || "-"}
+                            </Typography>
+                          </Stack>
+                          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }} noWrap>
+                            {item.user_name || item.user_nickname || item.user_email || `회원 #${item.user_id || "-"}`}
+                            {item.pages > 0 ? ` · ${item.pages}쪽` : ""}
+                            {item.error_code ? ` · ${item.error_code}` : ""}
+                          </Typography>
+                        </Box>
+                        <Stack alignItems="flex-end" spacing={0.35} sx={{ flexShrink: 0 }}>
+                          <Chip
+                            size="small"
+                            label={statusMeta.label}
+                            color={statusMeta.color}
+                            sx={{ height: 22, fontWeight: 750 }}
+                          />
+                          <Typography variant="caption" color="text.secondary">
+                            {formatDateTime(item.requested_at)}
+                          </Typography>
+                        </Stack>
+                      </Stack>
+                    </Paper>
+                  );
+                })}
+              </Stack>
+            )}
+          </Paper>
+        </Stack>
 
         <Paper variant="outlined" sx={{ p: { xs: 1.75, sm: 2.25 }, borderRadius: 3, bgcolor: "#FFFFFF" }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>

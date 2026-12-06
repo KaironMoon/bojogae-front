@@ -1,4 +1,5 @@
 import apiCaller from "@/services/api-caller";
+import { getAdminFaxAnalytics } from "@/services/admin-fax-service";
 
 async function getAnalyticsOverview(params) {
   const response = await apiCaller.get("/api/v1/admin/analytics/overview", params);
@@ -97,6 +98,10 @@ async function deleteIpGeoOverride(ipAddress) {
   return response.data;
 }
 
+async function getAnalyticsFax(params, signal) {
+  return getAdminFaxAnalytics(params, signal);
+}
+
 export {
   backfillAnalyticsGeo,
   deleteCompanyAlias,
@@ -104,6 +109,7 @@ export {
   downloadAnalyticsSegmentsExport,
   getAnalyticsAssistant,
   getAnalyticsCompanies,
+  getAnalyticsFax,
   getAnalyticsIpDetail,
   getAnalyticsKkomak,
   getAnalyticsOverview,

@@ -75,3 +75,32 @@ test("admin billing and tax menus require matching admin_permissions when user h
   const eligibleChildrenForBasic = pointsGroup.children.filter((c) => isAdminChildEligible(c, basicAdmin));
   assert.deepEqual(eligibleChildrenForBasic.map((c) => c.key), ["admin_points"]);
 });
+
+test("DEFAULT_ADMIN_MENU_ITEMS includes admin_fax_history after admin_insurer_registrations and merges cleanly", () => {
+  const insurerIdx = DEFAULT_ADMIN_MENU_ITEMS.findIndex((item) => item.key === "admin_insurer_registrations");
+  const faxIdx = DEFAULT_ADMIN_MENU_ITEMS.findIndex((item) => item.key === "admin_fax_history");
+
+  assert.ok(insurerIdx >= 0);
+  assert.equal(faxIdx, insurerIdx + 1);
+
+  const faxItem = DEFAULT_ADMIN_MENU_ITEMS[faxIdx];
+  assert.equal(faxItem.label, "팩스 발송 모니터링");
+  assert.equal(faxItem.path, "/admin/fax-history");
+  assert.equal(faxItem.icon_key, "fax");
+  assert.equal(faxItem.visible, true);
+
+  const mergedWithMissing = mergeAdminMenuConfig([
+    { key: "admin_dashboard", label: "대시보드", visible: true },
+  ]);
+  const appended = mergedWithMissing.find((item) => item.key === "admin_fax_history");
+  assert.ok(appended);
+  assert.equal(appended.path, "/admin/fax-history");
+  assert.equal(appended.visible, true);
+
+  const mergedWithCustom = mergeAdminMenuConfig([
+    { key: "admin_fax_history", label: "통합 팩스 이력", visible: false },
+  ]);
+  const customized = mergedWithCustom.find((item) => item.key === "admin_fax_history");
+  assert.equal(customized.label, "통합 팩스 이력");
+  assert.equal(customized.visible, false);
+});

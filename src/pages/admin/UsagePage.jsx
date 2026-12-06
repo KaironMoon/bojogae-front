@@ -40,6 +40,7 @@ import {
   downloadAnalyticsSegmentsExport,
   getAnalyticsAssistant,
   getAnalyticsCompanies,
+  getAnalyticsFax,
   getAnalyticsKkomak,
   getAnalyticsOverview,
   getAnalyticsSegments,
@@ -56,6 +57,7 @@ import {
 } from "./analytics/AnalyticsCharts";
 import AssistantAnalyticsTab from "./analytics/AssistantAnalyticsTab";
 import CompanyAliasDialog from "./analytics/CompanyAliasDialog";
+import FaxAnalyticsTab from "./analytics/FaxAnalyticsTab";
 import IpDetailDialog from "./analytics/IpDetailDialog";
 import IpGeoOverrideDialog from "./analytics/IpGeoOverrideDialog";
 
@@ -79,7 +81,7 @@ const EMPTY_GEMINI = {
   total_tokens: 0,
 };
 
-const TAB_KEYS = ["overview", "traffic", "companies", "kkomak", "assistant", "segments", "gemini"];
+const TAB_KEYS = ["overview", "traffic", "companies", "kkomak", "fax", "assistant", "segments", "gemini"];
 
 function formatKstDate(dateObj) {
   const kst = new Date(dateObj.getTime() + 9 * 3600 * 1000);
@@ -193,6 +195,11 @@ function UsagePage() {
   // Kkomak state
   const [kkomak, setKkomak] = useState(null);
   const [kkomakLoading, setKkomakLoading] = useState(false);
+
+  // Fax analytics state
+  const [faxAnalytics, setFaxAnalytics] = useState(null);
+  const [faxLoading, setFaxLoading] = useState(false);
+  const [faxFetchedKey, setFaxFetchedKey] = useState("");
 
   // Bojogae AI assistant state
   const [assistant, setAssistant] = useState(null);
@@ -310,6 +317,21 @@ function UsagePage() {
     }
   }, [commonParams]);
 
+  const commonParamsKey = useMemo(() => JSON.stringify(commonParams), [commonParams]);
+
+  const loadFax = useCallback(async () => {
+    setFaxLoading(true);
+    setFaxFetchedKey(commonParamsKey);
+    setError("");
+    try {
+      setFaxAnalytics(await getAnalyticsFax(commonParams));
+    } catch {
+      setError("팩스 발송 통계를 불러오지 못했습니다.");
+    } finally {
+      setFaxLoading(false);
+    }
+  }, [commonParams, commonParamsKey]);
+
   const loadAssistant = useCallback(async () => {
     setAssistantLoading(true);
     setError("");
@@ -361,15 +383,18 @@ function UsagePage() {
   }, [dateFrom, dateTo, geminiUserId]);
 
   const reloadActiveTab = useCallback(() => {
-    if (activeTab === "overview") return loadOverview();
+    if (activeTab === "overview") {
+      return Promise.all([loadOverview(), loadFax()]);
+    }
     if (activeTab === "traffic") return loadTraffic();
     if (activeTab === "companies") return loadCompanies();
     if (activeTab === "kkomak") return loadKkomak();
+    if (activeTab === "fax") return loadFax();
     if (activeTab === "assistant") return loadAssistant();
     if (activeTab === "segments") return loadSegments();
     if (activeTab === "gemini") return loadGemini();
     return Promise.resolve();
-  }, [activeTab, loadOverview, loadTraffic, loadCompanies, loadKkomak, loadAssistant, loadSegments, loadGemini]);
+  }, [activeTab, loadOverview, loadTraffic, loadCompanies, loadKkomak, loadFax, loadAssistant, loadSegments, loadGemini]);
 
   useEffect(() => {
     loadOverview();
@@ -379,13 +404,26 @@ function UsagePage() {
     if (activeTab === "traffic") loadTraffic();
     if (activeTab === "companies") loadCompanies();
     if (activeTab === "kkomak") loadKkomak();
+    if (activeTab === "fax") loadFax();
     if (activeTab === "assistant") loadAssistant();
     if (activeTab === "segments") {
       loadSegments();
       if (!companyOptions.length) loadCompanies();
     }
     if (activeTab === "gemini") loadGemini();
-  }, [activeTab, loadTraffic, loadCompanies, loadKkomak, loadAssistant, loadSegments, loadGemini, companyOptions.length]);
+  }, [activeTab, loadTraffic, loadCompanies, loadKkomak, loadFax, loadAssistant, loadSegments, loadGemini, companyOptions.length]);
+
+  useEffect(() => {
+    if (
+      activeTab === "overview" &&
+      overview &&
+      !overview.fax_summary &&
+      !faxLoading &&
+      faxFetchedKey !== commonParamsKey
+    ) {
+      loadFax();
+    }
+  }, [activeTab, overview, faxLoading, faxFetchedKey, commonParamsKey, loadFax]);
 
   const handleRunRollup = async (mode) => {
     setRollingUp(true);
@@ -491,6 +529,28 @@ function UsagePage() {
   const signupSum = overview?.signup_summary;
   const breakdown = overview?.activation_breakdown;
   const assistantSummary = overview?.assistant_summary;
+  const faxSummary = overview?.fax_summary || faxAnalytics?.totals || null;
+
+  const overviewFaxTimeseries = useMemo(() => {
+    const baseSeries = overview?.timeseries || [];
+    const hasOverviewFax = baseSeries.some(
+      (row) => row?.fax_total_count !== undefined || row?.fax_success_count !== undefined
+    );
+    if (hasOverviewFax) {
+      return baseSeries.map((row) => ({
+        ...row,
+        fax_total_count: Number(row.fax_total_count ?? 0),
+        fax_success_count: Number(row.fax_success_count ?? 0),
+        fax_failed_count: Number(row.fax_failed_count ?? 0),
+      }));
+    }
+    return (faxAnalytics?.timeseries || []).map((row) => ({
+      ...row,
+      fax_total_count: Number(row.total_count ?? 0),
+      fax_success_count: Number(row.success_count ?? 0),
+      fax_failed_count: Number(row.failed_count ?? 0),
+    }));
+  }, [overview, faxAnalytics]);
 
   const overviewChartConfig = useMemo(() => {
     if (overviewChartMode === "signups_only") {
@@ -516,9 +576,20 @@ function UsagePage() {
         series: [
           { key: "doc_kkomak", label: "문서 생성 꼬막", color: "#03C75A", type: "bar" },
           { key: "insurer_reg_kkomak", label: "고객등록 꼬막", color: "#0D9488", type: "line" },
+          { key: "fax_kkomak", label: "팩스 꼬막", color: "#0EA5E9", type: "line" },
           { key: "kkomak_used", label: "총 사용 꼬막", color: "#6B38FB", type: "line" },
         ],
         formatter: (v) => `${Number(v || 0).toLocaleString()}꼬막`,
+      };
+    }
+    if (overviewChartMode === "fax") {
+      return {
+        series: [
+          { key: "fax_total_count", label: "전체 팩스", color: "#2563EB", type: "bar" },
+          { key: "fax_success_count", label: "발송 성공", color: "#03C75A", type: "line" },
+          { key: "fax_failed_count", label: "실패·미상", color: "#F04452", type: "line" },
+        ],
+        formatter: (v) => `${Number(v || 0).toLocaleString()}건`,
       };
     }
     if (overviewChartMode === "assistant") {
@@ -755,6 +826,7 @@ function UsagePage() {
           <Tab value="traffic" label="접속 · 지역 · 체류" sx={{ fontWeight: 750 }} />
           <Tab value="companies" label="회사별 통합 분석" sx={{ fontWeight: 750 }} />
           <Tab value="kkomak" label="꼬막 · 기능 사용" sx={{ fontWeight: 750 }} />
+          <Tab value="fax" label="팩스 발송" sx={{ fontWeight: 750 }} />
           <Tab value="assistant" label="보조개 AI · 비용" sx={{ fontWeight: 750 }} />
           <Tab
             value="segments"
@@ -875,6 +947,65 @@ function UsagePage() {
               </Paper>
             )}
 
+            {/* Fax Summary Strip */}
+            {faxSummary && (
+              <Paper
+                variant="outlined"
+                sx={{
+                  p: 2,
+                  borderRadius: 2.5,
+                  borderColor: "#BAE6FD",
+                  bgcolor: "#F0F9FF",
+                }}
+              >
+                <Stack
+                  direction={{ xs: "column", lg: "row" }}
+                  justifyContent="space-between"
+                  alignItems={{ xs: "stretch", lg: "center" }}
+                  gap={2}
+                >
+                  <Box>
+                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                      <Chip size="small" color="info" label="팩스 발송 실시간 요약" sx={{ fontWeight: 800 }} />
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#0F172A" }}>
+                        총 {(faxSummary.total_count || 0).toLocaleString()}건 (성공률 {faxSummary.success_rate_pct ?? 0}%)
+                      </Typography>
+                    </Stack>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+                      청구 서류 {(faxSummary.claim_count || 0).toLocaleString()}건 · 가입설계동의서{" "}
+                      {(faxSummary.consent_count || 0).toLocaleString()}건 · 성공{" "}
+                      {(faxSummary.success_count || 0).toLocaleString()}건 · 실패·미상{" "}
+                      <strong>{(faxSummary.issue_count || 0).toLocaleString()}건</strong> · 대기{" "}
+                      {(faxSummary.pending_count || 0).toLocaleString()}건 · 총{" "}
+                      {(faxSummary.total_pages || 0).toLocaleString()}쪽 · 팩스 꼬막{" "}
+                      <strong>{(faxSummary.fax_kkomak || 0).toLocaleString()}개</strong>
+                    </Typography>
+                  </Box>
+                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ flexShrink: 0 }}>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="info"
+                      component={Link}
+                      to="/admin/fax-history"
+                      sx={{ fontWeight: 750 }}
+                    >
+                      발송 모니터링 →
+                    </Button>
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="info"
+                      onClick={() => handleTabChange(null, "fax")}
+                      sx={{ fontWeight: 750 }}
+                    >
+                      팩스 상세 통계 →
+                    </Button>
+                  </Stack>
+                </Stack>
+              </Paper>
+            )}
+
             {/* Timeseries chart */}
             <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2.5 }}>
               <Stack
@@ -904,12 +1035,13 @@ function UsagePage() {
                   <ToggleButton value="signups_only">회원가입</ToggleButton>
                   <ToggleButton value="traffic">접속·활성</ToggleButton>
                   <ToggleButton value="kkomak">꼬막 사용</ToggleButton>
+                  <ToggleButton value="fax">팩스 발송</ToggleButton>
                   <ToggleButton value="assistant">보조개 AI</ToggleButton>
                   <ToggleButton value="dwell">체류·뷰</ToggleButton>
                 </ToggleButtonGroup>
               </Stack>
               <TimeSeriesChart
-                data={overview.timeseries || []}
+                data={overviewChartMode === "fax" ? overviewFaxTimeseries : overview.timeseries || []}
                 series={overviewChartConfig.series}
                 valueFormatter={overviewChartConfig.formatter}
               />
@@ -1518,7 +1650,16 @@ function UsagePage() {
         )
       )}
 
-      {/* TAB 5: BOJOGAE AI CHATBOT & COST FORECAST */}
+      {/* TAB 5: FAX ANALYTICS */}
+      {activeTab === "fax" && (
+        <FaxAnalyticsTab
+          data={faxAnalytics}
+          loading={faxLoading}
+          granularity={granularity}
+        />
+      )}
+
+      {/* TAB 6: BOJOGAE AI CHATBOT & COST FORECAST */}
       {activeTab === "assistant" && (
         <AssistantAnalyticsTab
           data={assistant}

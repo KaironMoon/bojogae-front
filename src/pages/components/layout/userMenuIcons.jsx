@@ -16,6 +16,7 @@ import ContactPhoneOutlinedIcon from "@mui/icons-material/ContactPhoneOutlined";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
+import FaxOutlinedIcon from "@mui/icons-material/FaxOutlined";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
@@ -104,6 +105,7 @@ export const USER_MENU_ICONS = {
   campaign: CampaignOutlinedIcon,
   bug_report: BugReportOutlinedIcon,
   calculate: CalculateOutlinedIcon,
+  fax: FaxOutlinedIcon,
   smart_toy: SmartToyOutlinedIcon,
 };
 

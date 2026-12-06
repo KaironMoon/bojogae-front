@@ -44,6 +44,7 @@ const PromptsPage = lazyWithRetry(() => import("../pages/prompts/PromptsPage"));
 const AdminDashboardPage = lazyWithRetry(() => import("../pages/admin/AdminDashboardPage"));
 const AdminProposalsPage = lazyWithRetry(() => import("../pages/admin/ProposalsPage"));
 const AdminClaimsPage = lazyWithRetry(() => import("../pages/admin/AdminClaimsPage"));
+const AdminFaxHistoryPage = lazyWithRetry(() => import("../pages/admin/AdminFaxHistoryPage"));
 const AdminInsurerRegistrationsPage = lazyWithRetry(() => import("../pages/admin/AdminInsurerRegistrationsPage"));
 const AdminPopupNoticesPage = lazyWithRetry(() => import("../pages/admin/AdminPopupNoticesPage"));
 const UsagePage = lazyWithRetry(() => import("../pages/admin/UsagePage"));
@@ -257,6 +258,7 @@ const router = createBrowserRouter([
           { path: "/admin/proposals", element: <LazyPage><AdminProposalsPage /></LazyPage> },
           { path: "/admin/claims", element: <LazyPage><AdminClaimsPage /></LazyPage> },
           { path: "/admin/insurer-registrations", element: <LazyPage><AdminInsurerRegistrationsPage /></LazyPage> },
+          { path: "/admin/fax-history", element: <LazyPage><AdminFaxHistoryPage /></LazyPage> },
           { path: "/admin/usage", element: <LazyPage><UsagePage /></LazyPage> },
           { path: "/admin/proposal-settings", element: <LazyPage><ProposalSettingsPage /></LazyPage> },
           { path: "/admin/popup-notices", element: <LazyPage><AdminPopupNoticesPage /></LazyPage> },
