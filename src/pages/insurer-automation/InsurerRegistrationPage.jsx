@@ -101,8 +101,8 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
   KB_INSURE: {
     locked: false,
     job_preset: "OFFICE_WORKER",
-    insurer_job_code: "B037",
-    insurer_job_name: "회사 사무직 종사자",
+    insurer_job_code: "B616",
+    insurer_job_name: "회사 사무직 종사자(작업미참여)",
     insurer_job_search_keyword: "사무직",
     injury_grade: "1급",
     category_major: "사무·관리직",
@@ -149,7 +149,7 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     insurer_job_code: "31110A",
     insurer_job_name: "회사 사무직 종사자",
     insurer_job_search_keyword: "회사 사무직 종사자",
-    injury_grade: "1급 3군",
+    injury_grade: "1급",
     category_major: "사무·관리직",
   },
   LOTTE_INSURE: {
@@ -173,7 +173,11 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
 };
 
 function getPresetJobCodeFallback(insurerCode, jobPreset) {
-  if (insurerCode === "KB_INSURE" && jobPreset === "OFFICE_WORKER") return "B037";
+  if (insurerCode === "KB_INSURE") {
+    if (jobPreset === "OFFICE_WORKER") return "B616";
+    if (jobPreset === "HOMEMAKER") return "B014";
+    if (jobPreset === "PRESCHOOL_CHILD") return "B022";
+  }
   if (
     insurerCode === "HYUNDAI_MARINE" ||
     insurerCode === "MERITZ_FIRE" ||

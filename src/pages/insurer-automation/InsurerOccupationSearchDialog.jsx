@@ -92,7 +92,7 @@ export default function InsurerOccupationSearchDialog({
         q: debouncedQuery || undefined,
         grade: grade || undefined,
         category: category || undefined,
-        limit: 80,
+        limit: 100,
       })
       .then((res) => {
         if (!cancelled) {
@@ -161,7 +161,7 @@ export default function InsurerOccupationSearchDialog({
               fullWidth
               size="small"
               label="직업명 · 키워드 · 직업코드 검색"
-              placeholder="예: 사무직, 간호사, 개발자, 음식점, 화물, B037"
+              placeholder="예: 건물청소, 사무직, 간호사, 음식점, 화물, B616"
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               InputProps={{

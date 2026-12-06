@@ -10,7 +10,7 @@ export const ACTIVE_JOB_STATUSES = new Set([
 ]);
 
 export const KB_JOB_PRESETS = [
-  { value: "OFFICE_WORKER", label: "회사 사무직 종사자 (코드 B037)", code: "B037" },
+  { value: "OFFICE_WORKER", label: "회사 사무직 종사자 (코드 B616)", code: "B616" },
   { value: "HOMEMAKER", label: "주부", code: null },
   { value: "PRESCHOOL_CHILD", label: "미취학 아동", code: null },
   { value: "CUSTOM", label: "직접 입력 (보험사 직업명·코드)", code: null },

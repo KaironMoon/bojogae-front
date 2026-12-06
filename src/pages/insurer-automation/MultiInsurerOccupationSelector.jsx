@@ -94,7 +94,7 @@ export default function MultiInsurerOccupationSelector({
         try {
           const res = await insurerAutomationApi.searchOccupations(code, {
             q: debouncedQuery || undefined,
-            limit: 25,
+            limit: 50,
           });
           return {
             code,
