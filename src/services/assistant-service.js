@@ -34,7 +34,7 @@ export const assistantApi = {
   deleteConversation: (conversationId) =>
     api.delete(`/api/v1/assistant/conversations/${conversationId}`),
   sendMessage: (conversationId, content) =>
-    api.post(`/api/v1/assistant/conversations/${conversationId}/messages`, { content }, { timeout: 65000 }).then((r) => r.data),
+    api.post(`/api/v1/assistant/conversations/${conversationId}/messages`, { content }, { timeout: 100000 }).then((r) => r.data),
 
   downloadExport: (conversationId, format, messageId = null, fallbackTitle = "보조개_AI_대화") => {
     const params = { format };
@@ -53,5 +53,13 @@ export const assistantApi = {
     return api.get("/api/v1/assistant/kakao-suggestions", params, { timeout: 30000 }).then((r) => r.data);
   },
   refreshKakaoSuggestions: (period = "daily", count = 5) =>
-    api.post("/api/v1/assistant/kakao-suggestions/refresh", { period, count }, { timeout: 50000 }).then((r) => r.data),
+    api.post("/api/v1/assistant/kakao-suggestions/refresh", { period, count }, { timeout: 95000 }).then((r) => r.data),
+  generateWeeklyFromYoutube: (youtubeUrl, count = 10) =>
+    api
+      .post(
+        "/api/v1/assistant/kakao-suggestions/weekly-from-youtube",
+        { youtube_url: youtubeUrl, count },
+        { timeout: 95000 },
+      )
+      .then((r) => r.data),
 };

@@ -73,6 +73,7 @@ const STARTER_CARDS = [
 ];
 
 const QUICK_CHIPS = [
+  { label: "주간문자 10세트", text: "이번 주 월요일 고객에게 보낼 주간문자 10세트 만들어줘." },
   { label: "내 고객 찾기", text: "내 고객 중에서 " },
   { label: "내 제안서 찾기", text: "내 제안서 중에서 " },
   { label: "내 계약 찾기", text: "내 계약 중에서 " },

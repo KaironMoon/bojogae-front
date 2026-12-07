@@ -1,9 +1,72 @@
 /* eslint-disable react/prop-types */
-import { Fragment } from "react";
-import { Box, Typography } from "@mui/material";
+import { Fragment, useState } from "react";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
+import { Box, Button, Typography } from "@mui/material";
+
+function CodeBlock({ code }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* Ignore clipboard denial in non-HTTPS contexts. */
+    }
+  };
+
+  return (
+    <Box sx={{ position: "relative", my: 1 }}>
+      <Button
+        size="small"
+        variant="outlined"
+        onClick={handleCopy}
+        startIcon={copied ? <CheckRoundedIcon sx={{ fontSize: 13 }} /> : <ContentCopyRoundedIcon sx={{ fontSize: 13 }} />}
+        sx={{
+          position: "absolute",
+          top: 8,
+          right: 8,
+          minWidth: 0,
+          px: 1,
+          py: 0.25,
+          fontSize: 11.5,
+          bgcolor: "rgba(15, 23, 42, 0.85)",
+          color: "#E2E8F0",
+          borderColor: "rgba(148, 163, 184, 0.35)",
+          "&:hover": {
+            bgcolor: "#1E293B",
+            borderColor: "#94A3B8",
+          },
+        }}
+      >
+        {copied ? "복사됨" : "복사"}
+      </Button>
+      <Box
+        component="pre"
+        sx={{
+          m: 0,
+          p: 1.5,
+          pt: 4.25,
+          borderRadius: "10px",
+          bgcolor: "#0F172A",
+          color: "#F8FAFC",
+          fontSize: 13,
+          lineHeight: 1.6,
+          whiteSpace: "pre-wrap",
+          wordBreak: "break-word",
+          fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        }}
+      >
+        {code}
+      </Box>
+    </Box>
+  );
+}
 
 function renderInline(text, keyPrefix) {
-  const parts = String(text || "").split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = String(text || "").split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^)\s]+\)|https:\/\/[^\s<>()]+)/g);
   return parts.map((part, idx) => {
     const key = `${keyPrefix}-${idx}`;
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
@@ -30,6 +93,39 @@ function renderInline(text, keyPrefix) {
         >
           {part.slice(1, -1)}
         </Box>
+      );
+    }
+    const mdLink = part.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
+    if (mdLink) {
+      return (
+        <Box
+          component="a"
+          key={key}
+          href={mdLink[2]}
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{ color: "#0369A1", textDecoration: "underline", wordBreak: "break-all" }}
+        >
+          {mdLink[1]}
+        </Box>
+      );
+    }
+    if (/^https:\/\/[^\s<>()]+$/.test(part)) {
+      const cleaned = part.replace(/[.,;!?]+$/, "");
+      const trailing = part.slice(cleaned.length);
+      return (
+        <Fragment key={key}>
+          <Box
+            component="a"
+            href={cleaned}
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{ color: "#0369A1", textDecoration: "underline", wordBreak: "break-all" }}
+          >
+            {cleaned}
+          </Box>
+          {trailing}
+        </Fragment>
       );
     }
     return <Fragment key={key}>{part}</Fragment>;
@@ -71,25 +167,31 @@ export default function AssistantMarkdown({ content }) {
         idx += 1;
       }
       idx += 1;
+      blocks.push(<CodeBlock key={`code-${idx}`} code={codeLines.join("\n")} />);
+      continue;
+    }
+
+    const imageMatch = trimmed.match(/^!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)$/);
+    if (imageMatch) {
       blocks.push(
-        <Box
-          component="pre"
-          key={`code-${idx}`}
-          sx={{
-            my: 1,
-            p: 1.5,
-            borderRadius: "10px",
-            bgcolor: "#0F172A",
-            color: "#F8FAFC",
-            fontSize: 13,
-            lineHeight: 1.55,
-            overflowX: "auto",
-            fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-          }}
-        >
-          {codeLines.join("\n")}
+        <Box key={`img-${idx}`} sx={{ my: 1 }}>
+          <Box
+            component="img"
+            src={imageMatch[2]}
+            alt={imageMatch[1] || "유튜브 썸네일"}
+            loading="lazy"
+            sx={{
+              maxWidth: 260,
+              width: "100%",
+              height: "auto",
+              borderRadius: "8px",
+              border: "1px solid #E2E8F0",
+              display: "block",
+            }}
+          />
         </Box>,
       );
+      idx += 1;
       continue;
     }
 
