@@ -54,11 +54,11 @@ export const assistantApi = {
   },
   refreshKakaoSuggestions: (period = "daily", count = 5) =>
     api.post("/api/v1/assistant/kakao-suggestions/refresh", { period, count }, { timeout: 95000 }).then((r) => r.data),
-  generateWeeklyFromYoutube: (youtubeUrl, count = 10) =>
+  generateWeeklyFromYoutube: (youtubeUrl, count = 10, period = "weekly") =>
     api
       .post(
         "/api/v1/assistant/kakao-suggestions/weekly-from-youtube",
-        { youtube_url: youtubeUrl, count },
+        { youtube_url: youtubeUrl, count, period },
         { timeout: 95000 },
       )
       .then((r) => r.data),

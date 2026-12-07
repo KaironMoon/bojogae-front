@@ -120,7 +120,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     };
   }, [poolData.ai_generating, period, category, debouncedQuery]);
 
-  const activeData = period === "weekly" && customWeeklyData ? customWeeklyData : poolData;
+  const activeData = customWeeklyData || poolData;
 
   const hasLiveItems = useMemo(
     () =>
@@ -134,10 +134,10 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     if (liveOnly) {
       items = items.filter((item) => item.source === "ai_live" || item.source === "ai" || item.source === "youtube_custom");
     }
-    if (period === "weekly" && customWeeklyData && category !== "ALL") {
+    if (customWeeklyData && category !== "ALL") {
       items = items.filter((item) => item.category === category);
     }
-    if (period === "weekly" && customWeeklyData && debouncedQuery.trim()) {
+    if (customWeeklyData && debouncedQuery.trim()) {
       const needle = debouncedQuery.trim().toLowerCase();
       items = items.filter(
         (item) =>
@@ -155,7 +155,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy.slice(0, 5);
-  }, [activeData.items, liveOnly, period, customWeeklyData, category, debouncedQuery, randomMode, randomSeed]);
+  }, [activeData.items, liveOnly, customWeeklyData, category, debouncedQuery, randomMode, randomSeed]);
 
   const handleCopy = async (item) => {
     try {
@@ -185,7 +185,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
   const handleAiRefresh = async () => {
     setRefreshing(true);
     try {
-      const targetCount = period === "weekly" ? 10 : 5;
+      const targetCount = 10;
       const data = await assistantApi.refreshKakaoSuggestions(period, targetCount);
       setPoolData(data);
       setCustomWeeklyData(null);
@@ -194,7 +194,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         "success",
         period === "weekly"
           ? `최신 건강 유튜브 기반 주간문자 ${data.added_count || targetCount}세트를 새로 생성했습니다.`
-          : `AI 추천 문구 ${data.added_count || targetCount}개를 캐시에 추가했습니다.`
+          : `최신 건강 유튜브 기반 오늘의 안부 ${data.added_count || targetCount}세트를 새로 생성했습니다.`
       );
     } catch (err) {
       onNotify?.("error", extractAssistantError(err, "AI 추천 문구 생성에 실패했습니다."));
@@ -212,14 +212,19 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     setGeneratingYoutube(true);
     setError("");
     try {
-      const data = await assistantApi.generateWeeklyFromYoutube(trimmed, 10);
+      const data = await assistantApi.generateWeeklyFromYoutube(trimmed, 10, period);
       setCustomWeeklyData(data);
       setCategory("ALL");
       setRandomMode(false);
       setLiveOnly(false);
-      onNotify?.("success", "입력하신 유튜브 영상으로 주간문자 10세트를 생성했습니다.");
+      onNotify?.(
+        "success",
+        period === "weekly"
+          ? "입력하신 유튜브 영상으로 주간문자 10세트를 생성했습니다."
+          : "입력하신 유튜브 영상으로 오늘의 안부 10세트를 생성했습니다."
+      );
     } catch (err) {
-      onNotify?.("error", extractAssistantError(err, "유튜브 링크로 주간문자를 생성하지 못했습니다."));
+      onNotify?.("error", extractAssistantError(err, "유튜브 링크로 문자 세트를 생성하지 못했습니다."));
     } finally {
       setGeneratingYoutube(false);
     }
@@ -251,7 +256,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
             <Typography sx={{ fontSize: 13, color: "#006E43", mt: 0.3 }}>
               {period === "weekly"
                 ? "매주 월요일 고객 발송용 주간문자 10세트입니다. 최근 건강 유튜브 10편 요약·링크가 매칭되며, 원하는 유튜브 링크로 바로 맞춤 생성할 수 있습니다."
-                : "오늘 날짜·실시간 서울 날씨·보조개 업계소식·최신 뉴스를 기준으로 오늘 상황에 맞는 핵심 안부 10개를 골라 추천합니다."}
+                : "오늘 날짜·실시간 서울 날씨·최신 뉴스와 최근 건강 유튜브 10편 요약·링크를 매칭한 오늘의 안부 10세트입니다. 원하는 유튜브 링크로도 바로 생성할 수 있습니다."}
             </Typography>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
               <Typography sx={{ fontSize: 12, color: "#065F46", fontWeight: 600 }}>
@@ -284,7 +289,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
               sx={{ bgcolor: "#FFFFFF", borderRadius: "10px" }}
             >
               <ToggleButton value="daily" sx={{ px: 1.75, fontWeight: 700 }}>
-                {`오늘의 안부${period === "daily" && poolData.total_pool_size ? ` (${poolData.total_pool_size})` : ""}`}
+                {`오늘의 안부${period === "daily" && activeData.total_pool_size ? ` (${activeData.total_pool_size})` : ""}`}
               </ToggleButton>
               <ToggleButton value="weekly" sx={{ px: 1.75, fontWeight: 700 }}>
                 {`이번 주 카톡${period === "weekly" && activeData.total_pool_size ? ` (${activeData.total_pool_size})` : ""}`}
@@ -299,7 +304,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                 disabled={refreshing}
                 sx={{ bgcolor: "#FFFFFF" }}
               >
-                {period === "weekly" ? "주간문자 10세트 새로고침" : "AI 문구 추가 생성"}
+                {period === "weekly" ? "주간문자 10세트 새로고침" : "오늘의 안부 10세트 새로고침"}
               </Button>
             )}
           </Stack>
@@ -402,77 +407,75 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         )}
       </Paper>
 
-      {period === "weekly" && (
-        <Paper
-          elevation={0}
-          sx={{
-            p: 1.75,
-            mb: 1.75,
-            borderRadius: "14px",
-            border: "1px solid #E2E8F0",
-            bgcolor: "#FFFFFF",
-          }}
-        >
-          <Stack direction={{ xs: "column", md: "row" }} spacing={1.25} alignItems={{ md: "center" }}>
-            <Box sx={{ flex: 1 }}>
-              <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.5 }}>
-                <PlayCircleOutlineRoundedIcon sx={{ fontSize: 18, color: "#006E43" }} />
-                <Typography sx={{ fontWeight: 800, fontSize: 13.5, color: "#121314" }}>
-                  유튜브 링크로 주간문자 10세트 만들기
-                </Typography>
-              </Stack>
-              <Typography sx={{ fontSize: 12, color: "#64748B", mb: 1 }}>
-                고객에게 공유하고 싶은 건강 유튜브 링크를 붙여넣으면 영상 요약(100자 내외)과 10가지 테마 인사말이 반영된 10세트를 바로 생성합니다.
+      <Paper
+        elevation={0}
+        sx={{
+          p: 1.75,
+          mb: 1.75,
+          borderRadius: "14px",
+          border: "1px solid #E2E8F0",
+          bgcolor: "#FFFFFF",
+        }}
+      >
+        <Stack direction={{ xs: "column", md: "row" }} spacing={1.25} alignItems={{ md: "center" }}>
+          <Box sx={{ flex: 1 }}>
+            <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.5 }}>
+              <PlayCircleOutlineRoundedIcon sx={{ fontSize: 18, color: "#006E43" }} />
+              <Typography sx={{ fontWeight: 800, fontSize: 13.5, color: "#121314" }}>
+                {period === "weekly" ? "유튜브 링크로 주간문자 10세트 만들기" : "유튜브 링크로 오늘의 안부 10세트 만들기"}
               </Typography>
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-                <TextField
-                  size="small"
-                  fullWidth
-                  placeholder="유튜브 링크 입력 (예: https://youtu.be/... 또는 https://www.youtube.com/watch?v=...)"
-                  value={youtubeUrl}
-                  onChange={(e) => setYoutubeUrl(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !generatingYoutube) {
-                      e.preventDefault();
-                      handleGenerateFromYoutube();
-                    }
-                  }}
-                />
-                <Button
-                  variant="contained"
-                  size="small"
-                  disabled={generatingYoutube || !youtubeUrl.trim()}
-                  startIcon={generatingYoutube ? <CircularProgress size={14} color="inherit" /> : <AutoAwesomeOutlinedIcon />}
-                  onClick={handleGenerateFromYoutube}
-                  sx={{ whiteSpace: "nowrap", px: 2, fontWeight: 700 }}
-                >
-                  {generatingYoutube ? "생성 중…" : "10세트 생성"}
-                </Button>
-              </Stack>
-            </Box>
-          </Stack>
-          {customWeeklyData && (
-            <Alert
-              severity="success"
-              sx={{ mt: 1.25, py: 0.4 }}
-              action={
-                <Button
-                  color="inherit"
-                  size="small"
-                  onClick={() => {
-                    setCustomWeeklyData(null);
-                    setCategory("ALL");
-                  }}
-                >
-                  이번 주 자동 추천으로 돌아가기
-                </Button>
-              }
-            >
-              직접 입력한 영상({customWeeklyData.video?.title || "유튜브 영상"} · {customWeeklyData.video?.channel || ""}) 기준으로 생성된 10세트를 보고 있습니다.
-            </Alert>
-          )}
-        </Paper>
-      )}
+            </Stack>
+            <Typography sx={{ fontSize: 12, color: "#64748B", mb: 1 }}>
+              고객에게 공유하고 싶은 건강 유튜브 링크를 붙여넣으면 영상 요약(100자 내외)과 10가지 테마 인사말이 반영된 10세트를 바로 생성합니다.
+            </Typography>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+              <TextField
+                size="small"
+                fullWidth
+                placeholder="유튜브 링크 입력 (예: https://youtu.be/... 또는 https://www.youtube.com/watch?v=...)"
+                value={youtubeUrl}
+                onChange={(e) => setYoutubeUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !generatingYoutube) {
+                    e.preventDefault();
+                    handleGenerateFromYoutube();
+                  }
+                }}
+              />
+              <Button
+                variant="contained"
+                size="small"
+                disabled={generatingYoutube || !youtubeUrl.trim()}
+                startIcon={generatingYoutube ? <CircularProgress size={14} color="inherit" /> : <AutoAwesomeOutlinedIcon />}
+                onClick={handleGenerateFromYoutube}
+                sx={{ whiteSpace: "nowrap", px: 2, fontWeight: 700 }}
+              >
+                {generatingYoutube ? "생성 중…" : "10세트 생성"}
+              </Button>
+            </Stack>
+          </Box>
+        </Stack>
+        {customWeeklyData && (
+          <Alert
+            severity="success"
+            sx={{ mt: 1.25, py: 0.4 }}
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                onClick={() => {
+                  setCustomWeeklyData(null);
+                  setCategory("ALL");
+                }}
+              >
+                자동 추천으로 돌아가기
+              </Button>
+            }
+          >
+            직접 입력한 영상({customWeeklyData.video?.title || "유튜브 영상"} · {customWeeklyData.video?.channel || ""}) 기준으로 생성된 10세트를 보고 있습니다.
+          </Alert>
+        )}
+      </Paper>
 
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} alignItems={{ sm: "center" }} sx={{ mb: 1.5 }}>
         <TextField
@@ -550,7 +553,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         <Alert severity="info" icon={<CircularProgress size={16} />} sx={{ mb: 2 }}>
           {period === "weekly"
             ? "이번 주 건강 유튜브 영상 검색 및 주간문자 10세트를 생성 중입니다. 기본 추천 문구를 먼저 복사해 사용하실 수 있으며 완료 시 자동 반영됩니다."
-            : "오늘 이슈·날씨 맞춤 AI 추천 문구를 생성 중입니다. 기본 추천 문구를 먼저 복사해 사용하실 수 있으며 완료 시 자동 반영됩니다."}
+            : "최신 건강 유튜브 영상 검색 및 오늘의 안부 10세트를 생성 중입니다. 기본 추천 문구를 먼저 복사해 사용하실 수 있으며 완료 시 자동 반영됩니다."}
         </Alert>
       )}
 
@@ -712,7 +715,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         </Box>
       )}
 
-      {period === "weekly" && recommendedVideos.length > 0 && (
+      {recommendedVideos.length > 0 && (
         <Paper
           elevation={0}
           sx={{
