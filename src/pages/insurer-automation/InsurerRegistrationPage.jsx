@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -1960,18 +1961,20 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               let borderColor = "divider";
                               let borderWidth = 1;
                               let bgcolor = "#fff";
+                              let boxShadow = "none";
                               if (isSelected) {
                                 borderColor = "primary.main";
                                 borderWidth = 2;
-                                bgcolor = "rgba(25, 118, 210, 0.04)";
+                                bgcolor = "rgba(3, 199, 90, 0.07)";
+                                boxShadow = "0 2px 8px rgba(3, 199, 90, 0.16)";
                               } else if (isCompletedForCustomer) {
-                                borderColor = "success.main";
-                                borderWidth = 1.5;
-                                bgcolor = "rgba(22, 163, 74, 0.06)";
+                                borderColor = "divider";
+                                borderWidth = 1;
+                                bgcolor = "#F8FAFC";
                               } else if (isActiveForCustomer) {
                                 borderColor = "info.main";
                                 borderWidth = 1.5;
-                                bgcolor = "rgba(2, 132, 199, 0.05)";
+                                bgcolor = "rgba(107, 56, 251, 0.05)";
                               }
                               const completedHintText = isSelected
                                 ? "재등록 선택됨"
@@ -1991,10 +1994,11 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                     borderColor,
                                     borderWidth,
                                     bgcolor,
-                                    transition: "border-color 0.15s, background-color 0.15s",
+                                    boxShadow,
+                                    transition: "border-color 0.15s, background-color 0.15s, box-shadow 0.15s",
                                     ...(!disabled && {
                                       "&:hover": {
-                                        borderColor: isSelected ? "primary.main" : "primary.light",
+                                        borderColor: isSelected ? "primary.main" : "rgba(3, 199, 90, 0.5)",
                                       },
                                     }),
                                   }}
@@ -2006,7 +2010,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                         <InsurerLogoBadge logo={dirItem?.logo} insurer={ins} size={isMobile ? "sm" : "md"} />
                                       </Box>
                                       {isSelected && (
-                                        <CheckCircleOutlineIcon color="primary" sx={{ fontSize: 18, flexShrink: 0 }} />
+                                        <CheckCircleIcon color="primary" sx={{ fontSize: 20, flexShrink: 0 }} />
                                       )}
                                     </Stack>
                                     <Stack direction="row" spacing={0.4} flexWrap="wrap" useFlexGap>
@@ -2090,7 +2094,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                             ? "이미 등록 완료됨 · 재등록 선택됨"
                                             : `${formatShortDate(regInfo.completedAt) || "이전"} 등록 완료 (클릭 시 재등록)`
                                         }
-                                        color={isSelected ? "warning.dark" : "success.dark"}
+                                        color={isSelected ? "warning.dark" : "text.secondary"}
                                         sx={{ fontSize: "0.66rem", fontWeight: 600, lineHeight: 1.2 }}
                                       >
                                         {completedHintText}
