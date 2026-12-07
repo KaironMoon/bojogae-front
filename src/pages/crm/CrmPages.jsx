@@ -599,6 +599,7 @@ export function CustomersPage() {
         <DesignRequestDialog
           customer={quickAction.customer}
           onClose={() => setQuickAction(null)}
+          onSaved={() => resource.reload()}
         />
       )}
       {canUsePlanHga && quickPlanHgaPush && (

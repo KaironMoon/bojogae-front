@@ -813,7 +813,7 @@ function buildDesignRequestText(customer, mode, specialTerms, termPeriod) {
   ].join("\n");
 }
 
-export function DesignRequestDialog({ customer, onClose }) {
+export function DesignRequestDialog({ customer, onClose, onSaved }) {
   const [loading, setLoading] = useState(true);
   const [loadedCustomer, setLoadedCustomer] = useState(customer);
   const [formatMode, setFormatMode] = useState("simple");
@@ -824,6 +824,9 @@ export function DesignRequestDialog({ customer, onClose }) {
     buildDesignRequestText(customer, "simple", "", "20년납 100세만기"),
   );
   const [recentLogs, setRecentLogs] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [savedNotice, setSavedNotice] = useState("");
+  const [lastSavedSignature, setLastSavedSignature] = useState("");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
 
@@ -860,18 +863,62 @@ export function DesignRequestDialog({ customer, onClose }) {
     return () => clearTimeout(timer);
   }, [copied]);
 
+  useEffect(() => {
+    if (!savedNotice) return undefined;
+    const timer = setTimeout(() => setSavedNotice(""), 3000);
+    return () => clearTimeout(timer);
+  }, [savedNotice]);
+
   function handleFormatChange(nextMode) {
     setFormatMode(nextMode);
     setEdited(false);
     setCopied(false);
+    setSavedNotice("");
   }
 
   function handleRegenerate() {
     setEdited(false);
     setCopied(false);
+    setSavedNotice("");
     setDraftText(
       buildDesignRequestText(loadedCustomer, formatMode, specialTerms, termPeriod),
     );
+  }
+
+  function currentSignature(maskedDraft) {
+    return JSON.stringify([formatMode, specialTerms.trim(), termPeriod.trim(), maskedDraft]);
+  }
+
+  async function persistDesignRequest(maskedDraft) {
+    const res = await crmPost(`/customers/${customer.id}/design-requests`, {
+      format_mode: formatMode,
+      special_terms: specialTerms.trim(),
+      term_period: termPeriod.trim(),
+      content: maskedDraft,
+    });
+    if (Array.isArray(res?.items)) {
+      setRecentLogs(res.items.slice(0, 3));
+    }
+    setLastSavedSignature(currentSignature(maskedDraft));
+    onSaved?.();
+    return res;
+  }
+
+  async function handleSave() {
+    if (saving || !draftText.trim()) return;
+    const maskedDraft = maskResidentNumbers(draftText);
+    if (maskedDraft !== draftText) setDraftText(maskedDraft);
+    setSaving(true);
+    setError("");
+    setSavedNotice("");
+    try {
+      await persistDesignRequest(maskedDraft);
+      setSavedNotice("설계 의뢰 이력을 저장했습니다.");
+    } catch (e) {
+      setError(crmError(e));
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function copyText(value) {
@@ -914,20 +961,12 @@ export function DesignRequestDialog({ customer, onClose }) {
         return;
       }
     }
-    crmPost(`/customers/${customer.id}/design-requests`, {
-      format_mode: formatMode,
-      special_terms: specialTerms.trim(),
-      term_period: termPeriod.trim(),
-      content: maskedDraft,
-    })
-      .then((res) => {
-        if (Array.isArray(res?.items)) {
-          setRecentLogs(res.items.slice(0, 3));
-        }
-      })
-      .catch(() => {
-        /* Copy succeeded; history logging is best-effort. */
-      });
+    if (currentSignature(maskedDraft) === lastSavedSignature) {
+      return;
+    }
+    persistDesignRequest(maskedDraft).catch(() => {
+      /* Copy succeeded; history logging is best-effort. */
+    });
   }
 
   const activeMeds = MEDICATION_OPTIONS.filter(
@@ -938,7 +977,7 @@ export function DesignRequestDialog({ customer, onClose }) {
     <>
       <Dialog
         open
-        onClose={onClose}
+        onClose={saving ? undefined : onClose}
         fullWidth
         maxWidth="sm"
         aria-labelledby="design-request-title"
@@ -950,6 +989,7 @@ export function DesignRequestDialog({ customer, onClose }) {
           icon="sparkles"
           description="고고당 복약·병력과 고객 정보를 바탕으로 설계 의뢰 문구를 자동 생성합니다."
           onClose={onClose}
+          busy={saving}
         />
         <div className="customer-ref-modal-body">
           <section className="crm-customer-form-section">
@@ -995,6 +1035,7 @@ export function DesignRequestDialog({ customer, onClose }) {
               onChange={(v) => {
                 setSpecialTerms(v);
                 setCopied(false);
+                setSavedNotice("");
               }}
             />
             <div className="crm-quick-chips">
@@ -1009,6 +1050,7 @@ export function DesignRequestDialog({ customer, onClose }) {
                       return trimmed ? `${trimmed}, ${term}` : term;
                     });
                     setCopied(false);
+                    setSavedNotice("");
                   }}
                 >
                   + {term}
@@ -1022,6 +1064,7 @@ export function DesignRequestDialog({ customer, onClose }) {
               onChange={(v) => {
                 setTermPeriod(v);
                 setCopied(false);
+                setSavedNotice("");
               }}
             />
             <div className="crm-quick-chips">
@@ -1033,6 +1076,7 @@ export function DesignRequestDialog({ customer, onClose }) {
                   onClick={() => {
                     setTermPeriod(period);
                     setCopied(false);
+                    setSavedNotice("");
                   }}
                 >
                   {period}
@@ -1061,6 +1105,7 @@ export function DesignRequestDialog({ customer, onClose }) {
                 setDraftText(v);
                 setEdited(true);
                 setCopied(false);
+                setSavedNotice("");
               }}
             />
             <SensitiveInfoNotice
@@ -1068,6 +1113,11 @@ export function DesignRequestDialog({ customer, onClose }) {
               hasRrnWarning={hasFullResidentNumber(draftText)}
               onMaskRrn={() => setDraftText((prev) => maskResidentNumbers(prev))}
             />
+            {savedNotice && (
+              <p className="crm-design-notice" role="status">
+                {savedNotice}
+              </p>
+            )}
             {copied && (
               <p className="crm-design-notice" role="status">
                 설계 의뢰 내용을 클립보드에 복사했습니다.
@@ -1077,7 +1127,7 @@ export function DesignRequestDialog({ customer, onClose }) {
           <RecentHistorySection
             title="최근 설계 의뢰 이력"
             loading={loading && !recentLogs.length}
-            emptyText="클립보드 복사한 설계 의뢰 이력이 없습니다."
+            emptyText="저장된 설계 의뢰 이력이 없습니다."
             items={recentLogs}
             renderItem={(entry) => (
               <>
@@ -1103,6 +1153,7 @@ export function DesignRequestDialog({ customer, onClose }) {
                       setDraftText(entry.content || "");
                       setEdited(true);
                       setCopied(false);
+                      setSavedNotice("");
                     }}
                   >
                     이 내용 불러오기
@@ -1126,15 +1177,23 @@ export function DesignRequestDialog({ customer, onClose }) {
         </div>
         <footer className="customer-ref-modal-footer">
           <span>
-            {edited ? "직접 수정된 내용이 복사됩니다." : "필요시 위 내용을 수정한 뒤 복사하세요."}
+            {edited ? "직접 수정된 내용이 저장·복사됩니다." : "필요시 내용을 수정한 뒤 저장하거나 복사하세요."}
           </span>
-          <button type="button" onClick={onClose}>
+          <button type="button" disabled={saving} onClick={onClose}>
             닫기
           </button>
           <button
             type="button"
+            className="customer-ref-save"
+            disabled={saving || !draftText.trim()}
+            onClick={handleSave}
+          >
+            {saving ? "저장 중…" : "설계의뢰 저장"}
+          </button>
+          <button
+            type="button"
             className="customer-ref-primary"
-            disabled={!draftText.trim()}
+            disabled={saving || !draftText.trim()}
             onClick={handleCopy}
           >
             {copied ? "✓ 복사 완료" : "클립보드 복사"}
