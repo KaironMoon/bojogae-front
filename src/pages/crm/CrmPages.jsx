@@ -53,7 +53,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
-import { crmGet, crmPost, crmPut, crmError, crmDeleteCustomers } from "@/services/crm-service";
+import { crmGet, crmPost, crmPut, crmError, crmDeleteCustomers, crmContractDeletePreview, crmDeleteContracts } from "@/services/crm-service";
 import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { canUseInsurerRegistration } from "@/services/user-menu-config";
@@ -94,6 +94,7 @@ import {
   money,
   dateTime,
   formatPhone,
+  hasNavigableLocation,
 } from "./crm-utils";
 import CrmMap from "./CrmMap";
 import CrmImport from "./CrmImport";
@@ -706,6 +707,8 @@ function ContractCard({ contract: c }) {
 }
 function TaskCard({ task: t, onEdit, customerLocation }) {
   const statusTone = t.status === "DONE" ? "done" : t.status === "CANCELLED" ? "muted" : t.is_overdue ? "overdue" : "pending";
+  const taskHasPlace = hasNavigableLocation(t.location);
+  const navLocation = taskHasPlace ? t.location : (customerLocation || t.customer_location);
   return (
     <article className={`crm-detail-task-card is-${statusTone}`}>
       <div className="crm-detail-task-body">
@@ -722,6 +725,9 @@ function TaskCard({ task: t, onEdit, customerLocation }) {
           </time>
         </div>
         <h4 className="crm-detail-task-title">{t.title}</h4>
+        {t.location?.address && (
+          <p className="crm-detail-task-note">📍 {t.location.address}</p>
+        )}
         {t.note && <p className="crm-detail-task-note">{t.note}</p>}
         {t.customer_id && (
           <div className="crm-detail-task-customer">
@@ -733,13 +739,10 @@ function TaskCard({ task: t, onEdit, customerLocation }) {
         <Button size="small" variant="outlined" className="crm-detail-link-btn" onClick={() => onEdit(t)}>
           수정·처리
         </Button>
-        {t.kind === "VISIT" && (
+        {((t.kind === "VISIT" && hasNavigableLocation(navLocation)) || taskHasPlace) && (
           <Directions
-            location={
-              t.location?.lat == null
-                ? customerLocation || t.customer_location
-                : t.location
-            }
+            label="네이버 길찾기"
+            location={navLocation}
           />
         )}
       </div>
@@ -1603,6 +1606,105 @@ export function CustomerDetailPage() {
     </CustomerWorkspace></div>
   );
 }
+function ContractDeleteDialog({ contracts, onClose, onDone }) {
+  const [preview, setPreview] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const payloadKey = JSON.stringify(contracts.map(({ id, version }) => ({ id, version })));
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    crmContractDeletePreview(JSON.parse(payloadKey))
+      .then((res) => {
+        if (active) setPreview(res);
+      })
+      .catch((e) => {
+        if (active) setError(crmError(e));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [payloadKey]);
+
+  async function remove() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await crmDeleteContracts(JSON.parse(payloadKey));
+      onDone(result);
+    } catch (e) {
+      setError(crmError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Dialog
+        open
+        onClose={busy ? undefined : onClose}
+        aria-labelledby="crm-contract-delete-title"
+        fullWidth
+        maxWidth="xs"
+        slotProps={{ paper: { className: "crm-contract-batch-dialog crm-contract-batch-dialog--archive" } }}
+      >
+        <DialogTitle id="crm-contract-delete-title">
+          <ContractDesignIcon name="trash" />
+          선택한 계약 {contracts.length}건 영구 삭제
+        </DialogTitle>
+        <DialogContent>
+          <Alert severity="warning" sx={{ mb: 1.5 }}>
+            삭제한 계약과 하위 데이터는 복구할 수 없습니다.
+          </Alert>
+          <Box component="ul" sx={{ pl: 2.5, mb: 1.5, maxHeight: 140, overflowY: "auto" }}>
+            {contracts.map((contract) => (
+              <li key={contract.id}>{contract.insurer} · {contract.product}</li>
+            ))}
+          </Box>
+          {loading ? (
+            <Typography variant="body2" color="text.secondary">
+              함께 정리될 하위 데이터를 확인하고 있습니다…
+            </Typography>
+          ) : preview && (
+            <div className="crm-contract-delete-summary">
+              <strong>함께 삭제되는 하위 데이터</strong>
+              <ul>
+                <li>
+                  연결 일정·업무: <b>{preview.tasks}건</b>
+                  <span>(상령일·면책·감액 등 자동 {preview.reminder_tasks}건 · 직접 등록 {preview.manual_tasks}건)</span>
+                </li>
+                <li>첨부 문서(증권·서류): <b>{preview.attachments}건</b></li>
+                <li>계약 상태 이력: <b>{preview.events}건</b></li>
+                <li>계약자·피보험자 연결: <b>{preview.parties}건</b></li>
+              </ul>
+              <strong className="is-preserved">보존되는 데이터 (연결만 해제)</strong>
+              <ul>
+                <li>연결된 상담 이력: <b>{preview.consultations_to_unlink}건</b> <span>(상담 내용은 유지)</span></li>
+                <li>AI 생성 보고서 원본은 삭제되지 않고 유지됩니다.</li>
+              </ul>
+            </div>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose} disabled={busy}>취소</Button>
+          <Button onClick={remove} variant="contained" color="error" disabled={busy || loading}>
+            {busy ? "삭제 중…" : `${contracts.length}건 영구 삭제`}
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <ErrorNoticeDialog message={error} onClose={() => setError("")} />
+    </>
+  );
+}
+
 function ContractBatchDialog({ action, contracts, reminder, onClose, onDone }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -1660,6 +1762,7 @@ export function ContractsPage() {
   const [dateTo, setDateTo] = useState("");
   const [selection, setSelection] = useState(null);
   const [batch, setBatch] = useState(null);
+  const [deleteTargets, setDeleteTargets] = useState(null);
   const [talkBatch, setTalkBatch] = useState(null);
   const [batchNotice, setBatchNotice] = useState("");
   const customerId = new URLSearchParams(window.location.search).get(
@@ -1681,15 +1784,29 @@ export function ContractsPage() {
   });
   const navigate = useNavigate();
   const scope = JSON.stringify([search, status, origin, progress, dateFrom, dateTo, archived, customerId, page, reminder]);
-  const selectable = archived !== "true" && !resource.loading && !resource.error
-    ? (resource.data?.items || []).filter(contract => !contract.archived) : [];
+  const selectable = !resource.loading && !resource.error
+    ? (resource.data?.items || []) : [];
   const selected = selection?.data === resource.data && selection?.scope === scope
     ? selectable.filter(contract => selection.ids.includes(contract.id)) : [];
+  const hasArchivedSelected = selected.some(contract => contract.archived);
   const allSelected = selectable.length > 0 && selected.length === selectable.length;
   const pageContracts = resource.data?.items || [];
   const detailIndex = detailContract ? pageContracts.findIndex(contract => contract.id === detailContract.id) : -1;
   function select(ids) {
     setSelection({ data: resource.data, scope, ids });
+  }
+  function deleteDone(result) {
+    const parts = [`계약 ${result.count}건과 하위 데이터를 삭제했습니다.`];
+    if (result.deleted?.tasks) parts.push(`일정 ${result.deleted.tasks}건 삭제`);
+    if (result.deleted?.attachments) parts.push(`첨부파일 ${result.deleted.attachments}건 삭제`);
+    if (result.unlinked?.consultations) parts.push(`상담 연결 ${result.unlinked.consultations}건 해제`);
+    setBatchNotice(parts.join(" · "));
+    setDetailContract(null);
+    setSelection(null);
+    setDeleteTargets(null);
+    const remainingPages = Math.max(1, Math.ceil((resource.data.total - result.count) / resource.data.page_size));
+    if (page > remainingPages) setPage(remainingPages);
+    else resource.reload();
   }
   function batchDone(result) {
     if (batch.action === "archive") {
@@ -1781,12 +1898,14 @@ export function ContractsPage() {
           <span className="crm-contract-batch-count">선택 {selected.length}건</span>
         </div>
         <div>
-          <Button variant="outlined" size="small" className="crm-contract-batch-schedule" disabled={!selected.length}
+          <Button variant="outlined" size="small" className="crm-contract-batch-schedule" disabled={!selected.length || hasArchivedSelected}
             startIcon={<ContractDesignIcon name="calendar" />} onClick={() => setBatch({ action: "schedule", contracts: selected, reminder })}>선택 계약 [할 일·방문 일정]에 알림 등록</Button>
-          <Button variant="outlined" size="small" className="crm-contract-batch-talk" disabled={!selected.length}
+          <Button variant="outlined" size="small" className="crm-contract-batch-talk" disabled={!selected.length || hasArchivedSelected}
             startIcon={<ContractDesignIcon name="message" />} onClick={() => setTalkBatch({ contracts: selected, reminder })}>보조개톡 안부·종료안내 발송</Button>
-          <Button variant="outlined" size="small" className="crm-contract-batch-archive" disabled={!selected.length}
+          <Button variant="outlined" size="small" className="crm-contract-batch-archive" disabled={!selected.length || hasArchivedSelected}
             startIcon={<ContractDesignIcon name="archive" />} onClick={() => setBatch({ action: "archive", contracts: selected })}>선택 계약 보관</Button>
+          <Button variant="outlined" size="small" className="crm-contract-batch-delete" disabled={!selected.length}
+            startIcon={<ContractDesignIcon name="trash" />} onClick={() => setDeleteTargets(selected)}>선택 계약 삭제</Button>
         </div>
       </div>
       {batchNotice && <Alert severity="info" onClose={() => setBatchNotice("")} sx={{ mb: 1 }}>{batchNotice}</Alert>}
@@ -1830,11 +1949,12 @@ export function ContractsPage() {
       <ContractReminderDrawer contract={detailContract} onSaved={() => { setDetailContract(null); setBatchNotice("계약 변경사항을 저장했습니다."); resource.reload(); }} onEdit={async () => {
         try { setEditContract(await crmGet(`/contracts/${detailContract.id}`)); }
         catch (error) { setBatchNotice(crmError(error)); }
-      }} onArchive={() => setBatch({ action: "archive", contracts: [detailContract] })} onClose={() => setDetailContract(null)}
+      }} onArchive={() => setBatch({ action: "archive", contracts: [detailContract] })} onDelete={() => setDeleteTargets([detailContract])} onClose={() => setDetailContract(null)}
         onPrevious={detailIndex > 0 ? () => setDetailContract(pageContracts[detailIndex - 1]) : undefined}
         onNext={detailIndex >= 0 && detailIndex < pageContracts.length - 1 ? () => setDetailContract(pageContracts[detailIndex + 1]) : undefined}
         onSchedule={() => setBatch({ action: "schedule", contracts: [detailContract], reminder: "" })} />
       {batch && <ContractBatchDialog {...batch} onClose={() => setBatch(null)} onDone={batchDone} />}
+      {deleteTargets && <ContractDeleteDialog contracts={deleteTargets} onClose={() => setDeleteTargets(null)} onDone={deleteDone} />}
       <CrmTalkComposeDialog
         open={Boolean(talkBatch)}
         onClose={() => setTalkBatch(null)}
@@ -1908,14 +2028,25 @@ export function ContractDetailPage() {
               계약 목록
             </Button>
             {c && (
-              <Button
-                variant="outlined"
-                className="crm-contract-detail-archive-btn"
-                startIcon={<ContractDesignIcon name="archive" />}
-                onClick={() => setEditor("archive")}
-              >
-                {c.archived ? "보관 해제" : "보관"}
-              </Button>
+              <>
+                <Button
+                  variant="outlined"
+                  className="crm-contract-detail-archive-btn"
+                  startIcon={<ContractDesignIcon name="archive" />}
+                  onClick={() => setEditor("archive")}
+                >
+                  {c.archived ? "보관 해제" : "보관"}
+                </Button>
+                <Button
+                  variant="outlined"
+                  color="error"
+                  className="crm-contract-detail-delete-btn"
+                  startIcon={<ContractDesignIcon name="trash" />}
+                  onClick={() => setEditor("delete")}
+                >
+                  삭제
+                </Button>
+              </>
             )}
             {c && !c.archived && (
               <>
@@ -2227,6 +2358,13 @@ export function ContractDetailPage() {
                 value={c}
                 onClose={() => setEditor("")}
                 onDone={resource.reload}
+              />
+            )}
+            {editor === "delete" && (
+              <ContractDeleteDialog
+                contracts={[c]}
+                onClose={() => setEditor("")}
+                onDone={() => navigate("/crm/contracts", { replace: true })}
               />
             )}
             {editor.startsWith("task:") && (

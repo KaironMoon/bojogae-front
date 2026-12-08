@@ -109,6 +109,9 @@ export function hasLocation(location) {
     Number(location.lng) <= 132
   );
 }
+export function hasNavigableLocation(location) {
+  return hasLocation(location) || Boolean(location?.address?.trim());
+}
 export function naverLinks(
   destination,
   mode = "car",

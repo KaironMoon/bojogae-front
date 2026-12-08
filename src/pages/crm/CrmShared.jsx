@@ -538,7 +538,14 @@ export function Attachments({ customerId, contractId, disabled = false }) {
     </Panel>
   );
 }
-export function Directions({ location, origin, label = "길찾기" }) {
+export function Directions({
+  location,
+  origin,
+  label = "길찾기",
+  className,
+  title,
+  variant,
+}) {
   const [open, setOpen] = useState(false);
   const [webLink, setWebLink] = useState("");
   const [linkError, setLinkError] = useState("");
@@ -564,8 +571,13 @@ export function Directions({ location, origin, label = "길찾기" }) {
     crmPost("/maps/geocode", { query: addressOnly.address }).then((result) => {
       if (!active) return;
       if (result.items[0]) setResolved({ key: locationKey, location: result.items[0] });
+      else if (hasLocation(addressOnly)) setResolved({ key: locationKey, location: addressOnly });
       else setLinkError("주소를 찾지 못했습니다. 고객 주소를 확인해 주세요.");
-    }).catch((error) => { if (active) setLinkError(crmError(error)); });
+    }).catch((error) => {
+      if (!active) return;
+      if (hasLocation(addressOnly)) setResolved({ key: locationKey, location: addressOnly });
+      else setLinkError(crmError(error));
+    });
     return () => { active = false; };
   }, [open, locationKey]);
   const close = () => { setOpen(false); setResolved(null); setWebLink(""); setLinkError(""); };
@@ -591,7 +603,14 @@ export function Directions({ location, origin, label = "길찾기" }) {
   }, [open, mobile, valid, destinationKey, originKey, mode]);
   return (
     <>
-      <Button size="small" disabled={!valid && !location?.address?.trim()} onClick={() => setOpen(true)}>
+      <Button
+        size="small"
+        variant={variant}
+        className={className}
+        title={title}
+        disabled={!valid && !location?.address?.trim()}
+        onClick={() => setOpen(true)}
+      >
         {label}
       </Button>
       <Dialog

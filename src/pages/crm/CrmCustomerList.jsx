@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import Icon from "./ContractDesignIcon";
 import { Directions } from "./CrmShared";
 import { customerAddressDisplay } from "./customer-address-display";
-import { METHODS, RESULTS, STAGES, formatPhone, localDateTime } from "./crm-utils";
+import { METHODS, RESULTS, STAGES, formatPhone, hasNavigableLocation, localDateTime } from "./crm-utils";
 import { customerSortState, nextCustomerSort, residentPrefix } from "./customer-group-options";
 import { hasMedicalInfo } from "./CrmCustomerQuickActions";
 
@@ -185,6 +185,9 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
     {address.state !== "confirmed" && <button type="button" className="crm-customer-address-status" data-state={address.state} onClick={onDetails}>{address.label}</button>}
   </>;
   const dates = <div className="customer-list-dates">{[["수정", c.updated_at], ["등록", c.created_at]].map(([label, value]) => <span key={label}>{label} <time dateTime={value || undefined} title={value ? localDateTime(value).replace("T", " ") : undefined}>{formatListDateTime(value)}</time></span>)}</div>;
+  const visitTask = (c.next_visit && hasNavigableLocation(c.next_visit.location))
+    ? c.next_visit
+    : (c.next_task?.kind === "VISIT" && hasNavigableLocation(c.next_task.location) ? c.next_task : null);
   const actions = <div className="customer-list-actions">
     {!c.archived && onQuickAction && <>
       <Button className="customer-quick-btn customer-quick-btn--appointment" onClick={() => onQuickAction("appointment", c)}><Icon name="calendar" />약속</Button>
@@ -205,6 +208,14 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
     )}
     {c.phone && cards && <Button component="a" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />전화</Button>}
     <Button component={Link} to={`/crm/customers/${c.id}`} onClick={detail}>상세</Button>
+    {visitTask && (
+      <Directions
+        className="customer-quick-btn customer-quick-btn--visit-directions"
+        label={<><Icon name="navigation" />약속 길찾기</>}
+        location={visitTask.location}
+        title={`${visitTask.due_date || ""} 약속 장소: ${visitTask.location?.address || "지정 위치"}`}
+      />
+    )}
     <Directions location={c.location || {}} />
   </div>;
   const row = { ...selection.row(c.id), "data-selected": checked || undefined };

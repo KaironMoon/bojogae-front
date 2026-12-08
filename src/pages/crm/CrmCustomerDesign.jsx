@@ -10,7 +10,7 @@ import CustomerDocuments from "./CustomerDocuments";
 import { ContractForm } from "./CrmForms";
 import { Directions, LocationFields } from "./CrmShared";
 import { customerDefaults } from "./customer-defaults";
-import { STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, money, dateTime, formatPhone } from "./crm-utils";
+import { STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation } from "./crm-utils";
 import { crmGet, crmPut, crmPost, crmError } from "@/services/crm-service";
 import { useAuth } from "@/auth/AuthContext";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
@@ -114,6 +114,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [savedAddress, setSavedAddress] = useState(customer);
   const [groups, setGroups] = useState([]);
   const [history, setHistory] = useState([]);
+  const [visits, setVisits] = useState([]);
   const [contracts, setContracts] = useState(null);
   const [contractFormOpen, setContractFormOpen] = useState(false);
   const [method, setMethod] = useState("PHONE");
@@ -155,6 +156,17 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       setData(Object.fromEntries(Object.entries(customerDefaults).map(([key, fallback]) => [key, c[key] ?? fallback])));
       setSavedAddress(c);
       setVersion(c.version); setHistory(c.consultations || []); setContracts(c.contracts);
+      const visitTasks = (c.tasks?.items || [])
+        .filter((t) => t.kind === "VISIT")
+        .sort((a, b) => {
+          const ap = a.status === "PENDING" ? 0 : 1;
+          const bp = b.status === "PENDING" ? 0 : 1;
+          if (ap !== bp) return ap - bp;
+          if (ap === 0) return String(a.due_date || "").localeCompare(String(b.due_date || ""));
+          return (b.id || 0) - (a.id || 0);
+        })
+        .slice(0, 5);
+      setVisits(visitTasks);
     }).catch(e => { if (active) setError(crmError(e)); });
     crmGet('/customer-groups').then(async result => Promise.all(result.items.map(g => crmGet(`/customer-groups/${g.id}`)))).then(items => { if (active) setGroups(items); }).catch(e => { if (active) setError(crmError(e)); });
     return () => { active = false; };
@@ -246,6 +258,39 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
             editable
             onChange={(patch) => setData((old) => ({ ...old, ...patch }))}
           />
+        </section>
+        <section><div className="customer-popup-section-heading"><h3><Icon name="calendar" />방문 약속</h3><small>{visits.length}건</small></div>
+          {!visits.length ? <p className="crm-customer-timeline-empty">등록된 방문 약속이 없습니다.</p> : (
+            <div className="crm-drawer-visits">
+              {visits.map((v) => {
+                const when = v.due_at ? dateTime(v.due_at) : (v.due_date || "일시 미확인");
+                const canNavigate = hasNavigableLocation(v.location);
+                return (
+                  <article key={v.id} className="crm-drawer-visit-item">
+                    <div className="crm-quick-history-meta">
+                      <span className="crm-quick-history-pill">{TASK_STATUS[v.status] || v.status}</span>
+                      <time>{when}</time>
+                    </div>
+                    <strong className="crm-quick-history-title">{v.title}</strong>
+                    {v.location?.address && (
+                      <p className="crm-quick-history-body">{v.location.address}</p>
+                    )}
+                    {v.note && <p className="crm-quick-history-body">{v.note}</p>}
+                    {canNavigate && (
+                      <div className="crm-quick-history-actions">
+                        <Directions
+                          className="crm-quick-history-directions"
+                          label="네이버 길찾기"
+                          location={v.location}
+                          title={v.location?.address || "약속 장소 네이버 길찾기"}
+                        />
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </section>
         <section><div className="customer-popup-section-heading"><h3><Icon name="message_plus" />상담 일지 및 최근 상담 이력</h3><div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{canUsePlanHga && !customer.archived && <Button size="small" variant="outlined" onClick={() => setPlanHgaPullOpen(true)}><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>PlanHGA 불러오기<PlanHgaBetaBadge /></span></Button>}<small>최근 상담: {dateTime(history[0]?.occurred_at)}</small></div></div>{planhgaNotice && <p role="status" style={{ fontSize: 12, color: "#006E43", fontWeight: 700, margin: "4px 0 8px" }}>{planhgaNotice}</p>}<details className="customer-ref-consultation-options"><summary>상담 방식·결과: {METHODS[method]} · {RESULTS[result]}</summary><div className="crm-customer-form-grid"><CustomerField label="상담 방식" options={METHODS} value={method} onChange={setMethod} /><CustomerField label="상담 결과" options={RESULTS} value={result} onChange={setResult} /></div></details><div className="crm-customer-note"><CustomerField multiline minRows={2} inputProps={{ "aria-label": "새 상담 내용" }} placeholder="새로운 상담 내용이나 보장 리모델링 포인트를 입력해 주세요." value={note} onChange={setNote} /><button type="button" disabled={busy || customer.archived || !note.trim()} onClick={addNote}>상담 일지<br />추가</button></div><CustomerConsultationTimeline
           items={history}

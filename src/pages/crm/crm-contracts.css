@@ -98,6 +98,7 @@
 .crm-contract-batch-bar .MuiButton-outlined { background: white; border-color: #d1d6db; border-radius: 12px; font-size: 13px; font-weight: 800; }
 .crm-contract-batch-bar .crm-contract-batch-schedule:not(.Mui-disabled) { color: #08783e; }
 .crm-contract-batch-bar .crm-contract-batch-archive:not(.Mui-disabled) { color: #ad243d; }
+.crm-contract-batch-bar .crm-contract-batch-delete:not(.Mui-disabled) { color: #dc2626; border-color: #fca5a5; background: #fef2f2; }
 .crm-contract-batch-select .MuiCheckbox-root, .crm-contract-entry-name .MuiCheckbox-root { padding: 4px; }
 .crm-contract-batch-select .Mui-checked, .crm-contract-batch-select .MuiCheckbox-indeterminate, .crm-contract-entry-name .Mui-checked { color: #08783e; }
 .crm-contract-entry-name { display: flex; align-items: flex-start; gap: 5px; }
@@ -290,7 +291,9 @@
 .crm-contract-coverage-tags button:hover { background: #ecfdf5; color: #00b04e; }
 .crm-contract-drawer .crm-contract-drawer-launcher { padding: 12px; border: 1px solid #e9d5ff; border-radius: 16px; background: #f5f3ff; color: #5b21b6; font-size: 13px; font-weight: 900; }
 .crm-contract-drawer .crm-contract-drawer-launcher.Mui-disabled { opacity: .4; }
-.crm-contract-drawer-footer .crm-contract-drawer-archive { margin-right: auto; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; color: #f04452; }
+.crm-contract-drawer-footer .crm-contract-drawer-danger-group { margin-right: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.crm-contract-drawer-footer .crm-contract-drawer-archive { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; color: #f04452; }
+.crm-contract-drawer-footer .crm-contract-drawer-delete { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 12px; color: #dc2626; }
 .crm-contract-drawer-date h4 { font-size: 11.5px; }
 .crm-contract-page-footer.MuiBox-root { margin: 24px; padding: 20px; border: 1px solid #e6eaee; border-radius: 20px; background: #ffffffcc; color: #8b95a1; font-family: Pretendard, sans-serif; }
 .crm-contract-page-footer > div:first-child { padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
@@ -496,6 +499,12 @@
 .crm-contract-detail-header-actions .MuiButton-root { border-radius: 12px; font-weight: 800; font-size: 13px; padding: 8px 14px; }
 .crm-contract-detail-back-btn.MuiButton-root { border-color: #d1d6db; color: #4e5968; background: #fff; }
 .crm-contract-detail-archive-btn.MuiButton-root { border-color: #fecdd3; color: #be123c; background: #fff1f2; }
+.crm-contract-detail-delete-btn.MuiButton-root { border-color: #fca5a5; color: #dc2626; background: #fef2f2; }
+.crm-contract-delete-summary { padding: 10px 12px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 12.5px; color: #334155; display: grid; gap: 6px; }
+.crm-contract-delete-summary strong { font-size: 12.5px; font-weight: 850; color: #be123c; }
+.crm-contract-delete-summary strong.is-preserved { color: #1d4ed8; margin-top: 2px; }
+.crm-contract-delete-summary ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.crm-contract-delete-summary li span { display: block; font-size: 11.5px; color: #64748b; }
 .crm-contract-detail-status-btn.MuiButton-root { border-color: #e9d5ff; color: #5b21b6; background: #f5f3ff; }
 .crm-contract-detail-body { display: grid; gap: 16px; }
 

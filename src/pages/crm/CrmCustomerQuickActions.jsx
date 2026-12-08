@@ -14,7 +14,7 @@ import { PLANHGA_STATUS_OPTIONS } from "@/services/planhga-service";
 import { CustomerField, CustomerPopupHeader } from "./CustomerReference";
 import { Directions, LocationFields, emptyLocation } from "./CrmShared";
 import { customerDefaults } from "./customer-defaults";
-import { METHODS, RESULTS, dateTime, formatPhone, today } from "./crm-utils";
+import { METHODS, RESULTS, dateTime, formatPhone, hasNavigableLocation, today } from "./crm-utils";
 import {
   CONSENT_STATUS_META,
   SensitiveInfoNotice,
@@ -321,6 +321,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
                   ? dateTime(visit.due_at)
                   : visit.due_date || "일시 미확인";
                 const place = visit.location?.address || visit.title || "방문 약속";
+                const canNavigate = hasNavigableLocation(visit.location);
                 return (
                   <>
                     <div className="crm-quick-history-meta">
@@ -330,7 +331,20 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
                       <time>{when}</time>
                     </div>
                     <strong className="crm-quick-history-title">{place}</strong>
+                    {visit.location?.address && visit.location.address !== place && (
+                      <p className="crm-quick-history-body">{visit.location.address}</p>
+                    )}
                     {visit.note && <p className="crm-quick-history-body">{visit.note}</p>}
+                    {canNavigate && (
+                      <div className="crm-quick-history-actions">
+                        <Directions
+                          className="crm-quick-history-directions"
+                          label="네이버 길찾기"
+                          location={visit.location}
+                          title={visit.location?.address || "약속 장소 네이버 길찾기"}
+                        />
+                      </div>
+                    )}
                   </>
                 );
               }}

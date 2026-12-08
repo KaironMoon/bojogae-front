@@ -36,6 +36,7 @@ const errors = {
   crm_customer_extract_size: "텍스트는 10,000자, 이미지는 5MB까지 첨부할 수 있습니다.",
   crm_archive_confirmation_required: "선택한 고객과 보관 안내를 확인한 뒤 보관해 주세요.",
   crm_contract_archive_confirmation_required: "선택한 계약과 보관 안내를 확인한 뒤 보관해 주세요.",
+  crm_contract_delete_confirmation_required: "선택한 계약과 삭제 안내를 확인한 뒤 삭제해 주세요.",
   crm_schema_required:
     "고객·계약관리 DB 준비가 필요합니다. 작성된 SQL의 적용 여부를 확인해 주세요.",
   crm_unavailable: "고객·계약관리가 현재 비활성화되어 있습니다.",
@@ -110,3 +111,9 @@ export function crmError(error) {
 
 export const crmDeleteCustomers = async (customers) =>
   (await api.delete(base + "/customers/bulk", undefined, { data: { customers, confirmed: true } })).data;
+
+export const crmContractDeletePreview = async (contracts) =>
+  crmPost("/contracts/delete-preview", { contracts });
+
+export const crmDeleteContracts = async (contracts) =>
+  (await api.delete(base + "/contracts/bulk", undefined, { data: { contracts, confirmed: true } })).data;

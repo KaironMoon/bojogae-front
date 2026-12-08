@@ -2227,3 +2227,36 @@ button.crm-customer-address-status { cursor:pointer; }
   font-weight: 600;
   color: #94a3b8;
 }
+.customer-quick-btn--visit-directions {
+  border-color: #a7f3d0 !important;
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  font-weight: 800 !important;
+}
+.customer-quick-btn--visit-directions:hover {
+  background: #d1fae5 !important;
+  border-color: #34d399 !important;
+}
+.crm-quick-history-directions {
+  border: 1px solid #a7f3d0 !important;
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  border-radius: 8px !important;
+  padding: 2px 10px !important;
+}
+.crm-drawer-visits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.crm-drawer-visit-item {
+  padding: 10px 12px;
+  border: 1px solid #e6eaee;
+  border-radius: 10px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

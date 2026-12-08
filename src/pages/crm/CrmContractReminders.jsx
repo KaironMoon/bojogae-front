@@ -159,7 +159,7 @@ export function ContractReminderDrawer(props) {
   return props.contract ? <ContractDrawerContent key={`${props.contract.id}-${props.contract.version}`} {...props} /> : null;
 }
 
-function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNext, onArchive, onEdit, onSaved }) {
+function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNext, onArchive, onDelete, onEdit, onSaved }) {
   const [loaded, setLoaded] = useState(null);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");
@@ -265,7 +265,12 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
       </section>
     </div>
     <footer className="crm-contract-drawer-footer">
-      <Button className="crm-contract-drawer-archive" onClick={onArchive} disabled={busy || contract.archived} startIcon={<ContractDesignIcon name="archive" />}>계약 보관 처리</Button>
+      <div className="crm-contract-drawer-danger-group">
+        <Button className="crm-contract-drawer-archive" onClick={onArchive} disabled={busy || contract.archived} startIcon={<ContractDesignIcon name="archive" />}>계약 보관 처리</Button>
+        {onDelete && (
+          <Button className="crm-contract-drawer-delete" onClick={onDelete} disabled={busy} startIcon={<ContractDesignIcon name="trash" />}>계약 삭제</Button>
+        )}
+      </div>
       <Button onClick={onClose} disabled={busy} variant="outlined">닫기</Button>
       <Button className="crm-contract-drawer-edit" onClick={save} disabled={!draft || busy || contract.archived} variant="contained" startIcon={<ContractDesignIcon name="check" />}>{busy ? "저장 중…" : "변경사항 저장"}</Button>
     </footer>
