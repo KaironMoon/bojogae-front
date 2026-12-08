@@ -397,6 +397,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [retryTarget, setRetryTarget] = useState(null);
   const [retryRequireFax, setRetryRequireFax] = useState(true);
   const [retrySignatureUrl, setRetrySignatureUrl] = useState("");
+  const [showRetrySignaturePad, setShowRetrySignaturePad] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [selectedFailedJobIds, setSelectedFailedJobIds] = useState([]);
 
@@ -1098,6 +1099,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     setRetryTarget(job);
     setRetryRequireFax(Boolean(job.require_fax_consent));
     setRetrySignatureUrl("");
+    setShowRetrySignaturePad(false);
   };
 
   const handleConfirmRetry = async () => {
@@ -1117,7 +1119,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     try {
       await insurerAutomationApi.retryJob(retryTarget.job_id, {
         require_fax_consent: retryRequireFax,
-        signature_data_url: retrySignatureUrl || null,
+        signature_data_url:
+          showRetrySignaturePad || !retryTarget.has_saved_signature
+            ? retrySignatureUrl || null
+            : null,
       });
       setRetryTarget(null);
       notifyInsurerJobsChanged();
@@ -3164,17 +3169,54 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             />
             {retryRequireFax && (
               <Box>
-                <Alert severity={retryTarget?.has_saved_signature ? "info" : "warning"} sx={{ mb: 1.5 }}>
-                  {retryTarget?.has_saved_signature
-                    ? "이전 신청 시 암호화 저장된 고객 서명이 남아 있어 그대로 재사용하거나 아래에서 새 서명으로 교체할 수 있습니다."
-                    : "저장된 서명이 없어 아래에 고객 자필 서명을 새로 입력해 주세요."}
-                </Alert>
-                <SignaturePad
-                  label="새 자필 서명 (선택/필요시)"
-                  value={retrySignatureUrl}
-                  onChange={setRetrySignatureUrl}
-                  disabled={busy}
-                />
+                {retryTarget?.has_saved_signature ? (
+                  <>
+                    <Alert
+                      severity="success"
+                      sx={{ mb: showRetrySignaturePad ? 1.5 : 0 }}
+                      action={
+                        <Button
+                          size="small"
+                          color="inherit"
+                          disabled={busy}
+                          onClick={() => {
+                            if (showRetrySignaturePad) {
+                              setShowRetrySignaturePad(false);
+                              setRetrySignatureUrl("");
+                            } else {
+                              setShowRetrySignaturePad(true);
+                            }
+                          }}
+                          sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                        >
+                          {showRetrySignaturePad ? "저장된 서명 그대로 사용" : "다른 서명으로 변경하기"}
+                        </Button>
+                      }
+                    >
+                      이전 신청 시 저장된 고객 자필 서명으로 그대로 진행합니다.
+                    </Alert>
+                    {showRetrySignaturePad && (
+                      <SignaturePad
+                        label="새 자필 서명 (변경 시에만 입력)"
+                        value={retrySignatureUrl}
+                        onChange={setRetrySignatureUrl}
+                        disabled={busy}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Alert severity="warning" sx={{ mb: 1.5 }}>
+                      저장된 서명이 없어 아래에 고객 자필 서명을 입력해 주세요.
+                    </Alert>
+                    <SignaturePad
+                      label="고객 자필 서명"
+                      value={retrySignatureUrl}
+                      onChange={setRetrySignatureUrl}
+                      disabled={busy}
+                    />
+                  </>
+                )}
               </Box>
             )}
           </Stack>
