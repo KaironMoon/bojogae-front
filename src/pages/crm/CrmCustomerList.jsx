@@ -132,6 +132,7 @@ function CustomerListEntry({
   selection,
   onDetails,
   onQuickAction,
+  absenceSendingIds,
   onStageChange,
   stageUpdatingIds,
   categoryOptions = [],
@@ -231,6 +232,14 @@ function CustomerListEntry({
     : (c.next_task?.kind === "VISIT" && hasNavigableLocation(c.next_task.location) ? c.next_task : null);
   const actions = <div className="customer-list-actions">
     {!c.archived && onQuickAction && <>
+      <Button
+        className="customer-quick-btn customer-quick-btn--absence-talk"
+        disabled={Boolean(absenceSendingIds?.[c.id])}
+        title="등록된 부재 안내 문구와 명함·프로필 사진으로 보조개톡 발송 준비"
+        onClick={() => onQuickAction("absence_talk", c)}
+      >
+        <Icon name="message" />{absenceSendingIds?.[c.id] ? "전달 중…" : "부재카톡"}
+      </Button>
       <Button className="customer-quick-btn customer-quick-btn--appointment" onClick={() => onQuickAction("appointment", c)}><Icon name="calendar" />약속</Button>
       <Button className={`customer-quick-btn customer-quick-btn--medical${hasMedicalInfo(c) ? " has-data" : ""}`} title={c.medical_history || "병력·복약 이력 등록"} onClick={() => onQuickAction("medical", c)}><Icon name="document" />병력</Button>
       <Button className="customer-quick-btn customer-quick-btn--consultation" onClick={() => onQuickAction("consultation", c)}><Icon name="message_plus" />상담</Button>
@@ -274,7 +283,7 @@ function CustomerListEntry({
 export default function CrmCustomerList({ cards, customers, sort = "created_desc", onSort, ...entry }) {
   const rows = customers.map(customer => <CustomerListEntry key={customer.id} customer={customer} cards={cards}
     checked={entry.selectedIds.has(customer.id)} onDetails={() => entry.onDetails(customer)}
-    onQuickAction={entry.onQuickAction} onStageChange={entry.onStageChange}
+    onQuickAction={entry.onQuickAction} absenceSendingIds={entry.absenceSendingIds} onStageChange={entry.onStageChange}
     stageUpdatingIds={entry.stageUpdatingIds}
     categoryOptions={entry.categoryOptions} onCategoryChange={entry.onCategoryChange}
     categoryUpdatingIds={entry.categoryUpdatingIds} selection={entry.selection}

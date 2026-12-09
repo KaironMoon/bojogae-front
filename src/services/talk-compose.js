@@ -19,7 +19,13 @@ export {
   talkComposeError,
 };
 
-export async function createTalkComposeHandoff({ text, title = "", customerIds = [] }) {
+export async function createTalkComposeHandoff({
+  text,
+  title = "",
+  customerIds = [],
+  attachmentIds = [],
+  replaceDraft = false,
+}) {
   const normalized = String(text ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
   if (!normalized.trim()) {
     throw new Error("empty_compose_text");
@@ -29,10 +35,19 @@ export async function createTalkComposeHandoff({ text, title = "", customerIds =
   }
   const cleanTitle = String(title ?? "").trim().slice(0, 200);
   const normalizedCustomerIds = normalizeTalkCustomerIds(customerIds);
+  const cleanAttachmentIds = Array.from(
+    new Set(
+      (Array.isArray(attachmentIds) ? attachmentIds : [])
+        .map((id) => String(id ?? "").trim())
+        .filter((id) => id.length > 0 && id.length <= 64),
+    ),
+  );
   const payload = {
     text: normalized,
     title: cleanTitle,
     ...(normalizedCustomerIds.length > 0 ? { customer_ids: normalizedCustomerIds } : {}),
+    ...(cleanAttachmentIds.length > 0 ? { attachment_ids: cleanAttachmentIds } : {}),
+    ...(replaceDraft ? { replace_draft: true } : {}),
   };
   const response = await api.post("/api/v1/talk/compose-handoffs", payload);
   return response.data;

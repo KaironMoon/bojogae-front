@@ -124,6 +124,7 @@ export const DEFAULT_USER_MENU_ITEMS = [
     children: [
       { key: "kakao_snippets", label: "상용구", default_label: "상용구", path: "/kakao-message-templates/snippets", visible: true, badge: null },
       { key: "kakao_signatures", label: "서명", default_label: "서명", path: "/kakao-message-templates/signatures", visible: true, badge: null },
+      { key: "kakao_absence_preset", label: "부재 안내 설정", default_label: "부재 안내 설정", path: "/kakao-message-templates/absence-preset", visible: true, badge: null },
     ],
   },
   {

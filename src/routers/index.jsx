@@ -20,6 +20,7 @@ import LandingPage from "../pages/landing/LandingPage";
 import lazyWithRetry from "../utils/lazy-with-retry";
 
 const SnippetStudio = lazyWithRetry(() => import("../pages/kakao-templates/SnippetStudio"));
+const TalkAbsencePresetPage = lazyWithRetry(() => import("../pages/kakao-templates/TalkAbsencePresetPage"));
 const RefundCreatePage = lazyWithRetry(() => import("../pages/document-requests/RefundCreatePage"));
 const SuggestionCreatePage = lazyWithRetry(() => import("../pages/document-requests/SuggestionCreatePage"));
 const RequestHistoryPage = lazyWithRetry(() => import("../pages/document-requests/RequestHistoryPage"));
@@ -211,6 +212,7 @@ const router = createBrowserRouter([
           { path: "/assistant", element: <LazyPage><AssistantPage /></LazyPage> },
           { path: "/kakao-message-templates/snippets", element: <LazyPage><SnippetStudio key="snippets" /></LazyPage> },
           { path: "/kakao-message-templates/signatures", element: <LazyPage><SnippetStudio key="signatures" collection="signatures" /></LazyPage> },
+          { path: "/kakao-message-templates/absence-preset", element: <LazyPage><TalkAbsencePresetPage /></LazyPage> },
           { path: "/insurers", element: <LazyPage><InsurersPage /></LazyPage> },
           { path: "/claims", element: <Navigate to="/claims/new" replace /> },
           { path: "/claims/new", element: <LazyPage><ClaimsPage /></LazyPage> },

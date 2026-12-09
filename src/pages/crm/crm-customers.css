@@ -2506,6 +2506,16 @@ button.crm-customer-address-status { cursor:pointer; }
   border-radius: 8px !important;
   padding: 2px 10px !important;
 }
+.customer-quick-btn--absence-talk {
+  border-color: #fde047 !important;
+  background-color: #fef9c3 !important;
+  color: #854d0e !important;
+  font-weight: 900 !important;
+}
+.customer-quick-btn--absence-talk:hover:not(:disabled) {
+  background-color: #fef08a !important;
+  border-color: #eab308 !important;
+}
 
 /* Google Contacts Bulk Import Panel */
 .crm-google-import-options {

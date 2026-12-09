@@ -1,0 +1,303 @@
+.absence-preset-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.absence-preset-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e6eaee;
+  box-shadow: 0 2px 10px rgba(18, 19, 20, 0.03);
+}
+
+.absence-preset-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.absence-preset-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.absence-preset-badge--amber {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: #fde047;
+}
+
+.absence-preset-header h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #121314;
+  letter-spacing: -0.02em;
+}
+
+.absence-preset-header p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #4e5968;
+  line-height: 1.55;
+}
+
+.absence-preset-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 959px) {
+  .absence-preset-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.absence-preset-card {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e6eaee;
+  box-shadow: 0 2px 10px rgba(18, 19, 20, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.absence-preset-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.absence-preset-card-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #121314;
+}
+
+.absence-preset-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.absence-preset-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.absence-preset-field label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #334155;
+}
+
+.absence-preset-field input[type="text"],
+.absence-preset-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid #d1d6db;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: 600 13.5px/1.6 Pretendard, system-ui, sans-serif;
+  color: #121314;
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.absence-preset-field input[type="text"]:focus,
+.absence-preset-field textarea:focus {
+  outline: 0;
+  border-color: #03c75a;
+  box-shadow: 0 0 0 3px #d1fae5;
+}
+
+.absence-preset-field textarea {
+  resize: vertical;
+  min-height: 220px;
+}
+
+.absence-preset-counter {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.absence-preset-attachments-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.absence-preset-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.absence-preset-attachments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.absence-preset-att-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+}
+
+.absence-preset-att-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  background: #f1f5f9;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.absence-preset-att-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.absence-preset-att-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.absence-preset-att-meta input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font: 700 12px/18px Pretendard, system-ui, sans-serif;
+  color: #0f172a;
+}
+
+.absence-preset-att-filename {
+  font-size: 11.5px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.absence-preset-att-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.absence-preset-order-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.absence-preset-preview-phone {
+  border-radius: 16px;
+  background: #bacee0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 280px;
+}
+
+.absence-preset-bubble {
+  align-self: flex-end;
+  max-width: 92%;
+  padding: 11px 14px;
+  border-radius: 14px 4px 14px 14px;
+  background: #fee500;
+  color: #191919;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.absence-preset-preview-images {
+  align-self: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 92%;
+}
+
+.absence-preset-preview-img-item {
+  width: 92px;
+  height: 92px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.absence-preset-preview-img-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.absence-preset-preview-img-tag {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+}

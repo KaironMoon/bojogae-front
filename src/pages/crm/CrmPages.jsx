@@ -28,7 +28,10 @@ import {
   CrmPrivacyAgreementDialog,
   CrmPrivacyDashboardDialog,
   CustomerConsentPanel,
+  maskResidentNumbers,
 } from "./CrmPrivacyControls";
+import { getAbsencePreset, renderAbsenceMessage } from "@/services/talk-absence-preset-service";
+import { createTalkComposeHandoff, launchBojogaeTalk, talkComposeError } from "@/services/talk-compose";
 import ContractDesignIcon from "./ContractDesignIcon";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -192,6 +195,7 @@ export function CustomersPage() {
   const [privacyStatus, setPrivacyStatus] = useState(null);
   const [privacyDashboardOpen, setPrivacyDashboardOpen] = useState(false);
   const [stageUpdatingIds, setStageUpdatingIds] = useState({});
+  const [absenceSendingIds, setAbsenceSendingIds] = useState({});
   const [stageError, setStageError] = useState("");
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [categoryUpdatingIds, setCategoryUpdatingIds] = useState({});
@@ -429,6 +433,58 @@ export function CustomersPage() {
       setAddingCategory(false);
     }
   }
+  async function handleAbsenceTalk(customer) {
+    if (!customer || absenceSendingIds[customer.id]) return;
+    if (customer.do_not_contact) {
+      const proceed = window.confirm(
+        `${customer.name}님은 '연락 중단 요청' 고객입니다. 그래도 보조개톡으로 부재 안내를 준비할까요?`,
+      );
+      if (!proceed) return;
+    }
+    setAbsenceSendingIds((prev) => ({ ...prev, [customer.id]: true }));
+    setStageError("");
+    try {
+      const preset = await getAbsencePreset();
+      const text = maskResidentNumbers(
+        renderAbsenceMessage(preset?.message_body || "", customer.name),
+      );
+      if (!text.trim()) {
+        setStageError("부재 안내 문구가 비어 있습니다. '부재 안내 설정'에서 문구를 먼저 등록해 주세요.");
+        return;
+      }
+      const attachmentIds = Array.isArray(preset?.attachments)
+        ? preset.attachments.map((att) => att.id).filter(Boolean)
+        : [];
+      const handoff = await createTalkComposeHandoff({
+        text,
+        title: preset?.title || "부재 안내",
+        customerIds: [customer.id],
+        attachmentIds,
+        replaceDraft: true,
+      });
+      launchBojogaeTalk(handoff.launch_url);
+      const imageSummary = attachmentIds.length ? `와 이미지 ${attachmentIds.length}장` : "";
+      const aliasNote = customer.alias
+        ? ""
+        : " (카톡대화명이 미등록 상태라 보조개톡에서 수신자를 확인해 주세요.)";
+      setActionNotice(`${customer.name}님 부재 안내 문구${imageSummary}을 보조개톡으로 전달했습니다.${aliasNote}`);
+    } catch (err) {
+      setStageError(err?.response?.status ? talkComposeError(err) : crmError(err));
+    } finally {
+      setAbsenceSendingIds((prev) => {
+        const next = { ...prev };
+        delete next[customer.id];
+        return next;
+      });
+    }
+  }
+  function handleQuickAction(type, customer) {
+    if (type === "absence_talk") {
+      handleAbsenceTalk(customer);
+      return;
+    }
+    setQuickAction({ type, customer });
+  }
   function selectCustomers(ids) {
     setSelection({ data: resource.data, scope: selectionScope, ids });
   }
@@ -655,7 +711,22 @@ export function CustomersPage() {
             </ToggleButtonGroup></div>
           </div>
           <State resource={resource} />
-          {actionNotice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setActionNotice("")}>{actionNotice}</Alert>}
+          {actionNotice && (
+            <Alert
+              severity="success"
+              sx={{ mb: 2 }}
+              onClose={() => setActionNotice("")}
+              action={
+                actionNotice.includes("부재 안내") ? (
+                  <Button color="inherit" size="small" component={Link} to="/kakao-message-templates/absence-preset">
+                    부재 안내 설정
+                  </Button>
+                ) : undefined
+              }
+            >
+              {actionNotice}
+            </Alert>
+          )}
           {googleBannerError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setGoogleBannerError("")}>{googleBannerError}</Alert>}
           <div className="crm-customer-batch">
             <div className="customer-ref-selection">
@@ -685,9 +756,10 @@ export function CustomersPage() {
             categoryOptions={categoryOptions}
             onCategoryChange={handleCategoryChange}
             categoryUpdatingIds={categoryUpdatingIds}
+            absenceSendingIds={absenceSendingIds}
             canInsurerRegister={canUseInsurerAutomation}
             onDetails={setDetail}
-            onQuickAction={(type, customer) => setQuickAction({ type, customer })}
+            onQuickAction={handleQuickAction}
           />
           {resource.data && !resource.data.items.length && <Empty />}
           <div className="crm-customer-pagination"><span>전체 {resource.data?.total || 0}명 중 {resource.data?.page_start ?? "—"} - {resource.data?.page_end ?? "—"}번째 고객 표시 (페이지당 {pageSize}명 고밀도 뷰)</span><CustomerPageSize bottom value={pageSize} onChange={v => { setPageSize(v); setPage(1); selectCustomers([]); }} /><Pages data={resource.data} onChange={setPage} /></div>
