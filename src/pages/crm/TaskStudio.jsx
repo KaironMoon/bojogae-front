@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { Alert, Dialog, Drawer } from "@mui/material";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import { crmGet, crmPost, crmPut, crmError } from "@/services/crm-service";
-import { getGoogleCalendarStatus } from "@/services/google-calendar-service";
+import {
+  formatAppointmentSyncMessage,
+  getGoogleCalendarStatus,
+  syncAppointmentTaskWithGoogle,
+} from "@/services/google-calendar-service";
 import { Directions, LocationFields, emptyLocation } from "./CrmShared";
 import { localDateTime } from "./crm-utils";
 import TaskReference from "./task-design/TaskReference";
@@ -180,33 +184,79 @@ export default function TaskStudio() {
   const save = (event) => {
     event.preventDefault();
     run(async () => {
-      if (item)
-        await crmPut(`/tasks/${item.id}`, {
-          ...payload(form),
-          version: item.version,
-        });
-      else await crmPost("/tasks", payload(form));
+      const saved = item
+        ? await crmPut(`/tasks/${item.id}`, {
+            ...payload(form),
+            version: item.version,
+          })
+        : await crmPost("/tasks", payload(form));
+      const syncResult =
+        calendarStatus?.connected && saved?.id
+          ? await syncAppointmentTaskWithGoogle({
+              taskId: saved.id,
+              action: saved.status === "CANCELLED" ? "DELETE" : "UPSERT",
+              status: calendarStatus,
+            })
+          : null;
       setForm(null);
       setItem(null);
-      setNotice("일정을 저장했습니다.");
+      setNotice(
+        syncResult
+          ? formatAppointmentSyncMessage({
+              customerName: saved.customer_name || "",
+              kind: saved.kind,
+              action: item ? "UPDATE" : "CREATE",
+              syncResult,
+            })
+          : "일정을 저장했습니다.",
+      );
     });
   };
   const action = (target, command) =>
     run(async () => {
-      await crmPost(`/tasks/${target.id}/action`, {
+      const updated = await crmPost(`/tasks/${target.id}/action`, {
         version: target.version,
         command,
       });
+      const syncResult = calendarStatus?.connected
+        ? await syncAppointmentTaskWithGoogle({
+            taskId: updated?.id || target.id,
+            action:
+              command === "ARCHIVE" || command === "CANCEL"
+                ? "DELETE"
+                : "UPSERT",
+            status: calendarStatus,
+          })
+        : null;
       setForm(null);
       setItem(null);
       setRemoving(false);
-      setNotice(
-        command === "ARCHIVE"
-          ? "일정을 삭제했습니다."
-          : command === "CANCEL"
-            ? "약속·일정을 취소했습니다."
-            : "일정을 변경했습니다.",
-      );
+      if (syncResult) {
+        const actionKind =
+          command === "ARCHIVE"
+            ? "DELETE"
+            : command === "CANCEL"
+              ? "CANCEL"
+              : command === "PENDING"
+                ? "RESTORE"
+                : "UPDATE";
+        setNotice(
+          formatAppointmentSyncMessage({
+            customerName: target.customer_name || "",
+            kind: target.kind,
+            action: actionKind,
+            syncResult,
+          }),
+        );
+      } else {
+        setNotice(
+          command === "ARCHIVE"
+            ? "일정을 삭제했습니다."
+            : command === "CANCEL"
+              ? "약속·일정을 취소했습니다."
+              : "일정을 변경했습니다.",
+        );
+      }
     });
   const add = (keys) =>
     run(async () => {
@@ -258,7 +308,10 @@ export default function TaskStudio() {
     <>
       <ErrorNoticeDialog message={error} onClose={() => setError("")} />
       {notice && (
-        <Alert severity="success" onClose={() => setNotice("")}>
+        <Alert
+          severity={notice.includes("실패") ? "warning" : "success"}
+          onClose={() => setNotice("")}
+        >
           {notice}
         </Alert>
       )}

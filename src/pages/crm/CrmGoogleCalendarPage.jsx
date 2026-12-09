@@ -386,6 +386,7 @@ export default function CrmGoogleCalendarPage() {
               )}
               <CrmCalendarBoard
                 customers={customers}
+                calendarStatus={status}
                 calendarConnected={Boolean(status?.connected)}
                 autoSyncEnabled={Boolean(status?.auto_sync_enabled)}
                 defaultDuration={status?.default_event_duration_minutes || 60}

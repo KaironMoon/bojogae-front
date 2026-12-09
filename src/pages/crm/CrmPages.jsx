@@ -58,6 +58,10 @@ import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import { crmGet, crmPost, crmPut, crmError, crmDeleteCustomers, crmContractDeletePreview, crmDeleteContracts } from "@/services/crm-service";
+import {
+  formatAppointmentSyncMessage,
+  syncAppointmentTaskWithGoogle,
+} from "@/services/google-calendar-service";
 import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { canUseInsurerRegistration } from "@/services/user-menu-config";
@@ -723,13 +727,17 @@ export function CustomersPage() {
           <State resource={resource} />
           {actionNotice && (
             <Alert
-              severity="success"
+              severity={actionNotice.includes("실패") ? "warning" : "success"}
               sx={{ mb: 2 }}
               onClose={() => setActionNotice("")}
               action={
                 actionNotice.includes("부재 안내") ? (
                   <Button color="inherit" size="small" component={Link} to="/kakao-message-templates/absence-preset">
                     부재 안내 설정
+                  </Button>
+                ) : actionNotice.includes("캘린더") ? (
+                  <Button color="inherit" size="small" component={Link} to="/crm/calendar-sync">
+                    캘린더 보기
                   </Button>
                 ) : undefined
               }
@@ -863,7 +871,10 @@ export function CustomersPage() {
         <QuickAppointmentDialog
           customer={quickAction.customer}
           onClose={() => setQuickAction(null)}
-          onChanged={() => resource.reload()}
+          onChanged={(msg) => {
+            if (msg) setActionNotice(msg);
+            resource.reload();
+          }}
           onSaved={(msg) => {
             setQuickAction(null);
             setActionNotice(msg);
@@ -1008,6 +1019,7 @@ function ContractCard({ contract: c }) {
   );
 }
 function TaskCard({ task: t, onEdit, onAction, actingId, customerLocation }) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const isCancelled = t.status === "CANCELLED";
   const statusTone = t.status === "DONE" ? "done" : isCancelled ? "muted" : t.is_overdue ? "overdue" : "pending";
   const taskHasPlace = hasNavigableLocation(t.location);
@@ -1059,11 +1071,45 @@ function TaskCard({ task: t, onEdit, onAction, actingId, customerLocation }) {
             size="small"
             variant="outlined"
             disabled={busy}
-            onClick={() => onAction(t, "REOPEN")}
+            onClick={() => onAction(t, "PENDING")}
           >
             {busy ? "처리 중…" : "다시 예정으로"}
           </Button>
         )}
+        {onAction && (!confirmDelete ? (
+          <Button
+            size="small"
+            variant="outlined"
+            color="error"
+            disabled={busy}
+            onClick={() => setConfirmDelete(true)}
+          >
+            {t.kind === "VISIT" ? "약속 삭제" : "일정 삭제"}
+          </Button>
+        ) : (
+          <>
+            <Button
+              size="small"
+              variant="contained"
+              color="error"
+              disabled={busy}
+              onClick={() => {
+                setConfirmDelete(false);
+                onAction(t, "ARCHIVE");
+              }}
+            >
+              {busy ? "삭제 중…" : "삭제 확인"}
+            </Button>
+            <Button
+              size="small"
+              variant="text"
+              disabled={busy}
+              onClick={() => setConfirmDelete(false)}
+            >
+              취소
+            </Button>
+          </>
+        ))}
         {!isCancelled && ((t.kind === "VISIT" && hasNavigableLocation(navLocation)) || taskHasPlace) && (
           <Directions
             label="네이버 길찾기"
@@ -1170,6 +1216,7 @@ export function CustomerDetailPage() {
   const [task, setTask] = useState(null);
   const [taskActingId, setTaskActingId] = useState("");
   const [taskActionError, setTaskActionError] = useState("");
+  const [taskActionNotice, setTaskActionNotice] = useState("");
   const [planhgaSyncVersion, setPlanHgaSyncVersion] = useState(0);
   const tabsAnchorRef = useRef(null);
   const scrolledTabKeyRef = useRef("");
@@ -1227,8 +1274,30 @@ export function CustomerDetailPage() {
     if (!targetTask || taskActingId) return;
     setTaskActingId(targetTask.id);
     setTaskActionError("");
+    setTaskActionNotice("");
     try {
-      await crmPost(`/tasks/${targetTask.id}/action`, { command });
+      await crmPost(`/tasks/${targetTask.id}/action`, {
+        version: targetTask.version,
+        command,
+      });
+      const syncResult = await syncAppointmentTaskWithGoogle({
+        taskId: targetTask.id,
+        action: command === "CANCEL" || command === "ARCHIVE" ? "DELETE" : "UPSERT",
+      });
+      const actionKind =
+        command === "ARCHIVE"
+          ? "DELETE"
+          : command === "CANCEL"
+            ? "CANCEL"
+            : "RESTORE";
+      setTaskActionNotice(
+        formatAppointmentSyncMessage({
+          customerName: c?.name || "",
+          kind: targetTask.kind,
+          action: actionKind,
+          syncResult,
+        }),
+      );
       resource.reload();
     } catch (e) {
       setTaskActionError(crmError(e));
@@ -1805,6 +1874,15 @@ export function CustomerDetailPage() {
                   {taskActionError}
                 </Alert>
               )}
+              {taskActionNotice && (
+                <Alert
+                  severity={taskActionNotice.includes("실패") ? "warning" : "success"}
+                  onClose={() => setTaskActionNotice("")}
+                  sx={{ mb: 1.5 }}
+                >
+                  {taskActionNotice}
+                </Alert>
+              )}
               {c.tasks.items.length > 0 ? (
                 <div className="crm-detail-stack">
                   {c.tasks.items.map((t) => (
@@ -1878,9 +1956,24 @@ export function CustomerDetailPage() {
               location={!task ? c.location : undefined}
               onClose={() => setEditor("")}
               onSave={async (data) => {
-                await (task
+                setTaskActionNotice("");
+                const saved = await (task
                   ? crmPut(`/tasks/${task.id}`, data)
                   : crmPost("/tasks", data));
+                const syncResult = saved?.id
+                  ? await syncAppointmentTaskWithGoogle({
+                      taskId: saved.id,
+                      action: saved.status === "CANCELLED" ? "DELETE" : "UPSERT",
+                    })
+                  : null;
+                setTaskActionNotice(
+                  formatAppointmentSyncMessage({
+                    customerName: c.name,
+                    kind: saved?.kind || data.kind,
+                    action: task ? "UPDATE" : "CREATE",
+                    syncResult,
+                  }),
+                );
                 resource.reload();
               }}
             />

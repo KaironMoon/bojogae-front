@@ -24,6 +24,9 @@ import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import { crmError, crmPost, crmPut } from "@/services/crm-service";
+import { syncAppointmentTaskWithGoogle } from "@/services/google-calendar-service";
+import CrmLocationPicker from "./CrmLocationPicker";
+import { emptyLocation } from "./CrmShared";
 import { localDateTime } from "./crm-utils";
 
 export const CALENDAR_KINDS = [
@@ -69,7 +72,10 @@ function buildInitialState(initialTask, defaultDate, defaultTime, defaultDuratio
       start_time: startTime || "09:00",
       end_time: addMinutesToTime(startTime || "09:00", dur),
       customer_id: initialTask.customer_id ? String(initialTask.customer_id) : "",
-      address: initialTask.location?.address || "",
+      location: {
+        ...emptyLocation(),
+        ...(initialTask.location || {}),
+      },
       note: initialTask.note || "",
       status: initialTask.status || "PENDING",
     };
@@ -84,7 +90,7 @@ function buildInitialState(initialTask, defaultDate, defaultTime, defaultDuratio
     start_time: start || "09:00",
     end_time: addMinutesToTime(start || "09:00", dur),
     customer_id: "",
-    address: "",
+    location: emptyLocation(),
     note: "",
     status: "PENDING",
   };
@@ -97,6 +103,7 @@ export default function CrmCalendarEventDialog({
   defaultTime = "",
   defaultDuration = 60,
   customers = [],
+  calendarStatus = null,
   calendarConnected = false,
   autoSyncEnabled = false,
   onClose,
@@ -108,14 +115,25 @@ export default function CrmCalendarEventDialog({
     buildInitialState(task, defaultDate, defaultTime, defaultDuration),
   );
   const [customerSearch, setCustomerSearch] = useState("");
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState("");
+  const effectiveCalendarStatus = useMemo(
+    () =>
+      calendarStatus || {
+        configured: calendarConnected,
+        connected: calendarConnected,
+        auto_sync_enabled: autoSyncEnabled,
+      },
+    [calendarStatus, calendarConnected, autoSyncEnabled],
+  );
 
   useEffect(() => {
     if (!open) return;
     setForm(buildInitialState(task, defaultDate, defaultTime, defaultDuration));
     setCustomerSearch("");
+    setLocationPickerOpen(false);
     setConfirmDelete(false);
     setError("");
   }, [open, task, defaultDate, defaultTime, defaultDuration]);
@@ -155,13 +173,13 @@ export default function CrmCalendarEventDialog({
       durationMinutes = diffMinutes(start, form.end_time);
     }
 
-    const existingLoc = task?.location || {};
-    const trimmedAddr = form.address.trim();
-    const keepCoords =
-      existingLoc.address === trimmedAddr && existingLoc.lat != null && existingLoc.lng != null;
-    const location = keepCoords
-      ? existingLoc
-      : { address: trimmedAddr, lat: null, lng: null, accuracy: "NONE" };
+    const trimmedAddr = String(form.location?.address || "").trim();
+    const location =
+      form.location &&
+      form.location.lat != null &&
+      form.location.lng != null
+        ? { ...form.location, address: trimmedAddr }
+        : { address: trimmedAddr, lat: null, lng: null, accuracy: "NONE" };
 
     const customerId = form.customer_id ? Number(form.customer_id) : null;
     const contractId =
@@ -189,6 +207,17 @@ export default function CrmCalendarEventDialog({
       } else {
         saved = await crmPost("/tasks", body);
       }
+      if (
+        effectiveCalendarStatus?.connected &&
+        saved?.id &&
+        (effectiveCalendarStatus.auto_sync_enabled || form.kind === "VISIT")
+      ) {
+        await syncAppointmentTaskWithGoogle({
+          taskId: saved.id,
+          action: saved.status === "CANCELLED" ? "DELETE" : "UPSERT",
+          status: effectiveCalendarStatus,
+        });
+      }
       onSaved?.(saved, isEdit ? "UPDATE" : "CREATE");
       onClose?.();
     } catch (err) {
@@ -207,6 +236,13 @@ export default function CrmCalendarEventDialog({
         version: task.version,
         command: "ARCHIVE",
       });
+      if (effectiveCalendarStatus?.connected) {
+        await syncAppointmentTaskWithGoogle({
+          taskId: task.id,
+          action: "DELETE",
+          status: effectiveCalendarStatus,
+        });
+      }
       onDeleted?.(task);
       onClose?.();
     } catch (err) {
@@ -391,15 +427,36 @@ export default function CrmCalendarEventDialog({
           <div className="gcal-modal-field-row">
             <LocationOnOutlinedIcon className="gcal-modal-field-icon" />
             <div className="gcal-modal-field-body">
-              <TextField
-                size="small"
-                fullWidth
-                placeholder="위치 또는 방문 주소 추가"
-                value={form.address}
-                disabled={busy}
-                inputProps={{ maxLength: 500 }}
-                onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
-              />
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  placeholder="위치 또는 방문 주소 추가"
+                  value={form.location?.address || ""}
+                  disabled={busy}
+                  inputProps={{ maxLength: 500 }}
+                  onChange={(e) => {
+                    const nextAddr = e.target.value;
+                    setForm((f) => ({
+                      ...f,
+                      location:
+                        f.location?.lat != null && f.location?.lng != null && f.location?.address === nextAddr
+                          ? f.location
+                          : { ...emptyLocation(), address: nextAddr },
+                    }));
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outlined"
+                  size="small"
+                  disabled={busy}
+                  sx={{ whiteSpace: "nowrap" }}
+                  onClick={() => setLocationPickerOpen(true)}
+                >
+                  지도·주소 검색
+                </Button>
+              </Stack>
             </div>
           </div>
 
@@ -499,6 +556,16 @@ export default function CrmCalendarEventDialog({
           </Button>
         </DialogActions>
       </form>
+      {locationPickerOpen && (
+        <CrmLocationPicker
+          value={form.location || emptyLocation()}
+          onClose={() => setLocationPickerOpen(false)}
+          onSelect={(loc) => {
+            setForm((f) => ({ ...f, location: loc }));
+            setLocationPickerOpen(false);
+          }}
+        />
+      )}
     </Dialog>
   );
 }

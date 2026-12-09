@@ -13,10 +13,19 @@ import { Directions, LocationFields } from "./CrmShared";
 import { customerDefaults } from "./customer-defaults";
 import { STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation } from "./crm-utils";
 import { crmGet, crmPut, crmPost, crmError } from "@/services/crm-service";
+import {
+  formatAppointmentSyncMessage,
+  syncAppointmentTaskWithGoogle,
+} from "@/services/google-calendar-service";
 import { useAuth } from "@/auth/AuthContext";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
-import { DesignRequestDialog, MEDICATION_OPTIONS, normalizeMedications } from "./CrmCustomerQuickActions";
+import {
+  DesignRequestDialog,
+  MEDICATION_OPTIONS,
+  QuickAppointmentDialog,
+  normalizeMedications,
+} from "./CrmCustomerQuickActions";
 import CrmTalkComposeDialog from "./CrmTalkComposeDialog";
 import { buildCustomerTalkDraft } from "./crm-talk-drafts";
 import {
@@ -129,6 +138,9 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [planhgaPushConsultation, setPlanHgaPushConsultation] = useState(null);
   const [planhgaNotice, setPlanHgaNotice] = useState("");
   const [designRequestOpen, setDesignRequestOpen] = useState(false);
+  const [appointmentOpen, setAppointmentOpen] = useState(false);
+  const [visitNotice, setVisitNotice] = useState("");
+  const [confirmDeleteVisitId, setConfirmDeleteVisitId] = useState(null);
   const [talkOpen, setTalkOpen] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -150,6 +162,17 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       .catch(() => {});
     return () => { active = false; };
   }, [canUsePlanHga]);
+  const sortVisits = (items = []) =>
+    items
+      .filter((t) => t.kind === "VISIT")
+      .sort((a, b) => {
+        const ap = a.status === "PENDING" ? 0 : 1;
+        const bp = b.status === "PENDING" ? 0 : 1;
+        if (ap !== bp) return ap - bp;
+        if (ap === 0) return String(a.due_date || "").localeCompare(String(b.due_date || ""));
+        return (b.id || 0) - (a.id || 0);
+      })
+      .slice(0, 5);
   useEffect(() => {
     let active = true;
     crmGet(`/customers/${customer.id}`).then(c => {
@@ -157,17 +180,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       setData(Object.fromEntries(Object.entries(customerDefaults).map(([key, fallback]) => [key, c[key] ?? fallback])));
       setSavedAddress(c);
       setVersion(c.version); setHistory(c.consultations || []); setContracts(c.contracts);
-      const visitTasks = (c.tasks?.items || [])
-        .filter((t) => t.kind === "VISIT")
-        .sort((a, b) => {
-          const ap = a.status === "PENDING" ? 0 : 1;
-          const bp = b.status === "PENDING" ? 0 : 1;
-          if (ap !== bp) return ap - bp;
-          if (ap === 0) return String(a.due_date || "").localeCompare(String(b.due_date || ""));
-          return (b.id || 0) - (a.id || 0);
-        })
-        .slice(0, 5);
-      setVisits(visitTasks);
+      setVisits(sortVisits(c.tasks?.items || []));
     }).catch(e => { if (active) setError(crmError(e)); });
     crmGet('/customer-groups').then(async result => Promise.all(result.items.map(g => crmGet(`/customer-groups/${g.id}`)))).then(items => { if (active) setGroups(items); }).catch(e => { if (active) setError(crmError(e)); });
     return () => { active = false; };
@@ -189,8 +202,32 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
     }
   });
   const handleVisitAction = (visit, command) => run(async () => {
+    setVisitNotice("");
     const updated = await crmPost(`/tasks/${visit.id}/action`, { version: visit.version, command });
-    setVisits((prev) => prev.map((item) => (item.id === visit.id ? { ...item, ...updated } : item)));
+    if (command === "ARCHIVE") {
+      setVisits((prev) => prev.filter((item) => item.id !== visit.id));
+      setConfirmDeleteVisitId(null);
+    } else {
+      setVisits((prev) => prev.map((item) => (item.id === visit.id ? { ...item, ...updated } : item)));
+    }
+    const syncResult = await syncAppointmentTaskWithGoogle({
+      taskId: visit.id,
+      action: command === "PENDING" ? "UPSERT" : "DELETE",
+    });
+    const actionKind =
+      command === "ARCHIVE"
+        ? "DELETE"
+        : command === "CANCEL"
+          ? "CANCEL"
+          : "RESTORE";
+    setVisitNotice(
+      formatAppointmentSyncMessage({
+        customerName: data?.name || customer.name,
+        kind: "VISIT",
+        action: actionKind,
+        syncResult,
+      }),
+    );
   });
   const address = data && JSON.stringify(data.location) !== JSON.stringify(savedAddress.location)
     ? { state: "pending", label: "주소 변경사항 저장 필요" }
@@ -264,13 +301,27 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
             onChange={(patch) => setData((old) => ({ ...old, ...patch }))}
           />
         </section>
-        <section><div className="customer-popup-section-heading"><h3><Icon name="calendar" />방문 약속</h3><small>{visits.length}건</small></div>
+        <section><div className="customer-popup-section-heading"><h3><Icon name="calendar" />방문 약속</h3><div style={{ display: "flex", alignItems: "center", gap: 8 }}>{!customer.archived && <Button size="small" variant="outlined" sx={{ py: 0, px: 1, minHeight: 24, fontSize: 12, fontWeight: 800 }} onClick={() => setAppointmentOpen(true)}>+ 약속 등록</Button>}<small>{visits.length}건</small></div></div>
+          {visitNotice && (
+            <p
+              role="status"
+              style={{
+                fontSize: 12,
+                color: visitNotice.includes("실패") ? "#b45309" : "#006E43",
+                fontWeight: 700,
+                margin: "4px 0 8px",
+              }}
+            >
+              {visitNotice}
+            </p>
+          )}
           {!visits.length ? <p className="crm-customer-timeline-empty">등록된 방문 약속이 없습니다.</p> : (
             <div className="crm-drawer-visits">
               {visits.map((v) => {
                 const when = v.due_at ? dateTime(v.due_at) : (v.due_date || "일시 미확인");
                 const canNavigate = hasNavigableLocation(v.location);
                 const isCancelled = v.status === "CANCELLED";
+                const confirmingDelete = confirmDeleteVisitId === v.id;
                 return (
                   <article key={v.id} className="crm-drawer-visit-item">
                     <div className="crm-quick-history-meta">
@@ -284,7 +335,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
                       <p className="crm-quick-history-body">{v.location.address}</p>
                     )}
                     {v.note && <p className="crm-quick-history-body">{v.note}</p>}
-                    {(canNavigate || v.status === "PENDING" || isCancelled) && (
+                    {(canNavigate || v.status === "PENDING" || isCancelled || !customer.archived) && (
                       <div className="crm-quick-history-actions">
                         {canNavigate && !isCancelled && (
                           <Directions
@@ -314,6 +365,35 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
                             다시 예정으로
                           </button>
                         )}
+                        {!customer.archived && (!confirmingDelete ? (
+                          <button
+                            type="button"
+                            className="crm-quick-history-delete"
+                            disabled={busy}
+                            onClick={() => setConfirmDeleteVisitId(v.id)}
+                          >
+                            약속 삭제
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="crm-quick-history-cancel"
+                              disabled={busy}
+                              onClick={() => handleVisitAction(v, "ARCHIVE")}
+                            >
+                              삭제 확인
+                            </button>
+                            <button
+                              type="button"
+                              className="crm-quick-history-restore"
+                              disabled={busy}
+                              onClick={() => setConfirmDeleteVisitId(null)}
+                            >
+                              취소
+                            </button>
+                          </>
+                        ))}
                       </div>
                     )}
                   </article>
@@ -387,6 +467,27 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
     {designRequestOpen && <DesignRequestDialog
       customer={{ ...customer, ...data }}
       onClose={() => setDesignRequestOpen(false)}
+    />}
+    {appointmentOpen && <QuickAppointmentDialog
+      customer={{ ...customer, ...(data || {}) }}
+      onClose={() => setAppointmentOpen(false)}
+      onChanged={async (msg) => {
+        if (msg) setVisitNotice(msg);
+        try {
+          const refreshed = await crmGet(`/customers/${customer.id}`);
+          setVisits(sortVisits(refreshed.tasks?.items || []));
+        } catch {
+          /* ignore background refresh error */
+        }
+      }}
+      onSaved={async (msg) => {
+        setAppointmentOpen(false);
+        if (msg) setVisitNotice(msg);
+        try {
+          const refreshed = await crmGet(`/customers/${customer.id}`);
+          setVisits(sortVisits(refreshed.tasks?.items || []));
+        } catch (e) { setError(crmError(e)); }
+      }}
     />}
     <footer className="customer-popup-drawer-footer"><button type="button" disabled={busy} onClick={onDelete} className="customer-popup-delete"><Icon name="trash" />고객 삭제</button><div><button type="button" disabled={busy} onClick={onClose}>닫기</button><button type="button" disabled={busy || customer.archived || !data || !data.name.trim()} onClick={save} className="customer-popup-primary"><Icon name="check" />{busy ? "처리 중…" : "변경사항 저장"}</button></div></footer>
   </Drawer>

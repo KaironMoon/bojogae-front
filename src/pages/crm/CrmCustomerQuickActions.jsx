@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Button,
   Checkbox,
@@ -10,6 +11,13 @@ import {
 } from "@mui/material";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import { crmError, crmGet, crmPost, crmPut } from "@/services/crm-service";
+import {
+  buildDefaultCustomerLocation,
+  formatAppointmentSyncMessage,
+  getGoogleCalendarLinks,
+  getGoogleCalendarStatus,
+  syncAppointmentTaskWithGoogle,
+} from "@/services/google-calendar-service";
 import { PLANHGA_STATUS_OPTIONS } from "@/services/planhga-service";
 import { CustomerField, CustomerPopupHeader } from "./CustomerReference";
 import { Directions, LocationFields, emptyLocation } from "./CrmShared";
@@ -145,19 +153,22 @@ function RecentHistorySection({ title, loading, emptyText, items = [], renderIte
 export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }) {
   const [dueDate, setDueDate] = useState(() => today());
   const [dueTime, setDueTime] = useState("");
-  const [location, setLocation] = useState(() => ({
-    ...emptyLocation(),
-    ...(customer?.location || {}),
-  }));
+  const [durationMinutes, setDurationMinutes] = useState(60);
+  const [location, setLocation] = useState(() => buildDefaultCustomerLocation(customer));
   const [note, setNote] = useState("");
   const [recentVisits, setRecentVisits] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
+  const [calendarStatus, setCalendarStatus] = useState(null);
+  const [linkedTaskIds, setLinkedTaskIds] = useState(() => new Set());
+  const [syncToGoogle, setSyncToGoogle] = useState(true);
   const [actionBusyId, setActionBusyId] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [busyPhase, setBusyPhase] = useState("");
   const [error, setError] = useState("");
 
   async function handleVisitStatusAction(visit, command) {
-    if (!visit?.id || actionBusyId) return;
+    if (!visit?.id || actionBusyId || busy) return;
     setActionBusyId(visit.id);
     setError("");
     try {
@@ -165,13 +176,46 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
         version: visit.version,
         command,
       });
-      setRecentVisits((prev) =>
-        prev.map((item) => (item.id === visit.id ? { ...item, ...updated } : item)),
-      );
+      if (command === "ARCHIVE") {
+        setRecentVisits((prev) => prev.filter((item) => item.id !== visit.id));
+        setConfirmDeleteId(null);
+      } else {
+        setRecentVisits((prev) =>
+          prev.map((item) => (item.id === visit.id ? { ...item, ...updated } : item)),
+        );
+      }
+
+      const syncResult = calendarStatus?.connected
+        ? await syncAppointmentTaskWithGoogle({
+            taskId: visit.id,
+            action: command === "PENDING" ? "UPSERT" : "DELETE",
+            status: calendarStatus,
+          })
+        : { state: calendarStatus ? "not_connected" : "unavailable" };
+
+      setLinkedTaskIds((prev) => {
+        const next = new Set(prev);
+        if (command === "CANCEL" || command === "ARCHIVE") {
+          next.delete(visit.id);
+        } else if (command === "PENDING" && syncResult?.state === "synced") {
+          next.add(visit.id);
+        }
+        return next;
+      });
+
+      const actionKind =
+        command === "ARCHIVE"
+          ? "DELETE"
+          : command === "CANCEL"
+            ? "CANCEL"
+            : "RESTORE";
       onChanged?.(
-        command === "CANCEL"
-          ? `${customer.name}님 방문 약속을 취소했습니다.`
-          : `${customer.name}님 방문 약속을 다시 예정으로 변경했습니다.`,
+        formatAppointmentSyncMessage({
+          customerName: customer.name,
+          kind: "VISIT",
+          action: actionKind,
+          syncResult,
+        }),
       );
     } catch (e) {
       setError(crmError(e));
@@ -183,17 +227,29 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
   useEffect(() => {
     let active = true;
     setHistoryLoading(true);
-    crmGet(`/customers/${customer.id}`)
-      .then((c) => {
+    Promise.all([
+      crmGet(`/customers/${customer.id}`).catch(() => null),
+      getGoogleCalendarStatus().catch(() => null),
+    ])
+      .then(async ([c, calStatus]) => {
         if (!active) return;
-        const visits = (c.tasks?.items || [])
-          .filter((t) => t.kind === "VISIT")
-          .sort((a, b) => (b.id || 0) - (a.id || 0))
-          .slice(0, 3);
-        setRecentVisits(visits);
-      })
-      .catch(() => {
-        /* History section is supplemental. */
+        if (c) {
+          const visits = (c.tasks?.items || [])
+            .filter((t) => t.kind === "VISIT")
+            .sort((a, b) => (b.id || 0) - (a.id || 0))
+            .slice(0, 3);
+          setRecentVisits(visits);
+        }
+        if (calStatus) {
+          setCalendarStatus(calStatus);
+          if (calStatus.connected) {
+            setDurationMinutes(Number(calStatus.default_event_duration_minutes) || 60);
+            const linksRes = await getGoogleCalendarLinks().catch(() => ({ items: [] }));
+            if (active && Array.isArray(linksRes?.items)) {
+              setLinkedTaskIds(new Set(linksRes.items.map((item) => item.task_id)));
+            }
+          }
+        }
       })
       .finally(() => {
         if (active) setHistoryLoading(false);
@@ -207,10 +263,11 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
     event.preventDefault();
     if (busy || !dueDate) return;
     setBusy(true);
+    setBusyPhase("saving");
     setError("");
     const effectiveLocation = hasNavigableLocation(location)
       ? location
-      : customer?.location || emptyLocation();
+      : buildDefaultCustomerLocation(customer);
     const trimmedAddr = (effectiveLocation?.address || "").trim();
     const firstNoteLine = note.trim().split(/\r?\n/)[0]?.trim() || "";
     const title = trimmedAddr
@@ -220,7 +277,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
         : "방문 약속";
 
     try {
-      await crmPost("/tasks", {
+      const created = await crmPost("/tasks", {
         customer_id: customer.id,
         contract_id: null,
         kind: "VISIT",
@@ -228,14 +285,38 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
         note: maskResidentNumbers(note.trim()),
         due_date: dueDate,
         due_at: dueTime ? `${dueDate}T${dueTime}:00+09:00` : null,
+        duration_minutes: dueTime ? Number(durationMinutes) || 60 : null,
         status: "PENDING",
         location: effectiveLocation || emptyLocation(),
       });
-      onSaved?.(`${customer.name}님 약속을 등록했습니다.`);
+
+      let syncResult = null;
+      if (syncToGoogle && calendarStatus?.connected && created?.id) {
+        setBusyPhase("syncing");
+        syncResult = await syncAppointmentTaskWithGoogle({
+          taskId: created.id,
+          action: "UPSERT",
+          status: calendarStatus,
+        });
+      } else if (calendarStatus) {
+        syncResult = {
+          state: calendarStatus.connected ? "skipped" : "not_connected",
+        };
+      }
+
+      onSaved?.(
+        formatAppointmentSyncMessage({
+          customerName: customer.name,
+          kind: "VISIT",
+          action: "CREATE",
+          syncResult,
+        }),
+      );
     } catch (e) {
       setError(crmError(e));
     } finally {
       setBusy(false);
+      setBusyPhase("");
     }
   }
 
@@ -253,7 +334,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
           id="quick-appointment-title"
           title={`${customer.name}님 약속 등록`}
           icon="calendar"
-          description="약속 시간·장소·메모를 간편하게 등록하면 내 업무 캘린더에 연동됩니다."
+          description="약속 일정·장소를 캘린더에 등록하고 연결된 구글 캘린더에도 동기화합니다."
           onClose={onClose}
           busy={busy}
         />
@@ -294,6 +375,19 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                   value={dueTime}
                   onChange={setDueTime}
                 />
+                {dueTime && (
+                  <CustomerField
+                    label="예상 소요 시간"
+                    value={String(durationMinutes)}
+                    options={{
+                      30: "30분",
+                      60: "1시간",
+                      90: "1시간 30분",
+                      120: "2시간",
+                    }}
+                    onChange={(v) => setDurationMinutes(Number(v) || 60)}
+                  />
+                )}
               </div>
             </section>
 
@@ -301,15 +395,13 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
               <div className="crm-quick-section-head">
                 <h3>약속 장소</h3>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                  {customer?.location?.address && (
+                  {(customer?.location?.address || customer?.address_detail) && (
                     <Button
                       type="button"
                       size="small"
                       variant="text"
                       sx={{ py: 0, minHeight: 24, fontSize: 12, fontWeight: 800 }}
-                      onClick={() =>
-                        setLocation({ ...emptyLocation(), ...customer.location })
-                      }
+                      onClick={() => setLocation(buildDefaultCustomerLocation(customer))}
                     >
                       고객 기본 주소 채우기
                     </Button>
@@ -324,7 +416,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                 onChange={setLocation}
               />
               <Typography variant="caption" color="text.secondary">
-                장소를 비워두면 고객 기본 주소·위치 좌표가 자동 적용됩니다.
+                장소를 비워두면 고객 기본 주소·위치 좌표가 자동 적용되며 캘린더 장소에도 함께 저장됩니다.
               </Typography>
             </section>
 
@@ -339,6 +431,47 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                 onChange={setNote}
               />
             </section>
+
+            {calendarStatus?.connected ? (
+              <div className="crm-appointment-gcal-bar is-connected">
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      size="small"
+                      checked={syncToGoogle}
+                      disabled={busy}
+                      onChange={(e) => setSyncToGoogle(e.target.checked)}
+                    />
+                  }
+                  label={
+                    <span>
+                      캘린더 등록 후 구글 캘린더 동기화 완료 (
+                      {calendarStatus.google_email} ·{" "}
+                      {calendarStatus.calendar_summary || "기본 캘린더"})
+                    </span>
+                  }
+                />
+                <Link
+                  to="/crm/calendar-sync"
+                  onClick={() => onClose?.()}
+                >
+                  캘린더 보기
+                </Link>
+              </div>
+            ) : calendarStatus?.configured ? (
+              <div className="crm-appointment-gcal-bar">
+                <span>
+                  약속 일시·장소는 보조개 캘린더에 자동 등록됩니다. 구글 캘린더를 연결하면 구글에도 자동 동기화됩니다.
+                </span>
+                <Link
+                  to="/crm/calendar-sync"
+                  onClick={() => onClose?.()}
+                >
+                  구글 캘린더 연결
+                </Link>
+              </div>
+            ) : null}
+
             <RecentHistorySection
               title="최근 약속 이력"
               loading={historyLoading}
@@ -350,7 +483,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                   : visit.due_date || "일시 미확인";
                 const visitLocation = hasNavigableLocation(visit.location)
                   ? visit.location
-                  : customer?.location || emptyLocation();
+                  : buildDefaultCustomerLocation(customer);
                 const place = visitLocation?.address || visit.title || "방문 약속";
                 const canNavigate = hasNavigableLocation(visitLocation);
                 const isCancelled = visit.status === "CANCELLED";
@@ -358,12 +491,19 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                 const statusClass = isCancelled
                   ? "crm-quick-history-pill crm-quick-history-pill--cancelled"
                   : "crm-quick-history-pill";
+                const isGoogleLinked = linkedTaskIds.has(visit.id);
+                const confirmingDelete = confirmDeleteId === visit.id;
                 return (
                   <>
                     <div className="crm-quick-history-meta">
                       <span className={statusClass}>
                         {statusLabel}
                       </span>
+                      {isGoogleLinked && !isCancelled && (
+                        <span className="crm-quick-history-pill crm-quick-history-pill--gcal">
+                          구글 연동
+                        </span>
+                      )}
                       <time>{when}</time>
                     </div>
                     <strong className={`crm-quick-history-title${isCancelled ? " is-cancelled" : ""}`}>{place}</strong>
@@ -371,50 +511,83 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                       <p className="crm-quick-history-body">{visitLocation.address}</p>
                     )}
                     {visit.note && <p className="crm-quick-history-body">{visit.note}</p>}
-                    {(canNavigate || visit.status === "PENDING" || isCancelled) && (
-                      <div className="crm-quick-history-actions">
-                        {canNavigate && !isCancelled && (
-                          <Directions
-                            className="crm-quick-history-directions"
-                            label="네이버 길찾기"
-                            location={visitLocation}
-                            title={visitLocation?.address || "약속 장소 네이버 길찾기"}
-                          />
-                        )}
-                        {visit.status === "PENDING" && (
+                    <div className="crm-quick-history-actions">
+                      {canNavigate && !isCancelled && (
+                        <Directions
+                          className="crm-quick-history-directions"
+                          label="네이버 길찾기"
+                          location={visitLocation}
+                          title={visitLocation?.address || "약속 장소 네이버 길찾기"}
+                        />
+                      )}
+                      {visit.status === "PENDING" && (
+                        <button
+                          type="button"
+                          className="crm-quick-history-cancel"
+                          disabled={busy || actionBusyId === visit.id}
+                          onClick={() => handleVisitStatusAction(visit, "CANCEL")}
+                        >
+                          {actionBusyId === visit.id ? "처리 중…" : "약속 취소"}
+                        </button>
+                      )}
+                      {isCancelled && (
+                        <button
+                          type="button"
+                          className="crm-quick-history-restore"
+                          disabled={busy || actionBusyId === visit.id}
+                          onClick={() => handleVisitStatusAction(visit, "PENDING")}
+                        >
+                          {actionBusyId === visit.id ? "처리 중…" : "다시 예정으로"}
+                        </button>
+                      )}
+                      {!confirmingDelete ? (
+                        <button
+                          type="button"
+                          className="crm-quick-history-delete"
+                          disabled={busy || actionBusyId === visit.id}
+                          onClick={() => setConfirmDeleteId(visit.id)}
+                        >
+                          약속 삭제
+                        </button>
+                      ) : (
+                        <>
                           <button
                             type="button"
                             className="crm-quick-history-cancel"
                             disabled={busy || actionBusyId === visit.id}
-                            onClick={() => handleVisitStatusAction(visit, "CANCEL")}
+                            onClick={() => handleVisitStatusAction(visit, "ARCHIVE")}
                           >
-                            {actionBusyId === visit.id ? "처리 중…" : "약속 취소"}
+                            {actionBusyId === visit.id ? "삭제 중…" : "삭제 확인"}
                           </button>
-                        )}
-                        {isCancelled && (
                           <button
                             type="button"
                             className="crm-quick-history-restore"
                             disabled={busy || actionBusyId === visit.id}
-                            onClick={() => handleVisitStatusAction(visit, "PENDING")}
+                            onClick={() => setConfirmDeleteId(null)}
                           >
-                            {actionBusyId === visit.id ? "처리 중…" : "다시 예정으로"}
+                            취소
                           </button>
-                        )}
-                      </div>
-                    )}
+                        </>
+                      )}
+                    </div>
                   </>
                 );
               }}
             />
           </div>
           <footer className="customer-ref-modal-footer">
-            <span>약속 일정은 내 업무 · 주변 고객 지도에도 연동됩니다.</span>
+            <span>약속 일정·장소는 캘린더·내 업무·주변 고객 지도·구글 캘린더에 연동됩니다.</span>
             <button type="button" disabled={busy} onClick={onClose}>
               취소
             </button>
             <button type="submit" className="customer-ref-primary" disabled={busy || !dueDate}>
-              {busy ? "저장 중…" : "약속 저장"}
+              {busyPhase === "syncing"
+                ? "구글 캘린더 동기화 중…"
+                : busy
+                  ? "저장 중…"
+                  : calendarStatus?.connected && syncToGoogle
+                    ? "캘린더 등록 · 구글 동기화"
+                    : "약속 저장"}
             </button>
           </footer>
         </form>

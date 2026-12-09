@@ -1,4 +1,9 @@
 import api from "@/services/api-caller";
+import {
+  buildDefaultCustomerLocation,
+  formatAppointmentSyncMessage,
+  syncTaskWithGoogleCalendar,
+} from "./google-calendar-sync-utils";
 
 const base = "/api/v1/crm/google-calendar";
 
@@ -69,3 +74,22 @@ export function googleCalendarError(error, fallbackCode) {
   }
   return "구글 캘린더 동기화 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
 }
+
+export async function syncAppointmentTaskWithGoogle({
+  taskId,
+  action = "UPSERT",
+  status = null,
+}) {
+  return syncTaskWithGoogleCalendar({
+    taskId,
+    action,
+    status,
+    getStatus: getGoogleCalendarStatus,
+    getLinks: getGoogleCalendarLinks,
+    executeSync: executeGoogleCalendarSync,
+    errorFormatter: googleCalendarError,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  });
+}
+
+export { buildDefaultCustomerLocation, formatAppointmentSyncMessage };

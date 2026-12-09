@@ -10,6 +10,7 @@ import {
   Stack,
 } from "@mui/material";
 import { crmGet, crmPost, crmPut, crmError, crmNearbyEvents } from "@/services/crm-service";
+import { syncAppointmentTaskWithGoogle } from "@/services/google-calendar-service";
 import {
   useCrm,
   State,
@@ -355,7 +356,13 @@ export default function CrmMap() {
           location={visit.search_location.accuracy === "EXACT" ? visit.search_location : { address: visit.search_location.address, lat: null, lng: null, accuracy: "NONE" }}
           onClose={() => setVisit(null)}
           onSave={async (data) => {
-            await crmPost("/tasks", data);
+            const created = await crmPost("/tasks", data);
+            if (created?.id) {
+              await syncAppointmentTaskWithGoogle({
+                taskId: created.id,
+                action: "UPSERT",
+              });
+            }
             resource.reload();
           }}
         />

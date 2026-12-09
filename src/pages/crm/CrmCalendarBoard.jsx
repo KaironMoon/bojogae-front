@@ -28,11 +28,13 @@ import NotesRoundedIcon from "@mui/icons-material/NotesRounded";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 import { crmError, crmGet, crmPost } from "@/services/crm-service";
+import { syncAppointmentTaskWithGoogle } from "@/services/google-calendar-service";
+import { Directions } from "./CrmShared";
 import CrmCalendarEventDialog, {
   CALENDAR_KINDS,
   CALENDAR_KIND_MAP,
 } from "./CrmCalendarEventDialog";
-import { localDateTime } from "./crm-utils";
+import { hasNavigableLocation, localDateTime } from "./crm-utils";
 import "./crm-calendar-board.css";
 
 const DOW_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -109,12 +111,22 @@ function formatTimeRange(task, defaultDuration = 60) {
 
 export default function CrmCalendarBoard({
   customers = [],
+  calendarStatus = null,
   calendarConnected = false,
   autoSyncEnabled = false,
   defaultDuration = 60,
   refreshTrigger = 0,
   onMutated,
 }) {
+  const effectiveCalendarStatus = useMemo(
+    () =>
+      calendarStatus || {
+        configured: calendarConnected,
+        connected: calendarConnected,
+        auto_sync_enabled: autoSyncEnabled,
+      },
+    [calendarStatus, calendarConnected, autoSyncEnabled],
+  );
   const mobile = useMediaQuery("(max-width: 900px)");
   const todayIso = useMemo(() => seoulTodayIso(), []);
   const [view, setView] = useState("month"); // month | week | day | agenda
@@ -266,6 +278,13 @@ export default function CrmCalendarBoard({
         version: task.version,
         command: nextCommand,
       });
+      if (effectiveCalendarStatus?.connected) {
+        await syncAppointmentTaskWithGoogle({
+          taskId: task.id,
+          action: "UPSERT",
+          status: effectiveCalendarStatus,
+        });
+      }
       setDetailTask((prev) =>
         prev ? { ...prev, status: updated.status, version: updated.version } : null,
       );
@@ -286,6 +305,13 @@ export default function CrmCalendarBoard({
         version: task.version,
         command: "ARCHIVE",
       });
+      if (effectiveCalendarStatus?.connected) {
+        await syncAppointmentTaskWithGoogle({
+          taskId: task.id,
+          action: "DELETE",
+          status: effectiveCalendarStatus,
+        });
+      }
       setDetailTask(null);
       setLocalRev((r) => r + 1);
       onMutated?.();
@@ -529,6 +555,7 @@ export default function CrmCalendarBoard({
                             type="button"
                             className={`gcal-event-pill${isAllDay ? " is-allday" : " is-timed"}${ev.status === "DONE" ? " is-done" : ""}`}
                             style={{ "--ev-color": color }}
+                            title={`${ev.title}${ev.location?.address ? ` · ${ev.location.address}` : ""}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               setDetailTask(ev);
@@ -694,6 +721,19 @@ export default function CrmCalendarBoard({
                                 {formatTimeRange(ev, defaultDuration)}
                                 {ev.customer_id && ev.customer_name ? ` · ${ev.customer_name}` : ""}
                               </div>
+                              {ev.location?.address && (
+                                <div
+                                  style={{
+                                    fontSize: 10,
+                                    opacity: 0.9,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                >
+                                  📍 {ev.location.address}
+                                </div>
+                              )}
                             </div>
                           );
                         })}
@@ -751,6 +791,11 @@ export default function CrmCalendarBoard({
                                   variant="outlined"
                                   label={ev.customer_id ? ev.customer_name : "일반 일정"}
                                 />
+                                {ev.location?.address && (
+                                  <Typography variant="caption" color="text.secondary">
+                                    📍 {ev.location.address}
+                                  </Typography>
+                                )}
                               </Stack>
                               {ev.google_calendar_linked && (
                                 <Chip
@@ -857,9 +902,14 @@ export default function CrmCalendarBoard({
                 </Typography>
               </Stack>
               {detailTask.location?.address && (
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                   <LocationOnOutlinedIcon fontSize="small" color="action" />
-                  <Typography variant="body2">{detailTask.location.address}</Typography>
+                  <Typography variant="body2" sx={{ flex: 1 }}>
+                    {detailTask.location.address}
+                  </Typography>
+                  {hasNavigableLocation(detailTask.location) && (
+                    <Directions label="길찾기" location={detailTask.location} />
+                  )}
                 </Stack>
               )}
               {detailTask.note && (
@@ -934,6 +984,7 @@ export default function CrmCalendarBoard({
         defaultTime={editorState?.defaultTime || ""}
         defaultDuration={defaultDuration}
         customers={customers}
+        calendarStatus={effectiveCalendarStatus}
         calendarConnected={calendarConnected}
         autoSyncEnabled={autoSyncEnabled}
         onClose={() => setEditorState(null)}
