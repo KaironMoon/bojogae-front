@@ -24,8 +24,10 @@ import PreviewRoundedIcon from "@mui/icons-material/PreviewRounded";
 import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
+import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { Link, useSearchParams } from "react-router-dom";
 import { crmGet } from "@/services/crm-service";
+import CrmCalendarBoard from "./CrmCalendarBoard";
 import {
   disconnectGoogleCalendar,
   executeGoogleCalendarSync,
@@ -98,6 +100,8 @@ export default function CrmGoogleCalendarPage() {
   const [preview, setPreview] = useState(null);
   const [syncing, setSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState(null);
+  const [pageTab, setPageTab] = useState("calendar");
+  const [calendarRevision, setCalendarRevision] = useState(0);
   const [bottomTab, setBottomTab] = useState("links");
   const [linkingTaskId, setLinkingTaskId] = useState(null);
 
@@ -105,19 +109,21 @@ export default function CrmGoogleCalendarPage() {
     setLoading(true);
     setError("");
     try {
-      const st = await getGoogleCalendarStatus();
+      const [st, custRes] = await Promise.all([
+        getGoogleCalendarStatus(),
+        crmGet("/customers", { page_size: 200 }).catch(() => ({ items: [] })),
+      ]);
       setStatus(st);
+      setCustomers(custRes.items || []);
       if (st.connected) {
-        const [calRes, linkRes, logRes, custRes] = await Promise.all([
+        const [calRes, linkRes, logRes] = await Promise.all([
           listGoogleCalendars().catch(() => ({ items: [] })),
           getGoogleCalendarLinks().catch(() => ({ items: [] })),
           getGoogleCalendarLogs().catch(() => ({ items: [] })),
-          crmGet("/customers", { page_size: 200 }).catch(() => ({ items: [] })),
         ]);
         setCalendars(calRes.items || []);
         setLinks(linkRes.items || []);
         setLogs(logRes.items || []);
-        setCustomers(custRes.items || []);
       } else {
         setCalendars([]);
         setLinks([]);
@@ -211,6 +217,11 @@ export default function CrmGoogleCalendarPage() {
       const res = await executeGoogleCalendarSync();
       setSyncResult(res);
       setPreview(null);
+      setCalendarRevision((r) => r + 1);
+      const s = res?.summary || {};
+      setNotice(
+        `동기화 완료: 보조개→구글 ${(s.pushed_created || 0) + (s.pushed_updated || 0) + (s.pushed_deleted || 0)}건 · 구글→보조개 ${(s.pulled_created || 0) + (s.pulled_updated || 0) + (s.pulled_deleted || 0)}건`,
+      );
       await loadAll();
     } catch (e) {
       setError(googleCalendarError(e));
@@ -255,17 +266,16 @@ export default function CrmGoogleCalendarPage() {
           <div>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
               <Typography variant="h5" fontWeight={900}>
-                구글 캘린더 양방향 동기화
+                구글 캘린더
               </Typography>
               {status?.connected ? (
-                <Chip size="small" color="success" label="캘린더 연동됨" sx={{ fontWeight: 800 }} />
+                <Chip size="small" color="success" label={`연동됨 · ${status.google_email}`} sx={{ fontWeight: 800 }} />
               ) : (
                 <Chip size="small" variant="outlined" label="미연결" sx={{ fontWeight: 700 }} />
               )}
             </Stack>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              보조개 할 일·방문 일정과 구글 캘린더를 양방향으로 동기화합니다. 고객이 지정되지 않은 구글 일정도
-              일반 일정으로 가져온 뒤 고객을 연결할 수 있습니다.
+              달력에서 일정을 클릭해 바로 등록·수정·삭제하고, 구글 캘린더와 양방향으로 동기화합니다.
             </Typography>
           </div>
         </div>
@@ -277,7 +287,7 @@ export default function CrmGoogleCalendarPage() {
             variant="outlined"
             startIcon={<ArrowBackRoundedIcon />}
           >
-            할 일·방문 일정
+            할 일 목록
           </Button>
           {status?.configured && !status?.connected && (
             <Button
@@ -329,6 +339,68 @@ export default function CrmGoogleCalendarPage() {
         </Alert>
       ) : (
         <>
+          <Box sx={{ bgcolor: "#fff", border: "1px solid #dadce0", borderRadius: "14px", px: 1.5 }}>
+            <Tabs
+              value={pageTab}
+              onChange={(_, val) => setPageTab(val)}
+              variant="scrollable"
+              scrollButtons="auto"
+            >
+              <Tab
+                value="calendar"
+                icon={<CalendarMonthRoundedIcon fontSize="small" />}
+                iconPosition="start"
+                label="달력 보기 (일정 등록·수정·삭제)"
+                sx={{ fontWeight: 800 }}
+              />
+              <Tab
+                value="settings"
+                icon={<SettingsRoundedIcon fontSize="small" />}
+                iconPosition="start"
+                label="구글 연동 설정 · 미리보기 · 이력"
+                sx={{ fontWeight: 800 }}
+              />
+            </Tabs>
+          </Box>
+
+          {pageTab === "calendar" && (
+            <>
+              {!status?.connected && status?.configured && (
+                <Alert
+                  severity="info"
+                  action={
+                    <Button
+                      color="inherit"
+                      size="small"
+                      variant="outlined"
+                      onClick={() => {
+                        window.location.href = googleCalendarConnectUrl();
+                      }}
+                    >
+                      Google 캘린더 연결하기
+                    </Button>
+                  }
+                >
+                  Google 캘린더를 연결하면 이 달력에 등록·수정한 일정이 내 구글 캘린더와 양방향으로 동기화됩니다.
+                </Alert>
+              )}
+              <CrmCalendarBoard
+                customers={customers}
+                calendarConnected={Boolean(status?.connected)}
+                autoSyncEnabled={Boolean(status?.auto_sync_enabled)}
+                defaultDuration={status?.default_event_duration_minutes || 60}
+                refreshTrigger={calendarRevision}
+                onMutated={() => {
+                  if (status?.connected) {
+                    loadAll();
+                  }
+                }}
+              />
+            </>
+          )}
+
+          {pageTab === "settings" && (
+            <>
           <div className="gcal-two-col">
             {/* Connection & Target Calendar Card */}
             <section className="gcal-card">
@@ -837,6 +909,8 @@ export default function CrmGoogleCalendarPage() {
                 </div>
               )}
             </section>
+          )}
+            </>
           )}
         </>
       )}

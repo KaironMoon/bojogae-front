@@ -30,6 +30,7 @@ const payload = (form) => ({
   note: form.note,
   due_date: form.due_date,
   due_at: form.time ? `${form.due_date}T${form.time}:00+09:00` : null,
+  duration_minutes: form.time ? form.duration_minutes || null : null,
   status: form.status,
   location: form.location || emptyLocation(),
 });

@@ -64,7 +64,7 @@ export default function TaskReference({ vm }) {
               <span>
                 {vm.calendarStatus?.connected
                   ? "구글 캘린더 · 연동됨"
-                  : "구글 캘린더 동기화"}
+                  : "달력 보기 · 구글 캘린더"}
               </span>
             </Link>
 
