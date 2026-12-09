@@ -183,7 +183,10 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
     if (busy || !dueDate) return;
     setBusy(true);
     setError("");
-    const trimmedAddr = (location?.address || "").trim();
+    const effectiveLocation = hasNavigableLocation(location)
+      ? location
+      : customer?.location || emptyLocation();
+    const trimmedAddr = (effectiveLocation?.address || "").trim();
     const firstNoteLine = note.trim().split(/\r?\n/)[0]?.trim() || "";
     const title = trimmedAddr
       ? `방문 약속 · ${trimmedAddr.slice(0, 60)}`
@@ -201,7 +204,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
         due_date: dueDate,
         due_at: dueTime ? `${dueDate}T${dueTime}:00+09:00` : null,
         status: "PENDING",
-        location: location || emptyLocation(),
+        location: effectiveLocation || emptyLocation(),
       });
       onSaved?.(`${customer.name}님 약속을 등록했습니다.`);
     } catch (e) {
@@ -320,8 +323,11 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
                 const when = visit.due_at
                   ? dateTime(visit.due_at)
                   : visit.due_date || "일시 미확인";
-                const place = visit.location?.address || visit.title || "방문 약속";
-                const canNavigate = hasNavigableLocation(visit.location);
+                const visitLocation = hasNavigableLocation(visit.location)
+                  ? visit.location
+                  : customer?.location || emptyLocation();
+                const place = visitLocation?.address || visit.title || "방문 약속";
+                const canNavigate = hasNavigableLocation(visitLocation);
                 return (
                   <>
                     <div className="crm-quick-history-meta">
@@ -331,8 +337,8 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
                       <time>{when}</time>
                     </div>
                     <strong className="crm-quick-history-title">{place}</strong>
-                    {visit.location?.address && visit.location.address !== place && (
-                      <p className="crm-quick-history-body">{visit.location.address}</p>
+                    {visitLocation?.address && visitLocation.address !== place && (
+                      <p className="crm-quick-history-body">{visitLocation.address}</p>
                     )}
                     {visit.note && <p className="crm-quick-history-body">{visit.note}</p>}
                     {canNavigate && (
@@ -340,8 +346,8 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
                         <Directions
                           className="crm-quick-history-directions"
                           label="네이버 길찾기"
-                          location={visit.location}
-                          title={visit.location?.address || "약속 장소 네이버 길찾기"}
+                          location={visitLocation}
+                          title={visitLocation?.address || "약속 장소 네이버 길찾기"}
                         />
                       </div>
                     )}

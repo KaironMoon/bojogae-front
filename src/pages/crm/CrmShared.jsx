@@ -538,6 +538,16 @@ export function Attachments({ customerId, contractId, disabled = false }) {
     </Panel>
   );
 }
+function pickLocationFields(loc) {
+  if (!loc) return null;
+  return {
+    address: String(loc.address || ""),
+    lat: loc.lat ?? null,
+    lng: loc.lng ?? null,
+    accuracy: loc.accuracy || "NONE",
+  };
+}
+
 export function Directions({
   location,
   origin,
@@ -568,15 +578,22 @@ export function Directions({
     if (!open || (hasLocation(addressOnly) && addressOnly.accuracy === "EXACT") || !addressOnly?.address?.trim()) return;
     let active = true;
     setLinkError("");
-    crmPost("/maps/geocode", { query: addressOnly.address }).then((result) => {
+    crmPost("/maps/search", { query: addressOnly.address.trim() }).then((result) => {
       if (!active) return;
-      if (result.items[0]) setResolved({ key: locationKey, location: result.items[0] });
-      else if (hasLocation(addressOnly)) setResolved({ key: locationKey, location: addressOnly });
-      else setLinkError("주소를 찾지 못했습니다. 고객 주소를 확인해 주세요.");
+      if (result.items[0]) {
+        setResolved({ key: locationKey, location: pickLocationFields(result.items[0]) });
+      } else if (hasLocation(addressOnly)) {
+        setResolved({ key: locationKey, location: pickLocationFields(addressOnly) });
+      } else {
+        setLinkError("주소를 찾지 못했습니다. 네이버 지도에서 직접 검색하거나 주소를 확인해 주세요.");
+      }
     }).catch((error) => {
       if (!active) return;
-      if (hasLocation(addressOnly)) setResolved({ key: locationKey, location: addressOnly });
-      else setLinkError(crmError(error));
+      if (hasLocation(addressOnly)) {
+        setResolved({ key: locationKey, location: pickLocationFields(addressOnly) });
+      } else {
+        setLinkError(crmError(error));
+      }
     });
     return () => { active = false; };
   }, [open, locationKey]);
@@ -587,8 +604,8 @@ export function Directions({
     setWebLink("");
     setLinkError("");
     crmPost("/maps/navigation-link", {
-      destination: JSON.parse(destinationKey),
-      origin: originKey ? JSON.parse(originKey) : null,
+      destination: pickLocationFields(JSON.parse(destinationKey)),
+      origin: originKey ? pickLocationFields(JSON.parse(originKey)) : null,
       mode,
     })
       .then((data) => {
@@ -676,6 +693,16 @@ export function Directions({
                   </Button>
                 )}
               </>
+            )}
+            {!links && location?.address?.trim() && (
+              <Button
+                variant="outlined"
+                href={`https://map.naver.com/p/search/${encodeURIComponent(location.address.trim())}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                네이버 지도에서 주소 검색
+              </Button>
             )}
           </Stack>
         </DialogContent>

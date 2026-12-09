@@ -1,4 +1,5 @@
-import { localDateTime } from "../crm-utils";
+import { hasNavigableLocation, localDateTime } from "../crm-utils";
+import { Directions } from "../CrmShared";
 const kinds = {
   CALL: "📞 재통화",
   VISIT: "🚗 방문상담",
@@ -124,6 +125,15 @@ export default function TaskRows({ items, busy, onOpen, onAction, onCopy }) {
             </div>
           </div>
           <div className="md:col-span-1 flex items-center justify-end gap-1 pl-6 md:pl-0">
+            {t.kind === "VISIT" &&
+              (() => {
+                const visitLocation = hasNavigableLocation(t.location)
+                  ? t.location
+                  : t.customer_location || {};
+                return hasNavigableLocation(visitLocation) ? (
+                  <Directions label="길찾기" location={visitLocation} />
+                ) : null;
+              })()}
             <button
               type="button"
               onClick={() => onOpen(t)}
