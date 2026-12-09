@@ -165,10 +165,6 @@ export function CustomersPage() {
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState("");
-  const [archived, setArchived] = useState(false);
-  const [allCustomers, setAllCustomers] = useState(false);
-  const [missing, setMissing] = useState(false);
-  const [unconfirmed, setUnconfirmed] = useState(false);
   const [tag, setTag] = useState("");
   const [hasContract, setHasContract] = useState("");
   const [page, setPage] = useState(1);
@@ -199,15 +195,42 @@ export function CustomersPage() {
   const [stageError, setStageError] = useState("");
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [categoryUpdatingIds, setCategoryUpdatingIds] = useState({});
-  const [categoryAddOpen, setCategoryAddOpen] = useState(false);
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [addingCategory, setAddingCategory] = useState(false);
+  const categoryMenuRef = useRef(null);
   const planhgaPromptChecked = useRef(false);
   const duplicateAliases = useCrm("/customers/duplicate-aliases");
   const categoriesRes = useCrm("/customer-categories");
   const categoryOptions = mergeCategoryOptions(categoriesRes.data);
   const categoryCounts = categoriesRes.data?.counts || null;
+  const categoryLabel = (item) => (item === UNSET_CATEGORY_TOKEN ? "미지정" : item);
+  const categorySummaryText = selectedCategories.length === 0
+    ? "고객 구분: 전체"
+    : selectedCategories.length === 1
+      ? `고객 구분: ${categoryLabel(selectedCategories[0])}`
+      : `고객 구분: ${categoryLabel(selectedCategories[0])} 외 ${selectedCategories.length - 1}건`;
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (!categoryMenuOpen) return undefined;
+    const handlePointerDown = (event) => {
+      if (categoryMenuRef.current && !categoryMenuRef.current.contains(event.target)) {
+        setCategoryMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setCategoryMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [categoryMenuOpen]);
 
   useEffect(() => {
     let active = true;
@@ -275,18 +298,14 @@ export function CustomersPage() {
     q: search,
     sort,
     group_id: groupId || undefined,
-    include_archived: allCustomers,
     page_size: pageSize,
     stage,
-    archived,
-    missing_location: missing,
-    unconfirmed_address: unconfirmed,
     tag,
     categories: selectedCategories.length ? selectedCategories.join(",") : undefined,
     ...(hasContract !== "" ? { has_contract: hasContract } : {}),
     page,
   });
-  const selectionScope = JSON.stringify([search, stage, archived, missing, unconfirmed, tag, selectedCategories, hasContract, page, view, groupId, allCustomers, pageSize, sort]);
+  const selectionScope = JSON.stringify([search, stage, tag, selectedCategories, hasContract, page, view, groupId, pageSize, sort]);
   const selectable = resource.data?.items || [];
   const activeIds = !resource.loading && !resource.error && selection.data === resource.data && selection.scope === selectionScope
     ? selection.ids : [];
@@ -394,7 +413,7 @@ export function CustomersPage() {
     setPage(1);
   }
   async function handleAddCategory(e) {
-    e.preventDefault();
+    e?.preventDefault?.();
     const cleaned = newCategoryName.trim();
     if (!cleaned || addingCategory) return;
     setAddingCategory(true);
@@ -403,7 +422,6 @@ export function CustomersPage() {
       const res = await crmPost("/customer-categories", { name: cleaned });
       categoriesRes.setData(res);
       setNewCategoryName("");
-      setCategoryAddOpen(false);
       setActionNotice(`고객 구분 '${cleaned}'을(를) 추가했습니다.`);
     } catch (err) {
       setStageError(crmError(err));
@@ -520,8 +538,88 @@ export function CustomersPage() {
                   <Button className="customer-filter-toggle" type="button" aria-controls="customer-detailed-filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>필터 {filtersOpen ? "▲" : "▼"}</Button>
                 </div>
                 <div id="customer-detailed-filters" className="customer-detailed-filters" data-open={filtersOpen}>
+                <div className="customer-category-dropdown" ref={categoryMenuRef}>
+                  <button
+                    type="button"
+                    className={`customer-category-dropdown-trigger${selectedCategories.length ? " is-active" : ""}`}
+                    aria-haspopup="true"
+                    aria-expanded={categoryMenuOpen}
+                    aria-label="고객 구분 필터"
+                    onClick={() => setCategoryMenuOpen((v) => !v)}
+                  >
+                    <span className="customer-category-dropdown-label">{categorySummaryText}</span>
+                    <span className="customer-category-dropdown-caret" aria-hidden="true">{categoryMenuOpen ? "▴" : "▾"}</span>
+                  </button>
+                  {categoryMenuOpen && (
+                    <div className="customer-category-dropdown-menu" role="group" aria-label="고객 구분 체크박스 목록">
+                      <div className="customer-category-dropdown-head">
+                        <strong>고객 구분 선택</strong>
+                        {selectedCategories.length > 0 && (
+                          <button
+                            type="button"
+                            className="customer-category-clear-btn"
+                            onClick={() => {
+                              setSelectedCategories([]);
+                              setPage(1);
+                            }}
+                          >
+                            전체 해제 ({selectedCategories.length})
+                          </button>
+                        )}
+                      </div>
+                      <div className="customer-category-dropdown-list">
+                        {[...categoryOptions, UNSET_CATEGORY_TOKEN].map((item) => {
+                          const isUnset = item === UNSET_CATEGORY_TOKEN;
+                          const label = isUnset ? "미지정" : item;
+                          const tone = isUnset ? "muted" : categoryTone(item);
+                          const checked = selectedCategories.includes(item);
+                          const count = categoryCounts ? (categoryCounts[item] ?? 0) : null;
+                          return (
+                            <label
+                              key={item}
+                              className={`customer-category-dropdown-option${checked ? " is-checked" : ""}`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleCategoryFilter(item)}
+                              />
+                              <span className={`crm-customer-category-pill crm-customer-category--${tone}`}>
+                                {label}
+                              </span>
+                              {count !== null && <small>{count}</small>}
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <div className="customer-category-dropdown-footer">
+                        <input
+                          type="text"
+                          maxLength={40}
+                          value={newCategoryName}
+                          onChange={(e) => setNewCategoryName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              handleAddCategory();
+                            }
+                          }}
+                          placeholder="새 구분 추가 (예: VIP)"
+                          aria-label="새 고객 구분명"
+                        />
+                        <button
+                          type="button"
+                          className="customer-category-inline-save"
+                          disabled={addingCategory || !newCategoryName.trim()}
+                          onClick={() => handleAddCategory()}
+                        >
+                          {addingCategory ? "추가 중…" : "추가"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
                 <CustomerField id=":r1ec:" inputProps={{ "aria-label": "상담 단계" }} SelectProps={{ displayEmpty: true }} value={stage} options={{ "": "상담 단계: 전체", ...STAGES }} onChange={v => { setStage(v); setPage(1); }} />
-                <CustomerField id=":r1ee:" inputProps={{ "aria-label": "보기" }} value={allCustomers ? "ALL" : archived ? "ARCHIVED" : missing ? "MISSING" : unconfirmed ? "UNCONFIRMED" : "ACTIVE"} options={{ ACTIVE: "보기: 관리 고객", ARCHIVED: "보관된 고객", ALL: "전체 고객", MISSING: "위치 미등록", UNCONFIRMED: "미확정 주소만 보기" }} onChange={v => { setAllCustomers(v === "ALL"); setArchived(v === "ARCHIVED"); setMissing(v === "MISSING"); setUnconfirmed(v === "UNCONFIRMED"); setPage(1); }} />
                 <CustomerField id=":r1eg:" inputProps={{ "aria-label": "태그" }} placeholder="#태그 (예: 현대홈쇼핑, 지점장)" value={tag} onChange={v => { setTag(v); setPage(1); }} />
                 <CustomerField id=":r1eh:" inputProps={{ "aria-label": "계약 보유" }} SelectProps={{ displayEmpty: true }} value={hasContract} options={{ "": "계약 보유: 전체", true: "계약 보유 (1건 이상)", false: "미보유 (0건)" }} onChange={v => { setHasContract(v); setPage(1); }} />
                 </div>
@@ -539,70 +637,6 @@ export function CustomersPage() {
               {groups.error && <Alert severity="warning">{groups.error}</Alert>}
             </section>
           </div>
-          <section className="customer-category-filter-bar" aria-label="고객 구분 필터">
-            <div className="customer-category-filter-head">
-              <strong>고객 구분</strong>
-              <div className="customer-category-filter-tools">
-                {selectedCategories.length > 0 && (
-                  <button
-                    type="button"
-                    className="customer-category-clear-btn"
-                    onClick={() => {
-                      setSelectedCategories([]);
-                      setPage(1);
-                    }}
-                  >
-                    전체 해제 ({selectedCategories.length})
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="customer-category-add-toggle"
-                  onClick={() => setCategoryAddOpen((v) => !v)}
-                >
-                  {categoryAddOpen ? "닫기" : "+ 구분 추가"}
-                </button>
-              </div>
-            </div>
-            <div className="customer-category-checks">
-              {[...categoryOptions, UNSET_CATEGORY_TOKEN].map((item) => {
-                const isUnset = item === UNSET_CATEGORY_TOKEN;
-                const label = isUnset ? "미지정" : item;
-                const tone = isUnset ? "muted" : categoryTone(item);
-                const checked = selectedCategories.includes(item);
-                const count = categoryCounts ? (categoryCounts[item] ?? 0) : null;
-                return (
-                  <label
-                    key={item}
-                    className={`customer-category-check customer-category-check--${tone}${checked ? " is-checked" : ""}`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleCategoryFilter(item)}
-                    />
-                    <span>{label}</span>
-                    {count !== null && <small>{count}</small>}
-                  </label>
-                );
-              })}
-            </div>
-            {categoryAddOpen && (
-              <form className="customer-category-add-form" onSubmit={handleAddCategory}>
-                <input
-                  type="text"
-                  maxLength={40}
-                  value={newCategoryName}
-                  onChange={(e) => setNewCategoryName(e.target.value)}
-                  placeholder="새 구분명 입력 (예: VIP, 법인, 온라인)"
-                  aria-label="새 고객 구분명"
-                />
-                <Button type="submit" size="small" variant="contained" disabled={addingCategory || !newCategoryName.trim()}>
-                  {addingCategory ? "추가 중…" : "추가"}
-                </Button>
-              </form>
-            )}
-          </section>
           <div className="customer-list-toolbar">
             <CustomerPageSize value={pageSize} onChange={v => { setPageSize(v); setPage(1); clearSelection(); }} />
             <div className="crm-customer-density"><ToggleButtonGroup exclusive size="small" value={cards ? "cards" : "table"} aria-label="리스트 뷰 전환" onChange={(_, v) => { if (v) setDensity(v); }}>
