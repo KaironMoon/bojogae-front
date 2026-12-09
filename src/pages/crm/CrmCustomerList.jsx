@@ -6,6 +6,7 @@ import Icon from "./ContractDesignIcon";
 import { Directions } from "./CrmShared";
 import { customerAddressDisplay } from "./customer-address-display";
 import { METHODS, RESULTS, STAGES, formatPhone, hasNavigableLocation, localDateTime } from "./crm-utils";
+import { categoryTone, mergeCategoryOptions } from "./customer-category-utils";
 import { customerSortState, nextCustomerSort, residentPrefix } from "./customer-group-options";
 import { hasMedicalInfo } from "./CrmCustomerQuickActions";
 
@@ -97,6 +98,11 @@ const SORT_TITLES = {
     desc: "주민번호 내림차순 정렬 중 (클릭 시 오름차순)",
     idle: "주민번호 오름차순으로 정렬",
   },
+  category: {
+    asc: "고객 구분 가나다순 정렬 중 (클릭 시 역순)",
+    desc: "고객 구분 역순 정렬 중 (클릭 시 가나다순)",
+    idle: "고객 구분 가나다순으로 정렬",
+  },
 };
 
 function SortHeaderButton({ field, label, sort, onSort }) {
@@ -119,7 +125,20 @@ function SortHeaderButton({ field, label, sort, onSort }) {
   );
 }
 
-function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, onQuickAction, onStageChange, stageUpdatingIds, canInsurerRegister }) {
+function CustomerListEntry({
+  customer: c,
+  cards,
+  checked,
+  selection,
+  onDetails,
+  onQuickAction,
+  onStageChange,
+  stageUpdatingIds,
+  categoryOptions = [],
+  onCategoryChange,
+  categoryUpdatingIds,
+  canInsurerRegister,
+}) {
   const address = customerAddressDisplay(c);
   const prefix = residentPrefix(c.resident_number);
   const [copyStatus, setCopyStatus] = useState("");
@@ -132,6 +151,28 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
   const checkbox = <Checkbox size="small" checked={checked} onChange={e => selection.change(c.id, e.target.checked, e.nativeEvent.shiftKey)} inputProps={{ "aria-label": `${c.name} 고객 선택` }} />;
   const name = <Link className="customer-list-name" to={`/crm/customers/${c.id}`} onClick={detail}>{c.name}</Link>;
   const notes = c.alias ? <small>{c.alias}</small> : null;
+  const currentCategory = String(c.customer_category || "").trim();
+  const mergedCategoryOptions = mergeCategoryOptions({ defaults: categoryOptions }, currentCategory);
+  const categoryToneName = categoryTone(currentCategory);
+  const categoryControl = !c.archived && onCategoryChange ? (
+    <select
+      className={`crm-customer-category-select crm-customer-category--${categoryToneName}`}
+      aria-label={`${c.name} 고객 구분`}
+      value={currentCategory}
+      disabled={Boolean(categoryUpdatingIds?.[c.id])}
+      onClick={(e) => e.stopPropagation()}
+      onChange={(e) => onCategoryChange(c, e.target.value)}
+    >
+      <option value="">미지정</option>
+      {mergedCategoryOptions.map((option) => (
+        <option key={option} value={option}>{option}</option>
+      ))}
+    </select>
+  ) : (
+    <span className={`crm-customer-category-pill crm-customer-category--${categoryToneName}`}>
+      {currentCategory || "미지정"}
+    </span>
+  );
   const rrn = prefix ? <span className="customer-list-rrn">{prefix}</span> : null;
   const stage = !c.archived && onStageChange ? (
     <select
@@ -220,12 +261,12 @@ function CustomerListEntry({ customer: c, cards, checked, selection, onDetails, 
   </div>;
   const row = { ...selection.row(c.id), "data-selected": checked || undefined };
   if (cards) return <article className="customer-list-card" {...row}>
-    <div className="customer-list-card-heading"><div>{checkbox}{name}{rrn}</div><div>{stage}{contracts}{stopBadge}</div></div>
+    <div className="customer-list-card-heading"><div>{checkbox}{name}{categoryControl}{rrn}</div><div>{stage}{contracts}{stopBadge}</div></div>
     <div className="customer-list-card-body">{contact}{notes}{latestConsultation}</div>
     <div className="customer-list-card-footer">{dates}{actions}</div>
   </article>;
   return <tr {...row}>
-    <td>{checkbox}</td><td>{name}{notes}</td><td>{rrn ?? "—"}</td><td>{contact}</td>
+    <td>{checkbox}</td><td>{name}{notes}</td><td>{categoryControl}</td><td>{rrn ?? "—"}</td><td>{contact}</td>
     <td><div className="customer-list-stage-cell"><div className="customer-list-badges">{stage}{contracts}{stopBadge}</div></div></td><td>{latestConsultation}</td><td>{dates}</td><td>{actions}</td>
   </tr>;
 }
@@ -234,7 +275,9 @@ export default function CrmCustomerList({ cards, customers, sort = "created_desc
   const rows = customers.map(customer => <CustomerListEntry key={customer.id} customer={customer} cards={cards}
     checked={entry.selectedIds.has(customer.id)} onDetails={() => entry.onDetails(customer)}
     onQuickAction={entry.onQuickAction} onStageChange={entry.onStageChange}
-    stageUpdatingIds={entry.stageUpdatingIds} selection={entry.selection}
+    stageUpdatingIds={entry.stageUpdatingIds}
+    categoryOptions={entry.categoryOptions} onCategoryChange={entry.onCategoryChange}
+    categoryUpdatingIds={entry.categoryUpdatingIds} selection={entry.selection}
     canInsurerRegister={entry.canInsurerRegister} />);
   const dateHeaderAriaSort = sort === "updated_desc" || sort === "created_desc"
     ? "descending"
@@ -248,6 +291,7 @@ export default function CrmCustomerList({ cards, customers, sort = "created_desc
         <SortHeaderButton field="created" label="등록일" sort={sort} onSort={onSort} />
         <SortHeaderButton field="updated" label="수정일" sort={sort} onSort={onSort} />
         <SortHeaderButton field="name" label="고객명" sort={sort} onSort={onSort} />
+        <SortHeaderButton field="category" label="구분" sort={sort} onSort={onSort} />
         <SortHeaderButton field="rrn" label="주민번호" sort={sort} onSort={onSort} />
       </div>
       <div className="customer-list-cards">{rows}</div>
@@ -261,6 +305,9 @@ export default function CrmCustomerList({ cards, customers, sort = "created_desc
           <SortHeaderButton field="name" label="고객명" sort={sort} onSort={onSort} />
           <span className="customer-th-sub">· 별칭</span>
         </span>
+      </th>
+      <th scope="col" aria-sort={sort === "category_asc" ? "ascending" : sort === "category_desc" ? "descending" : "none"}>
+        <SortHeaderButton field="category" label="구분" sort={sort} onSort={onSort} />
       </th>
       <th scope="col" aria-sort={sort === "rrn_asc" ? "ascending" : sort === "rrn_desc" ? "descending" : "none"}>
         <SortHeaderButton field="rrn" label="주민번호" sort={sort} onSort={onSort} />

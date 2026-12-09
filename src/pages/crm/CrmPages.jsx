@@ -15,6 +15,7 @@ import { useCustomerSelection } from "./use-customer-selection";
 import useMediaQuery from "@mui/material/useMediaQuery";
 /* eslint-disable react/prop-types */
 import { CustomerDesignDrawer, CustomerConsultationTimeline, CustomerContractPreview, PlanHgaConsultationSyncBadge } from "./CrmCustomerDesign";
+import { UNSET_CATEGORY_TOKEN, categoryTone, mergeCategoryOptions } from "./customer-category-utils";
 import {
   DesignRequestDialog,
   MEDICATION_OPTIONS,
@@ -196,8 +197,16 @@ export function CustomersPage() {
   const [privacyDashboardOpen, setPrivacyDashboardOpen] = useState(false);
   const [stageUpdatingIds, setStageUpdatingIds] = useState({});
   const [stageError, setStageError] = useState("");
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [categoryUpdatingIds, setCategoryUpdatingIds] = useState({});
+  const [categoryAddOpen, setCategoryAddOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [addingCategory, setAddingCategory] = useState(false);
   const planhgaPromptChecked = useRef(false);
   const duplicateAliases = useCrm("/customers/duplicate-aliases");
+  const categoriesRes = useCrm("/customer-categories");
+  const categoryOptions = mergeCategoryOptions(categoriesRes.data);
+  const categoryCounts = categoriesRes.data?.counts || null;
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -273,10 +282,11 @@ export function CustomersPage() {
     missing_location: missing,
     unconfirmed_address: unconfirmed,
     tag,
+    categories: selectedCategories.length ? selectedCategories.join(",") : undefined,
     ...(hasContract !== "" ? { has_contract: hasContract } : {}),
     page,
   });
-  const selectionScope = JSON.stringify([search, stage, archived, missing, unconfirmed, tag, hasContract, page, view, groupId, allCustomers, pageSize, sort]);
+  const selectionScope = JSON.stringify([search, stage, archived, missing, unconfirmed, tag, selectedCategories, hasContract, page, view, groupId, allCustomers, pageSize, sort]);
   const selectable = resource.data?.items || [];
   const activeIds = !resource.loading && !resource.error && selection.data === resource.data && selection.scope === selectionScope
     ? selection.ids : [];
@@ -327,6 +337,80 @@ export function CustomersPage() {
       });
     }
   }
+  async function handleCategoryChange(customer, nextCategory) {
+    if (!customer || categoryUpdatingIds[customer.id]) return;
+    const normalized = String(nextCategory || "").trim();
+    if (normalized === String(customer.customer_category || "").trim()) return;
+    setCategoryUpdatingIds((prev) => ({ ...prev, [customer.id]: true }));
+    setStageError("");
+    try {
+      const updated = await crmPut(`/customers/${customer.id}/category`, {
+        customer_category: normalized,
+        version: customer.version,
+      });
+      if (selectedCategories.length) {
+        resource.reload();
+      } else {
+        resource.setData((prev) => {
+          if (!prev?.items) return prev;
+          return {
+            ...prev,
+            items: prev.items.map((item) =>
+              item.id === customer.id
+                ? {
+                    ...item,
+                    customer_category: updated.customer_category ?? normalized,
+                    version: updated.version ?? item.version,
+                    updated_at: updated.updated_at ?? item.updated_at,
+                  }
+                : item,
+            ),
+          };
+        });
+      }
+      categoriesRes.reload();
+      setActionNotice(
+        normalized
+          ? `${customer.name}님 고객 구분을 '${normalized}'(으)로 변경했습니다.`
+          : `${customer.name}님 고객 구분을 '미지정'으로 변경했습니다.`,
+      );
+    } catch (e) {
+      setStageError(crmError(e));
+      if (e?.response?.status === 409) {
+        resource.reload();
+      }
+    } finally {
+      setCategoryUpdatingIds((prev) => {
+        const next = { ...prev };
+        delete next[customer.id];
+        return next;
+      });
+    }
+  }
+  function toggleCategoryFilter(value) {
+    setSelectedCategories((prev) =>
+      prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value],
+    );
+    setPage(1);
+  }
+  async function handleAddCategory(e) {
+    e.preventDefault();
+    const cleaned = newCategoryName.trim();
+    if (!cleaned || addingCategory) return;
+    setAddingCategory(true);
+    setStageError("");
+    try {
+      const res = await crmPost("/customer-categories", { name: cleaned });
+      categoriesRes.setData(res);
+      setNewCategoryName("");
+      setCategoryAddOpen(false);
+      setActionNotice(`고객 구분 '${cleaned}'을(를) 추가했습니다.`);
+    } catch (err) {
+      setStageError(crmError(err));
+    } finally {
+      setAddingCategory(false);
+    }
+  }
   function selectCustomers(ids) {
     setSelection({ data: resource.data, scope: selectionScope, ids });
   }
@@ -348,6 +432,7 @@ export function CustomersPage() {
     setPage(1);
     setActionNotice(`${count}명의 고객을 등록했습니다.`);
     resource.reload();
+    categoriesRes.reload();
     duplicateAliases.reload();
   }
   return (
@@ -454,6 +539,70 @@ export function CustomersPage() {
               {groups.error && <Alert severity="warning">{groups.error}</Alert>}
             </section>
           </div>
+          <section className="customer-category-filter-bar" aria-label="고객 구분 필터">
+            <div className="customer-category-filter-head">
+              <strong>고객 구분</strong>
+              <div className="customer-category-filter-tools">
+                {selectedCategories.length > 0 && (
+                  <button
+                    type="button"
+                    className="customer-category-clear-btn"
+                    onClick={() => {
+                      setSelectedCategories([]);
+                      setPage(1);
+                    }}
+                  >
+                    전체 해제 ({selectedCategories.length})
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="customer-category-add-toggle"
+                  onClick={() => setCategoryAddOpen((v) => !v)}
+                >
+                  {categoryAddOpen ? "닫기" : "+ 구분 추가"}
+                </button>
+              </div>
+            </div>
+            <div className="customer-category-checks">
+              {[...categoryOptions, UNSET_CATEGORY_TOKEN].map((item) => {
+                const isUnset = item === UNSET_CATEGORY_TOKEN;
+                const label = isUnset ? "미지정" : item;
+                const tone = isUnset ? "muted" : categoryTone(item);
+                const checked = selectedCategories.includes(item);
+                const count = categoryCounts ? (categoryCounts[item] ?? 0) : null;
+                return (
+                  <label
+                    key={item}
+                    className={`customer-category-check customer-category-check--${tone}${checked ? " is-checked" : ""}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleCategoryFilter(item)}
+                    />
+                    <span>{label}</span>
+                    {count !== null && <small>{count}</small>}
+                  </label>
+                );
+              })}
+            </div>
+            {categoryAddOpen && (
+              <form className="customer-category-add-form" onSubmit={handleAddCategory}>
+                <input
+                  type="text"
+                  maxLength={40}
+                  value={newCategoryName}
+                  onChange={(e) => setNewCategoryName(e.target.value)}
+                  placeholder="새 구분명 입력 (예: VIP, 법인, 온라인)"
+                  aria-label="새 고객 구분명"
+                />
+                <Button type="submit" size="small" variant="contained" disabled={addingCategory || !newCategoryName.trim()}>
+                  {addingCategory ? "추가 중…" : "추가"}
+                </Button>
+              </form>
+            )}
+          </section>
           <div className="customer-list-toolbar">
             <CustomerPageSize value={pageSize} onChange={v => { setPageSize(v); setPage(1); clearSelection(); }} />
             <div className="crm-customer-density"><ToggleButtonGroup exclusive size="small" value={cards ? "cards" : "table"} aria-label="리스트 뷰 전환" onChange={(_, v) => { if (v) setDensity(v); }}>
@@ -479,7 +628,22 @@ export function CustomersPage() {
             </div>
             {!!selected.length && <div className="customer-selection-tray" aria-label="선택한 고객" tabIndex={0}>{selected.map(c => <button type="button" key={c.id} aria-label={`${c.name} 선택 해제`} onClick={() => selectCustomers(activeIds.filter(id => id !== c.id))}>{c.name} ×</button>)}</div>}
           </div>
-          <CrmCustomerList cards={cards} customers={selectable} sort={sort} onSort={v => { setSort(v); setPage(1); }} selectedIds={selectedIds} selection={rowSelection} onStageChange={handleStageChange} stageUpdatingIds={stageUpdatingIds} canInsurerRegister={canUseInsurerAutomation} onDetails={setDetail} onQuickAction={(type, customer) => setQuickAction({ type, customer })} />
+          <CrmCustomerList
+            cards={cards}
+            customers={selectable}
+            sort={sort}
+            onSort={v => { setSort(v); setPage(1); }}
+            selectedIds={selectedIds}
+            selection={rowSelection}
+            onStageChange={handleStageChange}
+            stageUpdatingIds={stageUpdatingIds}
+            categoryOptions={categoryOptions}
+            onCategoryChange={handleCategoryChange}
+            categoryUpdatingIds={categoryUpdatingIds}
+            canInsurerRegister={canUseInsurerAutomation}
+            onDetails={setDetail}
+            onQuickAction={(type, customer) => setQuickAction({ type, customer })}
+          />
           {resource.data && !resource.data.items.length && <Empty />}
           <div className="crm-customer-pagination"><span>전체 {resource.data?.total || 0}명 중 {resource.data?.page_start ?? "—"} - {resource.data?.page_end ?? "—"}번째 고객 표시 (페이지당 {pageSize}명 고밀도 뷰)</span><CustomerPageSize bottom value={pageSize} onChange={v => { setPageSize(v); setPage(1); selectCustomers([]); }} /><Pages data={resource.data} onChange={setPage} /></div>
         </>
@@ -564,6 +728,7 @@ export function CustomersPage() {
         <QuickAppointmentDialog
           customer={quickAction.customer}
           onClose={() => setQuickAction(null)}
+          onChanged={() => resource.reload()}
           onSaved={(msg) => {
             setQuickAction(null);
             setActionNotice(msg);
@@ -637,7 +802,7 @@ export function CustomersPage() {
         onStatusChange={setPrivacyStatus}
       />
       <ErrorNoticeDialog message={stageError} onClose={() => setStageError("")} />
-      <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
+      <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); categoriesRes.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); categoriesRes.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
         onPrevious={resource.data?.items.indexOf(detail) > 0 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) - 1]) : undefined}
         onNext={detail && resource.data?.items.indexOf(detail) < resource.data?.items.length - 1 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) + 1]) : undefined} />
       <CrmTalkComposeDialog
@@ -707,10 +872,12 @@ function ContractCard({ contract: c }) {
     </article>
   );
 }
-function TaskCard({ task: t, onEdit, customerLocation }) {
-  const statusTone = t.status === "DONE" ? "done" : t.status === "CANCELLED" ? "muted" : t.is_overdue ? "overdue" : "pending";
+function TaskCard({ task: t, onEdit, onAction, actingId, customerLocation }) {
+  const isCancelled = t.status === "CANCELLED";
+  const statusTone = t.status === "DONE" ? "done" : isCancelled ? "muted" : t.is_overdue ? "overdue" : "pending";
   const taskHasPlace = hasNavigableLocation(t.location);
   const navLocation = taskHasPlace ? t.location : (customerLocation || t.customer_location);
+  const busy = actingId === t.id;
   return (
     <article className={`crm-detail-task-card is-${statusTone}`}>
       <div className="crm-detail-task-body">
@@ -741,7 +908,28 @@ function TaskCard({ task: t, onEdit, customerLocation }) {
         <Button size="small" variant="outlined" className="crm-detail-link-btn" onClick={() => onEdit(t)}>
           수정·처리
         </Button>
-        {((t.kind === "VISIT" && hasNavigableLocation(navLocation)) || taskHasPlace) && (
+        {onAction && t.status === "PENDING" && (
+          <Button
+            size="small"
+            variant="outlined"
+            color="error"
+            disabled={busy}
+            onClick={() => onAction(t, "CANCEL")}
+          >
+            {busy ? "처리 중…" : t.kind === "VISIT" ? "약속 취소" : "일정 취소"}
+          </Button>
+        )}
+        {onAction && isCancelled && (
+          <Button
+            size="small"
+            variant="outlined"
+            disabled={busy}
+            onClick={() => onAction(t, "REOPEN")}
+          >
+            {busy ? "처리 중…" : "다시 예정으로"}
+          </Button>
+        )}
+        {!isCancelled && ((t.kind === "VISIT" && hasNavigableLocation(navLocation)) || taskHasPlace) && (
           <Directions
             label="네이버 길찾기"
             location={navLocation}
@@ -845,6 +1033,8 @@ export function CustomerDetailPage() {
   const [editor, setEditor] = useState("");
   const [talkOpen, setTalkOpen] = useState(false);
   const [task, setTask] = useState(null);
+  const [taskActingId, setTaskActingId] = useState("");
+  const [taskActionError, setTaskActionError] = useState("");
   const [planhgaSyncVersion, setPlanHgaSyncVersion] = useState(0);
   const tabsAnchorRef = useRef(null);
   const scrolledTabKeyRef = useRef("");
@@ -898,6 +1088,19 @@ export function CustomerDetailPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [hasCustomer, scrollKey, tab, targetTab]);
 
+  const handleTaskAction = async (targetTask, command) => {
+    if (!targetTask || taskActingId) return;
+    setTaskActingId(targetTask.id);
+    setTaskActionError("");
+    try {
+      await crmPost(`/tasks/${targetTask.id}/action`, { command });
+      resource.reload();
+    } catch (e) {
+      setTaskActionError(crmError(e));
+    } finally {
+      setTaskActingId("");
+    }
+  };
   const changeTab = (nextTab) => {
     setTab(nextTab);
     if (searchParams.has("tab")) {
@@ -952,6 +1155,9 @@ export function CustomerDetailPage() {
                   <div className="crm-customer-hero-badges">
                     <span className={`crm-customer-stage crm-customer-stage--${c.stage}`}>
                       {STAGES[c.stage]}
+                    </span>
+                    <span className={`crm-customer-category-pill crm-customer-category--${categoryTone(c.customer_category)}`}>
+                      {c.customer_category || "미지정"}
                     </span>
                     {c.do_not_contact && (
                       <span className="crm-customer-stop">연락 중단 요청</span>
@@ -1145,10 +1351,9 @@ export function CustomerDetailPage() {
                     }}
                   >
                     {[
+                      ["고객 구분", c.customer_category || "미지정", false],
                       ...(c.call_preference ? [["통화 가능 시간", c.call_preference, false]] : []),
                       ...(c.visit_preference ? [["방문 가능 시간", c.visit_preference, false]] : []),
-                      ["상담 참고 보험료", c.premium_note, false],
-                      ["방문 참고", c.visit_note, true],
                     ].map(([label, value, fullWidth]) => (
                       <CustomerInfoTile key={label} label={label} value={value} fullWidth={fullWidth} />
                     ))}
@@ -1312,6 +1517,8 @@ export function CustomerDetailPage() {
                           key={t.id}
                           task={t}
                           customerLocation={c.location}
+                          actingId={taskActingId}
+                          onAction={!c.archived ? handleTaskAction : undefined}
                           onEdit={(v) => {
                             setTask(v);
                             setEditor("task");
@@ -1458,6 +1665,11 @@ export function CustomerDetailPage() {
                   )}
                 </Stack>
               </div>
+              {taskActionError && (
+                <Alert severity="error" onClose={() => setTaskActionError("")} sx={{ mb: 1.5 }}>
+                  {taskActionError}
+                </Alert>
+              )}
               {c.tasks.items.length > 0 ? (
                 <div className="crm-detail-stack">
                   {c.tasks.items.map((t) => (
@@ -1465,6 +1677,8 @@ export function CustomerDetailPage() {
                       key={t.id}
                       task={t}
                       customerLocation={c.location}
+                      actingId={taskActingId}
+                      onAction={!c.archived ? handleTaskAction : undefined}
                       onEdit={(v) => {
                         setTask(v);
                         setEditor("task");

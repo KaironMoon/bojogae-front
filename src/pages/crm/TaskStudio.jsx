@@ -186,7 +186,11 @@ export default function TaskStudio() {
       setItem(null);
       setRemoving(false);
       setNotice(
-        command === "ARCHIVE" ? "일정을 삭제했습니다." : "일정을 변경했습니다.",
+        command === "ARCHIVE"
+          ? "일정을 삭제했습니다."
+          : command === "CANCEL"
+            ? "약속·일정을 취소했습니다."
+            : "일정을 변경했습니다.",
       );
     });
   const add = (keys) =>

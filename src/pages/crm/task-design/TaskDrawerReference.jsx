@@ -38,7 +38,7 @@ export default function TaskDrawerReference({ vm }) {
       <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4 bg-[#f8fafc] text-xs">
         {vm.feedback}
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button
             type="button"
             className="p-3 rounded-2xl bg-primary-soft hover:bg-emerald-100 border border-emerald-200 text-primary font-black flex flex-col items-center gap-1"
@@ -57,6 +57,27 @@ export default function TaskDrawerReference({ vm }) {
             <TemplateIcon name="calendar-arrow-up" className="w-4 h-4" />
             <span>내일로 미루기(+1일)</span>
           </button>
+          {vm.form.status !== "CANCELLED" ? (
+            <button
+              type="button"
+              className="p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[#e11d48] font-black flex flex-col items-center gap-1"
+              disabled={vm.busy}
+              onClick={() => vm.action("CANCEL")}
+            >
+              <TemplateIcon name="x" className="w-4 h-4" />
+              <span>{vm.form.kind === "VISIT" ? "약속 취소" : "일정 취소"}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[#334155] font-black flex flex-col items-center gap-1"
+              disabled={vm.busy}
+              onClick={() => vm.action("PENDING")}
+            >
+              <TemplateIcon name="calendar-arrow-up" className="w-4 h-4" />
+              <span>다시 예정으로</span>
+            </button>
+          )}
           <button
             type="button"
             className="p-3 rounded-2xl bg-sub-soft hover:bg-purple-100 border border-purple-200 text-sub font-black flex flex-col items-center gap-1"

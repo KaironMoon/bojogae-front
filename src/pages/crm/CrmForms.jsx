@@ -1,4 +1,5 @@
 import CustomerAiFill from "./CustomerAiFill";
+import CustomerCategoryField from "./CustomerCategoryField";
 import { CustomerField, CustomerModal } from "./CustomerReference";
 import { customerDefaults } from "./customer-defaults";
 /* eslint-disable react/prop-types */
@@ -319,19 +320,13 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
         value={data.location}
         onChange={(v) => set("location", v)}
       />
-      <div className="crm-customer-form-grid"><CustomerField
+      <CustomerField
         id=":rft:" label="상세주소"
         value={data.address_detail}
         onChange={(v) => set("address_detail", v)}
         placeholder="동·호수 등 상세주소"
         inputProps={{ maxLength: 500 }}
       />
-      <CustomerField
-        id=":rfu:" label="방문 참고사항"
-        value={data.visit_note}
-        onChange={(v) => set("visit_note", v)}
-        placeholder="예: 1층 카페 미팅 선호, 주차 가능"
-      /></div>
       </section><section className="crm-customer-form-section"><h3><ContractDesignIcon name="clipboard" />4. 접수·유입경로·상담단계·태그 및 메모<small>CRM 필터 연동</small></h3>
       <div className="crm-customer-form-grid crm-customer-form-three"><CustomerField
         id=":rg1:" label="접수일"
@@ -373,11 +368,11 @@ export function CustomerForm({ open = true, value, onSave, onClose, spreadsheet,
           );
         }}
       />
-      <CustomerField
-        id=":rg6:" label="상담 참고 보험료 (실제 계약금액과 별도)"
-        value={data.premium_note}
-        onChange={(v) => set("premium_note", v)}
-        placeholder="예: 월 25만원"
+      <CustomerCategoryField
+        id=":rg6:"
+        label="고객 구분"
+        value={data.customer_category}
+        onChange={(v) => set("customer_category", v)}
       /></div>
       <CustomerField
         placeholder="가족력, 기왕증(고지사항), 리모델링 희망 담보 등 상담 메모를 자유롭게 기록하세요."

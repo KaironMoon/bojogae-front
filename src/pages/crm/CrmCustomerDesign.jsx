@@ -1,5 +1,6 @@
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import { customerAddressDisplay } from "./customer-address-display";
+import CustomerCategoryField from "./CustomerCategoryField";
 import { CustomerField } from "./CustomerReference";
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
@@ -187,6 +188,10 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       setPlanHgaPushConsultation(created);
     }
   });
+  const handleVisitAction = (visit, command) => run(async () => {
+    const updated = await crmPost(`/tasks/${visit.id}/action`, { version: visit.version, command });
+    setVisits((prev) => prev.map((item) => (item.id === visit.id ? { ...item, ...updated } : item)));
+  });
   const address = data && JSON.stringify(data.location) !== JSON.stringify(savedAddress.location)
     ? { state: "pending", label: "주소 변경사항 저장 필요" }
     : customerAddressDisplay(savedAddress);
@@ -213,7 +218,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
         <section><div className="customer-popup-section-heading customer-popup-section-heading-lined"><h3><Icon name="user_check" />기본 인적사항 · 연락처 · 상담단계 수정</h3><small>수정 후 하단 [저장] 클릭</small></div><div className="crm-customer-form-grid crm-customer-identity-grid">
           <CustomerField label="고객명" required value={data.name} onChange={v => set('name', v)} /><CustomerField label="카톡대화명 (보조개톡 매칭용)" value={data.alias} inputProps={{ maxLength: 20 }} onChange={v => set('alias', v)} /><CustomerField label="연락처" value={formatPhone(data.phone)} onChange={v => set('phone', v)} /><CustomerField label="상담 단계" options={STAGES} value={data.stage} onChange={v => set('stage', v)} />
           <CustomerField label="직업 / 상해급수 메모" value={data.occupation} onChange={v => set('occupation', v)} /><CustomerField label="생년월일" placeholder="19850307" value={data.birth_raw} onChange={v => set('birth_raw', v)} />
-          <CustomerField label="주민번호 앞 7자리" placeholder="850307-1" value={data.resident_number} inputProps={{ maxLength: 8 }} onChange={v => { set('resident_number', v); set('resident_number_manual', true); }} /><CustomerField label="상담 참고 월 보험료" placeholder="예: 월 25만원" value={data.premium_note} onChange={v => set('premium_note', v)} />
+          <CustomerField label="주민번호 앞 7자리" placeholder="850307-1" value={data.resident_number} inputProps={{ maxLength: 8 }} onChange={v => { set('resident_number', v); set('resident_number_manual', true); }} /><CustomerCategoryField label="고객 구분" value={data.customer_category} disabled={customer.archived || busy} onChange={v => set('customer_category', v)} />
         </div></section>
         <section><div className="customer-popup-section-heading"><h3><Icon name="pin" />방문 주소 및 길찾기 좌표 설정</h3><span className="crm-customer-address-status" data-state={address.state}>{address.label}</span></div><LocationFields customerDesign compact value={data.location} onChange={v => set('location', v)} /><CustomerField inputProps={{ "aria-label": "상세주소", maxLength: 500 }} placeholder="동·호수 등 상세주소 입력" value={data.address_detail} onChange={v => set('address_detail', v)} /></section>
         <section><div className="customer-popup-section-heading customer-popup-section-heading-lined"><h3><Icon name="document" />고객 메모</h3><small>수정 후 하단 [저장] 클릭</small></div><CustomerField multiline minRows={3} inputProps={{ "aria-label": "고객 메모", maxLength: 5000 }} placeholder="가족력, 기왕증(고지사항), 리모델링 희망 담보 등 고객 메모를 자유롭게 기록하세요." value={data.memo} onChange={v => set('memo', v)} /></section>
@@ -265,25 +270,50 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
               {visits.map((v) => {
                 const when = v.due_at ? dateTime(v.due_at) : (v.due_date || "일시 미확인");
                 const canNavigate = hasNavigableLocation(v.location);
+                const isCancelled = v.status === "CANCELLED";
                 return (
                   <article key={v.id} className="crm-drawer-visit-item">
                     <div className="crm-quick-history-meta">
-                      <span className="crm-quick-history-pill">{TASK_STATUS[v.status] || v.status}</span>
+                      <span className={isCancelled ? "crm-quick-history-pill crm-quick-history-pill--cancelled" : "crm-quick-history-pill"}>
+                        {isCancelled ? "취소됨" : (TASK_STATUS[v.status] || v.status)}
+                      </span>
                       <time>{when}</time>
                     </div>
-                    <strong className="crm-quick-history-title">{v.title}</strong>
+                    <strong className={`crm-quick-history-title${isCancelled ? " is-cancelled" : ""}`}>{v.title}</strong>
                     {v.location?.address && (
                       <p className="crm-quick-history-body">{v.location.address}</p>
                     )}
                     {v.note && <p className="crm-quick-history-body">{v.note}</p>}
-                    {canNavigate && (
+                    {(canNavigate || v.status === "PENDING" || isCancelled) && (
                       <div className="crm-quick-history-actions">
-                        <Directions
-                          className="crm-quick-history-directions"
-                          label="네이버 길찾기"
-                          location={v.location}
-                          title={v.location?.address || "약속 장소 네이버 길찾기"}
-                        />
+                        {canNavigate && !isCancelled && (
+                          <Directions
+                            className="crm-quick-history-directions"
+                            label="네이버 길찾기"
+                            location={v.location}
+                            title={v.location?.address || "약속 장소 네이버 길찾기"}
+                          />
+                        )}
+                        {v.status === "PENDING" && !customer.archived && (
+                          <button
+                            type="button"
+                            className="crm-quick-history-cancel"
+                            disabled={busy}
+                            onClick={() => handleVisitAction(v, "CANCEL")}
+                          >
+                            약속 취소
+                          </button>
+                        )}
+                        {isCancelled && !customer.archived && (
+                          <button
+                            type="button"
+                            className="crm-quick-history-restore"
+                            disabled={busy}
+                            onClick={() => handleVisitAction(v, "PENDING")}
+                          >
+                            다시 예정으로
+                          </button>
+                        )}
                       </div>
                     )}
                   </article>

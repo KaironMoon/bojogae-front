@@ -23,7 +23,7 @@ export default function TaskRows({ items, busy, onOpen, onAction, onCopy }) {
     return (
       <div
         key={t.id}
-        className={`slim-task-row ${done ? "done-row" : ""} px-3.5 sm:px-4 py-3`}
+        className={`slim-task-row ${done || cancelled ? "done-row" : ""} px-3.5 sm:px-4 py-3`}
       >
         <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-2">
           <div className="md:col-span-1 flex items-center gap-2">
@@ -91,7 +91,7 @@ export default function TaskRows({ items, busy, onOpen, onAction, onCopy }) {
             <button
               type="button"
               onClick={() => onOpen(t)}
-              className={`block w-full text-left text-xs sm:text-[13.5px] font-black ${done ? "line-through text-[#64748b]" : "text-[#121314] hover:text-primary"} truncate`}
+              className={`block w-full text-left text-xs sm:text-[13.5px] font-black ${done || cancelled ? "line-through text-[#64748b]" : "text-[#121314] hover:text-primary"} truncate`}
             >
               {t.title}
             </button>
@@ -125,7 +125,7 @@ export default function TaskRows({ items, busy, onOpen, onAction, onCopy }) {
             </div>
           </div>
           <div className="md:col-span-1 flex items-center justify-end gap-1 pl-6 md:pl-0">
-            {t.kind === "VISIT" &&
+            {t.kind === "VISIT" && !cancelled &&
               (() => {
                 const visitLocation = hasNavigableLocation(t.location)
                   ? t.location

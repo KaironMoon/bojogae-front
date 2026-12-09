@@ -7,6 +7,8 @@ export const CUSTOMER_SORTS = {
   name_desc: "이름 역순",
   rrn_asc: "주민번호순",
   rrn_desc: "주민번호 역순",
+  category_asc: "구분순",
+  category_desc: "구분 역순",
 };
 
 /**
@@ -24,6 +26,9 @@ export function nextCustomerSort(currentSort, field) {
   }
   if (field === "rrn") {
     return currentSort === "rrn_asc" ? "rrn_desc" : "rrn_asc";
+  }
+  if (field === "category") {
+    return currentSort === "category_asc" ? "category_desc" : "category_asc";
   }
   return "created_desc";
 }
@@ -64,6 +69,15 @@ export function customerSortState(currentSort, field) {
     const direction = currentSort === "rrn_asc"
       ? "asc"
       : currentSort === "rrn_desc"
+        ? "desc"
+        : null;
+    return { active, direction, bidirectional: true };
+  }
+  if (field === "category") {
+    const active = currentSort === "category_asc" || currentSort === "category_desc";
+    const direction = currentSort === "category_asc"
+      ? "asc"
+      : currentSort === "category_desc"
         ? "desc"
         : null;
     return { active, direction, bidirectional: true };

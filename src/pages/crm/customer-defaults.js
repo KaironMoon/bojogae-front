@@ -29,6 +29,7 @@ export const customerDefaults = {
   sensitive_consent_at: null,
   sensitive_consent_note: "",
   tags: [],
+  customer_category: "",
   stage: "UNCONTACTED",
   do_not_contact: false,
 };

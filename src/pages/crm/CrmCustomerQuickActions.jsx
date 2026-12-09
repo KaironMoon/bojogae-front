@@ -142,7 +142,7 @@ function RecentHistorySection({ title, loading, emptyText, items = [], renderIte
   );
 }
 
-export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
+export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }) {
   const [dueDate, setDueDate] = useState(() => today());
   const [dueTime, setDueTime] = useState("");
   const [location, setLocation] = useState(() => ({
@@ -152,8 +152,33 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
   const [note, setNote] = useState("");
   const [recentVisits, setRecentVisits] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
+  const [actionBusyId, setActionBusyId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  async function handleVisitStatusAction(visit, command) {
+    if (!visit?.id || actionBusyId) return;
+    setActionBusyId(visit.id);
+    setError("");
+    try {
+      const updated = await crmPost(`/tasks/${visit.id}/action`, {
+        version: visit.version,
+        command,
+      });
+      setRecentVisits((prev) =>
+        prev.map((item) => (item.id === visit.id ? { ...item, ...updated } : item)),
+      );
+      onChanged?.(
+        command === "CANCEL"
+          ? `${customer.name}님 방문 약속을 취소했습니다.`
+          : `${customer.name}님 방문 약속을 다시 예정으로 변경했습니다.`,
+      );
+    } catch (e) {
+      setError(crmError(e));
+    } finally {
+      setActionBusyId(null);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -328,27 +353,54 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved }) {
                   : customer?.location || emptyLocation();
                 const place = visitLocation?.address || visit.title || "방문 약속";
                 const canNavigate = hasNavigableLocation(visitLocation);
+                const isCancelled = visit.status === "CANCELLED";
+                const statusLabel = visit.status === "DONE" ? "완료" : isCancelled ? "취소됨" : "예정";
+                const statusClass = isCancelled
+                  ? "crm-quick-history-pill crm-quick-history-pill--cancelled"
+                  : "crm-quick-history-pill";
                 return (
                   <>
                     <div className="crm-quick-history-meta">
-                      <span className="crm-quick-history-pill">
-                        {visit.status === "DONE" ? "완료" : "예정"}
+                      <span className={statusClass}>
+                        {statusLabel}
                       </span>
                       <time>{when}</time>
                     </div>
-                    <strong className="crm-quick-history-title">{place}</strong>
+                    <strong className={`crm-quick-history-title${isCancelled ? " is-cancelled" : ""}`}>{place}</strong>
                     {visitLocation?.address && visitLocation.address !== place && (
                       <p className="crm-quick-history-body">{visitLocation.address}</p>
                     )}
                     {visit.note && <p className="crm-quick-history-body">{visit.note}</p>}
-                    {canNavigate && (
+                    {(canNavigate || visit.status === "PENDING" || isCancelled) && (
                       <div className="crm-quick-history-actions">
-                        <Directions
-                          className="crm-quick-history-directions"
-                          label="네이버 길찾기"
-                          location={visitLocation}
-                          title={visitLocation?.address || "약속 장소 네이버 길찾기"}
-                        />
+                        {canNavigate && !isCancelled && (
+                          <Directions
+                            className="crm-quick-history-directions"
+                            label="네이버 길찾기"
+                            location={visitLocation}
+                            title={visitLocation?.address || "약속 장소 네이버 길찾기"}
+                          />
+                        )}
+                        {visit.status === "PENDING" && (
+                          <button
+                            type="button"
+                            className="crm-quick-history-cancel"
+                            disabled={busy || actionBusyId === visit.id}
+                            onClick={() => handleVisitStatusAction(visit, "CANCEL")}
+                          >
+                            {actionBusyId === visit.id ? "처리 중…" : "약속 취소"}
+                          </button>
+                        )}
+                        {isCancelled && (
+                          <button
+                            type="button"
+                            className="crm-quick-history-restore"
+                            disabled={busy || actionBusyId === visit.id}
+                            onClick={() => handleVisitStatusAction(visit, "PENDING")}
+                          >
+                            {actionBusyId === visit.id ? "처리 중…" : "다시 예정으로"}
+                          </button>
+                        )}
                       </div>
                     )}
                   </>
