@@ -98,6 +98,8 @@ import {
 } from "./crm-utils";
 import CrmMap from "./CrmMap";
 import CrmImport from "./CrmImport";
+import CrmContractImport from "./CrmContractImport";
+import { formatContractImportResult } from "./crm-contract-import-utils";
 import CrmCustomerGroups from "./CrmCustomerGroups";
 import { ContractListEntry, ContractReminderDetails, ContractReminderDrawer, ContractReminderFilters } from "./CrmContractReminders";
 
@@ -1751,6 +1753,7 @@ export function ContractsPage() {
   const [archived, setArchived] = useState("false");
   const [page, setPage] = useState(1);
   const [form, setForm] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [view, setView] = useState("rows");
   const [reminder, setReminder] = useState("");
   const [schedule, setSchedule] = useState(null);
@@ -1845,9 +1848,14 @@ export function ContractsPage() {
       </Stack>}
       description={<>기존 가입 보험과 신규 진행 계약을 함께 관리합니다. <strong>계약일·생년월일을 바탕으로 고객 연락 참고일을 계산합니다.</strong></>}
       actions={
-        <Button variant="contained" className="css-15diaom crm-contract-primary" startIcon={<ContractDesignIcon name="file" />} onClick={() => setForm(true)}>
-          보험 계약 등록
-        </Button>
+        <>
+          <Button variant="outlined" className="crm-contract-import-trigger" startIcon={<ContractDesignIcon name="sheet" />} onClick={() => setImportOpen(true)}>
+            엑셀 계약 가져오기
+          </Button>
+          <Button variant="contained" className="css-15diaom crm-contract-primary" startIcon={<ContractDesignIcon name="file" />} onClick={() => setForm(true)}>
+            보험 계약 등록
+          </Button>
+        </>
       }
     >
       <ContractReminderFilters selected={reminder} counts={resource.data?.reminder_counts} loading={resource.loading}
@@ -1924,7 +1932,10 @@ export function ContractsPage() {
         <span className="crm-contract-empty-icon"><ContractDesignIcon name="bell" /></span>
         <p className="css-uz2gxn">등록된 항목이 없습니다.</p>
         <p>계약 성립일과 피보험자 생년월일을 등록하면 상령일, 면책·감액기간 종료, 생일 참고일을 확인할 수 있습니다.</p>
-        <Button className="crm-contract-primary" variant="contained" startIcon={<ContractDesignIcon name="file" />} onClick={() => setForm(true)}>보험 계약 등록하기</Button>
+        <Stack direction="row" justifyContent="center" gap={1} flexWrap="wrap" mt={2}>
+          <Button variant="outlined" startIcon={<ContractDesignIcon name="sheet" />} onClick={() => setImportOpen(true)}>엑셀 계약 가져오기</Button>
+          <Button className="crm-contract-primary" variant="contained" startIcon={<ContractDesignIcon name="file" />} onClick={() => setForm(true)}>보험 계약 등록하기</Button>
+        </Stack>
       </div>}
       </section>
       <Pages data={resource.data} onChange={setPage} />
@@ -1935,6 +1946,17 @@ export function ContractsPage() {
           onSave={async (data) => {
             const result = await crmPost("/contracts", data);
             navigate(`/crm/contracts/${result.id}`);
+          }}
+        />
+      )}
+      {importOpen && (
+        <CrmContractImport
+          onClose={() => setImportOpen(false)}
+          onDone={(result) => {
+            setImportOpen(false);
+            setBatchNotice(formatContractImportResult(result));
+            setPage(1);
+            resource.reload();
           }}
         />
       )}

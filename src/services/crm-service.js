@@ -90,6 +90,10 @@ const errors = {
   crm_import_extraction_incomplete: "표 전체를 추출하지 못했습니다. 고객 표 하나만 포함하도록 파일을 나누어 다시 올려 주세요.",
   crm_import_extraction_invalid: "추출된 표의 열 구성이 올바르지 않습니다. 원본을 확인하거나 CSV로 변환해 올려 주세요.",
   crm_import_row_limit: "한 번에 1~5,000행을 가져올 수 있습니다.",
+  crm_contract_import_file_size: "10MB 이하의 엑셀 또는 CSV 파일을 선택해 주세요.",
+  crm_contract_import_missing_columns: "보험사, 상품명 열을 연결해 주세요.",
+  crm_contract_import_invalid_selection: "선택한 계약 항목을 다시 확인해 주세요.",
+  crm_contract_import_row_needs_review: "고객 매칭이 완료되지 않았거나 입력 오류가 있는 계약이 포함되어 있습니다. 해당 행을 확인해 주세요.",
 };
 export const residentNumberHelp = "주민번호는 앞 6자리 또는 앞 6자리와 뒤 첫 1자리를 입력해 주세요. 예: 850307-1";
 
