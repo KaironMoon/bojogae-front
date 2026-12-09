@@ -2,11 +2,11 @@
 .gcal-board-shell {
   background: #ffffff;
   border: 1px solid #dadce0;
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: 680px;
+  min-height: calc(100vh - 205px);
 }
 
 .gcal-board-toolbar {
@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 16px;
+  padding: 8px 14px;
   border-bottom: 1px solid #dadce0;
   background: #ffffff;
   flex-wrap: wrap;
@@ -119,14 +119,14 @@
 }
 
 .gcal-sidebar {
-  width: 248px;
+  width: 232px;
   flex-shrink: 0;
   border-right: 1px solid #dadce0;
-  padding: 14px 12px;
+  padding: 12px 10px;
   background: #ffffff;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .gcal-create-fab {
@@ -292,7 +292,7 @@
   flex: 1;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-auto-rows: minmax(112px, 1fr);
+  grid-auto-rows: minmax(124px, 1fr);
 }
 
 .gcal-month-cell {
@@ -482,7 +482,8 @@
 
 .gcal-timegrid-scroll {
   overflow-y: auto;
-  max-height: 580px;
+  max-height: calc(100vh - 310px);
+  min-height: 540px;
   position: relative;
 }
 .gcal-timegrid-body {
@@ -560,7 +561,8 @@
   padding: 12px 16px;
   display: grid;
   gap: 10px;
-  max-height: 620px;
+  max-height: calc(100vh - 280px);
+  min-height: 500px;
   overflow-y: auto;
 }
 .gcal-agenda-day {

@@ -266,7 +266,7 @@ export default function CrmGoogleCalendarPage() {
           <div>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
               <Typography variant="h5" fontWeight={900}>
-                구글 캘린더
+                캘린더(달력)
               </Typography>
               {status?.connected ? (
                 <Chip size="small" color="success" label={`연동됨 · ${status.google_email}`} sx={{ fontWeight: 800 }} />
