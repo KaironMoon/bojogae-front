@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 
 import {
   MAX_TALK_COMPOSE_CHARS,
+  MAX_TALK_COMPOSE_RECIPIENTS,
   isValidTalkLaunchUrl,
   launchBojogaeTalk,
+  normalizeTalkCustomerIds,
   talkComposeError,
 } from "../src/services/talk-compose-utils.js";
 import { talkReleaseError, talkReleaseFiles } from "../src/services/talk-releases-config.js";
@@ -75,4 +77,19 @@ test("talkComposeError formats local and HTTP errors", () => {
   assert.match(talkComposeError({ response: { status: 401 } }), /로그인 세션/);
   assert.match(talkComposeError({ response: { status: 422 } }), /1~5,000자/);
   assert.match(talkComposeError({ response: { status: 503 } }), /불안정/);
+});
+
+test("normalizeTalkCustomerIds deduplicates valid positive IDs and caps at max", () => {
+  assert.equal(MAX_TALK_COMPOSE_RECIPIENTS, 500);
+  assert.deepEqual(normalizeTalkCustomerIds(null), []);
+  assert.deepEqual(normalizeTalkCustomerIds([]), []);
+  assert.deepEqual(
+    normalizeTalkCustomerIds([10, "20", 10, 0, -3, 1.5, true, false, null, undefined, "", "abc", 30]),
+    [10, 20, 30],
+  );
+  const many = Array.from({ length: 600 }, (_, i) => i + 1);
+  const normalized = normalizeTalkCustomerIds(many);
+  assert.equal(normalized.length, 500);
+  assert.equal(normalized[0], 1);
+  assert.equal(normalized[499], 500);
 });

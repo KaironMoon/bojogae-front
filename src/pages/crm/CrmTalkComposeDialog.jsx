@@ -27,6 +27,7 @@ import {
   MAX_TALK_COMPOSE_CHARS,
   createTalkComposeHandoff,
   launchBojogaeTalk,
+  normalizeTalkCustomerIds,
   talkComposeError,
 } from "@/services/talk-compose";
 import { formatPhone } from "./crm-utils";
@@ -127,6 +128,10 @@ function CrmTalkComposeDialogBody({
 
   const primaryRecipient = resolvedRecipients[0] || null;
   const multiRecipient = resolvedRecipients.length > 1;
+  const targetCustomerIds = useMemo(
+    () => normalizeTalkCustomerIds(resolvedRecipients.map((r) => r?.customerId)),
+    [resolvedRecipients],
+  );
   const hasDoNotContact = resolvedRecipients.some((r) => r?.doNotContact === true);
   const canLogConsultation = Boolean(
     resolvedRecipients.length === 1 &&
@@ -212,6 +217,7 @@ function CrmTalkComposeDialogBody({
       const handoff = await createTalkComposeHandoff({
         text: maskedFinalText,
         title: title || heading,
+        customerIds: targetCustomerIds,
       });
       launchBojogaeTalk(handoff.launch_url);
       maybeRecordConsultation();
@@ -219,7 +225,9 @@ function CrmTalkComposeDialogBody({
       setFeedback({
         severity: "success",
         message:
-          "보조개톡으로 문구를 전달했습니다. 앱이 열리지 않으면 설치형 보조개톡을 먼저 설치해 주세요.",
+          targetCustomerIds.length > 0
+            ? `보조개톡으로 문구와 발송 대상 ${targetCustomerIds.length}명을 전달했습니다. 앱이 열리지 않으면 설치형 보조개톡을 먼저 설치해 주세요.`
+            : "보조개톡으로 문구를 전달했습니다. 앱이 열리지 않으면 설치형 보조개톡을 먼저 설치해 주세요.",
       });
     } catch (err) {
       setFeedback({
@@ -477,7 +485,9 @@ function CrmTalkComposeDialogBody({
 
         <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
           <Typography sx={{ fontSize: 12.5, color: "#64748B", fontWeight: 600 }}>
-            PC에 설치된 보조개톡 작성창으로 문구가 전달되며(상용구·서명은 보조개톡에서 지정), 모바일에서는 문자 앱 연결을 지원합니다.
+            {targetCustomerIds.length > 0
+              ? "PC에 설치된 보조개톡 작성창으로 문구와 발송 대상이 자동 선택되어 전달되며(상용구·서명은 보조개톡에서 지정), 모바일에서는 문자 앱 연결을 지원합니다."
+              : "PC에 설치된 보조개톡 작성창으로 문구가 전달되며(상용구·서명은 보조개톡에서 지정), 모바일에서는 문자 앱 연결을 지원합니다."}
           </Typography>
           <Button
             component={Link}

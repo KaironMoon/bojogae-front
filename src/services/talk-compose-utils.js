@@ -1,5 +1,29 @@
 export const MAX_TALK_COMPOSE_CHARS = 5000;
+export const MAX_TALK_COMPOSE_RECIPIENTS = 500;
 export const TALK_LAUNCH_URL_PATTERN = /^bojogaetalk:\/\/compose\?code=[A-Za-z0-9_-]{64}$/;
+
+export function normalizeTalkCustomerIds(customerIds) {
+  if (!Array.isArray(customerIds) || customerIds.length === 0) {
+    return [];
+  }
+  const unique = [];
+  const seen = new Set();
+  for (const raw of customerIds) {
+    if (typeof raw === "boolean" || raw === null || raw === undefined || raw === "") {
+      continue;
+    }
+    const num = Number(raw);
+    if (!Number.isSafeInteger(num) || num <= 0 || seen.has(num)) {
+      continue;
+    }
+    seen.add(num);
+    unique.push(num);
+    if (unique.length >= MAX_TALK_COMPOSE_RECIPIENTS) {
+      break;
+    }
+  }
+  return unique;
+}
 
 export function isValidTalkLaunchUrl(url) {
   return typeof url === "string" && TALK_LAUNCH_URL_PATTERN.test(url);
