@@ -80,9 +80,10 @@ export default function TaskDrawerReference({ vm }) {
           )}
           <button
             type="button"
-            className="p-3 rounded-2xl bg-sub-soft hover:bg-purple-100 border border-purple-200 text-sub font-black flex flex-col items-center gap-1"
-            disabled={vm.busy}
+            className="p-3 rounded-2xl bg-sub-soft hover:bg-purple-100 border border-purple-200 text-sub font-black flex flex-col items-center gap-1 disabled:opacity-45 disabled:cursor-not-allowed"
+            disabled={vm.busy || !vm.form.customer_id}
             onClick={vm.sendTalk || vm.guide}
+            title={!vm.form.customer_id ? "일반 일정에는 고객이 연결되어 있지 않습니다." : undefined}
           >
             <TemplateIcon name="message-circle" className="w-4 h-4" />
             <span>보조개톡 발송</span>

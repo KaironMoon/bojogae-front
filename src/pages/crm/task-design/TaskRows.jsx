@@ -83,7 +83,7 @@ export default function TaskRows({ items, busy, onOpen, onAction, onCopy }) {
               onClick={() => onOpen(t)}
               className="font-black text-xs sm:text-[13px] text-[#121314] hover:text-primary"
             >
-              {t.customer_name}
+              {t.customer_id ? t.customer_name : "일반 일정"}
               {t.customer_alias && ` (${t.customer_alias})`}
             </button>
           </div>
@@ -101,9 +101,11 @@ export default function TaskRows({ items, busy, onOpen, onAction, onCopy }) {
                 (
                 {t.auto_event_key || t.contract_reminder_key
                   ? "자동 이벤트"
-                  : t.contract_id
-                    ? "내계약"
-                    : "직접 등록"}
+                  : t.source_origin === "GOOGLE_CALENDAR"
+                    ? "구글 캘린더"
+                    : t.contract_id
+                      ? "내계약"
+                      : "직접 등록"}
                 )
               </span>
             </p>
@@ -118,7 +120,9 @@ export default function TaskRows({ items, busy, onOpen, onAction, onCopy }) {
                 📞 {t.customer_phone}
               </button>
             ) : (
-              <span className="text-[#64748b] text-[11px]">연락처 미등록</span>
+              <span className="text-[#64748b] text-[11px]">
+                {t.customer_id ? "연락처 미등록" : "고객 미지정"}
+              </span>
             )}
             <div className="text-[11px] text-[#64748b] truncate">
               {t.location?.address || t.customer_location?.address || ""}

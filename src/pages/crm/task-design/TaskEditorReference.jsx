@@ -113,9 +113,8 @@ export default function TaskEditorReference({ vm }) {
                     value={vm.form.customer_id}
                     onChange={(e) => vm.setField("customer_id", e.target.value)}
                     aria-label=":rnq:"
-                    required
                   >
-                    <option value="">고객 선택</option>
+                    <option value="">일반 일정 (고객 미지정)</option>
                     {vm.customers.map((c) => (
                       <option value={c.id} key={c.id}>
                         {c.name}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, Dialog, Drawer } from "@mui/material";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import { crmGet, crmPost, crmPut, crmError } from "@/services/crm-service";
+import { getGoogleCalendarStatus } from "@/services/google-calendar-service";
 import { Directions, LocationFields, emptyLocation } from "./CrmShared";
 import { localDateTime } from "./crm-utils";
 import TaskReference from "./task-design/TaskReference";
@@ -22,8 +23,8 @@ const labels = {
   OTHER: "기타 업무",
 };
 const payload = (form) => ({
-  customer_id: Number(form.customer_id),
-  contract_id: form.contract_id || null,
+  customer_id: form.customer_id ? Number(form.customer_id) : null,
+  contract_id: form.customer_id && form.contract_id ? form.contract_id : null,
   kind: form.kind,
   title: form.title.trim(),
   note: form.note,
@@ -70,8 +71,20 @@ export default function TaskStudio() {
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [removing, setRemoving] = useState(false),
-    [talkDialog, setTalkDialog] = useState(null);
+    [talkDialog, setTalkDialog] = useState(null),
+    [calendarStatus, setCalendarStatus] = useState(null);
   const [page, setPage] = useState(1);
+  useEffect(() => {
+    let active = true;
+    getGoogleCalendarStatus()
+      .then((res) => {
+        if (active) setCalendarStatus(res);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   useEffect(() => setPage(1), [scope, kind, search, customerId]);
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim()), 250);
@@ -158,6 +171,7 @@ export default function TaskStudio() {
     setNotice("");
     setForm({
       ...item,
+      customer_id: item.customer_id || "",
       customerQuery: "",
       time: item.due_at ? localDateTime(item.due_at).slice(11, 16) : "",
     });
@@ -221,7 +235,10 @@ export default function TaskStudio() {
     });
   };
   const openTaskTalk = () => {
-    if (!item) return;
+    if (!item || !item.customer_id) {
+      setError("일반 일정에는 연결된 고객이 없어 보조개톡을 발송할 수 없습니다.");
+      return;
+    }
     setTalkDialog({
       heading: `${item.customer_name || "고객"}님 보조개톡·문자 보내기`,
       recipients: [
@@ -249,6 +266,7 @@ export default function TaskStudio() {
   const vm = {
     busy,
     data,
+    calendarStatus,
     scope,
     setScope,
     kind,

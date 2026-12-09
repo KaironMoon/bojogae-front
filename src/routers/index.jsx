@@ -75,6 +75,7 @@ const CustomerDetailPage = lazyWithRetry(() => import('../pages/crm/CrmPages').t
 const ContractsPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractsPage })));
 const ContractDetailPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractDetailPage })));
 const TasksPage = lazyWithRetry(() => import('../pages/crm/TaskStudio'));
+const GoogleCalendarSyncPage = lazyWithRetry(() => import('../pages/crm/CrmGoogleCalendarPage'));
 const TaxAutomationPage = lazyWithRetry(() => import('../pages/tax/TaxAutomationPage'));
 const AdminTaxAutomationPage = lazyWithRetry(() => import('../pages/admin/AdminTaxAutomationPage'));
 const AssistantPage = lazyWithRetry(() => import('../pages/assistant/AssistantPage'));
@@ -193,6 +194,7 @@ const router = createBrowserRouter([
           { path: '/crm/contracts', element: <LazyPage><ContractsPage /></LazyPage> },
           { path: '/crm/contracts/:contractId', element: <LazyPage><ContractDetailPage /></LazyPage> },
           { path: '/crm/tasks', element: <LazyPage><TasksPage /></LazyPage> },
+          { path: '/crm/calendar-sync', element: <LazyPage><GoogleCalendarSyncPage /></LazyPage> },
           {
             element: <AdminPermissionRoute permission={ADMIN_PERMISSIONS.TAX} />,
             children: [

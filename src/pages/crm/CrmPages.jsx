@@ -472,13 +472,24 @@ export function CustomersPage() {
             )}
           </Button>
           {canUseGoogleContacts && (
-            <Button
-              className={`crm-google-contacts-btn${googleStatus?.connected ? " is-connected" : ""}`}
-              startIcon={<ContactsOutlinedIcon />}
-              onClick={() => setGoogleModal({ customers: [] })}
-            >
-              {googleStatus?.connected ? "구글 연락처 · 연동됨" : "구글 연락처"}
-            </Button>
+            <>
+              <Button
+                className={`crm-google-contacts-btn${googleStatus?.connected ? " is-connected" : ""}`}
+                startIcon={<ContactsOutlinedIcon />}
+                onClick={() => setGoogleModal({ customers: [], initialTab: "export" })}
+              >
+                {googleStatus?.connected ? "구글 연락처 · 연동됨" : "구글 연락처"}
+              </Button>
+              {googleStatus?.connected && (
+                <Button
+                  className="crm-customer-group-button"
+                  startIcon={<DownloadRoundedIcon />}
+                  onClick={() => setGoogleModal({ customers: [], initialTab: "import" })}
+                >
+                  구글 연락처 내려받기
+                </Button>
+              )}
+            </>
           )}
           {canUsePlanHga && (
             <>
@@ -721,11 +732,19 @@ export function CustomersPage() {
         <CrmGoogleContactsModal
           open
           selectedCustomers={googleModal.customers}
+          initialTab={googleModal.initialTab || "export"}
           onClose={() => setGoogleModal(null)}
           onStatusChange={setGoogleStatus}
           onSynced={(res) => {
             const s = res?.summary || {};
             setActionNotice(`구글 연락처 동기화 완료: 신규 ${s.created || 0}건, 업데이트 ${s.updated || 0}건`);
+          }}
+          onImported={(res) => {
+            const s = res?.summary || {};
+            resource.reload();
+            groups.reload();
+            categoriesRes.reload();
+            setActionNotice(`구글 연락처 내려받기 완료: 신규 ${s.created || 0}명, 업데이트 ${s.updated || 0}명`);
           }}
         />
       )}

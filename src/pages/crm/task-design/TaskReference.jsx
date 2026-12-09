@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 // Copied from the task HTML reference; controller supplies real data and actions.
+import { Link } from "react-router-dom";
 import MobileCollapsibleInfo from "@/components/MobileCollapsibleInfo";
 
 import TemplateIcon from "./TaskIcon";
@@ -50,6 +51,23 @@ export default function TaskReference({ vm }) {
           </div>
 
           <div className="MuiStack-root css-kvb41a flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              to="/crm/calendar-sync"
+              className={
+                "px-3.5 py-2 rounded-xl border text-xs font-black flex items-center gap-1.5 transition-all no-underline " +
+                (vm.calendarStatus?.connected
+                  ? "bg-emerald-50 hover:bg-emerald-100 text-[#00883e] border-emerald-200"
+                  : "bg-white hover:bg-slate-50 text-[#334155] border-[#d1d6db]")
+              }
+            >
+              <TemplateIcon name="calendar-plus" className="w-3.5 h-3.5" />
+              <span>
+                {vm.calendarStatus?.connected
+                  ? "구글 캘린더 · 연동됨"
+                  : "구글 캘린더 동기화"}
+              </span>
+            </Link>
+
             <button
               type="button"
               className="px-3.5 py-2 rounded-xl bg-sub-soft hover:bg-purple-100 text-sub border border-purple-200 text-xs font-black flex items-center gap-1.5 transition-all"
@@ -222,9 +240,8 @@ export default function TaskReference({ vm }) {
                 vm.setQuick({ ...vm.quick, customer_id: e.target.value })
               }
               aria-label="quickInlineCustomer"
-              required
             >
-              <option value="">고객 선택</option>
+              <option value="">일반 일정 (고객 미지정)</option>
               {vm.customers.map((c) => (
                 <option value={c.id} key={c.id}>
                   {c.name}

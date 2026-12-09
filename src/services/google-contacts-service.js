@@ -38,6 +38,24 @@ export const executeGoogleContactsSync = async (items, syncOptions) =>
     )
   ).data;
 
+export const previewGoogleContactsImport = async (payload = {}) =>
+  (
+    await api.post(
+      `${base}/import/preview`,
+      {
+        use_ai: payload.use_ai ?? true,
+        include_no_phone: payload.include_no_phone ?? false,
+        ...(payload.group_resource_name ? { group_resource_name: payload.group_resource_name } : {}),
+      },
+      { timeout: 180000 },
+    )
+  ).data;
+
+export const commitGoogleContactsImport = async (payload) =>
+  (
+    await api.post(`${base}/import/commit`, payload, { timeout: 180000 })
+  ).data;
+
 const errors = {
   crm_google_contacts_admin_only:
     "현재 계정에서는 구글 연락처 동기화를 사용할 수 없습니다.",
@@ -71,6 +89,10 @@ const errors = {
   crm_schema_required:
     "구글 연락처 동기화 DB 테이블(109) 적용이 필요합니다.",
   crm_unavailable: "고객·계약관리가 현재 비활성화되어 있습니다.",
+  crm_kakao_name_duplicate:
+    "이미 사용 중인 카톡대화명이 있어 일부 연락처를 저장하지 못했습니다.",
+  crm_google_contacts_import_empty:
+    "가져올 수 있는 구글 연락처가 없습니다.",
 };
 
 export function googleContactsError(error, fallbackCode) {

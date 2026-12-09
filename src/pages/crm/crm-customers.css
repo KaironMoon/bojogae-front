@@ -2506,3 +2506,64 @@ button.crm-customer-address-status { cursor:pointer; }
   border-radius: 8px !important;
   padding: 2px 10px !important;
 }
+
+/* Google Contacts Bulk Import Panel */
+.crm-google-import-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+}
+.crm-google-import-ai-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  color: var(--cr-green-text);
+}
+.crm-google-import-summary {
+  margin-bottom: 10px;
+}
+.crm-google-import-list {
+  display: grid;
+  gap: 10px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.crm-google-import-row {
+  border: 1px solid var(--cr-line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.crm-google-import-row.is-selected {
+  border-color: #86efac;
+  background: #f8fffb;
+}
+.crm-google-import-row.is-existing:not(.is-selected) {
+  background: #f8fafc;
+}
+.crm-google-import-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.crm-google-import-rawname {
+  font-size: 14px;
+  color: var(--cr-ink);
+}
+.crm-google-import-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 767px) {
+  .crm-google-import-fields {
+    grid-template-columns: 1fr;
+  }
+}

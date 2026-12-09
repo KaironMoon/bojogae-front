@@ -15,6 +15,8 @@ import {
   IconButton,
   Stack,
   Switch,
+  Tab,
+  Tabs,
   ToggleButton,
   ToggleButtonGroup,
   Typography,
@@ -26,6 +28,7 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import CrmGoogleContactsImportPanel from "./CrmGoogleContactsImportPanel";
 import {
   disconnectGoogleContacts,
   executeGoogleContactsSync,
@@ -61,10 +64,13 @@ function formatDateTime(value) {
 export default function CrmGoogleContactsModal({
   open,
   selectedCustomers = [],
+  initialTab = "export",
   onClose,
   onStatusChange,
   onSynced,
+  onImported,
 }) {
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [statusLoading, setStatusLoading] = useState(true);
   const [status, setStatus] = useState(null);
   const [error, setError] = useState("");
@@ -136,12 +142,13 @@ export default function CrmGoogleContactsModal({
 
   useEffect(() => {
     if (!open) return;
+    setActiveTab(initialTab || (selectedIds.length > 0 ? "export" : "export"));
     setNotice("");
     setSyncResult(null);
     setDisconnectConfirm(false);
     setFilterTab("ALL");
     loadStatus();
-  }, [open, loadStatus]);
+  }, [open, initialTab, selectedIds.length, loadStatus]);
 
   async function handleSettingsPatch(patch, { refreshPreview = false } = {}) {
     if (!status?.connected) return;
@@ -277,7 +284,12 @@ export default function CrmGoogleContactsModal({
           className: "crm-customer-dialog crm-google-contacts-dialog",
           sx: {
             width: "100%",
-            maxWidth: selectedIds.length > 0 ? "740px" : "600px",
+            maxWidth:
+              status?.connected && activeTab === "import"
+                ? "960px"
+                : selectedIds.length > 0
+                  ? "740px"
+                  : "600px",
             m: { xs: 1, sm: 2 },
             maxHeight: { xs: "94vh", sm: "90vh" },
             borderRadius: { xs: "18px", sm: "24px" },
@@ -461,8 +473,38 @@ export default function CrmGoogleContactsModal({
               )}
             </section>
 
-            {/* Settings Card */}
+            {/* Mode Tabs when connected */}
             {status.connected && (
+              <Box sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "#fff", borderRadius: "12px", px: 1 }}>
+                <Tabs
+                  value={activeTab}
+                  onChange={(_, val) => setActiveTab(val)}
+                  variant="scrollable"
+                  scrollButtons="auto"
+                >
+                  <Tab value="export" label="보조개 → 구글 내보내기 · 설정" sx={{ fontWeight: 800 }} />
+                  <Tab value="import" label="구글 → 보조개 한번에 내려받기 (AI 이름 추출)" sx={{ fontWeight: 800 }} />
+                </Tabs>
+              </Box>
+            )}
+
+            {status.connected && activeTab === "import" && (
+              <CrmGoogleContactsImportPanel
+                busyExternal={syncing || disconnecting}
+                onImported={(res) => {
+                  onImported?.(res);
+                  getGoogleContactsStatus()
+                    .then((updated) => {
+                      setStatus(updated);
+                      onStatusChange?.(updated);
+                    })
+                    .catch(() => {});
+                }}
+              />
+            )}
+
+            {/* Settings Card */}
+            {status.connected && activeTab === "export" && (
               <section className="crm-google-card">
                 <div className="crm-google-settings-grid">
                   <div>
@@ -546,14 +588,14 @@ export default function CrmGoogleContactsModal({
             )}
 
             {/* Selected Customers Preview & Execution */}
-            {status.connected && selectedIds.length === 0 && (
+            {status.connected && activeTab === "export" && selectedIds.length === 0 && (
               <Alert severity="info">
                 설정이 저장되었습니다. 내고객 목록에서 동기화할 고객을 체크한 뒤{" "}
                 <strong>[구글 연락처 동기화]</strong> 버튼을 누르면 중복 검사 후 일괄 등록/업데이트할 수 있습니다.
               </Alert>
             )}
 
-            {status.connected && selectedIds.length > 0 && (
+            {status.connected && activeTab === "export" && selectedIds.length > 0 && (
               <section className="crm-google-card">
                 <div className="crm-google-card-head">
                   <div>
@@ -827,7 +869,7 @@ export default function CrmGoogleContactsModal({
         className="crm-google-modal-actions"
         sx={{ px: { xs: 2, sm: 3 }, py: { xs: 1.5, sm: 2 }, borderTop: "1px solid var(--cr-line)" }}
       >
-        {status?.connected && selectedIds.length > 0 && preview && !syncResult && (
+        {status?.connected && activeTab === "export" && selectedIds.length > 0 && preview && !syncResult && (
           <Typography variant="caption" color="text.secondary" sx={{ mr: { xs: 0, sm: "auto" }, fontWeight: 700 }}>
             신규 {actionCounts.create}건 · 업데이트 {actionCounts.update}건 · 건너뛰기{" "}
             {actionCounts.skip}건
@@ -836,7 +878,7 @@ export default function CrmGoogleContactsModal({
         <Button size={mobile ? "small" : "medium"} onClick={onClose} disabled={syncing || disconnecting}>
           닫기
         </Button>
-        {status?.connected && selectedIds.length > 0 && preview && !syncResult && (
+        {status?.connected && activeTab === "export" && selectedIds.length > 0 && preview && !syncResult && (
           <Button
             size={mobile ? "small" : "medium"}
             variant="contained"
