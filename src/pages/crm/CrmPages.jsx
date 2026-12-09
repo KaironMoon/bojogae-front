@@ -155,6 +155,7 @@ function BulkCustomerDelete({customers, onClose, onDone}) {
   return <><Dialog open onClose={busy?undefined:onClose} fullWidth maxWidth="xs" aria-labelledby="customer-delete-title" slotProps={{paper:{className:"crm-customer-dialog customer-delete-dialog"}}}><DialogTitle id="customer-delete-title"><ContractDesignIcon name="trash" />선택 고객 삭제</DialogTitle><DialogContent><Typography>선택하신 {customers.length}명의 고객을 삭제하시겠습니까? 삭제된 고객은 목록에서 제외됩니다.</Typography><Typography variant="body2" sx={{mt:2}}>고객 정보와 상담·할 일 기록은 서버에 보존됩니다. 계약 또는 첨부파일이 연결된 고객은 먼저 연결 정보를 정리해야 합니다.</Typography></DialogContent><DialogActions><Button onClick={onClose} disabled={busy}>닫기</Button><Button variant="contained" color="error" onClick={remove} disabled={busy}>{busy?"삭제 중…":`${customers.length}명 삭제`}</Button></DialogActions></Dialog><ErrorNoticeDialog message={error} onClose={() => setError("")} /></>;
 }
 export function CustomersPage() {
+  const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(30);
   const [deleteTargets, setDeleteTargets] = useState(null);
   const mobile = useMediaQuery("(max-width: 767px)");
@@ -435,22 +436,31 @@ export function CustomersPage() {
   }
   async function handleAbsenceTalk(customer) {
     if (!customer || absenceSendingIds[customer.id]) return;
-    if (customer.do_not_contact) {
-      const proceed = window.confirm(
-        `${customer.name}님은 '연락 중단 요청' 고객입니다. 그래도 보조개톡으로 부재 안내를 준비할까요?`,
-      );
-      if (!proceed) return;
-    }
     setAbsenceSendingIds((prev) => ({ ...prev, [customer.id]: true }));
     setStageError("");
     try {
       const preset = await getAbsencePreset();
+      const rawBody = (preset?.message_body || "").trim();
+      if (!preset || preset.is_default || !rawBody) {
+        navigate("/kakao-message-templates/absence-preset", {
+          state: { setupRequired: true, customerName: customer.name || "" },
+        });
+        return;
+      }
       const text = maskResidentNumbers(
-        renderAbsenceMessage(preset?.message_body || "", customer.name),
+        renderAbsenceMessage(rawBody, customer.name),
       );
       if (!text.trim()) {
-        setStageError("부재 안내 문구가 비어 있습니다. '부재 안내 설정'에서 문구를 먼저 등록해 주세요.");
+        navigate("/kakao-message-templates/absence-preset", {
+          state: { setupRequired: true, customerName: customer.name || "" },
+        });
         return;
+      }
+      if (customer.do_not_contact) {
+        const proceed = window.confirm(
+          `${customer.name}님은 '연락 중단 요청' 고객입니다. 그래도 보조개톡으로 부재 안내를 준비할까요?`,
+        );
+        if (!proceed) return;
       }
       const attachmentIds = Array.isArray(preset?.attachments)
         ? preset.attachments.map((att) => att.id).filter(Boolean)

@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
@@ -48,6 +48,7 @@ function AttachmentPreviewImage({ attachmentId, alt }) {
 }
 
 export default function TalkAbsencePresetPage() {
+  const location = useLocation();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -55,7 +56,12 @@ export default function TalkAbsencePresetPage() {
   const [title, setTitle] = useState("부재 안내");
   const [messageBody, setMessageBody] = useState("");
   const [attachments, setAttachments] = useState([]);
-  const [sampleName, setSampleName] = useState("홍길동");
+  const [sampleName, setSampleName] = useState(location.state?.customerName || "홍길동");
+  const [setupNotice, setSetupNotice] = useState(
+    location.state?.setupRequired
+      ? "부재카톡 안내 내용이 아직 설정되지 않아 설정 페이지로 이동했습니다. 아래 부재 안내 문구와 명함·프로필 이미지를 등록한 뒤 저장해 주세요."
+      : "",
+  );
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const textareaRef = useRef(null);
@@ -197,6 +203,7 @@ export default function TalkAbsencePresetPage() {
       setMessageBody(updated.message_body || "");
       setAttachments(Array.isArray(updated.attachments) ? updated.attachments : []);
       setNotice("부재 안내 설정을 저장했습니다. 내고객 목록의 [부재카톡] 버튼에서 즉시 사용됩니다.");
+      setSetupNotice("");
     } catch {
       setError("부재 안내 설정을 저장하지 못했습니다.");
     } finally {
@@ -223,6 +230,11 @@ export default function TalkAbsencePresetPage() {
         </Button>
       </header>
 
+      {setupNotice && (
+        <Alert severity="info" sx={{ mb: 2, borderRadius: "12px" }} onClose={() => setSetupNotice("")}>
+          {setupNotice}
+        </Alert>
+      )}
       {error && (
         <Alert severity="error" sx={{ mb: 2, borderRadius: "12px" }} onClose={() => setError("")}>
           {error}
