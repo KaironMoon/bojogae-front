@@ -14,8 +14,9 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
-import { crmError, crmPost } from "@/services/crm-service";
+import { crmDownloadUnmatchedContracts, crmError, crmPost } from "@/services/crm-service";
 import ContractDesignIcon from "./ContractDesignIcon";
 import { Field } from "./CrmShared";
 import { CYCLES, MAINTENANCE, formatPhone, money } from "./crm-utils";
@@ -119,6 +120,7 @@ export default function CrmContractImport({ onClose, onDone }) {
   const [selected, setSelected] = useState([]);
   const [partyOverrides, setPartyOverrides] = useState({});
   const [busy, setBusy] = useState(false);
+  const [downloadingUnmatched, setDownloadingUnmatched] = useState(false);
   const [error, setError] = useState("");
 
   async function run(action) {
@@ -283,6 +285,21 @@ export default function CrmContractImport({ onClose, onDone }) {
       }, { timeout: 300000 });
       onDone(result);
     });
+  }
+
+  async function handleDownloadUnmatched() {
+    if (!job || busy || downloadingUnmatched) return;
+    setDownloadingUnmatched(true);
+    setError("");
+    try {
+      const stem = (parsed?.filename || "").replace(/\.[^.]+$/, "").trim();
+      const fallbackName = stem ? `${stem}_미매칭.xlsx` : "보조개_계약_미매칭.xlsx";
+      await crmDownloadUnmatchedContracts(job.id, fallbackName);
+    } catch (err) {
+      setError(crmError(err));
+    } finally {
+      setDownloadingUnmatched(false);
+    }
   }
 
   const step = job && !mappingOpen ? "preview" : mappingOpen && parsed ? "mapping" : "upload";
@@ -537,6 +554,18 @@ export default function CrmContractImport({ onClose, onDone }) {
                   <span className="crm-contract-batch-count">
                     선택 {validSelectedIndices.length}건 / 등록 가능 {selectableIndices.length}건
                   </span>
+                  {(summary.unmatched || 0) > 0 && (
+                    <Button
+                      type="button"
+                      variant="outlined"
+                      size="small"
+                      disabled={busy || downloadingUnmatched}
+                      startIcon={<DownloadRoundedIcon />}
+                      onClick={handleDownloadUnmatched}
+                    >
+                      {downloadingUnmatched ? "다운로드 중…" : `미매칭 엑셀 다운로드 (${summary.unmatched}건)`}
+                    </Button>
+                  )}
                 </div>
                 <div className="crm-contract-import-search">
                   <ContractDesignIcon name="search" />

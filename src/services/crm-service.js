@@ -94,6 +94,7 @@ const errors = {
   crm_contract_import_missing_columns: "보험사, 상품명 열을 연결해 주세요.",
   crm_contract_import_invalid_selection: "선택한 계약 항목을 다시 확인해 주세요.",
   crm_contract_import_row_needs_review: "고객 매칭이 완료되지 않았거나 입력 오류가 있는 계약이 포함되어 있습니다. 해당 행을 확인해 주세요.",
+  crm_contract_import_no_unmatched: "다운로드할 미매칭 계약이 없습니다.",
 };
 export const residentNumberHelp = "주민번호는 앞 6자리 또는 앞 6자리와 뒤 첫 1자리를 입력해 주세요. 예: 850307-1";
 
@@ -121,3 +122,46 @@ export const crmContractDeletePreview = async (contracts) =>
 
 export const crmDeleteContracts = async (contracts) =>
   (await api.delete(base + "/contracts/bulk", undefined, { data: { contracts, confirmed: true } })).data;
+
+export async function crmDownloadUnmatchedContracts(jobId, fallbackFilename = "보조개_계약_미매칭.xlsx") {
+  let response;
+  try {
+    response = await api.get(`${base}/contract-imports/${jobId}/unmatched.xlsx`, undefined, {
+      responseType: "blob",
+      timeout: 120000,
+    });
+  } catch (error) {
+    if (error?.response?.data instanceof Blob) {
+      try {
+        const text = await error.response.data.text();
+        error.response.data = JSON.parse(text);
+      } catch {
+        /* Fall back to generic crmError message */
+      }
+    }
+    throw error;
+  }
+
+  const disposition = response.headers?.["content-disposition"] || "";
+  const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+  const plainMatch = disposition.match(/filename="?([^";]+)"?/i);
+  let filename = fallbackFilename;
+  if (utf8Match?.[1]) {
+    try {
+      filename = decodeURIComponent(utf8Match[1].trim());
+    } catch {
+      filename = fallbackFilename;
+    }
+  } else if (plainMatch?.[1]) {
+    filename = plainMatch[1].trim();
+  }
+
+  const blobUrl = URL.createObjectURL(response.data);
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+}
