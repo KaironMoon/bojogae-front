@@ -61,6 +61,10 @@ import {
   downloadClaimDocument,
 } from "@/services/claim-service";
 import {
+  requestOpenClaimFaxProgressDialog,
+  trackClaimFaxRequest,
+} from "@/services/claim-fax-tracker";
+import {
   activeClaimPayload,
   claimInputErrors,
   claimErrorStep,
@@ -764,6 +768,18 @@ export default function ClaimsPage() {
           : {},
       );
       setSaved(result);
+      if (mode === "FAX") {
+        trackClaimFaxRequest(
+          result,
+          {
+            insuredName: payload.insured_name,
+            accidentDate: payload.accident_date,
+            insurers: selectedInsurers.map(resolveDisplayInsurer),
+            faxNumbers,
+          },
+          user?.id,
+        );
+      }
       return result;
     } catch (e) {
       const message = await claimError(e);
@@ -1996,20 +2012,35 @@ export default function ClaimsPage() {
             }
             role="status"
             action={
-              <Button
-                component={Link}
-                to="/claims/history"
-                color="inherit"
-                size="small"
-              >
-                청구내역 보기
-              </Button>
+              <Stack direction="row" spacing={1} flexWrap="wrap">
+                {saved.save_mode === "FAX" && (
+                  <Button
+                    color="inherit"
+                    size="small"
+                    onClick={() => requestOpenClaimFaxProgressDialog(saved.id)}
+                  >
+                    발송 진행 현황
+                  </Button>
+                )}
+                <Button
+                  component={Link}
+                  to={
+                    saved.id
+                      ? `/claims/history?requestId=${encodeURIComponent(saved.id)}`
+                      : "/claims/history"
+                  }
+                  color="inherit"
+                  size="small"
+                >
+                  청구내역 보기
+                </Button>
+              </Stack>
             }
           >
             청구 요청 {saved.id}번이 저장되었습니다.{" "}
             {saved.save_mode === "FILE"
               ? "청구내역에서 흑백 PDF를 다운로드·공유할 수 있습니다."
-              : "팩스 발송 결과는 청구내역의 발송 이력에서 확인해 주세요."}
+              : "우측 하단의 [팩스 발송 진행중] 버튼으로 진행 상태를 확인할 수 있으며, 전송이 완료되거나 실패하면 팝업과 브라우저 알림으로 안내해 드립니다."}
           </Alert>
         )}
       </>

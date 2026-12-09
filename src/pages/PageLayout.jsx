@@ -1,4 +1,4 @@
-import { Container, Box, Divider, Drawer, useMediaQuery, Alert, Button, CircularProgress } from "@mui/material";
+import { Container, Box, Divider, Drawer, useMediaQuery, Alert, Button, CircularProgress, Stack } from "@mui/material";
 import AppBar from "@mui/material/AppBar";
 import { Link, Outlet } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
@@ -11,6 +11,7 @@ import PageLeftMenu from "@/pages/components/layout/PageLeftMenu";
 import PageFooter from "@/pages/components/layout/PageFooter";
 import PagePopupNoticeHost from "@/pages/components/layout/PagePopupNoticeHost";
 import GlobalBrowserPushPromptHost from "@/components/GlobalBrowserPushPromptHost";
+import GlobalClaimFaxHost from "@/pages/claims/GlobalClaimFaxHost";
 import GlobalInsurerOtpHost from "@/pages/insurer-automation/GlobalInsurerOtpHost";
 import MobileBottomNav from "@/pages/components/layout/MobileBottomNav";
 
@@ -86,7 +87,23 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
           <Outlet />
           <PagePopupNoticeHost />
           {!publicAccess && <GlobalBrowserPushPromptHost />}
-          {!publicAccess && <GlobalInsurerOtpHost />}
+          {!publicAccess && (
+            <Stack
+              spacing={1.25}
+              alignItems="flex-end"
+              sx={{
+                position: "fixed",
+                right: { xs: 16, sm: 28 },
+                bottom: { xs: "calc(76px + env(safe-area-inset-bottom, 0px))", md: 28 },
+                zIndex: theme.zIndex.modal - 1,
+                pointerEvents: "none",
+                "& > *": { pointerEvents: "auto" },
+              }}
+            >
+              <GlobalClaimFaxHost embeddedInDock />
+              <GlobalInsurerOtpHost embeddedInDock />
+            </Stack>
+          )}
         </Box>
       </Box>
       <Divider />

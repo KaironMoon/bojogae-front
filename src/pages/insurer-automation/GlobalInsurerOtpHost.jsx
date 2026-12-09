@@ -75,7 +75,7 @@ function remainingSeconds(expiresAtIso, nowMs) {
   return Math.max(0, Math.floor((target - nowMs) / 1000));
 }
 
-export default function GlobalInsurerOtpHost() {
+export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // eslint-disable-line react/prop-types
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -493,12 +493,16 @@ export default function GlobalInsurerOtpHost() {
     <>
       {(showOtpPill || showActivePill) && (
         <Box
-          sx={{
-            position: "fixed",
-            right: { xs: 16, sm: 28 },
-            bottom: { xs: "calc(76px + env(safe-area-inset-bottom, 0px))", md: 28 },
-            zIndex: (theme) => theme.zIndex.modal - 1,
-          }}
+          sx={
+            embeddedInDock
+              ? { pointerEvents: "auto" }
+              : {
+                  position: "fixed",
+                  right: { xs: 16, sm: 28 },
+                  bottom: { xs: "calc(76px + env(safe-area-inset-bottom, 0px))", md: 28 },
+                  zIndex: (theme) => theme.zIndex.modal - 1,
+                }
+          }
         >
           {showOtpPill ? (
             <Paper

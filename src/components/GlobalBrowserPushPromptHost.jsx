@@ -167,7 +167,7 @@ export default function GlobalBrowserPushPromptHost() {
       setToast({
         open: true,
         severity: "success",
-        message: "브라우저 알림이 허용되었습니다. 고객등록 OTP·완료·오류 알림을 실시간으로 받습니다.",
+        message: "브라우저 알림이 허용되었습니다. 고객등록 OTP·완료·오류 및 보험금 청구 팩스 전송 결과를 실시간으로 받습니다.",
       });
     } catch (err) {
       const code = err?.response?.data?.detail || err?.message;
@@ -214,10 +214,10 @@ export default function GlobalBrowserPushPromptHost() {
         <DialogContent dividers>
           <Stack spacing={1.5}>
             <Typography variant="body2" fontWeight={700}>
-              고객등록 OTP 요청, 등록 완료 및 오류 알림을 놓치지 않도록 브라우저 알림을 허용해 주세요.
+              고객등록 OTP 요청·완료·오류 및 보험금 청구 팩스 발송 완료·실패 알림을 놓치지 않도록 브라우저 알림을 허용해 주세요.
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.6 }}>
-              허용하시면 고객등록 OTP·완료·오류 알림이 기본 수신 상태로 설정되며, 언제든지 [내 정보]에서 알림 항목을 켜고 끌 수 있습니다.
+              허용하시면 고객등록 OTP·완료·오류 및 보험금 청구 팩스 전송 결과 알림을 받으실 수 있으며, 언제든지 [내 정보]에서 알림 항목을 켜고 끌 수 있습니다.
             </Typography>
             {error && <Alert severity="error">{error}</Alert>}
           </Stack>

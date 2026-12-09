@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "@/auth/AuthContext";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import HistoryReference from "./design/HistoryReference";
 import HistoryCard from "./design/HistoryCard";
@@ -32,6 +33,10 @@ import {
   downloadClaimDocument,
   deleteClaimRequest,
 } from "@/services/claim-service";
+import {
+  CLAIM_FAX_STATUS_UPDATED_EVENT,
+  untrackClaimFaxRequest,
+} from "@/services/claim-fax-tracker";
 import ClaimPdfPreview from "./ClaimPdfPreview";
 import ClaimOriginalShare from "./ClaimOriginalShare";
 import FaxNumberCopy from "./FaxNumberCopy";
@@ -77,6 +82,8 @@ function HistoryFaxNumber({ delivery, insurers }) {
 // eslint-disable-next-line react/prop-types
 export default function ClaimHistory({ onReuse, insurers = [] }) {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
   const [query, setQuery] = useState(""),
     [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
@@ -88,10 +95,15 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
   const deleting = useRef(false);
   const [history, setHistory] = useState(null);
   const [detail, setDetail] = useState(null);
+  const detailIdRef = useRef(null);
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    detailIdRef.current = detail?.id ?? null;
+  }, [detail]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -118,7 +130,7 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
       controller.abort();
     };
   }, [page, refresh, query, status]);
-  async function open(id) {
+  const open = useCallback(async (id) => {
     setBusy(true);
     setError("");
     setPreview(null);
@@ -129,7 +141,33 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
     } finally {
       setBusy(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    const requestIdParam = (searchParams.get("requestId") || "").trim();
+    if (!requestIdParam) return;
+    open(requestIdParam);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("requestId");
+    setSearchParams(nextParams, { replace: true });
+  }, [open, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const handleFaxUpdated = (event) => {
+      setRefresh((v) => v + 1);
+      const updatedIds = Array.isArray(event?.detail?.requestIds)
+        ? event.detail.requestIds.map(String)
+        : [];
+      const currentDetailId = detailIdRef.current != null ? String(detailIdRef.current) : "";
+      if (currentDetailId && (!updatedIds.length || updatedIds.includes(currentDetailId))) {
+        getClaimRequest(currentDetailId)
+          .then(setDetail)
+          .catch(() => {});
+      }
+    };
+    window.addEventListener(CLAIM_FAX_STATUS_UPDATED_EVENT, handleFaxUpdated);
+    return () => window.removeEventListener(CLAIM_FAX_STATUS_UPDATED_EVENT, handleFaxUpdated);
+  }, []);
   async function reuse() {
     setBusy(true);
     setError("");
@@ -229,6 +267,7 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
     setDeleteError("");
     try {
       await deleteClaimRequest(pendingDelete.id);
+      untrackClaimFaxRequest(pendingDelete.id, user?.id);
       if (detail?.id === pendingDelete.id) {
         setDetail(null);
         setPreview(null);
