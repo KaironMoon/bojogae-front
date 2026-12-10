@@ -3,9 +3,12 @@ import {
   MAX_TALK_COMPOSE_CHARS,
   MAX_TALK_COMPOSE_RECIPIENTS,
   TALK_LAUNCH_URL_PATTERN,
+  isMobileShareEnvironment,
   isValidTalkLaunchUrl,
   launchBojogaeTalk,
+  normalizeTalkComposeText,
   normalizeTalkCustomerIds,
+  shareMessageOnMobile,
   talkComposeError,
 } from "./talk-compose-utils";
 
@@ -13,9 +16,12 @@ export {
   MAX_TALK_COMPOSE_CHARS,
   MAX_TALK_COMPOSE_RECIPIENTS,
   TALK_LAUNCH_URL_PATTERN,
+  isMobileShareEnvironment,
   isValidTalkLaunchUrl,
   launchBojogaeTalk,
+  normalizeTalkComposeText,
   normalizeTalkCustomerIds,
+  shareMessageOnMobile,
   talkComposeError,
 };
 
@@ -26,7 +32,7 @@ export async function createTalkComposeHandoff({
   attachmentIds = [],
   replaceDraft = false,
 }) {
-  const normalized = String(text ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const normalized = normalizeTalkComposeText(text);
   if (!normalized.trim()) {
     throw new Error("empty_compose_text");
   }

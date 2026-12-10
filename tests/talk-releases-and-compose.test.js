@@ -4,9 +4,12 @@ import assert from "node:assert/strict";
 import {
   MAX_TALK_COMPOSE_CHARS,
   MAX_TALK_COMPOSE_RECIPIENTS,
+  isMobileShareEnvironment,
   isValidTalkLaunchUrl,
   launchBojogaeTalk,
+  normalizeTalkComposeText,
   normalizeTalkCustomerIds,
+  shareMessageOnMobile,
   talkComposeError,
 } from "../src/services/talk-compose-utils.js";
 import { talkReleaseError, talkReleaseFiles } from "../src/services/talk-releases-config.js";
@@ -92,4 +95,197 @@ test("normalizeTalkCustomerIds deduplicates valid positive IDs and caps at max",
   assert.equal(normalized.length, 500);
   assert.equal(normalized[0], 1);
   assert.equal(normalized[499], 500);
+});
+
+test("isMobileShareEnvironment distinguishes mobile platforms from desktop browsers", () => {
+  assert.equal(isMobileShareEnvironment(null), false);
+  assert.equal(isMobileShareEnvironment(undefined), false);
+  assert.equal(
+    isMobileShareEnvironment({
+      userAgent: "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 Mobile Safari/537.36",
+    }),
+    true,
+  );
+  assert.equal(
+    isMobileShareEnvironment({
+      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15",
+    }),
+    true,
+  );
+  assert.equal(
+    isMobileShareEnvironment({
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+      platform: "MacIntel",
+      maxTouchPoints: 5,
+    }),
+    true,
+  );
+  assert.equal(
+    isMobileShareEnvironment({
+      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      userAgentData: { mobile: true },
+    }),
+    true,
+  );
+  assert.equal(
+    isMobileShareEnvironment({
+      userAgent: "Mozilla/5.0 (Linux; Android 14; SM-S928N) Mobile",
+      userAgentData: { mobile: false },
+    }),
+    false,
+  );
+  assert.equal(
+    isMobileShareEnvironment({
+      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      maxTouchPoints: 10,
+    }),
+    false,
+  );
+  assert.equal(
+    isMobileShareEnvironment({
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+      platform: "MacIntel",
+      maxTouchPoints: 0,
+    }),
+    false,
+  );
+});
+
+test("normalizeTalkComposeText converts CRLF and CR line endings to LF", () => {
+  assert.equal(normalizeTalkComposeText("첫줄\r\n둘째줄\r셋째줄"), "첫줄\n둘째줄\n셋째줄");
+  assert.equal(normalizeTalkComposeText(null), "");
+});
+
+test("shareMessageOnMobile invokes navigator.share with text only and handles AbortError", async () => {
+  const calls = [];
+  let clipboardCalled = false;
+  const result = await shareMessageOnMobile({
+    text: "안녕하세요\r\n고객님",
+    nav: {
+      share: async (payload) => {
+        calls.push(payload);
+      },
+      clipboard: {
+        writeText: async () => {
+          clipboardCalled = true;
+        },
+      },
+    },
+    doc: null,
+  });
+  assert.deepEqual(calls, [{ text: "안녕하세요\n고객님" }]);
+  assert.equal(clipboardCalled, false);
+  assert.deepEqual(result, { status: "shared", text: "안녕하세요\n고객님" });
+
+  let abortClipboardCalled = false;
+  const cancelled = await shareMessageOnMobile({
+    text: "취소 테스트",
+    nav: {
+      share: async () => {
+        const err = new Error("User cancelled");
+        err.name = "AbortError";
+        throw err;
+      },
+      clipboard: {
+        writeText: async () => {
+          abortClipboardCalled = true;
+        },
+      },
+    },
+    doc: null,
+  });
+  assert.equal(abortClipboardCalled, false);
+  assert.deepEqual(cancelled, { status: "cancelled", text: "취소 테스트" });
+});
+
+test("shareMessageOnMobile falls back to clipboard.writeText and execCommand", async () => {
+  const copiedTexts = [];
+  const noShareResult = await shareMessageOnMobile({
+    text: "공유 미지원",
+    nav: {
+      clipboard: {
+        writeText: async (val) => {
+          copiedTexts.push(val);
+        },
+      },
+    },
+    doc: null,
+  });
+  assert.deepEqual(copiedTexts, ["공유 미지원"]);
+  assert.deepEqual(noShareResult, { status: "copied", text: "공유 미지원" });
+
+  const fallbackCopied = [];
+  const notAllowedResult = await shareMessageOnMobile({
+    text: "권한 오류 폴백",
+    nav: {
+      share: async () => {
+        const err = new Error("Permission denied");
+        err.name = "NotAllowedError";
+        throw err;
+      },
+      clipboard: {
+        writeText: async (val) => {
+          fallbackCopied.push(val);
+        },
+      },
+    },
+    doc: null,
+  });
+  assert.deepEqual(fallbackCopied, ["권한 오류 폴백"]);
+  assert.deepEqual(notAllowedResult, { status: "copied", text: "권한 오류 폴백" });
+
+  const created = [];
+  let execCopiedText = "";
+  const execResult = await shareMessageOnMobile({
+    text: "execCommand 폴백",
+    nav: {},
+    doc: {
+      body: {
+        appendChild(el) {
+          el.appended = true;
+        },
+      },
+      createElement(tag) {
+        const el = {
+          tag,
+          value: "",
+          style: {},
+          attrs: {},
+          setAttribute(k, v) {
+            this.attrs[k] = v;
+          },
+          select() {
+            this.selected = true;
+          },
+          setSelectionRange(start, end) {
+            this.selection = [start, end];
+          },
+          remove() {
+            this.removed = true;
+          },
+        };
+        created.push(el);
+        return el;
+      },
+      execCommand(cmd) {
+        if (cmd === "copy" && created[0]?.selected) {
+          execCopiedText = created[0].value;
+          return true;
+        }
+        return false;
+      },
+    },
+  });
+  assert.equal(execCopiedText, "execCommand 폴백");
+  assert.equal(created[0].removed, true);
+  assert.deepEqual(execResult, { status: "copied", text: "execCommand 폴백" });
+});
+
+test("shareMessageOnMobile rejects empty text or unsupported environments and formats error", async () => {
+  await assert.rejects(() => shareMessageOnMobile({ text: "   \n  ", nav: {}, doc: null }), /empty_compose_text/);
+  await assert.rejects(() => shareMessageOnMobile({ text: "테스트", nav: {}, doc: null }), /mobile_share_unsupported/);
+  assert.match(
+    talkComposeError(new Error("mobile_share_unsupported")),
+    /공유하기와 클립보드 복사를 지원하지 않습니다/,
+  );
 });

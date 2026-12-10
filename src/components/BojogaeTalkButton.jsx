@@ -27,6 +27,7 @@ export function TalkMessageCircleIcon({ size = 14 }) {
 export default function BojogaeTalkButton({
   loading = false,
   compact = false,
+  icon = null,
   children,
   sx,
   disabled,
@@ -41,7 +42,7 @@ export default function BojogaeTalkButton({
         loading ? (
           <CircularProgress size={compact ? 12 : 14} sx={{ color: "#B45309" }} />
         ) : (
-          <TalkMessageCircleIcon size={compact ? 13 : 14} />
+          icon || <TalkMessageCircleIcon size={compact ? 13 : 14} />
         )
       }
       disabled={disabled || loading}

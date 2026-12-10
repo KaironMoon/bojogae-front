@@ -29,6 +29,107 @@ export function isValidTalkLaunchUrl(url) {
   return typeof url === "string" && TALK_LAUNCH_URL_PATTERN.test(url);
 }
 
+export function normalizeTalkComposeText(text) {
+  return String(text ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+}
+
+export function isMobileShareEnvironment(nav = globalThis.navigator) {
+  if (!nav || typeof nav !== "object") {
+    return false;
+  }
+  if (nav.userAgentData && typeof nav.userAgentData.mobile === "boolean") {
+    return nav.userAgentData.mobile;
+  }
+  const ua = typeof nav.userAgent === "string" ? nav.userAgent : "";
+  if (/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua)) {
+    return true;
+  }
+  if (nav.platform === "MacIntel" && Number(nav.maxTouchPoints || 0) > 1) {
+    return true;
+  }
+  return false;
+}
+
+async function copyTextToClipboard(text, nav, doc) {
+  if (typeof nav?.clipboard?.writeText === "function") {
+    try {
+      await nav.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to execCommand when clipboard API is blocked.
+    }
+  }
+  if (
+    doc &&
+    typeof doc.createElement === "function" &&
+    doc.body &&
+    typeof doc.body.appendChild === "function" &&
+    typeof doc.execCommand === "function"
+  ) {
+    const textarea = doc.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute?.("readonly", "");
+    if (textarea.style) {
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      textarea.style.left = "-9999px";
+    }
+    doc.body.appendChild(textarea);
+    try {
+      textarea.select?.();
+      textarea.setSelectionRange?.(0, text.length);
+      return Boolean(doc.execCommand("copy"));
+    } catch {
+      return false;
+    } finally {
+      if (typeof textarea.remove === "function") {
+        textarea.remove();
+      } else {
+        doc.body.removeChild?.(textarea);
+      }
+    }
+  }
+  return false;
+}
+
+export async function shareMessageOnMobile({
+  text,
+  nav = globalThis.navigator,
+  doc = globalThis.document,
+} = {}) {
+  const normalized = normalizeTalkComposeText(text);
+  if (!normalized.trim()) {
+    throw new Error("empty_compose_text");
+  }
+  const payload = { text: normalized };
+  if (typeof nav?.share === "function") {
+    let canUseShare = true;
+    if (typeof nav.canShare === "function") {
+      try {
+        canUseShare = nav.canShare(payload);
+      } catch {
+        canUseShare = true;
+      }
+    }
+    if (canUseShare) {
+      try {
+        await nav.share(payload);
+        return { status: "shared", text: normalized };
+      } catch (err) {
+        if (err?.name === "AbortError") {
+          return { status: "cancelled", text: normalized };
+        }
+        // Fall back to clipboard copy on NotAllowedError, DataError, or restricted WebView.
+      }
+    }
+  }
+  const copied = await copyTextToClipboard(normalized, nav, doc);
+  if (copied) {
+    return { status: "copied", text: normalized };
+  }
+  throw new Error("mobile_share_unsupported");
+}
+
 export function launchBojogaeTalk(launchUrl) {
   if (!isValidTalkLaunchUrl(launchUrl)) {
     throw new Error("invalid_talk_launch_url");
@@ -50,6 +151,9 @@ export function talkComposeError(error, fallback = "보조개톡으로 문구를
   }
   if (error?.message === "empty_compose_text") {
     return "보낼 문구 내용이 비어 있습니다.";
+  }
+  if (error?.message === "mobile_share_unsupported") {
+    return "현재 브라우저에서는 공유하기와 클립보드 복사를 지원하지 않습니다. 문구를 직접 복사해 카카오톡에 붙여넣어 주세요.";
   }
   switch (error?.response?.status) {
     case 401:

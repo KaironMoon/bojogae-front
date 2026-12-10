@@ -235,7 +235,7 @@ function CustomerListEntry({
       <Button
         className="customer-quick-btn customer-quick-btn--absence-talk"
         disabled={Boolean(absenceSendingIds?.[c.id])}
-        title="등록된 부재 안내 문구와 명함·프로필 사진으로 보조개톡 발송 준비"
+        title="등록된 부재 안내 문구와 명함·프로필 사진으로 보조개톡 발송 준비 (모바일은 카톡 공유)"
         onClick={() => onQuickAction("absence_talk", c)}
       >
         <Icon name="message" />{absenceSendingIds?.[c.id] ? "전달 중…" : "부재카톡"}

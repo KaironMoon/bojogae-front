@@ -13,6 +13,7 @@ import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import {
@@ -41,7 +42,15 @@ import { useTheme } from "@mui/material/styles";
 
 import { useAuth } from "@/auth/AuthContext";
 import { ASSISTANT_DISCLAIMER, assistantApi, extractAssistantError } from "@/services/assistant-service";
-import { MAX_TALK_COMPOSE_CHARS, createTalkComposeHandoff, launchBojogaeTalk, talkComposeError } from "@/services/talk-compose";
+import {
+  MAX_TALK_COMPOSE_CHARS,
+  createTalkComposeHandoff,
+  isMobileShareEnvironment,
+  launchBojogaeTalk,
+  normalizeTalkComposeText,
+  shareMessageOnMobile,
+  talkComposeError,
+} from "@/services/talk-compose";
 import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 import AssistantMarkdown from "./AssistantMarkdown";
 import KakaoSuggestionsPanel from "./KakaoSuggestionsPanel";
@@ -100,6 +109,7 @@ export default function AssistantPage() {
   const theme = useTheme();
   const { user } = useAuth();
   const isCompact = useMediaQuery(theme.breakpoints.down("md"));
+  const isMobileShare = isMobileShareEnvironment();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState("chat");
@@ -291,17 +301,32 @@ export default function AssistantPage() {
 
   const handleSendMessageToTalk = async (msgId, text) => {
     if (sendingTalkMsgId) return;
-    const normalized = String(text ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const normalized = normalizeTalkComposeText(text);
     if (!normalized.trim()) {
       notify("error", "보낼 문구 내용이 비어 있습니다.");
       return;
     }
-    if (normalized.length > MAX_TALK_COMPOSE_CHARS) {
+    if (!isMobileShare && normalized.length > MAX_TALK_COMPOSE_CHARS) {
       notify("error", `보조개톡에는 최대 ${MAX_TALK_COMPOSE_CHARS.toLocaleString()}자까지 전달할 수 있습니다.`);
       return;
     }
     setSendingTalkMsgId(msgId);
     try {
+      if (isMobileShare) {
+        const result = await shareMessageOnMobile({ text: normalized });
+        if (result.status === "cancelled") {
+          return;
+        }
+        if (result.status === "copied") {
+          notify(
+            "info",
+            "현재 브라우저에서 바로 공유를 지원하지 않아 문구를 클립보드에 복사했습니다. 카카오톡에 붙여넣어 발송해 주세요.",
+          );
+          return;
+        }
+        notify("success", "공유 창을 열었습니다. 카카오톡에서 대화방을 선택해 발송해 주세요.");
+        return;
+      }
       const handoff = await createTalkComposeHandoff({ text: normalized, title: "보조개 AI 답변" });
       launchBojogaeTalk(handoff.launch_url);
       notify("success", "보조개톡으로 문구를 전달했습니다. 앱이 열리지 않으면 설치형 보조개톡을 먼저 설치해 주세요.");
@@ -795,11 +820,18 @@ export default function AssistantPage() {
                               <BojogaeTalkButton
                                 size="small"
                                 compact
+                                icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 14 }} /> : null}
                                 loading={sendingTalkMsgId === msg.id}
                                 disabled={Boolean(sendingTalkMsgId)}
                                 onClick={() => handleSendMessageToTalk(msg.id, msg.content)}
                               >
-                                {sendingTalkMsgId === msg.id ? "전달 중…" : "보조개톡 보내기"}
+                                {sendingTalkMsgId === msg.id
+                                  ? isMobileShare
+                                    ? "공유 중…"
+                                    : "전달 중…"
+                                  : isMobileShare
+                                    ? "카톡 공유"
+                                    : "보조개톡 보내기"}
                               </BojogaeTalkButton>
                               {isPersisted && (
                                 <>

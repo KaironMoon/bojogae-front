@@ -31,7 +31,13 @@ import {
   maskResidentNumbers,
 } from "./CrmPrivacyControls";
 import { getAbsencePreset, renderAbsenceMessage } from "@/services/talk-absence-preset-service";
-import { createTalkComposeHandoff, launchBojogaeTalk, talkComposeError } from "@/services/talk-compose";
+import {
+  createTalkComposeHandoff,
+  isMobileShareEnvironment,
+  launchBojogaeTalk,
+  shareMessageOnMobile,
+  talkComposeError,
+} from "@/services/talk-compose";
 import ContractDesignIcon from "./ContractDesignIcon";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -160,6 +166,7 @@ function BulkCustomerDelete({customers, onClose, onDone}) {
 }
 export function CustomersPage() {
   const navigate = useNavigate();
+  const isMobileShare = isMobileShareEnvironment();
   const [pageSize, setPageSize] = useState(30);
   const [deleteTargets, setDeleteTargets] = useState(null);
   const mobile = useMediaQuery("(max-width: 767px)");
@@ -209,6 +216,7 @@ export function CustomersPage() {
   const [addingCategory, setAddingCategory] = useState(false);
   const categoryMenuRef = useRef(null);
   const planhgaPromptChecked = useRef(false);
+  const absencePresetRef = useRef(null);
   const duplicateAliases = useCrm("/customers/duplicate-aliases");
   const categoriesRes = useCrm("/customer-categories");
   const categoryOptions = mergeCategoryOptions(categoriesRes.data);
@@ -252,6 +260,21 @@ export function CustomersPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!isMobileShare) return undefined;
+    let active = true;
+    getAbsencePreset()
+      .then((preset) => {
+        if (active && preset) {
+          absencePresetRef.current = preset;
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isMobileShare]);
 
   useEffect(() => {
     if (!canUseGoogleContacts) return;
@@ -443,7 +466,13 @@ export function CustomersPage() {
     setAbsenceSendingIds((prev) => ({ ...prev, [customer.id]: true }));
     setStageError("");
     try {
-      const preset = await getAbsencePreset();
+      const preset =
+        isMobileShare && absencePresetRef.current
+          ? absencePresetRef.current
+          : await getAbsencePreset();
+      if (isMobileShare && preset) {
+        absencePresetRef.current = preset;
+      }
       const rawBody = (preset?.message_body || "").trim();
       if (!preset || preset.is_default || !rawBody) {
         navigate("/kakao-message-templates/absence-preset", {
@@ -462,13 +491,34 @@ export function CustomersPage() {
       }
       if (customer.do_not_contact) {
         const proceed = window.confirm(
-          `${customer.name}님은 '연락 중단 요청' 고객입니다. 그래도 보조개톡으로 부재 안내를 준비할까요?`,
+          isMobileShare
+            ? `${customer.name}님은 '연락 중단 요청' 고객입니다. 그래도 카카오톡으로 부재 안내를 공유할까요?`
+            : `${customer.name}님은 '연락 중단 요청' 고객입니다. 그래도 보조개톡으로 부재 안내를 준비할까요?`,
         );
         if (!proceed) return;
       }
       const attachmentIds = Array.isArray(preset?.attachments)
         ? preset.attachments.map((att) => att.id).filter(Boolean)
         : [];
+      if (isMobileShare) {
+        const result = await shareMessageOnMobile({ text });
+        if (result.status === "cancelled") {
+          return;
+        }
+        const mobileImageNote = attachmentIds.length
+          ? " (모바일 공유에서는 문구만 전달되며, 첨부 이미지는 PC 보조개톡에서 함께 발송됩니다.)"
+          : "";
+        if (result.status === "copied") {
+          setActionNotice(
+            `현재 브라우저에서 바로 공유를 지원하지 않아 ${customer.name}님 부재 안내 문구를 클립보드에 복사했습니다. 카카오톡에 붙여넣어 발송해 주세요.${mobileImageNote}`,
+          );
+          return;
+        }
+        setActionNotice(
+          `${customer.name}님 부재 안내 문구를 공유했습니다. 카카오톡에서 대화방을 선택해 발송해 주세요.${mobileImageNote}`,
+        );
+        return;
+      }
       const handoff = await createTalkComposeHandoff({
         text,
         title: preset?.title || "부재 안내",

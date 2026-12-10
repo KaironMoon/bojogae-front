@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import SmsOutlinedIcon from "@mui/icons-material/SmsOutlined";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import {
@@ -26,8 +27,10 @@ import { crmGet, crmPost } from "@/services/crm-service";
 import {
   MAX_TALK_COMPOSE_CHARS,
   createTalkComposeHandoff,
+  isMobileShareEnvironment,
   launchBojogaeTalk,
   normalizeTalkCustomerIds,
+  shareMessageOnMobile,
   talkComposeError,
 } from "@/services/talk-compose";
 import { formatPhone } from "./crm-utils";
@@ -63,6 +66,7 @@ function CrmTalkComposeDialogBody({
   onSent,
   onConsultationLogged,
 }) {
+  const isMobileShare = isMobileShareEnvironment();
   const [enrichedCustomer, setEnrichedCustomer] = useState(null);
   const [title, setTitle] = useState(() => initialDraft?.title || "");
   const [body, setBody] = useState(() => initialDraft?.text || "");
@@ -214,6 +218,27 @@ function CrmTalkComposeDialogBody({
     setSending(true);
     setFeedback(null);
     try {
+      if (isMobileShare) {
+        const result = await shareMessageOnMobile({ text: maskedFinalText });
+        if (result.status === "cancelled") {
+          return;
+        }
+        maybeRecordConsultation();
+        onSent?.();
+        if (result.status === "copied") {
+          setFeedback({
+            severity: "info",
+            message:
+              "현재 브라우저에서 바로 공유를 지원하지 않아 문구를 클립보드에 복사했습니다. 카카오톡에 붙여넣어 발송해 주세요.",
+          });
+          return;
+        }
+        setFeedback({
+          severity: "success",
+          message: "공유 창을 열었습니다. 카카오톡에서 대화방을 선택해 발송해 주세요.",
+        });
+        return;
+      }
       const handoff = await createTalkComposeHandoff({
         text: maskedFinalText,
         title: title || heading,
@@ -284,7 +309,9 @@ function CrmTalkComposeDialogBody({
               {heading}
             </Typography>
             <Typography sx={{ fontSize: 12.5, color: "#94A3B8" }} noWrap>
-              보조개톡(PC 설치형) 전달 · 모바일 문자(SMS) · 문구 복사를 한곳에서 처리합니다.
+              {isMobileShare
+                ? "모바일 카톡 공유하기 · 문자(SMS) · 문구 복사를 한곳에서 처리합니다."
+                : "보조개톡(PC 설치형) 전달 · 모바일 문자(SMS) · 문구 복사를 한곳에서 처리합니다."}
             </Typography>
           </Box>
         </Stack>
@@ -485,19 +512,23 @@ function CrmTalkComposeDialogBody({
 
         <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
           <Typography sx={{ fontSize: 12.5, color: "#64748B", fontWeight: 600 }}>
-            {targetCustomerIds.length > 0
-              ? "PC에 설치된 보조개톡 작성창으로 문구와 발송 대상이 자동 선택되어 전달되며(상용구·서명은 보조개톡에서 지정), 모바일에서는 문자 앱 연결을 지원합니다."
-              : "PC에 설치된 보조개톡 작성창으로 문구가 전달되며(상용구·서명은 보조개톡에서 지정), 모바일에서는 문자 앱 연결을 지원합니다."}
+            {isMobileShare
+              ? "카톡 공유하기를 누르면 기기 공유 창이 열려 모바일 카카오톡으로 문구를 바로 보낼 수 있습니다."
+              : targetCustomerIds.length > 0
+                ? "PC에 설치된 보조개톡 작성창으로 문구와 발송 대상이 자동 선택되어 전달되며(상용구·서명은 보조개톡에서 지정), 모바일에서는 문자 앱 연결을 지원합니다."
+                : "PC에 설치된 보조개톡 작성창으로 문구가 전달되며(상용구·서명은 보조개톡에서 지정), 모바일에서는 문자 앱 연결을 지원합니다."}
           </Typography>
-          <Button
-            component={Link}
-            to="/talk/download"
-            size="small"
-            variant="text"
-            sx={{ minWidth: 0, p: 0, fontSize: 13, fontWeight: 800, color: "#075A3E", textDecoration: "underline" }}
-          >
-            설치형 보조개톡 다운로드
-          </Button>
+          {!isMobileShare && (
+            <Button
+              component={Link}
+              to="/talk/download"
+              size="small"
+              variant="text"
+              sx={{ minWidth: 0, p: 0, fontSize: 13, fontWeight: 800, color: "#075A3E", textDecoration: "underline" }}
+            >
+              설치형 보조개톡 다운로드
+            </Button>
+          )}
         </Stack>
 
         {feedback && (
@@ -559,11 +590,18 @@ function CrmTalkComposeDialogBody({
           )}
           <BojogaeTalkButton
             size="small"
+            icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 15 }} /> : null}
             loading={sending}
             disabled={!maskedFinalText.trim() || overLimit}
             onClick={handleSendToTalk}
           >
-            {sending ? "전달 중…" : "보조개톡으로 보내기"}
+            {sending
+              ? isMobileShare
+                ? "공유 중…"
+                : "전달 중…"
+              : isMobileShare
+                ? "카톡 공유하기"
+                : "보조개톡으로 보내기"}
           </BojogaeTalkButton>
         </Stack>
       </DialogActions>

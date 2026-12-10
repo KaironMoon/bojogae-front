@@ -11,6 +11,7 @@ import PlayCircleOutlineRoundedIcon from "@mui/icons-material/PlayCircleOutlineR
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import ShuffleRoundedIcon from "@mui/icons-material/ShuffleRounded";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
 import {
@@ -29,11 +30,18 @@ import {
 } from "@mui/material";
 
 import { assistantApi, extractAssistantError } from "@/services/assistant-service";
-import { createTalkComposeHandoff, launchBojogaeTalk, talkComposeError } from "@/services/talk-compose";
+import {
+  createTalkComposeHandoff,
+  isMobileShareEnvironment,
+  launchBojogaeTalk,
+  shareMessageOnMobile,
+  talkComposeError,
+} from "@/services/talk-compose";
 import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 
 export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWithAi, onNotify }) {
   const navigate = useNavigate();
+  const isMobileShare = isMobileShareEnvironment();
   const [period, setPeriod] = useState("daily");
   const [category, setCategory] = useState("ALL");
   const [query, setQuery] = useState("");
@@ -172,6 +180,21 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     if (sendingTalkId) return;
     setSendingTalkId(item.id);
     try {
+      if (isMobileShare) {
+        const result = await shareMessageOnMobile({ text: item.body });
+        if (result.status === "cancelled") {
+          return;
+        }
+        if (result.status === "copied") {
+          onNotify?.(
+            "info",
+            "현재 브라우저에서 바로 공유를 지원하지 않아 문구를 클립보드에 복사했습니다. 카카오톡에 붙여넣어 발송해 주세요.",
+          );
+          return;
+        }
+        onNotify?.("success", "공유 창을 열었습니다. 카카오톡에서 대화방을 선택해 발송해 주세요.");
+        return;
+      }
       const handoff = await createTalkComposeHandoff({ text: item.body, title: item.title });
       launchBojogaeTalk(handoff.launch_url);
       onNotify?.("success", "보조개톡으로 문구를 전달했습니다. 앱이 열리지 않으면 설치형 보조개톡을 먼저 설치해 주세요.");
@@ -260,17 +283,21 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
             </Typography>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
               <Typography sx={{ fontSize: 12, color: "#065F46", fontWeight: 600 }}>
-                보조개톡(설치형)이 PC에 설치되어 있으면 메시지 작성창으로 바로 전달됩니다.
+                {isMobileShare
+                  ? "모바일에서는 카톡 공유하기 버튼으로 기기 공유 창을 열어 카카오톡에 바로 문구를 전달할 수 있습니다."
+                  : "보조개톡(설치형)이 PC에 설치되어 있으면 메시지 작성창으로 바로 전달됩니다."}
               </Typography>
-              <Button
-                component={Link}
-                to="/talk/download"
-                size="small"
-                variant="text"
-                sx={{ minWidth: 0, p: 0, fontSize: 12, fontWeight: 800, color: "#075A3E", textDecoration: "underline" }}
-              >
-                설치형 다운로드
-              </Button>
+              {!isMobileShare && (
+                <Button
+                  component={Link}
+                  to="/talk/download"
+                  size="small"
+                  variant="text"
+                  sx={{ minWidth: 0, p: 0, fontSize: 12, fontWeight: 800, color: "#075A3E", textDecoration: "underline" }}
+                >
+                  설치형 다운로드
+                </Button>
+              )}
             </Stack>
           </Box>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -694,11 +721,18 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                   </Button>
                   <BojogaeTalkButton
                     size="small"
+                    icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 15 }} /> : null}
                     loading={sendingTalkId === item.id}
                     disabled={Boolean(sendingTalkId)}
                     onClick={() => handleSendToTalk(item)}
                   >
-                    {sendingTalkId === item.id ? "전달 중…" : "보조개톡으로 보내기"}
+                    {sendingTalkId === item.id
+                      ? isMobileShare
+                        ? "공유 중…"
+                        : "전달 중…"
+                      : isMobileShare
+                        ? "카톡 공유하기"
+                        : "보조개톡으로 보내기"}
                   </BojogaeTalkButton>
                   <Button
                     size="small"
