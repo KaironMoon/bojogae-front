@@ -260,7 +260,17 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
   const recommendedVideos = activeData.videos || [];
 
   return (
-    <Box sx={{ p: { xs: 1.5, md: 2.5 }, flex: 1 }}>
+    <Box
+      sx={{
+        p: { xs: 1.5, md: 2.5 },
+        flex: 1,
+        minWidth: 0,
+        width: "100%",
+        maxWidth: "100%",
+        boxSizing: "border-box",
+        overflowX: "clip",
+      }}
+    >
       <Paper
         elevation={0}
         sx={{
@@ -269,10 +279,13 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
           borderRadius: "14px",
           border: "1px solid #D1FAE5",
           bgcolor: "#ECFDF5",
+          minWidth: 0,
+          maxWidth: "100%",
+          overflow: "hidden",
         }}
       >
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5} alignItems={{ md: "center" }}>
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography sx={{ fontWeight: 800, fontSize: 16, color: "#075A3E" }}>
               오늘의 안부 · 이번 주 카톡 문자 추천
             </Typography>
@@ -313,12 +326,12 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                 setLiveOnly(false);
                 setCustomWeeklyData(null);
               }}
-              sx={{ bgcolor: "#FFFFFF", borderRadius: "10px" }}
+              sx={{ bgcolor: "#FFFFFF", borderRadius: "10px", maxWidth: "100%" }}
             >
-              <ToggleButton value="daily" sx={{ px: 1.75, fontWeight: 700 }}>
+              <ToggleButton value="daily" sx={{ px: { xs: 1.25, sm: 1.75 }, fontWeight: 700 }}>
                 {`오늘의 안부${period === "daily" && activeData.total_pool_size ? ` (${activeData.total_pool_size})` : ""}`}
               </ToggleButton>
-              <ToggleButton value="weekly" sx={{ px: 1.75, fontWeight: 700 }}>
+              <ToggleButton value="weekly" sx={{ px: { xs: 1.25, sm: 1.75 }, fontWeight: 700 }}>
                 {`이번 주 카톡${period === "weekly" && activeData.total_pool_size ? ` (${activeData.total_pool_size})` : ""}`}
               </ToggleButton>
             </ToggleButtonGroup>
@@ -360,20 +373,20 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                     : `${liveContext.date} (${liveContext.weekday}) · ${liveContext.season} · ${liveContext.month_phase}`
                 }
                 size="small"
-                sx={{ bgcolor: "#FFFFFF", color: "#065F46", fontWeight: 600, border: "1px solid #A7F3D0" }}
+                sx={{ maxWidth: "100%", bgcolor: "#FFFFFF", color: "#065F46", fontWeight: 600, border: "1px solid #A7F3D0" }}
               />
               {weather && (
                 <Chip
                   icon={<WbSunnyOutlinedIcon sx={{ fontSize: 15 }} />}
                   label={period === "weekly" ? weather.week_summary : weather.summary}
                   size="small"
-                  sx={{ bgcolor: "#FFFFFF", color: "#0369A1", fontWeight: 600, border: "1px solid #BAE6FD" }}
+                  sx={{ maxWidth: "100%", bgcolor: "#FFFFFF", color: "#0369A1", fontWeight: 600, border: "1px solid #BAE6FD" }}
                 />
               )}
               <Chip
                 label={period === "weekly" ? "이번 주 예보·시즌 외 문구 자동 제외" : "오늘 날씨·시즌 외 문구 자동 제외"}
                 size="small"
-                sx={{ bgcolor: "#D1FAE5", color: "#065F46", fontWeight: 600, fontSize: 11.5 }}
+                sx={{ maxWidth: "100%", bgcolor: "#D1FAE5", color: "#065F46", fontWeight: 600, fontSize: 11.5 }}
               />
             </Stack>
 
@@ -391,7 +404,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                     clickable
                     onClick={() => navigate(`/boards/industry-news/${post.id}`)}
                     sx={{
-                      maxWidth: 280,
+                      maxWidth: { xs: "100%", sm: 280 },
                       bgcolor: "#FFFFFF",
                       color: "#1E293B",
                       border: "1px solid #CBD5E1",
@@ -420,7 +433,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                     label={news.title}
                     icon={<OpenInNewRoundedIcon sx={{ fontSize: 13 }} />}
                     sx={{
-                      maxWidth: 300,
+                      maxWidth: { xs: "100%", sm: 300 },
                       bgcolor: "#FFFFFF",
                       color: "#1E293B",
                       border: "1px solid #CBD5E1",
@@ -442,10 +455,13 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
           borderRadius: "14px",
           border: "1px solid #E2E8F0",
           bgcolor: "#FFFFFF",
+          minWidth: 0,
+          maxWidth: "100%",
+          overflow: "hidden",
         }}
       >
         <Stack direction={{ xs: "column", md: "row" }} spacing={1.25} alignItems={{ md: "center" }}>
-          <Box sx={{ flex: 1 }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
             <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.5 }}>
               <PlayCircleOutlineRoundedIcon sx={{ fontSize: 18, color: "#006E43" }} />
               <Typography sx={{ fontWeight: 800, fontSize: 13.5, color: "#121314" }}>
@@ -485,7 +501,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         {customWeeklyData && (
           <Alert
             severity="success"
-            sx={{ mt: 1.25, py: 0.4 }}
+            sx={{ mt: 1.25, py: 0.4, "& .MuiAlert-message": { minWidth: 0, overflowWrap: "anywhere" } }}
             action={
               <Button
                 color="inherit"
@@ -596,7 +612,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" },
             gap: 1.5,
           }}
         >
@@ -607,7 +623,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                 key={item.id}
                 elevation={0}
                 sx={{
-                  p: 2,
+                  p: { xs: 1.5, sm: 2 },
                   borderRadius: "14px",
                   border: "1px solid #E6EAEE",
                   bgcolor: "#FFFFFF",
@@ -615,9 +631,12 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                   flexDirection: "column",
                   justifyContent: "space-between",
                   gap: 1.25,
+                  minWidth: 0,
+                  maxWidth: "100%",
+                  overflow: "hidden",
                 }}
               >
-                <Box>
+                <Box sx={{ minWidth: 0 }}>
                   <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 0.9 }}>
                     <Chip
                       label={item.category}
@@ -646,11 +665,29 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                     )}
                   </Stack>
                   {item.basis && (
-                    <Typography sx={{ fontSize: 11.5, color: "#64748B", fontWeight: 600, mb: 0.45 }}>
+                    <Typography
+                      sx={{
+                        fontSize: 11.5,
+                        color: "#64748B",
+                        fontWeight: 600,
+                        mb: 0.45,
+                        overflowWrap: "anywhere",
+                        wordBreak: "break-word",
+                      }}
+                    >
                       추천 기준 · {item.basis}
                     </Typography>
                   )}
-                  <Typography sx={{ fontWeight: 800, fontSize: 14.5, color: "#121314", mb: 0.75 }}>
+                  <Typography
+                    sx={{
+                      fontWeight: 800,
+                      fontSize: 14.5,
+                      color: "#121314",
+                      mb: 0.75,
+                      overflowWrap: "anywhere",
+                      wordBreak: "break-word",
+                    }}
+                  >
                     {item.title}
                   </Typography>
                   <Box
@@ -663,6 +700,10 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                       lineHeight: 1.65,
                       color: "#1E293B",
                       whiteSpace: "pre-wrap",
+                      minWidth: 0,
+                      maxWidth: "100%",
+                      overflowWrap: "anywhere",
+                      wordBreak: "break-word",
                     }}
                   >
                     {item.body}
@@ -679,6 +720,9 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                         borderRadius: "8px",
                         bgcolor: "#F1F5F9",
                         border: "1px solid #E2E8F0",
+                        minWidth: 0,
+                        maxWidth: "100%",
+                        overflow: "hidden",
                       }}
                     >
                       <PlayCircleOutlineRoundedIcon sx={{ fontSize: 16, color: "#DC2626", flexShrink: 0 }} />
@@ -690,6 +734,9 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                         noWrap
                         sx={{
                           flex: 1,
+                          minWidth: 0,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
                           fontSize: 12,
                           fontWeight: 600,
                           color: "#0F172A",
@@ -703,7 +750,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                         <Chip
                           label={item.video.duration_text}
                           size="small"
-                          sx={{ height: 20, fontSize: 11, bgcolor: "#FFFFFF", color: "#475569" }}
+                          sx={{ height: 20, fontSize: 11, bgcolor: "#FFFFFF", color: "#475569", flexShrink: 0 }}
                         />
                       )}
                       <OpenInNewRoundedIcon sx={{ fontSize: 13, color: "#64748B", flexShrink: 0 }} />
@@ -754,10 +801,13 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
           elevation={0}
           sx={{
             mt: 2.5,
-            p: 2,
+            p: { xs: 1.5, sm: 2 },
             borderRadius: "14px",
             border: "1px solid #E2E8F0",
             bgcolor: "#FFFFFF",
+            minWidth: 0,
+            maxWidth: "100%",
+            overflow: "hidden",
           }}
         >
           <Stack direction="row" spacing={0.8} alignItems="center" sx={{ mb: 1.5 }}>
@@ -769,7 +819,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+              gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" },
               gap: 1.25,
             }}
           >
@@ -785,6 +835,9 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                   display: "flex",
                   gap: 1.25,
                   alignItems: "flex-start",
+                  minWidth: 0,
+                  maxWidth: "100%",
+                  overflow: "hidden",
                 }}
               >
                 {video.thumbnail_url && (
@@ -801,8 +854,8 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                       alt={video.title}
                       loading="lazy"
                       sx={{
-                        width: 112,
-                        height: 64,
+                        width: { xs: 88, sm: 112 },
+                        height: { xs: 52, sm: 64 },
                         objectFit: "cover",
                         borderRadius: "8px",
                         border: "1px solid #CBD5E1",
@@ -842,17 +895,19 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                       color: "#0F172A",
                       textDecoration: "none",
                       lineHeight: 1.4,
+                      overflowWrap: "anywhere",
+                      wordBreak: "break-word",
                       "&:hover": { color: "#006E43", textDecoration: "underline" },
                     }}
                   >
                     {video.title}
                   </Typography>
-                  <Typography sx={{ fontSize: 12, color: "#475569", mt: 0.3 }}>
+                  <Typography sx={{ fontSize: 12, color: "#475569", mt: 0.3, overflowWrap: "anywhere", wordBreak: "break-word" }}>
                     {video.channel}
                     {video.subscriber_text ? ` · ${video.subscriber_text}` : ""}
                   </Typography>
                   {video.selection_reason && (
-                    <Typography sx={{ fontSize: 12, color: "#065F46", mt: 0.4 }}>
+                    <Typography sx={{ fontSize: 12, color: "#065F46", mt: 0.4, overflowWrap: "anywhere", wordBreak: "break-word" }}>
                       선정 이유: {video.selection_reason}
                     </Typography>
                   )}
@@ -864,6 +919,10 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                     noWrap
                     sx={{
                       display: "block",
+                      minWidth: 0,
+                      maxWidth: "100%",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                       fontSize: 11.5,
                       color: "#0369A1",
                       mt: 0.35,

@@ -543,7 +543,7 @@ export default function AssistantPage() {
             flexWrap: "wrap",
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={1.25}>
+          <Stack direction="row" alignItems="center" spacing={1.25} sx={{ minWidth: 0 }}>
             {isCompact && (
               <IconButton size="small" onClick={() => setSidebarOpen(true)} aria-label="대화 목록 열기">
                 <HistoryRoundedIcon />
@@ -558,11 +558,12 @@ export default function AssistantPage() {
                 color: "#006E43",
                 display: "grid",
                 placeItems: "center",
+                flexShrink: 0,
               }}
             >
               <SmartToyOutlinedIcon fontSize="small" />
             </Box>
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Stack direction="row" alignItems="center" spacing={0.8}>
                 <Typography sx={{ fontWeight: 800, fontSize: 16, color: "#121314" }}>
                   보조개 AI
@@ -677,7 +678,7 @@ export default function AssistantPage() {
                   <Box
                     sx={{
                       display: "grid",
-                      gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", xl: "repeat(4, minmax(0, 1fr))" },
+                      gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", xl: "repeat(4, minmax(0, 1fr))" },
                       gap: 1.5,
                     }}
                   >
