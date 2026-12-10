@@ -78,6 +78,34 @@ const STATUS_META = {
   REJECTED: { label: "거절", color: "default" },
 };
 
+function toTelHref(phone) {
+  const cleaned = String(phone || "").replace(/[^\d+]/g, "");
+  return cleaned ? `tel:${cleaned}` : "";
+}
+
+function renderPhoneLink(phone) {
+  const text = String(phone || "").trim();
+  if (!text) return "-";
+  const href = toTelHref(text);
+  if (!href) return text;
+  return (
+    <Box
+      component="a"
+      href={href}
+      title={`${text} 전화 걸기`}
+      onClick={(event) => event.stopPropagation()}
+      sx={{
+        color: "#008a4b",
+        fontWeight: 700,
+        textDecoration: "none",
+        "&:hover": { textDecoration: "underline" },
+      }}
+    >
+      {text}
+    </Box>
+  );
+}
+
 function UsersPage() {
   const { user: authUser, clearIdentity } = useAuth();
   const canViewBilling = hasAdminPermission(authUser, ADMIN_PERMISSIONS.BILLING);
@@ -459,7 +487,7 @@ function UsersPage() {
                           {user.role === "ADMIN" && <Chip label="ADMIN" size="small" color="primary" sx={{ height: 22, fontSize: "0.7rem", fontWeight: 800 }} />}
                         </Stack>
                         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35, overflowWrap: "anywhere" }}>
-                          {user.email || "이메일 없음"} · {user.phone || "-"}
+                          {user.email || "이메일 없음"} · {renderPhoneLink(user.phone)}
                         </Typography>
                       </Box>
                       <Chip label={statusMeta.label} size="small" color={statusMeta.color} sx={{ flexShrink: 0, fontWeight: 750 }} />
@@ -530,7 +558,7 @@ function UsersPage() {
                       <TableCell>
                         <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>{user.email || "이메일 없음"}</Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                          전화 {user.phone || "-"}
+                          전화 {renderPhoneLink(user.phone)}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
                           소속 {user.group_name || user.affiliation || "-"}{user.employee_number ? ` · 사번 ${user.employee_number}` : ""}

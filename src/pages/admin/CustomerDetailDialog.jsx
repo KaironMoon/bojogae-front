@@ -219,6 +219,11 @@ function formatPhone(value) {
   return `${trimmed.slice(0, prefixLength)}-${rest.slice(0, middleLength)}${rest.length > middleLength ? `-${rest.slice(middleLength)}` : ""}`;
 }
 
+function toTelHref(phone) {
+  const cleaned = String(phone || "").replace(/[^\d+]/g, "");
+  return cleaned ? `tel:${cleaned}` : "";
+}
+
 function parseUserAgent(ua) {
   if (!ua) return "기기 정보 없음";
   const os = /iPhone|iPad|iOS/i.test(ua)
@@ -391,13 +396,19 @@ export default function CustomerDetailDialog({
   const displayName = headerUser?.name || headerUser?.display_name || headerUser?.nickname || "-";
   const initial = displayName && displayName !== "-" ? displayName.slice(0, 1) : "#";
   const formattedPhone = formatPhone(headerUser?.phone);
-  const headerSub = [
-    headerUser?.email || "이메일 미등록",
-    formattedPhone || "전화 미등록",
-    headerUser?.group_name || headerUser?.affiliation || null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const headerTelHref = toTelHref(headerUser?.phone);
+  const groupOrAffiliation = headerUser?.group_name || headerUser?.affiliation || null;
+  const headerPhoneNode = formattedPhone && headerTelHref ? (
+    <a
+      href={headerTelHref}
+      title={`${formattedPhone} 전화 걸기`}
+      style={{ color: "#008a4b", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: "2px" }}
+    >
+      {formattedPhone}
+    </a>
+  ) : (
+    formattedPhone || "전화 미등록"
+  );
 
   return (
     <Dialog
@@ -435,7 +446,10 @@ export default function CustomerDetailDialog({
                 </span>
               )}
             </div>
-            <p className="admin-user-dialog-sub">{headerSub}</p>
+            <p className="admin-user-dialog-sub">
+              {headerUser?.email || "이메일 미등록"} · {headerPhoneNode}
+              {groupOrAffiliation ? ` · ${groupOrAffiliation}` : ""}
+            </p>
           </div>
         </div>
         <IconButton
@@ -550,9 +564,20 @@ export default function CustomerDetailDialog({
                       {display(user.nickname)}
                     </InfoTile>
                     <InfoTile label="전화번호" empty={!user.phone}>
-                      <span className={user.phone ? "admin-mono" : undefined}>
-                        {user.phone ? formatPhone(user.phone) : "-"}
-                      </span>
+                      {user.phone && toTelHref(user.phone) ? (
+                        <a
+                          className="admin-mono"
+                          href={toTelHref(user.phone)}
+                          title={`${formatPhone(user.phone)} 전화 걸기`}
+                          style={{ color: "#008a4b", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: "2px" }}
+                        >
+                          {formatPhone(user.phone)}
+                        </a>
+                      ) : (
+                        <span className={user.phone ? "admin-mono" : undefined}>
+                          {user.phone ? formatPhone(user.phone) : "-"}
+                        </span>
+                      )}
                     </InfoTile>
                     <InfoTile label="이메일" empty={!user.email} full>
                       {display(user.email)}
