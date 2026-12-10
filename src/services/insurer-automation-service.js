@@ -182,6 +182,16 @@ export const ADMIN_ERROR_CODE_OPTIONS = [
 const INTERNAL_MESSAGE_PATTERN =
   /(websquare|playwright|chrome|locator|traceback|exception|cipa\d+|cipm\d+|\(warn\)|\(info\)|\(error\)|worker|lease|bojogae-worker)/i;
 
+export function needsExternalVerificationBeforeRetry(job) {
+  if (!job) return false;
+  if (job.requires_external_verification) return true;
+  const status = String(job.status || "").toUpperCase();
+  if (status !== "FAILED") return false;
+  const outcome = String(job.outcome || "").toUpperCase();
+  const errorCode = String(job.error_code || "").toUpperCase();
+  return outcome === "UNKNOWN" || errorCode === "WORKER_LEASE_EXPIRED";
+}
+
 export function getCustomerFriendlyJobMessage(job) {
   if (!job) return "";
   const status = String(job.status || "").toUpperCase();
@@ -228,10 +238,12 @@ export function getCustomerFriendlyJobMessage(job) {
       }
       return "입력하신 고객 정보(성함·연락처·주소·직업)를 확인한 뒤 다시 신청해 주세요.";
     }
+    if (outcome === "UNKNOWN" || errorCode === "WORKER_LEASE_EXPIRED") {
+      return "진행 중 연결이 끊겨 보험사 반영 여부를 확인하지 못했습니다. 중복 등록·팩스 발송 방지를 위해 보험사 포털에서 등록 및 동의서 반영 여부를 먼저 확인한 뒤 필요 시 재신청해 주세요.";
+    }
     if (
       errorCode === "SECURITY_MODULE_MISSING" ||
       errorCode === "PORTAL_CHANGED" ||
-      errorCode === "WORKER_LEASE_EXPIRED" ||
       errorCode === "UNKNOWN_ERROR"
     ) {
       return "일시적인 처리 오류가 발생했습니다. 잠시 후 다시 신청해 주시고, 문제가 반복되면 고객센터로 문의해 주세요.";

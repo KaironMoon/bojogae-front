@@ -31,6 +31,7 @@ import {
   extractAutomationError,
   getCustomerFriendlyJobMessage,
   insurerAutomationApi,
+  needsExternalVerificationBeforeRetry,
   notifyInsurerJobsChanged,
 } from "@/services/insurer-automation-service";
 import { getInsurers } from "@/services/insurer-service";
@@ -911,6 +912,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
             {pendingResults.map((job) => {
               const isCompleted = job.status === "COMPLETED";
               const isAlreadyRegistered = isCompleted && job.outcome === "ALREADY_REGISTERED";
+              const isUncertainOutcome = !isCompleted && needsExternalVerificationBeforeRetry(job);
               return (
                 <Paper
                   key={makeResultKey(job)}
@@ -918,8 +920,12 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                   sx={{
                     p: 2,
                     borderRadius: 2.5,
-                    bgcolor: isCompleted ? "#F0FDF4" : "#FEF2F2",
-                    borderColor: isCompleted ? "success.main" : "error.main",
+                    bgcolor: isCompleted ? "#F0FDF4" : isUncertainOutcome ? "#FFFBEB" : "#FEF2F2",
+                    borderColor: isCompleted
+                      ? "success.main"
+                      : isUncertainOutcome
+                        ? "warning.main"
+                        : "error.main",
                   }}
                 >
                   <Stack spacing={1}>
@@ -944,13 +950,23 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                       </Stack>
                       <Chip
                         size="small"
-                        color={isAlreadyRegistered ? "info" : isCompleted ? "success" : "error"}
+                        color={
+                          isAlreadyRegistered
+                            ? "info"
+                            : isCompleted
+                              ? "success"
+                              : isUncertainOutcome
+                                ? "warning"
+                                : "error"
+                        }
                         label={
                           isAlreadyRegistered
                             ? "기등록 고객 확인"
                             : isCompleted
                               ? "반영 및 고객등록 완료"
-                              : "등록 실패"
+                              : isUncertainOutcome
+                                ? "반영 확인 필요"
+                                : "등록 실패"
                         }
                         sx={{ fontWeight: 800 }}
                       />

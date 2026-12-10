@@ -63,6 +63,7 @@ import {
   getInsurerRegistrationUnitCost,
   insurerAutomationApi,
   mapCrmCustomerToAutomationForm,
+  needsExternalVerificationBeforeRetry,
   notifyInsurerJobsChanged,
   requestOpenInsurerOtpDialog,
 } from "@/services/insurer-automation-service";
@@ -398,6 +399,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [retryRequireFax, setRetryRequireFax] = useState(true);
   const [retrySignatureUrl, setRetrySignatureUrl] = useState("");
   const [showRetrySignaturePad, setShowRetrySignaturePad] = useState(false);
+  const [retryExternalChecked, setRetryExternalChecked] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [selectedFailedJobIds, setSelectedFailedJobIds] = useState([]);
 
@@ -664,6 +666,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     pointBalanceLoaded && totalRegistrationCost > 0 && currentTotalPoints < totalRegistrationCost;
   const insufficientRetryPoints =
     pointBalanceLoaded && unitKkomakCost > 0 && currentTotalPoints < unitKkomakCost;
+  const retryNeedsExternalCheck = needsExternalVerificationBeforeRetry(retryTarget);
 
   useEffect(() => {
     if (!customerRegStatus.matched || insurers.length === 0 || jobsLoading) return;
@@ -1100,10 +1103,18 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     setRetryRequireFax(Boolean(job.require_fax_consent));
     setRetrySignatureUrl("");
     setShowRetrySignaturePad(false);
+    setRetryExternalChecked(false);
   };
 
   const handleConfirmRetry = async () => {
     if (!retryTarget) return;
+    if (retryNeedsExternalCheck && !retryExternalChecked) {
+      notify(
+        "warning",
+        "중복 등록·팩스 발송 방지를 위해 보험사 포털 반영 여부를 확인한 뒤 체크해 주세요."
+      );
+      return;
+    }
     if (insufficientRetryPoints) {
       notify(
         "warning",
@@ -1123,6 +1134,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
           showRetrySignaturePad || !retryTarget.has_saved_signature
             ? retrySignatureUrl || null
             : null,
+        confirm_external_check: retryNeedsExternalCheck ? retryExternalChecked : false,
       });
       setRetryTarget(null);
       notifyInsurerJobsChanged();
@@ -2809,13 +2821,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               <>
                                 <Button
                                   size="small"
-                                  color="primary"
+                                  color={needsExternalVerificationBeforeRetry(job) ? "warning" : "primary"}
                                   variant="contained"
                                   startIcon={<ReplayOutlinedIcon />}
                                   disabled={busy}
                                   onClick={() => openRetryDialog(job)}
                                 >
-                                  다시 신청
+                                  {needsExternalVerificationBeforeRetry(job) ? "확인 후 재신청" : "다시 신청"}
                                 </Button>
                                 <Button
                                   size="small"
@@ -3141,9 +3153,27 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             {retryTarget && (
-              <Alert severity="info" variant="outlined">
+              <Alert severity={retryNeedsExternalCheck ? "warning" : "info"} variant="outlined">
                 안내: {getCustomerFriendlyJobMessage(retryTarget)}
               </Alert>
+            )}
+            {retryNeedsExternalCheck && (
+              <Box>
+                <Alert severity="warning" sx={{ mb: 1 }}>
+                  중단 직전 단계에서 이미 고객 등록 또는 동의서 팩스 발송이 보험사에 반영되었을 가능성이
+                  있습니다. 포털에서 반영 여부를 먼저 확인하지 않고 재신청하면 중복 등록·중복 팩스가
+                  발생할 수 있습니다.
+                </Alert>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={retryExternalChecked}
+                      onChange={(e) => setRetryExternalChecked(e.target.checked)}
+                    />
+                  }
+                  label="보험사 포털에서 고객 등록 및 동의서 팩스 중복 여부를 직접 확인했습니다."
+                />
+              </Box>
             )}
             <Alert severity={isBetaFree ? "success" : insufficientRetryPoints ? "warning" : "info"} variant="outlined">
               {isBetaFree ? (
@@ -3228,7 +3258,11 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
           <Button
             variant="contained"
             onClick={handleConfirmRetry}
-            disabled={busy || insufficientRetryPoints}
+            disabled={
+              busy ||
+              insufficientRetryPoints ||
+              (retryNeedsExternalCheck && !retryExternalChecked)
+            }
           >
             {busy
               ? "재신청 중..."
