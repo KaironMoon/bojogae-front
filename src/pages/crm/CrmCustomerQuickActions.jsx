@@ -104,6 +104,9 @@ const DESIGN_SPECIAL_TERM_CHIPS = [
   "운전자",
   "간편(유병자)",
   "비통치1억+비특치2천+중입자",
+  "1-5종 수술비 (최대 1천만원)",
+  "암진단 3천",
+  "뇌혈관/허혈성 심장 2천",
 ];
 
 const DESIGN_TERM_CHIPS = [
