@@ -66,7 +66,7 @@ function formatListDateTime(value) {
   if (formatted.slice(0, 4) === currentYear) {
     return `${formatted.slice(5, 7)}.${formatted.slice(8, 10)} ${formatted.slice(11, 16)}`;
   }
-  return `${formatted.slice(0, 4)}.${formatted.slice(5, 7)}.${formatted.slice(8, 10)} ${formatted.slice(11, 16)}`;
+  return `${formatted.slice(2, 4)}.${formatted.slice(5, 7)}.${formatted.slice(8, 10)} ${formatted.slice(11, 16)}`;
 }
 
 function shortConsultationSummary(consultation, categoryLabel) {
@@ -307,7 +307,19 @@ export default function CrmCustomerList({ cards, customers, sort = "created_desc
     </>;
   }
   return <div className="customer-list-table-wrap" role="region" aria-label="고객 테이블" tabIndex={0}>
-    <table className="customer-list-table"><thead><tr>
+    <table className="customer-list-table">
+      <colgroup>
+        <col className="customer-col-select" />
+        <col className="customer-col-name" />
+        <col className="customer-col-category" />
+        <col className="customer-col-rrn" />
+        <col className="customer-col-contact" />
+        <col className="customer-col-stage" />
+        <col className="customer-col-consult" />
+        <col className="customer-col-dates" />
+        <col className="customer-col-actions" />
+      </colgroup>
+      <thead><tr>
       <th scope="col">선택</th>
       <th scope="col" aria-sort={sort === "name_asc" ? "ascending" : sort === "name_desc" ? "descending" : "none"}>
         <span className="customer-th-sort-group">
