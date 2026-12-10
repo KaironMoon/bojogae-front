@@ -176,6 +176,7 @@ export const ADMIN_ERROR_CODE_OPTIONS = [
   { value: "PORTAL_CHANGED", label: "PORTAL_CHANGED (포털 UI/변경)" },
   { value: "WORKER_LEASE_EXPIRED", label: "WORKER_LEASE_EXPIRED (워커 리스 만료)" },
   { value: "CANCELLED_BY_USER", label: "CANCELLED_BY_USER (사용자 취소)" },
+  { value: "TERMINATED_BY_ADMIN", label: "TERMINATED_BY_ADMIN (관리자 강제 종료)" },
   { value: "UNKNOWN_ERROR", label: "UNKNOWN_ERROR (기타 오류)" },
 ];
 
@@ -207,6 +208,12 @@ export function getCustomerFriendlyJobMessage(job) {
   }
 
   if (status === "FAILED") {
+    if (errorCode === "TERMINATED_BY_ADMIN") {
+      if (outcome === "UNKNOWN") {
+        return "관리자에 의해 진행 중인 작업이 강제 종료되었습니다. 중복 등록·팩스 발송 방지를 위해 보험사 포털에서 등록 및 동의서 반영 여부를 먼저 확인한 뒤 필요 시 재신청해 주세요.";
+      }
+      return "관리자에 의해 대기 중인 요청이 종료되었습니다. 필요 시 다시 신청해 주세요.";
+    }
     if (
       raw &&
       !INTERNAL_MESSAGE_PATTERN.test(raw) &&
@@ -389,4 +396,8 @@ export const adminInsurerAutomationApi = {
     api.get("/api/v1/admin/insurer-automation/jobs", params).then((r) => r.data),
   getJobDetail: (jobId) =>
     api.get(`/api/v1/admin/insurer-automation/jobs/${jobId}`).then((r) => r.data),
+  forceTerminateJob: (jobId, body = {}) =>
+    api
+      .post(`/api/v1/admin/insurer-automation/jobs/${jobId}/force-terminate`, body)
+      .then((r) => r.data),
 };

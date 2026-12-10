@@ -2822,12 +2822,16 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
               ) : (
                 filteredJobs.map((job) => {
                   const isCancelled = job.status === "FAILED" && job.error_code === "CANCELLED_BY_USER";
+                  const isAdminTerminated =
+                    job.status === "FAILED" && job.error_code === "TERMINATED_BY_ADMIN";
                   const statusMeta = isCancelled
                     ? { label: "취소됨", color: "default" }
-                    : JOB_STATUS_META[job.status] || {
-                        label: job.status,
-                        color: "default",
-                      };
+                    : isAdminTerminated
+                      ? { label: "관리자 종료", color: "warning" }
+                      : JOB_STATUS_META[job.status] || {
+                          label: job.status,
+                          color: "default",
+                        };
                   const customerMsg = getCustomerFriendlyJobMessage(job);
                   const showNoticeBox =
                     job.status === "FAILED" || job.status === "WAITING_OTP";

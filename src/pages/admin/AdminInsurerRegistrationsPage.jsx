@@ -5,6 +5,7 @@ import FaxOutlinedIcon from "@mui/icons-material/FaxOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import StopCircleOutlinedIcon from "@mui/icons-material/StopCircleOutlined";
 import SyncOutlinedIcon from "@mui/icons-material/SyncOutlined";
 import {
   Alert,
@@ -42,6 +43,7 @@ import { planName } from "@/constants/plans";
 import InsurerLogoBadge from "@/pages/insurer-automation/InsurerLogoBadge";
 import { customerError, signalIdentityChange, startImpersonation } from "@/services/customer-service";
 import {
+  ACTIVE_JOB_STATUSES,
   ADMIN_ERROR_CODE_OPTIONS,
   ADMIN_JOB_STATUS_META,
   FAX_STATUS_META,
@@ -51,6 +53,7 @@ import {
   adminInsurerAutomationApi,
   extractAutomationError,
   insurerAutomationApi,
+  notifyInsurerJobsChanged,
 } from "@/services/insurer-automation-service";
 import { getInsurers } from "@/services/insurer-service";
 import CustomerDetailDialog from "./CustomerDetailDialog";
@@ -134,8 +137,21 @@ function JobStatusChip({ status, errorCode }) {
   if (status === "FAILED" && errorCode === "CANCELLED_BY_USER") {
     return <Chip size="small" label="사용자 취소" color="default" sx={{ fontWeight: 750 }} />;
   }
+  if (status === "FAILED" && errorCode === "TERMINATED_BY_ADMIN") {
+    return <Chip size="small" label="강제 종료" color="warning" sx={{ fontWeight: 750 }} />;
+  }
   const meta = ADMIN_JOB_STATUS_META[status] || { label: status || "미확인", color: "default" };
   return <Chip size="small" label={meta.label} color={meta.color} sx={{ fontWeight: 750 }} />;
+}
+
+function isJobActive(job) {
+  return Boolean(job && ACTIVE_JOB_STATUSES.has(job.status));
+}
+
+function getErrorCodeChipColor(errorCode) {
+  if (errorCode === "CANCELLED_BY_USER") return "default";
+  if (errorCode === "TERMINATED_BY_ADMIN") return "warning";
+  return "error";
 }
 
 function OwnerLinks({ item, onSelectUser }) {
@@ -192,14 +208,21 @@ export default function AdminInsurerRegistrationsPage() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+
+  const [terminateTarget, setTerminateTarget] = useState(null);
+  const [terminateReason, setTerminateReason] = useState("");
+  const [terminating, setTerminating] = useState(false);
+  const [terminateError, setTerminateError] = useState("");
 
   const pageRef = useRef(result.page);
   pageRef.current = result.page;
   const detailJobIdRef = useRef(detail?.job_id || "");
   detailJobIdRef.current = detail?.job_id || "";
+  const suppressNextChangedEventRef = useRef(false);
 
   const [customerTarget, setCustomerTarget] = useState(null);
   const [customerRefreshKey, setCustomerRefreshKey] = useState(0);
@@ -266,6 +289,10 @@ export default function AdminInsurerRegistrationsPage() {
 
   useEffect(() => {
     const handleJobsChanged = () => {
+      if (suppressNextChangedEventRef.current) {
+        suppressNextChangedEventRef.current = false;
+        return;
+      }
       load(pageRef.current || 1);
       if (detailJobIdRef.current) {
         adminInsurerAutomationApi
@@ -294,6 +321,48 @@ export default function AdminInsurerRegistrationsPage() {
       setError(extractAutomationError(err, "자동화 작업 상세 정보를 불러오지 못했습니다."));
     } finally {
       setDetailLoading(false);
+    }
+  };
+
+  const openTerminateDialog = (job) => {
+    if (!isJobActive(job)) return;
+    setTerminateError("");
+    setTerminateReason("");
+    setTerminateTarget(job);
+  };
+
+  const handleConfirmTerminate = async () => {
+    if (!terminateTarget || terminating) return;
+    setTerminating(true);
+    setTerminateError("");
+    setError("");
+    try {
+      const updated = await adminInsurerAutomationApi.forceTerminateJob(terminateTarget.job_id, {
+        reason: terminateReason.trim(),
+      });
+      if (detailJobIdRef.current === updated.job_id) {
+        setDetail(updated);
+      }
+      const refundNote =
+        updated.refunded_points > 0
+          ? ` (${updated.refunded_points.toLocaleString()}꼬막 즉시 반환)`
+          : "";
+      setNotice(
+        `#${shortId(updated.job_id)} ${updated.customer_name} (${updated.insurer_name}) 작업을 강제 종료했습니다.${refundNote}`,
+      );
+      setTerminateTarget(null);
+      setTerminateReason("");
+      const nextPage =
+        result.items.length === 1 && (pageRef.current || 1) > 1
+          ? (pageRef.current || 1) - 1
+          : pageRef.current || 1;
+      suppressNextChangedEventRef.current = true;
+      notifyInsurerJobsChanged();
+      await load(nextPage);
+    } catch (err) {
+      setTerminateError(extractAutomationError(err, "작업 강제 종료에 실패했습니다."));
+    } finally {
+      setTerminating(false);
     }
   };
 
@@ -388,6 +457,12 @@ export default function AdminInsurerRegistrationsPage() {
           onClick={() => setStatus(status === "FAILED" ? "" : "FAILED")}
         />
       </AdminStatGrid>
+
+      {notice && (
+        <Alert severity="success" onClose={() => setNotice("")} sx={{ mb: 2, borderRadius: 2.5 }}>
+          {notice}
+        </Alert>
+      )}
 
       {error && (
         <Alert severity="error" onClose={() => setError("")} sx={{ mb: 2, borderRadius: 2.5 }}>
@@ -535,7 +610,12 @@ export default function AdminInsurerRegistrationsPage() {
 
                     <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
                       {item.error_code && (
-                        <Chip size="small" color="error" variant="outlined" label={item.error_code} />
+                        <Chip
+                          size="small"
+                          color={getErrorCodeChipColor(item.error_code)}
+                          variant="outlined"
+                          label={item.error_code}
+                        />
                       )}
                       {item.outcome && (
                         <Chip size="small" variant="outlined" label={`결과: ${item.outcome}`} />
@@ -595,7 +675,23 @@ export default function AdminInsurerRegistrationsPage() {
                       </Typography>
                     )}
 
-                    <Stack direction="row" justifyContent="flex-end" sx={{ pt: 0.5, borderTop: "1px solid #F1F5F9" }}>
+                    <Stack
+                      direction="row"
+                      justifyContent="flex-end"
+                      spacing={1}
+                      sx={{ pt: 0.5, borderTop: "1px solid #F1F5F9" }}
+                    >
+                      {isJobActive(item) && (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          color="error"
+                          startIcon={<StopCircleOutlinedIcon />}
+                          onClick={() => openTerminateDialog(item)}
+                        >
+                          강제 종료
+                        </Button>
+                      )}
                       <Button size="small" variant="outlined" onClick={() => openDetail(item.job_id)}>
                         상세 로그 보기
                       </Button>
@@ -692,7 +788,7 @@ export default function AdminInsurerRegistrationsPage() {
                           {item.error_code && (
                             <Chip
                               size="small"
-                              color={item.error_code === "CANCELLED_BY_USER" ? "default" : "error"}
+                              color={getErrorCodeChipColor(item.error_code)}
                               variant="outlined"
                               label={item.error_code}
                               sx={{ height: 20, fontSize: "0.7rem" }}
@@ -764,16 +860,32 @@ export default function AdminInsurerRegistrationsPage() {
                       </TableCell>
 
                       <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openDetail(item.job_id);
-                          }}
-                        >
-                          상세
-                        </Button>
+                        <Stack direction="row" spacing={0.75} justifyContent="flex-end">
+                          {isJobActive(item) && (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              color="error"
+                              startIcon={<StopCircleOutlinedIcon />}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openTerminateDialog(item);
+                              }}
+                            >
+                              강제 종료
+                            </Button>
+                          )}
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDetail(item.job_id);
+                            }}
+                          >
+                            상세
+                          </Button>
+                        </Stack>
                       </TableCell>
                     </TableRow>
                   );
@@ -1001,9 +1113,110 @@ export default function AdminInsurerRegistrationsPage() {
             )
           )}
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+        <DialogActions sx={{ px: 3, pb: 2.5, justifyContent: "space-between" }}>
+          <Box>
+            {isJobActive(detail) && (
+              <Button
+                variant="contained"
+                color="error"
+                startIcon={<StopCircleOutlinedIcon />}
+                onClick={() => openTerminateDialog(detail)}
+              >
+                강제 종료
+              </Button>
+            )}
+          </Box>
           <Button variant="outlined" onClick={() => setDetail(null)}>
             닫기
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Force Terminate Confirmation Modal */}
+      <Dialog
+        open={Boolean(terminateTarget)}
+        onClose={() => {
+          if (!terminating) setTerminateTarget(null);
+        }}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle sx={{ fontWeight: 850 }}>자동화 작업 강제 종료</DialogTitle>
+        <DialogContent dividers>
+          {terminateTarget && (
+            <Stack spacing={2}>
+              <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2, bgcolor: "#F8FAFC" }}>
+                <Stack spacing={0.5}>
+                  <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+                    <Typography variant="subtitle2" fontWeight={850}>
+                      {terminateTarget.customer_name} ({terminateTarget.customer_rrn_masked})
+                    </Typography>
+                    <JobStatusChip
+                      status={terminateTarget.status}
+                      errorCode={terminateTarget.error_code}
+                    />
+                  </Stack>
+                  <Typography variant="body2" color="text.secondary">
+                    {terminateTarget.insurer_name} · #{shortId(terminateTarget.job_id)}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
+                    설계사: {terminateTarget.user_name || terminateTarget.user_display_name || `ID ${terminateTarget.user_id}`}
+                    {terminateTarget.worker_id ? ` · 워커: ${terminateTarget.worker_id}` : ""}
+                    {` · 신청: ${formatKst(terminateTarget.created_at)}`}
+                  </Typography>
+                  {terminateTarget.point_cost > 0 && (
+                    <Typography variant="caption" color="text.secondary">
+                      과금 상태: {terminateTarget.point_cost.toLocaleString()}꼬막 ({terminateTarget.point_status || "RESERVED"})
+                    </Typography>
+                  )}
+                </Stack>
+              </Paper>
+
+              <Alert severity="warning" variant="outlined">
+                <Typography variant="body2" sx={{ mb: 0.5 }}>
+                  강제 종료 시 작업은 즉시 <strong>FAILED (TERMINATED_BY_ADMIN)</strong> 상태로 전환되며,
+                  진행 중이던 OTP 인증 요청은 만료 처리되고 예약된 꼬막은 즉시 반환됩니다.
+                  워커가 연결된 작업이라면 다음 하트비트·폴링 시 자동으로 브라우저 작업이 중단됩니다.
+                </Typography>
+                {["RUNNING", "FAX_PENDING", "FAX_SENT"].includes(terminateTarget.status) && (
+                  <Typography variant="body2" fontWeight={700}>
+                    포털·팩스 단계가 이미 시작되었으므로 결과가 UNKNOWN으로 기록되며, 설계사 재신청 시 보험사 포털 반영 여부 확인 체크가 요구됩니다.
+                  </Typography>
+                )}
+              </Alert>
+
+              {terminateError && <Alert severity="error">{terminateError}</Alert>}
+
+              <TextField
+                label="강제 종료 사유 (선택)"
+                placeholder="예: 무한 대기 상태 해소 / 워커 무응답으로 강제 종료"
+                value={terminateReason}
+                onChange={(e) => setTerminateReason(e.target.value)}
+                inputProps={{ maxLength: 250 }}
+                multiline
+                minRows={2}
+                fullWidth
+                disabled={terminating}
+              />
+            </Stack>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button
+            variant="outlined"
+            disabled={terminating}
+            onClick={() => setTerminateTarget(null)}
+          >
+            취소
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            disabled={terminating}
+            startIcon={terminating ? <CircularProgress size={16} color="inherit" /> : <StopCircleOutlinedIcon />}
+            onClick={handleConfirmTerminate}
+          >
+            {terminating ? "강제 종료 처리 중..." : "강제 종료 실행"}
           </Button>
         </DialogActions>
       </Dialog>
