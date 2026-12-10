@@ -102,6 +102,38 @@ function getAutomationCacheForUser(userId) {
   return insurerAutomationPageCache;
 }
 
+const GUARDIAN_RELATIONSHIP_OPTIONS = ["부", "모", "조부", "조모", "친권자", "후견인"];
+
+function isUnder14FromRrn(rrn, referenceDate = new Date()) {
+  const digits = String(rrn || "").replace(/\D/g, "");
+  if (digits.length < 7) return false;
+  const yy = Number.parseInt(digits.slice(0, 2), 10);
+  const mm = Number.parseInt(digits.slice(2, 4), 10);
+  const dd = Number.parseInt(digits.slice(4, 6), 10);
+  const gender = digits[6];
+  let century = null;
+  if ("1256".includes(gender)) century = 1900;
+  else if ("3478".includes(gender)) century = 2000;
+  else if ("90".includes(gender)) century = 1800;
+  else return false;
+  const year = century + yy;
+  const birth = new Date(year, mm - 1, dd);
+  if (
+    Number.isNaN(birth.getTime()) ||
+    birth.getFullYear() !== year ||
+    birth.getMonth() !== mm - 1 ||
+    birth.getDate() !== dd
+  ) {
+    return false;
+  }
+  let age = referenceDate.getFullYear() - birth.getFullYear();
+  const monthDiff = referenceDate.getMonth() - birth.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && referenceDate.getDate() < birth.getDate())) {
+    age -= 1;
+  }
+  return age >= 0 && age < 14;
+}
+
 const DEFAULT_OCCUPATION_BY_INSURER = {
   KB_INSURE: {
     locked: false,
@@ -373,7 +405,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     address_detail: "",
     vehicle_type: "자가용 승용차",
     acquire_path: "소개",
+    guardian_name: "",
+    guardian_relationship: "모",
   });
+  const customerIsMinor = useMemo(() => isUnder14FromRrn(customerForm.rrn), [customerForm.rrn]);
   const [signatureDataUrl, setSignatureDataUrl] = useState("");
   const [requireFaxConsent, setRequireFaxConsent] = useState(true);
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
@@ -400,6 +435,12 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [retrySignatureUrl, setRetrySignatureUrl] = useState("");
   const [showRetrySignaturePad, setShowRetrySignaturePad] = useState(false);
   const [retryExternalChecked, setRetryExternalChecked] = useState(false);
+  const [retryGuardianName, setRetryGuardianName] = useState("");
+  const [retryGuardianRelationship, setRetryGuardianRelationship] = useState("모");
+  const retryIsMinor = useMemo(
+    () => isUnder14FromRrn(retryTarget?.customer_rrn_masked),
+    [retryTarget]
+  );
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [selectedFailedJobIds, setSelectedFailedJobIds] = useState([]);
 
@@ -992,8 +1033,17 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       notify("warning", "주민등록번호 13자리를 정확히 입력해 주세요.");
       return;
     }
+    if (requireFaxConsent && customerIsMinor && !String(customerForm.guardian_name || "").trim()) {
+      notify("warning", "만 14세 미만 미성년자는 법정대리인(친권자) 성함을 입력해 주세요.");
+      return;
+    }
     if (requireFaxConsent && !signatureDataUrl) {
-      notify("warning", "서명 패드에 고객 자필 서명을 입력해 주세요.");
+      notify(
+        "warning",
+        customerIsMinor
+          ? "서명 패드에 법정대리인(친권자) 자필 서명을 입력해 주세요."
+          : "서명 패드에 고객 자필 서명을 입력해 주세요."
+      );
       return;
     }
     const missingAccounts = selectedInsurers.filter((code) => !accountByCode[code]);
@@ -1035,6 +1085,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
               insurer_job_name: String(mapping.insurer_job_name || "").trim() || null,
               insurer_job_search_keyword:
                 String(mapping.insurer_job_search_keyword || "").trim() || null,
+              guardian_name: customerIsMinor ? (customerForm.guardian_name || "").trim() : "",
+              guardian_relationship: customerIsMinor
+                ? (customerForm.guardian_relationship || "친권자").trim()
+                : "",
             },
             signature_data_url: signatureDataUrl || null,
             require_fax_consent: requireFaxConsent,
@@ -1104,6 +1158,8 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     setRetrySignatureUrl("");
     setShowRetrySignaturePad(false);
     setRetryExternalChecked(false);
+    setRetryGuardianName("");
+    setRetryGuardianRelationship("모");
   };
 
   const handleConfirmRetry = async () => {
@@ -1122,8 +1178,17 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       );
       return;
     }
+    if (retryRequireFax && retryIsMinor && !String(retryGuardianName || "").trim()) {
+      notify("warning", "만 14세 미만 미성년자 동의서에는 법정대리인(친권자) 성함을 입력해 주세요.");
+      return;
+    }
     if (retryRequireFax && !retryTarget.has_saved_signature && !retrySignatureUrl) {
-      notify("warning", "저장된 서명이 없어 고객 자필 서명을 다시 입력해 주세요.");
+      notify(
+        "warning",
+        retryIsMinor
+          ? "저장된 서명이 없어 법정대리인(친권자) 자필 서명을 입력해 주세요."
+          : "저장된 서명이 없어 고객 자필 서명을 다시 입력해 주세요."
+      );
       return;
     }
     setBusy(true);
@@ -1135,6 +1200,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             ? retrySignatureUrl || null
             : null,
         confirm_external_check: retryNeedsExternalCheck ? retryExternalChecked : false,
+        guardian_name: retryIsMinor ? retryGuardianName.trim() : undefined,
+        guardian_relationship: retryIsMinor
+          ? (retryGuardianRelationship || "친권자").trim()
+          : undefined,
       });
       setRetryTarget(null);
       notifyInsurerJobsChanged();
@@ -1731,6 +1800,49 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       />
                     </Grid>
 
+                    {customerIsMinor && (
+                      <>
+                        <Grid item xs={12}>
+                          <Alert severity="info" sx={{ py: { xs: 0.75, sm: 1 } }}>
+                            <strong>만 14세 미만 미성년자</strong>입니다. 보험사 가입설계동의서에는{" "}
+                            <strong>법정대리인(친권자) 성함 및 자필 서명</strong>이 기재됩니다. STEP 4 서명란에도
+                            법정대리인이 직접 서명해 주세요.
+                          </Alert>
+                        </Grid>
+                        <Grid item xs={12} sm={6}>
+                          <TextField
+                            required={requireFaxConsent}
+                            fullWidth
+                            size={isMobile ? "small" : "medium"}
+                            label="법정대리인(친권자) 성함"
+                            placeholder="예: 홍길동 (부모 성함)"
+                            value={customerForm.guardian_name}
+                            onChange={(e) =>
+                              setCustomerForm((p) => ({ ...p, guardian_name: e.target.value }))
+                            }
+                          />
+                        </Grid>
+                        <Grid item xs={12} sm={6}>
+                          <TextField
+                            select
+                            fullWidth
+                            size={isMobile ? "small" : "medium"}
+                            label="고객과의 관계"
+                            value={customerForm.guardian_relationship}
+                            onChange={(e) =>
+                              setCustomerForm((p) => ({ ...p, guardian_relationship: e.target.value }))
+                            }
+                          >
+                            {GUARDIAN_RELATIONSHIP_OPTIONS.map((rel) => (
+                              <MenuItem key={rel} value={rel}>
+                                {rel}
+                              </MenuItem>
+                            ))}
+                          </TextField>
+                        </Grid>
+                      </>
+                    )}
+
                     <Grid item xs={12} sm={7}>
                       <Stack direction="row" spacing={1} alignItems="flex-start">
                         <TextField
@@ -2258,8 +2370,15 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                   />
 
                   <Box sx={{ mb: 2.5 }}>
+                    {customerIsMinor && requireFaxConsent && (
+                      <Alert severity="info" sx={{ mb: 1.5 }}>
+                        만 14세 미만 미성년자 동의서에는{" "}
+                        <strong>법정대리인({customerForm.guardian_name.trim() || "친권자"})</strong> 자필 서명이
+                        기재됩니다. 아래 서명 패드에 법정대리인이 직접 서명해 주세요.
+                      </Alert>
+                    )}
                     <SignaturePad
-                      label="고객 자필 서명"
+                      label={customerIsMinor ? "법정대리인(친권자) 자필 서명" : "고객 자필 서명"}
                       value={signatureDataUrl}
                       onChange={setSignatureDataUrl}
                       disabled={busy}
@@ -3199,6 +3318,47 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             />
             {retryRequireFax && (
               <Box>
+                {retryIsMinor && (
+                  <Stack spacing={1.5} sx={{ mb: 1.5 }}>
+                    <Alert severity="info">
+                      <strong>만 14세 미만 미성년자</strong> 동의서에는{" "}
+                      <strong>법정대리인(친권자) 성함 및 자필 서명</strong>이 기재됩니다. 기존 서명이
+                      미성년자 본인 이름이었다면 &apos;다른 서명으로 변경하기&apos;로 법정대리인 서명을 입력해
+                      주세요.
+                    </Alert>
+                    <Grid container spacing={1.5}>
+                      <Grid item xs={12} sm={7}>
+                        <TextField
+                          required
+                          fullWidth
+                          size="small"
+                          label="법정대리인(친권자) 성함"
+                          placeholder="예: 홍길동 (부모 성함)"
+                          value={retryGuardianName}
+                          onChange={(e) => setRetryGuardianName(e.target.value)}
+                          disabled={busy}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={5}>
+                        <TextField
+                          select
+                          fullWidth
+                          size="small"
+                          label="고객과의 관계"
+                          value={retryGuardianRelationship}
+                          onChange={(e) => setRetryGuardianRelationship(e.target.value)}
+                          disabled={busy}
+                        >
+                          {GUARDIAN_RELATIONSHIP_OPTIONS.map((rel) => (
+                            <MenuItem key={rel} value={rel}>
+                              {rel}
+                            </MenuItem>
+                          ))}
+                        </TextField>
+                      </Grid>
+                    </Grid>
+                  </Stack>
+                )}
                 {retryTarget?.has_saved_signature ? (
                   <>
                     <Alert
@@ -3223,11 +3383,15 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         </Button>
                       }
                     >
-                      이전 신청 시 저장된 고객 자필 서명으로 그대로 진행합니다.
+                      이전 신청 시 저장된 {retryIsMinor ? "서명" : "고객 자필 서명"}으로 그대로 진행합니다.
                     </Alert>
                     {showRetrySignaturePad && (
                       <SignaturePad
-                        label="새 자필 서명 (변경 시에만 입력)"
+                        label={
+                          retryIsMinor
+                            ? "새 법정대리인(친권자) 자필 서명 (변경 시에만 입력)"
+                            : "새 자필 서명 (변경 시에만 입력)"
+                        }
                         value={retrySignatureUrl}
                         onChange={setRetrySignatureUrl}
                         disabled={busy}
@@ -3237,10 +3401,11 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 ) : (
                   <>
                     <Alert severity="warning" sx={{ mb: 1.5 }}>
-                      저장된 서명이 없어 아래에 고객 자필 서명을 입력해 주세요.
+                      저장된 서명이 없어 아래에{" "}
+                      {retryIsMinor ? "법정대리인(친권자) 자필 서명" : "고객 자필 서명"}을 입력해 주세요.
                     </Alert>
                     <SignaturePad
-                      label="고객 자필 서명"
+                      label={retryIsMinor ? "법정대리인(친권자) 자필 서명" : "고객 자필 서명"}
                       value={retrySignatureUrl}
                       onChange={setRetrySignatureUrl}
                       disabled={busy}
