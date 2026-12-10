@@ -99,6 +99,9 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
 
   const [codes, setCodes] = useState({});
   const [submittingByJobId, setSubmittingByJobId] = useState({});
+  const [resendingByJobId, setResendingByJobId] = useState({});
+  const [resendCooldownUntilByJobId, setResendCooldownUntilByJobId] = useState({});
+  const [resendNoticeByJobId, setResendNoticeByJobId] = useState({});
   const [errorByJobId, setErrorByJobId] = useState({});
   const [focusedJobId, setFocusedJobId] = useState("");
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -442,6 +445,12 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
         delete next[job.job_id];
         return next;
       });
+      setResendNoticeByJobId((prev) => {
+        if (!prev[job.job_id]) return prev;
+        const next = { ...prev };
+        delete next[job.job_id];
+        return next;
+      });
       if (remaining > 0) {
         setOtpDialogOpen(true);
         setReflectionToast({
@@ -458,6 +467,42 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
       }));
     } finally {
       setSubmittingByJobId((prev) => {
+        const next = { ...prev };
+        delete next[job.job_id];
+        return next;
+      });
+    }
+  };
+
+  const handleResend = async (job) => {
+    const cid = job?.otp_challenge?.challenge_id;
+    if (!cid) return;
+    setResendingByJobId((prev) => ({ ...prev, [job.job_id]: true }));
+    setErrorByJobId((prev) => {
+      if (!prev[job.job_id]) return prev;
+      const next = { ...prev };
+      delete next[job.job_id];
+      return next;
+    });
+    try {
+      await insurerAutomationApi.resendOtp(job.job_id, { challenge_id: cid });
+      setResendCooldownUntilByJobId((prev) => ({
+        ...prev,
+        [job.job_id]: Date.now() + 15000,
+      }));
+      setResendNoticeByJobId((prev) => ({
+        ...prev,
+        [job.job_id]: "인증번호 재발송을 요청했습니다. 잠시 후 새로 도착한 번호를 입력해 주세요.",
+      }));
+      notifyInsurerJobsChanged();
+      await fetchPending();
+    } catch (err) {
+      setErrorByJobId((prev) => ({
+        ...prev,
+        [job.job_id]: extractAutomationError(err),
+      }));
+    } finally {
+      setResendingByJobId((prev) => {
         const next = { ...prev };
         delete next[job.job_id];
         return next;
@@ -763,6 +808,20 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
               const ss = String(leftSec % 60).padStart(2, "0");
               const codeVal = codes[job.job_id] || "";
               const isSending = Boolean(submittingByJobId[job.job_id]);
+              const isResending = Boolean(resendingByJobId[job.job_id]);
+              const resendCount = Number(challenge?.resend_count || 0);
+              const serverResendPending = Boolean(challenge?.resend_requested);
+              const lastResentMs = challenge?.last_resent_at
+                ? new Date(challenge.last_resent_at).getTime()
+                : 0;
+              const serverCooldownUntil =
+                Number.isFinite(lastResentMs) && lastResentMs > 0 ? lastResentMs + 15000 : 0;
+              const cooldownUntil = Math.max(
+                resendCooldownUntilByJobId[job.job_id] || 0,
+                serverCooldownUntil
+              );
+              const resendWaitSec = Math.max(0, Math.ceil((cooldownUntil - nowMs) / 1000));
+              const resendNotice = resendNoticeByJobId[job.job_id] || "";
               const jobError = errorByJobId[job.job_id] || "";
               const isFocused = sortedPendingJobs.length > 1 && focusedJobId === job.job_id;
 
@@ -823,6 +882,13 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                     </Typography>
 
                     {jobError && <Alert severity="error">{jobError}</Alert>}
+                    {resendNotice && !jobError && (
+                      <Alert severity="info">
+                        {serverResendPending
+                          ? "보험사 포털에서 인증번호 재발송 버튼을 누르고 있습니다..."
+                          : resendNotice}
+                      </Alert>
+                    )}
                     {leftSec === 0 && (
                       <Alert severity="error">
                         입력 시간이 만료되었습니다.
@@ -868,6 +934,42 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                         sx={{ fontWeight: 700, whiteSpace: "nowrap", height: 40 }}
                       >
                         {isSending ? "전송 중..." : "인증번호 전송"}
+                      </Button>
+                    </Stack>
+
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      justifyContent="space-between"
+                      spacing={1}
+                      flexWrap="wrap"
+                      useFlexGap
+                    >
+                      <Typography variant="caption" color="text.secondary">
+                        인증번호가 오지 않나요?{resendCount > 0 ? ` (재발송 ${resendCount}/5회)` : ""}
+                      </Typography>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        color="warning"
+                        disabled={
+                          isResending ||
+                          isSending ||
+                          serverResendPending ||
+                          resendWaitSec > 0 ||
+                          resendCount >= 5 ||
+                          leftSec === 0
+                        }
+                        onClick={() => handleResend(job)}
+                        sx={{ fontWeight: 700, bgcolor: "#fff" }}
+                      >
+                        {serverResendPending || isResending
+                          ? "재발송 처리 중..."
+                          : resendCount >= 5
+                            ? "재발송 한도 초과"
+                            : resendWaitSec > 0
+                              ? `인증번호 재발송 (${resendWaitSec}초)`
+                              : "인증번호 재발송"}
                       </Button>
                     </Stack>
                   </Stack>

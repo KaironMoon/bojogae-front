@@ -387,6 +387,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [pushState, setPushState] = useState(null);
   const [pushBusy, setPushBusy] = useState(false);
   const [submittingOtpIds, setSubmittingOtpIds] = useState({});
+  const [resendingOtpIds, setResendingOtpIds] = useState({});
   const [schemaNotice, setSchemaNotice] = useState("");
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
 
@@ -765,6 +766,24 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       notify("error", extractAutomationError(error));
     } finally {
       setSubmittingOtpIds((prev) => {
+        const next = { ...prev };
+        delete next[jobId];
+        return next;
+      });
+    }
+  };
+
+  const handleResendOtp = async (jobId, challengeId) => {
+    setResendingOtpIds((prev) => ({ ...prev, [jobId]: true }));
+    try {
+      await insurerAutomationApi.resendOtp(jobId, { challenge_id: challengeId });
+      notifyInsurerJobsChanged();
+      notify("info", "인증번호 재발송을 요청했습니다. 잠시 후 새로 도착한 번호를 입력해 주세요.");
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setResendingOtpIds((prev) => {
         const next = { ...prev };
         delete next[jobId];
         return next;
@@ -1611,8 +1630,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         jobs={jobs}
         directoryByCode={directoryByCode}
         onSubmitOtp={handleSubmitOtp}
+        onResendOtp={handleResendOtp}
         busy={busy}
         submittingJobIds={submittingOtpIds}
+        resendingJobIds={resendingOtpIds}
         onOpenModal={(jobId) => requestOpenInsurerOtpDialog(jobId)}
       />
 

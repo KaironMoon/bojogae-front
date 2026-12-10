@@ -15,8 +15,10 @@ export default function ActiveOtpBanner({
   jobs,
   directoryByCode = {},
   onSubmitOtp,
+  onResendOtp,
   busy = false,
   submittingJobIds = {},
+  resendingJobIds = {},
   onOpenModal,
 }) {
   const [codes, setCodes] = useState({});
@@ -52,6 +54,16 @@ export default function ActiveOtpBanner({
         const leftSec = remainingSeconds(challenge.expires_at, nowMs);
         const codeValue = codes[job.job_id] || "";
         const isJobSubmitting = Boolean(busy || submittingJobIds?.[job.job_id]);
+        const isJobResending = Boolean(busy || resendingJobIds?.[job.job_id]);
+        const resendCount = Number(challenge.resend_count || 0);
+        const serverResendPending = Boolean(challenge.resend_requested);
+        const lastResentMs = challenge.last_resent_at
+          ? new Date(challenge.last_resent_at).getTime()
+          : 0;
+        const resendWaitSec =
+          Number.isFinite(lastResentMs) && lastResentMs > 0
+            ? Math.max(0, Math.ceil((lastResentMs + 15000 - nowMs) / 1000))
+            : 0;
         const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
         const ss = String(leftSec % 60).padStart(2, "0");
 
@@ -167,6 +179,28 @@ export default function ActiveOtpBanner({
                 >
                   {isJobSubmitting ? "전송 중..." : "인증번호 전송"}
                 </Button>
+                {onResendOtp && (
+                  <Button
+                    variant="outlined"
+                    color="warning"
+                    disabled={
+                      isJobSubmitting ||
+                      isJobResending ||
+                      serverResendPending ||
+                      resendWaitSec > 0 ||
+                      resendCount >= 5 ||
+                      leftSec === 0
+                    }
+                    onClick={() => onResendOtp(job.job_id, challenge.challenge_id)}
+                    sx={{ fontWeight: 700, whiteSpace: "nowrap", bgcolor: "#fff" }}
+                  >
+                    {serverResendPending || isJobResending
+                      ? "재발송 중..."
+                      : resendWaitSec > 0
+                        ? `재발송 (${resendWaitSec}s)`
+                        : "재발송"}
+                  </Button>
+                )}
               </Stack>
             </Stack>
             {leftSec === 0 && (
