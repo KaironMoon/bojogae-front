@@ -132,6 +132,13 @@ function CrmTalkComposeDialogBody({
 
   const primaryRecipient = resolvedRecipients[0] || null;
   const multiRecipient = resolvedRecipients.length > 1;
+  const specificRecipientName =
+    !multiRecipient &&
+    primaryRecipient?.name &&
+    primaryRecipient.name !== "고객" &&
+    primaryRecipient.name !== "계약자 본인"
+      ? primaryRecipient.name
+      : "";
   const targetCustomerIds = useMemo(
     () => normalizeTalkCustomerIds(resolvedRecipients.map((r) => r?.customerId)),
     [resolvedRecipients],
@@ -160,13 +167,14 @@ function CrmTalkComposeDialogBody({
   const presets = Array.isArray(initialDraft?.presets) ? initialDraft.presets : [];
   const overLimit = body.length > MAX_TALK_COMPOSE_CHARS;
 
-  const maybeRecordConsultation = () => {
-    if (!canLogConsultation || !logConsultation || !maskedFinalText.trim()) return;
+  const maybeRecordConsultation = (contentText = maskedFinalText) => {
+    const cleanContent = String(contentText ?? "").trim();
+    if (!canLogConsultation || !logConsultation || !cleanContent) return;
     crmPost(`/customers/${primaryRecipient.customerId}/consultations`, {
       occurred_at: new Date().toISOString(),
       method: "MESSAGE",
       result: "CONNECTED",
-      content: maskedFinalText,
+      content: cleanContent,
       contract_id: contractId || null,
     })
       .then(() => {
@@ -219,11 +227,14 @@ function CrmTalkComposeDialogBody({
     setFeedback(null);
     try {
       if (isMobileShare) {
-        const result = await shareMessageOnMobile({ text: maskedFinalText });
+        const result = await shareMessageOnMobile({
+          text: maskedFinalText,
+          recipientName: specificRecipientName,
+        });
         if (result.status === "cancelled") {
           return;
         }
-        maybeRecordConsultation();
+        maybeRecordConsultation(result.text);
         onSent?.();
         if (result.status === "copied") {
           setFeedback({
@@ -395,7 +406,16 @@ function CrmTalkComposeDialogBody({
           )}
           {multiRecipient && (
             <Typography sx={{ mt: 0.9, fontSize: 12.5, fontWeight: 600, color: "#006E43" }}>
-              여러 고객 대상 발송 시 <code style={{ fontWeight: 800 }}>[[[이름]]]</code> 태그는 보조개톡에서 각 고객 실명으로 자동 치환됩니다.
+              {isMobileShare ? (
+                <>
+                  모바일 카톡 공유 시 대상 이름이 특정되지 않으므로{" "}
+                  <code style={{ fontWeight: 800 }}>[[[이름]]]</code> 호칭 문구는 자동으로 제거되어 공유됩니다.
+                </>
+              ) : (
+                <>
+                  여러 고객 대상 발송 시 <code style={{ fontWeight: 800 }}>[[[이름]]]</code> 태그는 보조개톡에서 각 고객 실명으로 자동 치환됩니다.
+                </>
+              )}
             </Typography>
           )}
         </Box>

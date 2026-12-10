@@ -480,9 +480,12 @@ export function CustomersPage() {
         });
         return;
       }
-      const text = maskResidentNumbers(
-        renderAbsenceMessage(rawBody, customer.name),
-      );
+      const hasCustomerName = Boolean(String(customer.name ?? "").trim());
+      const rawMessage =
+        isMobileShare && !hasCustomerName
+          ? rawBody
+          : renderAbsenceMessage(rawBody, customer.name);
+      const text = maskResidentNumbers(rawMessage);
       if (!text.trim()) {
         navigate("/kakao-message-templates/absence-preset", {
           state: { setupRequired: true, customerName: customer.name || "" },
@@ -501,7 +504,10 @@ export function CustomersPage() {
         ? preset.attachments.map((att) => att.id).filter(Boolean)
         : [];
       if (isMobileShare) {
-        const result = await shareMessageOnMobile({ text });
+        const result = await shareMessageOnMobile({
+          text,
+          recipientName: hasCustomerName ? customer.name : "",
+        });
         if (result.status === "cancelled") {
           return;
         }

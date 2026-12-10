@@ -9,6 +9,7 @@ import {
   launchBojogaeTalk,
   normalizeTalkComposeText,
   normalizeTalkCustomerIds,
+  prepareMobileShareText,
   shareMessageOnMobile,
   talkComposeError,
 } from "../src/services/talk-compose-utils.js";
@@ -288,4 +289,90 @@ test("shareMessageOnMobile rejects empty text or unsupported environments and fo
     talkComposeError(new Error("mobile_share_unsupported")),
     /공유하기와 클립보드 복사를 지원하지 않습니다/,
   );
+});
+
+test("prepareMobileShareText strips unresolved [[[이름]]] phrases cleanly when recipient is unspecified", () => {
+  assert.equal(
+    prepareMobileShareText("[[[이름]]]님 안녕하세요! 😊🌸\n\n본문"),
+    "안녕하세요! 😊🌸\n\n본문",
+  );
+  assert.equal(
+    prepareMobileShareText("[[[이름]]]님, 비 오는 날이라 길도 미끄럽네요."),
+    "비 오는 날이라 길도 미끄럽네요.",
+  );
+  assert.equal(
+    prepareMobileShareText("안녕하세요, [[[이름]]]님 :) 요즘 아침저녁으로"),
+    "안녕하세요 :) 요즘 아침저녁으로",
+  );
+  assert.equal(
+    prepareMobileShareText("안녕하세요, [[[이름]]]님! 오늘 날씨가"),
+    "안녕하세요! 오늘 날씨가",
+  );
+  assert.equal(
+    prepareMobileShareText("안녕하세요 [[[이름]]]님! 새로운 한 주가"),
+    "안녕하세요! 새로운 한 주가",
+  );
+  assert.equal(
+    prepareMobileShareText("안녕하세요 [[[이름]]]님, 요즘 어떻게"),
+    "안녕하세요, 요즘 어떻게",
+  );
+  assert.equal(
+    prepareMobileShareText("기분 좋은 날이네요, [[[이름]]]님!\n\n점심 식사"),
+    "기분 좋은 날이네요!\n\n점심 식사",
+  );
+  assert.equal(
+    prepareMobileShareText("[[[이름]]] 고객님, 안녕하세요!\n가입하신"),
+    "안녕하세요!\n가입하신",
+  );
+  assert.equal(
+    prepareMobileShareText("[[[이름]]] 고객님! 병원 진료 후"),
+    "병원 진료 후",
+  );
+  assert.equal(
+    prepareMobileShareText("[[[이름]]]님!\n오늘도 좋은 하루"),
+    "오늘도 좋은 하루",
+  );
+  assert.equal(
+    prepareMobileShareText("늘 사업 번창과 함께 [[[이름]]]님의 건강을 진심으로"),
+    "늘 사업 번창과 함께 고객님의 건강을 진심으로",
+  );
+  assert.equal(
+    prepareMobileShareText("소개해 주신 [[[이름]]]님께도 부끄럽지 않도록"),
+    "소개해 주신 고객님께도 부끄럽지 않도록",
+  );
+  assert.equal(
+    prepareMobileShareText("일이 술술 잘 풀리고, [[[이름]]]님과 가족분들 모두 늘"),
+    "일이 술술 잘 풀리고, 고객님과 가족분들 모두 늘",
+  );
+  assert.equal(
+    prepareMobileShareText("[[[이름]]]님 안녕하세요!", { recipientName: "홍길동" }),
+    "홍길동님 안녕하세요!",
+  );
+});
+
+test("shareMessageOnMobile shares stripped text when recipientName is omitted and keeps real name when provided", async () => {
+  const sharedPayloads = [];
+  const nav = {
+    share: async (payload) => {
+      sharedPayloads.push(payload);
+    },
+  };
+  const stripped = await shareMessageOnMobile({
+    text: "[[[이름]]]님, 오늘도 좋은 하루 보내세요!",
+    nav,
+    doc: null,
+  });
+  assert.deepEqual(stripped, { status: "shared", text: "오늘도 좋은 하루 보내세요!" });
+
+  const named = await shareMessageOnMobile({
+    text: "[[[이름]]]님, 오늘도 좋은 하루 보내세요!",
+    recipientName: "김보조",
+    nav,
+    doc: null,
+  });
+  assert.deepEqual(named, { status: "shared", text: "김보조님, 오늘도 좋은 하루 보내세요!" });
+  assert.deepEqual(sharedPayloads, [
+    { text: "오늘도 좋은 하루 보내세요!" },
+    { text: "김보조님, 오늘도 좋은 하루 보내세요!" },
+  ]);
 });

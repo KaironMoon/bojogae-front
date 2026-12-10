@@ -297,7 +297,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
               <Typography sx={{ fontSize: 12, color: "#065F46", fontWeight: 600 }}>
                 {isMobileShare
-                  ? "모바일에서는 카톡 공유하기 버튼으로 기기 공유 창을 열어 카카오톡에 바로 문구를 전달할 수 있습니다."
+                  ? "모바일에서는 카톡 공유하기 버튼으로 기기 공유 창을 열어 카카오톡에 바로 문구를 전달할 수 있습니다. ([[[이름]]] 호칭은 공유 시 자동 제거)"
                   : "보조개톡(설치형)이 PC에 설치되어 있으면 메시지 작성창으로 바로 전달됩니다."}
               </Typography>
               {!isMobileShare && (

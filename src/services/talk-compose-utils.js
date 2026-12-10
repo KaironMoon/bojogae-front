@@ -92,16 +92,52 @@ async function copyTextToClipboard(text, nav, doc) {
   return false;
 }
 
+export function prepareMobileShareText(text, { recipientName = "" } = {}) {
+  const normalized = normalizeTalkComposeText(text);
+  const cleanName = String(recipientName ?? "").trim();
+  if (cleanName) {
+    return normalized.replace(/\[\[\[\s*이름\s*\]\]\]/g, cleanName);
+  }
+  return normalized
+    .replace(
+      /\[\[\[\s*이름\s*\]\]\][ \t]*(?=고객[ \t]*님(?:께서|께도|께는|께만|께|에게도|에게는|에게만|에게|한테도|한테는|한테만|한테|의|과|와|을|를|은|는|이|가|도|만|랑|이랑)(?:[\s,.!?~·:;)\]"'”’]|$))/g,
+      "",
+    )
+    .replace(
+      /\[\[\[\s*이름\s*\]\]\][ \t]*님(?=(?:께서|께도|께는|께만|께|에게도|에게는|에게만|에게|한테도|한테는|한테만|한테|의|과|와|을|를|은|는|이|가|도|만|랑|이랑)(?:[\s,.!?~·:;)\]"'”’]|$))/g,
+      "고객님",
+    )
+    .replace(
+      /[ \t]*,[ \t]*\[\[\[\s*이름\s*\]\]\](?:[ \t]*고객)?[ \t]*님(?=$|[\s,.!?~·:;)\]"'”’])/g,
+      "",
+    )
+    .replace(
+      /[ \t]+\[\[\[\s*이름\s*\]\]\](?:[ \t]*고객)?[ \t]*님(?=$|[\s,.!?~·:;)\]"'”’])/g,
+      "",
+    )
+    .replace(
+      /(^|\n)[ \t]*\[\[\[\s*이름\s*\]\]\](?:[ \t]*고객)?[ \t]*님(?:[ \t]*[,!~·:]+[ \t]*|[ \t]+|$)/g,
+      "$1",
+    )
+    .replace(/\[\[\[\s*이름\s*\]\]\]/g, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/^\n+/, "")
+    .replace(/[ \t]+$/, "");
+}
+
 export async function shareMessageOnMobile({
   text,
+  recipientName = "",
   nav = globalThis.navigator,
   doc = globalThis.document,
 } = {}) {
-  const normalized = normalizeTalkComposeText(text);
-  if (!normalized.trim()) {
+  const prepared = prepareMobileShareText(text, { recipientName });
+  if (!prepared.trim()) {
     throw new Error("empty_compose_text");
   }
-  const payload = { text: normalized };
+  const payload = { text: prepared };
   if (typeof nav?.share === "function") {
     let canUseShare = true;
     if (typeof nav.canShare === "function") {
@@ -114,18 +150,18 @@ export async function shareMessageOnMobile({
     if (canUseShare) {
       try {
         await nav.share(payload);
-        return { status: "shared", text: normalized };
+        return { status: "shared", text: prepared };
       } catch (err) {
         if (err?.name === "AbortError") {
-          return { status: "cancelled", text: normalized };
+          return { status: "cancelled", text: prepared };
         }
         // Fall back to clipboard copy on NotAllowedError, DataError, or restricted WebView.
       }
     }
   }
-  const copied = await copyTextToClipboard(normalized, nav, doc);
+  const copied = await copyTextToClipboard(prepared, nav, doc);
   if (copied) {
-    return { status: "copied", text: normalized };
+    return { status: "copied", text: prepared };
   }
   throw new Error("mobile_share_unsupported");
 }

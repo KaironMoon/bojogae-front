@@ -8,6 +8,7 @@ import {
   launchBojogaeTalk,
   normalizeTalkComposeText,
   normalizeTalkCustomerIds,
+  prepareMobileShareText,
   shareMessageOnMobile,
   talkComposeError,
 } from "./talk-compose-utils";
@@ -21,6 +22,7 @@ export {
   launchBojogaeTalk,
   normalizeTalkComposeText,
   normalizeTalkCustomerIds,
+  prepareMobileShareText,
   shareMessageOnMobile,
   talkComposeError,
 };
