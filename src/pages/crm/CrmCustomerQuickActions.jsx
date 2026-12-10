@@ -103,6 +103,7 @@ const DESIGN_SPECIAL_TERM_CHIPS = [
   "간병인·입원일당",
   "운전자",
   "간편(유병자)",
+  "비통치1억+비특치2천+중입자",
 ];
 
 const DESIGN_TERM_CHIPS = [
