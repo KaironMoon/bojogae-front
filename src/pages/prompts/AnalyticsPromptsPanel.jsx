@@ -627,7 +627,7 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
             <MenuItem value="DECLINE">인수 제한</MenuItem>
           </Select>
           <TextField size="small" label="최소 경과월" type="number" value={ruleForm.min_months_since_last_treatment} onChange={(e) => setRuleForm((c) => ({ ...c, min_months_since_last_treatment: e.target.value }))} sx={{ width: 110 }} />
-          <TextField size="small" label="티어(쉼표구분)" value={ruleForm.applies_to_tier_codes} onChange={(e) => setRuleForm((c) => ({ ...c, applies_to_tier_codes: e.target.value }))} sx={{ width: 145 }} />
+          <TextField size="small" label="적용 심사유형(쉼표구분)" value={ruleForm.applies_to_tier_codes} onChange={(e) => setRuleForm((c) => ({ ...c, applies_to_tier_codes: e.target.value }))} sx={{ width: 165 }} />
           <TextField size="small" label="지침 요약" value={ruleForm.condition_summary_ko} onChange={(e) => setRuleForm((c) => ({ ...c, condition_summary_ko: e.target.value }))} sx={{ minWidth: 200, flexGrow: 1 }} />
           <Button variant="contained" size="small" disabled={uwSaving || !uwSchemaReady} onClick={handleCreateUwRule}>
             지침 추가

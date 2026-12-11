@@ -55,8 +55,9 @@ const FALLBACK_THEMES = [
     label: "비급여 암 통합치료 (비통치·중입자)",
     short_label: "비급여 암 통합치료",
     group: "핵심 보장",
-    description: "순수 비급여 암 통합·주요치료비(비통치·비특치), 하이클래스 (중입자·표적 단독 분리)",
+    description: "연간 통합형(비통치)·정액 특정치료(비특치·비주치)·중입자·표적항암 항목별 비교",
     primary_rider_code: "CANCER_NON_REIMBURSED",
+    comparison_mode: "COMPONENT_MATRIX",
   },
   {
     code: "CANCER_INTEGRATED_TX",
@@ -65,14 +66,16 @@ const FALLBACK_THEMES = [
     group: "핵심 보장",
     description: "위·폐·간·대장·생식기 등 원발부위별 반복 보장되는 통합암 진단비 풀세트 비교",
     primary_rider_code: "CANCER_INTEGRATED",
+    comparison_mode: "COMPONENT_MATRIX",
   },
   {
     code: "CIRCULATORY_TX",
-    label: "순환계 통합치료 (순통치)",
+    label: "순환계 통합치료 (순통치 · 순주치)",
     short_label: "순환계 통합치료",
     group: "핵심 보장",
-    description: "특정순환계질환 통합·주요치료비(순통치), 2대 주요기관·뇌·심장 주요치료",
+    description: "연간 한도 통합형(5천 기준)과 정액 주요치료비(1천 기준)를 분리해 공정 비교",
     primary_rider_code: "CIRCULATORY_TX",
+    comparison_mode: "COMPONENT_MATRIX",
   },
   {
     code: "CAREGIVER",
@@ -81,14 +84,25 @@ const FALLBACK_THEMES = [
     group: "핵심 보장",
     description: "체증형·요양병원 포함/제외·가족간병 인정·페이백 조건 비교",
     primary_rider_code: "CAREGIVER_DAILY",
+    comparison_mode: "FULLSET_MATRIX",
   },
   {
-    code: "MAJOR_3_DIAG",
-    label: "암 · 뇌 · 심 3대 진단비",
-    short_label: "암·뇌·심 진단비",
+    code: "CANCER_DIAG_SET",
+    label: "암 진단비 (일반암 · 유사암)",
+    short_label: "암 진단비",
     group: "핵심 보장",
-    description: "일반암·유사암·뇌혈관·허혈성심장 진단비 및 감액·유사암 비율",
+    description: "일반암 1천만당 · 유사암 1천만당 단가와 표준세트(암 3천+유사 1천) 공정 비교",
     primary_rider_code: "CANCER_DIAG",
+    comparison_mode: "COMPONENT_MATRIX",
+  },
+  {
+    code: "BRAIN_HEART_DIAG",
+    label: "뇌 · 심장 진단비 (뇌혈관 · 허혈성)",
+    short_label: "뇌·심 진단비",
+    group: "핵심 보장",
+    description: "뇌혈관질환 · 허혈성심장질환 1천만당 단가와 2대 표준세트(뇌 1천+심 1천) 비교",
+    primary_rider_code: "BRAIN_VASCULAR",
+    comparison_mode: "COMPONENT_MATRIX",
   },
   {
     code: "DEMENTIA_LTC",
@@ -97,14 +111,16 @@ const FALLBACK_THEMES = [
     group: "핵심 보장",
     description: "장기요양등급 재가·시설급여, 경증·중증 치매 및 레켐비 치료",
     primary_rider_code: "LTC_MONTHLY_CARE",
+    comparison_mode: "COMPONENT_MATRIX",
   },
   {
     code: "SURGERY",
     label: "질병 · 상해 수술비",
     short_label: "질병·상해 수술비",
     group: "핵심 보장",
-    description: "질병·상해 종수술(1~5종) 및 1대·N대 질환 수술비",
+    description: "질병·상해 종수술(1~5종) 및 일반 수술비(회당 30만) 분리 비교",
     primary_rider_code: "DISEASE_SURGERY_KIND",
+    comparison_mode: "COMPONENT_MATRIX",
   },
 ];
 
@@ -114,12 +130,15 @@ const QUICK_RIDER_CODES = [
   "CAREGIVER_YOYANG",
   "NURSING_CARE",
   "CANCER_NON_REIMBURSED",
+  "CANCER_NON_REIMBURSED_FIXED",
   "CANCER_INTEGRATED",
   "CANCER_HEAVY_ION",
-  "CANCER_TARGETED_DRUG",
   "CIRCULATORY_TX",
+  "CIRCULATORY_MAJOR_TX",
   "CANCER_DIAG",
   "SIMILAR_CANCER",
+  "BRAIN_VASCULAR",
+  "ISCHEMIC_HEART",
   "LTC_MONTHLY_CARE",
   "DISEASE_SURGERY_KIND",
   "DISEASE_SURGERY",
@@ -197,11 +216,30 @@ const RENEWAL_LABEL = {
 
 const SCOPE_LABEL = {
   NEAR_AGE: "인접 연령",
-  EXACT_TIER: "동일 티어",
+  EXACT_TIER: "동일 심사유형",
   ELIGIBLE_TIERS: "가입가능 심사군",
   SAME_DEMOGRAPHIC_ALL_TIERS: "동일 연령·성별",
-  SAME_AGE_ALL_GENDERS: "동일 연령 전체",
+  SAME_GENDER_ALL_AGES: "동일 성별 전체 연령",
+  SAME_AGE_ALL_GENDERS: "동일 연령 전체 성별",
   MARKET_WIDE: "전체 연령 참고",
+};
+
+const GENDER_LABEL = { M: "남", F: "여" };
+
+const UW_VERDICT_COLOR = {
+  PRIORITY_ACCEPT: "success",
+  CONDITIONAL_DOCS: "info",
+  EXCLUSION_COMPARE: "primary",
+  STANDARD_PASS: "default",
+  WAIT_OR_DOWNGRADE: "warning",
+  DECLINE_RISK: "error",
+};
+
+const FEATURE_TONE_SX = {
+  info: { bgcolor: "rgba(25, 118, 210, 0.08)", borderColor: "primary.light", color: "primary.dark" },
+  success: { bgcolor: "rgba(46, 125, 50, 0.08)", borderColor: "success.light", color: "success.dark" },
+  warning: { bgcolor: "rgba(237, 108, 2, 0.08)", borderColor: "warning.light", color: "warning.dark" },
+  default: {},
 };
 
 function unitBasisShortText(basis) {
@@ -266,12 +304,146 @@ function unitBasisPromptText(basis) {
   }
 }
 
+function formatPolicyPayment(value, currencyCode, paymentPeriodLabel, isLumpSum) {
+  if (value == null || !Number.isFinite(Number(value))) return "-";
+  const num = Number(value);
+  const lump = Boolean(isLumpSum) || String(paymentPeriodLabel || "").includes("일시납");
+  const prefix = lump ? "일시납 " : "월 ";
+  if (currencyCode === "USD") {
+    // Guard against KRW-converted premiums stored in monthly_premium_krw
+    if (num >= 50_000) {
+      return `${prefix}약 ${formatKrw(num)} (원화환산)`;
+    }
+    return `${prefix}$${num.toLocaleString("en-US")}`;
+  }
+  return `${prefix}${formatKrw(num)}`;
+}
+
 function formatCurrencyPremium(value, currencyCode) {
   if (value == null || !Number.isFinite(Number(value))) return "-";
+  const num = Number(value);
   if (currencyCode === "USD") {
-    return `$${Number(value).toLocaleString("en-US")}`;
+    if (num >= 50_000) {
+      return `원화환산 ${formatKrw(num)}`;
+    }
+    return `$${num.toLocaleString("en-US")}`;
   }
-  return formatKrw(value);
+  return formatKrw(num);
+}
+
+function StructuralFeatureChips({ features = [], comparisonNote = "", representativeNames = [] }) {
+  if (!features?.length && !comparisonNote && !representativeNames?.length) {
+    return <Typography variant="caption" color="text.secondary">-</Typography>;
+  }
+  return (
+    <Stack spacing={0.5}>
+      {features?.length > 0 && (
+        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+          {features.map((f, idx) => (
+            <Chip
+              key={`${f.label}-${idx}`}
+              size="small"
+              label={f.label}
+              variant="outlined"
+              sx={{ height: 22, fontSize: "0.7rem", fontWeight: 700, ...(FEATURE_TONE_SX[f.tone] || {}) }}
+            />
+          ))}
+        </Stack>
+      )}
+      {comparisonNote && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.35 }}>
+          {comparisonNote}
+        </Typography>
+      )}
+      {representativeNames?.length > 0 && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontSize: "0.68rem", opacity: 0.85 }} noWrap title={representativeNames.join(" · ")}>
+          대표 특약: {representativeNames[0]}
+        </Typography>
+      )}
+    </Stack>
+  );
+}
+
+function SampleQuotesPanel({ quotes = [], legacyRiders = [], coverageUnitLabel = "", currencyCode = "KRW" }) {
+  if (quotes?.length > 0) {
+    return (
+      <Stack spacing={1.25}>
+        <Typography variant="caption" fontWeight={800}>
+          동일·유사 조건 실제 익명 설계 사례 ({quotes.length}건 · 특약 원문 그대로)
+        </Typography>
+        {quotes.map((q, qIdx) => {
+          const specParts = [
+            q.insured_age != null ? `만 ${q.insured_age}세` : null,
+            GENDER_LABEL[q.gender] || null,
+            UW_LABEL[q.underwriting_type] || q.underwriting_type,
+            REFUND_LABEL[q.refund_type] || null,
+            RENEWAL_LABEL[q.renewal_type] || null,
+            q.payment_period_label,
+            q.maturity_label,
+          ].filter(Boolean);
+          return (
+            <Paper key={`${q.snapshot_id}-${qIdx}`} variant="outlined" sx={{ p: 1.25, borderRadius: 2, bgcolor: "background.paper" }}>
+              <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ sm: "center" }} gap={0.5} sx={{ mb: 0.75 }}>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="caption" fontWeight={800} sx={{ display: "block" }} noWrap title={q.product_name}>
+                    사례 {qIdx + 1}. {q.product_name}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {specParts.join(" · ")}
+                  </Typography>
+                </Box>
+                <Chip
+                  size="small"
+                  color="primary"
+                  variant="outlined"
+                  label={`전체 ${formatPolicyPayment(q.monthly_premium_krw, q.currency_code || currencyCode, q.payment_period_label, q.is_lump_sum)}`}
+                />
+              </Stack>
+              {q.riders?.length > 0 && (
+                <Stack spacing={0.35}>
+                  {q.riders.map((sr, sIdx) => (
+                    <Stack key={`${q.snapshot_id}-r-${sIdx}`} direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+                      <Stack direction="row" spacing={0.5} alignItems="center" sx={{ minWidth: 0 }}>
+                        <Chip size="small" label={sr.rider_label || sr.standard_code} variant="outlined" sx={{ height: 19, fontSize: "0.66rem" }} />
+                        <Typography variant="caption" noWrap title={sr.raw_name}>
+                          {sr.raw_name}
+                        </Typography>
+                      </Stack>
+                      <Typography variant="caption" fontWeight={700} sx={{ flexShrink: 0 }}>
+                        {sr.coverage_amount_krw != null ? `보장 ${formatCoverageWithUnit(sr.coverage_amount_krw, coverageUnitLabel)}` : "보장 미상"}
+                        {" · "}
+                        {sr.rider_premium_krw != null ? `월 ${formatKrw(sr.rider_premium_krw)}` : "보험료 미상"}
+                      </Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              )}
+            </Paper>
+          );
+        })}
+      </Stack>
+    );
+  }
+  return (
+    <Stack spacing={0.5}>
+      <Typography variant="caption" fontWeight={800} sx={{ display: "block", mb: 0.5 }}>
+        대표 설계안 포함 특약 (최근 표본 1건 기준)
+      </Typography>
+      {legacyRiders.map((sr, sIdx) => (
+        <Stack key={`leg-sr-${sIdx}`} direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+          <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minWidth: 0 }}>
+            <Chip size="small" label={sr.rider_label || sr.standard_code} variant="outlined" sx={{ height: 20, fontSize: "0.68rem" }} />
+            <Typography variant="caption" noWrap title={sr.raw_name}>{sr.raw_name}</Typography>
+          </Stack>
+          <Typography variant="caption" fontWeight={700} sx={{ flexShrink: 0 }}>
+            {sr.coverage_amount_krw != null ? `보장 ${formatCoverageWithUnit(sr.coverage_amount_krw, coverageUnitLabel)}` : "보장 미상"}
+            {" · "}
+            {sr.rider_premium_krw != null ? `월 ${formatKrw(sr.rider_premium_krw)}` : "보험료 미상"}
+          </Typography>
+        </Stack>
+      ))}
+    </Stack>
+  );
 }
 
 function formatRatePct(value) {
@@ -302,6 +474,7 @@ const EMPTY_HISTORY = () => ({
 });
 
 function CaregiverFullsetComparison({ data }) {
+  const [expandedInsurer, setExpandedInsurer] = useState({});
   const items = data?.items || [];
   if (!items.length) {
     return (
@@ -314,9 +487,15 @@ function CaregiverFullsetComparison({ data }) {
   const stableSample = data?.stable_ranking_sample ?? 10;
   const cheapestItem = items.find((x) => x.insurer_name === data?.cheapest_insurer);
   const bestBenefitItem = items.find((x) => x.insurer_name === data?.best_benefit_insurer);
+  const toggleRow = (ins) => setExpandedInsurer((curr) => ({ ...curr, [ins]: !curr[ins] }));
 
   return (
     <Stack spacing={1.75}>
+      {data?.comparison_guide && (
+        <Alert severity="info" sx={{ py: 0.5 }}>
+          {data.comparison_guide}
+        </Alert>
+      )}
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" }, gap: 1.5 }}>
         <Paper
           variant="outlined"
@@ -394,53 +573,94 @@ function CaregiverFullsetComparison({ data }) {
               const conf = sampleConfidenceChip(item.quote_count, minSample, stableSample);
               const isCheapest = item.insurer_name === data?.cheapest_insurer;
               const isBestBenefit = item.insurer_name === data?.best_benefit_insurer;
+              const isExpanded = Boolean(expandedInsurer[item.insurer_name]);
+              const hasSamples = Boolean(item.sample_quotes?.length);
               return (
-                <TableRow key={item.insurer_name}>
-                  <TableCell>
-                    <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap">
-                      <Typography fontWeight={800} variant="body2">{item.insurer_name}</Typography>
-                      <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
-                      {isCheapest && <Chip size="small" label="최저가" color="primary" />}
-                      {isBestBenefit && <Chip size="small" label="최대혜택" color="success" />}
-                    </Stack>
-                  </TableCell>
-                  <TableCell align="right">
-                    <Typography fontWeight={800} variant="body2">
-                      {formatKrw(item.median_bundle_premium_krw)}
-                    </Typography>
-                    {data?.filters?.gender === "ALL" && (item.male_median_bundle_premium_krw != null || item.female_median_bundle_premium_krw != null) ? (
-                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                        남 {formatKrw(item.male_median_bundle_premium_krw)} · 여 {formatKrw(item.female_median_bundle_premium_krw)}
+                <Fragment key={item.insurer_name}>
+                  <TableRow>
+                    <TableCell>
+                      <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Typography fontWeight={800} variant="body2">{item.insurer_name}</Typography>
+                        {item.uw_verdict?.short_badge && (
+                          <Chip
+                            size="small"
+                            label={item.uw_verdict.short_badge}
+                            color={UW_VERDICT_COLOR[item.uw_verdict.verdict] || "default"}
+                            variant="outlined"
+                          />
+                        )}
+                        <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
+                        {isCheapest && <Chip size="small" label="최저가" color="primary" />}
+                        {isBestBenefit && <Chip size="small" label="최대혜택" color="success" />}
+                      </Stack>
+                      {hasSamples && (
+                        <Button
+                          size="small"
+                          variant="text"
+                          onClick={() => toggleRow(item.insurer_name)}
+                          sx={{ px: 0, py: 0, mt: 0.25, minWidth: 0, fontSize: "0.72rem", fontWeight: 700 }}
+                        >
+                          {isExpanded ? "사례 닫기 ▲" : `사례 보기 (${item.sample_quotes.length}건) ▼`}
+                        </Button>
+                      )}
+                    </TableCell>
+                    <TableCell align="right">
+                      <Typography fontWeight={800} variant="body2">
+                        {formatKrw(item.median_bundle_premium_krw)}
                       </Typography>
-                    ) : item.p25_bundle_premium_krw != null && item.p75_bundle_premium_krw != null ? (
-                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                        {formatWonRange(item.p25_bundle_premium_krw, item.p75_bundle_premium_krw)}
+                      {data?.filters?.gender === "ALL" && (item.male_median_bundle_premium_krw != null || item.female_median_bundle_premium_krw != null) ? (
+                        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                          남 {formatKrw(item.male_median_bundle_premium_krw)} · 여 {formatKrw(item.female_median_bundle_premium_krw)}
+                        </Typography>
+                      ) : item.p25_bundle_premium_krw != null && item.p75_bundle_premium_krw != null ? (
+                        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                          {formatWonRange(item.p25_bundle_premium_krw, item.p75_bundle_premium_krw)}
+                        </Typography>
+                      ) : null}
+                    </TableCell>
+                    <TableCell align="right">
+                      <b>{formatKrw(item.max_general_daily_krw)}</b>
+                    </TableCell>
+                    <TableCell align="right">{formatKrw(item.max_yoyang_daily_krw)}</TableCell>
+                    <TableCell align="right">{formatKrw(item.max_nursing_daily_krw)}</TableCell>
+                    <TableCell>
+                      <Stack spacing={0.5}>
+                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                          <Chip
+                            size="small"
+                            label={item.days_365_supported ? "365일 보장" : "180일 한도"}
+                            color={item.days_365_supported ? "success" : "default"}
+                            variant={item.days_365_supported ? "filled" : "outlined"}
+                          />
+                          {item.step_up_supported && <Chip size="small" label="체증형" variant="outlined" />}
+                          {item.payback_supported && <Chip size="small" label="페이백" variant="outlined" />}
+                        </Stack>
+                        {(item.structural_features?.length > 0 || item.comparison_note) && (
+                          <StructuralFeatureChips
+                            features={item.structural_features}
+                            comparisonNote={item.comparison_note}
+                          />
+                        )}
+                      </Stack>
+                    </TableCell>
+                    <TableCell align="right">
+                      <Typography fontWeight={800} variant="body2" color={isBestBenefit ? "success.main" : "text.primary"}>
+                        {item.max_general_payout_krw != null ? `최대 ${formatRoughMan(item.max_general_payout_krw)}` : "-"}
                       </Typography>
-                    ) : null}
-                  </TableCell>
-                  <TableCell align="right">
-                    <b>{formatKrw(item.max_general_daily_krw)}</b>
-                  </TableCell>
-                  <TableCell align="right">{formatKrw(item.max_yoyang_daily_krw)}</TableCell>
-                  <TableCell align="right">{formatKrw(item.max_nursing_daily_krw)}</TableCell>
-                  <TableCell>
-                    <Stack direction="row" spacing={0.5} flexWrap="wrap">
-                      <Chip
-                        size="small"
-                        label={item.days_365_supported ? "365일 보장" : "180일 한도"}
-                        color={item.days_365_supported ? "success" : "default"}
-                        variant={item.days_365_supported ? "filled" : "outlined"}
-                      />
-                      {item.step_up_supported && <Chip size="small" label="체증형" variant="outlined" />}
-                      {item.payback_supported && <Chip size="small" label="페이백" variant="outlined" />}
-                    </Stack>
-                  </TableCell>
-                  <TableCell align="right">
-                    <Typography fontWeight={800} variant="body2" color={isBestBenefit ? "success.main" : "text.primary"}>
-                      {item.max_general_payout_krw != null ? `최대 ${formatRoughMan(item.max_general_payout_krw)}` : "-"}
-                    </Typography>
-                  </TableCell>
-                </TableRow>
+                    </TableCell>
+                  </TableRow>
+                  {hasSamples && (
+                    <TableRow>
+                      <TableCell colSpan={7} sx={{ py: 0, borderBottom: isExpanded ? undefined : "none" }}>
+                        <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+                          <Box sx={{ py: 1.25, px: 1.5, my: 0.75, borderRadius: 2, bgcolor: "action.hover" }}>
+                            <SampleQuotesPanel quotes={item.sample_quotes} coverageUnitLabel="1일" />
+                          </Box>
+                        </Collapse>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </Fragment>
               );
             })}
           </TableBody>
@@ -451,6 +671,7 @@ function CaregiverFullsetComparison({ data }) {
 }
 
 function RiderComparisonList({ bench }) {
+  const [expandedInsurer, setExpandedInsurer] = useState({});
   const allItems = bench?.items || [];
   if (!allItems.length) {
     return (
@@ -473,9 +694,16 @@ function RiderComparisonList({ bench }) {
   const lowestPrice = primaryList[0]?.median_unit_premium_per_10m || null;
   const highestPrice = primaryList[primaryList.length - 1]?.median_unit_premium_per_10m || lowestPrice || 1;
   const unitText = unitBasisPromptText(bench?.unit_basis) || bench?.unit_basis_short_label || "1,000만 원 맞췄을 때";
+  const unitLabelSuffix = String(bench?.unit_basis || "").includes("_DAY") ? "1일" : "";
+  const toggleItem = (ins) => setExpandedInsurer((curr) => ({ ...curr, [ins]: !curr[ins] }));
 
   return (
     <Stack spacing={1.5}>
+      {bench?.comparison_guide && (
+        <Alert severity="info" sx={{ py: 0.5 }}>
+          {bench.comparison_guide}
+        </Alert>
+      )}
       {isSparseFallback && (
         <Alert severity="info" sx={{ py: 0.5 }}>
           아직 표본이 적은 초기 참고 순위입니다 (보험사당 {minSample}건 미만 포함 · 데이터 누적 중).
@@ -488,6 +716,12 @@ function RiderComparisonList({ bench }) {
             const diffPct = lowestPrice && idx > 0 ? Math.round(((price - lowestPrice) * 100) / lowestPrice) : 0;
             const barValue = highestPrice > 0 ? Math.max(12, Math.round((price * 100) / highestPrice)) : 50;
             const conf = sampleConfidenceChip(item.sample_count, minSample, stableSample);
+            const repNames = item.representative_rider_names?.length
+              ? item.representative_rider_names
+              : (item.representative_rider_name ? [item.representative_rider_name] : []);
+            const hasStruct = Boolean(item.structural_features?.length || item.comparison_note || repNames.length);
+            const hasSamples = Boolean(item.sample_quotes?.length);
+            const isExpanded = Boolean(expandedInsurer[item.insurer_name]);
             return (
               <Paper
                 key={item.insurer_name}
@@ -528,15 +762,43 @@ function RiderComparisonList({ bench }) {
                   color={idx === 0 ? "primary" : "inherit"}
                   sx={{ mt: 1, mb: 0.75, height: 7, borderRadius: 999, bgcolor: "action.hover" }}
                 />
-                <Typography variant="caption" color="text.secondary">
-                  {bench?.filters?.gender === "ALL" && (item.male_median_unit_premium != null || item.female_median_unit_premium != null)
-                    ? `남 ${formatKrw(item.male_median_unit_premium)} · 여 ${formatKrw(item.female_median_unit_premium)} · `
-                    : ""}
-                  보통 {formatWonRange(item.p25_unit_premium_per_10m, item.p75_unit_premium_per_10m)}
-                  {" · "}보통 가입 {formatKrw(item.median_coverage_amount_krw)}
-                  {item.max_coverage_amount_krw != null ? ` · 최대 가입 ${formatKrw(item.max_coverage_amount_krw)}` : ""}
-                  {" · "}{item.sample_count}건 비교
-                </Typography>
+                <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ sm: "center" }} gap={0.5}>
+                  <Typography variant="caption" color="text.secondary">
+                    {bench?.filters?.gender === "ALL" && (item.male_median_unit_premium != null || item.female_median_unit_premium != null)
+                      ? `남 ${formatKrw(item.male_median_unit_premium)} · 여 ${formatKrw(item.female_median_unit_premium)} · `
+                      : ""}
+                    보통 {formatWonRange(item.p25_unit_premium_per_10m, item.p75_unit_premium_per_10m)}
+                    {" · "}보통 가입 {formatKrw(item.median_coverage_amount_krw)}
+                    {item.max_coverage_amount_krw != null ? ` · 최대 가입 ${formatKrw(item.max_coverage_amount_krw)}` : ""}
+                    {" · "}{item.sample_count}건 비교
+                  </Typography>
+                  {hasSamples && (
+                    <Button
+                      size="small"
+                      variant="text"
+                      onClick={() => toggleItem(item.insurer_name)}
+                      sx={{ px: 0, py: 0, minWidth: 0, fontSize: "0.72rem", fontWeight: 700, alignSelf: "flex-start" }}
+                    >
+                      {isExpanded ? "사례 닫기 ▲" : `실제 설계 사례 (${item.sample_quotes.length}건) ▼`}
+                    </Button>
+                  )}
+                </Stack>
+                {hasStruct && (
+                  <Box sx={{ mt: 0.85 }}>
+                    <StructuralFeatureChips
+                      features={item.structural_features}
+                      comparisonNote={item.comparison_note}
+                      representativeNames={repNames}
+                    />
+                  </Box>
+                )}
+                {hasSamples && (
+                  <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+                    <Box sx={{ mt: 1, p: 1.25, borderRadius: 2, bgcolor: "action.hover" }}>
+                      <SampleQuotesPanel quotes={item.sample_quotes} coverageUnitLabel={unitLabelSuffix} />
+                    </Box>
+                  </Collapse>
+                )}
               </Paper>
             );
           })}
@@ -555,19 +817,33 @@ function RiderComparisonList({ bench }) {
             </Typography>
           </Divider>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" }, gap: 1 }}>
-            {secondaryList.map((item) => (
-              <Paper key={item.insurer_name} variant="outlined" sx={{ p: 1.25, borderRadius: 2 }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography fontWeight={700} variant="body2">{item.insurer_name}</Typography>
-                  <Chip size="small" label={`${item.sample_count}건 참고`} variant="outlined" />
-                </Stack>
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                  보통 가입 {formatKrw(item.median_coverage_amount_krw)}
-                  {item.max_coverage_amount_krw != null ? ` · 최대 ${formatKrw(item.max_coverage_amount_krw)}` : ""}
-                  {item.median_unit_premium_per_10m != null ? ` · 참고 월 ${formatKrw(item.median_unit_premium_per_10m)}` : ""}
-                </Typography>
-              </Paper>
-            ))}
+            {secondaryList.map((item) => {
+              const repNames = item.representative_rider_names?.length
+                ? item.representative_rider_names
+                : (item.representative_rider_name ? [item.representative_rider_name] : []);
+              return (
+                <Paper key={item.insurer_name} variant="outlined" sx={{ p: 1.25, borderRadius: 2 }}>
+                  <Stack direction="row" justifyContent="space-between" alignItems="center">
+                    <Typography fontWeight={700} variant="body2">{item.insurer_name}</Typography>
+                    <Chip size="small" label={`${item.sample_count}건 참고`} variant="outlined" />
+                  </Stack>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+                    보통 가입 {formatKrw(item.median_coverage_amount_krw)}
+                    {item.max_coverage_amount_krw != null ? ` · 최대 ${formatKrw(item.max_coverage_amount_krw)}` : ""}
+                    {item.median_unit_premium_per_10m != null ? ` · 참고 월 ${formatKrw(item.median_unit_premium_per_10m)}` : ""}
+                  </Typography>
+                  {(item.structural_features?.length > 0 || item.comparison_note || repNames.length > 0) && (
+                    <Box sx={{ mt: 0.75 }}>
+                      <StructuralFeatureChips
+                        features={item.structural_features}
+                        comparisonNote={item.comparison_note}
+                        representativeNames={repNames}
+                      />
+                    </Box>
+                  )}
+                </Paper>
+              );
+            })}
           </Box>
         </Box>
       )}
@@ -585,6 +861,8 @@ export default function ProposalMarketPage() {
   const [recCategory, setRecCategory] = useState("CAREGIVER");
   const [recWindowDays, setRecWindowDays] = useState(30);
   const [recRenewal, setRecRenewal] = useState("AUTO");
+  const [recRefund, setRecRefund] = useState("ALL");
+  const [recSortMode, setRecSortMode] = useState("uw");
   const [recFeatureTags, setRecFeatureTags] = useState([]);
   const [recHistories, setRecHistories] = useState([
     { condition_name: "어깨 수술", months_ago: 36, had_surgery: true, had_hospitalization: false, ongoing_medication: false },
@@ -660,6 +938,7 @@ export default function ProposalMarketPage() {
         gender: recGender,
         product_category: recCategory,
         renewal_type: recRenewal,
+        refund_type: recRefund,
         required_feature_tags: recFeatureTags,
         medical_histories: recHistories
           .filter((h) => h.condition_name.trim())
@@ -905,6 +1184,22 @@ export default function ProposalMarketPage() {
                   <MenuItem value="ALL">전체</MenuItem>
                 </Select>
               </FormControl>
+              <FormControl size="small" sx={{ minWidth: 125 }}>
+                <InputLabel>환급유형</InputLabel>
+                <Select label="환급유형" value={recRefund} onChange={(e) => setRecRefund(e.target.value)}>
+                  <MenuItem value="ALL">전체 환급</MenuItem>
+                  {(taxonomy?.refund_types?.length
+                    ? taxonomy.refund_types
+                    : [
+                        { code: "NO_REFUND", label: "무해지" },
+                        { code: "LOW_REFUND", label: "저해지" },
+                        { code: "STANDARD", label: "표준환급" },
+                      ]
+                  ).map((item) => (
+                    <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
               <Button variant="contained" onClick={handleRunRecommend} disabled={recLoading} sx={{ fontWeight: 800 }}>
                 {recLoading ? "분석 중…" : "인수·추천 후보 조회"}
               </Button>
@@ -915,7 +1210,7 @@ export default function ProposalMarketPage() {
                 선호 상품 조건 (선택)
               </Typography>
               <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-                {(taxonomy?.feature_tags || []).map((tag) => {
+                {(taxonomy?.filterable_feature_tags || taxonomy?.feature_tags || []).map((tag) => {
                   const selected = recFeatureTags.includes(tag.code);
                   return (
                     <Chip
@@ -993,38 +1288,91 @@ export default function ProposalMarketPage() {
               <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 1.5 }}>
                   <Typography variant="subtitle1" fontWeight={800}>
-                    1. 가입 가능 심사 티어 판정 (고지 기준)
+                    1. 보험사별 인수·거절 판정 및 우선 의뢰 가이드
                   </Typography>
                   <Chip
                     size="small"
                     label={`추정 나이 ${recResult.profile.estimated_age ?? "-"}세 (${recResult.profile.age_band_label})`}
                   />
                 </Stack>
-                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }, gap: 1.25 }}>
-                  {(recResult.underwriting?.tiers || []).map((tier) => {
-                    const meta = TIER_STATUS_META[tier.status] || { label: tier.status, color: "default" };
-                    return (
-                      <Paper key={tier.tier_code} variant="outlined" sx={{ p: 1.5, borderRadius: 2 }}>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
-                          <Typography fontWeight={750} variant="body2">{tier.tier_label}</Typography>
-                          <Chip size="small" label={meta.label} color={meta.color} />
-                        </Stack>
-                        {tier.reasons.map((reason, rIdx) => (
-                          <Typography key={rIdx} variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                            • {reason}
-                          </Typography>
-                        ))}
-                      </Paper>
-                    );
-                  })}
-                </Box>
 
-                {(recResult.uw_rule_summary || recResult.uw_exception_matches?.length > 0) && (() => {
+                {recResult.insurer_uw_guidance?.has_medical_histories && (
+                  <Box sx={{ mb: 2 }}>
+                    {recResult.insurer_uw_guidance.headline_summary && (
+                      <Alert severity="info" sx={{ mb: 1.5, fontWeight: 600 }}>
+                        {recResult.insurer_uw_guidance.headline_summary}
+                      </Alert>
+                    )}
+                    <Stack spacing={1.5}>
+                      {(recResult.insurer_uw_guidance.groups || []).map((group) => (
+                        <Box key={group.bucket}>
+                          <Typography
+                            variant="body2"
+                            fontWeight={800}
+                            color={
+                              group.severity === "success"
+                                ? "success.main"
+                                : group.severity === "error"
+                                  ? "error.main"
+                                  : group.severity === "warning"
+                                    ? "warning.dark"
+                                    : "primary.main"
+                            }
+                            sx={{ mb: 0.75 }}
+                          >
+                            {group.title}
+                          </Typography>
+                          <Stack spacing={0.75}>
+                            {(group.entries || []).map((entry, eIdx) => (
+                              <Alert
+                                key={`${group.bucket}-${eIdx}`}
+                                severity={group.severity || "info"}
+                                sx={{ py: 0.5 }}
+                              >
+                                <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 0.25 }}>
+                                  <Typography variant="body2" fontWeight={800}>
+                                    {entry.insurer_summary_label}
+                                  </Typography>
+                                  {entry.short_badge && (
+                                    <Chip
+                                      size="small"
+                                      label={entry.short_badge}
+                                      color={UW_VERDICT_COLOR[entry.verdict] || "default"}
+                                      variant="outlined"
+                                      sx={{ height: 20, fontSize: "0.7rem", fontWeight: 700 }}
+                                    />
+                                  )}
+                                </Stack>
+                                {entry.reason_summary && (
+                                  <Typography variant="caption" color="text.primary" sx={{ display: "block" }}>
+                                    {entry.reason_summary}
+                                  </Typography>
+                                )}
+                                {entry.required_documents && (
+                                  <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+                                    필요 서류: {entry.required_documents}
+                                  </Typography>
+                                )}
+                                {entry.alternative_guidance && (
+                                  <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+                                    대안: {entry.alternative_guidance}
+                                  </Typography>
+                                )}
+                              </Alert>
+                            ))}
+                          </Stack>
+                        </Box>
+                      ))}
+                    </Stack>
+                  </Box>
+                )}
+
+                {!(recResult.insurer_uw_guidance?.groups?.length) && (recResult.uw_rule_summary || recResult.uw_exception_matches?.length > 0) && (() => {
                   const rules = recResult.uw_exception_matches || [];
                   const metRules = rules.filter((r) => r.constraint_met);
                   const unmetRules = rules.filter((r) => !r.constraint_met);
                   return (
-                    <Box sx={{ mt: 2 }}>
+                    <Box sx={{ mb: 2 }}>
                       <Typography variant="body2" fontWeight={750} sx={{ mb: 0.75 }}>
                         원수사 예외질환 지침 확인
                       </Typography>
@@ -1064,6 +1412,38 @@ export default function ProposalMarketPage() {
                   );
                 })()}
 
+                <Accordion
+                  variant="outlined"
+                  defaultExpanded={!(recResult.insurer_uw_guidance?.groups?.length)}
+                  sx={{ borderRadius: "10px !important", "&:before": { display: "none" } }}
+                >
+                  <AccordionSummary expandIcon={<ExpandMoreRoundedIcon />}>
+                    <Typography variant="body2" fontWeight={750}>
+                      일반 고지기간 기준 심사유형별 가입 가능 여부 (표준체 · 간편 3.N.5)
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }, gap: 1.25 }}>
+                      {(recResult.underwriting?.tiers || []).map((tier) => {
+                        const meta = TIER_STATUS_META[tier.status] || { label: tier.status, color: "default" };
+                        return (
+                          <Paper key={tier.tier_code} variant="outlined" sx={{ p: 1.5, borderRadius: 2 }}>
+                            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
+                              <Typography fontWeight={750} variant="body2">{tier.tier_label}</Typography>
+                              <Chip size="small" label={meta.label} color={meta.color} />
+                            </Stack>
+                            {tier.reasons.map((reason, rIdx) => (
+                              <Typography key={rIdx} variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                                • {reason}
+                              </Typography>
+                            ))}
+                          </Paper>
+                        );
+                      })}
+                    </Box>
+                  </AccordionDetails>
+                </Accordion>
+
                 {recResult.underwriting?.pre_uw_checklist?.length > 0 && (
                   <Alert severity="warning" sx={{ mt: 2 }}>
                     <Typography variant="body2" fontWeight={750} sx={{ mb: 0.5 }}>가심사·청약 전 필수 확인</Typography>
@@ -1079,6 +1459,8 @@ export default function ProposalMarketPage() {
                   const comparisonMode =
                     recResult.comparison_mode
                     || (recResult.recommended_candidates?.[0]?.is_whole_policy_basis ? "WHOLE_POLICY" : "RIDER_SET");
+                  const matrixColumns = recResult.matrix_columns || [];
+                  const isComponentMatrix = comparisonMode === "COMPONENT_MATRIX" && matrixColumns.length > 0;
                   const themeLabel = recResult.profile.theme_short_label || recResult.profile.product_category_label;
                   const renewalChipLabel =
                     recResult.applied_renewal_type === "NON_RENEWAL"
@@ -1091,37 +1473,117 @@ export default function ProposalMarketPage() {
                       ? `2. 해약환급률 · 납기 비교 (${themeLabel})`
                       : comparisonMode === "WHOLE_POLICY"
                         ? `2. 실설계 보험사별 비교 (${themeLabel})`
-                        : `2. 관련 담보만 발라낸 보험사별 비교 (${themeLabel})`;
+                        : isComponentMatrix
+                          ? `2. 핵심 담보 항목별 공정 비교 (${themeLabel})`
+                          : `2. 관련 담보만 발라낸 보험사별 비교 (${themeLabel})`;
                   const sectionDesc =
                     comparisonMode === "REFUND_RATE"
-                      ? `경과기간별 해약환급률(5년·7년·10년)과 납입기간·통화를 함께 비교합니다. · ${recResult.data_sufficiency_note}`
+                      ? `경과기간별 해약환급률(5년·7년·10년)과 납입기간·통화·상품 특징을 함께 비교합니다. · ${recResult.data_sufficiency_note}`
                       : comparisonMode === "WHOLE_POLICY"
                         ? `전체 상품 월보험료와 세부 유형·보장 구성을 직접 비교합니다. · ${recResult.data_sufficiency_note}`
-                        : `제안서 전체 보험료가 아니라 선택한 보장(${themeLabel})에 해당하는 특약 보험료만 합산해 보장한도와 함께 비교합니다. · ${recResult.data_sufficiency_note}`;
-                  const colCount = comparisonMode === "WHOLE_POLICY" ? 5 : 6;
+                        : `제안서 전체 보험료가 아니라 선택한 보장(${themeLabel})의 세부 담보별 단가·보장한도·약관 특징을 분리해 비교합니다. · ${recResult.data_sufficiency_note}`;
+                  const colCount = isComponentMatrix
+                    ? 3 + matrixColumns.length + (recResult.standard_bundle ? 1 : 0) + (recResult.show_actual_bundle_sum ? 1 : 0)
+                    : comparisonMode === "WHOLE_POLICY"
+                      ? 5
+                      : 7;
+                  const rawCandidates = recResult.recommended_candidates || [];
+                  const sortedCandidates =
+                    recSortMode === "price"
+                      ? [...rawCandidates].sort((a, b) => {
+                          if (comparisonMode === "REFUND_RATE") {
+                            const ra = a.refund_rates?.rate_10y ?? -1;
+                            const rb = b.refund_rates?.rate_10y ?? -1;
+                            if (ra !== rb) return rb - ra;
+                            return (b.quote_count || 0) - (a.quote_count || 0);
+                          }
+                          const pa = a.standard_bundle_premium ?? a.median_theme_premium_krw ?? a.median_monthly_premium ?? Number.MAX_SAFE_INTEGER;
+                          const pb = b.standard_bundle_premium ?? b.median_theme_premium_krw ?? b.median_monthly_premium ?? Number.MAX_SAFE_INTEGER;
+                          if (pa !== pb) return pa - pb;
+                          return (b.quote_count || 0) - (a.quote_count || 0);
+                        })
+                      : rawCandidates;
                   return (
                     <>
-                      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" sx={{ mb: 0.5 }}>
-                        <Typography variant="subtitle1" fontWeight={800}>
-                          {sectionTitle}
-                        </Typography>
-                        {renewalChipLabel && comparisonMode === "RIDER_SET" && (
-                          <Chip size="small" label={renewalChipLabel} color="primary" variant="outlined" />
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 0.5 }}>
+                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                          <Typography variant="subtitle1" fontWeight={800}>
+                            {sectionTitle}
+                          </Typography>
+                          {renewalChipLabel && comparisonMode !== "REFUND_RATE" && comparisonMode !== "WHOLE_POLICY" && (
+                            <Chip size="small" label={renewalChipLabel} color="primary" variant="outlined" />
+                          )}
+                        </Stack>
+                        {recResult.insurer_uw_guidance?.has_medical_histories && (
+                          <Stack direction="row" spacing={0.5} alignItems="center">
+                            <Button
+                              size="small"
+                              variant={recSortMode === "uw" ? "contained" : "outlined"}
+                              onClick={() => setRecSortMode("uw")}
+                              sx={{ borderRadius: 999, py: 0.25, px: 1.25, fontSize: "0.75rem", fontWeight: 700 }}
+                            >
+                              우선 의뢰순
+                            </Button>
+                            <Button
+                              size="small"
+                              variant={recSortMode === "price" ? "contained" : "outlined"}
+                              onClick={() => setRecSortMode("price")}
+                              sx={{ borderRadius: 999, py: 0.25, px: 1.25, fontSize: "0.75rem", fontWeight: 700 }}
+                            >
+                              가격·조건순
+                            </Button>
+                          </Stack>
                         )}
                       </Stack>
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25 }}>
                         {sectionDesc}
                       </Typography>
-                      {recResult.recommended_candidates?.length ? (
+                      {recResult.comparison_guide && (
+                        <Alert severity="info" sx={{ mb: 1.5, py: 0.5 }}>
+                          {recResult.comparison_guide}
+                        </Alert>
+                      )}
+                      {sortedCandidates.length ? (
                         <Box sx={{ overflowX: "auto" }}>
                           <Table size="small">
                             <TableHead>
-                              {comparisonMode === "REFUND_RATE" ? (
+                              {isComponentMatrix ? (
+                                <TableRow>
+                                  <TableCell>보험사</TableCell>
+                                  {matrixColumns.map((col) => (
+                                    <TableCell key={col.key} align="right">
+                                      <Typography variant="caption" fontWeight={800} sx={{ display: "block" }}>
+                                        {col.label}
+                                      </Typography>
+                                      {col.unit_label && (
+                                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.68rem" }}>
+                                          {col.unit_label}
+                                        </Typography>
+                                      )}
+                                    </TableCell>
+                                  ))}
+                                  {recResult.standard_bundle && (
+                                    <TableCell align="right">
+                                      <Typography variant="caption" fontWeight={800} color="primary.main" sx={{ display: "block" }}>
+                                        {recResult.standard_bundle.label}
+                                      </Typography>
+                                    </TableCell>
+                                  )}
+                                  {recResult.show_actual_bundle_sum && (
+                                    <TableCell align="right">
+                                      {recResult.actual_sum_label || "관련 담보 합산"}
+                                    </TableCell>
+                                  )}
+                                  <TableCell>보장 구조 · 특징</TableCell>
+                                  <TableCell>대표 상품 · 표본</TableCell>
+                                </TableRow>
+                              ) : comparisonMode === "REFUND_RATE" ? (
                                 <TableRow>
                                   <TableCell>보험사</TableCell>
                                   <TableCell align="right">10년 시점 환급률</TableCell>
                                   <TableCell align="right">5년 · 7년 환급률</TableCell>
-                                  <TableCell align="right">대표 납기 · 통화 · 월납액</TableCell>
+                                  <TableCell align="right">대표 납기 · 통화 · 납입액</TableCell>
+                                  <TableCell>보장 구조 · 특징</TableCell>
                                   <TableCell align="right">설계 건수</TableCell>
                                   <TableCell>대표 상품</TableCell>
                                 </TableRow>
@@ -1139,13 +1601,14 @@ export default function ProposalMarketPage() {
                                   <TableCell align="right">관련 담보 합산 월보험료</TableCell>
                                   <TableCell align="right">관련 담보 보장한도</TableCell>
                                   <TableCell align="right">핵심 특약 기준 단가</TableCell>
+                                  <TableCell>보장 구조 · 특징</TableCell>
                                   <TableCell align="right">설계 건수</TableCell>
                                   <TableCell>대표 상품 · 심사</TableCell>
                                 </TableRow>
                               )}
                             </TableHead>
                             <TableBody>
-                              {recResult.recommended_candidates.map((cand) => {
+                              {sortedCandidates.map((cand) => {
                                 const rowKey = `${cand.insurer_name}-${cand.product_name}-${cand.underwriting_type}-${cand.refund_type}`;
                                 const isWholePolicy = Boolean(cand.is_whole_policy_basis);
                                 const themePrem = isWholePolicy ? cand.median_monthly_premium : cand.median_theme_premium_krw;
@@ -1157,7 +1620,7 @@ export default function ProposalMarketPage() {
                                   recResult.min_ranking_sample ?? 3,
                                   recResult.stable_ranking_sample ?? 10,
                                 );
-                                const hasBreakdown = Boolean(cand.sample_riders?.length);
+                                const hasBreakdown = Boolean(cand.sample_quotes?.length || cand.sample_riders?.length);
                                 const isExpanded = Boolean(expandedInsurerKeys[rowKey]);
                                 const riderCountText = isWholePolicy
                                   ? "상품 월납입 기준"
@@ -1177,24 +1640,121 @@ export default function ProposalMarketPage() {
                                       ? `표본 ${cand.sample_age_min}세`
                                       : `표본 ${cand.sample_age_min}~${cand.sample_age_max}세`
                                     : null;
+                                const observedGenders = cand.observed_genders || [];
+                                const isCrossGenderSample = Boolean(
+                                  observedGenders.length > 0 && recGender !== "ALL" && !observedGenders.includes(recGender),
+                                );
                                 const rr = cand.refund_rates || {};
                                 return (
                                   <Fragment key={rowKey}>
                                     <TableRow>
                                       <TableCell>
-                                        <Typography fontWeight={800} variant="body2">{cand.insurer_name}</Typography>
+                                        <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                                          <Typography fontWeight={800} variant="body2">{cand.insurer_name}</Typography>
+                                          {cand.uw_verdict?.short_badge && (
+                                            <Chip
+                                              size="small"
+                                              label={cand.uw_verdict.short_badge}
+                                              color={UW_VERDICT_COLOR[cand.uw_verdict.verdict] || "default"}
+                                              variant="outlined"
+                                              sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }}
+                                            />
+                                          )}
+                                        </Stack>
                                         {hasBreakdown && (
                                           <Button
                                             size="small"
                                             variant="text"
                                             onClick={() => toggleInsurerExpand(rowKey)}
-                                            sx={{ px: 0, py: 0, minWidth: 0, fontSize: "0.72rem", fontWeight: 700 }}
+                                            sx={{ px: 0, py: 0, mt: 0.25, minWidth: 0, fontSize: "0.72rem", fontWeight: 700 }}
                                           >
-                                            {isExpanded ? "산출 근거 닫기 ▲" : "산출 근거 보기 ▼"}
+                                            {isExpanded ? "사례 닫기 ▲" : "실제 사례 보기 ▼"}
                                           </Button>
                                         )}
                                       </TableCell>
-                                      {comparisonMode === "REFUND_RATE" ? (
+                                      {isComponentMatrix ? (
+                                        <>
+                                          {matrixColumns.map((col) => {
+                                            const mv = cand.matrix_values?.[col.key];
+                                            const val = col.mode === "actual_sum" ? mv?.actual_sum : mv?.unit_premium;
+                                            return (
+                                              <TableCell key={col.key} align="right">
+                                                <Typography variant="body2" fontWeight={val != null ? 800 : 400}>
+                                                  {val != null ? `월 ${formatKrw(val)}` : "-"}
+                                                </Typography>
+                                                {mv?.median_coverage_krw != null ? (
+                                                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                                                    보통 {formatKrw(mv.median_coverage_krw)}
+                                                  </Typography>
+                                                ) : mv?.representative_rider_name ? (
+                                                  <Typography
+                                                    variant="caption"
+                                                    color="text.secondary"
+                                                    sx={{ display: "block", maxWidth: 130, ml: "auto" }}
+                                                    noWrap
+                                                    title={mv.representative_rider_name}
+                                                  >
+                                                    {mv.representative_rider_name}
+                                                  </Typography>
+                                                ) : null}
+                                              </TableCell>
+                                            );
+                                          })}
+                                          {recResult.standard_bundle && (
+                                            <TableCell align="right">
+                                              <Typography variant="body2" fontWeight={850} color="primary.main">
+                                                {cand.standard_bundle_premium != null ? `월 ${formatKrw(cand.standard_bundle_premium)}` : "-"}
+                                              </Typography>
+                                            </TableCell>
+                                          )}
+                                          {recResult.show_actual_bundle_sum && (
+                                            <TableCell align="right">
+                                              <b>{cand.median_theme_premium_krw != null ? formatKrw(cand.median_theme_premium_krw) : "-"}</b>
+                                              {hasRange && (
+                                                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                                                  {formatWonRange(themeP25, themeP75)}
+                                                </Typography>
+                                              )}
+                                              {riderCountText && (
+                                                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                                                  {riderCountText}
+                                                </Typography>
+                                              )}
+                                            </TableCell>
+                                          )}
+                                          <TableCell sx={{ minWidth: 210 }}>
+                                            <StructuralFeatureChips
+                                              features={cand.structural_features}
+                                              comparisonNote={cand.comparison_note}
+                                              representativeNames={cand.representative_rider_names}
+                                            />
+                                          </TableCell>
+                                          <TableCell>
+                                            <Typography variant="caption" sx={{ display: "block", maxWidth: 250 }} noWrap title={cand.product_name}>
+                                              {cand.product_name}
+                                            </Typography>
+                                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.25 }}>
+                                              <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
+                                              <Chip size="small" label={UW_LABEL[cand.underwriting_type] || cand.underwriting_type} variant="outlined" />
+                                              <Chip size="small" label={REFUND_LABEL[cand.refund_type] || cand.refund_type} variant="outlined" />
+                                              {renewalLabel && <Chip size="small" label={renewalLabel} variant="outlined" />}
+                                              {isCrossGenderSample && (
+                                                <Chip
+                                                  size="small"
+                                                  color="warning"
+                                                  variant="outlined"
+                                                  label={`타성별 표본(${observedGenders.map((g) => GENDER_LABEL[g] || g).join("/")})`}
+                                                />
+                                              )}
+                                            </Stack>
+                                            {(termParts.length > 0 || ageRangeText) && (
+                                              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+                                                {[...termParts, ageRangeText].filter(Boolean).join(" · ")}
+                                              </Typography>
+                                            )}
+                                          </TableCell>
+                                        </>
+                                      ) : comparisonMode === "REFUND_RATE" ? (
                                         <>
                                           <TableCell align="right">
                                             <Typography fontWeight={850} variant="body2" color={rr.rate_10y != null && rr.rate_10y >= 100 ? "primary.main" : "text.primary"}>
@@ -1221,8 +1781,36 @@ export default function ProposalMarketPage() {
                                               ].filter(Boolean).join(" · ")}
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                                              월 {formatCurrencyPremium(cand.median_monthly_premium, cand.currency_code)}
+                                              {formatPolicyPayment(cand.median_monthly_premium, cand.currency_code, cand.dominant_payment_period, cand.is_lump_sum)}
                                             </Typography>
+                                          </TableCell>
+                                          <TableCell sx={{ minWidth: 190 }}>
+                                            <StructuralFeatureChips
+                                              features={cand.structural_features}
+                                              comparisonNote={cand.comparison_note}
+                                              representativeNames={cand.representative_rider_names}
+                                            />
+                                          </TableCell>
+                                          <TableCell align="right">
+                                            <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
+                                          </TableCell>
+                                          <TableCell>
+                                            <Typography variant="caption" sx={{ display: "block", maxWidth: 260 }} noWrap title={cand.product_name}>
+                                              {cand.product_name}
+                                            </Typography>
+                                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.25 }}>
+                                              {cand.policy_subtype_label && (
+                                                <Chip size="small" label={cand.policy_subtype_label} color="primary" variant="outlined" />
+                                              )}
+                                              <Chip size="small" label={UW_LABEL[cand.underwriting_type] || cand.underwriting_type} variant="outlined" />
+                                              <Chip size="small" label={REFUND_LABEL[cand.refund_type] || cand.refund_type} variant="outlined" />
+                                              {renewalLabel && <Chip size="small" label={renewalLabel} variant="outlined" />}
+                                            </Stack>
+                                            {(termParts.length > 0 || ageRangeText) && (
+                                              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+                                                {[...termParts, ageRangeText].filter(Boolean).join(" · ")}
+                                              </Typography>
+                                            )}
                                           </TableCell>
                                         </>
                                       ) : comparisonMode === "WHOLE_POLICY" ? (
@@ -1238,16 +1826,32 @@ export default function ProposalMarketPage() {
                                               실설계 전체 월보험료
                                             </Typography>
                                           </TableCell>
-                                          <TableCell>
+                                          <TableCell sx={{ minWidth: 220 }}>
                                             {cand.policy_subtype_label && (
-                                              <Chip size="small" label={cand.policy_subtype_label} color="primary" variant="outlined" sx={{ mb: 0.4 }} />
+                                              <Chip size="small" label={cand.policy_subtype_label} color="primary" variant="outlined" sx={{ mb: 0.5 }} />
                                             )}
-                                            {cand.sample_riders?.length > 0 ? (
-                                              <Typography variant="caption" color="text.secondary" sx={{ display: "block", maxWidth: 260 }} noWrap>
-                                                {cand.sample_riders.slice(0, 2).map((sr) => sr.raw_name).join(" · ")}
+                                            <StructuralFeatureChips
+                                              features={cand.structural_features}
+                                              comparisonNote={cand.comparison_note}
+                                              representativeNames={cand.representative_rider_names}
+                                            />
+                                          </TableCell>
+                                          <TableCell align="right">
+                                            <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
+                                          </TableCell>
+                                          <TableCell>
+                                            <Typography variant="caption" sx={{ display: "block", maxWidth: 260 }} noWrap title={cand.product_name}>
+                                              {cand.product_name}
+                                            </Typography>
+                                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.25 }}>
+                                              <Chip size="small" label={UW_LABEL[cand.underwriting_type] || cand.underwriting_type} variant="outlined" />
+                                              <Chip size="small" label={REFUND_LABEL[cand.refund_type] || cand.refund_type} variant="outlined" />
+                                              {renewalLabel && <Chip size="small" label={renewalLabel} variant="outlined" />}
+                                            </Stack>
+                                            {(termParts.length > 0 || ageRangeText) && (
+                                              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+                                                {[...termParts, ageRangeText].filter(Boolean).join(" · ")}
                                               </Typography>
-                                            ) : (
-                                              <Typography variant="caption" color="text.secondary">-</Typography>
                                             )}
                                           </TableCell>
                                         </>
@@ -1289,56 +1893,53 @@ export default function ProposalMarketPage() {
                                               </>
                                             ) : "-"}
                                           </TableCell>
+                                          <TableCell sx={{ minWidth: 190 }}>
+                                            <StructuralFeatureChips
+                                              features={cand.structural_features}
+                                              comparisonNote={cand.comparison_note}
+                                              representativeNames={cand.representative_rider_names}
+                                            />
+                                          </TableCell>
+                                          <TableCell align="right">
+                                            <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
+                                          </TableCell>
+                                          <TableCell>
+                                            <Typography variant="caption" sx={{ display: "block", maxWidth: 260 }} noWrap title={cand.product_name}>
+                                              {cand.product_name}
+                                            </Typography>
+                                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.25 }}>
+                                              <Chip size="small" label={UW_LABEL[cand.underwriting_type] || cand.underwriting_type} variant="outlined" />
+                                              <Chip size="small" label={REFUND_LABEL[cand.refund_type] || cand.refund_type} variant="outlined" />
+                                              {renewalLabel && <Chip size="small" label={renewalLabel} variant="outlined" />}
+                                              {isCrossGenderSample && (
+                                                <Chip
+                                                  size="small"
+                                                  color="warning"
+                                                  variant="outlined"
+                                                  label={`타성별 표본(${observedGenders.map((g) => GENDER_LABEL[g] || g).join("/")})`}
+                                                />
+                                              )}
+                                            </Stack>
+                                            {(termParts.length > 0 || ageRangeText) && (
+                                              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+                                                {[...termParts, ageRangeText].filter(Boolean).join(" · ")}
+                                              </Typography>
+                                            )}
+                                          </TableCell>
                                         </>
                                       )}
-                                      <TableCell align="right">
-                                        <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
-                                      </TableCell>
-                                      <TableCell>
-                                        <Typography variant="caption" sx={{ display: "block", maxWidth: 260 }} noWrap title={cand.product_name}>
-                                          {cand.product_name}
-                                        </Typography>
-                                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.25 }}>
-                                          {cand.policy_subtype_label && comparisonMode === "REFUND_RATE" && (
-                                            <Chip size="small" label={cand.policy_subtype_label} color="primary" variant="outlined" />
-                                          )}
-                                          <Chip size="small" label={UW_LABEL[cand.underwriting_type] || cand.underwriting_type} variant="outlined" />
-                                          <Chip size="small" label={REFUND_LABEL[cand.refund_type] || cand.refund_type} variant="outlined" />
-                                          {renewalLabel && <Chip size="small" label={renewalLabel} variant="outlined" />}
-                                        </Stack>
-                                        {(termParts.length > 0 || ageRangeText) && (
-                                          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
-                                            {[...termParts, ageRangeText].filter(Boolean).join(" · ")}
-                                          </Typography>
-                                        )}
-                                      </TableCell>
                                     </TableRow>
                                     {hasBreakdown && (
                                       <TableRow>
                                         <TableCell colSpan={colCount} sx={{ py: 0, borderBottom: isExpanded ? undefined : "none" }}>
                                           <Collapse in={isExpanded} timeout="auto" unmountOnExit>
                                             <Box sx={{ py: 1.25, px: 1.5, my: 0.75, borderRadius: 2, bgcolor: "action.hover" }}>
-                                              <Typography variant="caption" fontWeight={800} sx={{ display: "block", mb: 0.75 }}>
-                                                대표 설계안 포함 특약 (최근 표본 1건 기준 · 보험료 높은 순)
-                                              </Typography>
-                                              <Stack spacing={0.5}>
-                                                {cand.sample_riders.map((sr, sIdx) => (
-                                                  <Stack key={`${rowKey}-sr-${sIdx}`} direction="row" justifyContent="space-between" alignItems="center" gap={1}>
-                                                    <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minWidth: 0 }}>
-                                                      <Chip size="small" label={sr.rider_label || sr.standard_code} variant="outlined" sx={{ height: 20, fontSize: "0.68rem" }} />
-                                                      <Typography variant="caption" noWrap title={sr.raw_name}>
-                                                        {sr.raw_name}
-                                                      </Typography>
-                                                    </Stack>
-                                                    <Typography variant="caption" fontWeight={700} sx={{ flexShrink: 0 }}>
-                                                      {sr.coverage_amount_krw != null ? `보장 ${formatCoverageWithUnit(sr.coverage_amount_krw, cand.coverage_unit_label)}` : "보장 미상"}
-                                                      {" · "}
-                                                      {sr.rider_premium_krw != null ? `월 ${formatKrw(sr.rider_premium_krw)}` : "보험료 미상"}
-                                                      {RENEWAL_LABEL[sr.renewal_type] ? ` (${RENEWAL_LABEL[sr.renewal_type]})` : ""}
-                                                    </Typography>
-                                                  </Stack>
-                                                ))}
-                                              </Stack>
+                                              <SampleQuotesPanel
+                                                quotes={cand.sample_quotes}
+                                                legacyRiders={cand.sample_riders}
+                                                coverageUnitLabel={cand.coverage_unit_label || ""}
+                                                currencyCode={cand.currency_code || "KRW"}
+                                              />
                                             </Box>
                                           </Collapse>
                                         </TableCell>
@@ -1435,8 +2036,8 @@ export default function ProposalMarketPage() {
                 </Select>
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 150 }}>
-                <InputLabel>심사 티어</InputLabel>
-                <Select label="심사 티어" value={underwritingType} onChange={(e) => setUnderwritingType(e.target.value)}>
+                <InputLabel>심사유형</InputLabel>
+                <Select label="심사유형" value={underwritingType} onChange={(e) => setUnderwritingType(e.target.value)}>
                   <MenuItem value="ALL">전체 심사</MenuItem>
                   {(taxonomy?.underwriting_types || []).map((item) => (
                     <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
@@ -1681,8 +2282,8 @@ export default function ProposalMarketPage() {
                 </Select>
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 135 }}>
-                <InputLabel>심사 티어</InputLabel>
-                <Select label="심사 티어" value={benchUw} onChange={(e) => setBenchUw(e.target.value)}>
+                <InputLabel>심사유형</InputLabel>
+                <Select label="심사유형" value={benchUw} onChange={(e) => setBenchUw(e.target.value)}>
                   <MenuItem value="ALL">전체 심사</MenuItem>
                   {(taxonomy?.underwriting_types || []).map((item) => (
                     <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
@@ -1730,7 +2331,7 @@ export default function ProposalMarketPage() {
                   <InputLabel>세부 조건</InputLabel>
                   <Select label="세부 조건" value={benchFeatureTag} onChange={(e) => setBenchFeatureTag(e.target.value)}>
                     <MenuItem value="ALL">전체 조건</MenuItem>
-                    {(taxonomy?.feature_tags || []).map((item) => (
+                    {(taxonomy?.filterable_feature_tags || taxonomy?.feature_tags || []).map((item) => (
                       <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
                     ))}
                   </Select>
