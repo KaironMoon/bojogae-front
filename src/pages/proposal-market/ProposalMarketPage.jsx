@@ -39,11 +39,10 @@ import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
-/* eslint-disable react/prop-types */
 import { useEffect, useMemo, useState } from "react";
 
-/* eslint-disable react/prop-types */
 import {
+  getCaregiverFullsetComparison,
   getMarketTaxonomy,
   getMarketTrends,
   getRiderBenchmarks,
@@ -102,15 +101,23 @@ const FALLBACK_THEMES = [
 ];
 
 const QUICK_RIDER_CODES = [
+  "CAREGIVER_FULLSET",
   "CAREGIVER_DAILY",
+  "NURSING_CARE",
   "CANCER_NON_REIMBURSED",
   "CANCER_HEAVY_ION",
   "CIRCULATORY_TX",
   "CANCER_DIAG",
   "SIMILAR_CANCER",
-  "BRAIN_VASCULAR",
   "DISEASE_SURGERY",
 ];
+
+function sampleConfidenceChip(count, minSample = 3, stableSample = 10) {
+  const n = Number(count || 0);
+  if (n >= stableSample) return { label: `안정 ${n}건`, color: "success" };
+  if (n >= minSample) return { label: `초기 참고 ${n}건`, color: "primary" };
+  return { label: `소수 참고 ${n}건`, color: "default" };
+}
 
 function formatKrw(value) {
   if (value === null || value === undefined) return "-";
@@ -184,6 +191,155 @@ const EMPTY_HISTORY = () => ({
   ongoing_medication: false,
 });
 
+function CaregiverFullsetComparison({ data }) {
+  const items = data?.items || [];
+  if (!items.length) {
+    return (
+      <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
+        선택한 조건의 간병인 풀세트 비교 데이터가 아직 없습니다.
+      </Typography>
+    );
+  }
+  const minSample = data?.min_ranking_sample ?? 3;
+  const stableSample = data?.stable_ranking_sample ?? 10;
+  const cheapestItem = items.find((x) => x.insurer_name === data?.cheapest_insurer);
+  const bestBenefitItem = items.find((x) => x.insurer_name === data?.best_benefit_insurer);
+
+  return (
+    <Stack spacing={1.75}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" }, gap: 1.5 }}>
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 1.75,
+            borderRadius: 2.5,
+            borderColor: "primary.main",
+            bgcolor: "rgba(25, 118, 210, 0.04)",
+          }}
+        >
+          <Typography variant="caption" color="primary.main" fontWeight={800}>
+            가격이 가장 저렴한 회사 (풀세트 기준)
+          </Typography>
+          <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mt: 0.5 }}>
+            <Typography variant="h6" fontWeight={850}>
+              {cheapestItem?.insurer_name || "-"}
+            </Typography>
+            <Typography variant="subtitle1" fontWeight={850} color="primary.main">
+              {cheapestItem?.median_bundle_premium_krw != null
+                ? `보통 월 ${formatKrw(cheapestItem.median_bundle_premium_krw)}`
+                : "-"}
+            </Typography>
+          </Stack>
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+            일반병원 최대 {formatKrw(cheapestItem?.max_general_daily_krw)} · 요양 {formatKrw(cheapestItem?.max_yoyang_daily_krw)} ·{" "}
+            {cheapestItem?.days_365_supported ? "365일 보장 가능" : "최대 180일"} ({cheapestItem?.quote_count ?? 0}건)
+          </Typography>
+        </Paper>
+
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 1.75,
+            borderRadius: 2.5,
+            borderColor: "success.main",
+            bgcolor: "rgba(46, 125, 50, 0.04)",
+          }}
+        >
+          <Typography variant="caption" color="success.main" fontWeight={800}>
+            최대 보장 혜택이 가장 큰 회사 (보장일수 · 한도 기준)
+          </Typography>
+          <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mt: 0.5 }}>
+            <Typography variant="h6" fontWeight={850}>
+              {bestBenefitItem?.insurer_name || "-"}
+            </Typography>
+            <Typography variant="subtitle1" fontWeight={850} color="success.main">
+              {bestBenefitItem?.max_general_payout_krw != null
+                ? `최대 ${formatRoughMan(bestBenefitItem.max_general_payout_krw)}`
+                : "-"}
+            </Typography>
+          </Stack>
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+            일반병원 최대 {formatKrw(bestBenefitItem?.max_general_daily_krw)} × {bestBenefitItem?.max_coverage_days ?? 180}일 · 간호간병{" "}
+            {formatKrw(bestBenefitItem?.max_nursing_daily_krw)} · 풀세트 월{" "}
+            {formatKrw(bestBenefitItem?.median_bundle_premium_krw)} ({bestBenefitItem?.quote_count ?? 0}건)
+          </Typography>
+        </Paper>
+      </Box>
+
+      <Box sx={{ overflowX: "auto" }}>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>보험사</TableCell>
+              <TableCell align="right">풀세트 월보험료</TableCell>
+              <TableCell align="right">일반병원 최대 일당</TableCell>
+              <TableCell align="right">요양병원 최대 일당</TableCell>
+              <TableCell align="right">간호간병 (시장기준 7만)</TableCell>
+              <TableCell>보장일수·특징</TableCell>
+              <TableCell align="right">일반병원 최대 수령 한도</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {items.map((item) => {
+              const conf = sampleConfidenceChip(item.quote_count, minSample, stableSample);
+              const isCheapest = item.insurer_name === data?.cheapest_insurer;
+              const isBestBenefit = item.insurer_name === data?.best_benefit_insurer;
+              return (
+                <TableRow key={item.insurer_name}>
+                  <TableCell>
+                    <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap">
+                      <Typography fontWeight={800} variant="body2">{item.insurer_name}</Typography>
+                      <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
+                      {isCheapest && <Chip size="small" label="최저가" color="primary" />}
+                      {isBestBenefit && <Chip size="small" label="최대혜택" color="success" />}
+                    </Stack>
+                  </TableCell>
+                  <TableCell align="right">
+                    <Typography fontWeight={800} variant="body2">
+                      {formatKrw(item.median_bundle_premium_krw)}
+                    </Typography>
+                    {data?.filters?.gender === "ALL" && (item.male_median_bundle_premium_krw != null || item.female_median_bundle_premium_krw != null) ? (
+                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                        남 {formatKrw(item.male_median_bundle_premium_krw)} · 여 {formatKrw(item.female_median_bundle_premium_krw)}
+                      </Typography>
+                    ) : item.p25_bundle_premium_krw != null && item.p75_bundle_premium_krw != null ? (
+                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                        {formatWonRange(item.p25_bundle_premium_krw, item.p75_bundle_premium_krw)}
+                      </Typography>
+                    ) : null}
+                  </TableCell>
+                  <TableCell align="right">
+                    <b>{formatKrw(item.max_general_daily_krw)}</b>
+                  </TableCell>
+                  <TableCell align="right">{formatKrw(item.max_yoyang_daily_krw)}</TableCell>
+                  <TableCell align="right">{formatKrw(item.max_nursing_daily_krw)}</TableCell>
+                  <TableCell>
+                    <Stack direction="row" spacing={0.5} flexWrap="wrap">
+                      <Chip
+                        size="small"
+                        label={item.days_365_supported ? "365일 보장" : "180일 한도"}
+                        color={item.days_365_supported ? "success" : "default"}
+                        variant={item.days_365_supported ? "filled" : "outlined"}
+                      />
+                      {item.step_up_supported && <Chip size="small" label="체증형" variant="outlined" />}
+                      {item.payback_supported && <Chip size="small" label="페이백" variant="outlined" />}
+                    </Stack>
+                  </TableCell>
+                  <TableCell align="right">
+                    <Typography fontWeight={800} variant="body2" color={isBestBenefit ? "success.main" : "text.primary"}>
+                      {item.max_general_payout_krw != null ? `최대 ${formatRoughMan(item.max_general_payout_krw)}` : "-"}
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </Box>
+    </Stack>
+  );
+}
+
 function RiderComparisonList({ bench }) {
   const allItems = bench?.items || [];
   if (!allItems.length) {
@@ -193,20 +349,39 @@ function RiderComparisonList({ bench }) {
       </Typography>
     );
   }
-  const rankedItems = allItems.filter((item) => item.is_sufficient_sample && item.median_unit_premium_per_10m != null);
-  const collectingItems = allItems.filter((item) => !item.is_sufficient_sample || item.median_unit_premium_per_10m == null);
-  const lowestPrice = rankedItems[0]?.median_unit_premium_per_10m || null;
-  const highestPrice = rankedItems[rankedItems.length - 1]?.median_unit_premium_per_10m || lowestPrice || 1;
-  const unitText = bench?.unit_basis === "PER_150K_DAY" ? "1일 15만 원 맞췄을 때" : "1,000만 원 맞췄을 때";
+  const minSample = bench?.min_ranking_sample ?? 3;
+  const stableSample = bench?.stable_ranking_sample ?? 10;
+  const pricedItems = allItems.filter((item) => item.median_unit_premium_per_10m != null);
+  const rankedItems = pricedItems.filter((item) => item.sample_count >= minSample);
+  const sparsePriced = pricedItems.filter((item) => item.sample_count < minSample);
+  const unpricedItems = allItems.filter((item) => item.median_unit_premium_per_10m == null);
+
+  const primaryList = rankedItems.length > 0 ? rankedItems : sparsePriced;
+  const secondaryList = rankedItems.length > 0 ? [...sparsePriced, ...unpricedItems] : unpricedItems;
+  const isSparseFallback = rankedItems.length === 0 && sparsePriced.length > 0;
+
+  const lowestPrice = primaryList[0]?.median_unit_premium_per_10m || null;
+  const highestPrice = primaryList[primaryList.length - 1]?.median_unit_premium_per_10m || lowestPrice || 1;
+  const unitText = bench?.unit_basis === "PER_70K_DAY"
+    ? "1일 7만 원 맞췄을 때"
+    : bench?.unit_basis === "PER_150K_DAY"
+      ? "1일 15만 원 맞췄을 때"
+      : "1,000만 원 맞췄을 때";
 
   return (
     <Stack spacing={1.5}>
-      {rankedItems.length > 0 ? (
+      {isSparseFallback && (
+        <Alert severity="info" sx={{ py: 0.5 }}>
+          아직 표본이 적은 초기 참고 순위입니다 (보험사당 {minSample}건 미만 포함 · 데이터 누적 중).
+        </Alert>
+      )}
+      {primaryList.length > 0 ? (
         <Stack spacing={1}>
-          {rankedItems.map((item, idx) => {
+          {primaryList.map((item, idx) => {
             const price = item.median_unit_premium_per_10m;
             const diffPct = lowestPrice && idx > 0 ? Math.round(((price - lowestPrice) * 100) / lowestPrice) : 0;
             const barValue = highestPrice > 0 ? Math.max(12, Math.round((price * 100) / highestPrice)) : 50;
+            const conf = sampleConfidenceChip(item.sample_count, minSample, stableSample);
             return (
               <Paper
                 key={item.insurer_name}
@@ -222,11 +397,12 @@ function RiderComparisonList({ bench }) {
                   <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
                     <Chip
                       size="small"
-                      label={`${idx + 1}위`}
+                      label={isSparseFallback ? `참고 ${idx + 1}위` : `${idx + 1}위`}
                       color={idx === 0 ? "primary" : "default"}
                       sx={{ fontWeight: 800, minWidth: 44 }}
                     />
                     <Typography fontWeight={800} variant="body1">{item.insurer_name}</Typography>
+                    <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
                     {idx === 0 ? (
                       <Chip size="small" label="가장 저렴" color="success" variant="outlined" />
                     ) : diffPct > 0 ? (
@@ -247,8 +423,12 @@ function RiderComparisonList({ bench }) {
                   sx={{ mt: 1, mb: 0.75, height: 7, borderRadius: 999, bgcolor: "action.hover" }}
                 />
                 <Typography variant="caption" color="text.secondary">
+                  {bench?.filters?.gender === "ALL" && (item.male_median_unit_premium != null || item.female_median_unit_premium != null)
+                    ? `남 ${formatKrw(item.male_median_unit_premium)} · 여 ${formatKrw(item.female_median_unit_premium)} · `
+                    : ""}
                   보통 {formatWonRange(item.p25_unit_premium_per_10m, item.p75_unit_premium_per_10m)}
-                  {" · "}현장 보통 가입금액 {formatKrw(item.median_coverage_amount_krw)}
+                  {" · "}보통 가입 {formatKrw(item.median_coverage_amount_krw)}
+                  {item.max_coverage_amount_krw != null ? ` · 최대 가입 ${formatKrw(item.max_coverage_amount_krw)}` : ""}
                   {" · "}{item.sample_count}건 비교
                 </Typography>
               </Paper>
@@ -257,27 +437,28 @@ function RiderComparisonList({ bench }) {
         </Stack>
       ) : (
         <Alert severity="info">
-          아직 보험사당 {bench?.min_ranking_sample ?? 10}건 이상 모여 순위를 매긴 회사가 없습니다. 아래 데이터 수집 현황을 참고해 주세요.
+          아직 보험료 숫자가 확인된 설계가 충분하지 않습니다. 아래 수집 현황을 참고해 주세요.
         </Alert>
       )}
 
-      {collectingItems.length > 0 && (
+      {secondaryList.length > 0 && (
         <Box sx={{ pt: 0.5 }}>
           <Divider sx={{ mb: 1.25 }}>
             <Typography variant="caption" color="text.secondary">
-              데이터 수집 중인 보험사 ({bench?.min_ranking_sample ?? 10}건 미만 참고용)
+              소수 표본 참고 ({minSample}건 미만)
             </Typography>
           </Divider>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" }, gap: 1 }}>
-            {collectingItems.map((item) => (
+            {secondaryList.map((item) => (
               <Paper key={item.insurer_name} variant="outlined" sx={{ p: 1.25, borderRadius: 2 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
                   <Typography fontWeight={700} variant="body2">{item.insurer_name}</Typography>
-                  <Chip size="small" label={`${item.sample_count}건 수집`} variant="outlined" />
+                  <Chip size="small" label={`${item.sample_count}건 참고`} variant="outlined" />
                 </Stack>
                 <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                  보통 가입금액 {formatKrw(item.median_coverage_amount_krw)}
-                  {item.median_unit_premium_per_10m != null ? ` · 임시 환산 월 ${formatKrw(item.median_unit_premium_per_10m)}` : ""}
+                  보통 가입 {formatKrw(item.median_coverage_amount_krw)}
+                  {item.max_coverage_amount_krw != null ? ` · 최대 ${formatKrw(item.max_coverage_amount_krw)}` : ""}
+                  {item.median_unit_premium_per_10m != null ? ` · 참고 월 ${formatKrw(item.median_unit_premium_per_10m)}` : ""}
                 </Typography>
               </Paper>
             ))}
@@ -312,8 +493,8 @@ export default function ProposalMarketPage() {
   const [trends, setTrends] = useState(null);
   const [trendsLoading, setTrendsLoading] = useState(true);
 
-  // Tab 2: Easy rider price comparison filters
-  const [riderCode, setRiderCode] = useState("CAREGIVER_DAILY");
+  // Tab 2: Easy rider / caregiver fullset comparison filters
+  const [riderCode, setRiderCode] = useState("CAREGIVER_FULLSET");
   const [benchWindowDays, setBenchWindowDays] = useState(30);
   const [benchAgeBand, setBenchAgeBand] = useState("ALL");
   const [benchGender, setBenchGender] = useState("ALL");
@@ -323,6 +504,7 @@ export default function ProposalMarketPage() {
   const [benchFeatureTag, setBenchFeatureTag] = useState("ALL");
   const [showAdvancedBenchFilters, setShowAdvancedBenchFilters] = useState(false);
   const [benchmarks, setBenchmarks] = useState(null);
+  const [fullsetData, setFullsetData] = useState(null);
   const [benchLoading, setBenchLoading] = useState(false);
 
   const [error, setError] = useState("");
@@ -331,12 +513,8 @@ export default function ProposalMarketPage() {
     getMarketTaxonomy()
       .then((data) => {
         setTaxonomy(data);
-        if (data?.standard_riders?.length && !data.standard_riders.some((r) => r.code === riderCode)) {
-          setRiderCode(data.standard_riders[0].code);
-        }
       })
       .catch(() => setError("시장 통계 분류 정보를 불러오지 못했습니다."));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const themes = useMemo(() => (
@@ -351,10 +529,18 @@ export default function ProposalMarketPage() {
   );
 
   const quickRiders = useMemo(() => {
-    const all = taxonomy?.standard_riders || [];
+    const all = [
+      { code: "CAREGIVER_FULLSET", label: "간병인 풀세트 (일반·요양·간호간병·365일)" },
+      ...(taxonomy?.standard_riders || []),
+    ];
     const byCode = new Map(all.map((item) => [item.code, item]));
     return QUICK_RIDER_CODES.map((code) => byCode.get(code)).filter(Boolean);
   }, [taxonomy]);
+
+  const allSelectableRiders = useMemo(() => ([
+    { code: "CAREGIVER_FULLSET", label: "간병인 풀세트 (일반·요양·간호간병·365일)" },
+    ...(taxonomy?.standard_riders || []),
+  ]), [taxonomy]);
 
   const handleRunRecommend = async () => {
     setRecLoading(true);
@@ -414,25 +600,43 @@ export default function ProposalMarketPage() {
     let active = true;
     setBenchLoading(true);
     setError("");
-    getRiderBenchmarks({
-      standard_code: riderCode,
-      window_days: benchWindowDays,
-      age_band: benchAgeBand,
-      gender: benchGender,
-      underwriting_type: benchUw,
-      refund_type: benchRefund,
-      renewal_type: benchRenewal,
-      feature_tag: benchFeatureTag,
-    })
-      .then((data) => {
-        if (active) setBenchmarks(data);
+    if (riderCode === "CAREGIVER_FULLSET") {
+      getCaregiverFullsetComparison({
+        window_days: benchWindowDays,
+        age_band: benchAgeBand,
+        gender: benchGender,
+        underwriting_type: benchUw,
       })
-      .catch(() => {
-        if (active) setError("특약 보험료 비교 데이터를 불러오지 못했습니다.");
+        .then((data) => {
+          if (active) setFullsetData(data);
+        })
+        .catch(() => {
+          if (active) setError("간병인 풀세트 비교 데이터를 불러오지 못했습니다.");
+        })
+        .finally(() => {
+          if (active) setBenchLoading(false);
+        });
+    } else {
+      getRiderBenchmarks({
+        standard_code: riderCode,
+        window_days: benchWindowDays,
+        age_band: benchAgeBand,
+        gender: benchGender,
+        underwriting_type: benchUw,
+        refund_type: benchRefund,
+        renewal_type: benchRenewal,
+        feature_tag: benchFeatureTag,
       })
-      .finally(() => {
-        if (active) setBenchLoading(false);
-      });
+        .then((data) => {
+          if (active) setBenchmarks(data);
+        })
+        .catch(() => {
+          if (active) setError("특약 보험료 비교 데이터를 불러오지 못했습니다.");
+        })
+        .finally(() => {
+          if (active) setBenchLoading(false);
+        });
+    }
     return () => { active = false; };
   }, [tab, riderCode, benchWindowDays, benchAgeBand, benchGender, benchUw, benchRefund, benchRenewal, benchFeatureTag]);
 
@@ -451,9 +655,14 @@ export default function ProposalMarketPage() {
   };
 
   const overview = trends?.overview || {};
-  const benchGuideText = benchmarks?.unit_basis === "PER_150K_DAY"
-    ? "가입금액이 회사마다 달라도 공정하게 비교할 수 있도록, 모든 설계를 '1일 15만 원' 기준으로 환산한 월 특약 보험료입니다."
-    : "가입금액이 회사마다 달라도 공정하게 비교할 수 있도록, 모든 설계를 '가입금액 1,000만 원' 기준으로 환산한 월 특약 보험료입니다.";
+  const isFullsetMode = riderCode === "CAREGIVER_FULLSET";
+  const benchGuideText = isFullsetMode
+    ? "간병인은 일반병원·요양병원·간호간병통합서비스·365일 확장 특약을 묶은 풀세트 월보험료와 최대 보장 혜택(보장일수·최대 수령 한도)을 한눈에 비교합니다."
+    : benchmarks?.unit_basis === "PER_70K_DAY"
+      ? "간호·간병통합서비스는 시장 표준인 '1일 7만 원' 기준으로 환산한 월 보험료와 최대 가입금액을 함께 비교합니다."
+      : benchmarks?.unit_basis === "PER_150K_DAY"
+        ? "가입금액이 회사마다 달라도 공정하게 비교할 수 있도록 '1일 15만 원' 기준으로 환산한 월 보험료와 최대 가입금액을 함께 비교합니다."
+        : "가입금액이 회사마다 달라도 공정하게 비교할 수 있도록 '가입금액 1,000만 원' 기준으로 환산한 월 보험료와 최대 가입금액을 함께 비교합니다.";
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 3.5 } }}>
@@ -716,10 +925,10 @@ export default function ProposalMarketPage() {
 
               <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
                 <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 0.5 }}>
-                  2. 현장 설계 데이터 추천 후보 ({recResult.profile.theme_short_label || recResult.profile.product_category_label})
+                  2. 관련 담보만 발라낸 보험사별 비교 ({recResult.profile.theme_short_label || recResult.profile.product_category_label})
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                  {recResult.data_sufficiency_note}
+                  제안서 전체 보험료가 아니라 선택한 보장({recResult.profile.theme_short_label || recResult.profile.product_category_label})에 해당하는 특약 보험료만 합산해 보장한도와 함께 비교합니다. · {recResult.data_sufficiency_note}
                 </Typography>
                 {recResult.recommended_candidates?.length ? (
                   <Box sx={{ overflowX: "auto" }}>
@@ -727,32 +936,66 @@ export default function ProposalMarketPage() {
                       <TableHead>
                         <TableRow>
                           <TableCell>보험사</TableCell>
-                          <TableCell>상품명</TableCell>
-                          <TableCell>심사·환급</TableCell>
+                          <TableCell align="right">관련 담보 합산 월보험료</TableCell>
+                          <TableCell align="right">관련 담보 보장한도</TableCell>
+                          <TableCell align="right">핵심 특약 기준 단가</TableCell>
                           <TableCell align="right">설계 건수</TableCell>
-                          <TableCell align="right">보통 월보험료</TableCell>
-                          <TableCell align="right">현장 가격대</TableCell>
+                          <TableCell>대표 상품 · 심사</TableCell>
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        {recResult.recommended_candidates.map((cand) => (
-                          <TableRow key={`${cand.insurer_name}-${cand.product_name}-${cand.underwriting_type}-${cand.refund_type}`}>
-                            <TableCell><Typography fontWeight={700} variant="body2">{cand.insurer_name}</Typography></TableCell>
-                            <TableCell>{cand.product_name}</TableCell>
-                            <TableCell>
-                              <Stack direction="row" spacing={0.5}>
-                                <Chip size="small" label={UW_LABEL[cand.underwriting_type] || cand.underwriting_type} variant="outlined" />
-                                <Chip size="small" label={REFUND_LABEL[cand.refund_type] || cand.refund_type} variant="outlined" />
-                              </Stack>
-                            </TableCell>
-                            <TableCell align="right">
-                              {cand.quote_count}건
-                              {!cand.is_sufficient_sample && " (참고)"}
-                            </TableCell>
-                            <TableCell align="right"><b>{formatKrw(cand.median_monthly_premium)}</b></TableCell>
-                            <TableCell align="right">{formatPriceBand(cand.p25_monthly_premium, cand.p75_monthly_premium)}</TableCell>
-                          </TableRow>
-                        ))}
+                        {recResult.recommended_candidates.map((cand) => {
+                          const themePrem = cand.median_theme_premium_krw ?? cand.median_monthly_premium;
+                          const themeP25 = cand.p25_theme_premium_krw ?? cand.p25_monthly_premium;
+                          const themeP75 = cand.p75_theme_premium_krw ?? cand.p75_monthly_premium;
+                          const conf = sampleConfidenceChip(
+                            cand.quote_count,
+                            recResult.min_ranking_sample ?? 3,
+                            recResult.stable_ranking_sample ?? 10,
+                          );
+                          return (
+                            <TableRow key={`${cand.insurer_name}-${cand.product_name}-${cand.underwriting_type}-${cand.refund_type}`}>
+                              <TableCell><Typography fontWeight={800} variant="body2">{cand.insurer_name}</Typography></TableCell>
+                              <TableCell align="right">
+                                <b>{formatKrw(themePrem)}</b>
+                                {themeP25 != null && themeP75 != null && (
+                                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                                    {formatWonRange(themeP25, themeP75)}
+                                  </Typography>
+                                )}
+                              </TableCell>
+                              <TableCell align="right">
+                                <Typography fontWeight={750} variant="body2">
+                                  {cand.max_theme_coverage_krw != null ? `최대 ${formatKrw(cand.max_theme_coverage_krw)}` : "-"}
+                                </Typography>
+                                {cand.median_theme_coverage_krw != null && (
+                                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                                    보통 {formatKrw(cand.median_theme_coverage_krw)}
+                                  </Typography>
+                                )}
+                              </TableCell>
+                              <TableCell align="right">
+                                {cand.primary_rider_unit_premium != null ? (
+                                  <Typography variant="body2" fontWeight={700}>
+                                    월 {formatKrw(cand.primary_rider_unit_premium)}
+                                  </Typography>
+                                ) : "-"}
+                              </TableCell>
+                              <TableCell align="right">
+                                <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
+                              </TableCell>
+                              <TableCell>
+                                <Typography variant="caption" sx={{ display: "block", maxWidth: 260 }} noWrap title={cand.product_name}>
+                                  {cand.product_name}
+                                </Typography>
+                                <Stack direction="row" spacing={0.5} sx={{ mt: 0.25 }}>
+                                  <Chip size="small" label={UW_LABEL[cand.underwriting_type] || cand.underwriting_type} variant="outlined" />
+                                  <Chip size="small" label={REFUND_LABEL[cand.refund_type] || cand.refund_type} variant="outlined" />
+                                </Stack>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </Box>
@@ -774,10 +1017,20 @@ export default function ProposalMarketPage() {
                 )}
               </Paper>
 
-              {recResult.rider_benchmarks?.some((b) => b.items?.length) && (
+              {recResult.caregiver_fullset?.items?.length ? (
+                <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
+                  <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 0.5 }}>
+                    3. 간병인 풀세트 한눈에 비교 (가격 vs 최대 보장 혜택 · 365일)
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                    일반병원·요양병원·간호간병통합(시장기준 7만 원) 특약을 한 번에 묶어 가격과 최대 수령 한도를 동시에 비교합니다.
+                  </Typography>
+                  <CaregiverFullsetComparison data={recResult.caregiver_fullset} />
+                </Paper>
+              ) : recResult.rider_benchmarks?.some((b) => b.items?.length) ? (
                 <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
                   <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
-                    3. 핵심 특약별 회사 간 보험료 비교
+                    3. 핵심 특약별 회사 간 보험료 · 최대 가입금액 비교
                   </Typography>
                   <Stack spacing={2.5}>
                     {recResult.rider_benchmarks.filter((b) => b.items?.length).map((bench) => (
@@ -792,7 +1045,7 @@ export default function ProposalMarketPage() {
                     ))}
                   </Stack>
                 </Paper>
-              )}
+              ) : null}
             </>
           )}
         </Stack>
@@ -855,55 +1108,78 @@ export default function ProposalMarketPage() {
                   요즘 현장 주력 6대 테마별 강세 보험사
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                  단순 상품명이 아니라, 실제 상담에 많이 들어가는 핵심 담보(비통치·순통치·간병인·3대 진단비·치매·수술비) 기준으로 어느 보험사가 많이 쓰이는지 바로 확인하세요.
+                  제안서 전체 보험료가 아니라 해당 보장(비통치·순통치·간병인 등) 특약만 합산한 금액이며, 성별을 고르지 않아도 남·여 시세가 자동으로 구분되어 표시됩니다.
                 </Typography>
                 <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" }, gap: 1.75 }}>
-                  {(trends?.theme_briefings || []).map((b) => (
-                    <Paper key={b.theme_code} variant="outlined" sx={{ p: 2, borderRadius: 3, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                      <Box>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
-                          <Typography fontWeight={850} variant="subtitle1">{b.label}</Typography>
-                          <Chip size="small" label={`설계 ${b.snapshot_count}건`} color="primary" variant="outlined" />
-                        </Stack>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
-                          {b.description}
-                        </Typography>
-                        {b.top_insurers?.length ? (
-                          <Stack spacing={0.75} sx={{ mb: 1.5 }}>
-                            {b.top_insurers.slice(0, 3).map((ins, i) => (
-                              <Stack key={ins.insurer_name} direction="row" justifyContent="space-between" alignItems="center">
-                                <Stack direction="row" spacing={0.75} alignItems="center">
-                                  <Chip size="small" label={`${i + 1}위`} color={i === 0 ? "primary" : "default"} sx={{ height: 22, fontWeight: 750 }} />
-                                  <Typography variant="body2" fontWeight={750}>{ins.insurer_name}</Typography>
-                                  <Typography variant="caption" color="text.secondary">({ins.quote_count}건 · {ins.share_pct}%)</Typography>
-                                </Stack>
-                                <Typography variant="body2" fontWeight={700}>
-                                  {ins.median_monthly_premium != null ? `보통 월 ${formatRoughMan(ins.median_monthly_premium)}` : "-"}
-                                </Typography>
-                              </Stack>
-                            ))}
+                  {(trends?.theme_briefings || []).map((b) => {
+                    const hasOverallGenderSplit = gender === "ALL" && (b.male_median_theme_premium != null || b.female_median_theme_premium != null);
+                    const medTheme = b.median_theme_premium ?? b.median_monthly_premium;
+                    const p25Theme = b.p25_theme_premium ?? b.p25_monthly_premium;
+                    const p75Theme = b.p75_theme_premium ?? b.p75_monthly_premium;
+                    return (
+                      <Paper key={b.theme_code} variant="outlined" sx={{ p: 2, borderRadius: 3, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                        <Box>
+                          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
+                            <Typography fontWeight={850} variant="subtitle1">{b.label}</Typography>
+                            <Chip size="small" label={`설계 ${b.snapshot_count}건`} color="primary" variant="outlined" />
                           </Stack>
-                        ) : (
                           <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
-                            선택한 조건에 해당하는 설계가 아직 없습니다.
+                            {b.description}
                           </Typography>
-                        )}
-                      </Box>
-                      <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ pt: 1.25, borderTop: "1px solid", borderColor: "divider" }}>
-                        <Typography variant="caption" color="text.secondary">
-                          보통 총 월보험료: <b>{formatPriceBand(b.p25_monthly_premium, b.p75_monthly_premium)}</b>
-                        </Typography>
-                        <Stack direction="row" spacing={0.75}>
-                          <Button size="small" variant="outlined" onClick={() => jumpToRecommendTheme(b.theme_code)}>
-                            맞춤 추천
-                          </Button>
-                          <Button size="small" variant="contained" onClick={() => jumpToRiderCompare(b.primary_rider_code)}>
-                            특약 보험료 비교
-                          </Button>
+                          {b.top_insurers?.length ? (
+                            <Stack spacing={0.75} sx={{ mb: 1.5 }}>
+                              {b.top_insurers.slice(0, 3).map((ins, i) => {
+                                const showSplit = gender === "ALL" && (ins.male_median_theme_premium != null || ins.female_median_theme_premium != null);
+                                const insMed = ins.median_theme_premium ?? ins.median_monthly_premium;
+                                return (
+                                  <Stack key={ins.insurer_name} direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+                                    <Stack direction="row" spacing={0.75} alignItems="center">
+                                      <Chip size="small" label={`${i + 1}위`} color={i === 0 ? "primary" : "default"} sx={{ height: 22, fontWeight: 750 }} />
+                                      <Typography variant="body2" fontWeight={750}>{ins.insurer_name}</Typography>
+                                      <Typography variant="caption" color="text.secondary">({ins.quote_count}건 · {ins.share_pct}%)</Typography>
+                                    </Stack>
+                                    <Typography variant="body2" fontWeight={700} sx={{ textAlign: "right" }}>
+                                      {showSplit
+                                        ? `남 ${formatRoughMan(ins.male_median_theme_premium)} · 여 ${formatRoughMan(ins.female_median_theme_premium)}`
+                                        : insMed != null
+                                          ? `해당 담보 월 ${formatKrw(insMed)}`
+                                          : "-"}
+                                    </Typography>
+                                  </Stack>
+                                );
+                              })}
+                            </Stack>
+                          ) : (
+                            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
+                              선택한 조건에 해당하는 설계가 아직 없습니다.
+                            </Typography>
+                          )}
+                        </Box>
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ pt: 1.25, borderTop: "1px solid", borderColor: "divider" }}>
+                          <Typography variant="caption" color="text.secondary">
+                            관련 특약 합산:{" "}
+                            {hasOverallGenderSplit ? (
+                              <b>남 {formatKrw(b.male_median_theme_premium)} · 여 {formatKrw(b.female_median_theme_premium)}</b>
+                            ) : (
+                              <b>{medTheme != null ? `${formatKrw(medTheme)} (${formatPriceBand(p25Theme, p75Theme)})` : "-"}</b>
+                            )}
+                          </Typography>
+                          <Stack direction="row" spacing={0.75}>
+                            <Button size="small" variant="outlined" onClick={() => jumpToRecommendTheme(b.theme_code)}>
+                              맞춤 추천
+                            </Button>
+                            <Button
+                              size="small"
+                              variant="contained"
+                              onClick={() => jumpToRiderCompare(b.theme_code === "CAREGIVER" ? "CAREGIVER_FULLSET" : b.primary_rider_code)}
+                            >
+                              특약 보험료 비교
+                            </Button>
+                          </Stack>
                         </Stack>
-                      </Stack>
-                    </Paper>
-                  ))}
+                      </Paper>
+                    );
+                  })}
                 </Box>
               </Box>
 
@@ -1025,10 +1301,10 @@ export default function ProposalMarketPage() {
             </Stack>
 
             <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
-              <FormControl size="small" sx={{ minWidth: 230 }}>
+              <FormControl size="small" sx={{ minWidth: 250 }}>
                 <InputLabel>전체 특약에서 고르기</InputLabel>
                 <Select label="전체 특약에서 고르기" value={riderCode} onChange={(e) => setRiderCode(e.target.value)}>
-                  {(taxonomy?.standard_riders || []).map((item) => (
+                  {allSelectableRiders.map((item) => (
                     <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
                   ))}
                 </Select>
@@ -1115,20 +1391,28 @@ export default function ProposalMarketPage() {
             <Paper variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 }, borderRadius: 3 }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 1 }}>
                 <Typography variant="subtitle1" fontWeight={850}>
-                  {benchmarks?.rider_label || riderCode} 보험사별 보험료 순위
+                  {isFullsetMode
+                    ? "간병인 풀세트 (일반·요양·간호간병·365일) 가격 vs 혜택 비교"
+                    : `${benchmarks?.rider_label || riderCode} 보험사별 보험료 · 최대 가입금액 비교`}
                 </Typography>
                 <Chip
                   size="small"
                   color="primary"
                   variant="outlined"
-                  label={`최근 ${benchWindowDays}일 총 ${benchmarks?.total_samples ?? 0}건 비교`}
+                  label={isFullsetMode
+                    ? `최근 ${benchWindowDays}일 총 ${fullsetData?.total_quotes ?? 0}건 비교`
+                    : `최근 ${benchWindowDays}일 총 ${benchmarks?.total_samples ?? 0}건 비교`}
                 />
               </Stack>
               <Alert severity="info" sx={{ mb: 2, py: 0.5 }}>
                 {benchGuideText}
               </Alert>
 
-              <RiderComparisonList bench={benchmarks} />
+              {isFullsetMode ? (
+                <CaregiverFullsetComparison data={fullsetData} />
+              ) : (
+                <RiderComparisonList bench={benchmarks} />
+              )}
             </Paper>
           )}
         </Stack>

@@ -15,6 +15,11 @@ export async function getRiderBenchmarks(params = {}) {
   return response.data;
 }
 
+export async function getCaregiverFullsetComparison(params = {}) {
+  const response = await apiCaller.get("/api/v1/proposal-market/caregiver-fullset", params);
+  return response.data;
+}
+
 export async function recommendInsuranceByProfile(payload = {}) {
   const response = await apiCaller.post("/api/v1/proposal-market/recommend", payload);
   return response.data;
