@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 
 import {
   MAX_TALK_COMPOSE_CHARS,
+  MAX_TALK_COMPOSE_FRIEND_NAMES,
   MAX_TALK_COMPOSE_RECIPIENTS,
   isMobileShareEnvironment,
   isValidTalkLaunchUrl,
   launchBojogaeTalk,
   normalizeTalkComposeText,
   normalizeTalkCustomerIds,
+  normalizeTalkFriendNames,
   prepareMobileShareText,
   shareMessageOnMobile,
   talkComposeError,
@@ -96,6 +98,30 @@ test("normalizeTalkCustomerIds deduplicates valid positive IDs and caps at max",
   assert.equal(normalized.length, 500);
   assert.equal(normalized[0], 1);
   assert.equal(normalized[499], 500);
+});
+
+test("normalizeTalkFriendNames trims, rejects invalid strings, deduplicates, and caps at max", () => {
+  assert.equal(MAX_TALK_COMPOSE_FRIEND_NAMES, 100);
+  assert.deepEqual(normalizeTalkFriendNames(null), []);
+  assert.deepEqual(normalizeTalkFriendNames([]), []);
+  assert.deepEqual(
+    normalizeTalkFriendNames([
+      " 삼성 김매니저 ",
+      "",
+      "   ",
+      123,
+      "오류\n이름",
+      "x".repeat(101),
+      "삼성 박대직",
+      "삼성 김매니저",
+    ]),
+    ["삼성 김매니저", "삼성 박대직"],
+  );
+  const many = Array.from({ length: 120 }, (_, i) => `매니저${i + 1}`);
+  const capped = normalizeTalkFriendNames(many);
+  assert.equal(capped.length, 100);
+  assert.equal(capped[0], "매니저1");
+  assert.equal(capped[99], "매니저100");
 });
 
 test("isMobileShareEnvironment distinguishes mobile platforms from desktop browsers", () => {

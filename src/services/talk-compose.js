@@ -1,6 +1,7 @@
 import api from "@/services/api-caller";
 import {
   MAX_TALK_COMPOSE_CHARS,
+  MAX_TALK_COMPOSE_FRIEND_NAMES,
   MAX_TALK_COMPOSE_RECIPIENTS,
   TALK_LAUNCH_URL_PATTERN,
   isMobileShareEnvironment,
@@ -8,6 +9,7 @@ import {
   launchBojogaeTalk,
   normalizeTalkComposeText,
   normalizeTalkCustomerIds,
+  normalizeTalkFriendNames,
   prepareMobileShareText,
   shareMessageOnMobile,
   talkComposeError,
@@ -15,6 +17,7 @@ import {
 
 export {
   MAX_TALK_COMPOSE_CHARS,
+  MAX_TALK_COMPOSE_FRIEND_NAMES,
   MAX_TALK_COMPOSE_RECIPIENTS,
   TALK_LAUNCH_URL_PATTERN,
   isMobileShareEnvironment,
@@ -22,6 +25,7 @@ export {
   launchBojogaeTalk,
   normalizeTalkComposeText,
   normalizeTalkCustomerIds,
+  normalizeTalkFriendNames,
   prepareMobileShareText,
   shareMessageOnMobile,
   talkComposeError,
@@ -31,6 +35,7 @@ export async function createTalkComposeHandoff({
   text,
   title = "",
   customerIds = [],
+  friendNames = [],
   attachmentIds = [],
   replaceDraft = false,
 }) {
@@ -43,6 +48,7 @@ export async function createTalkComposeHandoff({
   }
   const cleanTitle = String(title ?? "").trim().slice(0, 200);
   const normalizedCustomerIds = normalizeTalkCustomerIds(customerIds);
+  const normalizedFriendNames = normalizeTalkFriendNames(friendNames);
   const cleanAttachmentIds = Array.from(
     new Set(
       (Array.isArray(attachmentIds) ? attachmentIds : [])
@@ -54,6 +60,7 @@ export async function createTalkComposeHandoff({
     text: normalized,
     title: cleanTitle,
     ...(normalizedCustomerIds.length > 0 ? { customer_ids: normalizedCustomerIds } : {}),
+    ...(normalizedFriendNames.length > 0 ? { friend_names: normalizedFriendNames } : {}),
     ...(cleanAttachmentIds.length > 0 ? { attachment_ids: cleanAttachmentIds } : {}),
     ...(replaceDraft ? { replace_draft: true } : {}),
   };

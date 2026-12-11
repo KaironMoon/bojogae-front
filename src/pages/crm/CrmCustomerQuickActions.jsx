@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import {
   Button,
   Checkbox,
@@ -9,6 +10,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import { crmError, crmGet, crmPost, crmPut } from "@/services/crm-service";
 import {
@@ -19,6 +21,18 @@ import {
   syncAppointmentTaskWithGoogle,
 } from "@/services/google-calendar-service";
 import { PLANHGA_STATUS_OPTIONS } from "@/services/planhga-service";
+import {
+  MAX_TALK_COMPOSE_CHARS,
+  createTalkComposeHandoff,
+  isMobileShareEnvironment,
+  launchBojogaeTalk,
+  shareMessageOnMobile,
+  talkComposeError,
+} from "@/services/talk-compose";
+import {
+  getTalkDesignManagers,
+  talkDesignManagersError,
+} from "@/services/talk-design-managers-service";
 import { CustomerField, CustomerPopupHeader } from "./CustomerReference";
 import { Directions, LocationFields, emptyLocation } from "./CrmShared";
 import { customerDefaults } from "./customer-defaults";
@@ -1062,6 +1076,7 @@ function buildDesignRequestText(customer, mode, specialTerms, termPeriod) {
 }
 
 export function DesignRequestDialog({ customer, onClose, onSaved }) {
+  const isMobileShare = isMobileShareEnvironment();
   const [loading, setLoading] = useState(true);
   const [loadedCustomer, setLoadedCustomer] = useState(customer);
   const [formatMode, setFormatMode] = useState("simple");
@@ -1073,10 +1088,53 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
   );
   const [recentLogs, setRecentLogs] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [sendingTalk, setSendingTalk] = useState(false);
   const [savedNotice, setSavedNotice] = useState("");
+  const [talkNotice, setTalkNotice] = useState("");
   const [lastSavedSignature, setLastSavedSignature] = useState("");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
+  const [managerItems, setManagerItems] = useState([]);
+  const [managersLoading, setManagersLoading] = useState(true);
+  const [managersError, setManagersError] = useState("");
+  const [selectedManagers, setSelectedManagers] = useState([]);
+
+  const loadManagers = useCallback((signal) => {
+    setManagersLoading(true);
+    setManagersError("");
+    return getTalkDesignManagers({ signal, customerId: customer.id })
+      .then((data) => {
+        if (signal?.aborted) return;
+        const nextItems = Array.isArray(data?.items)
+          ? data.items.filter((item) => Array.isArray(item?.managers) && item.managers.length > 0)
+          : [];
+        setManagerItems(nextItems);
+        setSelectedManagers((prev) => {
+          if (!prev.length) return prev;
+          const validKeys = new Set();
+          for (const item of nextItems) {
+            for (const m of item.managers) {
+              validKeys.add(`${item.insurer_id}::${m.kakao_name}`);
+            }
+          }
+          return prev.filter((sel) => validKeys.has(`${sel.insurerId}::${sel.kakaoName}`));
+        });
+      })
+      .catch((err) => {
+        if (!signal?.aborted) {
+          setManagersError(talkDesignManagersError(err, "설계 매니저 목록을 불러오지 못했습니다."));
+        }
+      })
+      .finally(() => {
+        if (!signal?.aborted) setManagersLoading(false);
+      });
+  }, [customer.id]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadManagers(controller.signal);
+    return () => controller.abort();
+  }, [loadManagers]);
 
   useEffect(() => {
     let active = true;
@@ -1116,6 +1174,47 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
     const timer = setTimeout(() => setSavedNotice(""), 3000);
     return () => clearTimeout(timer);
   }, [savedNotice]);
+
+  useEffect(() => {
+    if (!talkNotice) return undefined;
+    const timer = setTimeout(() => setTalkNotice(""), 5000);
+    return () => clearTimeout(timer);
+  }, [talkNotice]);
+
+  const selectedManagerKeySet = useMemo(
+    () => new Set(selectedManagers.map((m) => `${m.insurerId}::${m.kakaoName}`)),
+    [selectedManagers],
+  );
+
+  const uniqueFriendNames = useMemo(() => {
+    const names = [];
+    const seen = new Set();
+    for (const item of selectedManagers) {
+      if (!item.kakaoName || seen.has(item.kakaoName)) continue;
+      seen.add(item.kakaoName);
+      names.push(item.kakaoName);
+    }
+    return names;
+  }, [selectedManagers]);
+
+  function toggleManagerSelection(insurerItem, manager) {
+    const key = `${insurerItem.insurer_id}::${manager.kakao_name}`;
+    setTalkNotice("");
+    setSelectedManagers((prev) => {
+      if (prev.some((m) => `${m.insurerId}::${m.kakaoName}` === key)) {
+        return prev.filter((m) => `${m.insurerId}::${m.kakaoName}` !== key);
+      }
+      return [
+        ...prev,
+        {
+          insurerId: insurerItem.insurer_id,
+          insurerName: insurerItem.insurer_name,
+          kakaoName: manager.kakao_name,
+          label: manager.label || "",
+        },
+      ];
+    });
+  }
 
   function handleFormatChange(nextMode) {
     setFormatMode(nextMode);
@@ -1217,6 +1316,56 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
     });
   }
 
+  async function handleSendToTalk() {
+    if (sendingTalk || saving || !draftText.trim()) return;
+    const maskedDraft = maskResidentNumbers(draftText);
+    if (maskedDraft !== draftText) setDraftText(maskedDraft);
+    if (maskedDraft.length > MAX_TALK_COMPOSE_CHARS) {
+      setError(`보조개톡에는 최대 ${MAX_TALK_COMPOSE_CHARS.toLocaleString()}자까지 전달할 수 있습니다.`);
+      return;
+    }
+    setSendingTalk(true);
+    setError("");
+    setTalkNotice("");
+    try {
+      if (isMobileShare) {
+        const result = await shareMessageOnMobile({ text: maskedDraft });
+        if (result.status === "cancelled") {
+          return;
+        }
+        if (currentSignature(maskedDraft) !== lastSavedSignature) {
+          persistDesignRequest(maskedDraft).catch(() => {});
+        }
+        setTalkNotice(
+          result.status === "copied"
+            ? "브라우저에서 바로 공유를 지원하지 않아 설계 의뢰 내용을 클립보드에 복사했습니다."
+            : "공유 창을 열었습니다. 카카오톡에서 설계 매니저 채팅방을 선택해 전송해 주세요.",
+        );
+        return;
+      }
+      const customerName = loadedCustomer?.name || customer.name || "고객";
+      const handoff = await createTalkComposeHandoff({
+        text: maskedDraft,
+        title: `${customerName}님 설계 의뢰`,
+        friendNames: uniqueFriendNames,
+        replaceDraft: true,
+      });
+      launchBojogaeTalk(handoff.launch_url);
+      if (currentSignature(maskedDraft) !== lastSavedSignature) {
+        persistDesignRequest(maskedDraft).catch(() => {});
+      }
+      setTalkNotice(
+        uniqueFriendNames.length > 0
+          ? `보조개톡에 발송 대상 ${uniqueFriendNames.length}명(${uniqueFriendNames.join(", ")})과 설계 의뢰 내용을 전달했습니다.`
+          : "보조개톡에 설계 의뢰 내용을 전달했습니다. 앱에서 발송할 매니저를 선택해 주세요.",
+      );
+    } catch (err) {
+      setError(talkComposeError(err));
+    } finally {
+      setSendingTalk(false);
+    }
+  }
+
   const activeMeds = MEDICATION_OPTIONS.filter(
     (opt) => normalizeMedications(loadedCustomer?.medical_medications)[opt.key],
   );
@@ -1225,7 +1374,7 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
     <>
       <Dialog
         open
-        onClose={saving ? undefined : onClose}
+        onClose={saving || sendingTalk ? undefined : onClose}
         fullWidth
         maxWidth="sm"
         aria-labelledby="design-request-title"
@@ -1237,7 +1386,7 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
           icon="sparkles"
           description="고고당 복약·병력과 고객 정보를 바탕으로 설계 의뢰 문구를 자동 생성합니다."
           onClose={onClose}
-          busy={saving}
+          busy={saving || sendingTalk}
         />
         <div className="customer-ref-modal-body">
           <section className="crm-customer-form-section">
@@ -1333,6 +1482,94 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
             </div>
           </section>
 
+          <section className="crm-design-manager-compact">
+            <div className="crm-design-manager-bar-head">
+              <div className="crm-design-manager-bar-title">
+                <span>설계 매니저</span>
+                {uniqueFriendNames.length > 0 && (
+                  <span className="crm-design-manager-count">{uniqueFriendNames.length}명</span>
+                )}
+              </div>
+              <div className="crm-design-manager-bar-actions">
+                {selectedManagers.length > 0 && (
+                  <button
+                    type="button"
+                    className="crm-design-manager-link-btn"
+                    onClick={() => setSelectedManagers([])}
+                  >
+                    해제
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="crm-design-manager-link-btn"
+                  title="매니저 목록 새로고침"
+                  disabled={managersLoading}
+                  onClick={() => loadManagers()}
+                >
+                  ↻
+                </button>
+                <Link
+                  to="/kakao-message-templates/design-managers"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="crm-design-manager-link-btn"
+                >
+                  설정 ↗
+                </Link>
+              </div>
+            </div>
+
+            {managersError && (
+              <p className="crm-design-manager-error">{managersError}</p>
+            )}
+
+            {managersLoading && !managerItems.length ? (
+              <p className="crm-design-manager-empty">매니저 불러오는 중…</p>
+            ) : managerItems.length === 0 ? (
+              <p className="crm-design-manager-empty">
+                등록된 매니저가 없습니다. 우측 <strong>설정 ↗</strong> 또는 보조개톡에서 등록하세요.
+              </p>
+            ) : (
+              <div className="crm-design-manager-inline-list" role="group" aria-label="설계 매니저 선택">
+                {managerItems.map((item) => (
+                  <div
+                    key={item.insurer_id}
+                    className={`crm-design-insurer-pill-group${item.customer_registered ? " is-registered" : ""}`}
+                  >
+                    <span className="crm-design-insurer-label">
+                      {item.insurer_name}
+                      {item.customer_registered && (
+                        <small className="crm-design-insurer-reg-tag">등록</small>
+                      )}
+                    </span>
+                    {item.managers.map((m) => {
+                      const key = `${item.insurer_id}::${m.kakao_name}`;
+                      const active = selectedManagerKeySet.has(key);
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          aria-pressed={active}
+                          className={`crm-design-manager-chip${active ? " is-selected" : ""}`}
+                          onClick={() => toggleManagerSelection(item, m)}
+                        >
+                          {active && (
+                            <span className="crm-design-manager-check" aria-hidden="true">
+                              ✓
+                            </span>
+                          )}
+                          <span>{m.kakao_name}</span>
+                          {m.label && <small>{m.label}</small>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
           <section className="crm-customer-form-section">
             <div className="crm-quick-section-head">
               <h3>자동 생성된 설계 의뢰 내용 (직접 수정 가능)</h3>
@@ -1346,7 +1583,7 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
             </div>
             <CustomerField
               multiline
-              minRows={10}
+              minRows={8}
               inputProps={{ "aria-label": "설계 의뢰 내용" }}
               value={draftText}
               onChange={(v) => {
@@ -1369,6 +1606,11 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
             {copied && (
               <p className="crm-design-notice" role="status">
                 설계 의뢰 내용을 클립보드에 복사했습니다.
+              </p>
+            )}
+            {talkNotice && (
+              <p className="crm-design-notice" role="status">
+                {talkNotice}
               </p>
             )}
           </section>
@@ -1423,29 +1665,48 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
             )}
           />
         </div>
-        <footer className="customer-ref-modal-footer">
+        <footer className="customer-ref-modal-footer crm-design-modal-footer">
           <span>
-            {edited ? "직접 수정된 내용이 저장·복사됩니다." : "필요시 내용을 수정한 뒤 저장하거나 복사하세요."}
+            {edited ? "직접 수정된 내용이 저장·전달됩니다." : "매니저를 선택한 뒤 보조개톡으로 보내거나 복사하세요."}
           </span>
-          <button type="button" disabled={saving} onClick={onClose}>
-            닫기
-          </button>
-          <button
-            type="button"
-            className="customer-ref-save"
-            disabled={saving || !draftText.trim()}
-            onClick={handleSave}
-          >
-            {saving ? "저장 중…" : "설계의뢰 저장"}
-          </button>
-          <button
-            type="button"
-            className="customer-ref-primary"
-            disabled={saving || !draftText.trim()}
-            onClick={handleCopy}
-          >
-            {copied ? "✓ 복사 완료" : "클립보드 복사"}
-          </button>
+          <div className="crm-design-footer-actions">
+            <button type="button" disabled={saving || sendingTalk} onClick={onClose}>
+              닫기
+            </button>
+            <button
+              type="button"
+              className="customer-ref-save"
+              disabled={saving || sendingTalk || !draftText.trim()}
+              onClick={handleSave}
+            >
+              {saving ? "저장 중…" : "설계의뢰 저장"}
+            </button>
+            <button
+              type="button"
+              className="customer-ref-primary"
+              disabled={saving || sendingTalk || !draftText.trim()}
+              onClick={handleCopy}
+            >
+              {copied ? "✓ 복사 완료" : "클립보드 복사"}
+            </button>
+            <BojogaeTalkButton
+              size="small"
+              icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 15 }} /> : null}
+              loading={sendingTalk}
+              disabled={saving || !draftText.trim()}
+              onClick={handleSendToTalk}
+            >
+              {sendingTalk
+                ? isMobileShare
+                  ? "공유 중…"
+                  : "전달 중…"
+                : isMobileShare
+                  ? "카톡 공유하기"
+                  : uniqueFriendNames.length > 0
+                    ? `보조개톡으로 보내기 (${uniqueFriendNames.length}명)`
+                    : "보조개톡으로 보내기"}
+            </BojogaeTalkButton>
+          </div>
         </footer>
       </Dialog>
       <ErrorNoticeDialog message={error} onClose={() => setError("")} />

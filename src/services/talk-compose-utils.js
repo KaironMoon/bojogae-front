@@ -1,5 +1,6 @@
 export const MAX_TALK_COMPOSE_CHARS = 5000;
 export const MAX_TALK_COMPOSE_RECIPIENTS = 500;
+export const MAX_TALK_COMPOSE_FRIEND_NAMES = 100;
 export const TALK_LAUNCH_URL_PATTERN = /^bojogaetalk:\/\/compose\?code=[A-Za-z0-9_-]{64}$/;
 
 export function normalizeTalkCustomerIds(customerIds) {
@@ -19,6 +20,42 @@ export function normalizeTalkCustomerIds(customerIds) {
     seen.add(num);
     unique.push(num);
     if (unique.length >= MAX_TALK_COMPOSE_RECIPIENTS) {
+      break;
+    }
+  }
+  return unique;
+}
+
+function hasControlChar(value) {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code < 32 || code === 127) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function normalizeTalkFriendNames(friendNames) {
+  if (!Array.isArray(friendNames) || friendNames.length === 0) {
+    return [];
+  }
+  const unique = [];
+  const seen = new Set();
+  for (const raw of friendNames) {
+    if (typeof raw !== "string") {
+      continue;
+    }
+    const cleaned = raw.trim();
+    if (!cleaned || cleaned.length > 100 || hasControlChar(cleaned)) {
+      continue;
+    }
+    if (seen.has(cleaned)) {
+      continue;
+    }
+    seen.add(cleaned);
+    unique.push(cleaned);
+    if (unique.length >= MAX_TALK_COMPOSE_FRIEND_NAMES) {
       break;
     }
   }
