@@ -898,20 +898,50 @@ export default function ProposalMarketPage() {
                   })}
                 </Box>
 
-                {recResult.uw_exception_matches?.length > 0 && (
-                  <Box sx={{ mt: 2 }}>
-                    <Typography variant="body2" fontWeight={750} sx={{ mb: 0.75 }}>
-                      등록된 원수사 예외질환 지침 매칭
-                    </Typography>
-                    <Stack spacing={0.75}>
-                      {recResult.uw_exception_matches.map((rule) => (
-                        <Alert key={rule.id} severity={rule.constraint_met ? "success" : "warning"}>
-                          <b>{rule.insurer_name}</b> ({rule.effective_month}) · {rule.disease_name_ko} [{rule.rule_type}]: {rule.condition_summary_ko || "조건 확인 필요"}
+                {(recResult.uw_rule_summary || recResult.uw_exception_matches?.length > 0) && (() => {
+                  const rules = recResult.uw_exception_matches || [];
+                  const metRules = rules.filter((r) => r.constraint_met);
+                  const unmetRules = rules.filter((r) => !r.constraint_met);
+                  return (
+                    <Box sx={{ mt: 2 }}>
+                      <Typography variant="body2" fontWeight={750} sx={{ mb: 0.75 }}>
+                        원수사 예외질환 지침 확인
+                      </Typography>
+                      {recResult.uw_rule_summary && (
+                        <Alert severity={metRules.length > 0 ? "info" : "warning"} sx={{ mb: 1 }}>
+                          {recResult.uw_rule_summary}
                         </Alert>
-                      ))}
-                    </Stack>
-                  </Box>
-                )}
+                      )}
+                      {metRules.length > 0 && (
+                        <Stack spacing={0.75} sx={{ mb: 1 }}>
+                          {metRules.map((rule) => (
+                            <Alert key={rule.id} severity="success">
+                              <b>{rule.insurer_name}</b> ({rule.effective_month}) · {rule.disease_name_ko} [{rule.rule_type}]: {rule.condition_summary_ko || "예외 통과 가능 후보"}
+                            </Alert>
+                          ))}
+                        </Stack>
+                      )}
+                      {unmetRules.length > 0 && (
+                        <Accordion variant="outlined" sx={{ borderRadius: "10px !important", "&:before": { display: "none" } }}>
+                          <AccordionSummary expandIcon={<ExpandMoreRoundedIcon />}>
+                            <Typography variant="caption" color="text.secondary" fontWeight={650}>
+                              수술·조건 미충족 원수사 예외지침 참고 보기 ({unmetRules.length}개사)
+                            </Typography>
+                          </AccordionSummary>
+                          <AccordionDetails>
+                            <Stack spacing={0.75}>
+                              {unmetRules.map((rule) => (
+                                <Alert key={rule.id} severity="warning" sx={{ py: 0.25 }}>
+                                  <b>{rule.insurer_name}</b> ({rule.effective_month}) · {rule.disease_name_ko}: {rule.condition_summary_ko || "조건 미충족"}
+                                </Alert>
+                              ))}
+                            </Stack>
+                          </AccordionDetails>
+                        </Accordion>
+                      )}
+                    </Box>
+                  );
+                })()}
 
                 {recResult.underwriting?.pre_uw_checklist?.length > 0 && (
                   <Alert severity="warning" sx={{ mt: 2 }}>
