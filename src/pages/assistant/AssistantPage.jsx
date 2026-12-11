@@ -60,32 +60,112 @@ const MAX_MESSAGE_CHARS = 3000;
 
 const STARTER_CARDS = [
   {
+    badge: "인기 · 인수/시세",
+    badgeBg: "#ECFDF5",
+    badgeColor: "#006E43",
+    title: "병력·연령 맞춤 보험 추천",
+    desc: "나이·성별·수술/병력 조건으로 인수 가능 유형(표준체·3.2.5/3.3.5)과 유리한 보험사·간병인 풀세트를 비교합니다.",
+    prompt: "58년생 여성이고 3년 전 어깨 수술 이력이 있는데, 간병인 보험은 어떤 회사로 가입하는 게 유리할지 추천해줘.",
+  },
+  {
+    badge: "실시간 GA 시세",
+    badgeBg: "#ECFDF5",
+    badgeColor: "#006E43",
+    title: "비통치·간병인 실시간 시세",
+    desc: "최근 GA 현장 제안서 데이터를 집계해 인기 보험사 순위, 남·여 특약 단가, 최대 보장 한도를 알려줍니다.",
+    prompt: "요즘 비급여 암 통합치료(비통치)는 어느 보험사가 많이 설계되고 남·여 월보험료가 어느 정도야?",
+  },
+  {
+    badge: "제안서 도우미",
+    badgeBg: "#ECFDF5",
+    badgeColor: "#006E43",
+    title: "담보별 제안서 프롬프트 추천",
+    desc: "넣고 싶은 특약 조합을 말하면 보조개 제안서 만들기에서 가장 알맞은 제안서 프롬프트를 골라줍니다.",
+    prompt: "간병인 일당에 암진단금이 포함된 제안서는 어떤 제안서에 입력하는 게 좋을까?",
+  },
+  {
+    badge: "고객관리 · 카톡",
+    badgeBg: "#F3EEFF",
+    badgeColor: "#6B38FB",
+    title: "주간문자 10세트 자동 작성",
+    desc: "최신 건강 유튜브·날씨·생활 이슈를 반영해 고객에게 바로 보낼 카톡 안부 문구 10세트를 만들어줍니다.",
+    prompt: "이번 주 월요일 고객에게 보낼 주간문자 10세트 만들어줘.",
+  },
+  {
+    badge: "내 CRM",
+    badgeBg: "#EFF6FF",
+    badgeColor: "#1D4ED8",
     title: "내 고객 · 계약 · 일정 검색",
-    desc: "보조개에 등록된 내 고객, 계약, 할 일, 제안서를 바로 찾아 요약합니다.",
+    desc: "보조개에 등록된 내 고객, 계약 현황, 이번 주 방문·전화 할 일을 바로 찾아 요약합니다.",
     prompt: "이번 주 예정된 할 일·방문 일정과 관련 고객을 알려줘.",
   },
   {
-    title: "내 제안서 · 상용구 찾기",
-    desc: "생성한 보고서·제안서 이력과 저장된 카톡 상용구/서명을 검색합니다.",
+    badge: "내 제안서 · 상용구",
+    badgeBg: "#EFF6FF",
+    badgeColor: "#1D4ED8",
+    title: "내 제안서 · 카톡 상용구 찾기",
+    desc: "생성한 보고서·제안서 이력과 저장해 둔 카톡 상용구·서명을 즉시 검색합니다.",
     prompt: "내가 최근에 만든 제안서 5건과 저장한 카톡 상용구를 정리해줘.",
   },
   {
+    badge: "내 청구 · 팩스",
+    badgeBg: "#EFF6FF",
+    badgeColor: "#1D4ED8",
+    title: "보험금 청구 · 팩스 발송 확인",
+    desc: "저장된 보험금 청구서 내역과 보험사 팩스 발송 성공·실패 결과를 바로 확인합니다.",
+    prompt: "최근에 보낸 보험금 청구 팩스 발송 결과와 저장된 청구서 내역을 정리해줘.",
+  },
+  {
+    badge: "내 세무 · 장부",
+    badgeBg: "#EFF6FF",
+    badgeColor: "#1D4ED8",
+    title: "설계사 세무 · 사업경비 요약",
+    desc: "보조개 세무 장부에 등록된 올해 수입, 사업경비 합계, 항목별 지출과 미검토 거래를 요약합니다.",
+    prompt: "올해 내 설계사 세무 장부의 수입·사업경비 합계와 미검토 거래를 요약해줘.",
+  },
+  {
+    badge: "건강 이슈 · 소재",
+    badgeBg: "#FFF7ED",
+    badgeColor: "#C2410C",
+    title: "건강 유튜브 · 최신 이슈 찾기",
+    desc: "고객 상담·안부 문자 소재로 쓰기 좋은 최신 건강/보험 유튜브 영상과 핵심 포인트를 찾아줍니다.",
+    prompt: "최근 화제가 된 중장년층 건강·암 예방 관련 유튜브 영상 3개와 고객 카톡 멘트를 추천해줘.",
+  },
+  {
+    badge: "실무 Q&A",
+    badgeBg: "#F1F5F9",
+    badgeColor: "#334155",
     title: "보험 지식 · 청구 서류 Q&A",
-    desc: "실손 세대별 차이, 3대 진단비, 청구 서류·면책 기준을 쉽게 설명합니다.",
+    desc: "실손 세대별 차이, 3대 진단비, 청구 서류·면책 기준을 고객에게 설명하기 쉽게 표로 정리합니다.",
     prompt: "4세대 실손보험과 3세대 실손보험의 자기부담금 및 비급여 차이를 고객에게 설명하기 쉽게 표로 정리해줘.",
   },
   {
+    badge: "보험사 전산",
+    badgeBg: "#F1F5F9",
+    badgeColor: "#334155",
     title: "보험사 전산 · 고객센터 조회",
-    desc: "보험사별 고객센터, 전산 링크, 팩스/청구 안내를 즉시 확인합니다.",
+    desc: "보험사별 고객센터 전화번호, 전산 링크, 팩스/청구 안내를 즉시 확인합니다.",
     prompt: "한화생명과 삼성화재 고객센터 전화번호와 청구 링크 알려줘.",
+  },
+  {
+    badge: "내 계정 · 정책",
+    badgeBg: "#F1F5F9",
+    badgeColor: "#334155",
+    title: "내 꼬막·구독 · 보조개 정책",
+    desc: "보유 꼬막(코인) 잔액, 만료 예정 꼬막, 현재 구독 상태와 보조개 요금제·환불 규정을 확인합니다.",
+    prompt: "내 꼬막 잔액이랑 만료 예정 꼬막, 현재 구독 상태를 알려주고 환불 규정도 요약해줘.",
   },
 ];
 
 const QUICK_CHIPS = [
+  { label: "병력 맞춤 추천", text: "00년생 여성/남성, [병력/수술 이력] 있는데 [간병인/암/종합] 보험 어느 회사가 유리할지 추천해줘." },
+  { label: "비통치·간병인 시세", text: "요즘 비급여 암 통합치료(비통치) 인기 보험사와 남·여 월보험료 시세 알려줘." },
+  { label: "제안서 프롬프트 추천", text: "다음 담보가 포함된 제안서는 어떤 제안서 프롬프트에 입력하는 게 좋을까?: " },
   { label: "주간문자 10세트", text: "이번 주 월요일 고객에게 보낼 주간문자 10세트 만들어줘." },
   { label: "내 고객 찾기", text: "내 고객 중에서 " },
-  { label: "내 제안서 찾기", text: "내 제안서 중에서 " },
-  { label: "내 계약 찾기", text: "내 계약 중에서 " },
+  { label: "내 청구·팩스", text: "최근 보험금 청구·팩스 발송 내역을 확인해줘." },
+  { label: "내 세무 요약", text: "올해 내 설계사 세무 장부 수입·경비 합계를 요약해줘." },
+  { label: "내 꼬막·구독", text: "내 꼬막 잔액과 만료 예정 꼬막, 현재 구독 상태를 알려줘." },
   { label: "오늘 할 일", text: "오늘 해야 할 방문·전화 일정을 정리해줘." },
   { label: "카톡 문구 다듬기", text: "아래 카톡 문구를 30대 직장인 고객에게 자연스럽고 정중하게 다듬어줘:\n" },
 ];
@@ -575,7 +655,7 @@ export default function AssistantPage() {
                 />
               </Stack>
               <Typography sx={{ fontSize: 12, color: "#4E5968" }}>
-                보험 실무 Q&A · 내 고객/제안서/계약/일정/보험사 검색 · 데일리·위클리 카톡 제안
+                맞춤 보험 추천 · 실시간 GA 시세 · 제안서 프롬프트 추천 · 내 고객/계약/청구/세무/일정 통합 검색
               </Typography>
             </Box>
           </Stack>
@@ -670,7 +750,8 @@ export default function AssistantPage() {
                       무엇을 도와드릴까요?
                     </Typography>
                     <Typography sx={{ fontSize: 14, color: "#4E5968", lineHeight: 1.6 }}>
-                      보험 지식 질문부터 <strong>내 고객·내 제안서·내 계약·할 일·카톡 상용구·보험사 고객센터·보조개 FAQ</strong> 검색까지 한 번에 물어보세요.
+                      <strong>병력·연령 맞춤 보험사 추천</strong>, <strong>실시간 GA 설계 시세(비통치·간병인 풀세트)</strong>,{" "}
+                      <strong>담보별 제안서 프롬프트 추천</strong>부터 <strong>내 고객·계약·할 일·청구 팩스·세무 장부·꼬막/구독</strong> 조회까지 한 번에 물어보세요.
                       모든 질문·답변은 복사하거나 PDF·Word·Excel로 저장할 수 있습니다.
                     </Typography>
                   </Paper>
@@ -678,8 +759,13 @@ export default function AssistantPage() {
                   <Box
                     sx={{
                       display: "grid",
-                      gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", xl: "repeat(4, minmax(0, 1fr))" },
-                      gap: 1.5,
+                      gridTemplateColumns: {
+                        xs: "minmax(0, 1fr)",
+                        sm: "repeat(2, minmax(0, 1fr))",
+                        lg: "repeat(3, minmax(0, 1fr))",
+                        xl: "repeat(4, minmax(0, 1fr))",
+                      },
+                      gap: 1.25,
                     }}
                   >
                     {STARTER_CARDS.map((card) => (
@@ -688,11 +774,15 @@ export default function AssistantPage() {
                         elevation={0}
                         onClick={() => handleSend(card.prompt)}
                         sx={{
-                          p: 2,
+                          p: 1.75,
                           borderRadius: "14px",
                           border: "1px solid #E6EAEE",
                           bgcolor: "#FFFFFF",
                           cursor: "pointer",
+                          display: "flex",
+                          flexDirection: "column",
+                          height: "100%",
+                          boxSizing: "border-box",
                           transition: "border-color 0.15s ease, transform 0.15s ease",
                           "&:hover": {
                             borderColor: "#03C75A",
@@ -700,11 +790,26 @@ export default function AssistantPage() {
                           },
                         }}
                       >
-                        <Typography sx={{ fontWeight: 800, fontSize: 14.5, color: "#121314", mb: 0.5 }}>
+                        <Chip
+                          size="small"
+                          label={card.badge}
+                          sx={{
+                            height: 20,
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            bgcolor: card.badgeBg,
+                            color: card.badgeColor,
+                            alignSelf: "flex-start",
+                            mb: 0.9,
+                          }}
+                        />
+                        <Typography sx={{ fontWeight: 800, fontSize: 14.2, color: "#121314", mb: 0.45 }}>
                           {card.title}
                         </Typography>
-                        <Typography sx={{ fontSize: 12.8, color: "#4E5968", mb: 1 }}>{card.desc}</Typography>
-                        <Typography sx={{ fontSize: 12.5, color: "#006E43", fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: 12.4, color: "#4E5968", lineHeight: 1.5, mb: 1.1 }}>
+                          {card.desc}
+                        </Typography>
+                        <Typography sx={{ mt: "auto", fontSize: 12.2, color: "#006E43", fontWeight: 600, lineHeight: 1.45 }}>
                           “{card.prompt}”
                         </Typography>
                       </Paper>
@@ -937,7 +1042,7 @@ export default function AssistantPage() {
                     multiline
                     minRows={2}
                     maxRows={6}
-                    placeholder="보험 지식 질문, 내 고객·제안서·계약·일정 검색, 카톡 문구 작성을 입력해 주세요. (Enter 전송 · Shift+Enter 줄바꿈)"
+                    placeholder="병력 맞춤 보험 추천, 실시간 GA 시세, 제안서 프롬프트 추천, 내 고객·계약·청구·세무·꼬막 조회까지 물어보세요. (Enter 전송 · Shift+Enter 줄바꿈)"
                     value={draft}
                     onChange={(e) => setDraft(e.target.value.slice(0, MAX_MESSAGE_CHARS))}
                     onKeyDown={(e) => {
