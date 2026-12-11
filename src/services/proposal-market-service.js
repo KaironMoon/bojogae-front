@@ -6,12 +6,12 @@ export async function getMarketTaxonomy() {
 }
 
 export async function getMarketTrends(params = {}) {
-  const response = await apiCaller.get("/api/v1/proposal-market/trends", { params });
+  const response = await apiCaller.get("/api/v1/proposal-market/trends", params);
   return response.data;
 }
 
 export async function getRiderBenchmarks(params = {}) {
-  const response = await apiCaller.get("/api/v1/proposal-market/rider-benchmarks", { params });
+  const response = await apiCaller.get("/api/v1/proposal-market/rider-benchmarks", params);
   return response.data;
 }
 
@@ -22,7 +22,7 @@ export async function recommendInsuranceByProfile(payload = {}) {
 
 export async function diagnoseProposalGeneration(generationId, windowDays = 30) {
   const response = await apiCaller.get(`/api/v1/proposal-market/diagnose/${generationId}`, {
-    params: { window_days: windowDays },
+    window_days: windowDays,
   });
   return response.data;
 }
@@ -33,7 +33,7 @@ export async function getAdminMarketStatus() {
 }
 
 export async function getAdminUnmappedRiders(params = {}) {
-  const response = await apiCaller.get("/api/v1/admin/proposal-market/unmapped-riders", { params });
+  const response = await apiCaller.get("/api/v1/admin/proposal-market/unmapped-riders", params);
   return response.data;
 }
 
