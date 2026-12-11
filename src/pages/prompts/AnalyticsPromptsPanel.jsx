@@ -37,6 +37,7 @@ import {
   getAdminUnmappedRiders,
   getAdminUwRules,
   getAdminUwSyncStatus,
+  reclassifyAdminMarketRiders,
   runAdminBackfill,
   triggerAdminLocalUwSync,
   triggerAdminMarketRollup,
@@ -78,6 +79,7 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
   const [savingId, setSavingId] = useState(null);
   const [autoEnabling, setAutoEnabling] = useState(false);
   const [rollingUp, setRollingUp] = useState(false);
+  const [reclassifying, setReclassifying] = useState(false);
   const [backfilling, setBackfilling] = useState(false);
   const [uwSaving, setUwSaving] = useState(false);
   const [uwSyncing, setUwSyncing] = useState(false);
@@ -236,6 +238,31 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
     }
   };
 
+  const handleReclassifyRiders = async (dryRun) => {
+    setReclassifying(true);
+    setError("");
+    setNotice("");
+    try {
+      const res = await reclassifyAdminMarketRiders({ dryRun, autoRollup: !dryRun });
+      if (!res?.schema_ready) {
+        setError("DB 마이그레이션(docs/sql/134_proposal_market_analytics.sql) 적용이 필요합니다.");
+      } else if (dryRun) {
+        setNotice(
+          `재분류 미리보기: 전체 특약 ${res.scanned_riders ?? 0}건 중 변경 대상 ${res.updated_riders ?? 0}건 (코드 재분류 ${res.reclassified_count ?? 0}건 · 단가 재계산 ${res.unit_recalculated_count ?? 0}건 · 이상치 제외 ${res.outliers_cleared_count ?? 0}건)`,
+        );
+      } else {
+        setNotice(
+          `기존 특약 재분류 완료: 수정 ${res.updated_riders ?? 0}건 (코드 재분류 ${res.reclassified_count ?? 0}건 · 단가 재계산 ${res.unit_recalculated_count ?? 0}건 · 이상치 제외 ${res.outliers_cleared_count ?? 0}건)`,
+        );
+        setStatusData(await getAdminMarketStatus());
+      }
+    } catch {
+      setError("기존 특약 재분류·재계산을 실행하지 못했습니다.");
+    } finally {
+      setReclassifying(false);
+    }
+  };
+
   const handleBackfill = async ({ sourceMode, limit, dryRun }) => {
     setBackfilling(true);
     setError("");
@@ -354,6 +381,23 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
               disabled={loading}
             >
               새로고침
+            </Button>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => handleReclassifyRiders(true)}
+              disabled={reclassifying || statusData?.schema_ready === false}
+            >
+              재분류 미리보기
+            </Button>
+            <Button
+              variant="outlined"
+              size="small"
+              color="secondary"
+              onClick={() => handleReclassifyRiders(false)}
+              disabled={reclassifying || statusData?.schema_ready === false}
+            >
+              {reclassifying ? "재분류 중…" : "기존 특약 재분류·재계산"}
             </Button>
             <Button
               variant="contained"

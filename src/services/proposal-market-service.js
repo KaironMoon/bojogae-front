@@ -47,6 +47,13 @@ export async function triggerAdminMarketRollup() {
   return response.data;
 }
 
+export async function reclassifyAdminMarketRiders({ dryRun = false, autoRollup = true } = {}) {
+  const response = await apiCaller.post("/api/v1/admin/proposal-market/reclassify-riders", null, {
+    params: { dry_run: dryRun, auto_rollup: autoRollup },
+  });
+  return response.data;
+}
+
 export async function getAdminUwRules() {
   const response = await apiCaller.get("/api/v1/admin/proposal-market/uw-rules");
   return response.data;
