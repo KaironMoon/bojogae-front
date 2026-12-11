@@ -82,6 +82,7 @@ const TaxAutomationPage = lazyWithRetry(() => import('../pages/tax/TaxAutomation
 const AdminTaxAutomationPage = lazyWithRetry(() => import('../pages/admin/AdminTaxAutomationPage'));
 const AssistantPage = lazyWithRetry(() => import('../pages/assistant/AssistantPage'));
 const InsurerRegistrationPage = lazyWithRetry(() => import('../pages/insurer-automation/InsurerRegistrationPage'));
+const ProposalMarketPage = lazyWithRetry(() => import('../pages/proposal-market/ProposalMarketPage'));
 
 function LazyPage({ children }) { // eslint-disable-line react/prop-types
   return (
@@ -216,6 +217,7 @@ const router = createBrowserRouter([
           { path: "/kakao-message-templates/absence-preset", element: <LazyPage><TalkAbsencePresetPage /></LazyPage> },
           { path: "/kakao-message-templates/design-managers", element: <LazyPage><TalkDesignManagersPage /></LazyPage> },
           { path: "/insurers", element: <LazyPage><InsurersPage /></LazyPage> },
+          { path: "/proposal-trends", element: <LazyPage><ProposalMarketPage /></LazyPage> },
           { path: "/claims", element: <Navigate to="/claims/new" replace /> },
           { path: "/claims/new", element: <LazyPage><ClaimsPage /></LazyPage> },
           { path: "/claims/history", element: <LazyPage><ClaimsPage /></LazyPage> },

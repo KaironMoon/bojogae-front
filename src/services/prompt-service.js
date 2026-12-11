@@ -181,6 +181,9 @@ async function createPrompt(title, body, categoryIds = [], inputSchema = [], des
     is_recently_updated: releaseFlags.is_recently_updated ?? false,
     is_simple_enabled: releaseFlags.is_simple_enabled ?? true,
     is_contract_application_enabled: releaseFlags.is_contract_application_enabled ?? false,
+    ...(releaseFlags.analytics_extraction_mode
+      ? { analytics_extraction_mode: releaseFlags.analytics_extraction_mode }
+      : {}),
   });
   return response.data;
 }
@@ -199,6 +202,9 @@ async function updatePrompt(promptId, title, body, categoryIds = [], inputSchema
     is_recently_updated: releaseFlags.is_recently_updated ?? false,
     is_simple_enabled: releaseFlags.is_simple_enabled ?? true,
     is_contract_application_enabled: releaseFlags.is_contract_application_enabled ?? false,
+    ...(releaseFlags.analytics_extraction_mode
+      ? { analytics_extraction_mode: releaseFlags.analytics_extraction_mode }
+      : {}),
   });
   return response.data;
 }
@@ -232,6 +238,13 @@ async function setPromptSimpleEnabled(promptId, isSimpleEnabled) {
 async function setPromptContractApplicationEnabled(promptId, isContractApplicationEnabled) {
   const response = await apiCaller.put(`/api/v1/admin/prompts/${promptId}/contract-application-enabled`, {
     is_contract_application_enabled: isContractApplicationEnabled,
+  });
+  return response.data;
+}
+
+async function setPromptAnalyticsMode(promptId, analyticsExtractionMode) {
+  const response = await apiCaller.put(`/api/v1/admin/prompts/${promptId}/analytics-mode`, {
+    analytics_extraction_mode: analyticsExtractionMode,
   });
   return response.data;
 }
@@ -313,6 +326,7 @@ export {
   recoverPrompt,
   recoverPromptVersion,
   restorePromptVersion,
+  setPromptAnalyticsMode,
   setPromptContractApplicationEnabled,
   setPromptDefaultFavorite,
   setPromptSimpleEnabled,

@@ -66,6 +66,7 @@ import PromptCategoriesPanel from "./PromptCategoriesPanel";
 import PromptCategoryList from "./PromptCategoryList";
 import DefaultPromptFavoritesPanel from "./DefaultPromptFavoritesPanel";
 import SimplePromptsPanel from "./SimplePromptsPanel";
+import AnalyticsPromptsPanel from "./AnalyticsPromptsPanel";
 
 
 const EMPTY_PROMPT = { report_template: {}, is_new: false, is_recently_updated: false, is_simple_enabled: true, is_contract_application_enabled: false, title: "", description: "", body: "", category_ids: [], input_schema: [], max_input_files: 10, common_prompt_ids: [] };
@@ -645,6 +646,7 @@ function PromptsPage() {
           <Tab label="기본 즐겨찾기 관리" sx={{ fontWeight: 750 }} />
           <Tab label="공통 프롬프트 관리" sx={{ fontWeight: 750 }} />
           <Tab label="공통 HTML 관리" sx={{ fontWeight: 750 }} />
+          <Tab label="제안서 데이터 수집" sx={{ fontWeight: 750 }} />
         </Tabs>
       </Paper>
 
@@ -1316,7 +1318,20 @@ function PromptsPage() {
           <CommonPromptsPanel items={commonPrompts} loading={commonLoading || Boolean(commonError)}
             onRefresh={loadCommon} onDirtyChange={setCommonDirty} />
         </Stack>
-      ) : <ReportShellPanel onDirtyChange={setCommonDirty} />}
+      ) : activeTab === 5 ? (
+        <ReportShellPanel onDirtyChange={setCommonDirty} />
+      ) : (
+        <AnalyticsPromptsPanel
+          onPromptModeChanged={(promptId, mode) => {
+            setPrompts((current) => current.map((item) => (
+              item.id === promptId ? { ...item, analytics_extraction_mode: mode } : item
+            )));
+            if (selectedPrompt?.id === promptId) {
+              setSelectedPrompt((current) => (current ? { ...current, analytics_extraction_mode: mode } : current));
+            }
+          }}
+        />
+      )}
 
       <Drawer
         anchor="right"
