@@ -634,6 +634,10 @@ function _uwTierRank(item) {
   return code && _UW_TIER_RANK[code] !== undefined ? _UW_TIER_RANK[code] : 99;
 }
 
+function _uwEasingScore(item) {
+  return Number(item?.uw_verdict?.easing_score ?? item?.uw_policy?.easing_score ?? 0);
+}
+
 function _getItemSampleCount(item) {
   return Number(item?.quote_count ?? item?.sample_count ?? 0);
 }
@@ -720,7 +724,11 @@ function computeComparisonRankings(
   }
 
   // UW advantage analysis across candidates + guidance
-  const uwPairs = list.map((x) => `${_uwPriorityRank(x)}:${_uwTierRank(x)}`);
+  const uwPairs = list.map((x) => {
+    const es = _uwEasingScore(x);
+    const eb = es >= 18 ? 0 : es >= 10 ? 1 : 2;
+    return `${_uwPriorityRank(x)}:${_uwTierRank(x)}:${eb}`;
+  });
   const hasCandidateUwDiff = Boolean(
     hasMedicalHistories
     && (new Set(uwPairs).size > 1 || list.some((x) => _uwPriorityRank(x) <= 1 || _uwPriorityRank(x) >= 4)),
@@ -730,7 +738,10 @@ function computeComparisonRankings(
   const bestPr = Math.min(...uwPool.map((x) => _uwPriorityRank(x)));
   const bestAtPr = uwPool.filter((x) => _uwPriorityRank(x) === bestPr);
   const bestTr = Math.min(...bestAtPr.map((x) => _uwTierRank(x)));
-  const tiedWinners = [...bestAtPr.filter((x) => _uwTierRank(x) === bestTr)].sort((a, b) => {
+  const bestAtTr = bestAtPr.filter((x) => _uwTierRank(x) === bestTr);
+  const bestEase = Math.max(...bestAtTr.map((x) => _uwEasingScore(x)));
+  const tiedWinners = [...bestAtTr.filter((x) => _uwEasingScore(x) >= bestEase - 2)].sort((a, b) => {
+    if (_uwEasingScore(b) !== _uwEasingScore(a)) return _uwEasingScore(b) - _uwEasingScore(a);
     if (_getItemSampleCount(b) !== _getItemSampleCount(a)) return _getItemSampleCount(b) - _getItemSampleCount(a);
     const pa = _getItemPriceValue(a, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
     const pb = _getItemPriceValue(b, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
@@ -805,10 +816,12 @@ function computeComparisonRankings(
     const cScore = maxC === minC ? 0.5 : (c - minC) / (maxC - minC);
     const pr = _uwPriorityRank(x);
     const tr = _uwTierRank(x);
+    const es = _uwEasingScore(x);
     const uwValueAdj = pr === 0 ? 0.14 : pr === 1 ? 0.08 : pr === 3 ? -0.15 : pr >= 4 ? -0.55 : 0;
     const sampleCnt = _getItemSampleCount(x);
     const sampleBonus = Math.min(0.08, sampleCnt * 0.01);
-    const vScore = pScore * 0.52 + cScore * 0.48 + uwValueAdj + sampleBonus;
+    const easingValBonus = Math.min(0.06, es * 0.002);
+    const vScore = pScore * 0.52 + cScore * 0.48 + uwValueAdj + sampleBonus + easingValBonus;
     valueScoreMap.set(id, vScore);
 
     const uwPriBonus = pr === 0
@@ -821,8 +834,9 @@ function computeComparisonRankings(
             ? -0.25
             : -1.0;
     const tierBonus = tr < 99 ? (9 - Math.min(9, tr)) * 0.025 : 0;
+    const easingPriBonus = Math.min(0.18, es * 0.006);
     const priSampleBonus = Math.min(0.15, sampleCnt * 0.02);
-    priorityScoreMap.set(id, uwPriBonus + tierBonus + vScore * 0.45 + priSampleBonus);
+    priorityScoreMap.set(id, uwPriBonus + tierBonus + easingPriBonus + vScore * 0.45 + priSampleBonus);
   });
 
   const valueWinner = [...list].sort(
@@ -984,8 +998,13 @@ function FourAxisHighlightStrip({
         key: "uw_advantage",
         title: "인수조건 우위",
         insurer: w ? `${w.insurer_name}${tiedCount > 1 ? ` 외 ${tiedCount - 1}개사` : ""}` : "-",
-        metric: w?.uw_verdict?.short_badge || "인수 유리",
-        sub: w?.uw_verdict?.reason_summary || (w ? `${formatPriceMetric(w)} · ${_getItemSampleCount(w)}건` : "-"),
+        metric: (w?.uw_verdict?.easing_badges?.[0] || w?.uw_verdict?.short_badge || "인수 유리"),
+        sub: [
+          w?.uw_verdict?.split_uw_applicable && w?.uw_verdict?.split_uw_level === "HIGH"
+            ? w?.uw_verdict?.split_uw_label
+            : null,
+          ...(w?.uw_verdict?.easing_badges || []).slice(0, 2),
+        ].filter(Boolean).join(" · ") || w?.uw_verdict?.reason_summary || (w ? `${formatPriceMetric(w)} · ${_getItemSampleCount(w)}건` : "-"),
         palette: "info",
         bg: "rgba(2, 136, 209, 0.05)",
       });
@@ -1267,6 +1286,12 @@ function CaregiverFullsetComparison({
                       variant="outlined"
                     />
                   )}
+                  {(hasMedicalHistories || (item.uw_verdict?.easing_badges?.length > 0)) && item.uw_verdict?.split_uw_applicable && item.uw_verdict?.split_uw_level === "HIGH" && (
+                    <Chip size="small" label={item.uw_verdict.split_uw_label || "분리심사 가능"} color="info" variant="outlined" />
+                  )}
+                  {(item.uw_verdict?.easing_badges || []).slice(0, 2).map((badgeLabel) => (
+                    <Chip key={badgeLabel} size="small" label={badgeLabel} color="success" variant="outlined" />
+                  ))}
                   {isUwAdvWinner && <Chip size="small" label="인수우위" color="info" />}
                   {isPriorityWinner && <Chip size="small" label="우선의뢰" color="secondary" />}
                   {isCheapest && <Chip size="small" label="가격우위" color="primary" />}
@@ -1670,6 +1695,17 @@ function InsurerComparisonCard({
               sx={{ fontWeight: 700 }}
             />
           )}
+          {cand.uw_verdict?.split_uw_applicable && cand.uw_verdict?.split_uw_level === "HIGH" && (
+            <Chip
+              size="small"
+              label={cand.uw_verdict.split_uw_label || "분리심사 가능"}
+              color="info"
+              variant="outlined"
+            />
+          )}
+          {(cand.uw_verdict?.easing_badges || []).slice(0, 2).map((badgeLabel) => (
+            <Chip key={badgeLabel} size="small" label={badgeLabel} color="success" variant="outlined" />
+          ))}
           {cand.policy_subtype_label && (
             <Chip size="small" label={cand.policy_subtype_label} color="primary" variant="outlined" />
           )}
@@ -2488,6 +2524,102 @@ export default function ProposalMarketPage() {
                         </Accordion>
                       )}
                     </Box>
+                  );
+                })()}
+
+                {recResult.uw_policy_guidance?.has_policy_guidance && (() => {
+                  const pg = recResult.uw_policy_guidance;
+                  const splitList = pg.split_uw_recommended || [];
+                  const easingList = pg.easing_uw_recommended || [];
+                  return (
+                    <Paper
+                      variant="outlined"
+                      sx={{
+                        p: 2,
+                        mb: 2,
+                        borderRadius: 2.5,
+                        borderColor: "info.light",
+                        bgcolor: "rgba(2, 136, 209, 0.025)",
+                      }}
+                    >
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.75} sx={{ mb: 1 }}>
+                        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                          <Typography variant="subtitle2" fontWeight={850} color="info.dark">
+                            심사완화 · 분리심사 유리 보험사
+                          </Typography>
+                          <Chip size="small" label={pg.basis_label || "상시 심사제도 · 상품구조 기준"} variant="outlined" color="info" />
+                        </Stack>
+                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                          {(pg.active_profile_tags || []).map((t) => (
+                            <Chip key={t.code} size="small" label={t.label} color="primary" variant="outlined" />
+                          ))}
+                        </Stack>
+                      </Stack>
+
+                      {pg.strategy_summary && (
+                        <Alert severity="info" sx={{ mb: 1.5, wordBreak: "keep-all" }}>
+                          {pg.strategy_summary}
+                        </Alert>
+                      )}
+
+                      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: splitList.length && easingList.length ? "1fr 1fr" : "1fr" }, gap: 1.5 }}>
+                        {splitList.length > 0 && (
+                          <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2, bgcolor: "background.paper" }}>
+                            <Typography variant="body2" fontWeight={800} color="primary.main" sx={{ mb: 1 }}>
+                              분리심사 · 부분인수 강점 보험사
+                            </Typography>
+                            <Stack spacing={1}>
+                              {splitList.map((s) => (
+                                <Box key={s.insurer_name} sx={{ pb: 0.75, borderBottom: "1px dashed", borderColor: "divider", "&:last-of-type": { pb: 0, borderBottom: "none" } }}>
+                                  <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                    <Typography variant="body2" fontWeight={800}>{s.insurer_name}</Typography>
+                                    <Chip size="small" label={s.label || "분리심사"} color="info" variant="outlined" sx={{ height: 20, fontSize: "0.7rem" }} />
+                                    {s.product_hint && (
+                                      <Typography variant="caption" color="text.secondary">{s.product_hint}</Typography>
+                                    )}
+                                  </Stack>
+                                  <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25, wordBreak: "keep-all" }}>
+                                    {s.reason}
+                                  </Typography>
+                                </Box>
+                              ))}
+                            </Stack>
+                          </Paper>
+                        )}
+
+                        {easingList.length > 0 && (
+                          <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2, bgcolor: "background.paper" }}>
+                            <Typography variant="body2" fontWeight={800} color="success.dark" sx={{ mb: 1 }}>
+                              상시 심사완화 · 우대 특화 보험사
+                            </Typography>
+                            <Stack spacing={1}>
+                              {easingList.slice(0, 5).map((e) => (
+                                <Box key={e.insurer_name} sx={{ pb: 0.75, borderBottom: "1px dashed", borderColor: "divider", "&:last-of-type": { pb: 0, borderBottom: "none" } }}>
+                                  <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                    <Typography variant="body2" fontWeight={800}>{e.insurer_name}</Typography>
+                                    {(e.easing_badges || []).slice(0, 2).map((b) => (
+                                      <Chip key={b} size="small" label={b} color="success" variant="outlined" sx={{ height: 20, fontSize: "0.7rem" }} />
+                                    ))}
+                                    {e.product_hint && (
+                                      <Typography variant="caption" color="text.secondary">{e.product_hint}</Typography>
+                                    )}
+                                  </Stack>
+                                  <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25, wordBreak: "keep-all" }}>
+                                    {e.reason}
+                                  </Typography>
+                                </Box>
+                              ))}
+                            </Stack>
+                          </Paper>
+                        )}
+                      </Box>
+
+                      {pg.notice && (
+                        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
+                          ※ {pg.notice}
+                        </Typography>
+                      )}
+                    </Paper>
                   );
                 })()}
 
