@@ -34,6 +34,7 @@ import {
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
@@ -229,6 +230,33 @@ const SCOPE_LABEL = {
 };
 
 const GENDER_LABEL = { M: "남", F: "여" };
+
+const CHRONIC_QUICK_PRESETS = [
+  {
+    key: "htn",
+    label: "고혈압",
+    offLabel: "고혈압 · 없음",
+    onLabel: "고혈압 투약 중",
+    matchRe: /고혈압|혈압|I10/i,
+    pureRe: /^(?:본태성\s*)?고혈압(?:\s*(?:투약\s*중|투약|약물|경구약|약|복용))?$/i,
+  },
+  {
+    key: "hld",
+    label: "고지혈증",
+    offLabel: "고지혈증 · 없음",
+    onLabel: "고지혈증 투약 중",
+    matchRe: /고지혈|이상지질|콜레스테롤|E78/i,
+    pureRe: /^(?:고지혈증?|이상지질혈증?)(?:\s*(?:투약\s*중|투약|약물|경구약|약|복용))?$/i,
+  },
+  {
+    key: "dm",
+    label: "당뇨",
+    offLabel: "당뇨 · 없음",
+    onLabel: "당뇨 (경구약)",
+    matchRe: /당뇨|인슐린|E10|E11/i,
+    pureRe: /^(?:2형\s*)?당뇨(?:병)?(?:\s*(?:투약\s*중|투약|경구약|약))?$/i,
+  },
+];
 
 const UW_VERDICT_COLOR = {
   PRIORITY_ACCEPT: "success",
@@ -1938,6 +1966,7 @@ export default function ProposalMarketPage() {
   const [recRefund, setRecRefund] = useState("ALL");
   const [recSortMode, setRecSortMode] = useState("uw");
   const [recFeatureTags, setRecFeatureTags] = useState([]);
+  const [recChronicFlags, setRecChronicFlags] = useState({ htn: false, hld: false, dm: false });
   const [recHistories, setRecHistories] = useState([
     { condition_name: "어깨 수술", months_ago: 36, had_surgery: true, had_hospitalization: false, ongoing_medication: false },
   ]);
@@ -2006,6 +2035,38 @@ export default function ProposalMarketPage() {
     ];
   }, [taxonomy]);
 
+  const effectiveChronicFlags = useMemo(() => {
+    const out = {};
+    for (const preset of CHRONIC_QUICK_PRESETS) {
+      const fromHist = recHistories.some((h) => preset.matchRe.test(h.condition_name || ""));
+      out[preset.key] = Boolean(recChronicFlags[preset.key] || fromHist);
+    }
+    return out;
+  }, [recChronicFlags, recHistories]);
+
+  const allChronicsSelected = CHRONIC_QUICK_PRESETS.every((p) => effectiveChronicFlags[p.key]);
+  const activeChronicCount = CHRONIC_QUICK_PRESETS.filter((p) => effectiveChronicFlags[p.key]).length;
+
+  const handleToggleChronicFlag = (key) => {
+    const preset = CHRONIC_QUICK_PRESETS.find((p) => p.key === key);
+    if (!preset) return;
+    const nextVal = !effectiveChronicFlags[key];
+    setRecChronicFlags((curr) => ({ ...curr, [key]: nextVal }));
+    if (!nextVal) {
+      setRecHistories((curr) => curr.filter((h) => !preset.pureRe.test((h.condition_name || "").trim())));
+    }
+  };
+
+  const handleToggleAllChronics = () => {
+    const nextVal = !allChronicsSelected;
+    setRecChronicFlags({ htn: nextVal, hld: nextVal, dm: nextVal });
+    if (!nextVal) {
+      setRecHistories((curr) =>
+        curr.filter((h) => !CHRONIC_QUICK_PRESETS.some((p) => p.pureRe.test((h.condition_name || "").trim()))),
+      );
+    }
+  };
+
   const handleRunRecommend = async () => {
     setRecLoading(true);
     setError("");
@@ -2018,6 +2079,9 @@ export default function ProposalMarketPage() {
         renewal_type: recRenewal,
         refund_type: recRefund,
         required_feature_tags: recFeatureTags,
+        has_hypertension: Boolean(effectiveChronicFlags.htn),
+        has_hyperlipidemia: Boolean(effectiveChronicFlags.hld),
+        has_diabetes: Boolean(effectiveChronicFlags.dm),
         medical_histories: recHistories
           .filter((h) => h.condition_name.trim())
           .map((h) => ({
@@ -2326,6 +2390,51 @@ export default function ProposalMarketPage() {
                 </Stack>
               </Box>
             )}
+
+            <Box
+              sx={{
+                mt: 2,
+                p: 1.5,
+                borderRadius: 2,
+                border: "1px solid",
+                borderColor: "divider",
+                bgcolor: "rgba(248, 250, 252, 0.8)",
+              }}
+            >
+              <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 1 }}>
+                <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                  <Typography variant="body2" fontWeight={750}>필수 만성질환 (고·당·지) 유무</Typography>
+                  <Chip size="small" label="원클릭 토글" variant="outlined" color="primary" />
+                </Stack>
+                <Button size="small" variant="text" onClick={handleToggleAllChronics} sx={{ fontWeight: 700 }}>
+                  {allChronicsSelected ? "3종 모두 해제" : "3종 모두 선택"}
+                </Button>
+              </Stack>
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 0.75 }}>
+                {CHRONIC_QUICK_PRESETS.map((preset) => {
+                  const selected = effectiveChronicFlags[preset.key];
+                  return (
+                    <Chip
+                      key={preset.key}
+                      clickable
+                      icon={selected ? <CheckRoundedIcon /> : undefined}
+                      label={selected ? preset.onLabel : preset.offLabel}
+                      color={selected ? "primary" : "default"}
+                      variant={selected ? "filled" : "outlined"}
+                      onClick={() => handleToggleChronicFlag(preset.key)}
+                      sx={{ fontWeight: selected ? 750 : 600 }}
+                    />
+                  );
+                })}
+              </Stack>
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", wordBreak: "keep-all" }}>
+                {activeChronicCount === 0
+                  ? "• 고·당·지 3종 모두 없음 상태 — 간편심사 가입 시 삼성화재 365 당당한·흥국화재·KB·롯데·메리츠·신한라이프 등의 고당지 미보유 할인(약 10~20% 절감) 후보를 함께 우선 안내합니다."
+                  : activeChronicCount === 3
+                    ? "• 고혈압·고지혈증·당뇨 3종 모두 투약 중 — 미보유 할인은 제외되고 3.10.5 즉시 인수 및 고당지 완화사(KB·흥국화재·DB·삼성·신한라이프·흥국생명) 기준으로 심사합니다."
+                    : `• 선택된 만성질환(${CHRONIC_QUICK_PRESETS.filter((p) => effectiveChronicFlags[p.key]).map((p) => p.label).join("·")})은 자동 병력에 포함되며, 미선택 질환(${CHRONIC_QUICK_PRESETS.filter((p) => !effectiveChronicFlags[p.key]).map((p) => p.label).join("·")}) 기준 조합 할인(삼성 365 당당한·3655 고고, KB·흥국·신한)이 자동 반영됩니다.`}
+              </Typography>
+            </Box>
 
             <Box sx={{ mt: 2 }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
