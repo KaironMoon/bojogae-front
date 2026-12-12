@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import { isAndroidWebView } from "@/utils/android-webview";
 import { Box, Button, Chip, Paper, Stack, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
@@ -87,7 +88,7 @@ export default function MobileHomeLauncher({
   onOpenDashboard,
 }) {
   const displayName = user?.display_name || user?.name || "설계사";
-  const supportItems = [...SUPPORT_FEATURES];
+  const supportItems = SUPPORT_FEATURES.filter(item => !isAndroidWebView || item.to !== "/plans");
   if (user?.group_role === "LEADER") {
     supportItems.push({ title: "조직 관리", desc: "구성원 · 꼬막 배분", to: "/group", icon: GroupOutlinedIcon });
   }

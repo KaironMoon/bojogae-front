@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 // Structure and utility classes copied from 내정보 HTML; interactions use server APIs.
+import { isAndroidWebView } from "@/utils/android-webview";
 import ProfileIcon from "./ProfileIcon";
 import ProfilePlan from "./ProfilePlan";
 import NotificationPreferences from "../NotificationPreferences";
@@ -46,7 +47,7 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                 </div>
 
                 
-                <ProfilePlan key={vm.billingRevision} onManage={vm.openBilling} onWallet={() => vm.navigate('/my-coins')} />
+                {isAndroidWebView ? <p id="plan" className="ns-card p-4 bg-white">월간 이용권은 보조개 웹사이트에서 신청할 수 있어요.</p> : <ProfilePlan key={vm.billingRevision} onManage={vm.openBilling} onWallet={() => vm.navigate('/my-coins')} />}
 
                 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

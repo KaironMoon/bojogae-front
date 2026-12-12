@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import { isAndroidWebView } from "@/utils/android-webview";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -242,7 +243,7 @@ export default function PaymentHistoryPage({ admin = false, embedded = false }) 
       <Stack spacing={2}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
           <Typography variant="h5" fontWeight={800}>결제내역</Typography>
-          <Button component={Link} to="/profile#plan">구독 관리로</Button>
+          {!isAndroidWebView && <Button component={Link} to="/profile#plan">구독 관리로</Button>}
         </Stack>
         {terminationJobs.filter((job) => job.status !== "COMPLETED").map((job) => (
           <Alert key={job.id} severity={job.status === "REVIEW" ? "warning" : "info"}>

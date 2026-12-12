@@ -1,3 +1,4 @@
+import { isAndroidWebView } from "../utils/android-webview.js";
 import { hasAdminPermission } from "../auth/admin-permissions.js";
 import {
   BADGE_PRESETS,
@@ -399,6 +400,7 @@ export function canUseInsurerRegistration(user) {
 }
 
 export function isChildEligibleForUser(child, user) {
+  if (isAndroidWebView && child?.path === "/plans") return false;
   if (!child?.visible) return false;
   if (child.required_permission && !hasAdminPermission(user, child.required_permission)) {
     return false;
@@ -419,6 +421,7 @@ export function isChildEligibleForUser(child, user) {
 }
 
 export function isMenuEligibleForUser(item, user) {
+  if (isAndroidWebView && item?.path === "/plans") return false;
   if (!item?.visible) return false;
   if (item.required_permission && !hasAdminPermission(user, item.required_permission)) {
     return false;

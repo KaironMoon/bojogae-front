@@ -1,3 +1,4 @@
+import { isAndroidWebView } from "@/utils/android-webview";
 import { Alert, Box, Button, Chip, CircularProgress, Paper, Stack, Typography } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
@@ -126,9 +127,9 @@ function PointsRequiredPanel({ featureLabel, totalPoints = 0 }) {
             현재 보유 중인 꼬막이 0꼬막입니다. 꼬막을 1개 이상 보유하시면 <strong>설계 트렌드 · 고객관리 · 보조개톡 · 보험금 청구 · 보조개 AI · 세무자동화(BETA)</strong>를 모두 이용하실 수 있습니다.
           </Alert>
           <Stack direction="row" spacing={1.25} flexWrap="wrap" justifyContent="center" useFlexGap>
-            <Button component={Link} to="/plans" variant="contained" sx={{ fontWeight: 800 }}>
+            {!isAndroidWebView && <Button component={Link} to="/plans" variant="contained" sx={{ fontWeight: 800 }}>
               요금 안내 · 꼬막 충전
-            </Button>
+            </Button>}
             <Button component={Link} to="/my-coins" variant="outlined" sx={{ fontWeight: 700 }}>
               내 꼬막 확인
             </Button>

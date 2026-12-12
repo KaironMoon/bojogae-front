@@ -1,3 +1,4 @@
+import { isAndroidWebView } from "@/utils/android-webview";
 import { signupDestination } from "@/auth/signup-destination";
 import {
   Alert,
@@ -95,7 +96,7 @@ function SignupCompletePage() {
   const [referrer, setReferrer] = useState('');
   const [referralWarning, setReferralWarning] = useState(false);
   const [termsAgreed, setTermsAgreed] = useState(false);
-  const [planCode, setPlanCode] = useState(isSignupPlan(urlPlan) ? urlPlan : "");
+  const [planCode, setPlanCode] = useState(isAndroidWebView ? "FREE" : isSignupPlan(urlPlan) ? urlPlan : "");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -224,7 +225,7 @@ function SignupCompletePage() {
             {check?.action === "replace" && <Alert severity="warning">이미 다른 {socialProviderNames[provider]} 계정으로 연결되어 있습니다. 기존 연결을 끊고 새로 연결하시려면 이메일 인증을 하셔야 합니다.</Alert>}
             {check?.action === "connect" && <Alert severity="info">등록된 이메일을 인증하면 이 회원 정보에 {socialProviderNames[provider]} 계정을 연결합니다.</Alert>}
             {signupForm && <>
-              <Stack spacing={1.25}>
+              {isAndroidWebView ? <Alert severity="info">무료체험으로 가입합니다.</Alert> : <Stack spacing={1.25}>
                 <Typography variant="subtitle2" fontWeight={800}>요금제 선택 (필수)</Typography>
                 <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.25 }}>
                   {SIGNUP_PLAN_CODES.map((code) => (
@@ -239,7 +240,7 @@ function SignupCompletePage() {
                       : `${PLAN_INFO[planCode].name} 월간 구독권 가입 신청입니다. 가입 완료 후 내정보에서 결제를 진행하면 구독이 시작됩니다.`}
                   </Alert>
                 )}
-              </Stack>
+              </Stack>}
 
               <Typography variant="body2" color="text.secondary">소셜 계정에서 제공된 이름·닉네임·이메일을 기본으로 입력합니다. 수정할 수 있으며, 이메일 인증 후 가입이 완료됩니다.</Typography>
 
@@ -302,7 +303,7 @@ function SignupCompletePage() {
               </Stack>
             )}
 
-            {!managed && <Button component={Link} to="/signup/group">단체 가입 신청</Button>}
+            {!managed && !isAndroidWebView && <Button component={Link} to="/signup/group">단체 가입 신청</Button>}
             <Button component={Link} to={managed ? "/profile" : "/"} color="inherit">{managed ? "내 계정으로 돌아가기" : "로그인으로 돌아가기"}</Button>
           </Stack>
         </Paper>

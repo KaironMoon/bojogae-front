@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 // Structure copied from the public-home HTML design reference.
+import { isAndroidWebView } from "@/utils/android-webview";
 import Icon from "./LandingIcon";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 export default function HomeReference({ vm }) {
@@ -76,9 +77,9 @@ export default function HomeReference({ vm }) {
             <a href="#reviews" className="hover:text-primary transition-colors">
               설계사 후기
             </a>
-            <a href="#pricing" className="hover:text-primary transition-colors">
+            {!isAndroidWebView && <a href="#pricing" className="hover:text-primary transition-colors">
               요금 안내
-            </a>
+            </a>}
           </nav>
 
           <div className="flex items-center gap-2.5 shrink-0">
@@ -1374,7 +1375,7 @@ export default function HomeReference({ vm }) {
         </div>
       </section>
 
-      <section
+      {!isAndroidWebView && <section
         id="pricing"
         className="py-16 sm:py-20 bg-white border-b border-[#e6eaee]"
       >
@@ -1836,7 +1837,7 @@ export default function HomeReference({ vm }) {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="py-16 bg-gradient-to-br from-[#121314] via-[#172620] to-[#0f291e] text-white">
         <div className="max-w-[960px] mx-auto px-4 sm:px-6 text-center space-y-6">
@@ -1857,13 +1858,13 @@ export default function HomeReference({ vm }) {
             >
               1달 무료 체험 시작 (20회 제공)
             </button>
-            <button
+            {!isAndroidWebView && <button
               type="button"
               className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm sm:text-base font-extrabold transition-all"
               onClick={vm.openInquiry}
             >
               단체 도입 문의
-            </button>
+            </button>}
           </div>
         </div>
       </section>
@@ -1914,9 +1915,9 @@ export default function HomeReference({ vm }) {
               >
                 개인 로그인
               </button>
-              <a href="#pricing" className="hover:text-primary">
+              {!isAndroidWebView && <a href="#pricing" className="hover:text-primary">
                 이용 요금
-              </a>
+              </a>}
               <a href="/terms" className="hover:text-primary">
                 서비스이용약관
               </a>

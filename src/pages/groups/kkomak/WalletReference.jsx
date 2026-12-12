@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 // Markup copied from docs/design_improve/내꼬막 개편안.html; sample data/actions bound below.
+import { isAndroidWebView } from "@/utils/android-webview";
 import { Link } from 'react-router-dom';
 import MobileCollapsibleInfo from '@/components/MobileCollapsibleInfo';
 import WalletIcon from './WalletIcon';
@@ -40,11 +41,12 @@ return <main className="MuiBox-root css-1rylx60 max-w-[1280px] w-full mx-auto px
 
                         
                         <div className="MuiTypography-root MuiTypography-body2 css-zglo0v flex flex-wrap items-center gap-2 shrink-0">
-                            <Link to="/profile#plan" data-discover="true" className="px-4 py-2.5 rounded-xl bg-[#f4f6f8] hover:bg-primary-soft hover:text-primary text-[#121314] text-xs font-extrabold flex items-center gap-1.5 border border-[#e6eaee] transition-colors">
+                            {!isAndroidWebView && <><Link to="/profile#plan" data-discover="true" className="px-4 py-2.5 rounded-xl bg-[#f4f6f8] hover:bg-primary-soft hover:text-primary text-[#121314] text-xs font-extrabold flex items-center gap-1.5 border border-[#e6eaee] transition-colors">
                                 <WalletIcon name="credit-card" className="w-3.5 h-3.5 text-primary" />
                                 <span >구독 관리</span>
                             </Link>
-                            <span className="text-[#d1d6db] hidden sm:inline">·</span>
+                            <span className="text-[#d1d6db] hidden sm:inline">·</span></>}
+                            {isAndroidWebView && <span>꼬막은 보조개 웹사이트에서 충전할 수 있어요.</span>}
                             <Link to="/payment-history" data-discover="true" className="px-4 py-2.5 rounded-xl bg-[#f4f6f8] hover:bg-sub-soft hover:text-sub text-[#121314] text-xs font-extrabold flex items-center gap-1.5 border border-[#e6eaee] transition-colors">
                                 <WalletIcon name="receipt" className="w-3.5 h-3.5 text-sub" />
                                 <span >결제·환불 내역</span>

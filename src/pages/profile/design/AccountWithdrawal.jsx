@@ -1,10 +1,11 @@
 /* eslint-disable react/prop-types */
+import { isAndroidWebView } from "@/utils/android-webview";
 import ProfileIcon from './ProfileIcon';
 
 export function AccountWithdrawal({onWithdraw, onBilling}) {
   return <section className="ns-card profile-account-section profile-withdrawal">
     <header className="profile-account-heading"><span className="profile-account-icon profile-account-icon-danger"><ProfileIcon name="shield-alert"/></span><div><h2>회원 탈퇴</h2><p>계정 이용 종료 전에 구독 상태와 보관 중인 자료를 확인해 주세요.</p></div></header>
-    <div className="profile-withdrawal-content"><div className="profile-account-note profile-account-note-neutral"><ProfileIcon name="credit-card"/><div><strong>구독만 종료하고 싶으신가요?</strong><p>구독 관리에서 자동 갱신을 해지할 수 있습니다. 계정을 유지하려면 구독 해지를 이용해 주세요.</p></div><button type="button" className="profile-account-button profile-account-secondary" onClick={onBilling}>구독 관리</button></div>
+    <div className="profile-withdrawal-content">{!isAndroidWebView && <div className="profile-account-note profile-account-note-neutral"><ProfileIcon name="credit-card"/><div><strong>구독만 종료하고 싶으신가요?</strong><p>구독 관리에서 자동 갱신을 해지할 수 있습니다. 계정을 유지하려면 구독 해지를 이용해 주세요.</p></div><button type="button" className="profile-account-button profile-account-secondary" onClick={onBilling}>구독 관리</button></div>}
     <div className="profile-withdrawal-action"><p className="profile-account-description">회원 탈퇴 시 계정이 즉시 닫히고 자동 갱신이 중단됩니다. 업로드 원본·보고서·공유 이미지 등 자료는 파기되며 복구할 수 없습니다.</p><button type="button" className="profile-account-button profile-account-danger-outline" onClick={onWithdraw}>회원 탈퇴</button></div></div>
   </section>;
 }

@@ -1,3 +1,4 @@
+import { isAndroidWebView } from "@/utils/android-webview";
 import { Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { RootTelemetryLayout } from "../components/AnalyticsTracker";
@@ -127,7 +128,7 @@ const router = createBrowserRouter([
   { path: "/board/posts/:postId", element: <LazyPage><BoardPostPage /></LazyPage> },
   { path: "/terms", element: <LazyPage><PolicyPage key="terms" kind="terms" /></LazyPage> },
   { path: "/privacy", element: <LazyPage><PolicyPage key="privacy" kind="privacy" /></LazyPage> },
-  { path: "/signup/group", element: <LazyPage><GroupSignupPage /></LazyPage> },
+  { path: "/signup/group", element: isAndroidWebView ? <Navigate to="/login?method=group" replace /> : <LazyPage><GroupSignupPage /></LazyPage> },
   { path: "/group/change-password", element: <LazyPage><GroupPasswordPage /></LazyPage> },
   { path: "/group/password-reset", element: <LazyPage><GroupPasswordPage /></LazyPage> },
   {
@@ -178,8 +179,8 @@ const router = createBrowserRouter([
             path: "/profile",
             element: <LazyPage><ProfilePage /></LazyPage>,
           },
-          { path: "/plans", element: <LazyPage><PlanGuidePage /></LazyPage> },
-          { path: "/payment-methods", element: <LazyPage><PaymentMethodsPage /></LazyPage> },
+          { path: "/plans", element: isAndroidWebView ? <Navigate to="/my-coins" replace /> : <LazyPage><PlanGuidePage /></LazyPage> },
+          { path: "/payment-methods", element: isAndroidWebView ? <Navigate to="/my-coins" replace /> : <LazyPage><PaymentMethodsPage /></LazyPage> },
           { path: "/payment-history", element: <LazyPage><PaymentHistoryPage /></LazyPage> },
           {
             path: "/proposals",

@@ -1,3 +1,4 @@
+import { isAndroidWebView } from "@/utils/android-webview";
 import { Alert, Box, Button, Chip, CircularProgress, Container, Divider, Paper, Stack, Tab, Tabs, TextField, Typography } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import { useCallback, useEffect, useState } from "react";
@@ -32,7 +33,7 @@ function LoginPage() {
   const error = searchParams.get("error");
   const requestedMethod = searchParams.get("method");
   const planParam = searchParams.get("plan");
-  const requestedPlan = isSignupPlan(planParam) ? planParam : "FREE";
+  const requestedPlan = !isAndroidWebView && isSignupPlan(planParam) ? planParam : "FREE";
   const showPlanNotice = isSignupPlan(planParam);
   const [loginMethod, setLoginMethod] = useState(() => error
     ? "personal"
@@ -181,7 +182,7 @@ function LoginPage() {
                 <Box role="tabpanel" id="login-panel-group" aria-labelledby="login-tab-group"><GroupLoginForm /></Box>
               ) : (
                 <Stack role="tabpanel" id="login-panel-personal" aria-labelledby="login-tab-personal" spacing={1.5}>
-              <Button component={Link} to="/signup/group" variant="outlined">단체 가입 신청 / 신청 현황</Button>
+              {!isAndroidWebView && <Button component={Link} to="/signup/group" variant="outlined">단체 가입 신청 / 신청 현황</Button>}
               {showPlanNotice && (
                 <Alert severity={requestedPlan === "FREE" ? "success" : "info"}>
                   {requestedPlan === "FREE"

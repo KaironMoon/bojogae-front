@@ -1,3 +1,4 @@
+import { isAndroidWebView } from "@/utils/android-webview";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "@/services/api-caller";
 import { Alert, Box, CircularProgress, Dialog } from "@mui/material";
@@ -143,7 +144,7 @@ function ProfilePage() {
   },[profile.affiliation]);
   useEffect(() => {
     const params=new URLSearchParams(location.search);
-    if (['paymentReturn','billingReturn','signupPlan','mobilpayIssue'].some(key => params.has(key))) setModal('billing');
+    if (!isAndroidWebView && ['paymentReturn','billingReturn','signupPlan','mobilpayIssue'].some(key => params.has(key))) setModal('billing');
   },[location.search]);
 
   const updateField = (field) => (event) => {

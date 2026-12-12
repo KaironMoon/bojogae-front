@@ -1,3 +1,4 @@
+import { isAndroidWebView } from "@/utils/android-webview";
 import {
   Alert,
   Box,
@@ -416,7 +417,7 @@ export default function GroupsPage() {
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                 {admin && !closed && <Button size="small" variant="outlined" disabled={busy} onClick={() => open("monthly")}>월 지급량 설정</Button>}
                 {admin && !closed && <Button size="small" variant="outlined" disabled={busy} onClick={() => open("members-limit")}>인원 제한 설정</Button>}
-                {!admin && <Button size="small" variant="outlined" disabled={busy} onClick={() => open("purchase")}>추가 꼬막 구매 요청</Button>}
+                {!admin && !isAndroidWebView && <Button size="small" variant="outlined" disabled={busy} onClick={() => open("purchase")}>추가 꼬막 구매 요청</Button>}
               </Stack>
             </Stack>
           </Paper>
