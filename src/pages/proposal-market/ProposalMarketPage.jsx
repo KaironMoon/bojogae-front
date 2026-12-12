@@ -1238,6 +1238,17 @@ function CaregiverFullsetComparison({
                   />
                   <Typography variant="subtitle1" fontWeight={850}>{item.insurer_name}</Typography>
                   <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
+                  {item.sample_age_min != null && item.sample_age_max != null && (
+                    <Chip
+                      size="small"
+                      label={
+                        item.sample_age_min === item.sample_age_max
+                          ? `표본 ${item.sample_age_min}세`
+                          : `표본 ${item.sample_age_min}~${item.sample_age_max}세`
+                      }
+                      variant="outlined"
+                    />
+                  )}
                   {showUwBadge && item.uw_verdict?.short_badge && (
                     <Chip
                       size="small"
@@ -1466,6 +1477,9 @@ function RiderComparisonList({ bench, sortMode = "price", onChangeSort, showHigh
                     {" · "}보통 가입 {formatKrw(item.median_coverage_amount_krw)}
                     {item.max_coverage_amount_krw != null ? ` · 최대 가입 ${formatKrw(item.max_coverage_amount_krw)}` : ""}
                     {" · "}{item.sample_count}건 비교
+                    {item.sample_age_min != null && item.sample_age_max != null
+                      ? ` · 표본 ${item.sample_age_min === item.sample_age_max ? `${item.sample_age_min}세` : `${item.sample_age_min}~${item.sample_age_max}세`}`
+                      : ""}
                   </Typography>
                   {hasSamples && (
                     <Button
@@ -1526,6 +1540,9 @@ function RiderComparisonList({ bench, sortMode = "price", onChangeSort, showHigh
                     보통 가입 {formatKrw(item.median_coverage_amount_krw)}
                     {item.max_coverage_amount_krw != null ? ` · 최대 ${formatKrw(item.max_coverage_amount_krw)}` : ""}
                     {item.median_unit_premium_per_10m != null ? ` · 참고 월 ${formatKrw(item.median_unit_premium_per_10m)}` : ""}
+                    {item.sample_age_min != null && item.sample_age_max != null
+                      ? ` · 표본 ${item.sample_age_min === item.sample_age_max ? `${item.sample_age_min}세` : `${item.sample_age_min}~${item.sample_age_max}세`}`
+                      : ""}
                   </Typography>
                   {(item.structural_features?.length > 0 || item.comparison_note || repNames.length > 0) && (
                     <Box sx={{ mt: 0.75 }}>
@@ -2699,16 +2716,16 @@ export default function ProposalMarketPage() {
             <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
               <FormControl size="small" sx={{ minWidth: 120 }}>
                 <InputLabel>집계 기간</InputLabel>
-                <Select label="집계 기간" value={windowDays} onChange={(e) => setWindowDays(Number(e.target.value))}>
+                <Select label="집계 기간" value={windowDays} onChange={(e) => setWindowDays(Number(e.target.value))} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value={7}>최근 7일</MenuItem>
                   <MenuItem value={30}>최근 30일</MenuItem>
                   <MenuItem value={90}>최근 90일</MenuItem>
                 </Select>
               </FormControl>
-              <FormControl size="small" sx={{ minWidth: 130 }}>
+              <FormControl size="small" sx={{ minWidth: 150 }}>
                 <InputLabel>연령대</InputLabel>
-                <Select label="연령대" value={ageBand} onChange={(e) => setAgeBand(e.target.value)}>
-                  <MenuItem value="ALL">전체 연령</MenuItem>
+                <Select label="연령대" value={ageBand} onChange={(e) => setAgeBand(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
+                  <MenuItem value="ALL">전체 성인 (20세+)</MenuItem>
                   {(taxonomy?.age_bands || []).map((item) => (
                     <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
                   ))}
@@ -2716,7 +2733,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 110 }}>
                 <InputLabel>성별</InputLabel>
-                <Select label="성별" value={gender} onChange={(e) => setGender(e.target.value)}>
+                <Select label="성별" value={gender} onChange={(e) => setGender(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value="ALL">전체</MenuItem>
                   <MenuItem value="M">남성</MenuItem>
                   <MenuItem value="F">여성</MenuItem>
@@ -2724,7 +2741,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 150 }}>
                 <InputLabel>심사유형</InputLabel>
-                <Select label="심사유형" value={underwritingType} onChange={(e) => setUnderwritingType(e.target.value)}>
+                <Select label="심사유형" value={underwritingType} onChange={(e) => setUnderwritingType(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value="ALL">전체 심사</MenuItem>
                   {(taxonomy?.underwriting_types || []).map((item) => (
                     <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
@@ -2747,10 +2764,10 @@ export default function ProposalMarketPage() {
             <>
               <Box>
                 <Typography variant="subtitle1" fontWeight={850} sx={{ mb: 0.5 }}>
-                  요즘 현장 주력 6대 테마별 강세 보험사
+                  요즘 현장 주력 8대 테마별 강세 보험사
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                  제안서 전체 보험료가 아니라 해당 보장(비통치·순통치·간병인 등) 특약만 합산한 금액이며, 성별을 고르지 않아도 남·여 시세가 자동으로 구분되어 표시됩니다.
+                  제안서별 가입금액 차이에 따른 왜곡을 없애기 위해 비갱신·표준 가입금액 기준(예: 비통치 1억·일반암 1천만·간병 15만)으로 환산한 시세이며, 성별 미선택 시 남·여 시세가 자동 구분됩니다.
                 </Typography>
                 <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" }, gap: 1.75 }}>
                   {(trends?.theme_briefings || []).map((b) => {
@@ -2761,9 +2778,14 @@ export default function ProposalMarketPage() {
                     return (
                       <Paper key={b.theme_code} variant="outlined" sx={{ p: 2, borderRadius: 3, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                         <Box>
-                          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
+                          <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.75} sx={{ mb: 0.75 }}>
                             <Typography fontWeight={850} variant="subtitle1">{b.label}</Typography>
-                            <Chip size="small" label={`설계 ${b.snapshot_count}건`} color="primary" variant="outlined" />
+                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap alignItems="center">
+                              {b.briefing_price_basis_label && (
+                                <Chip size="small" label={b.briefing_price_basis_label} variant="outlined" />
+                              )}
+                              <Chip size="small" label={`설계 ${b.snapshot_count}건`} color="primary" variant="outlined" />
+                            </Stack>
                           </Stack>
                           <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
                             {b.description}
@@ -2784,7 +2806,7 @@ export default function ProposalMarketPage() {
                                       {showSplit
                                         ? `남 ${formatRoughMan(ins.male_median_theme_premium)} · 여 ${formatRoughMan(ins.female_median_theme_premium)}`
                                         : insMed != null
-                                          ? `해당 담보 월 ${formatKrw(insMed)}`
+                                          ? (b.is_unit_normalized ? `기준 월 ${formatKrw(insMed)}` : `해당 담보 월 ${formatKrw(insMed)}`)
                                           : "-"}
                                     </Typography>
                                   </Stack>
@@ -2799,7 +2821,7 @@ export default function ProposalMarketPage() {
                         </Box>
                         <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ pt: 1.25, borderTop: "1px solid", borderColor: "divider" }}>
                           <Typography variant="caption" color="text.secondary">
-                            관련 특약 합산:{" "}
+                            {b.briefing_price_basis_label ? `${b.briefing_price_basis_label} 시세:` : "관련 특약 합산:"}{" "}
                             {hasOverallGenderSplit ? (
                               <b>남 {formatKrw(b.male_median_theme_premium)} · 여 {formatKrw(b.female_median_theme_premium)}</b>
                             ) : (
