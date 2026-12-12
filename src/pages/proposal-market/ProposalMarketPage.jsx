@@ -239,37 +239,56 @@ const UW_VERDICT_COLOR = {
   DECLINE_RISK: "error",
 };
 
+const OPAQUE_MENU_PROPS = {
+  PaperProps: {
+    sx: {
+      bgcolor: "background.paper",
+      backgroundImage: "none",
+      opacity: 1,
+      boxShadow: 6,
+    },
+  },
+};
+
 const THEME_FEATURE_TAG_MAP = {
   CAREGIVER: [
-    "CAREGIVER_STEP_UP",
-    "YOYANG_INCLUDED",
-    "YOYANG_EXCLUDED",
-    "FAMILY_CAREGIVER_ALLOWED",
-    "PAYBACK",
+    "CARE_STEP_UP",
+    "CARE_NURSING_HOSP",
+    "CARE_NURSING_EXCL",
+    "CARE_FAMILY_ALLOWED",
+    "CARE_PAYBACK",
     "NO_EXEMPT_REDUCE",
-    "PREMIUM_WAIVER",
+    "WAIVER_INCLUDED",
   ],
   CANCER_NON_REIMBURSED_TX: [
-    "ANNUAL_RESET_MATURITY",
-    "TERM_LIMIT_5_10Y",
-    "PREMIUM_WAIVER",
+    "CANCER_MATURITY_RESET",
+    "CANCER_TERM_LIMITED",
+    "WAIVER_INCLUDED",
     "NO_EXEMPT_REDUCE",
-    "NO_CLAIM_CONVERSION",
+    "NO_ACCIDENT_CONV",
   ],
   CIRCULATORY_TX: [
-    "ANNUAL_RESET_MATURITY",
-    "TERM_LIMIT_5_10Y",
-    "PREMIUM_WAIVER",
+    "CIRC_BROAD_ALL",
+    "CIRC_2MAJOR_ONLY",
+    "CANCER_MATURITY_RESET",
+    "CANCER_TERM_LIMITED",
+    "WAIVER_INCLUDED",
     "NO_EXEMPT_REDUCE",
-    "NO_CLAIM_CONVERSION",
   ],
-  CANCER_DIAG_SET: ["PREMIUM_WAIVER", "NO_EXEMPT_REDUCE", "NO_CLAIM_CONVERSION", "PAYBACK"],
-  CANCER_INTEGRATED_TX: ["PREMIUM_WAIVER", "NO_EXEMPT_REDUCE", "NO_CLAIM_CONVERSION", "PAYBACK"],
-  BRAIN_HEART_DIAG: ["PREMIUM_WAIVER", "NO_EXEMPT_REDUCE", "NO_CLAIM_CONVERSION", "PAYBACK"],
-  SURGERY: ["PREMIUM_WAIVER", "NO_EXEMPT_REDUCE", "NO_CLAIM_CONVERSION", "PAYBACK"],
-  DEMENTIA_LTC: ["PREMIUM_WAIVER", "NO_EXEMPT_REDUCE", "NO_CLAIM_CONVERSION", "PAYBACK"],
-  WOMEN: ["PREMIUM_WAIVER", "NO_EXEMPT_REDUCE", "NO_CLAIM_CONVERSION", "PAYBACK"],
-  FETAL_CHILD: ["PREMIUM_WAIVER", "NO_EXEMPT_REDUCE", "NO_CLAIM_CONVERSION", "PAYBACK"],
+  DRIVER_LIABILITY: [
+    "DRIVER_LAWYER_IN_KIND",
+    "DRIVER_POLICE_INV",
+    "DRIVER_NON_BOARDING",
+    "DRIVER_6W_INCL",
+    "WAIVER_INCLUDED",
+  ],
+  CANCER_DIAG_SET: ["WAIVER_INCLUDED", "NO_EXEMPT_REDUCE", "NO_ACCIDENT_CONV", "CARE_PAYBACK"],
+  CANCER_INTEGRATED_TX: ["WAIVER_INCLUDED", "NO_EXEMPT_REDUCE", "NO_ACCIDENT_CONV", "CARE_PAYBACK"],
+  BRAIN_HEART_DIAG: ["WAIVER_INCLUDED", "NO_EXEMPT_REDUCE", "NO_ACCIDENT_CONV", "CARE_PAYBACK"],
+  SURGERY: ["SURG_EVERY_TIME", "SURG_ONCE_PER_YEAR", "WAIVER_INCLUDED", "NO_EXEMPT_REDUCE"],
+  DEMENTIA_LTC: ["LTC_COGNITIVE_INCL", "WAIVER_INCLUDED", "NO_EXEMPT_REDUCE", "CARE_PAYBACK"],
+  WOMEN: ["WAIVER_INCLUDED", "NO_EXEMPT_REDUCE", "NO_ACCIDENT_CONV", "CARE_PAYBACK"],
+  FETAL_CHILD: ["WAIVER_INCLUDED", "NO_EXEMPT_REDUCE", "NO_ACCIDENT_CONV", "CARE_PAYBACK"],
 };
 
 const SEVERITY_ACCENT = {
@@ -569,10 +588,514 @@ function MetricTile({ label, subLabel, value, subValue, highlight = false, highl
   );
 }
 
-function CaregiverFullsetComparison({ data, showUwBadge = true }) {
+function _itemRowId(item, isFullset) {
+  if (!item) return "";
+  if (isFullset) return item.insurer_name || "";
+  return `${item.insurer_name || ""}-${item.product_name || ""}-${item.underwriting_type || ""}-${item.refund_type || ""}`;
+}
+
+const _UW_TIER_RANK = {
+  STANDARD: 0,
+  "3.10.5": 1,
+  "3.8.5": 2,
+  "3.5.5": 3,
+  "3.3.5": 4,
+  "3.2.5": 5,
+  "3.1.5": 6,
+  "3.0.5": 7,
+  ULTRA_SIMPLE: 8,
+  OTHER_SIMPLE: 9,
+};
+
+const _UW_VERDICT_FALLBACK_RANK = {
+  PRIORITY_ACCEPT: 0,
+  CONDITIONAL_DOCS: 1,
+  EXCLUSION_COMPARE: 2,
+  STANDARD_PASS: 2,
+  WAIT_OR_DOWNGRADE: 3,
+  DECLINE_RISK: 4,
+};
+
+function _uwPriorityRank(item) {
+  const raw = item?.uw_verdict?.priority_rank;
+  if (raw !== null && raw !== undefined && Number.isFinite(Number(raw))) {
+    return Number(raw);
+  }
+  const verdict = item?.uw_verdict?.verdict;
+  return _UW_VERDICT_FALLBACK_RANK[verdict] ?? 2;
+}
+
+function _uwTierRank(item) {
+  const raw = item?.uw_verdict?.best_tier_rank;
+  if (raw !== null && raw !== undefined && Number.isFinite(Number(raw))) {
+    return Number(raw);
+  }
+  const code = item?.uw_verdict?.best_tier_code;
+  return code && _UW_TIER_RANK[code] !== undefined ? _UW_TIER_RANK[code] : 99;
+}
+
+function _getItemPriceValue(item, isFullset, comparisonMode) {
+  if (!item) return null;
+  if (isFullset) return item.median_bundle_premium_krw ?? null;
+  if (comparisonMode === "REFUND_RATE") {
+    const r = item.refund_rates?.rate_10y;
+    return r != null ? -Number(r) : (item.median_monthly_premium ?? null);
+  }
+  return item.standard_bundle_premium ?? item.median_theme_premium_krw ?? item.median_monthly_premium ?? null;
+}
+
+function _getItemCoverageValue(item, isFullset, comparisonMode, productCategory) {
+  if (!item) return 0;
+  if (isFullset) {
+    return (
+      item.max_general_payout_krw
+      || ((item.max_general_daily_krw || 0) * (item.max_coverage_days || 180))
+      || 0
+    );
+  }
+  if (comparisonMode === "REFUND_RATE") {
+    return item.refund_rates?.rate_20y ?? item.refund_rates?.rate_10y ?? 0;
+  }
+  let base = item.max_theme_coverage_krw ?? item.median_theme_coverage_krw ?? 0;
+  if (!base && item.matrix_values) {
+    base = Object.values(item.matrix_values).reduce(
+      (acc, mv) => Math.max(acc, Number(mv?.max_coverage_krw || mv?.median_coverage_krw || 0)),
+      0,
+    );
+  }
+  if (productCategory === "DRIVER_LIABILITY") {
+    const statusBonus = item.driver_lawyer_summary?.in_kind_status === "PROVIDED"
+      ? 2_000_000
+      : item.driver_lawyer_summary?.in_kind_status === "SELECTABLE"
+        ? 1_000_000
+        : 0;
+    return base + statusBonus;
+  }
+  return base;
+}
+
+function computeComparisonRankings(
+  items,
+  {
+    isFullset = false,
+    comparisonMode = "RIDER_SET",
+    productCategory = "",
+    hasMedicalHistories = false,
+    uwGuidance = null,
+  } = {},
+) {
+  const list = items || [];
+  const emptyUwAdvantage = {
+    isDifferentiated: false,
+    isAllSame: true,
+    primaryWinner: null,
+    tiedWinners: [],
+    tiedWinnerIds: new Set(),
+    externalTopUw: uwGuidance?.top_uw_insurers?.[0] || null,
+    sharedBadge: uwGuidance?.baseline_best_tier_label || "일반 심사 기준",
+  };
+  if (!list.length) {
+    return {
+      priorityWinner: null,
+      priceWinner: null,
+      coverageWinner: null,
+      valueWinner: null,
+      uwAdvantage: emptyUwAdvantage,
+      priorityScoreMap: new Map(),
+      valueScoreMap: new Map(),
+      isFullset,
+      comparisonMode,
+      productCategory,
+    };
+  }
+
+  // UW advantage analysis across candidates + guidance
+  const uwPairs = list.map((x) => `${_uwPriorityRank(x)}:${_uwTierRank(x)}`);
+  const hasCandidateUwDiff = Boolean(
+    hasMedicalHistories
+    && (new Set(uwPairs).size > 1 || list.some((x) => _uwPriorityRank(x) <= 1 || _uwPriorityRank(x) >= 4)),
+  );
+  const nonDeclined = list.filter((x) => _uwPriorityRank(x) < 4);
+  const uwPool = nonDeclined.length ? nonDeclined : list;
+  const bestPr = Math.min(...uwPool.map((x) => _uwPriorityRank(x)));
+  const bestAtPr = uwPool.filter((x) => _uwPriorityRank(x) === bestPr);
+  const bestTr = Math.min(...bestAtPr.map((x) => _uwTierRank(x)));
+  const tiedWinners = [...bestAtPr.filter((x) => _uwTierRank(x) === bestTr)].sort((a, b) => {
+    if ((b.quote_count || 0) !== (a.quote_count || 0)) return (b.quote_count || 0) - (a.quote_count || 0);
+    const pa = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+    const pb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+    return pa - pb;
+  });
+  const tiedWinnerIds = new Set(tiedWinners.map((x) => _itemRowId(x, isFullset)));
+
+  const candidateTopExt = uwGuidance?.top_uw_insurers?.[0] || null;
+  let externalTopUw = null;
+  if (hasMedicalHistories && candidateTopExt) {
+    const extPr = Number.isFinite(Number(candidateTopExt.priority_rank)) ? Number(candidateTopExt.priority_rank) : 99;
+    const extTr = Number.isFinite(Number(candidateTopExt.best_tier_rank)) ? Number(candidateTopExt.best_tier_rank) : 99;
+    if (extPr < bestPr || (extPr === bestPr && extTr < bestTr)) {
+      externalTopUw = candidateTopExt;
+    }
+  }
+  const uwAdvantage = {
+    isDifferentiated: Boolean(hasMedicalHistories && (hasCandidateUwDiff || externalTopUw)),
+    isAllSame: Boolean(hasMedicalHistories && !hasCandidateUwDiff && !externalTopUw),
+    hasCandidateUwDiff,
+    primaryWinner: tiedWinners[0] || null,
+    tiedWinners,
+    tiedWinnerIds,
+    externalTopUw,
+    sharedBadge: list.find((x) => x.uw_verdict?.short_badge)?.uw_verdict?.short_badge
+      || uwGuidance?.baseline_best_tier_label
+      || "일반 심사 기준",
+  };
+
+  // Price winner
+  const priced = list.filter((x) => _getItemPriceValue(x, isFullset, comparisonMode) != null);
+  const nonDeclinedPriced = nonDeclined.filter((x) => _getItemPriceValue(x, isFullset, comparisonMode) != null);
+  const pricePool = nonDeclinedPriced.length ? nonDeclinedPriced : priced;
+  const priceWinner = [...pricePool].sort((a, b) => {
+    const pa = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+    const pb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+    if (pa !== pb) return pa - pb;
+    return (b.quote_count || 0) - (a.quote_count || 0);
+  })[0] || list[0];
+
+  // Coverage winner
+  const coverageWinner = [...uwPool].sort((a, b) => {
+    const ca = _getItemCoverageValue(a, isFullset, comparisonMode, productCategory);
+    const cb = _getItemCoverageValue(b, isFullset, comparisonMode, productCategory);
+    if (cb !== ca) return cb - ca;
+    return (b.quote_count || 0) - (a.quote_count || 0);
+  })[0] || list[0];
+
+  // Value (가성비) score & Priority (우선 의뢰) score
+  const priceValues = priced.map((x) => _getItemPriceValue(x, isFullset, comparisonMode));
+  const minP = priceValues.length ? Math.min(...priceValues) : 0;
+  const maxP = priceValues.length ? Math.max(...priceValues) : 0;
+  const covValues = list.map((x) => _getItemCoverageValue(x, isFullset, comparisonMode, productCategory));
+  const minC = covValues.length ? Math.min(...covValues) : 0;
+  const maxC = covValues.length ? Math.max(...covValues) : 0;
+
+  const valueScoreMap = new Map();
+  const priorityScoreMap = new Map();
+  list.forEach((x) => {
+    const id = _itemRowId(x, isFullset);
+    const p = _getItemPriceValue(x, isFullset, comparisonMode);
+    const c = _getItemCoverageValue(x, isFullset, comparisonMode, productCategory);
+    const pScore = p == null ? 0.25 : maxP === minP ? 0.5 : (maxP - p) / (maxP - minP);
+    const cScore = maxC === minC ? 0.5 : (c - minC) / (maxC - minC);
+    const pr = _uwPriorityRank(x);
+    const tr = _uwTierRank(x);
+    const uwValueAdj = pr === 0 ? 0.14 : pr === 1 ? 0.08 : pr === 3 ? -0.15 : pr >= 4 ? -0.55 : 0;
+    const sampleBonus = Math.min(0.08, (x.quote_count || 0) * 0.01);
+    const vScore = pScore * 0.52 + cScore * 0.48 + uwValueAdj + sampleBonus;
+    valueScoreMap.set(id, vScore);
+
+    const uwPriBonus = pr === 0
+      ? 0.45
+      : pr === 1
+        ? 0.30
+        : pr === 2
+          ? 0.05
+          : pr === 3
+            ? -0.25
+            : -1.0;
+    const tierBonus = tr < 99 ? (9 - Math.min(9, tr)) * 0.025 : 0;
+    const priSampleBonus = Math.min(0.15, (x.quote_count || 0) * 0.02);
+    priorityScoreMap.set(id, uwPriBonus + tierBonus + vScore * 0.45 + priSampleBonus);
+  });
+
+  const valueWinner = [...list].sort(
+    (a, b) => (valueScoreMap.get(_itemRowId(b, isFullset)) || 0) - (valueScoreMap.get(_itemRowId(a, isFullset)) || 0),
+  )[0] || list[0];
+
+  const priorityWinner = [...uwPool].sort(
+    (a, b) => (priorityScoreMap.get(_itemRowId(b, isFullset)) || 0) - (priorityScoreMap.get(_itemRowId(a, isFullset)) || 0),
+  )[0] || list[0];
+
+  return {
+    priorityWinner,
+    priceWinner,
+    coverageWinner,
+    valueWinner,
+    uwAdvantage,
+    priorityScoreMap,
+    valueScoreMap,
+    isFullset,
+    comparisonMode,
+    productCategory,
+  };
+}
+
+function sortComparisonItems(items, sortMode, rankings) {
+  const list = [...(items || [])];
+  if (!list.length) return list;
+  const isFullset = Boolean(rankings?.isFullset);
+  const comparisonMode = rankings?.comparisonMode || "RIDER_SET";
+  const productCategory = rankings?.productCategory || "";
+
+  if (sortMode === "uw_advantage") {
+    return list.sort((a, b) => {
+      const pa = _uwPriorityRank(a);
+      const pb = _uwPriorityRank(b);
+      if (pa !== pb) return pa - pb;
+      const ta = _uwTierRank(a);
+      const tb = _uwTierRank(b);
+      if (ta !== tb) return ta - tb;
+      if ((b.quote_count || 0) !== (a.quote_count || 0)) return (b.quote_count || 0) - (a.quote_count || 0);
+      const pra = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+      const prb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+      return pra - prb;
+    });
+  }
+  if (sortMode === "uw") {
+    const pMap = rankings?.priorityScoreMap;
+    return list.sort(
+      (a, b) =>
+        (pMap?.get(_itemRowId(b, isFullset)) || 0)
+        - (pMap?.get(_itemRowId(a, isFullset)) || 0),
+    );
+  }
+  if (sortMode === "price") {
+    return list.sort((a, b) => {
+      const pa = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+      const pb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+      if (pa !== pb) return pa - pb;
+      return (b.quote_count || 0) - (a.quote_count || 0);
+    });
+  }
+  if (sortMode === "coverage") {
+    return list.sort((a, b) => {
+      const ca = _getItemCoverageValue(a, isFullset, comparisonMode, productCategory);
+      const cb = _getItemCoverageValue(b, isFullset, comparisonMode, productCategory);
+      if (cb !== ca) return cb - ca;
+      const pa = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+      const pb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+      return pa - pb;
+    });
+  }
+  if (sortMode === "value") {
+    const scoreMap = rankings?.valueScoreMap;
+    return list.sort(
+      (a, b) =>
+        (scoreMap?.get(_itemRowId(b, isFullset)) || 0)
+        - (scoreMap?.get(_itemRowId(a, isFullset)) || 0),
+    );
+  }
+  return list;
+}
+
+function FourAxisHighlightStrip({
+  rankings,
+  activeSort,
+  onSelectSort,
+  showUwAdvantageAxis = false,
+  showPriorityAxis = true,
+  isFullset = false,
+  comparisonMode = "RIDER_SET",
+}) {
+  if (!rankings) return null;
+  const formatPriceMetric = (item) => {
+    if (!item) return "-";
+    if (comparisonMode === "REFUND_RATE" && !isFullset) {
+      return item.refund_rates?.rate_10y != null ? `10년 ${item.refund_rates.rate_10y}%` : formatKrw(item.median_monthly_premium);
+    }
+    const p = _getItemPriceValue(item, isFullset, comparisonMode);
+    return p != null ? `월 ${formatKrw(p)}` : "-";
+  };
+  const formatCovMetric = (item) => {
+    if (!item) return "-";
+    if (isFullset) {
+      return item.max_general_payout_krw != null ? `최대 ${formatRoughMan(item.max_general_payout_krw)}` : "-";
+    }
+    if (comparisonMode === "REFUND_RATE") {
+      const r = item.refund_rates?.rate_20y ?? item.refund_rates?.rate_10y;
+      return r != null ? `환급 ${r}%` : formatKrw(item.max_theme_coverage_krw);
+    }
+    return item.max_theme_coverage_krw != null
+      ? `최대 ${formatRoughMan(item.max_theme_coverage_krw)}`
+      : formatPriceMetric(item);
+  };
+
+  const cards = [];
+  if (showUwAdvantageAxis) {
+    const adv = rankings.uwAdvantage || {};
+    const w = adv.primaryWinner;
+    const tiedCount = adv.tiedWinners?.length || 0;
+    if (adv.isAllSame) {
+      cards.push({
+        key: "uw_advantage",
+        title: "인수조건 우위",
+        insurer: "전 보험사 동일",
+        metric: adv.sharedBadge || "일반 심사 기준",
+        sub: "질병 예외지침 차등 없음 · 가격/담보 비교",
+        palette: "info",
+        bg: "rgba(2, 136, 209, 0.05)",
+      });
+    } else if (!adv.hasCandidateUwDiff && adv.externalTopUw) {
+      const ext = adv.externalTopUw;
+      cards.push({
+        key: "uw_advantage",
+        title: "인수조건 우위",
+        insurer: ext.insurer_name || "-",
+        metric: ext.short_badge || "예외 통과 후보",
+        sub: "예외지침 최상 (현재 테마 설계표본 외)",
+        palette: "info",
+        bg: "rgba(2, 136, 209, 0.05)",
+      });
+    } else {
+      cards.push({
+        key: "uw_advantage",
+        title: "인수조건 우위",
+        insurer: w ? `${w.insurer_name}${tiedCount > 1 ? ` 외 ${tiedCount - 1}개사` : ""}` : "-",
+        metric: w?.uw_verdict?.short_badge || "인수 유리",
+        sub: w?.uw_verdict?.reason_summary || (w ? `${formatPriceMetric(w)} · ${w.quote_count ?? 0}건` : "-"),
+        palette: "info",
+        bg: "rgba(2, 136, 209, 0.05)",
+      });
+    }
+  }
+  if (showPriorityAxis) {
+    const w = rankings.priorityWinner;
+    cards.push({
+      key: "uw",
+      title: "우선 의뢰",
+      insurer: w?.insurer_name || "-",
+      metric: w?.uw_verdict?.short_badge || formatPriceMetric(w),
+      sub: w ? `${formatPriceMetric(w)} · ${w.quote_count ?? 0}건` : "데이터 확인 중",
+      palette: "secondary",
+      bg: "rgba(156, 39, 176, 0.04)",
+    });
+  }
+  {
+    const w = rankings.priceWinner;
+    cards.push({
+      key: "price",
+      title: "가격 우위",
+      insurer: w?.insurer_name || "-",
+      metric: formatPriceMetric(w),
+      sub: w
+        ? (isFullset
+          ? `일반 ${formatKrw(w.max_general_daily_krw)} · ${w.days_365_supported ? "365일" : "180일"} (${w.quote_count ?? 0}건)`
+          : `${formatCovMetric(w)} · ${w.quote_count ?? 0}건`)
+        : "-",
+      palette: "primary",
+      bg: "rgba(25, 118, 210, 0.04)",
+    });
+  }
+  {
+    const w = rankings.coverageWinner;
+    cards.push({
+      key: "coverage",
+      title: "담보 우위",
+      insurer: w?.insurer_name || "-",
+      metric: formatCovMetric(w),
+      sub: w
+        ? (isFullset
+          ? `일반 ${formatKrw(w.max_general_daily_krw)}×${w.max_coverage_days ?? 180}일 · 월 ${formatKrw(w.median_bundle_premium_krw)}`
+          : `${formatPriceMetric(w)} · ${w.quote_count ?? 0}건`)
+        : "-",
+      palette: "success",
+      bg: "rgba(46, 125, 50, 0.04)",
+    });
+  }
+  {
+    const w = rankings.valueWinner;
+    cards.push({
+      key: "value",
+      title: "가성비 우위",
+      insurer: w?.insurer_name || "-",
+      metric: formatPriceMetric(w),
+      sub: w ? `${formatCovMetric(w)} 균형 · ${w.quote_count ?? 0}건` : "-",
+      palette: "warning",
+      bg: "rgba(237, 108, 2, 0.05)",
+    });
+  }
+
+  return (
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: {
+          xs: "1fr",
+          sm: "repeat(2, minmax(0, 1fr))",
+          md: cards.length >= 5 ? "repeat(3, minmax(0, 1fr))" : `repeat(${cards.length}, minmax(0, 1fr))`,
+          lg: `repeat(${cards.length}, minmax(0, 1fr))`,
+        },
+        gap: 1.1,
+      }}
+    >
+      {cards.map((card) => {
+        const isSelected = activeSort === card.key;
+        return (
+          <Paper
+            key={card.key}
+            variant="outlined"
+            onClick={onSelectSort ? () => onSelectSort(card.key) : undefined}
+            sx={{
+              p: 1.35,
+              minWidth: 0,
+              borderRadius: 2.5,
+              borderColor: isSelected ? `${card.palette}.main` : "divider",
+              borderWidth: isSelected ? 2 : 1,
+              bgcolor: card.bg,
+              cursor: onSelectSort ? "pointer" : "default",
+              transition: "border-color 0.15s ease",
+            }}
+          >
+            <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={0.5}>
+              <Typography variant="caption" color={`${card.palette}.main`} fontWeight={850} noWrap>
+                {card.title}
+              </Typography>
+              {isSelected && (
+                <Chip size="small" label="정렬중" color={card.palette} sx={{ height: 18, fontSize: "0.65rem", fontWeight: 800 }} />
+              )}
+            </Stack>
+            <Stack direction="row" justifyContent="space-between" alignItems="baseline" spacing={0.5} sx={{ mt: 0.4, minWidth: 0 }}>
+              <Typography variant="subtitle1" fontWeight={850} noWrap sx={{ minWidth: 0 }}>
+                {card.insurer}
+              </Typography>
+              <Typography variant="subtitle2" fontWeight={850} color={`${card.palette}.main`} noWrap sx={{ flexShrink: 0 }}>
+                {card.metric}
+              </Typography>
+            </Stack>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+                mt: 0.35,
+                wordBreak: "keep-all",
+              }}
+            >
+              {card.sub}
+            </Typography>
+          </Paper>
+        );
+      })}
+    </Box>
+  );
+}
+
+function CaregiverFullsetComparison({
+  data,
+  showUwBadge = true,
+  sortMode = "price",
+  onChangeSort,
+  rankings: externalRankings,
+  showHighlightStrip = true,
+  showPriorityAxis = false,
+  hasMedicalHistories = false,
+}) {
   const [expandedInsurer, setExpandedInsurer] = useState({});
-  const items = data?.items || [];
-  if (!items.length) {
+  const rawItems = data?.items || [];
+  const pricedItems = rawItems.filter((x) => x.median_bundle_premium_krw != null);
+  const baseItems = pricedItems.length ? pricedItems : rawItems;
+  if (!baseItems.length) {
     return (
       <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
         선택한 조건의 간병인 풀세트 비교 데이터가 아직 없습니다.
@@ -581,81 +1104,45 @@ function CaregiverFullsetComparison({ data, showUwBadge = true }) {
   }
   const minSample = data?.min_ranking_sample ?? 3;
   const stableSample = data?.stable_ranking_sample ?? 10;
-  const cheapestItem = items.find((x) => x.insurer_name === data?.cheapest_insurer);
-  const bestBenefitItem = items.find((x) => x.insurer_name === data?.best_benefit_insurer);
+  const rankings = externalRankings || computeComparisonRankings(baseItems, {
+    isFullset: true,
+    comparisonMode: "FULLSET_MATRIX",
+    hasMedicalHistories,
+  });
+  const items = sortComparisonItems(baseItems, sortMode, rankings);
   const toggleRow = (ins) => setExpandedInsurer((curr) => ({ ...curr, [ins]: !curr[ins] }));
 
   return (
     <Stack spacing={1.75}>
-      {data?.comparison_guide && (
+      {showHighlightStrip && data?.comparison_guide && (
         <Alert severity="info" sx={{ py: 0.5, wordBreak: "keep-all" }}>
           {data.comparison_guide}
         </Alert>
       )}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" }, gap: 1.5 }}>
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 1.75,
-            borderRadius: 2.5,
-            borderColor: "primary.main",
-            bgcolor: "rgba(25, 118, 210, 0.04)",
-          }}
-        >
-          <Typography variant="caption" color="primary.main" fontWeight={800}>
-            가격이 가장 저렴한 회사 (풀세트 기준)
-          </Typography>
-          <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mt: 0.5 }}>
-            <Typography variant="h6" fontWeight={850}>
-              {cheapestItem?.insurer_name || "-"}
-            </Typography>
-            <Typography variant="subtitle1" fontWeight={850} color="primary.main" sx={{ whiteSpace: "nowrap" }}>
-              {cheapestItem?.median_bundle_premium_krw != null
-                ? `보통 월 ${formatKrw(cheapestItem.median_bundle_premium_krw)}`
-                : "-"}
-            </Typography>
-          </Stack>
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5, wordBreak: "keep-all" }}>
-            일반병원 최대 {formatKrw(cheapestItem?.max_general_daily_krw)} · 요양 {formatKrw(cheapestItem?.max_yoyang_daily_krw)} ·{" "}
-            {cheapestItem?.days_365_supported ? "365일 보장 가능" : "최대 180일"} ({cheapestItem?.quote_count ?? 0}건)
-          </Typography>
-        </Paper>
-
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 1.75,
-            borderRadius: 2.5,
-            borderColor: "success.main",
-            bgcolor: "rgba(46, 125, 50, 0.04)",
-          }}
-        >
-          <Typography variant="caption" color="success.main" fontWeight={800}>
-            최대 보장 혜택이 가장 큰 회사 (보장일수 · 한도 기준)
-          </Typography>
-          <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mt: 0.5 }}>
-            <Typography variant="h6" fontWeight={850}>
-              {bestBenefitItem?.insurer_name || "-"}
-            </Typography>
-            <Typography variant="subtitle1" fontWeight={850} color="success.main" sx={{ whiteSpace: "nowrap" }}>
-              {bestBenefitItem?.max_general_payout_krw != null
-                ? `최대 ${formatRoughMan(bestBenefitItem.max_general_payout_krw)}`
-                : "-"}
-            </Typography>
-          </Stack>
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5, wordBreak: "keep-all" }}>
-            일반병원 최대 {formatKrw(bestBenefitItem?.max_general_daily_krw)} × {bestBenefitItem?.max_coverage_days ?? 180}일 · 간호간병{" "}
-            {formatKrw(bestBenefitItem?.max_nursing_daily_krw)} · 풀세트 월{" "}
-            {formatKrw(bestBenefitItem?.median_bundle_premium_krw)} ({bestBenefitItem?.quote_count ?? 0}건)
-          </Typography>
-        </Paper>
-      </Box>
+      {showHighlightStrip && (
+        <FourAxisHighlightStrip
+          rankings={rankings}
+          activeSort={sortMode}
+          onSelectSort={onChangeSort}
+          showUwAdvantageAxis={hasMedicalHistories}
+          showPriorityAxis={showPriorityAxis}
+          isFullset
+          comparisonMode="FULLSET_MATRIX"
+        />
+      )}
 
       <Stack spacing={1.25}>
         {items.map((item, idx) => {
           const conf = sampleConfidenceChip(item.quote_count, minSample, stableSample);
-          const isCheapest = item.insurer_name === data?.cheapest_insurer;
-          const isBestBenefit = item.insurer_name === data?.best_benefit_insurer;
+          const isUwAdvWinner = Boolean(
+            hasMedicalHistories
+            && rankings.uwAdvantage?.isDifferentiated
+            && rankings.uwAdvantage.tiedWinnerIds.has(item.insurer_name),
+          );
+          const isPriorityWinner = showPriorityAxis && item.insurer_name === rankings.priorityWinner?.insurer_name;
+          const isCheapest = item.insurer_name === rankings.priceWinner?.insurer_name;
+          const isBestBenefit = item.insurer_name === rankings.coverageWinner?.insurer_name;
+          const isValueWinner = item.insurer_name === rankings.valueWinner?.insurer_name;
           const isExpanded = Boolean(expandedInsurer[item.insurer_name]);
           const hasSamples = Boolean(item.sample_quotes?.length);
 
@@ -716,8 +1203,11 @@ function CaregiverFullsetComparison({ data, showUwBadge = true }) {
                       variant="outlined"
                     />
                   )}
-                  {isCheapest && <Chip size="small" label="최저가" color="primary" />}
-                  {isBestBenefit && <Chip size="small" label="최대혜택" color="success" />}
+                  {isUwAdvWinner && <Chip size="small" label="인수우위" color="info" />}
+                  {isPriorityWinner && <Chip size="small" label="우선의뢰" color="secondary" />}
+                  {isCheapest && <Chip size="small" label="가격우위" color="primary" />}
+                  {isBestBenefit && <Chip size="small" label="담보우위" color="success" />}
+                  {isValueWinner && <Chip size="small" label="가성비우위" color="warning" />}
                 </Stack>
                 {hasSamples && (
                   <Button
@@ -980,6 +1470,7 @@ function InsurerComparisonCard({
   matrixColumns,
   hasDifferentiatedUw,
   recGender,
+  winnerBadges = {},
   isExpanded,
   onToggleExpand,
 }) {
@@ -1058,9 +1549,14 @@ function InsurerComparisonCard({
               sx={{ fontWeight: 700 }}
             />
           )}
-          {cand.policy_subtype_label && comparisonMode === "REFUND_RATE" && (
+          {cand.policy_subtype_label && (
             <Chip size="small" label={cand.policy_subtype_label} color="primary" variant="outlined" />
           )}
+          {winnerBadges.isUwAdvantageWinner && <Chip size="small" label="인수우위" color="info" />}
+          {winnerBadges.isPriorityWinner && <Chip size="small" label="우선의뢰" color="secondary" />}
+          {winnerBadges.isPriceWinner && <Chip size="small" label="가격우위" color="primary" />}
+          {winnerBadges.isCoverageWinner && <Chip size="small" label="담보우위" color="success" />}
+          {winnerBadges.isValueWinner && <Chip size="small" label="가성비우위" color="warning" />}
           {isCrossGenderSample && (
             <Chip
               size="small"
@@ -1184,6 +1680,22 @@ function InsurerComparisonCard({
               value={cand.max_theme_coverage_krw != null ? `최대 ${formatKrw(cand.max_theme_coverage_krw)}` : "-"}
               subValue={cand.median_theme_coverage_krw != null ? `보통 ${formatKrw(cand.median_theme_coverage_krw)}` : null}
             />
+            <MetricTile
+              label="변호사 현물급부"
+              value={cand.driver_lawyer_summary?.in_kind_label || "현물 기준 미확인"}
+              subValue={
+                cand.driver_lawyer_summary?.police_investigation
+                  ? "경찰조사 포함"
+                  : cand.driver_lawyer_summary?.cash_limit_krw
+                    ? `선임한도 ${formatKrw(cand.driver_lawyer_summary.cash_limit_krw)}`
+                    : null
+              }
+              highlight={
+                cand.driver_lawyer_summary?.in_kind_status === "PROVIDED"
+                || cand.driver_lawyer_summary?.in_kind_status === "SELECTABLE"
+              }
+              highlightColor={cand.driver_lawyer_summary?.in_kind_status === "PROVIDED" ? "success" : "primary"}
+            />
           </>
         ) : (
           <>
@@ -1296,6 +1808,7 @@ export default function ProposalMarketPage() {
   const [showAdvancedBenchFilters, setShowAdvancedBenchFilters] = useState(false);
   const [benchmarks, setBenchmarks] = useState(null);
   const [fullsetData, setFullsetData] = useState(null);
+  const [tab2FullsetSort, setTab2FullsetSort] = useState("price");
   const [benchLoading, setBenchLoading] = useState(false);
 
   const [error, setError] = useState("");
@@ -1590,7 +2103,7 @@ export default function ProposalMarketPage() {
               />
               <FormControl size="small" sx={{ minWidth: 105 }}>
                 <InputLabel>성별</InputLabel>
-                <Select label="성별" value={recGender} onChange={(e) => setRecGender(e.target.value)}>
+                <Select label="성별" value={recGender} onChange={(e) => setRecGender(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value="F">여성</MenuItem>
                   <MenuItem value="M">남성</MenuItem>
                   <MenuItem value="ALL">무관</MenuItem>
@@ -1598,7 +2111,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 120 }}>
                 <InputLabel>통계 기간</InputLabel>
-                <Select label="통계 기간" value={recWindowDays} onChange={(e) => setRecWindowDays(Number(e.target.value))}>
+                <Select label="통계 기간" value={recWindowDays} onChange={(e) => setRecWindowDays(Number(e.target.value))} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value={7}>최근 7일</MenuItem>
                   <MenuItem value={30}>최근 30일</MenuItem>
                   <MenuItem value={90}>최근 90일</MenuItem>
@@ -1606,7 +2119,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 135 }}>
                 <InputLabel>갱신 기준</InputLabel>
-                <Select label="갱신 기준" value={recRenewal} onChange={(e) => setRecRenewal(e.target.value)}>
+                <Select label="갱신 기준" value={recRenewal} onChange={(e) => setRecRenewal(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value="AUTO">자동 (테마 권장)</MenuItem>
                   <MenuItem value="NON_RENEWAL">비갱신형 우선</MenuItem>
                   <MenuItem value="RENEWAL">갱신형만</MenuItem>
@@ -1615,7 +2128,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 125 }}>
                 <InputLabel>환급유형</InputLabel>
-                <Select label="환급유형" value={recRefund} onChange={(e) => setRecRefund(e.target.value)}>
+                <Select label="환급유형" value={recRefund} onChange={(e) => setRecRefund(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value="ALL">전체 환급</MenuItem>
                   {(taxonomy?.refund_types?.length
                     ? taxonomy.refund_types
@@ -1907,11 +2420,7 @@ export default function ProposalMarketPage() {
                   const matrixColumns = recResult.matrix_columns || [];
                   const isComponentMatrix = comparisonMode === "COMPONENT_MATRIX" && matrixColumns.length > 0;
                   const isCaregiverFullset = comparisonMode === "FULLSET_MATRIX" && Boolean(recResult.caregiver_fullset?.items?.length);
-                  const uwGroups = recResult.insurer_uw_guidance?.groups || [];
-                  const hasDifferentiatedUw = Boolean(
-                    recResult.insurer_uw_guidance?.has_medical_histories
-                    && (uwGroups.length > 1 || uwGroups.some((g) => (g.entries || []).some((e) => !e.is_all_insurers_common || e.verdict === "DECLINE_RISK"))),
-                  );
+                  const hasMedicalHistories = Boolean(recResult.insurer_uw_guidance?.has_medical_histories);
                   const themeLabel = recResult.profile.theme_short_label || recResult.profile.product_category_label;
                   const renewalChipLabel =
                     recResult.applied_renewal_type === "NON_RENEWAL"
@@ -1938,21 +2447,29 @@ export default function ProposalMarketPage() {
                           ? `전체 상품 월보험료와 세부 유형·보장 구성을 직접 비교합니다. · ${recResult.data_sufficiency_note}`
                           : `제안서 전체 보험료가 아니라 선택한 보장(${themeLabel})의 세부 담보별 단가·보장한도·약관 특징을 분리해 비교합니다. · ${recResult.data_sufficiency_note}`;
                   const rawCandidates = recResult.recommended_candidates || [];
-                  const sortedCandidates =
-                    recSortMode === "price"
-                      ? [...rawCandidates].sort((a, b) => {
-                          if (comparisonMode === "REFUND_RATE") {
-                            const ra = a.refund_rates?.rate_10y ?? -1;
-                            const rb = b.refund_rates?.rate_10y ?? -1;
-                            if (ra !== rb) return rb - ra;
-                            return (b.quote_count || 0) - (a.quote_count || 0);
-                          }
-                          const pa = a.standard_bundle_premium ?? a.median_theme_premium_krw ?? a.median_monthly_premium ?? Number.MAX_SAFE_INTEGER;
-                          const pb = b.standard_bundle_premium ?? b.median_theme_premium_krw ?? b.median_monthly_premium ?? Number.MAX_SAFE_INTEGER;
-                          if (pa !== pb) return pa - pb;
-                          return (b.quote_count || 0) - (a.quote_count || 0);
-                        })
-                      : rawCandidates;
+                  const fullsetRawItems = recResult.caregiver_fullset?.items || [];
+                  const fullsetPricedItems = fullsetRawItems.filter((x) => x.median_bundle_premium_krw != null);
+                  const tab0BaseItems = isCaregiverFullset
+                    ? (fullsetPricedItems.length ? fullsetPricedItems : fullsetRawItems)
+                    : rawCandidates;
+                  const effectiveSortMode = !hasMedicalHistories && recSortMode === "uw_advantage" ? "uw" : recSortMode;
+                  const tab0Rankings = computeComparisonRankings(tab0BaseItems, {
+                    isFullset: isCaregiverFullset,
+                    comparisonMode,
+                    productCategory: recResult.profile?.product_category || "",
+                    hasMedicalHistories,
+                    uwGuidance: recResult.insurer_uw_guidance,
+                  });
+                  const sortedCandidates = isCaregiverFullset
+                    ? []
+                    : sortComparisonItems(rawCandidates, effectiveSortMode, tab0Rankings);
+                  const sortButtons = [
+                    ...(hasMedicalHistories ? [{ key: "uw_advantage", label: "인수조건 우위" }] : []),
+                    { key: "uw", label: "우선 의뢰" },
+                    { key: "price", label: "가격 우위" },
+                    { key: "coverage", label: "담보 우위" },
+                    { key: "value", label: "가성비 우위" },
+                  ];
                   return (
                     <>
                       <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 0.5 }}>
@@ -1964,24 +2481,19 @@ export default function ProposalMarketPage() {
                             <Chip size="small" label={renewalChipLabel} color="primary" variant="outlined" />
                           )}
                         </Stack>
-                        {!isCaregiverFullset && recResult.insurer_uw_guidance?.has_medical_histories && (
-                          <Stack direction="row" spacing={0.5} alignItems="center">
-                            <Button
-                              size="small"
-                              variant={recSortMode === "uw" ? "contained" : "outlined"}
-                              onClick={() => setRecSortMode("uw")}
-                              sx={{ borderRadius: 999, py: 0.25, px: 1.25, fontSize: "0.75rem", fontWeight: 700, whiteSpace: "nowrap" }}
-                            >
-                              우선 의뢰순
-                            </Button>
-                            <Button
-                              size="small"
-                              variant={recSortMode === "price" ? "contained" : "outlined"}
-                              onClick={() => setRecSortMode("price")}
-                              sx={{ borderRadius: 999, py: 0.25, px: 1.25, fontSize: "0.75rem", fontWeight: 700, whiteSpace: "nowrap" }}
-                            >
-                              가격·조건순
-                            </Button>
+                        {tab0BaseItems.length > 0 && (
+                          <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                            {sortButtons.map((btn) => (
+                              <Button
+                                key={btn.key}
+                                size="small"
+                                variant={effectiveSortMode === btn.key ? "contained" : "outlined"}
+                                onClick={() => setRecSortMode(btn.key)}
+                                sx={{ borderRadius: 999, py: 0.25, px: 1.25, fontSize: "0.75rem", fontWeight: 700, whiteSpace: "nowrap" }}
+                              >
+                                {btn.label}
+                              </Button>
+                            ))}
                           </Stack>
                         )}
                       </Stack>
@@ -1993,12 +2505,46 @@ export default function ProposalMarketPage() {
                           {recResult.comparison_guide}
                         </Alert>
                       )}
+                      {tab0BaseItems.length > 0 && (
+                        <Box sx={{ mb: 1.75 }}>
+                          <FourAxisHighlightStrip
+                            rankings={tab0Rankings}
+                            activeSort={effectiveSortMode}
+                            onSelectSort={setRecSortMode}
+                            showUwAdvantageAxis={hasMedicalHistories}
+                            showPriorityAxis
+                            isFullset={isCaregiverFullset}
+                            comparisonMode={comparisonMode}
+                          />
+                        </Box>
+                      )}
                       {isCaregiverFullset ? (
-                        <CaregiverFullsetComparison data={recResult.caregiver_fullset} showUwBadge={hasDifferentiatedUw} />
+                        <CaregiverFullsetComparison
+                          data={recResult.caregiver_fullset}
+                          showUwBadge={hasMedicalHistories}
+                          sortMode={effectiveSortMode}
+                          onChangeSort={setRecSortMode}
+                          rankings={tab0Rankings}
+                          showHighlightStrip={false}
+                          showPriorityAxis
+                          hasMedicalHistories={hasMedicalHistories}
+                        />
                       ) : sortedCandidates.length ? (
                         <Stack spacing={1.5}>
                           {sortedCandidates.map((cand, idx) => {
                             const rowKey = `${cand.insurer_name}-${cand.product_name}-${cand.underwriting_type}-${cand.refund_type}`;
+                            const candId = _itemRowId(cand, false);
+                            const winnerBadges = {
+                              isUwAdvantageWinner: Boolean(
+                                hasMedicalHistories
+                                && tab0Rankings.uwAdvantage?.isDifferentiated
+                                && tab0Rankings.uwAdvantage.tiedWinnerIds.has(candId),
+                              ),
+                              isPriorityWinner: candId === _itemRowId(tab0Rankings.priorityWinner, false),
+                              isPriceWinner: candId === _itemRowId(tab0Rankings.priceWinner, false),
+                              isCoverageWinner: candId === _itemRowId(tab0Rankings.coverageWinner, false),
+                              isValueWinner: candId === _itemRowId(tab0Rankings.valueWinner, false),
+                            };
                             return (
                               <InsurerComparisonCard
                                 key={rowKey}
@@ -2008,8 +2554,9 @@ export default function ProposalMarketPage() {
                                 comparisonMode={comparisonMode}
                                 isComponentMatrix={isComponentMatrix}
                                 matrixColumns={matrixColumns}
-                                hasDifferentiatedUw={hasDifferentiatedUw}
+                                hasDifferentiatedUw={hasMedicalHistories}
                                 recGender={recGender}
+                                winnerBadges={winnerBadges}
                                 isExpanded={Boolean(expandedInsurerKeys[rowKey])}
                                 onToggleExpand={() => toggleInsurerExpand(rowKey)}
                               />
@@ -2314,7 +2861,7 @@ export default function ProposalMarketPage() {
             <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
               <FormControl size="small" sx={{ minWidth: 250 }}>
                 <InputLabel>전체 특약에서 고르기</InputLabel>
-                <Select label="전체 특약에서 고르기" value={riderCode} onChange={(e) => setRiderCode(e.target.value)}>
+                <Select label="전체 특약에서 고르기" value={riderCode} onChange={(e) => setRiderCode(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   {allSelectableRiders.map((item) => (
                     <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
                   ))}
@@ -2322,7 +2869,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 145 }}>
                 <InputLabel>연령대</InputLabel>
-                <Select label="연령대" value={benchAgeBand} onChange={(e) => setBenchAgeBand(e.target.value)}>
+                <Select label="연령대" value={benchAgeBand} onChange={(e) => setBenchAgeBand(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value="ALL">전체 성인 (20세+)</MenuItem>
                   {(taxonomy?.age_bands || []).map((item) => (
                     <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
@@ -2331,7 +2878,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 105 }}>
                 <InputLabel>성별</InputLabel>
-                <Select label="성별" value={benchGender} onChange={(e) => setBenchGender(e.target.value)}>
+                <Select label="성별" value={benchGender} onChange={(e) => setBenchGender(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value="ALL">전체</MenuItem>
                   <MenuItem value="M">남성</MenuItem>
                   <MenuItem value="F">여성</MenuItem>
@@ -2339,7 +2886,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 135 }}>
                 <InputLabel>심사유형</InputLabel>
-                <Select label="심사유형" value={benchUw} onChange={(e) => setBenchUw(e.target.value)}>
+                <Select label="심사유형" value={benchUw} onChange={(e) => setBenchUw(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value="ALL">전체 심사</MenuItem>
                   {(taxonomy?.underwriting_types || []).map((item) => (
                     <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
@@ -2348,7 +2895,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 120 }}>
                 <InputLabel>갱신 여부</InputLabel>
-                <Select label="갱신 여부" value={benchRenewal} onChange={(e) => setBenchRenewal(e.target.value)}>
+                <Select label="갱신 여부" value={benchRenewal} onChange={(e) => setBenchRenewal(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value="ALL">전체</MenuItem>
                   <MenuItem value="NON_RENEWAL">비갱신형</MenuItem>
                   <MenuItem value="RENEWAL">갱신형</MenuItem>
@@ -2356,7 +2903,7 @@ export default function ProposalMarketPage() {
               </FormControl>
               <FormControl size="small" sx={{ minWidth: 115 }}>
                 <InputLabel>집계 기간</InputLabel>
-                <Select label="집계 기간" value={benchWindowDays} onChange={(e) => setBenchWindowDays(Number(e.target.value))}>
+                <Select label="집계 기간" value={benchWindowDays} onChange={(e) => setBenchWindowDays(Number(e.target.value))} MenuProps={OPAQUE_MENU_PROPS}>
                   <MenuItem value={7}>최근 7일</MenuItem>
                   <MenuItem value={30}>최근 30일</MenuItem>
                   <MenuItem value={90}>최근 90일</MenuItem>
@@ -2376,7 +2923,7 @@ export default function ProposalMarketPage() {
               <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mt: 1.5, pt: 1.5, borderTop: "1px dashed", borderColor: "divider" }}>
                 <FormControl size="small" sx={{ minWidth: 135 }}>
                   <InputLabel>환급 유형</InputLabel>
-                  <Select label="환급 유형" value={benchRefund} onChange={(e) => setBenchRefund(e.target.value)}>
+                  <Select label="환급 유형" value={benchRefund} onChange={(e) => setBenchRefund(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                     <MenuItem value="ALL">전체 환급</MenuItem>
                     {(taxonomy?.refund_types || []).map((item) => (
                       <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
@@ -2385,7 +2932,7 @@ export default function ProposalMarketPage() {
                 </FormControl>
                 <FormControl size="small" sx={{ minWidth: 165 }}>
                   <InputLabel>세부 조건</InputLabel>
-                  <Select label="세부 조건" value={benchFeatureTag} onChange={(e) => setBenchFeatureTag(e.target.value)}>
+                  <Select label="세부 조건" value={benchFeatureTag} onChange={(e) => setBenchFeatureTag(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
                     <MenuItem value="ALL">전체 조건</MenuItem>
                     {(taxonomy?.filterable_feature_tags || taxonomy?.feature_tags || []).map((item) => (
                       <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
@@ -2406,21 +2953,49 @@ export default function ProposalMarketPage() {
                     ? "간병인 풀세트 (일반·요양·간호간병·365일) 가격 vs 혜택 비교"
                     : `${benchmarks?.rider_label || riderCode} 보험사별 보험료 · 최대 가입금액 비교`}
                 </Typography>
-                <Chip
-                  size="small"
-                  color="primary"
-                  variant="outlined"
-                  label={isFullsetMode
-                    ? `최근 ${benchWindowDays}일 총 ${fullsetData?.total_quotes ?? 0}건 비교`
-                    : `최근 ${benchWindowDays}일 총 ${benchmarks?.total_samples ?? 0}건 비교`}
-                />
+                <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                  {isFullsetMode && (fullsetData?.items?.length || 0) > 0 && (
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      {[
+                        { key: "price", label: "가격 우위" },
+                        { key: "coverage", label: "담보 우위" },
+                        { key: "value", label: "가성비 우위" },
+                      ].map((btn) => (
+                        <Button
+                          key={btn.key}
+                          size="small"
+                          variant={tab2FullsetSort === btn.key ? "contained" : "outlined"}
+                          onClick={() => setTab2FullsetSort(btn.key)}
+                          sx={{ borderRadius: 999, py: 0.25, px: 1.25, fontSize: "0.75rem", fontWeight: 700, whiteSpace: "nowrap" }}
+                        >
+                          {btn.label}
+                        </Button>
+                      ))}
+                    </Stack>
+                  )}
+                  <Chip
+                    size="small"
+                    color="primary"
+                    variant="outlined"
+                    label={isFullsetMode
+                      ? `최근 ${benchWindowDays}일 총 ${fullsetData?.total_quotes ?? 0}건 비교`
+                      : `최근 ${benchWindowDays}일 총 ${benchmarks?.total_samples ?? 0}건 비교`}
+                  />
+                </Stack>
               </Stack>
               <Alert severity="info" sx={{ mb: 2, py: 0.5 }}>
                 {benchGuideText}
               </Alert>
 
               {isFullsetMode ? (
-                <CaregiverFullsetComparison data={fullsetData} />
+                <CaregiverFullsetComparison
+                  data={fullsetData}
+                  sortMode={tab2FullsetSort}
+                  onChangeSort={setTab2FullsetSort}
+                  showHighlightStrip
+                  showPriorityAxis={false}
+                  showUwBadge={false}
+                />
               ) : (
                 <RiderComparisonList bench={benchmarks} />
               )}
