@@ -240,7 +240,7 @@ export default function TaxAutomationPage() {
     <AdminPageContainer>
       <AdminPageHeader
         icon={CalculateOutlinedIcon}
-        badge={overview?.bookkeeping_label || "간편장부 대상자"}
+        badge={`BETA · ${overview?.bookkeeping_label || "간편장부 대상자"}`}
         title="설계사 세무자동화"
         description="홈택스·카드사·은행에서 내려받은 엑셀(CSV)과 원천징수영수증 PDF를 올리면 AI가 자동 기장하고 가사/업무 경비를 빠르게 분리해 줍니다."
         actions={

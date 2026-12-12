@@ -179,10 +179,9 @@ export const DEFAULT_USER_MENU_ITEMS = [
     prefix: "/tax/",
     icon_key: "calculate",
     tone: "green",
-    audience: "ADMIN_ONLY",
-    required_permission: "tax_automation",
+    audience: "ALL",
     visible: true,
-    badge: null,
+    badge: { text: "BETA", tone: "purple" },
     children: [],
   },
   {
@@ -371,6 +370,26 @@ const INSURER_REGISTRATION_MENU_KEYS = new Set([
   "insurer_reg_apply",
   "insurer_reg_history",
   "insurer_reg_accounts",
+]);
+
+export const POINTS_GATED_MENU_KEYS = new Set([
+  "proposal_market_trends",
+  "customers",
+  "crm_customers",
+  "crm_contracts",
+  "crm_google_calendar",
+  "crm_tasks",
+  "kakao_templates",
+  "talk_download",
+  "kakao_snippets",
+  "kakao_signatures",
+  "kakao_absence_preset",
+  "kakao_design_managers",
+  "claims",
+  "claims_new",
+  "claims_history",
+  "assistant",
+  "tax_automation",
 ]);
 
 export function canUseInsurerRegistration(user) {

@@ -5,6 +5,7 @@ import { Button, Dialog, Paper, Stack, Typography, useMediaQuery } from "@mui/ma
 import { useTheme } from "@mui/material/styles";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import { useAuth } from "@/auth/AuthContext";
+import { hasPointsAccess } from "@/auth/RouteGuards";
 import { getDashboard } from "@/services/dashboard-service";
 import { getPromptOptions } from "@/services/proposal-service";
 import { promptPreviewImageUrl } from "@/services/prompt-service";
@@ -132,17 +133,19 @@ export default function Home() {
           if (active) setErrors((current) => ({ ...current, [name]: true }));
         });
     load("dashboard", getDashboard(), setData);
-    load("crm", crmGet("/summary"), setCrm);
-    load(
-      "events",
-      crmGet("/tasks/workspace", { scope: "TODAY" }),
-      setWorkspace,
-    );
+    if (hasPointsAccess(user)) {
+      load("crm", crmGet("/summary"), setCrm);
+      load(
+        "events",
+        crmGet("/tasks/workspace", { scope: "TODAY" }),
+        setWorkspace,
+      );
+    }
     load("prompts", getPromptOptions(), setPrompts);
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
   useEffect(() => {
     const cleanups = [];
     for (const [key, id] of Object.entries(TRACKS)) {

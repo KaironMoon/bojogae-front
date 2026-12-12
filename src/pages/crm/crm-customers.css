@@ -231,6 +231,7 @@ button.crm-customer-address-status { cursor:pointer; }
 .crm-customer-detail-tabs .MuiTab-root { padding:6px 14px; font-size:14px; }
 @media(max-width:1199px) {
   .customer-ref-header { flex-direction:column; align-items:stretch; }
+  .customer-ref-header>div:first-child { flex:0 1 auto; }
   .crm-customer-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .crm-customer-search { grid-column:1/-1; }
 }

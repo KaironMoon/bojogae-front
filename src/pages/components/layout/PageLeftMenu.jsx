@@ -15,10 +15,12 @@ import {
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
+import { hasPointsAccess } from "@/auth/RouteGuards";
 import { planName } from "@/constants/plans";
 import { isAdminChildEligible, isAdminMenuEligible } from "@/services/admin-menu-config";
 import {
@@ -27,6 +29,7 @@ import {
   subscribeAdminMenuChanges,
 } from "@/services/admin-menu-service";
 import {
+  POINTS_GATED_MENU_KEYS,
   isChildEligibleForUser,
   isMenuEligibleForUser,
 } from "@/services/user-menu-config";
@@ -131,6 +134,17 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
   }, [location.pathname, userMenuItems, adminMenuItems]);
 
   const isActive = (path) => pathMatches(location.pathname, path);
+  const userHasPoints = hasPointsAccess(user);
+
+  const renderLockIcon = (menuKey) => {
+    if (!user || userHasPoints || !POINTS_GATED_MENU_KEYS.has(menuKey)) return null;
+    return (
+      <LockOutlinedIcon
+        sx={{ fontSize: 15, color: "text.disabled", ml: 0.5, flexShrink: 0 }}
+        titleAccess="꼬막 보유 회원 전용"
+      />
+    );
+  };
 
   const renderMenuItem = ({ key, label, path, icon, icon_key: iconKey, tone, badge }) => {
     const active = isActive(path);
@@ -177,12 +191,13 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
             }}
           />
           <MenuBadge badge={badge} />
+          {renderLockIcon(key)}
         </ListItemButton>
       </ListItem>
     );
   };
 
-  const renderMenuGroup = ({ label, icon, icon_key: iconKey, tone, badge, path, items, open, onToggle, prefix }) => {
+  const renderMenuGroup = ({ key, label, icon, icon_key: iconKey, tone, badge, path, items, open, onToggle, prefix }) => {
     const hasOwnPath = typeof path === "string" && path.length > 0;
     const active = (hasOwnPath && isActive(path)) || items.some((item) => isActive(item.path));
     return (
@@ -221,6 +236,7 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
                 <MenuBadge badge={badge} compact />
               </Box>
             ) : null}
+            {renderLockIcon(key)}
             {hasOwnPath ? (
               <IconButton
                 size="small"
@@ -265,6 +281,7 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
                       primaryTypographyProps={{ fontSize: 13.5, fontWeight: childActive ? 750 : 500 }}
                     />
                     <MenuBadge badge={item.badge} compact />
+                    {renderLockIcon(item.key)}
                   </ListItemButton>
                 </ListItem>
               );
@@ -430,6 +447,7 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
                               primaryTypographyProps={{ fontSize: 13.5, fontWeight: childActive ? 750 : 500 }}
                             />
                             <MenuBadge badge={child.badge} compact />
+                            {renderLockIcon(child.key)}
                           </ListItemButton>
                         </ListItem>
                       );
@@ -442,6 +460,7 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
 
           if (item.kind === "group" || visibleChildren.length > 0) {
             return renderMenuGroup({
+              key: item.key,
               label: item.label,
               icon_key: item.icon_key,
               tone: item.tone,

@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
+import { PointsRequiredPanel, hasPointsAccess } from "@/auth/RouteGuards";
 import {
   formatTalkFileSize, formatTalkReleaseDate, listTalkReleases, talkDownloadUrl, talkReleaseFiles,
 } from "@/services/talk-releases";
@@ -112,6 +113,9 @@ export default function TalkDownloadPage() {
 
   const [latest, ...older] = releases || [];
   const canContact = user?.status === "ACTIVE" && !user.must_change_password;
+  if (canContact && !hasPointsAccess(user)) {
+    return <PointsRequiredPanel featureLabel="보조개톡" totalPoints={user?.total_points ?? 0} />;
+  }
   return (
     <Box sx={canContact ? undefined : { minHeight: "100vh", bgcolor: "#f7f9fb", color: "#162235" }}>
       {!canContact && <Box component="header" sx={{ bgcolor: "background.paper", borderBottom: "1px solid", borderColor: "divider" }}>
