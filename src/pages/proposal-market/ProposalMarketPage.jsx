@@ -219,6 +219,129 @@ const RENEWAL_LABEL = {
   MIXED: "혼합",
 };
 
+const MATURITY_LABEL = {
+  AUTO: "동일 만기 자동",
+  ALL: "전체 만기",
+  "100Y": "100세만기",
+  "90Y": "90세만기",
+  "95Y": "95세만기",
+  "80Y": "80세만기",
+  "70Y": "70세만기",
+  WHOLE: "종신",
+  TERM_20Y: "20년만기",
+  TERM_15Y: "15년만기",
+  TERM_10Y: "10년만기",
+  TERM_SHORT: "단기(1~5년)",
+  OTHER: "기타 만기",
+};
+
+const MATURITY_SHORT_LABEL = {
+  "100Y": "100세",
+  "90Y": "90세",
+  "95Y": "95세",
+  "80Y": "80세",
+  "70Y": "70세",
+  WHOLE: "종신",
+  TERM_20Y: "20년",
+  TERM_15Y: "15년",
+  TERM_10Y: "10년",
+  TERM_SHORT: "단기",
+};
+
+const MATURITY_AUTO_OPTIONS = [
+  { code: "AUTO", label: "자동 (동일 만기 맞춤)" },
+  { code: "100Y", label: "100세만기" },
+  { code: "90Y", label: "90세만기" },
+  { code: "95Y", label: "95세만기" },
+  { code: "WHOLE", label: "종신" },
+  { code: "TERM_20Y", label: "20년만기" },
+  { code: "TERM_10Y", label: "10년만기" },
+  { code: "80Y", label: "80세만기" },
+  { code: "ALL", label: "전체 만기 (혼합 비교)" },
+];
+
+const MATURITY_ALL_OPTIONS = [
+  { code: "ALL", label: "전체 만기" },
+  { code: "100Y", label: "100세만기" },
+  { code: "90Y", label: "90세만기" },
+  { code: "95Y", label: "95세만기" },
+  { code: "WHOLE", label: "종신" },
+  { code: "TERM_20Y", label: "20년만기" },
+  { code: "TERM_10Y", label: "10년만기" },
+  { code: "80Y", label: "80세만기" },
+];
+
+function _formatMixedMaturityChip(observedGroups, dominantGroup) {
+  const valid = (observedGroups || []).filter((g) => MATURITY_SHORT_LABEL[g]);
+  if (valid.length > 1) {
+    return {
+      label: `만기 혼합(${valid.map((g) => MATURITY_SHORT_LABEL[g]).join("/")})`,
+      mixed: true,
+    };
+  }
+  const single = valid[0] || (MATURITY_SHORT_LABEL[dominantGroup] ? dominantGroup : null);
+  if (!single) return null;
+  return { label: MATURITY_LABEL[single] || MATURITY_SHORT_LABEL[single], mixed: false };
+}
+
+function MaturityBreakdownBar({
+  appliedMaturity,
+  appliedMaturityLabel,
+  breakdown = [],
+  hasMixedMaturities = false,
+  onSelectMaturity,
+}) {
+  const validRows = (breakdown || []).filter((row) => Number(row?.count ?? row?.quote_count ?? 0) > 0);
+  if (!validRows.length && !hasMixedMaturities) return null;
+
+  return (
+    <Box sx={{ mb: 1.5 }}>
+      {hasMixedMaturities && (
+        <Alert severity="warning" sx={{ mb: 1, py: 0.5, wordBreak: "keep-all" }}>
+          현재 비교 결과에 서로 다른 만기(예: 90세·100세·종신 등)가 함께 집계되어 보험료 차이가 커 보일 수 있습니다.
+          아래 만기 버튼을 눌러 동일 만기끼리 비교해 보세요.
+        </Alert>
+      )}
+      {validRows.length > 0 && (
+        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+          <Typography variant="caption" fontWeight={750} color="text.secondary">
+            만기별 표본{appliedMaturityLabel ? ` · 현재 ${appliedMaturityLabel}` : ""}:
+          </Typography>
+          {validRows.map((row) => {
+            const rowCode = row.code || row.maturity_group;
+            const rowCount = row.count ?? row.quote_count ?? 0;
+            const selected = appliedMaturity === rowCode;
+            const label = row.label || MATURITY_LABEL[rowCode] || rowCode;
+            return (
+              <Chip
+                key={rowCode}
+                size="small"
+                clickable={Boolean(onSelectMaturity)}
+                onClick={onSelectMaturity ? () => onSelectMaturity(rowCode) : undefined}
+                color={selected ? "primary" : "default"}
+                variant={selected ? "filled" : "outlined"}
+                label={`${label} (${rowCount}건 · ${row.insurer_count}개사)`}
+                sx={{ fontWeight: selected ? 800 : 600 }}
+              />
+            );
+          })}
+          {validRows.length > 1 && onSelectMaturity && (
+            <Chip
+              size="small"
+              clickable
+              onClick={() => onSelectMaturity("ALL")}
+              color={appliedMaturity === "ALL" ? "warning" : "default"}
+              variant={appliedMaturity === "ALL" ? "filled" : "outlined"}
+              label="전체 만기 합산"
+              sx={{ fontWeight: appliedMaturity === "ALL" ? 800 : 600 }}
+            />
+          )}
+        </Stack>
+      )}
+    </Box>
+  );
+}
+
 const SCOPE_LABEL = {
   NEAR_AGE: "인접 연령",
   EXACT_TIER: "동일 심사유형",
@@ -1180,6 +1303,7 @@ function CaregiverFullsetComparison({
   showHighlightStrip = true,
   showPriorityAxis = false,
   hasMedicalHistories = false,
+  onSelectMaturity,
 }) {
   const [expandedInsurer, setExpandedInsurer] = useState({});
   const rawItems = data?.items || [];
@@ -1187,9 +1311,20 @@ function CaregiverFullsetComparison({
   const baseItems = pricedItems.length ? pricedItems : rawItems;
   if (!baseItems.length) {
     return (
-      <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
-        선택한 조건의 간병인 풀세트 비교 데이터가 아직 없습니다.
-      </Typography>
+      <Stack spacing={1.25}>
+        {showHighlightStrip && onSelectMaturity && (
+          <MaturityBreakdownBar
+            appliedMaturity={data?.applied_maturity_group}
+            appliedMaturityLabel={data?.applied_maturity_label}
+            breakdown={data?.maturity_breakdown}
+            hasMixedMaturities={Boolean(data?.has_mixed_maturities)}
+            onSelectMaturity={onSelectMaturity}
+          />
+        )}
+        <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
+          선택한 조건의 간병인 풀세트 비교 데이터가 아직 없습니다.
+        </Typography>
+      </Stack>
     );
   }
   const minSample = data?.min_ranking_sample ?? 3;
@@ -1208,6 +1343,15 @@ function CaregiverFullsetComparison({
         <Alert severity="info" sx={{ py: 0.5, wordBreak: "keep-all" }}>
           {data.comparison_guide}
         </Alert>
+      )}
+      {showHighlightStrip && (
+        <MaturityBreakdownBar
+          appliedMaturity={data?.applied_maturity_group}
+          appliedMaturityLabel={data?.applied_maturity_label}
+          breakdown={data?.maturity_breakdown}
+          hasMixedMaturities={Boolean(data?.has_mixed_maturities)}
+          onSelectMaturity={onSelectMaturity}
+        />
       )}
       {showHighlightStrip && (
         <FourAxisHighlightStrip
@@ -1325,6 +1469,18 @@ function CaregiverFullsetComparison({
                   {isCheapest && <Chip size="small" label="가격우위" color="primary" />}
                   {isBestBenefit && <Chip size="small" label="담보우위" color="success" />}
                   {isValueWinner && <Chip size="small" label="가성비우위" color="warning" />}
+                  {(() => {
+                    const mBadge = _formatMixedMaturityChip(item.observed_maturity_groups, item.dominant_maturity_group);
+                    if (!mBadge) return null;
+                    return (
+                      <Chip
+                        size="small"
+                        label={mBadge.label}
+                        color={mBadge.mixed ? "warning" : "default"}
+                        variant="outlined"
+                      />
+                    );
+                  })()}
                 </Stack>
                 {hasSamples && (
                   <Button
@@ -1406,14 +1562,25 @@ function CaregiverFullsetComparison({
   );
 }
 
-function RiderComparisonList({ bench, sortMode = "price", onChangeSort, showHighlightStrip = false }) {
+function RiderComparisonList({ bench, sortMode = "price", onChangeSort, showHighlightStrip = false, onSelectMaturity }) {
   const [expandedInsurer, setExpandedInsurer] = useState({});
   const allItems = bench?.items || [];
   if (!allItems.length) {
     return (
-      <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
-        특약별 월보험료가 확인된 제안서가 아직 없습니다.
-      </Typography>
+      <Stack spacing={1.25}>
+        {showHighlightStrip && onSelectMaturity && (
+          <MaturityBreakdownBar
+            appliedMaturity={bench?.applied_maturity_group}
+            appliedMaturityLabel={bench?.applied_maturity_label}
+            breakdown={bench?.maturity_breakdown}
+            hasMixedMaturities={Boolean(bench?.has_mixed_maturities)}
+            onSelectMaturity={onSelectMaturity}
+          />
+        )}
+        <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
+          특약별 월보험료가 확인된 제안서가 아직 없습니다.
+        </Typography>
+      </Stack>
     );
   }
   const minSample = bench?.min_ranking_sample ?? 3;
@@ -1454,6 +1621,15 @@ function RiderComparisonList({ bench, sortMode = "price", onChangeSort, showHigh
         <Alert severity="info" sx={{ py: 0.5 }}>
           {bench.comparison_guide}
         </Alert>
+      )}
+      {showHighlightStrip && (
+        <MaturityBreakdownBar
+          appliedMaturity={bench?.applied_maturity_group}
+          appliedMaturityLabel={bench?.applied_maturity_label}
+          breakdown={bench?.maturity_breakdown}
+          hasMixedMaturities={Boolean(bench?.has_mixed_maturities)}
+          onSelectMaturity={onSelectMaturity}
+        />
       )}
       {isSparseFallback && (
         <Alert severity="info" sx={{ py: 0.5 }}>
@@ -1526,6 +1702,18 @@ function RiderComparisonList({ bench, sortMode = "price", onChangeSort, showHigh
                     {!isPriceWinner && diffPct > 0 && (
                       <Chip size="small" label={`최저가 대비 +${diffPct}%`} variant="outlined" />
                     )}
+                    {(() => {
+                      const mBadge = _formatMixedMaturityChip(item.observed_maturity_groups, item.dominant_maturity_group);
+                      if (!mBadge) return null;
+                      return (
+                        <Chip
+                          size="small"
+                          label={mBadge.label}
+                          color={mBadge.mixed ? "warning" : "default"}
+                          variant="outlined"
+                        />
+                      );
+                    })()}
                   </Stack>
                   <Stack direction="row" spacing={1} alignItems="baseline">
                     <Typography variant="caption" color="text.secondary">{unitText}</Typography>
@@ -1742,6 +1930,11 @@ function InsurerComparisonCard({
           {winnerBadges.isPriceWinner && <Chip size="small" label="가격우위" color="primary" />}
           {winnerBadges.isCoverageWinner && <Chip size="small" label="담보우위" color="success" />}
           {winnerBadges.isValueWinner && <Chip size="small" label="가성비우위" color="warning" />}
+          {(() => {
+            const mBadge = _formatMixedMaturityChip(cand.observed_maturity_groups, cand.dominant_maturity_group);
+            if (!mBadge?.mixed) return null;
+            return <Chip size="small" label={mBadge.label} color="warning" variant="outlined" />;
+          })()}
           {isCrossGenderSample && (
             <Chip
               size="small"
@@ -1963,6 +2156,7 @@ export default function ProposalMarketPage() {
   const [recCategory, setRecCategory] = useState("CAREGIVER");
   const [recWindowDays, setRecWindowDays] = useState(30);
   const [recRenewal, setRecRenewal] = useState("AUTO");
+  const [recMaturity, setRecMaturity] = useState("AUTO");
   const [recRefund, setRecRefund] = useState("ALL");
   const [recSortMode, setRecSortMode] = useState("uw");
   const [recFeatureTags, setRecFeatureTags] = useState([]);
@@ -1979,6 +2173,7 @@ export default function ProposalMarketPage() {
   const [ageBand, setAgeBand] = useState("ALL");
   const [gender, setGender] = useState("ALL");
   const [underwritingType, setUnderwritingType] = useState("ALL");
+  const [trendMaturity, setTrendMaturity] = useState("ALL");
   const [trends, setTrends] = useState(null);
   const [trendsLoading, setTrendsLoading] = useState(true);
 
@@ -1990,6 +2185,7 @@ export default function ProposalMarketPage() {
   const [benchUw, setBenchUw] = useState("ALL");
   const [benchRefund, setBenchRefund] = useState("ALL");
   const [benchRenewal, setBenchRenewal] = useState("NON_RENEWAL");
+  const [benchMaturity, setBenchMaturity] = useState("AUTO");
   const [benchFeatureTag, setBenchFeatureTag] = useState("ALL");
   const [showAdvancedBenchFilters, setShowAdvancedBenchFilters] = useState(false);
   const [benchmarks, setBenchmarks] = useState(null);
@@ -2067,7 +2263,8 @@ export default function ProposalMarketPage() {
     }
   };
 
-  const handleRunRecommend = async () => {
+  const handleRunRecommend = async (overrideMaturity = null) => {
+    const targetMaturity = typeof overrideMaturity === "string" ? overrideMaturity : recMaturity;
     setRecLoading(true);
     setError("");
     try {
@@ -2077,6 +2274,7 @@ export default function ProposalMarketPage() {
         gender: recGender,
         product_category: recCategory,
         renewal_type: recRenewal,
+        maturity_group: targetMaturity,
         refund_type: recRefund,
         required_feature_tags: recFeatureTags,
         has_hypertension: Boolean(effectiveChronicFlags.htn),
@@ -2113,6 +2311,7 @@ export default function ProposalMarketPage() {
       gender,
       product_category: "ALL",
       underwriting_type: underwritingType,
+      maturity_group: trendMaturity,
     })
       .then((data) => {
         if (active) setTrends(data);
@@ -2124,7 +2323,7 @@ export default function ProposalMarketPage() {
         if (active) setTrendsLoading(false);
       });
     return () => { active = false; };
-  }, [tab, windowDays, ageBand, gender, underwritingType]);
+  }, [tab, windowDays, ageBand, gender, underwritingType, trendMaturity]);
 
   useEffect(() => {
     if (tab !== 2 || !riderCode) return undefined;
@@ -2137,6 +2336,9 @@ export default function ProposalMarketPage() {
         age_band: benchAgeBand,
         gender: benchGender,
         underwriting_type: benchUw,
+        renewal_type: benchRenewal,
+        refund_type: benchRefund,
+        maturity_group: benchMaturity,
       })
         .then((data) => {
           if (active) setFullsetData(data);
@@ -2156,6 +2358,7 @@ export default function ProposalMarketPage() {
         underwriting_type: benchUw,
         refund_type: benchRefund,
         renewal_type: benchRenewal,
+        maturity_group: benchMaturity,
         feature_tag: benchFeatureTag,
       })
         .then((data) => {
@@ -2169,7 +2372,7 @@ export default function ProposalMarketPage() {
         });
     }
     return () => { active = false; };
-  }, [tab, riderCode, benchWindowDays, benchAgeBand, benchGender, benchUw, benchRefund, benchRenewal, benchFeatureTag]);
+  }, [tab, riderCode, benchWindowDays, benchAgeBand, benchGender, benchUw, benchRefund, benchRenewal, benchMaturity, benchFeatureTag]);
 
   const toggleRecFeatureTag = (code) => {
     setRecFeatureTags((curr) => (curr.includes(code) ? curr.filter((x) => x !== code) : [...curr, code]));
@@ -2185,17 +2388,20 @@ export default function ProposalMarketPage() {
 
   const handleSelectCategory = (code) => {
     setRecCategory(code);
+    setRecMaturity("AUTO");
     const allowedSet = new Set(THEME_FEATURE_TAG_MAP[code] || []);
     setRecFeatureTags((curr) => curr.filter((tagCode) => allowedSet.has(tagCode)));
   };
 
   const jumpToRecommendTheme = (themeCode) => {
     handleSelectCategory(themeCode);
+    if (trendMaturity !== "ALL") setRecMaturity(trendMaturity);
     setTab(0);
   };
 
   const jumpToRiderCompare = (code) => {
     if (code) setRiderCode(code);
+    setBenchMaturity(trendMaturity !== "ALL" ? trendMaturity : "AUTO");
     setTab(2);
   };
 
@@ -2347,6 +2553,14 @@ export default function ProposalMarketPage() {
                   <MenuItem value="ALL">전체</MenuItem>
                 </Select>
               </FormControl>
+              <FormControl size="small" sx={{ minWidth: 155 }}>
+                <InputLabel>만기 기준</InputLabel>
+                <Select label="만기 기준" value={recMaturity} onChange={(e) => setRecMaturity(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
+                  {MATURITY_AUTO_OPTIONS.map((item) => (
+                    <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
               <FormControl size="small" sx={{ minWidth: 125 }}>
                 <InputLabel>환급유형</InputLabel>
                 <Select label="환급유형" value={recRefund} onChange={(e) => setRecRefund(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
@@ -2363,7 +2577,7 @@ export default function ProposalMarketPage() {
                   ))}
                 </Select>
               </FormControl>
-              <Button variant="contained" onClick={handleRunRecommend} disabled={recLoading} sx={{ fontWeight: 800 }}>
+              <Button variant="contained" onClick={() => handleRunRecommend()} disabled={recLoading} sx={{ fontWeight: 800 }}>
                 {recLoading ? "분석 중…" : "인수·추천 후보 조회"}
               </Button>
             </Stack>
@@ -2790,6 +3004,22 @@ export default function ProposalMarketPage() {
                       : recResult.applied_renewal_type === "RENEWAL"
                         ? "갱신형 기준"
                         : null;
+                  const activeMatGroup =
+                    (isCaregiverFullset ? recResult.caregiver_fullset?.applied_maturity_group : null)
+                    || recResult.applied_maturity_group;
+                  const activeMatLabel =
+                    (isCaregiverFullset ? recResult.caregiver_fullset?.applied_maturity_label : null)
+                    || recResult.applied_maturity_label
+                    || MATURITY_LABEL[activeMatGroup];
+                  const activeMatBreakdown =
+                    (isCaregiverFullset ? recResult.caregiver_fullset?.maturity_breakdown : null)
+                    || recResult.maturity_breakdown
+                    || [];
+                  const activeHasMixedMat = Boolean(
+                    isCaregiverFullset
+                      ? (recResult.caregiver_fullset?.has_mixed_maturities ?? recResult.has_mixed_maturities)
+                      : recResult.has_mixed_maturities,
+                  );
                   const sectionTitle =
                     isCaregiverFullset
                       ? "2. 간병인 풀세트 한눈에 비교 (가격 vs 최대 보장 혜택 · 365일)"
@@ -2842,6 +3072,14 @@ export default function ProposalMarketPage() {
                           {renewalChipLabel && comparisonMode !== "REFUND_RATE" && comparisonMode !== "WHOLE_POLICY" && (
                             <Chip size="small" label={renewalChipLabel} color="primary" variant="outlined" />
                           )}
+                          {activeMatLabel && (
+                            <Chip
+                              size="small"
+                              label={activeMatLabel}
+                              color={activeHasMixedMat ? "warning" : "info"}
+                              variant="outlined"
+                            />
+                          )}
                         </Stack>
                         {tab0BaseItems.length > 0 && (
                           <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
@@ -2862,6 +3100,16 @@ export default function ProposalMarketPage() {
                       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25, wordBreak: "keep-all" }}>
                         {sectionDesc}
                       </Typography>
+                      <MaturityBreakdownBar
+                        appliedMaturity={activeMatGroup}
+                        appliedMaturityLabel={activeMatLabel}
+                        breakdown={activeMatBreakdown}
+                        hasMixedMaturities={activeHasMixedMat}
+                        onSelectMaturity={(mg) => {
+                          setRecMaturity(mg);
+                          handleRunRecommend(mg);
+                        }}
+                      />
                       {recResult.comparison_guide && (
                         <Alert severity="info" sx={{ mb: 1.5, py: 0.5, wordBreak: "keep-all" }}>
                           {recResult.comparison_guide}
@@ -3008,6 +3256,14 @@ export default function ProposalMarketPage() {
                   ))}
                 </Select>
               </FormControl>
+              <FormControl size="small" sx={{ minWidth: 130 }}>
+                <InputLabel>만기 기준</InputLabel>
+                <Select label="만기 기준" value={trendMaturity} onChange={(e) => setTrendMaturity(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
+                  {MATURITY_ALL_OPTIONS.map((item) => (
+                    <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
               <Typography variant="caption" color="text.secondary" sx={{ ml: "auto" }}>
                 누적 설계안 {(overview.snapshot_count ?? 0).toLocaleString("ko-KR")}건 · {overview.insurer_count ?? 0}개 보험사 · 기준일 {overview.latest_quote_date || "-"}
               </Typography>
@@ -3060,7 +3316,9 @@ export default function ProposalMarketPage() {
                                     <Stack direction="row" spacing={0.75} alignItems="center">
                                       <Chip size="small" label={`${i + 1}위`} color={i === 0 ? "primary" : "default"} sx={{ height: 22, fontWeight: 750 }} />
                                       <Typography variant="body2" fontWeight={750}>{ins.insurer_name}</Typography>
-                                      <Typography variant="caption" color="text.secondary">({ins.quote_count}건 · {ins.share_pct}%)</Typography>
+                                      <Typography variant="caption" color="text.secondary">
+                                        ({ins.quote_count}건 · {ins.share_pct}%{trendMaturity === "ALL" && MATURITY_SHORT_LABEL[ins.dominant_maturity_group] ? ` · ${MATURITY_SHORT_LABEL[ins.dominant_maturity_group]}` : ""})
+                                      </Typography>
                                     </Stack>
                                     <Typography variant="body2" fontWeight={700} sx={{ textAlign: "right" }}>
                                       {showSplit
@@ -3077,6 +3335,29 @@ export default function ProposalMarketPage() {
                             <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
                               선택한 조건에 해당하는 설계가 아직 없습니다.
                             </Typography>
+                          )}
+                          {trendMaturity === "ALL" && b.maturity_price_splits?.length > 1 && (
+                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap alignItems="center" sx={{ mb: 1.25 }}>
+                              <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                                만기별 시세:
+                              </Typography>
+                              {b.maturity_price_splits.map((sp) => {
+                                const spCode = sp.code || sp.maturity_group;
+                                const spMed = sp.median_premium ?? sp.median_premium_krw;
+                                const spCount = sp.count ?? sp.quote_count ?? 0;
+                                return (
+                                  <Chip
+                                    key={spCode}
+                                    size="small"
+                                    clickable
+                                    onClick={() => setTrendMaturity(spCode)}
+                                    variant="outlined"
+                                    label={`${MATURITY_SHORT_LABEL[spCode] || sp.label} 월 ${formatRoughMan(spMed)} (${spCount}건)`}
+                                    sx={{ height: 22, fontSize: "0.7rem" }}
+                                  />
+                                );
+                              })}
+                            </Stack>
                           )}
                         </Box>
                         <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ pt: 1.25, borderTop: "1px solid", borderColor: "divider" }}>
@@ -3180,9 +3461,10 @@ export default function ProposalMarketPage() {
                               <TableCell><Typography fontWeight={700} variant="body2">{row.insurer_name}</Typography></TableCell>
                               <TableCell>{row.product_name}</TableCell>
                               <TableCell>
-                                <Stack direction="row" spacing={0.5}>
+                                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
                                   <Chip size="small" label={UW_LABEL[row.underwriting_type] || row.underwriting_type} variant="outlined" />
                                   <Chip size="small" label={REFUND_LABEL[row.refund_type] || row.refund_type} variant="outlined" />
+                                  {row.dominant_maturity && <Chip size="small" label={row.dominant_maturity} variant="outlined" />}
                                 </Stack>
                               </TableCell>
                               <TableCell align="right">{row.quote_count}건 ({row.share_pct}%)</TableCell>
@@ -3268,6 +3550,14 @@ export default function ProposalMarketPage() {
                   <MenuItem value="RENEWAL">갱신형</MenuItem>
                 </Select>
               </FormControl>
+              <FormControl size="small" sx={{ minWidth: 155 }}>
+                <InputLabel>만기 기준</InputLabel>
+                <Select label="만기 기준" value={benchMaturity} onChange={(e) => setBenchMaturity(e.target.value)} MenuProps={OPAQUE_MENU_PROPS}>
+                  {MATURITY_AUTO_OPTIONS.map((item) => (
+                    <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
               <FormControl size="small" sx={{ minWidth: 115 }}>
                 <InputLabel>집계 기간</InputLabel>
                 <Select label="집계 기간" value={benchWindowDays} onChange={(e) => setBenchWindowDays(Number(e.target.value))} MenuProps={OPAQUE_MENU_PROPS}>
@@ -3342,6 +3632,14 @@ export default function ProposalMarketPage() {
                       ))}
                     </Stack>
                   )}
+                  {(isFullsetMode ? fullsetData?.applied_maturity_label : benchmarks?.applied_maturity_label) && (
+                    <Chip
+                      size="small"
+                      color={(isFullsetMode ? fullsetData?.has_mixed_maturities : benchmarks?.has_mixed_maturities) ? "warning" : "info"}
+                      variant="outlined"
+                      label={isFullsetMode ? fullsetData.applied_maturity_label : benchmarks.applied_maturity_label}
+                    />
+                  )}
                   <Chip
                     size="small"
                     color="primary"
@@ -3364,6 +3662,7 @@ export default function ProposalMarketPage() {
                   showHighlightStrip
                   showPriorityAxis={false}
                   showUwBadge={false}
+                  onSelectMaturity={setBenchMaturity}
                 />
               ) : (
                 <RiderComparisonList
@@ -3371,6 +3670,7 @@ export default function ProposalMarketPage() {
                   sortMode={tab2FullsetSort}
                   onChangeSort={setTab2FullsetSort}
                   showHighlightStrip
+                  onSelectMaturity={setBenchMaturity}
                 />
               )}
             </Paper>
