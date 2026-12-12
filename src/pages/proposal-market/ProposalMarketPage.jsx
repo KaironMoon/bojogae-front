@@ -588,9 +588,9 @@ function MetricTile({ label, subLabel, value, subValue, highlight = false, highl
   );
 }
 
-function _itemRowId(item, isFullset) {
+function _itemRowId(item, isFullset, isRiderBench = false) {
   if (!item) return "";
-  if (isFullset) return item.insurer_name || "";
+  if (isFullset || isRiderBench) return item.insurer_name || "";
   return `${item.insurer_name || ""}-${item.product_name || ""}-${item.underwriting_type || ""}-${item.refund_type || ""}`;
 }
 
@@ -634,8 +634,13 @@ function _uwTierRank(item) {
   return code && _UW_TIER_RANK[code] !== undefined ? _UW_TIER_RANK[code] : 99;
 }
 
-function _getItemPriceValue(item, isFullset, comparisonMode) {
+function _getItemSampleCount(item) {
+  return Number(item?.quote_count ?? item?.sample_count ?? 0);
+}
+
+function _getItemPriceValue(item, isFullset, comparisonMode, isRiderBench = false) {
   if (!item) return null;
+  if (isRiderBench) return item.median_unit_premium_per_10m ?? null;
   if (isFullset) return item.median_bundle_premium_krw ?? null;
   if (comparisonMode === "REFUND_RATE") {
     const r = item.refund_rates?.rate_10y;
@@ -644,8 +649,11 @@ function _getItemPriceValue(item, isFullset, comparisonMode) {
   return item.standard_bundle_premium ?? item.median_theme_premium_krw ?? item.median_monthly_premium ?? null;
 }
 
-function _getItemCoverageValue(item, isFullset, comparisonMode, productCategory) {
+function _getItemCoverageValue(item, isFullset, comparisonMode, productCategory, isRiderBench = false) {
   if (!item) return 0;
+  if (isRiderBench) {
+    return item.max_coverage_amount_krw ?? item.median_coverage_amount_krw ?? 0;
+  }
   if (isFullset) {
     return (
       item.max_general_payout_krw
@@ -678,6 +686,7 @@ function computeComparisonRankings(
   items,
   {
     isFullset = false,
+    isRiderBench = false,
     comparisonMode = "RIDER_SET",
     productCategory = "",
     hasMedicalHistories = false,
@@ -704,6 +713,7 @@ function computeComparisonRankings(
       priorityScoreMap: new Map(),
       valueScoreMap: new Map(),
       isFullset,
+      isRiderBench,
       comparisonMode,
       productCategory,
     };
@@ -721,12 +731,12 @@ function computeComparisonRankings(
   const bestAtPr = uwPool.filter((x) => _uwPriorityRank(x) === bestPr);
   const bestTr = Math.min(...bestAtPr.map((x) => _uwTierRank(x)));
   const tiedWinners = [...bestAtPr.filter((x) => _uwTierRank(x) === bestTr)].sort((a, b) => {
-    if ((b.quote_count || 0) !== (a.quote_count || 0)) return (b.quote_count || 0) - (a.quote_count || 0);
-    const pa = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
-    const pb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+    if (_getItemSampleCount(b) !== _getItemSampleCount(a)) return _getItemSampleCount(b) - _getItemSampleCount(a);
+    const pa = _getItemPriceValue(a, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
+    const pb = _getItemPriceValue(b, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
     return pa - pb;
   });
-  const tiedWinnerIds = new Set(tiedWinners.map((x) => _itemRowId(x, isFullset)));
+  const tiedWinnerIds = new Set(tiedWinners.map((x) => _itemRowId(x, isFullset, isRiderBench)));
 
   const candidateTopExt = uwGuidance?.top_uw_insurers?.[0] || null;
   let externalTopUw = null;
@@ -751,44 +761,53 @@ function computeComparisonRankings(
   };
 
   // Price winner
-  const priced = list.filter((x) => _getItemPriceValue(x, isFullset, comparisonMode) != null);
-  const nonDeclinedPriced = nonDeclined.filter((x) => _getItemPriceValue(x, isFullset, comparisonMode) != null);
+  const priced = list.filter((x) => _getItemPriceValue(x, isFullset, comparisonMode, isRiderBench) != null);
+  const nonDeclinedPriced = nonDeclined.filter((x) => _getItemPriceValue(x, isFullset, comparisonMode, isRiderBench) != null);
   const pricePool = nonDeclinedPriced.length ? nonDeclinedPriced : priced;
   const priceWinner = [...pricePool].sort((a, b) => {
-    const pa = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
-    const pb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+    const pa = _getItemPriceValue(a, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
+    const pb = _getItemPriceValue(b, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
     if (pa !== pb) return pa - pb;
-    return (b.quote_count || 0) - (a.quote_count || 0);
+    return _getItemSampleCount(b) - _getItemSampleCount(a);
   })[0] || list[0];
 
   // Coverage winner
   const coverageWinner = [...uwPool].sort((a, b) => {
-    const ca = _getItemCoverageValue(a, isFullset, comparisonMode, productCategory);
-    const cb = _getItemCoverageValue(b, isFullset, comparisonMode, productCategory);
+    const ca = _getItemCoverageValue(a, isFullset, comparisonMode, productCategory, isRiderBench);
+    const cb = _getItemCoverageValue(b, isFullset, comparisonMode, productCategory, isRiderBench);
     if (cb !== ca) return cb - ca;
-    return (b.quote_count || 0) - (a.quote_count || 0);
+    if (isRiderBench) {
+      const ma = Number(a.median_coverage_amount_krw || 0);
+      const mb = Number(b.median_coverage_amount_krw || 0);
+      if (mb !== ma) return mb - ma;
+    }
+    if (_getItemSampleCount(b) !== _getItemSampleCount(a)) return _getItemSampleCount(b) - _getItemSampleCount(a);
+    const pa = _getItemPriceValue(a, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
+    const pb = _getItemPriceValue(b, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
+    return pa - pb;
   })[0] || list[0];
 
   // Value (가성비) score & Priority (우선 의뢰) score
-  const priceValues = priced.map((x) => _getItemPriceValue(x, isFullset, comparisonMode));
+  const priceValues = priced.map((x) => _getItemPriceValue(x, isFullset, comparisonMode, isRiderBench));
   const minP = priceValues.length ? Math.min(...priceValues) : 0;
   const maxP = priceValues.length ? Math.max(...priceValues) : 0;
-  const covValues = list.map((x) => _getItemCoverageValue(x, isFullset, comparisonMode, productCategory));
+  const covValues = list.map((x) => _getItemCoverageValue(x, isFullset, comparisonMode, productCategory, isRiderBench));
   const minC = covValues.length ? Math.min(...covValues) : 0;
   const maxC = covValues.length ? Math.max(...covValues) : 0;
 
   const valueScoreMap = new Map();
   const priorityScoreMap = new Map();
   list.forEach((x) => {
-    const id = _itemRowId(x, isFullset);
-    const p = _getItemPriceValue(x, isFullset, comparisonMode);
-    const c = _getItemCoverageValue(x, isFullset, comparisonMode, productCategory);
+    const id = _itemRowId(x, isFullset, isRiderBench);
+    const p = _getItemPriceValue(x, isFullset, comparisonMode, isRiderBench);
+    const c = _getItemCoverageValue(x, isFullset, comparisonMode, productCategory, isRiderBench);
     const pScore = p == null ? 0.25 : maxP === minP ? 0.5 : (maxP - p) / (maxP - minP);
     const cScore = maxC === minC ? 0.5 : (c - minC) / (maxC - minC);
     const pr = _uwPriorityRank(x);
     const tr = _uwTierRank(x);
     const uwValueAdj = pr === 0 ? 0.14 : pr === 1 ? 0.08 : pr === 3 ? -0.15 : pr >= 4 ? -0.55 : 0;
-    const sampleBonus = Math.min(0.08, (x.quote_count || 0) * 0.01);
+    const sampleCnt = _getItemSampleCount(x);
+    const sampleBonus = Math.min(0.08, sampleCnt * 0.01);
     const vScore = pScore * 0.52 + cScore * 0.48 + uwValueAdj + sampleBonus;
     valueScoreMap.set(id, vScore);
 
@@ -802,16 +821,20 @@ function computeComparisonRankings(
             ? -0.25
             : -1.0;
     const tierBonus = tr < 99 ? (9 - Math.min(9, tr)) * 0.025 : 0;
-    const priSampleBonus = Math.min(0.15, (x.quote_count || 0) * 0.02);
+    const priSampleBonus = Math.min(0.15, sampleCnt * 0.02);
     priorityScoreMap.set(id, uwPriBonus + tierBonus + vScore * 0.45 + priSampleBonus);
   });
 
   const valueWinner = [...list].sort(
-    (a, b) => (valueScoreMap.get(_itemRowId(b, isFullset)) || 0) - (valueScoreMap.get(_itemRowId(a, isFullset)) || 0),
+    (a, b) =>
+      (valueScoreMap.get(_itemRowId(b, isFullset, isRiderBench)) || 0)
+      - (valueScoreMap.get(_itemRowId(a, isFullset, isRiderBench)) || 0),
   )[0] || list[0];
 
   const priorityWinner = [...uwPool].sort(
-    (a, b) => (priorityScoreMap.get(_itemRowId(b, isFullset)) || 0) - (priorityScoreMap.get(_itemRowId(a, isFullset)) || 0),
+    (a, b) =>
+      (priorityScoreMap.get(_itemRowId(b, isFullset, isRiderBench)) || 0)
+      - (priorityScoreMap.get(_itemRowId(a, isFullset, isRiderBench)) || 0),
   )[0] || list[0];
 
   return {
@@ -823,6 +846,7 @@ function computeComparisonRankings(
     priorityScoreMap,
     valueScoreMap,
     isFullset,
+    isRiderBench,
     comparisonMode,
     productCategory,
   };
@@ -832,6 +856,7 @@ function sortComparisonItems(items, sortMode, rankings) {
   const list = [...(items || [])];
   if (!list.length) return list;
   const isFullset = Boolean(rankings?.isFullset);
+  const isRiderBench = Boolean(rankings?.isRiderBench);
   const comparisonMode = rankings?.comparisonMode || "RIDER_SET";
   const productCategory = rankings?.productCategory || "";
 
@@ -843,9 +868,9 @@ function sortComparisonItems(items, sortMode, rankings) {
       const ta = _uwTierRank(a);
       const tb = _uwTierRank(b);
       if (ta !== tb) return ta - tb;
-      if ((b.quote_count || 0) !== (a.quote_count || 0)) return (b.quote_count || 0) - (a.quote_count || 0);
-      const pra = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
-      const prb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+      if (_getItemSampleCount(b) !== _getItemSampleCount(a)) return _getItemSampleCount(b) - _getItemSampleCount(a);
+      const pra = _getItemPriceValue(a, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
+      const prb = _getItemPriceValue(b, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
       return pra - prb;
     });
   }
@@ -853,25 +878,31 @@ function sortComparisonItems(items, sortMode, rankings) {
     const pMap = rankings?.priorityScoreMap;
     return list.sort(
       (a, b) =>
-        (pMap?.get(_itemRowId(b, isFullset)) || 0)
-        - (pMap?.get(_itemRowId(a, isFullset)) || 0),
+        (pMap?.get(_itemRowId(b, isFullset, isRiderBench)) || 0)
+        - (pMap?.get(_itemRowId(a, isFullset, isRiderBench)) || 0),
     );
   }
   if (sortMode === "price") {
     return list.sort((a, b) => {
-      const pa = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
-      const pb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+      const pa = _getItemPriceValue(a, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
+      const pb = _getItemPriceValue(b, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
       if (pa !== pb) return pa - pb;
-      return (b.quote_count || 0) - (a.quote_count || 0);
+      return _getItemSampleCount(b) - _getItemSampleCount(a);
     });
   }
   if (sortMode === "coverage") {
     return list.sort((a, b) => {
-      const ca = _getItemCoverageValue(a, isFullset, comparisonMode, productCategory);
-      const cb = _getItemCoverageValue(b, isFullset, comparisonMode, productCategory);
+      const ca = _getItemCoverageValue(a, isFullset, comparisonMode, productCategory, isRiderBench);
+      const cb = _getItemCoverageValue(b, isFullset, comparisonMode, productCategory, isRiderBench);
       if (cb !== ca) return cb - ca;
-      const pa = _getItemPriceValue(a, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
-      const pb = _getItemPriceValue(b, isFullset, comparisonMode) ?? Number.MAX_SAFE_INTEGER;
+      if (isRiderBench) {
+        const ma = Number(a.median_coverage_amount_krw || 0);
+        const mb = Number(b.median_coverage_amount_krw || 0);
+        if (mb !== ma) return mb - ma;
+      }
+      if (_getItemSampleCount(b) !== _getItemSampleCount(a)) return _getItemSampleCount(b) - _getItemSampleCount(a);
+      const pa = _getItemPriceValue(a, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
+      const pb = _getItemPriceValue(b, isFullset, comparisonMode, isRiderBench) ?? Number.MAX_SAFE_INTEGER;
       return pa - pb;
     });
   }
@@ -879,8 +910,8 @@ function sortComparisonItems(items, sortMode, rankings) {
     const scoreMap = rankings?.valueScoreMap;
     return list.sort(
       (a, b) =>
-        (scoreMap?.get(_itemRowId(b, isFullset)) || 0)
-        - (scoreMap?.get(_itemRowId(a, isFullset)) || 0),
+        (scoreMap?.get(_itemRowId(b, isFullset, isRiderBench)) || 0)
+        - (scoreMap?.get(_itemRowId(a, isFullset, isRiderBench)) || 0),
     );
   }
   return list;
@@ -893,6 +924,7 @@ function FourAxisHighlightStrip({
   showUwAdvantageAxis = false,
   showPriorityAxis = true,
   isFullset = false,
+  isRiderBench = false,
   comparisonMode = "RIDER_SET",
 }) {
   if (!rankings) return null;
@@ -901,11 +933,14 @@ function FourAxisHighlightStrip({
     if (comparisonMode === "REFUND_RATE" && !isFullset) {
       return item.refund_rates?.rate_10y != null ? `10년 ${item.refund_rates.rate_10y}%` : formatKrw(item.median_monthly_premium);
     }
-    const p = _getItemPriceValue(item, isFullset, comparisonMode);
+    const p = _getItemPriceValue(item, isFullset, comparisonMode, isRiderBench);
     return p != null ? `월 ${formatKrw(p)}` : "-";
   };
   const formatCovMetric = (item) => {
     if (!item) return "-";
+    if (isRiderBench) {
+      return item.max_coverage_amount_krw != null ? `최대 ${formatKrw(item.max_coverage_amount_krw)}` : "-";
+    }
     if (isFullset) {
       return item.max_general_payout_krw != null ? `최대 ${formatRoughMan(item.max_general_payout_krw)}` : "-";
     }
@@ -950,7 +985,7 @@ function FourAxisHighlightStrip({
         title: "인수조건 우위",
         insurer: w ? `${w.insurer_name}${tiedCount > 1 ? ` 외 ${tiedCount - 1}개사` : ""}` : "-",
         metric: w?.uw_verdict?.short_badge || "인수 유리",
-        sub: w?.uw_verdict?.reason_summary || (w ? `${formatPriceMetric(w)} · ${w.quote_count ?? 0}건` : "-"),
+        sub: w?.uw_verdict?.reason_summary || (w ? `${formatPriceMetric(w)} · ${_getItemSampleCount(w)}건` : "-"),
         palette: "info",
         bg: "rgba(2, 136, 209, 0.05)",
       });
@@ -963,7 +998,7 @@ function FourAxisHighlightStrip({
       title: "우선 의뢰",
       insurer: w?.insurer_name || "-",
       metric: w?.uw_verdict?.short_badge || formatPriceMetric(w),
-      sub: w ? `${formatPriceMetric(w)} · ${w.quote_count ?? 0}건` : "데이터 확인 중",
+      sub: w ? `${formatPriceMetric(w)} · ${_getItemSampleCount(w)}건` : "데이터 확인 중",
       palette: "secondary",
       bg: "rgba(156, 39, 176, 0.04)",
     });
@@ -976,9 +1011,11 @@ function FourAxisHighlightStrip({
       insurer: w?.insurer_name || "-",
       metric: formatPriceMetric(w),
       sub: w
-        ? (isFullset
-          ? `일반 ${formatKrw(w.max_general_daily_krw)} · ${w.days_365_supported ? "365일" : "180일"} (${w.quote_count ?? 0}건)`
-          : `${formatCovMetric(w)} · ${w.quote_count ?? 0}건`)
+        ? (isRiderBench
+          ? `최대 가입 ${formatKrw(w.max_coverage_amount_krw)} · ${w.sample_count ?? 0}건`
+          : isFullset
+            ? `일반 ${formatKrw(w.max_general_daily_krw)} · ${w.days_365_supported ? "365일" : "180일"} (${w.quote_count ?? 0}건)`
+            : `${formatCovMetric(w)} · ${_getItemSampleCount(w)}건`)
         : "-",
       palette: "primary",
       bg: "rgba(25, 118, 210, 0.04)",
@@ -992,9 +1029,11 @@ function FourAxisHighlightStrip({
       insurer: w?.insurer_name || "-",
       metric: formatCovMetric(w),
       sub: w
-        ? (isFullset
-          ? `일반 ${formatKrw(w.max_general_daily_krw)}×${w.max_coverage_days ?? 180}일 · 월 ${formatKrw(w.median_bundle_premium_krw)}`
-          : `${formatPriceMetric(w)} · ${w.quote_count ?? 0}건`)
+        ? (isRiderBench
+          ? `단위 월 ${formatKrw(w.median_unit_premium_per_10m)} · ${w.sample_count ?? 0}건`
+          : isFullset
+            ? `일반 ${formatKrw(w.max_general_daily_krw)}×${w.max_coverage_days ?? 180}일 · 월 ${formatKrw(w.median_bundle_premium_krw)}`
+            : `${formatPriceMetric(w)} · ${_getItemSampleCount(w)}건`)
         : "-",
       palette: "success",
       bg: "rgba(46, 125, 50, 0.04)",
@@ -1007,7 +1046,11 @@ function FourAxisHighlightStrip({
       title: "가성비 우위",
       insurer: w?.insurer_name || "-",
       metric: formatPriceMetric(w),
-      sub: w ? `${formatCovMetric(w)} 균형 · ${w.quote_count ?? 0}건` : "-",
+      sub: w
+        ? (isRiderBench
+          ? `최대 ${formatKrw(w.max_coverage_amount_krw)} 균형 · ${w.sample_count ?? 0}건`
+          : `${formatCovMetric(w)} 균형 · ${_getItemSampleCount(w)}건`)
+        : "-",
       palette: "warning",
       bg: "rgba(237, 108, 2, 0.05)",
     });
@@ -1280,7 +1323,7 @@ function CaregiverFullsetComparison({
   );
 }
 
-function RiderComparisonList({ bench }) {
+function RiderComparisonList({ bench, sortMode = "price", onChangeSort, showHighlightStrip = false }) {
   const [expandedInsurer, setExpandedInsurer] = useState({});
   const allItems = bench?.items || [];
   if (!allItems.length) {
@@ -1301,8 +1344,23 @@ function RiderComparisonList({ bench }) {
   const secondaryList = rankedItems.length > 0 ? [...sparsePriced, ...unpricedItems] : unpricedItems;
   const isSparseFallback = rankedItems.length === 0 && sparsePriced.length > 0;
 
-  const lowestPrice = primaryList[0]?.median_unit_premium_per_10m || null;
-  const highestPrice = primaryList[primaryList.length - 1]?.median_unit_premium_per_10m || lowestPrice || 1;
+  const rankings = computeComparisonRankings(primaryList, {
+    isRiderBench: true,
+    comparisonMode: "RIDER_BENCH",
+  });
+  const sortedPrimary = sortComparisonItems(primaryList, sortMode, rankings);
+
+  const allPrices = primaryList
+    .map((item) => item.median_unit_premium_per_10m)
+    .filter((v) => v != null && Number.isFinite(Number(v)));
+  const lowestPrice = allPrices.length ? Math.min(...allPrices) : null;
+  const highestPrice = allPrices.length ? Math.max(...allPrices) : (lowestPrice || 1);
+  const maxCovAll = Math.max(
+    0,
+    ...primaryList.map((item) => Number(item.max_coverage_amount_krw || item.median_coverage_amount_krw || 0)),
+  );
+  const activeColorKey = sortMode === "coverage" ? "success" : sortMode === "value" ? "warning" : "primary";
+
   const unitText = unitBasisPromptText(bench?.unit_basis) || bench?.unit_basis_short_label || "1,000만 원 맞췄을 때";
   const unitLabelSuffix = String(bench?.unit_basis || "").includes("_DAY") ? "1일" : "";
   const toggleItem = (ins) => setExpandedInsurer((curr) => ({ ...curr, [ins]: !curr[ins] }));
@@ -1319,13 +1377,33 @@ function RiderComparisonList({ bench }) {
           아직 표본이 적은 초기 참고 순위입니다 (보험사당 {minSample}건 미만 포함 · 데이터 누적 중).
         </Alert>
       )}
-      {primaryList.length > 0 ? (
+      {showHighlightStrip && primaryList.length > 0 && (
+        <FourAxisHighlightStrip
+          rankings={rankings}
+          activeSort={sortMode}
+          onSelectSort={onChangeSort}
+          showUwAdvantageAxis={false}
+          showPriorityAxis={false}
+          isRiderBench
+        />
+      )}
+      {sortedPrimary.length > 0 ? (
         <Stack spacing={1}>
-          {primaryList.map((item, idx) => {
+          {sortedPrimary.map((item, idx) => {
             const price = item.median_unit_premium_per_10m;
-            const diffPct = lowestPrice && idx > 0 ? Math.round(((price - lowestPrice) * 100) / lowestPrice) : 0;
-            const barValue = highestPrice > 0 ? Math.max(12, Math.round((price * 100) / highestPrice)) : 50;
+            const covVal = Number(item.max_coverage_amount_krw || item.median_coverage_amount_krw || 0);
+            const diffPct = lowestPrice && price != null && price > lowestPrice
+              ? Math.round(((price - lowestPrice) * 100) / lowestPrice)
+              : 0;
+            const barValue = sortMode === "coverage" && maxCovAll > 0
+              ? Math.max(12, Math.round((covVal * 100) / maxCovAll))
+              : highestPrice > 0 && price != null
+                ? Math.max(12, Math.round((price * 100) / highestPrice))
+                : 50;
             const conf = sampleConfidenceChip(item.sample_count, minSample, stableSample);
+            const isPriceWinner = item.insurer_name === rankings.priceWinner?.insurer_name;
+            const isCoverageWinner = item.insurer_name === rankings.coverageWinner?.insurer_name;
+            const isValueWinner = item.insurer_name === rankings.valueWinner?.insurer_name;
             const repNames = item.representative_rider_names?.length
               ? item.representative_rider_names
               : (item.representative_rider_name ? [item.representative_rider_name] : []);
@@ -1339,29 +1417,36 @@ function RiderComparisonList({ bench }) {
                 sx={{
                   p: 1.5,
                   borderRadius: 2.5,
-                  borderColor: idx === 0 ? "primary.main" : "divider",
-                  bgcolor: idx === 0 ? "rgba(25, 118, 210, 0.04)" : "background.paper",
+                  borderColor: idx === 0 ? `${activeColorKey}.main` : "divider",
+                  bgcolor: idx === 0
+                    ? (sortMode === "coverage"
+                      ? "rgba(46, 125, 50, 0.04)"
+                      : sortMode === "value"
+                        ? "rgba(237, 108, 2, 0.04)"
+                        : "rgba(25, 118, 210, 0.04)")
+                    : "background.paper",
                 }}
               >
                 <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ sm: "center" }} gap={1}>
-                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                  <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
                     <Chip
                       size="small"
                       label={isSparseFallback ? `참고 ${idx + 1}위` : `${idx + 1}위`}
-                      color={idx === 0 ? "primary" : "default"}
+                      color={idx === 0 ? activeColorKey : "default"}
                       sx={{ fontWeight: 800, minWidth: 44 }}
                     />
                     <Typography fontWeight={800} variant="body1">{item.insurer_name}</Typography>
                     <Chip size="small" label={conf.label} color={conf.color} variant="outlined" />
-                    {idx === 0 ? (
-                      <Chip size="small" label="가장 저렴" color="success" variant="outlined" />
-                    ) : diffPct > 0 ? (
-                      <Chip size="small" label={`1위 대비 +${diffPct}%`} variant="outlined" />
-                    ) : null}
+                    {isPriceWinner && <Chip size="small" label="가격우위" color="primary" />}
+                    {isCoverageWinner && <Chip size="small" label="담보우위" color="success" />}
+                    {isValueWinner && <Chip size="small" label="가성비우위" color="warning" />}
+                    {!isPriceWinner && diffPct > 0 && (
+                      <Chip size="small" label={`최저가 대비 +${diffPct}%`} variant="outlined" />
+                    )}
                   </Stack>
                   <Stack direction="row" spacing={1} alignItems="baseline">
                     <Typography variant="caption" color="text.secondary">{unitText}</Typography>
-                    <Typography variant="h6" fontWeight={850} color={idx === 0 ? "primary.main" : "text.primary"}>
+                    <Typography variant="h6" fontWeight={850} color={idx === 0 ? `${activeColorKey}.main` : "text.primary"}>
                       월 {formatKrw(price)}
                     </Typography>
                   </Stack>
@@ -1369,7 +1454,7 @@ function RiderComparisonList({ bench }) {
                 <LinearProgress
                   variant="determinate"
                   value={barValue}
-                  color={idx === 0 ? "primary" : "inherit"}
+                  color={idx === 0 ? activeColorKey : "inherit"}
                   sx={{ mt: 1, mb: 0.75, height: 7, borderRadius: 999, bgcolor: "action.hover" }}
                 />
                 <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ sm: "center" }} gap={0.5}>
@@ -2954,7 +3039,9 @@ export default function ProposalMarketPage() {
                     : `${benchmarks?.rider_label || riderCode} 보험사별 보험료 · 최대 가입금액 비교`}
                 </Typography>
                 <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                  {isFullsetMode && (fullsetData?.items?.length || 0) > 0 && (
+                  {(isFullsetMode
+                    ? (fullsetData?.items?.length || 0) > 0
+                    : (benchmarks?.items?.some((x) => x.median_unit_premium_per_10m != null) || false)) && (
                     <Stack direction="row" spacing={0.5} alignItems="center">
                       {[
                         { key: "price", label: "가격 우위" },
@@ -2997,7 +3084,12 @@ export default function ProposalMarketPage() {
                   showUwBadge={false}
                 />
               ) : (
-                <RiderComparisonList bench={benchmarks} />
+                <RiderComparisonList
+                  bench={benchmarks}
+                  sortMode={tab2FullsetSort}
+                  onChangeSort={setTab2FullsetSort}
+                  showHighlightStrip
+                />
               )}
             </Paper>
           )}
