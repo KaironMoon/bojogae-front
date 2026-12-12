@@ -1194,11 +1194,21 @@ function CaregiverFullsetComparison({
           const hasDaysFeat = rawStruct.some((f) => /365일|180일/.test(f.label || ""));
           const hasStepFeat = rawStruct.some((f) => /체증/.test(f.label || ""));
           const hasPaybackFeat = rawStruct.some((f) => /페이백/.test(f.label || ""));
-          const mergedFeatures = [...rawStruct];
+          const mergedFeatures = (
+            item.tertiary_add_supported && item.max_tertiary_add_daily_krw
+              ? rawStruct.filter((f) => !/상급종합\s*추가/.test(f.label || ""))
+              : [...rawStruct]
+          );
           if (!hasDaysFeat) {
             mergedFeatures.unshift({
               label: item.days_365_supported ? "365일 보장" : "180일 한도",
               tone: item.days_365_supported ? "success" : "default",
+            });
+          }
+          if (item.tertiary_add_supported && item.max_tertiary_add_daily_krw) {
+            mergedFeatures.push({
+              label: `상급종합 +${formatRoughMan(item.max_tertiary_add_daily_krw)}`,
+              tone: "info",
             });
           }
           if (item.step_up_supported && !hasStepFeat) {
@@ -1292,6 +1302,11 @@ function CaregiverFullsetComparison({
                 <MetricTile
                   label="일반병원 최대 일당"
                   value={formatKrw(item.max_general_daily_krw)}
+                  subValue={
+                    item.max_tertiary_add_daily_krw
+                      ? `상급종합 +${formatRoughMan(item.max_tertiary_add_daily_krw)} (최대 ${formatRoughMan(item.max_tertiary_total_daily_krw)})`
+                      : null
+                  }
                 />
                 <MetricTile
                   label="요양병원 최대 일당"
@@ -1305,7 +1320,11 @@ function CaregiverFullsetComparison({
                 <MetricTile
                   label="최대 수령 한도"
                   value={item.max_general_payout_krw != null ? `최대 ${formatRoughMan(item.max_general_payout_krw)}` : "-"}
-                  subValue={`최대 ${item.max_coverage_days ?? 180}일 한도`}
+                  subValue={
+                    item.max_tertiary_payout_krw
+                      ? `일반 ${item.max_coverage_days ?? 180}일 · 상급종합 ${formatRoughMan(item.max_tertiary_payout_krw)}`
+                      : `최대 ${item.max_coverage_days ?? 180}일 한도`
+                  }
                   highlight={isBestBenefit}
                   highlightColor="success"
                 />
