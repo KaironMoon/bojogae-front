@@ -43,6 +43,7 @@ import {
   saveTrackedClaimFaxEntries,
   trackedStorageKey,
 } from "@/services/claim-fax-tracker";
+import { hasAppPush } from "@/services/app-push-service";
 import { enableBrowserPush, getBrowserPushState } from "@/services/web-push-service";
 
 function readNotificationPermission() {
@@ -87,6 +88,13 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
   const [resultDialogOpen, setResultDialogOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [enablingNotify, setEnablingNotify] = useState(false);
+  const syncPermission = useCallback(() => {
+    if (!hasAppPush()) return setNotificationPermission(readNotificationPermission());
+    getBrowserPushState().then(state => {
+      setNotificationPermission(!state.configured ? "unsupported" : state.subscribed ? "granted"
+        : state.permission === "denied" ? "denied" : "default");
+    }).catch(() => setNotificationPermission("unsupported"));
+  }, []);
   const [notificationPermission, setNotificationPermission] = useState(
     readNotificationPermission
   );
@@ -122,7 +130,7 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
   const sendClaimFaxBrowserNotification = useCallback(
     async (normalizedReq) => {
       if (!userId || !normalizedReq) return;
-      if (typeof window === "undefined" || !("Notification" in window)) return;
+      if (hasAppPush() || typeof window === "undefined" || !("Notification" in window)) return;
       if (Notification.permission !== "granted") return;
 
       const key = makeClaimFaxResultKey(normalizedReq);
@@ -431,7 +439,7 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
 
     const handleOpenProgress = async (event) => {
       const targetId = String(event?.detail?.requestId || "").trim();
-      setNotificationPermission(readNotificationPermission());
+      syncPermission();
       if (activeRequestsRef.current.length > 0) {
         setInspectedRequest(null);
         setProgressDialogOpen(true);
@@ -491,7 +499,7 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
     };
 
     const handlePermissionSync = () => {
-      setNotificationPermission(readNotificationPermission());
+      syncPermission();
     };
 
     window.addEventListener(CLAIM_FAX_CHANGED_EVENT, handleChanged);
@@ -515,33 +523,35 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
     persistTrackedMap,
     pollTrackedRequests,
     sendClaimFaxBrowserNotification,
+    syncPermission,
     userId,
   ]);
 
   const handleEnableBrowserNotification = async () => {
-    if (enablingNotify || typeof window === "undefined" || !("Notification" in window)) {
+    if (enablingNotify || typeof window === "undefined" || (!hasAppPush() && !("Notification" in window))) {
       return;
     }
     setEnablingNotify(true);
     try {
       const pushState = await getBrowserPushState().catch(() => null);
-      if (pushState?.configured && pushState?.publicKey) {
+      if (pushState?.configured && (pushState.native || pushState.publicKey)) {
         await enableBrowserPush(pushState.publicKey);
         window.dispatchEvent(new Event("bojogae:push-state-changed"));
       } else {
+        if (hasAppPush()) throw new Error("app_push_unavailable");
         const perm = await Notification.requestPermission();
         if (perm !== "granted") {
           throw new Error("browser_push_permission_denied");
         }
       }
-      setNotificationPermission(readNotificationPermission());
+      syncPermission();
       setToast({
         open: true,
         severity: "success",
-        message: "브라우저 / 앱 알림이 허용되었습니다. 팩스 전송 결과를 실시간으로 알려드립니다.",
+        message: "브라우저·앱 알림이 허용되었습니다. 팩스 전송 결과를 실시간으로 알려드립니다.",
       });
     } catch (err) {
-      setNotificationPermission(readNotificationPermission());
+      syncPermission();
       const denied =
         err?.message === "browser_push_permission_denied" ||
         readNotificationPermission() === "denied";
@@ -549,8 +559,8 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
         open: true,
         severity: "warning",
         message: denied
-          ? "브라우저 / 앱 알림 권한이 차단되어 있습니다. 주소창 왼쪽 사이트 설정에서 알림을 허용해 주세요."
-          : "브라우저 / 앱 알림을 설정하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+          ? hasAppPush() ? "내 정보에서 앱 알림 권한을 확인해 주세요." : "브라우저·앱 알림 권한이 차단되어 있습니다. 주소창 왼쪽 사이트 설정에서 알림을 허용해 주세요."
+          : "브라우저·앱 알림을 설정하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       });
     } finally {
       setEnablingNotify(false);
@@ -635,7 +645,7 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
             startIcon={<CircularProgress size={16} color="inherit" />}
             onClick={() => {
               setInspectedRequest(null);
-              setNotificationPermission(readNotificationPermission());
+              syncPermission();
               setProgressDialogOpen(true);
               pollTrackedRequests();
             }}
@@ -670,7 +680,7 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
         <DialogContent dividers>
           <Stack spacing={1.5}>
             <Typography variant="body2" color="text.secondary">
-              창을 닫고 다른 메뉴에서 계속 업무를 보실 수 있습니다. 팩스 전송이 완료되거나 실패하면 즉시 팝업과 브라우저 / 앱 알림으로 알려드립니다.
+              창을 닫고 다른 메뉴에서 계속 업무를 보실 수 있습니다. 팩스 전송이 완료되거나 실패하면 즉시 팝업과 브라우저·앱 알림으로 알려드립니다.
             </Typography>
 
             {notificationPermission === "default" && (
@@ -690,13 +700,13 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
                   </Button>
                 }
               >
-                다른 창이나 탭을 보고 있을 때도 팩스 전송 완료·실패를 바로 받으려면 브라우저 / 앱 알림을 허용해 주세요.
+                다른 창이나 탭을 보고 있을 때도 팩스 전송 완료·실패를 바로 받으려면 브라우저·앱 알림을 허용해 주세요.
               </Alert>
             )}
 
             {notificationPermission === "denied" && (
               <Alert severity="warning">
-                브라우저 / 앱 알림 권한이 차단되어 있어 화면 내 결과 팝업으로만 안내됩니다. 알림을 받으려면 브라우저 주소창 설정에서 알림을 허용해 주세요.
+                {hasAppPush() ? "내 정보에서 앱 알림 권한을 확인해 주세요." : "브라우저 주소창 설정에서 알림을 허용해 주세요."}
               </Alert>
             )}
 

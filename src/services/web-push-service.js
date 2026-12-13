@@ -1,3 +1,4 @@
+import { appPushState, disableAppPush, enableAppPush, hasAppPush, reconcileAppPush } from "./app-push-service";
 import apiCaller from "@/services/api-caller";
 
 
@@ -16,6 +17,7 @@ export function supportsBrowserPush() {
 }
 
 export async function getBrowserPushState() {
+  if (hasAppPush()) return appPushState();
   if (!supportsBrowserPush()) {
     return { supported: false, configured: false, permission: "unsupported", subscribed: false };
   }
@@ -35,6 +37,7 @@ export async function getBrowserPushState() {
 }
 
 export async function enableBrowserPush(publicKey) {
+  if (hasAppPush()) return enableAppPush();
   if (!supportsBrowserPush()) throw new Error("browser_push_unsupported");
   if (!publicKey) throw new Error("web_push_unavailable");
 
@@ -58,6 +61,7 @@ export async function enableBrowserPush(publicKey) {
 }
 
 export async function disableBrowserPush() {
+  if (hasAppPush()) return disableAppPush();
   if (!supportsBrowserPush()) return getBrowserPushState();
   const registration = await navigator.serviceWorker.getRegistration("/");
   const subscription = registration ? await registration.pushManager.getSubscription() : null;
@@ -72,6 +76,7 @@ export async function disableBrowserPush() {
 }
 
 export async function clearLocalBrowserPush() {
+  if (hasAppPush()) return disableAppPush(false);
   if (!supportsBrowserPush()) return;
   const registration = await navigator.serviceWorker.getRegistration('/');
   const subscription = registration ? await registration.pushManager.getSubscription() : null;
@@ -81,6 +86,7 @@ export async function clearLocalBrowserPush() {
 }
 
 export async function reconcileBrowserPushUser(user) {
+  if (hasAppPush()) return reconcileAppPush(user);
   if (!supportsBrowserPush()) return;
   if (!user || user.status !== 'ACTIVE') return clearLocalBrowserPush();
   const registration = await navigator.serviceWorker.getRegistration('/');

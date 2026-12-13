@@ -1,3 +1,4 @@
+import { hasAppPush } from "@/services/app-push-service";
 import { flushSync } from "react-dom";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
@@ -50,8 +51,22 @@ function AuthProvider({ children }) { // eslint-disable-line react/prop-types
   }, [refreshUser]);
 
   useEffect(() => {
-    if (!loading && !user?.is_impersonating) reconcileBrowserPushUser(user).catch(() => {});
-  }, [loading, user?.id, user?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (loading || user?.is_impersonating) return;
+    const sync = () => {
+      if (document.visibilityState === "hidden") return;
+      reconcileBrowserPushUser(user).then(() => {
+        if (hasAppPush()) window.dispatchEvent(new Event("bojogae:push-state-changed"));
+      }).catch(() => {});
+    };
+    sync();
+    if (!hasAppPush()) return;
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("bojogae:token-refresh", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("bojogae:token-refresh", sync);
+    };
+  }, [loading, user?.id, user?.status, user?.is_impersonating]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const identityChanged = event => {

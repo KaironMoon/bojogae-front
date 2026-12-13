@@ -486,7 +486,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   }, []);
 
   const handleEnableBrowserPush = async () => {
-    if (!pushState?.publicKey || pushBusy) return;
+    if ((!pushState?.native && !pushState?.publicKey) || pushBusy) return;
     setPushBusy(true);
     try {
       const next = await enableBrowserPush(pushState.publicKey);
@@ -499,13 +499,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         }
       }
       window.dispatchEvent(new Event("bojogae:push-state-changed"));
-      notify("success", "브라우저 / 앱 알림이 등록되었습니다. OTP 요청·등록 완료·오류 알림을 기본으로 받습니다.");
+      notify("success", "브라우저·앱 알림이 등록되었습니다. OTP 요청·등록 완료·오류 알림을 기본으로 받습니다.");
     } catch (err) {
       const code = err?.response?.data?.detail || err?.message;
       if (code === "browser_push_permission_denied") {
-        notify("warning", "브라우저에서 알림 권한이 차단되었습니다. 브라우저 사이트 설정에서 권한을 허용해 주세요.");
+        notify("warning", pushState?.native ? "내 정보에서 앱 알림 권한을 확인해 주세요." : "브라우저에서 알림 권한이 차단되었습니다. 브라우저 사이트 설정에서 권한을 허용해 주세요.");
       } else {
-        notify("error", "브라우저 / 앱 알림 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+        notify("error", "브라우저·앱 알림 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.");
       }
       getBrowserPushState().then(setPushState).catch(() => {});
     } finally {
@@ -1521,7 +1521,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                   color="success"
                   variant="outlined"
                   icon={<NotificationsActiveOutlinedIcon fontSize="small" />}
-                  label={isMobile ? "알림 ON" : "브라우저 / 앱 알림 수신중"}
+                  label={isMobile ? "알림 ON" : "브라우저·앱 알림 수신중"}
                   onClick={() => navigate("/profile")}
                   sx={{ fontWeight: 700 }}
                 />
@@ -1531,8 +1531,8 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                   color="default"
                   variant="outlined"
                   icon={<NotificationsOffOutlinedIcon fontSize="small" />}
-                  label={isMobile ? "알림 차단됨" : "브라우저 / 앱 알림 차단됨"}
-                  title="브라우저 주소창 왼쪽 사이트 설정에서 알림 권한을 허용해 주세요."
+                  label={isMobile ? "알림 차단됨" : "브라우저·앱 알림 차단됨"}
+                  title={pushState.native ? "내 정보에서 앱 알림 권한을 확인해 주세요." : "브라우저 주소창 왼쪽 사이트 설정에서 알림 권한을 허용해 주세요."}
                   sx={{ fontWeight: 600 }}
                 />
               ) : (
@@ -1545,7 +1545,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                   disabled={pushBusy}
                   sx={{ fontWeight: 700 }}
                 >
-                  {pushBusy ? "등록 중..." : isMobile ? "알림 등록" : "브라우저 / 앱 알림 등록"}
+                  {pushBusy ? "등록 중..." : isMobile ? "알림 등록" : "브라우저·앱 알림 등록"}
                 </Button>
               )
             )}

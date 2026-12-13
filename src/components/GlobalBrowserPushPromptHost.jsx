@@ -82,7 +82,7 @@ export default function GlobalBrowserPushPromptHost() {
     }
     setPushState(state);
 
-    if (!state?.supported || !state?.configured || !state?.publicKey) {
+    if (!state?.supported || !state?.configured || (!state.native && !state.publicKey)) {
       return;
     }
     if (state.subscribed || state.permission === "denied") {
@@ -97,7 +97,7 @@ export default function GlobalBrowserPushPromptHost() {
       }
     }
 
-    if (state.permission === "granted") {
+    if (!state.native && state.permission === "granted") {
       try {
         const next = await enableBrowserPush(state.publicKey);
         setPushState(next);
@@ -108,7 +108,7 @@ export default function GlobalBrowserPushPromptHost() {
       return;
     }
 
-    if (state.permission === "default" && typeof window !== "undefined") {
+    if ((state.permission === "default" || state.native) && typeof window !== "undefined") {
       const snoozeRaw = readStorageFlag(window.localStorage, `${SNOOZE_UNTIL_PREFIX}${userId}`);
       if (snoozeRaw && Number(snoozeRaw) > Date.now()) {
         return;
@@ -151,7 +151,7 @@ export default function GlobalBrowserPushPromptHost() {
   }, [eligible]);
 
   const handleAllow = async () => {
-    if (!pushState?.publicKey || busy || !userId) return;
+    if ((!pushState?.native && !pushState?.publicKey) || busy || !userId) return;
     setBusy(true);
     setError("");
     try {
@@ -167,14 +167,14 @@ export default function GlobalBrowserPushPromptHost() {
       setToast({
         open: true,
         severity: "success",
-        message: "브라우저 / 앱 알림이 허용되었습니다. 고객등록 OTP·완료·오류 및 보험금 청구 팩스 전송 결과를 실시간으로 받습니다.",
+        message: "브라우저·앱 알림이 허용되었습니다. 고객등록 OTP·완료·오류 및 보험금 청구 팩스 전송 결과를 실시간으로 받습니다.",
       });
     } catch (err) {
       const code = err?.response?.data?.detail || err?.message;
       if (code === "browser_push_permission_denied") {
-        setError("브라우저에서 알림 권한이 차단되었습니다. 주소창 왼쪽 사이트 설정에서 권한을 허용해 주세요.");
+        setError(pushState?.native ? "내 정보에서 앱 알림 권한을 확인해 주세요." : "브라우저에서 알림 권한이 차단되었습니다. 주소창 왼쪽 사이트 설정에서 권한을 허용해 주세요.");
       } else {
-        setError("브라우저 / 앱 알림을 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        setError("브라우저·앱 알림을 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.");
       }
       getBrowserPushState().then(setPushState).catch(() => {});
     } finally {
@@ -208,13 +208,13 @@ export default function GlobalBrowserPushPromptHost() {
         <DialogTitle sx={{ fontWeight: 850, pb: 1 }}>
           <Stack direction="row" spacing={1} alignItems="center">
             <NotificationsActiveOutlinedIcon color="success" />
-            <span>브라우저 / 앱 알림 허용 안내</span>
+            <span>브라우저·앱 알림 허용 안내</span>
           </Stack>
         </DialogTitle>
         <DialogContent dividers>
           <Stack spacing={1.5}>
             <Typography variant="body2" fontWeight={700}>
-              고객등록 OTP 요청·완료·오류 및 보험금 청구 팩스 발송 완료·실패 알림을 놓치지 않도록 브라우저 / 앱 알림을 허용해 주세요.
+              고객등록 OTP 요청·완료·오류 및 보험금 청구 팩스 발송 완료·실패 알림을 놓치지 않도록 브라우저·앱 알림을 허용해 주세요.
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.6 }}>
               허용하시면 고객등록 OTP·완료·오류 및 보험금 청구 팩스 전송 결과 알림을 받으실 수 있으며, 언제든지 [내 정보]에서 알림 항목을 켜고 끌 수 있습니다.
@@ -238,7 +238,7 @@ export default function GlobalBrowserPushPromptHost() {
               disabled={busy}
               sx={{ fontWeight: 800 }}
             >
-              {busy ? "등록 중..." : "브라우저 / 앱 알림 허용하기"}
+              {busy ? "등록 중..." : "브라우저·앱 알림 허용하기"}
             </Button>
           </Stack>
         </DialogActions>
