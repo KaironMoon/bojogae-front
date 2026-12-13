@@ -2241,9 +2241,9 @@ export default function ProposalMarketPage() {
   const [recGender, setRecGender] = useState("F");
   const [recCategory, setRecCategory] = useState("CAREGIVER");
   const [recWindowDays, setRecWindowDays] = useState(30);
-  const [recRenewal, setRecRenewal] = useState("AUTO");
-  const [recMaturity, setRecMaturity] = useState("AUTO");
-  const [recRefund, setRecRefund] = useState("ALL");
+  const [recRenewal, setRecRenewal] = useState("NON_RENEWAL");
+  const [recMaturity, setRecMaturity] = useState("100Y");
+  const [recRefund, setRecRefund] = useState("NO_REFUND");
   const [recSortMode, setRecSortMode] = useState("uw");
   const [recFeatureTags, setRecFeatureTags] = useState([]);
   const [recChronicFlags, setRecChronicFlags] = useState({ htn: false, hld: false, dm: false });
@@ -2488,7 +2488,21 @@ export default function ProposalMarketPage() {
 
   const handleSelectCategory = (code) => {
     setRecCategory(code);
-    setRecMaturity("AUTO");
+    const nextTheme = themes.find((t) => t.code === code);
+    const defaultMat =
+      nextTheme?.default_maturity_preference
+      || (code === "DEMENTIA_LTC"
+        ? "95Y"
+        : code === "DRIVER_LIABILITY"
+          ? "TERM_20Y"
+          : code === "DENTAL"
+            ? "TERM_10Y"
+            : code === "WHOLE_LIFE" || code === "ANNUITY"
+              ? "WHOLE"
+              : code === "INDEMNITY" || code === "FIRE" || code === "PET" || code === "FETAL_CHILD"
+                ? "ALL"
+                : "100Y");
+    setRecMaturity(defaultMat);
     const allowedSet = new Set(THEME_FEATURE_TAG_MAP[code] || []);
     setRecFeatureTags((curr) => curr.filter((tagCode) => allowedSet.has(tagCode)));
   };
@@ -2671,9 +2685,10 @@ export default function ProposalMarketPage() {
                   {(taxonomy?.refund_types?.length
                     ? taxonomy.refund_types
                     : [
-                        { code: "NO_REFUND", label: "무해지" },
-                        { code: "LOW_REFUND", label: "저해지" },
-                        { code: "STANDARD", label: "표준환급" },
+                        { code: "NO_REFUND", label: "무해지(미지급형)" },
+                        { code: "LOW_REFUND", label: "저해지(50% 등)" },
+                        { code: "PARTIAL_REFUND", label: "일부지급형" },
+                        { code: "STANDARD", label: "표준형(만기/해약환급)" },
                       ]
                   ).map((item) => (
                     <MenuItem key={item.code} value={item.code}>{item.label}</MenuItem>
