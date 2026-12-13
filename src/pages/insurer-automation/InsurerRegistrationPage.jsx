@@ -216,6 +216,15 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     injury_grade: "1급",
     category_major: "사무·관리직",
   },
+  DB_INSURE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "12021",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "1급",
+    category_major: "사무·관리직",
+  },
 };
 
 function getPresetJobCodeFallback(insurerCode, jobPreset) {
@@ -230,7 +239,8 @@ function getPresetJobCodeFallback(insurerCode, jobPreset) {
     insurerCode === "HANWHA_GENERAL" ||
     insurerCode === "LOTTE_INSURE" ||
     insurerCode === "NH_NONGHYUP" ||
-    insurerCode === "HANA_INSURE"
+    insurerCode === "HANA_INSURE" ||
+    insurerCode === "DB_INSURE"
   ) {
     if (jobPreset === "OFFICE_WORKER") return "12021";
     if (jobPreset === "HOMEMAKER") return "B3200";
