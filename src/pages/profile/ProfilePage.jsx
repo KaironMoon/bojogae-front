@@ -300,12 +300,12 @@ function ProfilePage() {
       }
       window.dispatchEvent(new Event("bojogae:push-state-changed"));
       setModal(null);
-      setPushMessage(next.subscribed ? "이 브라우저에서 알림을 받습니다." : "이 브라우저의 알림을 해제했습니다.");
+      setPushMessage(next.subscribed ? "브라우저 / 앱 알림을 받습니다." : "브라우저 / 앱 알림을 해제했습니다.");
     } catch (pushRequestError) {
       const code = pushRequestError.response?.data?.detail || pushRequestError.message;
       setPushError(code === "browser_push_permission_denied"
         ? "브라우저에서 알림 권한이 차단되었습니다. 브라우저 사이트 설정에서 권한을 허용해주세요."
-        : "브라우저 알림 설정을 변경하지 못했습니다. 잠시 후 다시 시도해주세요.");
+        : "브라우저 / 앱 알림 설정을 변경하지 못했습니다. 잠시 후 다시 시도해주세요.");
       getBrowserPushState().then(setPushState).catch(() => {});
     } finally {
       setPushBusy(false);
@@ -338,7 +338,7 @@ function ProfilePage() {
       {profileError && <Alert severity="error">{profileError}</Alert>}
     </>
   );
-  const pushFeedback = <>{pushMessage && <Alert severity="success">{pushMessage}</Alert>}{pushError && <Alert severity="error">{pushError}</Alert>}{pushState && !pushState.supported && <Alert severity="info">이 브라우저에서는 Web Push를 사용할 수 없습니다.</Alert>}{pushState?.supported && !pushState.configured && <Alert severity="warning">브라우저 알림 서버 설정이 아직 완료되지 않았습니다.</Alert>}{pushState?.permission === 'denied' && <Alert severity="warning">브라우저 사이트 설정에서 알림 권한을 허용해 주세요.</Alert>}</>;
+  const pushFeedback = <>{pushMessage && <Alert severity="success">{pushMessage}</Alert>}{pushError && <Alert severity="error">{pushError}</Alert>}{pushState && !pushState.supported && <Alert severity="info">이 브라우저에서는 Web Push를 사용할 수 없습니다.</Alert>}{pushState?.supported && !pushState.configured && <Alert severity="warning">브라우저 / 앱 알림 서버 설정이 아직 완료되지 않았습니다.</Alert>}{pushState?.permission === 'denied' && <Alert severity="warning">브라우저 사이트 설정에서 알림 권한을 허용해 주세요.</Alert>}</>;
   const selectGa = value => {setProfile(p => ({...p,affiliation:value}));setGaOpen(false);setMessage('');setError('');setProfileMessage('');setProfileError('');};
   const gaKeyDown = event => {
     if(event.key === 'Escape')setGaOpen(false);
@@ -352,7 +352,7 @@ function ProfilePage() {
     saveDisabled:saving,
     extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}</>};
   return <><div className="profile-design profile-page"><ProfileReference vm={vm}/></div>
-    <Dialog open={Boolean(modal)} onClose={closeModal} maxWidth={false} aria-label={{email:'새 이메일 주소 인증 및 변경',push:'브라우저 알림/푸시 알림 설정',billing:'월간 구독권 · 결제수단 관리',withdraw:'회원 탈퇴 확인'}[modal]} slotProps={{paper:{className:`profile-design profile-modal ${modal === 'billing' ? 'profile-billing-modal' : ''}`}}}>
+    <Dialog open={Boolean(modal)} onClose={closeModal} maxWidth={false} aria-label={{email:'새 이메일 주소 인증 및 변경',push:'브라우저 / 앱 알림 설정',billing:'월간 구독권 · 결제수단 관리',withdraw:'회원 탈퇴 확인'}[modal]} slotProps={{paper:{className:`profile-design profile-modal ${modal === 'billing' ? 'profile-billing-modal' : ''}`}}}>
       {modal === 'email' && <EmailReference vm={vm}/>}
       {modal === 'push' && <PushReference vm={vm}/>}
       {['billing','withdraw'].includes(modal) && <div className={`profile-dialog-shell ${modal === 'withdraw' ? 'profile-withdrawal-dialog' : ''}`}><header><div><ProfileIcon name={modal === 'billing' ? 'credit-card' : 'shield-alert'} className="w-4 h-4"/><h2>{modal === 'billing' ? '월간 구독권 · 결제수단 관리' : '회원 탈퇴 확인'}</h2></div><button type="button" aria-label="닫기" disabled={saving} onClick={closeModal}><ProfileIcon name="x"/></button></header><div className="profile-dialog-body">
