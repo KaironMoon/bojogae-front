@@ -29,3 +29,27 @@
 
 .landing-design.group-dialog form>div:last-child button{white-space:nowrap}
 @media(max-width:639px){.landing-design.group-dialog form>div:last-child{flex-direction:column;align-items:stretch;gap:12px}.landing-design.group-dialog form>div:last-child>div{justify-content:flex-end}}
+
+/* The brand and both actions share one row even on narrow Android screens. */
+@media (max-width: 639px) {
+  .landing-design #top > header > div {
+    height: auto;
+    min-height: 64px;
+    padding: 8px clamp(8px, 3vw, 16px);
+    flex-wrap: wrap;
+  }
+  .landing-design #top > header > div > a,
+  .landing-design #top > header > div > div { gap: 6px; }
+  .landing-design #top > header > div > div { margin-left: auto; }
+  .landing-design #top > header > div > a > div:first-child { width: 32px; height: 32px; }
+  .landing-design #top > header > div > a span.text-lg { font-size: clamp(14px, 4vw, 18px); }
+  .landing-design #top > header button {
+    padding-inline: 8px;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+  .landing-design #top > header .ns-hero-cta svg { display: none; }
+}
+@media (max-width: 359px) {
+  .landing-design #top > header > div > a > div:last-child { display: none; }
+}
