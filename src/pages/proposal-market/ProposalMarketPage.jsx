@@ -2237,7 +2237,7 @@ export default function ProposalMarketPage() {
   const [taxonomy, setTaxonomy] = useState(null);
 
   // Tab 0: Field consultation theme recommender
-  const [recBirthYear, setRecBirthYear] = useState("1958");
+  const [recBirthYear, setRecBirthYear] = useState("1965");
   const [recGender, setRecGender] = useState("F");
   const [recCategory, setRecCategory] = useState("CAREGIVER");
   const [recWindowDays, setRecWindowDays] = useState(30);
@@ -2642,7 +2642,7 @@ export default function ProposalMarketPage() {
                 label="출생연도 (4자리)"
                 value={recBirthYear}
                 onChange={(e) => setRecBirthYear(e.target.value)}
-                placeholder="예: 1958"
+                placeholder="예: 1965"
                 sx={{ width: 135 }}
               />
               <FormControl size="small" sx={{ minWidth: 105 }}>
