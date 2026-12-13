@@ -64,6 +64,7 @@ const GroupInquiriesPage = lazyWithRetry(() => import("../pages/admin/GroupInqui
 const BoardListPage = lazyWithRetry(() => import("../pages/boards/BoardListPage"));
 const BoardPostPage = lazyWithRetry(() => import("../pages/boards/BoardPostPage"));
 const BoardEditorPage = lazyWithRetry(() => import("../pages/boards/BoardEditorPage"));
+const AccountDeletePage = lazyWithRetry(() => import("../pages/policy/AccountDeletePage"));
 const PolicyPage = lazyWithRetry(() => import("../pages/policy/PolicyPage"));
 const InsurersPage = lazyWithRetry(() => import("../pages/insurers/InsurersPage"));
 const InsurersAdminPage = lazyWithRetry(() => import("../pages/admin/InsurersAdminPage"));
@@ -127,6 +128,7 @@ const router = createBrowserRouter([
   },
   { path: "/board/posts/:postId", element: <LazyPage><BoardPostPage /></LazyPage> },
   { path: "/terms", element: <LazyPage><PolicyPage key="terms" kind="terms" /></LazyPage> },
+  { path: "/account-delete", element: <LazyPage><AccountDeletePage /></LazyPage> },
   { path: "/privacy", element: <LazyPage><PolicyPage key="privacy" kind="privacy" /></LazyPage> },
   { path: "/signup/group", element: isAndroidWebView ? <Navigate to="/login?method=group" replace /> : <LazyPage><GroupSignupPage /></LazyPage> },
   { path: "/group/change-password", element: <LazyPage><GroupPasswordPage /></LazyPage> },
