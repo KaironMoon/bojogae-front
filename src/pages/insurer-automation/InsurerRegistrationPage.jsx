@@ -3248,38 +3248,57 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 value={accountForm.password}
                 onChange={(e) => setAccountForm((p) => ({ ...p, password: e.target.value }))}
               />
-              {(editingInsurer?.extra_fields || []).map((field) => (
-                <TextField
-                  key={field.key}
-                  required={Boolean(field.required)}
-                  fullWidth
-                  label={field.label}
-                  placeholder={field.placeholder}
-                  value={accountForm.extra_fields[field.key] || ""}
-                  inputProps={{
-                    inputMode: "numeric",
-                    maxLength: field.digits || undefined,
-                  }}
-                  onChange={(e) =>
-                    setAccountForm((p) => ({
-                      ...p,
-                      extra_fields: {
-                        ...p.extra_fields,
-                        [field.key]: e.target.value.replace(/\D/g, ""),
-                      },
-                    }))
-                  }
-                  InputProps={
-                    field.digits
-                      ? {
-                          endAdornment: (
-                            <InputAdornment position="end">{field.digits}자리</InputAdornment>
-                          ),
-                        }
-                      : undefined
-                  }
-                />
-              ))}
+              {(editingInsurer?.extra_fields || []).map((field) => {
+                const hasOptions = Array.isArray(field.options) && field.options.length > 0;
+                const isNumeric = Boolean(field.digits) && !hasOptions;
+                return (
+                  <TextField
+                    key={field.key}
+                    select={hasOptions}
+                    required={Boolean(field.required)}
+                    fullWidth
+                    label={field.label}
+                    placeholder={field.placeholder}
+                    value={accountForm.extra_fields[field.key] || ""}
+                    inputProps={
+                      hasOptions
+                        ? undefined
+                        : {
+                            inputMode: isNumeric ? "numeric" : "text",
+                            maxLength: field.digits || field.max_length || undefined,
+                          }
+                    }
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const nextVal = isNumeric ? raw.replace(/\D/g, "") : raw;
+                      setAccountForm((p) => ({
+                        ...p,
+                        extra_fields: {
+                          ...p.extra_fields,
+                          [field.key]: nextVal,
+                        },
+                      }));
+                    }}
+                    InputProps={
+                      field.digits && !hasOptions
+                        ? {
+                            endAdornment: (
+                              <InputAdornment position="end">{field.digits}자리</InputAdornment>
+                            ),
+                          }
+                        : undefined
+                    }
+                  >
+                    {hasOptions
+                      ? field.options.map((opt) => (
+                          <MenuItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </MenuItem>
+                        ))
+                      : null}
+                  </TextField>
+                );
+              })}
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>

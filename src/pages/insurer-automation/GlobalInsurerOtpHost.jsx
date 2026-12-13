@@ -823,6 +823,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
               const resendWaitSec = Math.max(0, Math.ceil((cooldownUntil - nowMs) / 1000));
               const resendNotice = resendNoticeByJobId[job.job_id] || "";
               const jobError = errorByJobId[job.job_id] || "";
+              const isCaptchaChallenge = Boolean(challenge?.image_data_url);
               const isFocused = sortedPendingJobs.length > 1 && focusedJobId === job.job_id;
 
               return (
@@ -881,6 +882,32 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                       {challenge?.prompt || "보험사 휴대폰 SMS 인증번호 6자리를 입력해 주세요."}
                     </Typography>
 
+                    {isCaptchaChallenge && (
+                      <Box
+                        sx={{
+                          p: 1.5,
+                          borderRadius: 2,
+                          bgcolor: "#fff",
+                          border: "1px solid",
+                          borderColor: "divider",
+                          textAlign: "center",
+                        }}
+                      >
+                        <Box
+                          component="img"
+                          src={challenge.image_data_url}
+                          alt="단말기 등록 보안문자 이미지"
+                          sx={{
+                            maxWidth: "100%",
+                            maxHeight: 96,
+                            display: "block",
+                            mx: "auto",
+                            objectFit: "contain",
+                          }}
+                        />
+                      </Box>
+                    )}
+
                     {jobError && <Alert severity="error">{jobError}</Alert>}
                     {resendNotice && !jobError && (
                       <Alert severity="info">
@@ -907,17 +934,22 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                         }
                         fullWidth
                         size="small"
-                        label="인증번호"
-                        placeholder="예: 123456"
+                        label={isCaptchaChallenge ? "보안문자" : "인증번호"}
+                        placeholder={isCaptchaChallenge ? "이미지에 보이는 문자 입력" : "예: 123456"}
                         value={codeVal}
                         disabled={isSending || leftSec === 0}
-                        inputProps={{ inputMode: "numeric", autoComplete: "one-time-code" }}
-                        onChange={(e) =>
+                        inputProps={{
+                          inputMode: isCaptchaChallenge ? "text" : "numeric",
+                          autoComplete: isCaptchaChallenge ? "off" : "one-time-code",
+                          maxLength: isCaptchaChallenge ? 12 : undefined,
+                        }}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/\s+/g, "");
                           setCodes((prev) => ({
                             ...prev,
-                            [job.job_id]: e.target.value.replace(/\s+/g, ""),
-                          }))
-                        }
+                            [job.job_id]: isCaptchaChallenge ? raw.toUpperCase() : raw,
+                          }));
+                        }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && codeVal.trim().length >= 4 && !isSending) {
                             e.preventDefault();
@@ -933,45 +965,55 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                         onClick={() => handleSubmit(job)}
                         sx={{ fontWeight: 700, whiteSpace: "nowrap", height: 40 }}
                       >
-                        {isSending ? "전송 중..." : "인증번호 전송"}
+                        {isSending
+                          ? "전송 중..."
+                          : isCaptchaChallenge
+                            ? "보안문자 전송"
+                            : "인증번호 전송"}
                       </Button>
                     </Stack>
 
-                    <Stack
-                      direction="row"
-                      alignItems="center"
-                      justifyContent="space-between"
-                      spacing={1}
-                      flexWrap="wrap"
-                      useFlexGap
-                    >
+                    {isCaptchaChallenge ? (
                       <Typography variant="caption" color="text.secondary">
-                        인증번호가 오지 않나요?{resendCount > 0 ? ` (재발송 ${resendCount}/5회)` : ""}
+                        보안문자가 잘 보이지 않으면 임의 문자를 전송하면 새 보안문자 이미지로 다시 요청합니다.
                       </Typography>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        color="warning"
-                        disabled={
-                          isResending ||
-                          isSending ||
-                          serverResendPending ||
-                          resendWaitSec > 0 ||
-                          resendCount >= 5 ||
-                          leftSec === 0
-                        }
-                        onClick={() => handleResend(job)}
-                        sx={{ fontWeight: 700, bgcolor: "#fff" }}
+                    ) : (
+                      <Stack
+                        direction="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        spacing={1}
+                        flexWrap="wrap"
+                        useFlexGap
                       >
-                        {serverResendPending || isResending
-                          ? "재발송 처리 중..."
-                          : resendCount >= 5
-                            ? "재발송 한도 초과"
-                            : resendWaitSec > 0
-                              ? `인증번호 재발송 (${resendWaitSec}초)`
-                              : "인증번호 재발송"}
-                      </Button>
-                    </Stack>
+                        <Typography variant="caption" color="text.secondary">
+                          인증번호가 오지 않나요?{resendCount > 0 ? ` (재발송 ${resendCount}/5회)` : ""}
+                        </Typography>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          color="warning"
+                          disabled={
+                            isResending ||
+                            isSending ||
+                            serverResendPending ||
+                            resendWaitSec > 0 ||
+                            resendCount >= 5 ||
+                            leftSec === 0
+                          }
+                          onClick={() => handleResend(job)}
+                          sx={{ fontWeight: 700, bgcolor: "#fff" }}
+                        >
+                          {serverResendPending || isResending
+                            ? "재발송 처리 중..."
+                            : resendCount >= 5
+                              ? "재발송 한도 초과"
+                              : resendWaitSec > 0
+                                ? `인증번호 재발송 (${resendWaitSec}초)`
+                                : "인증번호 재발송"}
+                        </Button>
+                      </Stack>
+                    )}
                   </Stack>
                 </Paper>
               );
