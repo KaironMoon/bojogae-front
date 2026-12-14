@@ -438,7 +438,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const customerIsMinor = useMemo(() => isUnder14FromRrn(customerForm.rrn), [customerForm.rrn]);
   const [signatureDataUrl, setSignatureDataUrl] = useState("");
   const [requireFaxConsent, setRequireFaxConsent] = useState(true);
-  const [downloadKbCoverageAnalysis, setDownloadKbCoverageAnalysis] = useState(false);
+  const [downloadKbCoverageAnalysis, setDownloadKbCoverageAnalysis] = useState(true);
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
   const [addressSearchOpen, setAddressSearchOpen] = useState(false);
   const [loadedCrmCustomer, setLoadedCrmCustomer] = useState(null);
@@ -460,7 +460,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [historyInsurer, setHistoryInsurer] = useState("ALL");
   const [retryTarget, setRetryTarget] = useState(null);
   const [retryRequireFax, setRetryRequireFax] = useState(true);
-  const [retryDownloadCoverage, setRetryDownloadCoverage] = useState(false);
+  const [retryDownloadCoverage, setRetryDownloadCoverage] = useState(true);
   const [retrySignatureUrl, setRetrySignatureUrl] = useState("");
   const [showRetrySignaturePad, setShowRetrySignaturePad] = useState(false);
   const [retryExternalChecked, setRetryExternalChecked] = useState(false);
@@ -1205,7 +1205,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const openRetryDialog = (job) => {
     setRetryTarget(job);
     setRetryRequireFax(Boolean(job.require_fax_consent));
-    setRetryDownloadCoverage(Boolean(job.download_coverage_analysis));
+    setRetryDownloadCoverage(job.download_coverage_analysis ?? true);
     setRetrySignatureUrl("");
     setShowRetrySignaturePad(false);
     setRetryExternalChecked(false);
