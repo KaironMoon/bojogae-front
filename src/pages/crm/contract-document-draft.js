@@ -1,8 +1,20 @@
+// Normalize numeric/string draft premiums so number inputs never receive comma-formatted strings.
+export function normalizeDraftPremium(value) {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "number") return Number.isFinite(value) && value >= 0 ? value : null;
+  if (typeof value === "string") {
+    const cleaned = value.replace(/[\s,]/g, "");
+    return /^\d+(?:\.\d{1,2})?$/.test(cleaned) ? cleaned : null;
+  }
+  return null;
+}
+
 // Preserve edits made while the document request was in flight.
 export function mergeContractDraft(current, baseline, draft, editing = false, sourceCustomer) {
   const next = { ...current };
-  for (const [field, value] of Object.entries(draft)) {
+  for (const [field, rawValue] of Object.entries(draft)) {
     if (field === "parties" || (editing && field === "establishment_date")) continue;
+    const value = field === "premium" ? normalizeDraftPremium(rawValue) : rawValue;
     if (JSON.stringify(current[field]) === JSON.stringify(baseline[field])) next[field] = value;
   }
   if (draft.parties?.length && JSON.stringify(current.parties) === JSON.stringify(baseline.parties)) {

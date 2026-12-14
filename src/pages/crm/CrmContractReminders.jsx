@@ -195,8 +195,13 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
   const parties = contract.parties || [];
   const reminders = contract.reminders || [];
   const canSchedule = !contract.archived && parties.some(party => party.customer_id);
+  const premiumSummaryText = contract.premium_monthly != null
+    ? `월 ${money(contract.premium_monthly)}원`
+    : contract.premium != null
+      ? `${money(contract.premium)}원`
+      : "보험료 미확인";
   const fields = [
-    ["월 보험료", contract.premium_monthly == null ? "미확인" : `${money(contract.premium_monthly)}원`],
+    ["월 보험료", premiumSummaryText],
     ["납입 주기", CYCLES[contract.payment_cycle] || "미확인"],
     ["납입·보장 기간", [contract.payment_period, contract.period_note].filter(Boolean).join(" · ") || "미확인"],
     ["계약 성립일", contract.establishment_date || "미확인"],
@@ -248,7 +253,7 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
             <p className="crm-contract-drawer-party-contact">{(loaded?.parties || parties).find(party => party.role === "INSURED")?.phone || "연락처 미등록"}</p>
           </div>
           <div className="crm-contract-summary-premium"><span>월 보험료 · 납기/만기</span>
-            <p><strong>월 {fields[0][1]} ({fields[1][1]})</strong></p><p>{fields[2][1]}</p>
+            <p><strong>{fields[0][1]} ({fields[1][1]})</strong></p><p>{fields[2][1]}</p>
           </div>
         </div>
       </section>

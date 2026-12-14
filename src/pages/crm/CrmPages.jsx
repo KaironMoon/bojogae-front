@@ -2505,6 +2505,7 @@ export function ContractDetailPage() {
         ["청약일", c.application_date],
         ["성립일", c.establishment_date],
         ["보장 기간", `${c.coverage_start || "미확인"} ~ ${c.coverage_end || "미확인"}`],
+        ["납입 보험료", c.premium == null ? null : `${money(c.premium)}원`],
         ["납입 주기", CYCLES[c.payment_cycle] || "미확인"],
         ["납입 기간", c.payment_period],
         ["납입 종료일", c.payment_end],

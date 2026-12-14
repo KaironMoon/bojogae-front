@@ -17,6 +17,7 @@ import {
 import ContractDesignIcon from "./ContractDesignIcon";
 import ContractParty from "./CrmContractParty";
 import ContractDocumentAutofill from "./ContractDocumentAutofill";
+import { normalizeDraftPremium } from "./contract-document-draft";
 import { ContractReminderPreview } from "./CrmContractReminders";
 import { crmError, crmGet, crmPost, residentNumberHelp } from "@/services/crm-service";
 import { MEDICATION_OPTIONS, normalizeMedications } from "./CrmCustomerQuickActions";
@@ -497,17 +498,21 @@ function ContractDocumentPicker({ data, setData, initialDocument }) {
 }
 
 export function ContractForm({ value, initialDraft, applicationDraft = false, customerId, initialDocument, onSave, onClose }) {
-  const [data, setData] = useState(() => ({
-    ...pick(value || initialDraft, contractDefaults),
-    ...(!value && !initialDraft && initialDocument ? {
-      proposal_generation_id: initialDocument.id,
-      origin: "NEW", progress: "ESTABLISHED", maintenance: "ACTIVE", establishment_date: null,
-    } : {}),
-    parties: value?.parties || initialDraft?.parties || [
-      { role: "HOLDER", customer_id: customerId || null, name: "" },
-      { role: "INSURED", customer_id: null, name: "", same_as_holder: false },
-    ],
-  }));
+  const [data, setData] = useState(() => {
+    const base = pick(value || initialDraft, contractDefaults);
+    return {
+      ...base,
+      premium: normalizeDraftPremium(base.premium),
+      ...(!value && !initialDraft && initialDocument ? {
+        proposal_generation_id: initialDocument.id,
+        origin: "NEW", progress: "ESTABLISHED", maintenance: "ACTIVE", establishment_date: null,
+      } : {}),
+      parties: value?.parties || initialDraft?.parties || [
+        { role: "HOLDER", customer_id: customerId || null, name: "" },
+        { role: "INSURED", customer_id: null, name: "", same_as_holder: false },
+      ],
+    };
+  });
   const submitting = useRef(false);
   const state = useSave(onSave, applicationDraft ? () => {} : onClose);
   const [duplicates, setDuplicates] = useState(null);
@@ -656,10 +661,17 @@ export function ContractForm({ value, initialDraft, applicationDraft = false, cu
         <ContractReminderPreview establishmentDate={data.establishment_date} coverageStart={data.coverage_start} parties={data.parties} />
         <div className="crm-contract-payment-grid">
           <Field
-            id=":rfu:" placeholder="예: 149370" label={data.payment_cycle === "MONTHLY" ? "월 보험료 (원)" : "납입금액 (원)"}
+            id=":rfu:" placeholder="예: 149370" label={data.payment_cycle === "MONTHLY" ? "월 보험료 (원)" : "보험료 · 납입금액 (원)"}
             type="number"
             inputProps={{ min: 0, step: ".01" }}
             value={data.premium}
+            helperText={
+              applicationDraft && (data.premium === null || data.premium === "")
+                ? "제안서에서 자동 추출되지 않았습니다. 직접 입력해 주세요."
+                : data.premium !== null && data.premium !== "" && data.payment_cycle === "UNKNOWN"
+                  ? "월 환산 보험료 표시를 위해 납입 주기를 선택해 주세요."
+                  : undefined
+            }
             onChange={(v) => set("premium", v === "" ? null : v)}
           />
           <Field

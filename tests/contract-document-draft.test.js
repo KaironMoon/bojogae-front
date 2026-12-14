@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mergeContractDraft, applyContractDraft } from "../src/pages/crm/contract-document-draft.js";
+import { mergeContractDraft, applyContractDraft, normalizeDraftPremium } from "../src/pages/crm/contract-document-draft.js";
 
 const initial = { insurer: "", product: "", premium: null, establishment_date: "2026-11-21",
   parties: [{ role: "HOLDER", customer_id: 31, name: "고객" }] };
@@ -56,4 +56,16 @@ test("switching products retains a manually corrected value missing in the new p
   const edited = { ...first.after, premium: "12000" };
   const second = applyContractDraft(edited, edited, { product: "B" }, false, null, first);
   assert.equal(second.after.premium, "12000");
+});
+
+test("normalizes formatted or numeric draft premiums safely", () => {
+  assert.equal(normalizeDraftPremium(54300), 54300);
+  assert.equal(normalizeDraftPremium(" 149,370 "), "149370");
+  assert.equal(normalizeDraftPremium("495359.50"), "495359.50");
+  assert.equal(normalizeDraftPremium("미확인"), null);
+  assert.equal(normalizeDraftPremium(""), null);
+  assert.equal(normalizeDraftPremium(null), null);
+
+  const merged = mergeContractDraft(initial, initial, { premium: " 65,973 " });
+  assert.equal(merged.premium, "65973");
 });
