@@ -122,6 +122,7 @@ export const DEFAULT_USER_MENU_ITEMS = [
     children: [
       { key: "crm_customers", label: "내 고객", default_label: "내 고객", path: "/crm/customers", visible: true, badge: null },
       { key: "crm_contracts", label: "내 계약", default_label: "내 계약", path: "/crm/contracts", visible: true, badge: null },
+      { key: "crm_documents", label: "고객 문서함", default_label: "고객 문서함", path: "/crm/documents", visible: true, badge: null },
     ],
   },
   {
@@ -377,6 +378,7 @@ export const POINTS_GATED_MENU_KEYS = new Set([
   "proposal_market_trends",
   "customers",
   "crm_customers",
+  "crm_documents",
   "crm_contracts",
   "crm_google_calendar",
   "crm_tasks",

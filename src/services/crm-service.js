@@ -4,6 +4,8 @@ export const crmGet = async (path, params, config) =>
   (await api.get(base + path, params, config)).data;
 export const crmPost = async (path, data, config) =>
   (await api.post(base + path, data, config)).data;
+export const crmPatch = async (path, data) =>
+  (await api.patch(base + path, data)).data;
 export const crmPut = async (path, data) =>
   (await api.put(base + path, data)).data;
 export const crmDelete = async (path, params) =>
@@ -69,6 +71,10 @@ const errors = {
   crm_narrow_search: "검색 대상이 많습니다. 반경이나 필터를 좁혀 주세요.",
   crm_attachment_size: "첨부파일은 10MB 이하로 선택해 주세요.",
   crm_attachment_type: "PDF, PNG, JPG 파일만 첨부할 수 있습니다.",
+  crm_document_vault_size: "문서 파일은 50MB 이하만 업로드할 수 있습니다.",
+  crm_document_vault_type: "PDF, PNG, JPG 파일만 고객 문서함에 저장할 수 있습니다.",
+  crm_document_vault_invalid_pdf: "유효한 PDF 파일이 아닙니다. 파일을 확인해 주세요.",
+  crm_document_vault_not_found: "고객 문서를 찾을 수 없거나 삭제되었습니다.",
   crm_import_mapping_confirmation_required: "매핑된 고객 데이터 샘플을 확인하고 가져오기 방식에 동의해 주세요.",
   crm_import_review_required:
     "가져올 내용을 검토한 뒤 확인 항목을 선택해 주세요.",
@@ -165,3 +171,39 @@ export async function crmDownloadUnmatchedContracts(jobId, fallbackFilename = "�
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 }
+
+export const crmDocumentVaultFileUrl = (docId, disposition = "inline") =>
+  `${api.baseUrl}${base}/document-vault/${docId}/file?disposition=${encodeURIComponent(disposition)}`;
+
+export const crmDocumentVaultList = async (params) =>
+  crmGet("/document-vault", params);
+
+export const crmDocumentVaultUpload = async ({
+  file,
+  title = "",
+  customerId = null,
+  customerName = "",
+  memo = "",
+}) => {
+  const data = new FormData();
+  data.append("file", file);
+  if (title) data.append("title", title);
+  if (customerId) data.append("customer_id", String(customerId));
+  if (customerName) data.append("customer_name", customerName);
+  if (memo) data.append("memo", memo);
+  return crmPost("/document-vault/upload", data, { timeout: 120000 });
+};
+
+export const crmDocumentVaultFetchBlob = async (docId) =>
+  (
+    await api.get(`${base}/document-vault/${docId}/file`, { disposition: "inline" }, {
+      responseType: "blob",
+      timeout: 120000,
+    })
+  ).data;
+
+export const crmDocumentVaultUpdate = async (docId, payload) =>
+  crmPatch(`/document-vault/${docId}`, payload);
+
+export const crmDocumentVaultDelete = async (docId) =>
+  crmDelete(`/document-vault/${docId}`);

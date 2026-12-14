@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import ContractDesignIcon from "./ContractDesignIcon";
 import { useCrm, State, Pages } from "./CrmShared";
 import { ContractForm } from "./CrmForms";
-import { crmPost } from "@/services/crm-service";
+import { crmDocumentVaultFileUrl, crmPost } from "@/services/crm-service";
 import { proposalFileUrl } from "@/services/proposal-service";
 import { CYCLES, MAINTENANCE, PROGRESS, dateTime, money } from "./crm-utils";
 
@@ -75,6 +75,9 @@ export default function CustomerDocuments({
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
   const resource = useCrm(`/customers/${customerId}/documents`, { page });
+  const vaultResource = useCrm("/document-vault", { customer_id: customerId, page_size: 5 });
+  const vaultItems = vaultResource.data?.items || [];
+  const vaultTotal = vaultResource.data?.total ?? 0;
   const items = resource.data?.items || [];
   const total = resource.data?.total ?? 0;
   const contractedCount = items.filter((doc) =>
@@ -112,6 +115,14 @@ export default function CustomerDocuments({
           </Button>
           <Button
             size="small"
+            variant="outlined"
+            component={Link}
+            to={`/crm/documents?customerId=${customerId}`}
+          >
+            고객 문서함 ({vaultTotal})
+          </Button>
+          <Button
+            size="small"
             variant="contained"
             className="crm-doc-create-btn"
             component={Link}
@@ -125,6 +136,54 @@ export default function CustomerDocuments({
       </div>
 
       <State resource={resource} />
+
+      {vaultItems.length > 0 && (
+        <div className="crm-doc-contracts" style={{ marginBottom: 14 }}>
+          <span className="crm-doc-contracts-label">고객 문서함 보관 문서 ({vaultTotal}건)</span>
+          <div className="crm-doc-contracts-list">
+            {vaultItems.map((vdoc) => (
+              <div key={vdoc.id} className="crm-doc-contract-link" style={{ cursor: "default" }}>
+                <div className="crm-doc-contract-main">
+                  <div className="crm-doc-contract-head">
+                    <span className="crm-doc-contract-insurer">
+                      {vdoc.insurer_name || vdoc.source_label || "문서"}
+                    </span>
+                    <strong className="crm-doc-contract-product">
+                      {vdoc.title || vdoc.original_filename}
+                    </strong>
+                  </div>
+                  <div className="crm-doc-contract-meta">
+                    {vdoc.page_count ? (
+                      <span className="crm-doc-contract-chip">{vdoc.page_count}p</span>
+                    ) : null}
+                    <span className="crm-doc-contract-date">{dateTime(vdoc.created_at)}</span>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    component={Link}
+                    to={`/crm/documents?customerId=${customerId}&docId=${vdoc.id}`}
+                  >
+                    문서함 보기
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="text"
+                    component="a"
+                    href={crmDocumentVaultFileUrl(vdoc.id, "attachment")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    다운로드
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="crm-doc-list">
         {items.map((doc) => {
@@ -252,6 +311,14 @@ export default function CustomerDocuments({
           <small>
             제안서·증권 분석 문서를 생성하면 이곳에서 바로 확인하고 계약을 등록할 수 있습니다.
           </small>
+          <Button
+            size="small"
+            variant="outlined"
+            component={Link}
+            to={`/crm/documents?customerId=${customerId}`}
+          >
+            고객 문서함 ({vaultTotal})
+          </Button>
           <Button
             size="small"
             variant="contained"

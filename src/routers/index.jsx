@@ -77,6 +77,7 @@ const AdminPoliciesPage = lazyWithRetry(() => import("../pages/admin/AdminPolici
 
 const CustomersPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomersPage })));
 const CustomerDetailPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomerDetailPage })));
+const CustomerDocumentVaultPage = lazyWithRetry(() => import('../pages/crm/CustomerDocumentVaultPage'));
 const ContractsPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractsPage })));
 const ContractDetailPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractDetailPage })));
 const TasksPage = lazyWithRetry(() => import('../pages/crm/TaskStudio'));
@@ -201,6 +202,7 @@ const router = createBrowserRouter([
             children: [
               { path: '/crm/customers', element: <LazyPage><CustomersPage /></LazyPage> },
               { path: '/crm/customers/:customerId', element: <LazyPage><CustomerDetailPage /></LazyPage> },
+              { path: '/crm/documents', element: <LazyPage><CustomerDocumentVaultPage /></LazyPage> },
               { path: '/crm/contracts', element: <LazyPage><ContractsPage /></LazyPage> },
               { path: '/crm/contracts/:contractId', element: <LazyPage><ContractDetailPage /></LazyPage> },
               { path: '/crm/tasks', element: <LazyPage><TasksPage /></LazyPage> },

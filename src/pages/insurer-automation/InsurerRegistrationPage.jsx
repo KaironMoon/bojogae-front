@@ -42,6 +42,7 @@ import {
   Tab,
   Tabs,
   TextField,
+  Tooltip,
   Typography,
   useMediaQuery,
 } from "@mui/material";
@@ -256,6 +257,11 @@ function getPresetJobCodeFallback(insurerCode, jobPreset) {
     if (jobPreset === "HOMEMAKER") return "B32000";
     if (jobPreset === "PRESCHOOL_CHILD") return "B60000";
   }
+  if (insurerCode === "SAMSUNG_LIFE") {
+    if (jobPreset === "OFFICE_WORKER") return "012212";
+    if (jobPreset === "HOMEMAKER") return "113200";
+    if (jobPreset === "PRESCHOOL_CHILD") return "116100";
+  }
   return "";
 }
 
@@ -432,6 +438,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const customerIsMinor = useMemo(() => isUnder14FromRrn(customerForm.rrn), [customerForm.rrn]);
   const [signatureDataUrl, setSignatureDataUrl] = useState("");
   const [requireFaxConsent, setRequireFaxConsent] = useState(true);
+  const [downloadKbCoverageAnalysis, setDownloadKbCoverageAnalysis] = useState(false);
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
   const [addressSearchOpen, setAddressSearchOpen] = useState(false);
   const [loadedCrmCustomer, setLoadedCrmCustomer] = useState(null);
@@ -453,6 +460,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [historyInsurer, setHistoryInsurer] = useState("ALL");
   const [retryTarget, setRetryTarget] = useState(null);
   const [retryRequireFax, setRetryRequireFax] = useState(true);
+  const [retryDownloadCoverage, setRetryDownloadCoverage] = useState(false);
   const [retrySignatureUrl, setRetrySignatureUrl] = useState("");
   const [showRetrySignaturePad, setShowRetrySignaturePad] = useState(false);
   const [retryExternalChecked, setRetryExternalChecked] = useState(false);
@@ -1131,6 +1139,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             },
             signature_data_url: signatureDataUrl || null,
             require_fax_consent: requireFaxConsent,
+            download_coverage_analysis:
+              code === "KB_INSURE" ? downloadKbCoverageAnalysis : false,
+            crm_customer_id: loadedCrmCustomer?.id || null,
           });
           succeeded.push(insName);
         } catch (err) {
@@ -1194,6 +1205,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const openRetryDialog = (job) => {
     setRetryTarget(job);
     setRetryRequireFax(Boolean(job.require_fax_consent));
+    setRetryDownloadCoverage(Boolean(job.download_coverage_analysis));
     setRetrySignatureUrl("");
     setShowRetrySignaturePad(false);
     setRetryExternalChecked(false);
@@ -1234,6 +1246,8 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     try {
       await insurerAutomationApi.retryJob(retryTarget.job_id, {
         require_fax_consent: retryRequireFax,
+        download_coverage_analysis:
+          retryTarget.insurer_code === "KB_INSURE" ? retryDownloadCoverage : undefined,
         signature_data_url:
           showRetrySignaturePad || !retryTarget.has_saved_signature
             ? retrySignatureUrl || null
@@ -2400,7 +2414,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                     }
                     label="서명된 가입설계동의서 PDF를 보조개 팩스로 자동 발송 후 반영 확인(Y)까지 대기"
                     sx={{
-                      mb: 2,
+                      mb: selectedInsurers.includes("KB_INSURE") ? 1.5 : 2,
                       display: "flex",
                       alignItems: "flex-start",
                       "& .MuiFormControlLabel-label": {
@@ -2409,6 +2423,42 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       },
                     }}
                   />
+
+                  {selectedInsurers.includes("KB_INSURE") && (
+                    <Paper
+                      variant="outlined"
+                      sx={{
+                        p: 1.5,
+                        mb: 2,
+                        borderRadius: 2,
+                        borderColor: downloadKbCoverageAnalysis ? "primary.main" : "divider",
+                        bgcolor: downloadKbCoverageAnalysis ? "rgba(25, 118, 210, 0.04)" : "#F8FAFC",
+                      }}
+                    >
+                      <FormControlLabel
+                        control={
+                          <Switch
+                            checked={downloadKbCoverageAnalysis}
+                            onChange={(e) => setDownloadKbCoverageAnalysis(e.target.checked)}
+                          />
+                        }
+                        label="KB손해보험 보장분석 PDF 자동 다운로드 (고객 문서함 저장)"
+                        sx={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          m: 0,
+                          "& .MuiFormControlLabel-label": {
+                            fontWeight: 700,
+                            fontSize: { xs: "0.85rem", sm: "0.95rem" },
+                            lineHeight: 1.4,
+                          },
+                        }}
+                      />
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, pl: 0.5 }}>
+                        KB 고객등록 완료 후 보장분석(표지 1-1 + 가입현황 6종) PDF를 내려받아 [고객관리 &gt; 고객 문서함]에 자동 보관합니다.
+                      </Typography>
+                    </Paper>
+                  )}
 
                   <Box sx={{ mb: 2.5 }}>
                     {customerIsMinor && requireFaxConsent && (
@@ -2901,6 +2951,16 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 {job.outcome === "ALREADY_REGISTERED" && (
                                   <Chip size="small" color="info" label="기등록 고객" />
                                 )}
+                                {job.download_coverage_analysis &&
+                                  job.coverage_analysis_status !== "SAVED" &&
+                                  job.coverage_analysis_status !== "FAILED" && (
+                                    <Chip size="small" variant="outlined" color="primary" label="보장분석 PDF 포함" />
+                                  )}
+                                {job.coverage_analysis_status === "FAILED" && (
+                                  <Tooltip title={job.coverage_analysis_message || "보장분석 PDF 다운로드에 실패했습니다."}>
+                                    <Chip size="small" color="warning" variant="outlined" label="보장분석 저장 실패" />
+                                  </Tooltip>
+                                )}
                                 {job.point_cost > 0 ? (
                                   <Chip
                                     size="small"
@@ -2958,6 +3018,20 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                   onClick={() => requestOpenInsurerOtpDialog(job.job_id)}
                                 >
                                   인증번호 입력
+                                </Button>
+                              )}
+                            {job.coverage_analysis_document_id &&
+                              job.coverage_analysis_status === "SAVED" && (
+                                <Button
+                                  size="small"
+                                  color="primary"
+                                  variant="outlined"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    navigate(`/crm/documents?docId=${job.coverage_analysis_document_id}`)
+                                  }
+                                >
+                                  보장분석 PDF 보기
                                 </Button>
                               )}
                             {job.fax_status?.receipt_received_at && (
@@ -3380,6 +3454,17 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
               }
               label="서명 동의서 자동 팩스 발송 포함 (이미 팩스가 정상 접수되었다면 체크 해제 가능)"
             />
+            {retryTarget?.insurer_code === "KB_INSURE" && (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={retryDownloadCoverage}
+                    onChange={(e) => setRetryDownloadCoverage(e.target.checked)}
+                  />
+                }
+                label="KB손해보험 보장분석 PDF 자동 다운로드 (고객 문서함 저장)"
+              />
+            )}
             {retryRequireFax && (
               <Box>
                 {retryIsMinor && (
