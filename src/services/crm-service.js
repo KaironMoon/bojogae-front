@@ -35,7 +35,7 @@ const errors = {
   crm_delete_confirmation_required: "고객 영구 삭제 확인이 필요합니다.",
   crm_customer_extract_empty: "고객 정보를 찾지 못했습니다. 텍스트나 이미지를 확인해 주세요.",
   crm_customer_extract_failed: "고객 정보 추출에 실패했습니다. 내용을 확인하고 다시 시도해 주세요.",
-  crm_customer_extract_size: "텍스트는 10,000자, 이미지는 5MB까지 첨부할 수 있습니다.",
+  crm_customer_extract_size: "텍스트는 10,000자, 이미지는 20MB까지 첨부할 수 있습니다.",
   crm_archive_confirmation_required: "선택한 고객과 보관 안내를 확인한 뒤 보관해 주세요.",
   crm_contract_archive_confirmation_required: "선택한 계약과 보관 안내를 확인한 뒤 보관해 주세요.",
   crm_contract_delete_confirmation_required: "선택한 계약과 삭제 안내를 확인한 뒤 삭제해 주세요.",

@@ -6,7 +6,7 @@ import Icon from "./ContractDesignIcon";
 import { hasFullResidentNumber, maskResidentNumbers } from "./CrmPrivacyControls";
 
 const SUPPORTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_IMAGE_BYTES = 5_000_000;
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 function formatSize(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return "";
@@ -87,7 +87,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
     try {
       const normalized = await normalizeImageFile(rawFile, options);
       if (!normalized || normalized.size > MAX_IMAGE_BYTES) {
-        setError("JPG·PNG·WEBP 이미지 1개를 5MB 이하로 첨부해 주세요.");
+        setError("JPG·PNG·WEBP 이미지 1개를 20MB 이하로 첨부해 주세요.");
         return false;
       }
       setFile(normalized);
@@ -95,7 +95,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
       setNotice("");
       return true;
     } catch {
-      setError("JPG·PNG·WEBP 이미지 1개를 5MB 이하로 첨부해 주세요.");
+      setError("JPG·PNG·WEBP 이미지 1개를 20MB 이하로 첨부해 주세요.");
       return false;
     }
   }, []);
@@ -344,7 +344,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
           </button>
         </div>
         <p className="customer-ai-hint">
-          JPG, PNG, WEBP (최대 5MB · 입력창 Ctrl+V 이미지 붙여넣기 및 드래그 첨부 지원)
+          JPG, PNG, WEBP (최대 20MB · 입력창 Ctrl+V 이미지 붙여넣기 및 드래그 첨부 지원)
         </p>
       </div>
       {hasFullResidentNumber(text) && (
