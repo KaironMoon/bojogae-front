@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   BADGE_PRESETS,
   DEFAULT_USER_MENU_ITEMS,
+  POINTS_GATED_MENU_KEYS,
   canUseInsurerRegistration,
   hasMenuChanges,
   isChildEligibleForUser,
@@ -88,35 +89,35 @@ test("isMenuEligibleForUser respects visibility, group children, and audience ru
   assert.equal(isMenuEligibleForUser(hiddenChildrenGroup, normalUser), false);
 
   const taxItem = DEFAULT_USER_MENU_ITEMS.find((i) => i.key === "tax_automation");
-  assert.equal(taxItem?.audience, "ADMIN_ONLY");
-  assert.equal(taxItem?.required_permission, "tax_automation");
-  assert.equal(isMenuEligibleForUser(taxItem, normalUser), false);
-  assert.equal(isMenuEligibleForUser(taxItem, { role: "ADMIN", status: "ACTIVE", admin_permissions: [] }), false);
-  assert.equal(isMenuEligibleForUser(taxItem, { role: "ADMIN", status: "ACTIVE", admin_permissions: ["tax_automation"] }), true);
+  assert.equal(taxItem?.audience, "ALL");
+  assert.equal(taxItem?.required_permission, undefined);
+  assert.equal(isMenuEligibleForUser(taxItem, normalUser), true);
 
   const insurerGroup = DEFAULT_USER_MENU_ITEMS.find((i) => i.key === "insurer_registration");
-  assert.equal(insurerGroup?.audience, "ADMIN_ONLY");
-  assert.equal(isMenuEligibleForUser(insurerGroup, normalUser), false);
-  assert.equal(isMenuEligibleForUser(insurerGroup, leaderUser), false);
+  assert.equal(insurerGroup?.audience, "ALL");
+  assert.equal(isMenuEligibleForUser(insurerGroup, normalUser), true);
+  assert.equal(isMenuEligibleForUser(insurerGroup, leaderUser), true);
   assert.equal(isMenuEligibleForUser(insurerGroup, { role: "ADMIN", status: "ACTIVE" }), true);
   assert.deepEqual(
     insurerGroup.children.map((c) => c.key),
     ["insurer_reg_apply", "insurer_reg_history", "insurer_reg_accounts"],
   );
   for (const child of insurerGroup.children) {
-    assert.equal(child.audience, "ADMIN_ONLY");
-    assert.equal(isChildEligibleForUser(child, normalUser), false);
+    assert.equal(child.audience ?? "ALL", "ALL");
+    assert.equal(isChildEligibleForUser(child, normalUser), true);
     assert.equal(isChildEligibleForUser(child, { role: "ADMIN", status: "ACTIVE" }), true);
+    assert.equal(POINTS_GATED_MENU_KEYS.has(child.key), true);
   }
+  assert.equal(POINTS_GATED_MENU_KEYS.has("insurer_registration"), true);
 
   assert.equal(canUseInsurerRegistration(null), false);
   assert.equal(canUseInsurerRegistration({ status: "ACTIVE", role: "USER" }), false);
   assert.equal(
-    canUseInsurerRegistration({ status: "ACTIVE", role: "USER", can_use_insurer_automation: false }),
+    canUseInsurerRegistration({ status: "ACTIVE", role: "USER", total_points: 0, has_points: false }),
     false,
   );
   assert.equal(
-    canUseInsurerRegistration({ status: "PENDING", role: "ADMIN", can_use_insurer_automation: true }),
+    canUseInsurerRegistration({ status: "PENDING", role: "ADMIN", total_points: 10 }),
     false,
   );
   assert.equal(
@@ -124,7 +125,7 @@ test("isMenuEligibleForUser respects visibility, group children, and audience ru
     false,
   );
   assert.equal(
-    canUseInsurerRegistration({ status: "ACTIVE", role: "ADMIN" }),
+    canUseInsurerRegistration({ status: "ACTIVE", role: "ADMIN", total_points: 0 }),
     true,
   );
   assert.equal(
@@ -133,7 +134,18 @@ test("isMenuEligibleForUser respects visibility, group children, and audience ru
       email: "bojogae@bojogae.net",
       status: "ACTIVE",
       role: "USER",
-      can_use_insurer_automation: true,
+      total_points: 1,
+      has_points: true,
+    }),
+    true,
+  );
+  assert.equal(
+    canUseInsurerRegistration({
+      id: 199,
+      email: "regular@example.com",
+      status: "ACTIVE",
+      role: "USER",
+      total_points: 5,
     }),
     true,
   );
@@ -177,7 +189,7 @@ test("mergeUserMenuConfig, moveMenuNode, promoteChildToTop, and isChildEligibleF
   tree = moveMenuNode(tree, { scope: "top", key: "crm_tasks" }, { kind: "group-inside", groupKey: "customers" });
   assert.equal(tree.some((i) => i.key === "crm_tasks"), false);
   const customers = tree.find((i) => i.key === "customers");
-  assert.deepEqual(customers.children.map((c) => c.key), ["crm_customers", "crm_contracts", "crm_tasks"]);
+  assert.deepEqual(customers.children.map((c) => c.key), ["crm_customers", "crm_contracts", "crm_documents", "crm_tasks"]);
 
   // 1차 leaf (insurers) -> before specific child inside claims
   tree = moveMenuNode(
@@ -203,6 +215,7 @@ test("mergeUserMenuConfig, moveMenuNode, promoteChildToTop, and isChildEligibleF
   assert.deepEqual(tree.find((i) => i.key === "customers").children.map((c) => c.key), [
     "crm_customers",
     "crm_contracts",
+    "crm_documents",
     "crm_tasks",
     "claims_new",
   ]);
@@ -221,6 +234,7 @@ test("mergeUserMenuConfig, moveMenuNode, promoteChildToTop, and isChildEligibleF
   assert.deepEqual(rehydrated.find((i) => i.key === "customers").children.map((c) => c.key), [
     "crm_customers",
     "crm_contracts",
+    "crm_documents",
     "claims_new",
   ]);
 

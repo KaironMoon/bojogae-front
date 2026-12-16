@@ -52,7 +52,7 @@ const errors = {
   crm_google_calendar_userinfo_failed:
     "연결한 Google 계정 정보를 확인하지 못했습니다.",
   crm_google_calendar_api_forbidden:
-    "Google Cloud Console에서 Google Calendar API 활성화 및 캘린더 OAuth 스코프 승인을 확인해 주세요.",
+    "구글 캘린더 접근 권한이 허용되지 않았습니다. Google 계정을 다시 연결해 캘린더 권한을 허용해 주세요.",
   crm_google_calendar_rate_limited:
     "구글 캘린더 API 요청 한도에 잠시 도달했습니다. 잠시 후 다시 시도해 주세요.",
   crm_google_calendar_conflict:

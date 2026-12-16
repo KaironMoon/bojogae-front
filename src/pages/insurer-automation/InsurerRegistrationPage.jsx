@@ -1607,7 +1607,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             베타테스트 기간 {betaFreeDays}일간({betaFreeUntilFull}까지) 꼬막 차감 없이 무료로 사용 가능합니다.
           </Typography>
           <Typography variant="caption" color="text.secondary" display="block">
-            오픈 대상 계정 전용 베타 혜택으로, 기간 중 보험사 고객등록 신청 및 재신청 시 꼬막이 차감되지 않습니다.
+            전체 오픈 베타 혜택으로, 기간 중 보험사 고객등록 신청 및 재신청 시 꼬막이 차감되지 않습니다.
             (베타 종료 후 12월 31일까지 건당 3꼬막, 내년 1월부터 5꼬막)
           </Typography>
         </Alert>

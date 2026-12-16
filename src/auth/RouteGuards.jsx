@@ -67,16 +67,6 @@ function AdminRoute() {
   );
 }
 
-function InsurerAutomationRoute() {
-  const { user, loading } = useAuth();
-  if (loading) return <LoadingScreen />;
-  const allowed =
-    user?.status === "ACTIVE" &&
-    !user.must_change_password &&
-    (user.role === "ADMIN" || Boolean(user.can_use_insurer_automation));
-  return allowed ? <Outlet /> : <Navigate to={destinationFor(user)} replace />;
-}
-
 function hasPointsAccess(user) {
   if (!user || user.status !== "ACTIVE" || user.must_change_password) return false;
   if (user.role === "ADMIN") return true;
@@ -89,6 +79,7 @@ function resolvePointsFeatureLabel(pathname) {
   if (pathname.startsWith("/crm")) return "고객관리";
   if (pathname.startsWith("/kakao-message-templates") || pathname.startsWith("/talk")) return "보조개톡";
   if (pathname.startsWith("/claims")) return "보험금 청구";
+  if (pathname.startsWith("/insurer-registration")) return "보험사 고객등록 (BETA)";
   if (pathname.startsWith("/assistant")) return "보조개 AI";
   if (pathname.startsWith("/tax")) return "세무자동화 (BETA)";
   return "보조개 프리미엄 기능";
@@ -124,7 +115,7 @@ function PointsRequiredPanel({ featureLabel, totalPoints = 0 }) {
             {featureLabel ? `${featureLabel}은(는) 꼬막 보유 회원 전용 기능입니다` : "꼬막 보유 회원 전용 기능입니다"}
           </Typography>
           <Alert severity="info" sx={{ textAlign: "left", width: "100%", wordBreak: "keep-all" }}>
-            현재 보유 중인 꼬막이 0꼬막입니다. 꼬막을 1개 이상 보유하시면 <strong>설계 트렌드 · 고객관리 · 보조개톡 · 보험금 청구 · 보조개 AI · 세무자동화(BETA)</strong>를 모두 이용하실 수 있습니다.
+            현재 보유 중인 꼬막이 0꼬막입니다. 꼬막을 1개 이상 보유하시면 <strong>설계 트렌드 · 고객관리 · 보조개톡 · 보험금 청구 · 보험사 고객등록(BETA) · 보조개 AI · 세무자동화(BETA)</strong>를 모두 이용하실 수 있습니다.
           </Alert>
           <Stack direction="row" spacing={1.25} flexWrap="wrap" justifyContent="center" useFlexGap>
             {!isAndroidWebView && <Button component={Link} to="/plans" variant="contained" sx={{ fontWeight: 800 }}>
@@ -199,7 +190,6 @@ export {
   ActiveUserRoute,
   AdminPermissionRoute,
   AdminRoute,
-  InsurerAutomationRoute,
   PointsRequiredPanel,
   PointsRequiredRoute,
   PublicOnlyRoute,

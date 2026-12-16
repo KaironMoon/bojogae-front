@@ -12,7 +12,6 @@ import {
   ActiveUserRoute,
   AdminPermissionRoute,
   AdminRoute,
-  InsurerAutomationRoute,
   PointsRequiredRoute,
   PublicOnlyRoute,
   RestrictedUserRoute,
@@ -217,11 +216,6 @@ const router = createBrowserRouter([
               { path: "/claims", element: <Navigate to="/claims/new" replace /> },
               { path: "/claims/new", element: <LazyPage><ClaimsPage /></LazyPage> },
               { path: "/claims/history", element: <LazyPage><ClaimsPage /></LazyPage> },
-            ],
-          },
-          {
-            element: <InsurerAutomationRoute />,
-            children: [
               { path: "/insurer-registration", element: <Navigate to="/insurer-registration/apply" replace /> },
               { path: "/insurer-registration/:section", element: <LazyPage><InsurerRegistrationPage /></LazyPage> },
             ],

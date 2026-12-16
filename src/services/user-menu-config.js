@@ -195,7 +195,7 @@ export const DEFAULT_USER_MENU_ITEMS = [
     prefix: "/insurer-registration/",
     icon_key: "smart_toy",
     tone: "blue",
-    audience: "ADMIN_ONLY",
+    audience: "ALL",
     visible: true,
     badge: { text: "BETA", tone: "blue" },
     children: [
@@ -204,7 +204,6 @@ export const DEFAULT_USER_MENU_ITEMS = [
         label: "고객등록 신청",
         default_label: "고객등록 신청",
         path: "/insurer-registration/apply",
-        audience: "ADMIN_ONLY",
         visible: true,
         badge: null,
       },
@@ -213,7 +212,6 @@ export const DEFAULT_USER_MENU_ITEMS = [
         label: "고객등록 이력",
         default_label: "고객등록 이력",
         path: "/insurer-registration/history",
-        audience: "ADMIN_ONLY",
         visible: true,
         badge: null,
       },
@@ -222,7 +220,6 @@ export const DEFAULT_USER_MENU_ITEMS = [
         label: "보험사 계정 등록",
         default_label: "보험사 계정 등록",
         path: "/insurer-registration/accounts",
-        audience: "ADMIN_ONLY",
         visible: true,
         badge: null,
       },
@@ -367,13 +364,6 @@ export const dissolveUserCustomGroup = engine.dissolveCustomGroup;
 export const promoteChildToTop = engine.promoteChildToTop;
 export const hasMenuChanges = engine.hasMenuChanges;
 
-const INSURER_REGISTRATION_MENU_KEYS = new Set([
-  "insurer_registration",
-  "insurer_reg_apply",
-  "insurer_reg_history",
-  "insurer_reg_accounts",
-]);
-
 export const POINTS_GATED_MENU_KEYS = new Set([
   "proposal_market_trends",
   "customers",
@@ -391,6 +381,10 @@ export const POINTS_GATED_MENU_KEYS = new Set([
   "claims",
   "claims_new",
   "claims_history",
+  "insurer_registration",
+  "insurer_reg_apply",
+  "insurer_reg_history",
+  "insurer_reg_accounts",
   "assistant",
   "tax_automation",
 ]);
@@ -398,7 +392,8 @@ export const POINTS_GATED_MENU_KEYS = new Set([
 export function canUseInsurerRegistration(user) {
   if (!user || user.status !== "ACTIVE" || user.must_change_password) return false;
   if (user.role === "ADMIN") return true;
-  return Boolean(user.can_use_insurer_automation);
+  if (typeof user.has_points === "boolean") return user.has_points;
+  return Number(user.total_points || 0) > 0;
 }
 
 export function isChildEligibleForUser(child, user) {
@@ -408,9 +403,6 @@ export function isChildEligibleForUser(child, user) {
     return false;
   }
   if (child.audience === "ADMIN_ONLY") {
-    if (INSURER_REGISTRATION_MENU_KEYS.has(child.key)) {
-      return canUseInsurerRegistration(user);
-    }
     return user?.role === "ADMIN";
   }
   if (child.audience === "GROUP_LEADER") {
@@ -432,9 +424,6 @@ export function isMenuEligibleForUser(item, user) {
     return false;
   }
   if (item.audience === "ADMIN_ONLY") {
-    if (INSURER_REGISTRATION_MENU_KEYS.has(item.key)) {
-      return canUseInsurerRegistration(user);
-    }
     return user?.role === "ADMIN";
   }
   if (item.audience === "GROUP_LEADER") {

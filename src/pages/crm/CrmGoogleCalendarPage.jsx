@@ -535,8 +535,8 @@ export default function CrmGoogleCalendarPage() {
                       캘린더의 일정도 보조개 할 일로 들어옵니다.
                     </li>
                     <li>
-                      <strong>주의</strong>: Google Cloud Console에서 <strong>Google Calendar API</strong> 활성화 및
-                      OAuth 캘린더 스코프 승인이 필요합니다. (승인 전에는 테스트 사용자 계정으로 테스트 가능합니다.)
+                      <strong>언제든 연동 해제</strong>: 연동을 해제하면 보조개에 저장된 구글 인증 토큰만 삭제되며,
+                      기존 구글 캘린더 일정은 그대로 유지됩니다.
                     </li>
                   </ul>
                 </div>

@@ -22,6 +22,7 @@ import {
 } from "@mui/material";
 
 import { useAuth } from "@/auth/AuthContext";
+import { canUseInsurerRegistration } from "@/services/user-menu-config";
 import api from "@/services/api-caller";
 import {
   INSURER_DIRECTORY_ID_MAP,
@@ -80,10 +81,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const canUseAutomation =
-    user?.status === "ACTIVE" &&
-    !user?.must_change_password &&
-    (user?.role === "ADMIN" || Boolean(user?.can_use_insurer_automation));
+  const canUseAutomation = canUseInsurerRegistration(user);
 
   const [pendingJobs, setPendingJobs] = useState([]);
   const [activeJobs, setActiveJobs] = useState([]);
