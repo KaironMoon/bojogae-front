@@ -80,7 +80,7 @@ export default function PaymentReviewQueue() {
                 처리할 고객의 검토하기 버튼을 누르면 결제 내역과 환불 검토 창이 열립니다.
               </Typography>
             </Box>
-            <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} onClick={reload} disabled={loading} sx={{ flexShrink: 0, alignSelf: { xs: "flex-start", sm: "center" } }}>
+            <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} onClick={reload} aria-busy={loading} disabled={loading} sx={{ flexShrink: 0, alignSelf: { xs: "flex-start", sm: "center" } }}>
               새로고침
             </Button>
           </Stack>
@@ -213,7 +213,7 @@ export default function PaymentReviewQueue() {
           {selected && <PaymentSupportPanel key={selected.id} customer={selected} onChanged={reload} onBusyChange={setSelectedBusy} />}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button variant="outlined" disabled={selectedBusy} onClick={() => setSelected(null)}>목록으로</Button>
+          <Button variant="outlined" aria-busy={Boolean(selectedBusy)} disabled={selectedBusy} onClick={() => setSelected(null)}>목록으로</Button>
         </DialogActions>
       </Dialog>
     </Stack>

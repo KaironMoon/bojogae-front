@@ -692,7 +692,7 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
                     size="small"
                     variant="contained"
                     color="info"
-                    disabled={enablingNotify}
+                    aria-busy={Boolean(enablingNotify)} disabled={enablingNotify}
                     onClick={handleEnableBrowserNotification}
                     sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
                   >
@@ -810,7 +810,7 @@ export default function GlobalClaimFaxHost({ embeddedInDock = false }) {
         <DialogActions sx={{ flexWrap: "wrap", gap: 1 }}>
           <Button
             startIcon={<RefreshOutlinedIcon />}
-            disabled={refreshing}
+            data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={refreshing}
             onClick={() => pollTrackedRequests({ manual: true })}
           >
             {refreshing ? "확인 중..." : "상태 새로고침"}

@@ -62,14 +62,15 @@ export default function GroupSignupPage() {
     {!token && !verificationToken && <Stack component="form" spacing={2} onSubmit={submit}>
       <SignupProfileFields branchRequired onGroupCheckChange={setGroupCheckStatus} value={form} onChange={setForm} disabled={busy} nameLabel="담당자 이름" />
       <TextField label="담당자 이메일" type="email" required disabled={busy} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} inputProps={{ autoComplete: 'email' }} />
-      <FormControlLabel control={<Checkbox checked={form.terms_agreed} disabled={busy} onChange={(event) => setForm({ ...form, terms_agreed: event.target.checked })} />} label={<Typography variant="body2"><MuiLink component={Link} to="/terms" target="_blank" rel="noopener">서비스이용약관</MuiLink> 및 <MuiLink component={Link} to="/privacy" target="_blank" rel="noopener">개인정보처리방침</MuiLink>에 동의합니다. (필수)</Typography>} />
-      <Button type="submit" variant="contained" disabled={busy || !form.terms_agreed || ['checking', 'duplicate'].includes(groupCheckStatus)}>이메일 인증하고 신청하기</Button>
+      <FormControlLabel control={<Checkbox data-guide-field="terms" checked={form.terms_agreed} disabled={busy} onChange={(event) => setForm({ ...form, terms_agreed: event.target.checked })} />} label={<Typography variant="body2"><MuiLink component={Link} to="/terms" target="_blank" rel="noopener">서비스이용약관</MuiLink> 및 <MuiLink component={Link} to="/privacy" target="_blank" rel="noopener">개인정보처리방침</MuiLink>에 동의합니다. (필수)</Typography>} />
+      <Button type="submit" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason={groupCheckStatus === 'checking' ? '지점명 중복 여부를 확인하고 있습니다.' : groupCheckStatus === 'duplicate' ? '이미 등록된 지점명입니다. 지점명을 확인해 주세요.' : '필수 약관에 동의해 주세요.'}
+        data-focus-field={groupCheckStatus === 'duplicate' ? 'branch' : groupCheckStatus === 'checking' ? undefined : 'terms'} disabled={busy || !form.terms_agreed || ['checking', 'duplicate'].includes(groupCheckStatus)}>이메일 인증하고 신청하기</Button>
     </Stack>}
     {token && application?.status === 'UNVERIFIED' && <Stack spacing={2}>
       <Alert severity="info">인증메일의 버튼을 누르거나 6자리 인증번호를 입력해 주세요.</Alert>
-      <TextField label="6자리 인증번호" value={code} disabled={busy} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} inputProps={{ inputMode: 'numeric', maxLength: 6 }} />
-      <Button variant="contained" disabled={busy || code.length !== 6} onClick={() => run(async () => setApplication(await verifyGroupApplication(token, code)))}>인증번호 확인</Button>
-      <Button disabled={busy || cooldown > 0} onClick={() => run(async () => { await resendGroupApplication(token); setCooldown(60); setNotice('인증메일을 다시 보냈습니다.'); })}>{cooldown > 0 ? `${cooldown}초 후 재발송` : '인증메일 다시 받기'}</Button>
+      <TextField data-guide-field="code" label="6자리 인증번호" value={code} disabled={busy} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} inputProps={{ inputMode: 'numeric', maxLength: 6 }} />
+      <Button variant="contained" aria-busy={Boolean(busy)} data-disabled-reason="인증번호 6자리를 입력해 주세요." data-focus-field="code" disabled={busy || code.length !== 6} onClick={() => run(async () => setApplication(await verifyGroupApplication(token, code)))}>인증번호 확인</Button>
+      <Button aria-busy={Boolean(busy)} data-disabled-reason="재전송 대기 시간이 끝난 뒤 다시 시도해 주세요." disabled={busy || cooldown > 0} onClick={() => run(async () => { await resendGroupApplication(token); setCooldown(60); setNotice('인증메일을 다시 보냈습니다.'); })}>{cooldown > 0 ? `${cooldown}초 후 재발송` : '인증메일 다시 받기'}</Button>
     </Stack>}
     {token && application?.verified_at && <Stack spacing={2}>
       <Typography fontWeight={700}>{application.group_name}</Typography>
@@ -79,8 +80,8 @@ export default function GroupSignupPage() {
         <Typography>초기 비밀번호는 사번과 같습니다. 첫 로그인 후 비밀번호를 변경해 주세요.</Typography>
       </>}
     </Stack>}
-    {token && <Button disabled={busy} onClick={() => run(async () => setApplication(await getGroupApplicationStatus(token)))}>신청 현황 새로고침</Button>}
-    {(token || verificationToken) && <Button disabled={busy} color="inherit" onClick={clear}>다른 단체 신청하기</Button>}
+    {token && <Button aria-busy={busy} disabled={busy} onClick={() => run(async () => setApplication(await getGroupApplicationStatus(token)))}>신청 현황 새로고침</Button>}
+    {(token || verificationToken) && <Button aria-busy={busy} disabled={busy} color="inherit" onClick={clear}>다른 단체 신청하기</Button>}
     <Button component={Link} to="/">개인 가입 / 로그인으로 돌아가기</Button>
   </Stack></Paper></Container>;
 }

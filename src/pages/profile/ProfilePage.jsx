@@ -13,6 +13,7 @@ import {
   verifyEmailChangeCode,
 } from "@/services/profile-service";
 import { requestOwnPasswordReset } from "@/services/group-service";
+import ManualConversionDialog from './ManualConversionDialog';
 import PlanSection from "@/pages/profile/PlanSection";
 import SocialConnections from "./SocialConnections";
 import PlanHgaConnectionSection from "./PlanHgaConnectionSection";
@@ -150,6 +151,13 @@ function ProfilePage() {
     const params=new URLSearchParams(location.search);
     if (!isAndroidWebView && ['paymentReturn','billingReturn','signupPlan','mobilpayIssue'].some(key => params.has(key))) setModal('billing');
   },[location.search]);
+
+  useEffect(() => {
+    if (!location.state?.openManualConversion || isAndroidWebView) return;
+    setModal('conversion');
+    // Consume the login notice action once, including when already on /profile.
+    navigate('/profile', { replace: true, state: null });
+  }, [location.state, navigate]);
 
   const updateField = (field) => (event) => {
     setProfile((value) => ({ ...value, [field]: event.target.value }));
@@ -359,15 +367,16 @@ function ProfilePage() {
   const vm = {user,profile,savedEmail,pendingEmail,saving,code,setCode,requestToken,emailChanged,
     updateField,saveProfile,sendEmailChange,confirmEmailCode,resetOwnPassword,feedback,profileFeedback,pushFeedback,
     pushState,pushBusy,balance,billingRevision,modal,setModal,closeModal,navigate,gaOpen,setGaOpen,gaOptions,gaError,gaIndex,gaKeyDown,selectGa,
-    openBilling:()=>setModal('billing'), confirmPush:async()=>{await changePushSubscription();},
+    openConversion:()=>setModal('conversion'), openBilling:()=>setModal('billing'), confirmPush:async()=>{await changePushSubscription();},
     saveDisabled:saving,
     extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}</>};
   return <><div className="profile-design profile-page"><ProfileReference vm={vm}/></div>
-    <Dialog open={Boolean(modal)} onClose={closeModal} maxWidth={false} aria-label={{email:'새 이메일 주소 인증 및 변경',push:'브라우저·앱 알림 설정',billing:'월간 구독권 · 결제수단 관리',withdraw:'회원 탈퇴 확인'}[modal]} slotProps={{paper:{className:`profile-design profile-modal ${modal === 'billing' ? 'profile-billing-modal' : ''}`}}}>
+    {modal === 'conversion' && <ManualConversionDialog onClose={closeModal} onChanged={refreshBilling} onContactSaved={contactSaved} />}
+    <Dialog open={Boolean(modal) && modal !== 'conversion'} onClose={closeModal} maxWidth={false} aria-label={{email:'새 이메일 주소 인증 및 변경',push:'브라우저·앱 알림 설정',billing:'월간 구독권 · 결제수단 관리',withdraw:'회원 탈퇴 확인'}[modal]} slotProps={{paper:{className:`profile-design profile-modal ${modal === 'billing' ? 'profile-billing-modal' : ''}`}}}>
       {modal === 'email' && <EmailReference vm={vm}/>}
       {modal === 'push' && <PushReference vm={vm}/>}
-      {['billing','withdraw'].includes(modal) && <div className={`profile-dialog-shell ${modal === 'withdraw' ? 'profile-withdrawal-dialog' : ''}`}><header><div><ProfileIcon name={modal === 'billing' ? 'credit-card' : 'shield-alert'} className="w-4 h-4"/><h2>{modal === 'billing' ? '월간 구독권 · 결제수단 관리' : '회원 탈퇴 확인'}</h2></div><button type="button" aria-label="닫기" disabled={saving} onClick={closeModal}><ProfileIcon name="x"/></button></header><div className="profile-dialog-body">
-      {modal === 'billing' ? <PlanSection sectionId="profile-plan-management" onChanged={refreshBilling} onContactSaved={contactSaved}/> : <>{feedback}<WithdrawalNotice/><div className="profile-dialog-actions"><button type="button" disabled={saving} onClick={closeModal}>취소</button><button type="button" disabled={saving} className="profile-danger" onClick={withdraw}>회원 탈퇴</button></div></>}
+      {['billing','withdraw'].includes(modal) && <div className={`profile-dialog-shell ${modal === 'withdraw' ? 'profile-withdrawal-dialog' : ''}`}><header><div><ProfileIcon name={modal === 'billing' ? 'credit-card' : 'shield-alert'} className="w-4 h-4"/><h2>{modal === 'billing' ? '월간 구독권 · 결제수단 관리' : '회원 탈퇴 확인'}</h2></div><button type="button" aria-label="닫기" aria-busy={saving} disabled={saving} onClick={closeModal}><ProfileIcon name="x"/></button></header><div className="profile-dialog-body">
+      {modal === 'billing' ? <PlanSection onConvert={vm.openConversion} sectionId="profile-plan-management" onChanged={refreshBilling} onContactSaved={contactSaved}/> : <>{feedback}<WithdrawalNotice/><div className="profile-dialog-actions"><button type="button" aria-busy={saving} disabled={saving} onClick={closeModal}>취소</button><button type="button" aria-busy={saving} disabled={saving} className="profile-danger" onClick={withdraw}>회원 탈퇴</button></div></>}
       </div></div>}
     </Dialog>
   </>;

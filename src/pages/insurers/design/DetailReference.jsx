@@ -49,7 +49,7 @@ export default function DetailReference({ vm }) {
             title="즐겨찾기"
             className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white"
             onClick={vm.toggle}
-            disabled={vm.disabled}
+            data-disabled-reason="보험사별 즐겨찾기 설정을 불러오거나 저장하는 동안에는 변경할 수 없습니다." disabled={vm.disabled}
             aria-pressed={vm.favorite}
           >
             <Icon name="star" className="w-4 h-4" />
@@ -230,6 +230,7 @@ export default function DetailReference({ vm }) {
                   <button
                     className="px-2 py-0.5 rounded bg-primary text-white text-[10px] font-black"
                     onClick={vm.saveMemo}
+                    data-disabled-reason={vm.disabled ? '보험사 설정을 불러오거나 저장하고 있습니다.' : "변경된 내용이 없습니다."}
                     disabled={vm.disabled || !vm.memoChanged}
                   >
                     저장

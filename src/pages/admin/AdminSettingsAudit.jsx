@@ -80,7 +80,7 @@ export default function AdminSettingsAudit({ autoLoad = false }) { // eslint-dis
       <Stack spacing={2}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Typography variant="h6" fontWeight={800}>설정 변경 이력</Typography>
-          <Button disabled={loading} onClick={() => load(null)}>{items ? "새로고침" : "이력 보기"}</Button>
+          <Button aria-busy={loading} disabled={loading} onClick={() => load(null)}>{items ? "새로고침" : "이력 보기"}</Button>
         </Stack>
         {error && <Alert severity="error">{error}</Alert>}
         {loading && !items && <Typography color="text.secondary">변경 이력을 불러오는 중...</Typography>}
@@ -100,7 +100,7 @@ export default function AdminSettingsAudit({ autoLoad = false }) { // eslint-dis
             </Stack>
           ))}
         </Stack>
-        {next && <Button disabled={loading} onClick={() => load(next)}>이전 이력 더 보기</Button>}
+        {next && <Button aria-busy={loading} disabled={loading} onClick={() => load(next)}>이전 이력 더 보기</Button>}
       </Stack>
     </Paper>
   );

@@ -413,7 +413,7 @@ export default function AdminPoliciesPage() {
                       size="small"
                       variant="contained"
                       color="success"
-                      disabled={busy}
+                      aria-busy={busy} disabled={busy}
                       startIcon={<CheckCircleOutlineRoundedIcon />}
                       onClick={() => handleActivate(item)}
                       sx={{ borderRadius: "9px", fontWeight: 750 }}
@@ -443,7 +443,7 @@ export default function AdminPoliciesPage() {
                     size="small"
                     variant="outlined"
                     color="error"
-                    disabled={busy}
+                    aria-busy={busy} disabled={busy}
                     startIcon={<DeleteOutlineRoundedIcon />}
                     onClick={() => setDeleteTarget(item)}
                     sx={{ borderRadius: "9px", fontWeight: 700 }}
@@ -475,7 +475,7 @@ export default function AdminPoliciesPage() {
                   size="small"
                   variant="outlined"
                   startIcon={<DownloadRoundedIcon />}
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   onClick={loadDefaultIntoEditor}
                 >
                   기본 문서 본문 불러오기
@@ -485,6 +485,7 @@ export default function AdminPoliciesPage() {
                   size="small"
                   variant="outlined"
                   startIcon={<VisibilityOutlinedIcon />}
+                  data-disabled-reason="본문을 입력해 주세요." data-focus-field="editor"
                   disabled={!form.content.trim()}
                   onClick={() => setPreviewDoc({ ...form, policy_kind: kind, content_format: "HTML" })}
                 >
@@ -497,7 +498,7 @@ export default function AdminPoliciesPage() {
           <DialogContent sx={{ pt: 2.5 }}>
             <Stack spacing={2.25} sx={{ mt: 0.5 }}>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-                <TextField
+                <TextField data-guide-field="version"
                   required
                   label="버전명"
                   placeholder="예: 2026.12.04"
@@ -516,7 +517,7 @@ export default function AdminPoliciesPage() {
                   sx={{ minWidth: { sm: 180 } }}
                   onChange={(e) => setForm((prev) => ({ ...prev, effective_at: e.target.value }))}
                 />
-                <TextField
+                <TextField data-guide-field="title"
                   required
                   fullWidth
                   label="문서 제목"
@@ -550,7 +551,7 @@ export default function AdminPoliciesPage() {
                 onChange={(e) => setForm((prev) => ({ ...prev, change_note: e.target.value }))}
               />
 
-              <Box>
+              <Box data-guide-field="editor">
                 <Typography variant="subtitle2" fontWeight={750} sx={{ mb: 1 }}>
                   본문 내용 *
                 </Typography>
@@ -578,10 +579,11 @@ export default function AdminPoliciesPage() {
           </DialogContent>
 
           <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid #e2e8f0" }}>
-            <Button disabled={busy} onClick={() => setEditorOpen(false)}>취소</Button>
+            <Button aria-busy={busy} disabled={busy} onClick={() => setEditorOpen(false)}>취소</Button>
             <Button
               type="submit"
               variant="contained"
+              aria-busy={Boolean(busy)} data-disabled-reason={!form.version_label.trim() ? '버전명을 입력해 주세요.' : !form.title.trim() ? '제목을 입력해 주세요.' : '본문을 입력해 주세요.'} data-focus-field={!form.version_label.trim()?'version':!form.title.trim()?'title':'editor'}
               disabled={busy || !form.version_label.trim() || !form.title.trim() || !form.content.trim()}
               sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#00A84B" }, fontWeight: 800 }}
             >
@@ -654,8 +656,8 @@ export default function AdminPoliciesPage() {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button disabled={busy} onClick={() => setDeleteTarget(null)}>취소</Button>
-          <Button color="error" variant="contained" disabled={busy} onClick={handleDelete}>
+          <Button aria-busy={busy} disabled={busy} onClick={() => setDeleteTarget(null)}>취소</Button>
+          <Button color="error" variant="contained" aria-busy={busy} disabled={busy} onClick={handleDelete}>
             {busy ? "삭제 중…" : "삭제"}
           </Button>
         </DialogActions>

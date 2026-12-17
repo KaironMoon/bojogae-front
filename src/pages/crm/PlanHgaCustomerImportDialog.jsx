@@ -415,7 +415,7 @@ export default function PlanHgaCustomerImportDialog({
           <PlanHgaBetaBadge />
           <Chip size="small" color="primary" variant="outlined" label={`${startDate} ~ ${endDate}`} />
         </Stack>
-        <IconButton size="small" aria-label="닫기" onClick={onClose} disabled={importing}>
+        <IconButton size="small" aria-label="닫기" onClick={onClose} data-disabled-reason="가져오기가 진행 중입니다. 완료 후 다시 시도해 주세요." disabled={importing}>
           <CloseRoundedIcon />
         </IconButton>
       </DialogTitle>
@@ -543,7 +543,7 @@ export default function PlanHgaCustomerImportDialog({
                     <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }} flexWrap="wrap" useFlexGap>
                       <Button
                         variant={redistributedOnly ? "outlined" : "contained"}
-                        disabled={loading || importing}
+                        data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={loading || importing}
                         startIcon={loading && !redistributedOnly ? <CircularProgress size={16} color="inherit" /> : <SearchRoundedIcon />}
                         onClick={() =>
                           loadList({ sDate: startDate, eDate: endDate, searchQuery: query, nextRedistributedOnly: false })
@@ -555,7 +555,7 @@ export default function PlanHgaCustomerImportDialog({
                       <Button
                         variant={redistributedOnly ? "contained" : "outlined"}
                         color="secondary"
-                        disabled={loading || importing}
+                        data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={loading || importing}
                         startIcon={loading && redistributedOnly ? <CircularProgress size={16} color="inherit" /> : null}
                         onClick={() =>
                           loadList({ sDate: startDate, eDate: endDate, searchQuery: query, nextRedistributedOnly: true })
@@ -611,6 +611,7 @@ export default function PlanHgaCustomerImportDialog({
                     />
                     <Button
                       variant="outlined"
+                      aria-busy={Boolean(loading || importing)} data-disabled-reason={importing || loading ? '고객 정보를 처리하고 있습니다.' : "처리할 항목을 한 개 이상 선택해 주세요."}
                       disabled={!selectedRows.length || loading || importing}
                       onClick={handleApplyBatchAlias}
                       sx={{ flexShrink: 0, height: 40, fontWeight: 700, bgcolor: "#FFFFFF" }}
@@ -728,7 +729,7 @@ export default function PlanHgaCustomerImportDialog({
                       color={includeRegistered ? "primary" : "default"}
                       variant={includeRegistered ? "filled" : "outlined"}
                       clickable={!loading && !importing}
-                      disabled={loading || importing}
+                      data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={loading || importing}
                       label={
                         includeRegistered
                           ? `이미 등록된 ${listMeta.alreadyRegisteredCount}명 포함 중 · 숨기기`
@@ -795,7 +796,7 @@ export default function PlanHgaCustomerImportDialog({
                       size="small"
                       color="inherit"
                       variant="outlined"
-                      disabled={loading || importing}
+                      data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={loading || importing}
                       onClick={() =>
                         loadList({
                           sDate: startDate,
@@ -1122,12 +1123,13 @@ export default function PlanHgaCustomerImportDialog({
           이미 보조개에 등록된 고객은 기본적으로 선택 해제되어 있습니다.
         </Typography>
         <Stack direction="row" spacing={1}>
-          <Button onClick={onClose} disabled={importing}>
+          <Button onClick={onClose} data-disabled-reason="가져오기가 진행 중입니다. 완료 후 다시 시도해 주세요." disabled={importing}>
             닫기
           </Button>
           {status?.configured && !needs2FA && (
             <Button
               variant="contained"
+              aria-busy={Boolean(importing || loading)} data-disabled-reason={importing || loading ? '고객 정보를 처리하고 있습니다.' : "처리할 항목을 한 개 이상 선택해 주세요."}
               disabled={!selectedRows.length || importing || loading}
               startIcon={importing ? <CircularProgress size={16} color="inherit" /> : null}
               onClick={handleImport}

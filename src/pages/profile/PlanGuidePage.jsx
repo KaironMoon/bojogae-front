@@ -41,7 +41,13 @@ export default function PlanGuidePage() {
   const close = () => {
     if (!busy) setModal(null);
   };
+  const applyReason = user?.group_id
+          ? "단체회원의 이용 조건은 소속 단체에서 확인해 주세요."
+          : !personal
+            ? "개인 요금제는 일반 회원 계정에서 신청할 수 있습니다."
+            : "무료체험은 최초 가입 시 제공됩니다. 현재 구독은 내 정보에서 확인해 주세요.";
   const vm = {
+    applyReason,
     personal,
     plans: PLAN_INFO,
     estimates: PLAN_DOCUMENT_ESTIMATES,
@@ -72,11 +78,7 @@ export default function PlanGuidePage() {
     proceedLabel: current ? "내 구독 관리로 이동" : "신청 진행하기",
     notice: !canApply ? (
       <Alert severity="info">
-        {user?.group_id
-          ? "단체회원의 이용 조건은 소속 단체에서 확인해 주세요."
-          : !personal
-            ? "개인 요금제는 일반 회원 계정에서 신청할 수 있습니다."
-            : "무료체험은 최초 가입 시 제공됩니다. 현재 구독은 내 정보에서 확인해 주세요."}
+        {applyReason}
       </Alert>
     ) : (
       <p className="text-xs text-[#4e5968]">

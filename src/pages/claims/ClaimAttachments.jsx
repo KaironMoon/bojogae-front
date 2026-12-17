@@ -29,18 +29,18 @@ export default function ClaimAttachments({ files, rotations, disabled, onRotate,
     {files.length > 0 && <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
       <Typography variant="body2">첨부서류 {files.length}개 · {(totalBytes / 1024 / 1024).toFixed(2)} MB / 200 MB</Typography>
       <Button type="button" color="error" variant="outlined" startIcon={<DeleteSweepOutlinedIcon />}
-        disabled={disabled} onClick={onDeleteAll} aria-label="첨부서류 전체 삭제">전체 삭제</Button>
+        aria-busy={Boolean(disabled)} disabled={disabled} onClick={onDeleteAll} aria-label="첨부서류 전체 삭제">전체 삭제</Button>
     </Stack>}
     {files.map((file, index) => <Paper key={`${file.name}-${file.size}-${file.lastModified ?? 0}-${index}`} variant="outlined" sx={{ p: 1.5, minWidth: 0 }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mb: 1 }}>
         <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{file.name}</Typography>
-        <Button color="error" disabled={disabled} onClick={() => onDelete(index)} aria-label={`${file.name} 삭제`}>삭제</Button>
+        <Button color="error" aria-busy={Boolean(disabled)} disabled={disabled} onClick={() => onDelete(index)} aria-label={`${file.name} 삭제`}>삭제</Button>
       </Stack>
       {file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
         ? <ClaimPdfPreview blob={file} name={file.name} />
         : <>
           <ImagePreview file={file} rotation={rotations[index]?.[0] || 0} />
-          <Button size="small" variant="outlined" startIcon={<RotateRightIcon />} disabled={disabled}
+          <Button size="small" variant="outlined" startIcon={<RotateRightIcon />} aria-busy={Boolean(disabled)} disabled={disabled}
             onClick={() => onRotate(index, 0)} sx={{ mt: 1 }} aria-label={`${file.name} 90도 회전`}>90° 회전</Button>
         </>}
     </Paper>)}

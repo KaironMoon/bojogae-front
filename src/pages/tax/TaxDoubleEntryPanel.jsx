@@ -162,14 +162,14 @@ export default function TaxDoubleEntryPanel({
 
   const renderPartnerPackageFields = () => (
     <Stack spacing={1.5}>
-      <TextField
+      <TextField data-guide-field="name"
         size="small"
         label="담당 세무사/세무법인명 (직접 입력)"
         placeholder="예: ○○세무회계사무소"
         value={partnerForm.partner_name}
         onChange={(e) => setPartnerForm((p) => ({ ...p, partner_name: e.target.value }))}
       />
-      <TextField
+      <TextField data-guide-field="email"
         size="small"
         label="전달 받을 이메일"
         placeholder="tax@example.com"
@@ -189,6 +189,7 @@ export default function TaxDoubleEntryPanel({
         variant="contained"
         startIcon={<SendOutlinedIcon />}
         onClick={onSendPartner}
+        aria-busy={Boolean(busy)} data-disabled-reason={!partnerForm.partner_name.trim() ? '거래처 이름을 입력해 주세요.' : '거래처 이메일을 입력해 주세요.'} data-focus-field={!partnerForm.partner_name.trim()?'name':'email'}
         disabled={busy || !partnerForm.partner_name.trim() || !partnerForm.partner_email.trim()}
       >
         세무대리인 자료 전달 기록 ({partnerExports.length}건)

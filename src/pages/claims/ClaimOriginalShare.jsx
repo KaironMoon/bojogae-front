@@ -76,12 +76,12 @@ export default function ClaimOriginalShare({ result, requestId, deliveryId, prep
       if (mobile && !files?.length && error) { setError(''); setAttempt(value => value + 1); }
       else share();
     }}
-      disabled={disabled || sharing || (mobile && !files?.length && !error)} sx={{ alignSelf: 'flex-start' }}
+      data-disabled-reason={disabled ? '청구 처리가 끝난 후 원본을 사용할 수 있습니다.' : '원본 파일을 준비하고 있습니다.'} disabled={disabled || sharing || (mobile && !files?.length && !error)} sx={{ alignSelf: 'flex-start' }}
       aria-label={`${result?.name || ''} 모바일 팩스로 보내기`.trim()}>
       {mobile && !files?.length ? (error ? '공유 파일 다시 준비' : '공유 파일 준비 중…') : sharing ? '저장 중…' : result ? '모바일 공유·팩스 (무료)' : '모바일 팩스로 보내기'}
     </Button>
     {!result && showDownload && <Button variant="outlined" startIcon={<DownloadOutlinedIcon />}
-      disabled={disabled || downloading || (!mobile && !files?.length && !error)}
+      data-disabled-reason={disabled ? '청구 처리가 끝난 후 원본을 사용할 수 있습니다.' : '원본 파일을 준비하고 있습니다.'} disabled={disabled || downloading || (!mobile && !files?.length && !error)}
       onClick={async () => {
         if (!mobile && !files?.length && error) { setError(''); setAttempt(value => value + 1); return; }
         setDownloading(true); setError('');

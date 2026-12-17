@@ -15,7 +15,7 @@ export default function PushReference({vm}) { return <div className="bg-white w-
                     : vm.pushState?.subscribed ? '브라우저·앱 알림을 해제하시면 고객등록 OTP·완료·오류, 보고서 생성 완료·실패, 정기결제 실패, 환불 처리 결과 등의 실시간 푸시 알림을 받으실 수 없습니다. 계속하시겠습니까?' : '고객등록 OTP·완료·오류, 보고서 처리 결과, 결제·승인·문의 알림을 받습니다. 알림 권한을 허용해 주세요.'}</p>
                 <div className="flex items-center gap-2 pt-2">
                     <button type="button" className="flex-1 py-2.5 rounded-xl border border-[#d1d6db] font-bold text-[#4e5968]" onClick={vm.closeModal} aria-label="취소">취소</button>
-                    <button type="button" id="notifModalConfirmBtn" className="flex-1 py-2.5 rounded-xl bg-[#f04452] hover:bg-rose-600 text-white font-black" onClick={vm.confirmPush} disabled={vm.pushBusy}>{vm.pushBusy ? "처리 중…" : vm.pushState?.subscribed ? "알림 해제하기" : "알림 허용하기"}</button>
+                    <button type="button" id="notifModalConfirmBtn" className="flex-1 py-2.5 rounded-xl bg-[#f04452] hover:bg-rose-600 text-white font-black" onClick={vm.confirmPush} aria-busy={Boolean(vm.pushBusy)} disabled={vm.pushBusy}>{vm.pushBusy ? "처리 중…" : vm.pushState?.subscribed ? "알림 해제하기" : "알림 허용하기"}</button>
                 </div>
             </div>
         </div>; }

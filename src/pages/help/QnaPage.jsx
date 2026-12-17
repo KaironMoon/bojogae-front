@@ -161,7 +161,7 @@ export default function QnaPage({ admin = false }) {
       ) : (
         <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
           <Typography variant="body2" color="text.secondary">내 문의 {data.total}건</Typography>
-          <Button size="small" onClick={() => setReload((value) => value + 1)} disabled={loading}>새로고침</Button>
+          <Button size="small" onClick={() => setReload((value) => value + 1)} aria-busy={loading} disabled={loading}>새로고침</Button>
         </Stack>
       )}
 
@@ -215,14 +215,14 @@ export default function QnaPage({ admin = false }) {
             <Stack spacing={2}>
               {dialogError && <Alert severity="error">{dialogError}</Alert>}
               <Alert severity="info">작성자와 관리자만 조회할 수 있습니다. 비밀번호·카드번호 등 민감한 정보는 입력하지 마세요.</Alert>
-              <TextField autoFocus required size="small" label="제목" value={draft.title} disabled={saving} onChange={(event) => setDraft({ ...draft, title: event.target.value })} inputProps={{ maxLength: 200 }} />
-              <TextField required multiline minRows={6} label="문의 내용" value={draft.content} disabled={saving} onChange={(event) => setDraft({ ...draft, content: event.target.value })} inputProps={{ maxLength: 10000 }} helperText={`${draft.content.length}/10000`} />
+              <TextField data-guide-field="title" autoFocus required size="small" label="제목" value={draft.title} disabled={saving} onChange={(event) => setDraft({ ...draft, title: event.target.value })} inputProps={{ maxLength: 200 }} />
+              <TextField data-guide-field="content" required multiline minRows={6} label="문의 내용" value={draft.content} disabled={saving} onChange={(event) => setDraft({ ...draft, content: event.target.value })} inputProps={{ maxLength: 10000 }} helperText={`${draft.content.length}/10000`} />
               <TextField type="email" size="small" label="답변 받을 이메일 (선택)" value={draft.email} disabled={saving} onChange={(event) => setDraft({ ...draft, email: event.target.value })} inputProps={{ maxLength: 254 }} helperText="입력하면 문의 내용과 답변을 해당 주소로도 보내드립니다." />
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button disabled={saving} onClick={() => setCreating(false)}>취소</Button>
-            <Button type="submit" variant="contained" disabled={saving || !draft.title.trim() || !draft.content.trim()}>{saving ? "접수 중..." : "문의 등록"}</Button>
+            <Button aria-busy={saving} disabled={saving} onClick={() => setCreating(false)}>취소</Button>
+            <Button type="submit" variant="contained" aria-busy={Boolean(saving)} data-disabled-reason={!draft.title.trim() ? '문의 제목을 입력해 주세요.' : '문의 내용을 입력해 주세요.'} data-focus-field={!draft.title.trim()?'title':'content'} disabled={saving || !draft.title.trim() || !draft.content.trim()}>{saving ? "접수 중..." : "문의 등록"}</Button>
           </DialogActions>
         </Box>
       </Dialog>
@@ -252,22 +252,22 @@ export default function QnaPage({ admin = false }) {
                   </Typography>
                   {admin && selected.reply_email && selected.email_status !== "SENT" && (
                     <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-                      <Button size="small" variant="outlined" disabled={saving} onClick={refreshDetail}>메일 상태 새로고침</Button>
-                      <Button size="small" variant="outlined" disabled={saving} onClick={() => mutate(async () => { setSelected(await retryHelpInquiryEmail(selected.id)); })}>메일 재발송</Button>
+                      <Button size="small" variant="outlined" aria-busy={saving} disabled={saving} onClick={refreshDetail}>메일 상태 새로고침</Button>
+                      <Button size="small" variant="outlined" aria-busy={saving} disabled={saving} onClick={() => mutate(async () => { setSelected(await retryHelpInquiryEmail(selected.id)); })}>메일 재발송</Button>
                     </Stack>
                   )}
                 </Paper>
               ) : admin ? (
-                <TextField required multiline minRows={5} label="답변 내용" value={answer} disabled={saving} onChange={(event) => setAnswer(event.target.value)} inputProps={{ maxLength: 10000 }} helperText="등록한 답변은 작성자에게 공개되며, 신청한 이메일로도 발송됩니다." />
+                <TextField data-guide-field="answer" required multiline minRows={5} label="답변 내용" value={answer} disabled={saving} onChange={(event) => setAnswer(event.target.value)} inputProps={{ maxLength: 10000 }} helperText="등록한 답변은 작성자에게 공개되며, 신청한 이메일로도 발송됩니다." />
               ) : (
                 <Alert severity="info">답변을 기다리고 있습니다.</Alert>
               )}
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button disabled={saving} onClick={() => setSelected(null)}>닫기</Button>
+            <Button aria-busy={saving} disabled={saving} onClick={() => setSelected(null)}>닫기</Button>
             {admin && selected?.status === "PENDING" && (
-              <Button type="submit" variant="contained" disabled={saving || !answer.trim()}>{saving ? "저장 중..." : "답변 등록"}</Button>
+              <Button type="submit" variant="contained" aria-busy={Boolean(saving)} data-disabled-reason="답변을 입력해 주세요." data-focus-field="answer" disabled={saving || !answer.trim()}>{saving ? "저장 중..." : "답변 등록"}</Button>
             )}
           </DialogActions>
         </Box>
@@ -284,7 +284,7 @@ export default function QnaPage({ admin = false }) {
           title="QnA 문의 관리"
           description="설계사가 접수한 1:1 비공개 문의를 조회하고 답변과 메일 발송 상태를 관리합니다."
           actions={(
-            <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} onClick={() => setReload((value) => value + 1)} disabled={loading}>
+            <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} onClick={() => setReload((value) => value + 1)} aria-busy={loading} disabled={loading}>
               새로고침
             </Button>
           )}

@@ -22,7 +22,7 @@ export default function HistoryDetailReference({ vm }) {
           className="text-slate-400 hover:text-white"
           onClick={vm.close}
           aria-label="닫기"
-          disabled={vm.busy}
+          aria-busy={vm.busy} disabled={vm.busy}
         >
           <Icon name="x" className="w-5 h-5" />
         </button>
@@ -132,7 +132,7 @@ export default function HistoryDetailReference({ vm }) {
 
       <div className="px-6 py-4 bg-white border-t border-[#e6eaee] flex flex-wrap items-center justify-between gap-2">
         <button
-          disabled={vm.busy}
+          aria-busy={vm.busy} disabled={vm.busy}
           onClick={vm.remove}
           className="px-3 py-2 text-xs font-bold text-[#f04452]"
         >
@@ -141,7 +141,7 @@ export default function HistoryDetailReference({ vm }) {
         <button
           className="px-4 py-2.5 rounded-xl border border-[#d1d6db] hover:bg-[#f4f6f8] text-xs font-extrabold text-[#121314] flex items-center gap-1.5 disabled:opacity-50"
           onClick={() => vm.download()}
-          disabled={vm.busy}
+          aria-busy={vm.busy} disabled={vm.busy}
         >
           <Icon name="download" className="w-4 h-4" />
           <span>다운로드</span>
@@ -152,14 +152,14 @@ export default function HistoryDetailReference({ vm }) {
             className="px-4 py-2.5 rounded-xl border border-[#d1d6db] text-xs font-bold text-[#4e5968]"
             onClick={vm.close}
             aria-label="닫기"
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
           >
             닫기
           </button>
           <button
             className="ns-hero-cta px-5 py-2.5 rounded-xl text-white text-xs font-black flex items-center gap-1.5"
             onClick={vm.reuse}
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
           >
             <Icon name="copy-plus" className="w-4 h-4" />
             <span>이 내용 그대로 청구서 다시 만들기 →</span>

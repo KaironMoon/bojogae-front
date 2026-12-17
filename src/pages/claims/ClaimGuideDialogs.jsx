@@ -563,7 +563,7 @@ export function QuickBankButtons({
             type="button"
             size="small"
             variant="outlined"
-            disabled={disabled}
+            aria-busy={Boolean(disabled)} disabled={disabled}
             onClick={() => onSelect(bank)}
             sx={{
               "&&": {
@@ -593,7 +593,7 @@ export function QuickBankButtons({
           type="button"
           size="small"
           variant="outlined"
-          disabled={disabled}
+          aria-busy={Boolean(disabled)} disabled={disabled}
           onClick={onOpenAll}
           sx={{
             "&&": {
@@ -839,7 +839,7 @@ export function FaxMemoCard({ payload, update, busy, isPet = false }) {
           type="button"
           size="small"
           variant="outlined"
-          disabled={busy}
+          aria-busy={busy} disabled={busy}
           onClick={() => applyTemplate("planner")}
           sx={{ minHeight: 28, fontSize: 11, fontWeight: 800, bgcolor: "#f8fafc" }}
         >
@@ -849,7 +849,7 @@ export function FaxMemoCard({ payload, update, busy, isPet = false }) {
           type="button"
           size="small"
           variant="outlined"
-          disabled={busy}
+          aria-busy={busy} disabled={busy}
           onClick={() => applyTemplate("split")}
           sx={{ minHeight: 28, fontSize: 11, fontWeight: 800, bgcolor: "#f8fafc" }}
         >

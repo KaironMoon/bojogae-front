@@ -62,7 +62,7 @@ export function PetStep2Fields({
                 <button
                   key={code}
                   type="button"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   aria-pressed={active}
                   onClick={() => {
                     const nextAccident =
@@ -146,7 +146,7 @@ export function PetStep2Fields({
                 <button
                   key={type}
                   type="button"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   aria-pressed={active}
                   onClick={() => update("pet_receipt_type", type)}
                   className={`px-4 py-2 rounded-xl text-xs font-black border ${
@@ -212,7 +212,7 @@ export function PetStep2Fields({
                     <button
                       key={gender}
                       type="button"
-                      disabled={busy}
+                      aria-busy={busy} disabled={busy}
                       aria-pressed={active}
                       onClick={() => update("pet_gender", gender)}
                       className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border ${
@@ -239,7 +239,7 @@ export function PetStep2Fields({
                     <button
                       key={status}
                       type="button"
-                      disabled={busy}
+                      aria-busy={busy} disabled={busy}
                       aria-pressed={active}
                       onClick={() => update("pet_neutered", status)}
                       className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border ${
@@ -347,7 +347,7 @@ export function PetStep3Fields({
               <button
                 key={type}
                 type="button"
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
                 aria-pressed={active}
                 onClick={() => update("accident_type", type)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold ${
@@ -402,7 +402,7 @@ export function PetStep3Fields({
                 <button
                   key={cov}
                   type="button"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   aria-pressed={active}
                   onClick={() => toggleCoverage(cov)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
@@ -432,7 +432,7 @@ export function PetStep3Fields({
                 <button
                   key={mode}
                   type="button"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   aria-pressed={active}
                   onClick={() =>
                     updateMany({
@@ -484,7 +484,7 @@ export function PetStep3Fields({
                 <button
                   key={mode}
                   type="button"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   aria-pressed={active}
                   onClick={() => update("pet_desc_mode", mode)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
@@ -574,7 +574,7 @@ export function PetStep3Fields({
                 <button
                   key={type}
                   type="button"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   aria-pressed={active}
                   onClick={() => update("pet_account_type", type)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${
@@ -616,7 +616,7 @@ export function PetStep3Fields({
                   selectedBank={payload.bank_name}
                   onSelect={(bank) => update("bank_name", bank)}
                   onOpenAll={onOpenBankPicker}
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                 />
               </div>
               {field("bank_name", "은행명", { required: true })}

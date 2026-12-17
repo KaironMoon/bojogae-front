@@ -191,6 +191,7 @@ function PreviewIconButton({ variant = "detailed", title, ariaLabel, disabled, o
         <IconButton
           size="small"
           aria-label={ariaLabel}
+          data-disabled-reason="미리보기가 준비되지 않았습니다."
           disabled={disabled}
           onClick={onClick}
           sx={{
@@ -2135,7 +2136,7 @@ function ProposalsPage() {
                       key={stepMeta.step}
                       type="button"
                       variant={current ? "contained" : "outlined"}
-                      disabled={stepMeta.disabled}
+                      data-disabled-reason="자료 입력 전에 프롬프트를 선택해 주세요." disabled={stepMeta.disabled}
                       onClick={() => {
                         setMobileStep(stepMeta.step);
                         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2422,7 +2423,7 @@ function ProposalsPage() {
                           const selected = promptId === option.id;
                           return (
                             <Paper
-                              key={option.id}
+                              key={option.id} data-guide-field="prompt" tabIndex={-1}
                               variant="outlined"
                               onClick={() => {
                                 if (promptId !== option.id || selectedReport) {
@@ -2451,7 +2452,7 @@ function ProposalsPage() {
                                   <IconButton
                                     size="small"
                                     aria-label={`${option.title} ${option.is_favorite ? "즐겨찾기 해제" : "즐겨찾기 등록"}`}
-                                    disabled={favoriteSavingId !== null || !promptOptions.some((item) => item.id === option.id)}
+                                    data-disabled-reason={favoriteSavingId !== null ? '즐겨찾기를 저장 중입니다.' : '현재 목록에 없는 프롬프트는 즐겨찾기에 추가할 수 없습니다.'} disabled={favoriteSavingId !== null || !promptOptions.some((item) => item.id === option.id)}
                                     onClick={(event) => { event.stopPropagation(); toggleFavorite(option); }}
                                     sx={{ p: 0.25, color: option.is_favorite ? "#f59e0b" : "text.disabled", flexShrink: 0 }}
                                   >
@@ -2543,6 +2544,7 @@ function ProposalsPage() {
                       <Button
                         fullWidth
                         variant="contained"
+                        data-disabled-reason="프롬프트를 선택해 주세요." data-focus-field="prompt"
                         disabled={!promptId}
                         endIcon={<ArrowForwardRoundedIcon />}
                         onClick={() => {
@@ -2649,7 +2651,7 @@ function ProposalsPage() {
                                 {activeSimpleOptionSpecs.some((item) => (simpleOptions[item.key] ?? (typeof item.default === "boolean" ? item.default : true)) === false) && (
                                   <Button
                                     size="small"
-                                    disabled={working}
+                                    aria-busy={working} disabled={working}
                                     onClick={() => {
                                       setSimpleOptions(buildAllCheckedSimpleOptions(activeSimpleOptionSpecs));
                                       submissionKey.current = null;
@@ -2794,7 +2796,7 @@ function ProposalsPage() {
                                 <Typography variant="caption" noWrap sx={{ minWidth: 0, mr: 1, flex: 1 }}>
                                   <b>{fileTypeLabel({ file_types: [/[.](jpe?g|png|webp)$/i.test(file.name) ? "image" : /[.]html?$/i.test(file.name) ? "html" : "pdf"] })}</b> {file.name} · {formatBytes(file.size)}
                                 </Typography>
-                                <Button size="small" color="error" disabled={working} onClick={() => { setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index)); submissionKey.current = null; }}>제거</Button>
+                                <Button size="small" color="error" aria-busy={working} disabled={working} onClick={() => { setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index)); submissionKey.current = null; }}>제거</Button>
                               </Stack>
                               <PdfPasswordInput file={file} state={pdfPasswords.stateFor(file)} onChange={pdfPasswords.setPassword} disabled={working} />
                             </Stack>
@@ -2842,7 +2844,7 @@ function ProposalsPage() {
                       <Button
                         variant="outlined"
                         startIcon={<ArrowBackRoundedIcon />}
-                        disabled={working}
+                        aria-busy={working} disabled={working}
                         onClick={() => {
                           setMobileStep(2);
                           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2855,6 +2857,8 @@ function ProposalsPage() {
                         fullWidth
                         variant="contained"
                         onClick={submit}
+                        aria-busy={Boolean(working)} data-focus-field={!promptId ? "prompt" : undefined}
+            data-disabled-reason={!pointBalanceLoaded ? "보유 꼬막을 확인하고 있습니다." : !filteredPromptOptions.length ? "선택 가능한 프롬프트가 없습니다." : !promptId ? "프롬프트를 선택해 주세요." : "보유 꼬막이 부족합니다."}
                         disabled={working || !pointBalanceLoaded || !promptId || !filteredPromptOptions.length || pointBalance.total_points < selectedPointCost}
                         startIcon={working ? <CircularProgress size={16} color="inherit" /> : <AutoAwesomeRoundedIcon />}
                         sx={{ ...reportHero, borderRadius: 2.5, fontWeight: 900, minHeight: 44, fontSize: 14.5 }}
@@ -2995,11 +2999,11 @@ function ProposalsPage() {
                             }}
                           >
                             {isCompletedStatus(item.status) && (Boolean(item.contract_id) || Number(item.contract_count || 0) > 0) ? (
-                              <Button size="small" component={item.contract_id ? Link : undefined} to={item.contract_id ? `/crm/contracts/${item.contract_id}` : undefined} disabled={!item.contract_id} startIcon={<TaskAltRoundedIcon />} sx={applicationCompletedButtonStyle}>
+                              <Button size="small" component={item.contract_id ? Link : undefined} to={item.contract_id ? `/crm/contracts/${item.contract_id}` : undefined} data-disabled-reason="연결된 계약이 없습니다." disabled={!item.contract_id} startIcon={<TaskAltRoundedIcon />} sx={applicationCompletedButtonStyle}>
                                 청약 완료
                               </Button>
                             ) : isCompletedStatus(item.status) && Boolean(item.is_contract_application_enabled) && (
-                              <Button size="small" startIcon={<AutoAwesomeRoundedIcon />} sx={applicationButtonStyle} disabled={!item.customer_id || !!application?.loading} onClick={() => prepareApplication(item)}>
+                              <Button size="small" startIcon={<AutoAwesomeRoundedIcon />} sx={applicationButtonStyle} data-disabled-reason={!item.customer_id ? '연결된 고객이 없습니다.' : '고객 정보를 불러오고 있습니다.'} disabled={!item.customer_id || !!application?.loading} onClick={() => prepareApplication(item)}>
                                 청약
                               </Button>
                             )}
@@ -3410,7 +3414,7 @@ function ProposalsPage() {
                 const selected = promptId === option.id;
                 return (
                   <Paper
-                    key={option.id}
+                    key={option.id} data-guide-field="prompt" tabIndex={-1}
                     data-prompt-index={index}
                     variant="outlined"
                     onClick={() => {
@@ -3447,7 +3451,7 @@ function ProposalsPage() {
                               size="small"
                               aria-label={`${option.title} ${option.is_favorite ? "즐겨찾기 해제" : "즐겨찾기 등록"}`}
                               aria-pressed={Boolean(option.is_favorite)}
-                              disabled={favoriteSavingId !== null || !promptOptions.some((item) => item.id === option.id)}
+                              data-disabled-reason={favoriteSavingId !== null ? '즐겨찾기를 저장 중입니다.' : '현재 목록에 없는 프롬프트는 즐겨찾기에 추가할 수 없습니다.'} disabled={favoriteSavingId !== null || !promptOptions.some((item) => item.id === option.id)}
                               onClick={(event) => { event.stopPropagation(); toggleFavorite(option); }}
                               sx={{ p: 0.25, color: option.is_favorite ? "#f59e0b" : "text.disabled" }}
                             >
@@ -3508,6 +3512,7 @@ function ProposalsPage() {
               <>
                 <IconButton
                   aria-label="이전 프롬프트"
+                  data-disabled-reason="첫 번째 항목입니다."
                   disabled={promptSlide === 0}
                   onClick={() => movePromptSlide(promptSlide - 1)}
                   sx={{ display: { xs: "inline-flex", md: "none" }, position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", zIndex: 1, bgcolor: "rgba(255,255,255,.94)", boxShadow: 1, "&:hover": { bgcolor: "white" } }}
@@ -3516,6 +3521,7 @@ function ProposalsPage() {
                 </IconButton>
                 <IconButton
                   aria-label="다음 프롬프트"
+                  data-disabled-reason="마지막 항목입니다."
                   disabled={promptSlide >= displayedPromptOptions.length - 1}
                   onClick={() => movePromptSlide(promptSlide + 1)}
                   sx={{ display: { xs: "inline-flex", md: "none" }, position: "absolute", right: 0, top: "50%", transform: "translateY(-50%)", zIndex: 1, bgcolor: "rgba(255,255,255,.94)", boxShadow: 1, "&:hover": { bgcolor: "white" } }}
@@ -3673,7 +3679,7 @@ function ProposalsPage() {
                         {activeSimpleOptionSpecs.some((item) => (simpleOptions[item.key] ?? (typeof item.default === "boolean" ? item.default : true)) === false) && (
                           <Button
                             size="small"
-                            disabled={working}
+                            aria-busy={working} disabled={working}
                             onClick={() => {
                               setSimpleOptions(buildAllCheckedSimpleOptions(activeSimpleOptionSpecs));
                               submissionKey.current = null;
@@ -3853,7 +3859,7 @@ function ProposalsPage() {
                   <Typography variant="caption" noWrap sx={{ minWidth: 0, mr: 1, flex: 1 }}>
                     <b>{fileTypeLabel({ file_types: [/[.](jpe?g|png|webp)$/i.test(file.name) ? "image" : /[.]html?$/i.test(file.name) ? "html" : "pdf"] })}</b> {file.name} · {formatBytes(file.size)}
                   </Typography>
-                  <Button size="small" color="error" disabled={working} onClick={() => { setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index)); submissionKey.current = null; }}>제거</Button>
+                  <Button size="small" color="error" aria-busy={working} disabled={working} onClick={() => { setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index)); submissionKey.current = null; }}>제거</Button>
                 </Stack>
                 <PdfPasswordInput file={file} state={pdfPasswords.stateFor(file)} onChange={pdfPasswords.setPassword} disabled={working} />
                 </Stack>
@@ -3892,6 +3898,8 @@ function ProposalsPage() {
             variant="contained"
             size="large"
             onClick={submit}
+            aria-busy={Boolean(working)} data-focus-field={!promptId ? "prompt" : undefined}
+            data-disabled-reason={!pointBalanceLoaded ? "보유 꼬막을 확인하고 있습니다." : !filteredPromptOptions.length ? "선택 가능한 프롬프트가 없습니다." : !promptId ? "프롬프트를 선택해 주세요." : "보유 꼬막이 부족합니다."}
             disabled={working || !pointBalanceLoaded || !promptId || !filteredPromptOptions.length || pointBalance.total_points < selectedPointCost}
             sx={{ ...reportHero, flexShrink: 0, py: 1.5, fontSize: 16, fontWeight: 900, borderRadius: "16px", gap: 1 }}>
             <Box component="span" sx={reportHeroIcon}>
@@ -4059,7 +4067,7 @@ function ProposalsPage() {
                               size="small"
                               component={item.contract_id ? Link : undefined}
                               to={item.contract_id ? `/crm/contracts/${item.contract_id}` : undefined}
-                              disabled={!item.contract_id}
+                              data-disabled-reason="연결된 계약이 없습니다." disabled={!item.contract_id}
                               startIcon={<TaskAltRoundedIcon />}
                               sx={applicationCompletedButtonStyle}
                             >
@@ -4081,7 +4089,7 @@ function ProposalsPage() {
                               size="small"
                               startIcon={<AutoAwesomeRoundedIcon />}
                               sx={applicationButtonStyle}
-                              disabled={!item.customer_id || !!application?.loading}
+                              data-disabled-reason={!item.customer_id ? '연결된 고객이 없습니다.' : '고객 정보를 불러오고 있습니다.'} disabled={!item.customer_id || !!application?.loading}
                               onClick={() => prepareApplication(item)}
                             >
                               청약
@@ -4371,7 +4379,7 @@ function ProposalsPage() {
                       data-canvas-help="share"
                       startIcon={copiedShareId === previewItem.id ? <CheckRoundedIcon fontSize="small" /> : <IosShareRoundedIcon fontSize="small" />}
                       onClick={() => openShareDialog(previewItem)}
-                      disabled={sharePreparing}
+                      aria-busy={Boolean(sharePreparing)} disabled={sharePreparing}
                       sx={{ minHeight: 36, ml: 0.5 }}
                     >
                       {sharePreparing ? "저장 중..." : copiedShareId === previewItem.id ? "복사됨" : "공유 링크"}
@@ -4690,7 +4698,7 @@ function ProposalsPage() {
                   <Button
                     size="small"
                     variant={promptPreviewVariant === "detailed" ? "contained" : "outlined"}
-                    disabled={Boolean(promptPreviewDownload)}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(promptPreviewDownload)}
                     startIcon={isDownloadingDetailed ? <CircularProgress size={16} color="inherit" /> : <DownloadRoundedIcon />}
                     onClick={() => startPromptPreviewDownload("detailed")}
                   >
@@ -4703,7 +4711,7 @@ function ProposalsPage() {
                   <Button
                     size="small"
                     variant={promptPreviewVariant === "simple" ? "contained" : "outlined"}
-                    disabled={Boolean(promptPreviewDownload)}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(promptPreviewDownload)}
                     startIcon={isDownloadingSimple ? <CircularProgress size={16} color="inherit" /> : <DownloadRoundedIcon />}
                     onClick={() => startPromptPreviewDownload("simple")}
                   >
@@ -4782,7 +4790,7 @@ function ProposalsPage() {
           <Button onClick={closeShareDialog}>닫기</Button>
           <Button
             variant="contained"
-            disabled={shareSaving}
+            data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={shareSaving}
             startIcon={
               shareSaving
                 ? <CircularProgress size={16} color="inherit" />

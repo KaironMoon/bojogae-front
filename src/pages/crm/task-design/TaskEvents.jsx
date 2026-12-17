@@ -56,6 +56,7 @@ export default function TaskEvents({ items, busy, onAdd, onCopy, onTalk, onGuide
               </div>
               <button
                 type="button"
+                data-disabled-reason="등록된 연락처가 없습니다."
                 disabled={!e.phone}
                 onClick={() => onCopy(e.phone)}
                 className="px-2 py-0.5 rounded-md bg-[#f8fafc] hover:bg-primary-soft text-[#121314] hover:text-primary border border-[#e2e8f0] text-[11px] font-mono font-extrabold shrink-0"
@@ -81,7 +82,7 @@ export default function TaskEvents({ items, busy, onAdd, onCopy, onTalk, onGuide
             ) : (
               <button
                 type="button"
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
                 onClick={() => onAdd([e.key])}
                 className="flex-1 py-1.5 px-2.5 rounded-lg bg-[#03c75a] hover:bg-[#00b04e] text-white text-[11.5px] font-black shadow-2xs flex items-center justify-center gap-1 transition-all"
               >
@@ -91,7 +92,7 @@ export default function TaskEvents({ items, busy, onAdd, onCopy, onTalk, onGuide
             )}
             <button
               type="button"
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               onClick={() => (onTalk || onGuide)?.(e)}
               className="px-2.5 py-1.5 rounded-lg bg-[#fffbeb] hover:bg-amber-100 text-[#b45309] border border-amber-300 text-[11.5px] font-black shrink-0 flex items-center gap-1 transition-colors"
             >

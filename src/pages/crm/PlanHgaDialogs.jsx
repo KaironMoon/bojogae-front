@@ -140,7 +140,7 @@ export function PlanHgaTwoFactorPanel({
         {!pendingInfo ? (
           <Button
             variant="contained"
-            disabled={starting}
+            aria-busy={Boolean(starting)} disabled={starting}
             startIcon={starting ? <CircularProgress size={16} color="inherit" /> : null}
             onClick={onStartAuth}
             sx={{ alignSelf: "flex-start" }}
@@ -156,7 +156,7 @@ export function PlanHgaTwoFactorPanel({
                   : "카카오톡 알림톡으로 인증번호가 발송되었습니다."}
               </Alert>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-                <TextField
+                <TextField data-guide-field="code"
                   size="small"
                   fullWidth
                   label="인증번호"
@@ -169,6 +169,7 @@ export function PlanHgaTwoFactorPanel({
                 <Button
                   type="submit"
                   variant="contained"
+                  aria-busy={Boolean(verifying)} data-disabled-reason="인증번호를 4자리 이상 입력해 주세요." data-focus-field="code"
                   disabled={verifying || code.trim().length < 4}
                   sx={{ flexShrink: 0 }}
                 >
@@ -177,7 +178,7 @@ export function PlanHgaTwoFactorPanel({
                 <Button
                   type="button"
                   variant="outlined"
-                  disabled={starting || verifying}
+                  aria-busy={Boolean(starting || verifying)} disabled={starting || verifying}
                   onClick={onStartAuth}
                   sx={{ flexShrink: 0 }}
                 >
@@ -220,7 +221,7 @@ function PlanHgaCandidateSelector({
               }
             }}
           />
-          <Button variant="outlined" disabled={searching} onClick={onSearch} sx={{ flexShrink: 0 }}>
+          <Button variant="outlined" data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={searching} onClick={onSearch} sx={{ flexShrink: 0 }}>
             {searching ? "조회 중..." : "조회"}
           </Button>
         </Stack>
@@ -406,7 +407,7 @@ export function PlanHgaSetupDialog({
           </Typography>
           <PlanHgaBetaBadge />
         </Stack>
-        <IconButton size="small" aria-label="닫기" onClick={onClose} disabled={saving || verifyingAuth}>
+        <IconButton size="small" aria-label="닫기" onClick={onClose} data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={saving || verifyingAuth}>
           <CloseRoundedIcon />
         </IconButton>
       </DialogTitle>
@@ -476,29 +477,29 @@ export function PlanHgaSetupDialog({
             <Button
               size="small"
               color="error"
-              disabled={saving || startingAuth || verifyingAuth}
+              data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={saving || startingAuth || verifyingAuth}
               onClick={handleDisconnect}
             >
               연동 해제
             </Button>
           ) : showDismissOption ? (
-            <Button size="small" color="inherit" disabled={saving} onClick={handleDismissForever}>
+            <Button size="small" color="inherit" aria-busy={saving} disabled={saving} onClick={handleDismissForever}>
               다시 보지 않기
             </Button>
           ) : null}
         </Box>
         <Stack direction="row" spacing={1} flexWrap="wrap">
-          <Button onClick={onClose} disabled={saving || verifyingAuth}>
+          <Button onClick={onClose} data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={saving || verifyingAuth}>
             {notice || isConnected ? "닫기" : "나중에"}
           </Button>
           {needsSave && (
-            <Button variant="outlined" disabled={saving || startingAuth || verifyingAuth} onClick={() => saveAndAuth(false)}>
+            <Button variant="outlined" data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={saving || startingAuth || verifyingAuth} onClick={() => saveAndAuth(false)}>
               저장만 하기
             </Button>
           )}
           <Button
             variant="contained"
-            disabled={saving || startingAuth || verifyingAuth}
+            data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={saving || startingAuth || verifyingAuth}
             startIcon={saving || startingAuth ? <CircularProgress size={16} color="inherit" /> : <SyncRoundedIcon />}
             onClick={() => (needsSave ? saveAndAuth(true) : handleStartAuthOnly())}
           >
@@ -632,7 +633,7 @@ export function PlanHgaPushDialog({
           </Typography>
           <PlanHgaBetaBadge />
         </Stack>
-        <IconButton size="small" aria-label="닫기" onClick={onClose} disabled={pushing || verifyingAuth}>
+        <IconButton size="small" aria-label="닫기" onClick={onClose} aria-busy={Boolean(pushing || verifyingAuth)} disabled={pushing || verifyingAuth}>
           <CloseRoundedIcon />
         </IconButton>
       </DialogTitle>
@@ -706,7 +707,7 @@ export function PlanHgaPushDialog({
                   </MenuItem>
                 ))}
               </TextField>
-              <TextField
+              <TextField data-guide-field="memo"
                 multiline
                 minRows={3}
                 fullWidth
@@ -723,12 +724,13 @@ export function PlanHgaPushDialog({
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
-        <Button onClick={onClose} disabled={pushing || verifyingAuth}>
+        <Button onClick={onClose} aria-busy={Boolean(pushing || verifyingAuth)} disabled={pushing || verifyingAuth}>
           건너뛰기
         </Button>
         {!needs2fa && !notConfigured && (
           <Button
             variant="contained"
+            aria-busy={Boolean(pushing || loading)} data-disabled-reason={!selectedSeq ? '대상을 먼저 선택해 주세요.' : '메모를 5자 이상 입력해 주세요.'} data-focus-field={!selectedSeq?null:'memo'}
             disabled={pushing || loading || !selectedSeq || memo.trim().length < 5}
             startIcon={pushing ? <CircularProgress size={16} color="inherit" /> : <SyncRoundedIcon />}
             onClick={handlePush}
@@ -878,7 +880,7 @@ export function PlanHgaPullDialog({
           </Typography>
           <PlanHgaBetaBadge />
         </Stack>
-        <IconButton size="small" aria-label="닫기" onClick={onClose} disabled={importing || verifyingAuth}>
+        <IconButton size="small" aria-label="닫기" onClick={onClose} data-disabled-reason="가져오기가 진행 중입니다. 완료 후 다시 시도해 주세요." disabled={importing || verifyingAuth}>
           <CloseRoundedIcon />
         </IconButton>
       </DialogTitle>
@@ -1012,12 +1014,13 @@ export function PlanHgaPullDialog({
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
-        <Button onClick={onClose} disabled={importing || verifyingAuth}>
+        <Button onClick={onClose} data-disabled-reason="가져오기가 진행 중입니다. 완료 후 다시 시도해 주세요." disabled={importing || verifyingAuth}>
           닫기
         </Button>
         {!needs2fa && !notConfigured && detail && (
           <Button
             variant="contained"
+            aria-busy={Boolean(importing || loading)} data-disabled-reason="처리할 항목을 한 개 이상 선택해 주세요."
             disabled={importing || loading || totalSelectedCount === 0}
             startIcon={importing ? <CircularProgress size={16} color="inherit" /> : <DownloadRoundedIcon />}
             onClick={handleImport}

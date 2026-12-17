@@ -50,7 +50,7 @@ export function Sector({ kind }) {
 
 export function FavoriteButton({ name, favorite, disabled, onToggle }) {
   return <IconButton className="insurer-favorite" aria-label={`${name} 즐겨찾기`} aria-pressed={favorite}
-    title={favorite ? "즐겨찾기 해제" : "즐겨찾기 추가"} disabled={disabled} onClick={onToggle}>
+    title={favorite ? "즐겨찾기 해제" : "즐겨찾기 추가"} data-disabled-reason="보험사별 즐겨찾기 설정을 불러오거나 저장하는 동안에는 변경할 수 없습니다." disabled={disabled} onClick={onToggle}>
     {favorite ? <StarRoundedIcon /> : <StarBorderRoundedIcon />}
   </IconButton>;
 }
@@ -66,7 +66,7 @@ export function VideoLinks() {
 }
 
 function OfficialLink({ link, label, className, variant = "outlined" }) {
-  return <Button className={className} href={link?.url || undefined} {...(link?.url ? external : {})} disabled={!link?.url}
+  return <Button className={className} href={link?.url || undefined} {...(link?.url ? external : {})} data-disabled-reason="등록된 링크가 없습니다." disabled={!link?.url}
     variant={variant} size="small" endIcon={link?.url ? <OpenInNewOutlinedIcon /> : null}
     aria-label={`${label || link.label} (${link?.url ? "새 창" : "주소 미확인"})`}>
     {label || link.label}
@@ -187,7 +187,7 @@ function Memo({ value, disabled, onSave }) {
     <TextField fullWidth multiline minRows={3} maxRows={7} size="small" label="내 메모"
       placeholder="담당자 연락처나 전산 사번을 적어 두세요." value={draft ?? value} disabled={disabled} onChange={event => setDraft(event.target.value)}
       slotProps={{ htmlInput: { maxLength: 1000 } }} sx={{ my: 1.5 }} />
-    <Button variant="contained" size="small" onClick={() => onSave(draft)} disabled={disabled || draft === null || draft === value}>저장</Button>
+    <Button variant="contained" size="small" onClick={() => onSave(draft)} data-disabled-reason={disabled ? '보험사 메모 설정을 불러오거나 저장하는 중입니다.' : '변경된 메모가 없습니다.'} disabled={disabled || draft === null || draft === value}>저장</Button>
     <p className="insurer-muted">로그인한 계정에 저장됩니다.</p>
     <VideoLinks />
   </div>;

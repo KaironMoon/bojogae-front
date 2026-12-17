@@ -129,12 +129,12 @@ export default function GrantFreePointsDialog({ member, onClose, onDone }) {
             <Alert severity="info">지급 꼬막의 사용 가능한 잔여분만 회수할 수 있습니다. 구매 꼬막은 회수할 수 없습니다. 처리 중인 사용 건이 있는 지급 건은 결과 확정 후 회수해 주세요.</Alert>
             {loadError ? <Alert severity="error">{loadError}</Alert> : !grants ? <CircularProgress size={24} /> : <>
               <TextField select required label="회수할 지급 건" value={draft.grantId} disabled={working} onChange={event => changeDraft({ grantId: event.target.value, amount: '' })}>
-                {candidates.map(g => <MenuItem key={g.id} value={g.id} disabled={g.reserved_amount > 0}>
+                {candidates.map(g => <MenuItem key={g.id} value={g.id} data-disabled-reason="예약된 꼬막이 있어 회수할 수 없습니다." disabled={g.reserved_amount > 0}>
                   #{g.id} · {g.reason || g.source} · 잔여 {g.available_amount.toLocaleString()}꼬막{g.reserved_amount > 0 ? ' (사용 처리 중)' : ''}
                 </MenuItem>)}
               </TextField>
               {!candidates.length && <Alert severity="info">이 페이지에 회수 가능한 지급 건이 없습니다.</Alert>}
-              {grants.total_pages > 1 && <Pagination page={page} count={grants.total_pages} disabled={working} onChange={(_, next) => { setPage(next); changeDraft({ grantId: '', amount: '' }); }} />}
+              {grants.total_pages > 1 && <Pagination data-disabled-reason={working ? "처리가 끝난 후 페이지를 이동할 수 있습니다." : undefined} page={page} count={grants.total_pages} disabled={working} onChange={(_, next) => { setPage(next); changeDraft({ grantId: '', amount: '' }); }} />}
             </>}
           </>}
           <TextField required label={recovering ? '회수 꼬막' : '지급 꼬막'} type="number" value={draft.amount} disabled={working}
@@ -148,8 +148,8 @@ export default function GrantFreePointsDialog({ member, onClose, onDone }) {
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button disabled={working} onClick={onClose}>취소</Button>
-        <Button disabled={working || (recovering && (!selected || selected.reserved_amount > 0))} color={recovering ? 'error' : 'primary'} variant="contained" onClick={submit}>
+        <Button aria-busy={working} disabled={working} onClick={onClose}>취소</Button>
+        <Button aria-busy={Boolean(working)} data-disabled-reason={!selected ? '회수할 지급 내역을 선택해 주세요.' : '사용 예약된 꼬막이 있어 회수할 수 없습니다.'} disabled={working || (recovering && (!selected || selected.reserved_amount > 0))} color={recovering ? 'error' : 'primary'} variant="contained" onClick={submit}>
           {working ? '처리 중...' : recovering ? '회수' : '지급'}
         </Button>
       </DialogActions>

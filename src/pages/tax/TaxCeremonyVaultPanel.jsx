@@ -151,7 +151,7 @@ export default function TaxCeremonyVaultPanel({
             />
           </Grid>
           <Grid item xs={6} sm={3.5}>
-            <TextField
+            <TextField data-guide-field="recipient"
               fullWidth
               size="small"
               label="대상자·고객명 (예: 홍길동 고객 자녀 결혼)"
@@ -160,7 +160,7 @@ export default function TaxCeremonyVaultPanel({
             />
           </Grid>
           <Grid item xs={6} sm={3.5}>
-            <TextField
+            <TextField data-guide-field="amount"
               fullWidth
               size="small"
               type="number"
@@ -200,6 +200,7 @@ export default function TaxCeremonyVaultPanel({
             <Button
               fullWidth
               variant="contained"
+              aria-busy={Boolean(busy)} data-disabled-reason={!form.recipient_name.trim() ? '받는 분을 입력해 주세요.' : '금액은 0원보다 크게 입력해 주세요.'} data-focus-field={!form.recipient_name.trim()?'recipient':'amount'}
               disabled={busy || !form.recipient_name.trim() || numericAmount <= 0}
               onClick={handleSubmit}
               sx={{ height: 40, bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" }, fontWeight: 700 }}
@@ -285,7 +286,7 @@ export default function TaxCeremonyVaultPanel({
                         size="small"
                         color="error"
                         startIcon={<DeleteOutlineRoundedIcon fontSize="small" />}
-                        disabled={busy}
+                        aria-busy={busy} disabled={busy}
                         onClick={() => handleDelete(item.id)}
                       >
                         삭제

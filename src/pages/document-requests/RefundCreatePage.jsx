@@ -80,7 +80,7 @@ export default function RefundCreatePage() {
           <Button
             className="docreq-btn-ghost"
             startIcon={<ArrowBackRoundedIcon />}
-            disabled={working}
+            aria-busy={working} disabled={working}
             onClick={() => navigate("/proposals")}
           >
             생성 내역으로
@@ -143,7 +143,7 @@ export default function RefundCreatePage() {
                   <h2>문제 내용 및 환불 사유</h2>
                   <small>필수 입력</small>
                 </div>
-                <TextField
+                <TextField data-guide-field="content"
                   label="문제 내용 및 환불 요청 사유"
                   placeholder="예: 업로드한 설계서의 특약 금액과 다르게 추출되었거나, 일부 페이지 레이아웃이 비정상적으로 출력되었습니다."
                   multiline
@@ -160,7 +160,7 @@ export default function RefundCreatePage() {
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} justifyContent="flex-end">
                 <Button
                   className="docreq-btn-ghost"
-                  disabled={working}
+                  aria-busy={working} disabled={working}
                   onClick={() => navigate("/proposals")}
                 >
                   취소
@@ -168,6 +168,7 @@ export default function RefundCreatePage() {
                 <Button
                   type="submit"
                   className="docreq-btn-primary docreq-btn-primary--refund"
+                  aria-busy={Boolean(working)} data-disabled-reason={!eligible ? '환불을 신청할 수 있는 결제 내역이 없습니다.' : '환불 사유를 입력해 주세요.'} data-focus-field={!eligible?null:'content'}
                   disabled={working || !eligible || !content.trim()}
                 >
                   {working ? "접수 중…" : "환불 요청 접수"}

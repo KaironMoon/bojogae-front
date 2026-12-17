@@ -31,14 +31,14 @@ export default function PaymentRefundDialog({ order, busy, error, onClose, onSub
       <TextField label="결제 ID" value={order?.id || ''} slotProps={{ input:{ readOnly:true } }} fullWidth />
       <Typography variant="body2">결제금액 {order?.amount.toLocaleString()}원 · 기환불액 {order?.refunded_amount.toLocaleString()}원</Typography>
       <Typography variant="body2" color="text.secondary">결제·사용 내역을 검토한 뒤 취소 금액을 입력해 주세요. 현재 회차 구독료(업그레이드 차액 포함)는 일부만 환불해도 구독이 즉시 종료되고 다음 자동결제 예약도 취소됩니다.</Typography>
-      <TextField label="취소 금액 (원)" type="number" value={amount} disabled={busy} onChange={e => { requestKey.current = null; setAmount(e.target.value); }} autoFocus />
-      <TextField label="취소 사유" value={reason} disabled={busy} onChange={e => { requestKey.current = null; setReason(e.target.value); }} slotProps={{ htmlInput:{ maxLength:200 } }} multiline />
+      <TextField data-guide-field="amount" label="취소 금액 (원)" type="number" value={amount} disabled={busy} onChange={e => { requestKey.current = null; setAmount(e.target.value); }} autoFocus />
+      <TextField data-guide-field="reason" label="취소 사유" value={reason} disabled={busy} onChange={e => { requestKey.current = null; setReason(e.target.value); }} slotProps={{ htmlInput:{ maxLength:200 } }} multiline />
       <FormControlLabel control={<Checkbox checked={deductCockles} disabled={busy}
         onChange={e => setDeductCockles(e.target.checked)} />} label="해당 결제의 남은 꼬막 회수" />
     </Stack></DialogContent>
     <DialogActions>
-      <Button disabled={busy} onClick={onClose}>닫기</Button>
-      <Button color="warning" variant="contained" disabled={busy || !order || !reason.trim() || !valid} onClick={submit}>결제 취소 요청</Button>
+      <Button aria-busy={busy} disabled={busy} onClick={onClose}>닫기</Button>
+      <Button color="warning" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason={!order ? '취소할 결제를 선택해 주세요.' : !valid ? '취소 가능한 범위의 금액을 입력해 주세요.' : '결제 취소 사유를 입력해 주세요.'} data-focus-field={!valid?'amount':'reason'} disabled={busy || !order || !reason.trim() || !valid} onClick={submit}>결제 취소 요청</Button>
     </DialogActions>
   </Dialog>;
 }

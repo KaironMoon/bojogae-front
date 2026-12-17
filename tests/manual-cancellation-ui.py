@@ -71,12 +71,20 @@ with sync_playwright() as playwright:
         expect(panel.get_by_text('해지를 확정하면 예약된 자동결제 전환도 함께 취소됩니다.')).to_be_visible()
         expect(panel.get_by_text('납부한 이용기간은', exact=False)).to_contain_text('2030년 2월 1일')
         submit = panel.get_by_role('button', name='이용기간 종료 후 해지 확정')
-        expect(submit).to_be_disabled()
+        alerts = []
+        page.once('dialog', lambda alert: (alerts.append(alert.message), alert.accept()))
+        submit.click()
+        assert alerts == ['수동 구독 해지 동의 항목에 체크해 주세요.']
+        expect(panel.get_by_role('checkbox')).to_be_focused()
         panel.get_by_role('checkbox').check()
         submit.click()
         expect(panel.get_by_text('입금 내역이나 잔여 월 꼬막이 달라졌습니다.', exact=False)).to_be_visible()
         panel.get_by_role('button', name='다시 확인').click()
-        expect(submit).to_be_disabled()
+        alerts = []
+        page.once('dialog', lambda alert: (alerts.append(alert.message), alert.accept()))
+        submit.click()
+        assert alerts == ['수동 구독 해지 동의 항목에 체크해 주세요.']
+        expect(panel.get_by_role('checkbox')).to_be_focused()
         panel.get_by_role('checkbox').check()
         submit.click()
         expect(panel.get_by_text('수동 구독 해지가 예약됐습니다.', exact=False)).to_be_visible()

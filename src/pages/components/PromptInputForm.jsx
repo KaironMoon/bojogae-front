@@ -32,7 +32,7 @@ function FileInputField({ field, uploads, onFiles, disabled, maxInputFiles, pdfP
         role="button"
         tabIndex={disabled ? -1 : 0}
         aria-label={`${field.label} ${fileTypeLabel(field)} 파일 선택 또는 드래그앤드롭`}
-        aria-disabled={disabled}
+        aria-busy={disabled} aria-disabled={disabled}
         onDragEnter={(event) => {
           event.preventDefault();
           if (!disabled) setDragging(true);
@@ -97,7 +97,7 @@ function FileInputField({ field, uploads, onFiles, disabled, maxInputFiles, pdfP
           <Stack key={`${file.name}-${index}`} spacing={1}>
             <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
             <Typography variant="caption" sx={{ overflowWrap: "anywhere" }}>{file.name}</Typography>
-            <Button size="small" color="error" disabled={disabled}
+            <Button size="small" color="error" aria-busy={Boolean(disabled)} disabled={disabled}
               onClick={() => onFiles(field.key, selected.filter((_, i) => i !== index))}>제거</Button>
             </Stack>
             {pdfPasswords && <PdfPasswordInput file={file} state={pdfPasswords.stateFor(file)}

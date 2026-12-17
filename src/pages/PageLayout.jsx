@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { useAuth } from "@/auth/AuthContext";
 
+import ManualConversionNotice from "./profile/ManualConversionNotice";
 import PageHeader from "@/pages/components/layout/PageHeader";
 import PageLeftMenu from "@/pages/components/layout/PageLeftMenu";
 import PageFooter from "@/pages/components/layout/PageFooter";
@@ -86,6 +87,7 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
           </Alert>}
           <Outlet />
           <PagePopupNoticeHost />
+          <ManualConversionNotice />
           {!publicAccess && <GlobalBrowserPushPromptHost />}
           {!publicAccess && (
             <Stack

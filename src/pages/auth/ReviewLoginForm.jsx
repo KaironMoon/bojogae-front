@@ -21,7 +21,7 @@ export default function ReviewLoginForm({ enabled }) { // eslint-disable-line re
     try {
       await reviewAccountLogin(loginId.trim(), password);
       setPassword('');
-      const user = await refreshUser();
+      const user = await refreshUser({ login: true });
       setLastLoginMethod('personal');
       navigate(user?.status === 'ACTIVE' ? (user?.can_use_google_contacts ? '/crm/customers' : '/profile#plan') : '/access-restricted', { replace: true });
     } catch (requestError) {
@@ -40,11 +40,11 @@ export default function ReviewLoginForm({ enabled }) { // eslint-disable-line re
     <Stack component="form" onSubmit={submit} spacing={1.5}>
       {!enabled && <Alert severity="info">현재 심사용 계정 로그인을 사용할 수 없습니다. 담당자에게 문의해 주세요.</Alert>}
       {error && <Alert severity="error">{error}</Alert>}
-      <TextField label="아이디" value={loginId} onChange={(event) => setLoginId(event.target.value)}
+      <TextField data-guide-field="loginId" label="아이디" value={loginId} onChange={(event) => setLoginId(event.target.value)}
         required fullWidth disabled={working || !enabled} inputProps={{ autoComplete: 'username', maxLength: 100 }} />
-      <TextField label="비밀번호" type="password" value={password} onChange={(event) => setPassword(event.target.value)}
+      <TextField data-guide-field="password" label="비밀번호" type="password" value={password} onChange={(event) => setPassword(event.target.value)}
         required fullWidth disabled={working || !enabled} inputProps={{ autoComplete: 'current-password', maxLength: 256 }} />
-      <Button type="submit" variant="contained" disabled={working || !enabled || !loginId.trim() || !password}
+      <Button type="submit" variant="contained" aria-busy={Boolean(working)} data-disabled-reason={!enabled ? '현재 이 로그인 방식이 비활성화되어 있습니다.' : !loginId.trim() ? '아이디를 입력해 주세요.' : '비밀번호를 입력해 주세요.'} data-focus-field={!loginId.trim()?'loginId':'password'} disabled={working || !enabled || !loginId.trim() || !password}
         sx={{ minHeight: 54, borderRadius: 2.5, fontWeight: 800 }}>
         {working ? '로그인 중…' : '심사용 계정 로그인'}
       </Button>

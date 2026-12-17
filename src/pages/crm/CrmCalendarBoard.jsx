@@ -841,7 +841,7 @@ export default function CrmCalendarBoard({
               <Stack direction="row" spacing={0.5}>
                 <IconButton
                   size="small"
-                  disabled={detailBusy}
+                  aria-busy={Boolean(detailBusy)} disabled={detailBusy}
                   onClick={() => toggleDetailDone(detailTask)}
                   title={detailTask.status === "DONE" ? "예정으로 되돌리기" : "완료 처리"}
                 >
@@ -853,7 +853,7 @@ export default function CrmCalendarBoard({
                 </IconButton>
                 <IconButton
                   size="small"
-                  disabled={detailBusy}
+                  aria-busy={Boolean(detailBusy)} disabled={detailBusy}
                   onClick={() => openEdit(detailTask)}
                   title="수정"
                 >
@@ -861,7 +861,7 @@ export default function CrmCalendarBoard({
                 </IconButton>
                 <IconButton
                   size="small"
-                  disabled={detailBusy}
+                  aria-busy={Boolean(detailBusy)} disabled={detailBusy}
                   onClick={() => deleteFromDetail(detailTask)}
                   title="삭제"
                 >
@@ -869,7 +869,7 @@ export default function CrmCalendarBoard({
                 </IconButton>
                 <IconButton
                   size="small"
-                  disabled={detailBusy}
+                  aria-busy={Boolean(detailBusy)} disabled={detailBusy}
                   onClick={() => setDetailTask(null)}
                   title="닫기"
                 >

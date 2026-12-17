@@ -178,7 +178,7 @@ function BadgeEditorButton({ badge, targetLabel, onChange }) {
             <Typography variant="caption" color="text.secondary" fontWeight={700}>
               직접 입력
             </Typography>
-            <TextField
+            <TextField data-guide-field="text"
               size="small"
               fullWidth
               placeholder="예: BETA, v2, 필독 (최대 10자)"
@@ -225,7 +225,7 @@ function BadgeEditorButton({ badge, targetLabel, onChange }) {
               </Box>
               <Stack direction="row" spacing={0.75}>
                 <Button size="small" color="inherit" onClick={handleClose}>닫기</Button>
-                <Button size="small" variant="contained" disableElevation disabled={!draftText.trim()} onClick={handleApplyCustom}>
+                <Button size="small" variant="contained" disableElevation data-disabled-reason="내용을 입력해 주세요." data-focus-field="text" disabled={!draftText.trim()} onClick={handleApplyCustom}>
                   적용
                 </Button>
               </Stack>
@@ -669,12 +669,12 @@ export default function MenuSettingsEditor({
                   variant="outlined"
                   startIcon={<RestartAltRoundedIcon />}
                   onClick={handleResetDefaults}
-                  disabled={loading || saving}
+                  data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={loading || saving}
                 >
                   기본값 복원
                 </Button>
                 {dirty && (
-                  <Button size="small" color="inherit" onClick={handleCancelChanges} disabled={loading || saving}>
+                  <Button size="small" color="inherit" onClick={handleCancelChanges} data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={loading || saving}>
                     변경 취소
                   </Button>
                 )}
@@ -683,6 +683,7 @@ export default function MenuSettingsEditor({
                 variant="contained"
                 startIcon={<SaveRoundedIcon />}
                 onClick={handleSave}
+                aria-busy={Boolean(loading || saving)} data-disabled-reason={!schemaReady ? '메뉴 설정을 저장할 서버 데이터가 준비되지 않았습니다.' : '변경된 메뉴 설정이 없습니다.'}
                 disabled={loading || saving || !schemaReady || !dirty}
               >
                 {saving ? "저장 중..." : "메뉴 설정 저장"}
@@ -894,6 +895,7 @@ export default function MenuSettingsEditor({
                                 <IconButton
                                   size="small"
                                   aria-label={`${item.label} 위로 이동`}
+                                  data-disabled-reason="첫 번째 항목입니다."
                                   disabled={index === 0}
                                   onClick={() => { setItems((current) => moveItemByOffset(current, index, -1)); setMessage(""); }}
                                 >
@@ -906,6 +908,7 @@ export default function MenuSettingsEditor({
                                 <IconButton
                                   size="small"
                                   aria-label={`${item.label} 아래로 이동`}
+                                  data-disabled-reason="마지막 항목입니다."
                                   disabled={index === items.length - 1}
                                   onClick={() => { setItems((current) => moveItemByOffset(current, index, 1)); setMessage(""); }}
                                 >
@@ -1087,6 +1090,7 @@ export default function MenuSettingsEditor({
                                       <IconButton
                                         size="small"
                                         aria-label={`${child.label} 위로 이동`}
+                                        data-disabled-reason="첫 번째 항목입니다."
                                         disabled={childIndex === 0}
                                         onClick={() => updateItem(item.key, (group) => ({
                                           ...group,
@@ -1098,6 +1102,7 @@ export default function MenuSettingsEditor({
                                       <IconButton
                                         size="small"
                                         aria-label={`${child.label} 아래로 이동`}
+                                        data-disabled-reason="마지막 항목입니다."
                                         disabled={childIndex === item.children.length - 1}
                                         onClick={() => updateItem(item.key, (group) => ({
                                           ...group,
@@ -1259,7 +1264,7 @@ export default function MenuSettingsEditor({
                 <Alert severity="info">
                   <b>{mergeDialog.sourceLabel}</b> 메뉴를 아래 대상과 합칩니다. 단일 메뉴를 고르면 새 상위 그룹이 자동으로 만들어집니다.
                 </Alert>
-                <TextField
+                <TextField data-guide-field="target"
                   select
                   size="small"
                   label="합칠 대상 메뉴 또는 그룹"
@@ -1305,7 +1310,7 @@ export default function MenuSettingsEditor({
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={() => setMergeDialog(null)}>취소</Button>
-          <Button variant="contained" disabled={!mergeDialog?.targetKey} onClick={handleConfirmMerge}>
+          <Button variant="contained" data-disabled-reason="이동할 대상을 선택해 주세요." data-focus-field="target" disabled={!mergeDialog?.targetKey} onClick={handleConfirmMerge}>
             합치기
           </Button>
         </DialogActions>

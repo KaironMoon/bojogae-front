@@ -22,7 +22,7 @@ export default function CommonPromptSelector({ items, value, disabled, onChange 
           <List>
             {available.map(item => (
               <ListItem key={item.id} disableGutters secondaryAction={
-                <IconButton disabled={disabled} aria-label={`${item.title} 적용`} onClick={() => onChange([...value, item.id])}><AddRoundedIcon /></IconButton>
+                <IconButton aria-busy={Boolean(disabled)} disabled={disabled} aria-label={`${item.title} 적용`} onClick={() => onChange([...value, item.id])}><AddRoundedIcon /></IconButton>
               }>
                 <Tooltip title={item.body}><ListItemText primary={item.title} primaryTypographyProps={{ sx: { overflowWrap: "anywhere" } }} /></Tooltip>
               </ListItem>
@@ -43,9 +43,9 @@ export default function CommonPromptSelector({ items, value, disabled, onChange 
                     <ListItemText primary={`${index + 1}. ${title}`} primaryTypographyProps={{ sx: { overflowWrap: "anywhere" } }} />
                   </Tooltip>
                   <Stack direction="row" flexShrink={0}>
-                    <IconButton size="small" disabled={disabled || index === 0} aria-label={`${title} 위로`} onClick={() => move(index, -1)}><ArrowUpwardRoundedIcon fontSize="small" /></IconButton>
-                    <IconButton size="small" disabled={disabled || index === value.length - 1} aria-label={`${title} 아래로`} onClick={() => move(index, 1)}><ArrowDownwardRoundedIcon fontSize="small" /></IconButton>
-                    <IconButton size="small" disabled={disabled} aria-label={`${title} 제외`} onClick={() => onChange(value.filter(itemId => itemId !== id))}><RemoveRoundedIcon fontSize="small" /></IconButton>
+                    <IconButton size="small" data-disabled-reason={disabled ? '편집 작업이 끝난 후 다시 시도해 주세요.' : "첫 번째 항목입니다."} disabled={disabled || index === 0} aria-label={`${title} 위로`} onClick={() => move(index, -1)}><ArrowUpwardRoundedIcon fontSize="small" /></IconButton>
+                    <IconButton size="small" data-disabled-reason={disabled ? '편집 작업이 끝난 후 다시 시도해 주세요.' : "마지막 항목입니다."} disabled={disabled || index === value.length - 1} aria-label={`${title} 아래로`} onClick={() => move(index, 1)}><ArrowDownwardRoundedIcon fontSize="small" /></IconButton>
+                    <IconButton size="small" aria-busy={Boolean(disabled)} disabled={disabled} aria-label={`${title} 제외`} onClick={() => onChange(value.filter(itemId => itemId !== id))}><RemoveRoundedIcon fontSize="small" /></IconButton>
                   </Stack>
                 </ListItem>
               );

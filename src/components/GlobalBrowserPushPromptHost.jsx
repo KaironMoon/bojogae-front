@@ -223,11 +223,11 @@ export default function GlobalBrowserPushPromptHost() {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 2.5, py: 1.75, flexWrap: "wrap", gap: 1, justifyContent: "space-between" }}>
-          <Button size="small" color="inherit" onClick={handleSnoozeDay} disabled={busy}>
+          <Button size="small" color="inherit" onClick={handleSnoozeDay} aria-busy={busy} disabled={busy}>
             오늘 하루 보지 않기
           </Button>
           <Stack direction="row" spacing={1}>
-            <Button size="small" color="inherit" onClick={handleDismissSession} disabled={busy}>
+            <Button size="small" color="inherit" onClick={handleDismissSession} aria-busy={busy} disabled={busy}>
               나중에 하기
             </Button>
             <Button
@@ -235,7 +235,7 @@ export default function GlobalBrowserPushPromptHost() {
               color="success"
               size="small"
               onClick={handleAllow}
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               sx={{ fontWeight: 800 }}
             >
               {busy ? "등록 중..." : "브라우저·앱 알림 허용하기"}

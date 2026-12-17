@@ -259,7 +259,7 @@ export default function TalkAbsencePresetPage() {
                 variant="contained"
                 size="small"
                 startIcon={<SaveRoundedIcon />}
-                disabled={saving || uploading}
+                data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={saving || uploading}
                 onClick={handleSave}
                 sx={{ bgcolor: "#03c75a", fontWeight: 800, "&:hover": { bgcolor: "#00a84b" } }}
               >
@@ -334,6 +334,7 @@ export default function TalkAbsencePresetPage() {
                   size="small"
                   variant="outlined"
                   startIcon={<PhotoLibraryOutlinedIcon />}
+                  aria-busy={Boolean(uploading)} data-disabled-reason={'파일은 최대 ' + MAX_ATTACHMENTS + '개까지 첨부할 수 있습니다.'}
                   disabled={uploading || attachments.length >= MAX_ATTACHMENTS}
                   onClick={() => cardInputRef.current?.click()}
                 >
@@ -343,6 +344,7 @@ export default function TalkAbsencePresetPage() {
                   size="small"
                   variant="outlined"
                   startIcon={<PhotoLibraryOutlinedIcon />}
+                  aria-busy={Boolean(uploading)} data-disabled-reason={'파일은 최대 ' + MAX_ATTACHMENTS + '개까지 첨부할 수 있습니다.'}
                   disabled={uploading || attachments.length >= MAX_ATTACHMENTS}
                   onClick={() => profileInputRef.current?.click()}
                 >
@@ -352,6 +354,7 @@ export default function TalkAbsencePresetPage() {
                   size="small"
                   variant="outlined"
                   startIcon={<PhotoLibraryOutlinedIcon />}
+                  aria-busy={Boolean(uploading)} data-disabled-reason={'파일은 최대 ' + MAX_ATTACHMENTS + '개까지 첨부할 수 있습니다.'}
                   disabled={uploading || attachments.length >= MAX_ATTACHMENTS}
                   onClick={() => extraInputRef.current?.click()}
                 >
@@ -384,6 +387,7 @@ export default function TalkAbsencePresetPage() {
                           <Button
                             size="small"
                             variant="text"
+                            data-disabled-reason="첫 번째 항목입니다."
                             disabled={index === 0}
                             onClick={() => moveAttachment(index, -1)}
                             aria-label="앞으로 이동"
@@ -394,6 +398,7 @@ export default function TalkAbsencePresetPage() {
                           <Button
                             size="small"
                             variant="text"
+                            data-disabled-reason="마지막 항목입니다."
                             disabled={index === attachments.length - 1}
                             onClick={() => moveAttachment(index, 1)}
                             aria-label="뒤로 이동"
@@ -406,7 +411,7 @@ export default function TalkAbsencePresetPage() {
                           size="small"
                           color="error"
                           variant="text"
-                          disabled={deletingId === att.id}
+                          aria-busy={Boolean(deletingId === att.id)} disabled={deletingId === att.id}
                           onClick={() => handleDeleteAttachment(att.id)}
                           aria-label={`${att.filename} 삭제`}
                           sx={{ minWidth: 28, p: 0.5 }}

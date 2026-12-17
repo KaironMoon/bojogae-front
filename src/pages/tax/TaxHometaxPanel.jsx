@@ -321,7 +321,7 @@ function AgentFileUploadView({
               <Stack direction="row" spacing={1.5}>
                 <Button
                   variant="contained"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   onClick={handleUploadAll}
                   sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" } }}
                 >
@@ -330,7 +330,7 @@ function AgentFileUploadView({
                 <Button
                   variant="text"
                   color="inherit"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   onClick={() => setSelectedFiles([])}
                 >
                   선택 비우기
@@ -486,7 +486,7 @@ export default function TaxHometaxPanel({
             </Grid>
             <Grid item xs={12} md={5}>
               <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-                <Button variant="outlined" component="label" startIcon={<CloudUploadOutlinedIcon />}>
+                <Button variant="outlined" component="label" data-guide-field="upload" startIcon={<CloudUploadOutlinedIcon />}>
                   {selectedFile ? selectedFile.name : "엑셀/CSV 파일 선택"}
                   <input
                     hidden
@@ -497,6 +497,7 @@ export default function TaxHometaxPanel({
                 </Button>
                 <Button
                   variant="contained"
+                  aria-busy={Boolean(busy)} data-disabled-reason="파일을 먼저 선택해 주세요." data-focus-field="upload"
                   disabled={!selectedFile || busy}
                   onClick={handleSpreadsheetUpload}
                   sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" } }}

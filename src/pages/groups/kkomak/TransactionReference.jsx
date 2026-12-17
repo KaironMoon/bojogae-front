@@ -42,7 +42,7 @@ export default function TransactionReference({transaction, onClose}) { return <d
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">
-                    <button type="button" id="txRefundActionBtn" className="flex-1 py-2.5 rounded-xl bg-[#f4f6f8] hover:bg-rose-50 hover:text-[#f04452] border border-[#d1d6db] font-black text-[#121314] transition-colors" disabled={true} hidden={transaction.category !== 'DOC'}>사용 꼬막 반환 요청 · 준비중</button>
+                    <button type="button" id="txRefundActionBtn" className="flex-1 py-2.5 rounded-xl bg-[#f4f6f8] hover:bg-rose-50 hover:text-[#f04452] border border-[#d1d6db] font-black text-[#121314] transition-colors" data-disabled-reason="사용 꼬막 반환 요청 기능은 준비 중입니다." disabled={true} hidden={transaction.category !== 'DOC'}>사용 꼬막 반환 요청 · 준비중</button>
                     <button type="button" className="flex-1 ns-hero-cta py-2.5 rounded-xl text-white font-black" onClick={onClose}>
                         확인
                     </button>

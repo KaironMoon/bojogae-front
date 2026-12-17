@@ -341,7 +341,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                 variant="outlined"
                 startIcon={refreshing ? <CircularProgress size={14} /> : <RefreshRoundedIcon />}
                 onClick={handleAiRefresh}
-                disabled={refreshing}
+                data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={refreshing}
                 sx={{ bgcolor: "#FFFFFF" }}
               >
                 {period === "weekly" ? "주간문자 10세트 새로고침" : "오늘의 안부 10세트 새로고침"}
@@ -472,7 +472,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
               고객에게 공유하고 싶은 건강 유튜브 링크를 붙여넣으면 영상 요약(100자 내외)과 10가지 테마 인사말이 반영된 10세트를 바로 생성합니다.
             </Typography>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <TextField
+              <TextField data-guide-field="url"
                 size="small"
                 fullWidth
                 placeholder="유튜브 링크 입력 (예: https://youtu.be/... 또는 https://www.youtube.com/watch?v=...)"
@@ -488,6 +488,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
               <Button
                 variant="contained"
                 size="small"
+                data-disabled-reason="유튜브 주소를 입력해 주세요." data-focus-field="url"
                 disabled={generatingYoutube || !youtubeUrl.trim()}
                 startIcon={generatingYoutube ? <CircularProgress size={14} color="inherit" /> : <AutoAwesomeOutlinedIcon />}
                 onClick={handleGenerateFromYoutube}
@@ -770,7 +771,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                     size="small"
                     icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 15 }} /> : null}
                     loading={sendingTalkId === item.id}
-                    disabled={Boolean(sendingTalkId)}
+                    data-disabled-reason="발송 중입니다. 발송이 끝난 후 다시 시도해 주세요." disabled={Boolean(sendingTalkId)}
                     onClick={() => handleSendToTalk(item)}
                   >
                     {sendingTalkId === item.id

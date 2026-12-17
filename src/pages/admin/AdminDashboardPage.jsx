@@ -345,7 +345,7 @@ export default function AdminDashboardPage() {
               variant="contained"
               startIcon={<RefreshRoundedIcon />}
               onClick={loadDashboard}
-              disabled={loading}
+              aria-busy={loading} disabled={loading}
               sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#00A84B" } }}
             >
               새로고침

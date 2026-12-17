@@ -104,7 +104,7 @@ export default function PaymentHistoryPage({ admin = false, embedded = false }) 
             title="예약결제 목록"
             description="정기청구 예약 상태, 승인 확인 중 건수, 예약 누락 위험을 모니터링합니다."
             actions={(
-              <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} disabled={busy} onClick={() => perform(load)}>
+              <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} aria-busy={busy} disabled={busy} onClick={() => perform(load)}>
                 새로고침
               </Button>
             )}
@@ -114,7 +114,7 @@ export default function PaymentHistoryPage({ admin = false, embedded = false }) 
             <Typography variant="subtitle1" fontWeight={800}>
               예약결제 현황 {orders ? `(${orders.length.toLocaleString()}건)` : ""}
             </Typography>
-            <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} disabled={busy} onClick={() => perform(load)}>
+            <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} aria-busy={busy} disabled={busy} onClick={() => perform(load)}>
               새로고침
             </Button>
           </Stack>
@@ -286,7 +286,7 @@ export default function PaymentHistoryPage({ admin = false, embedded = false }) 
                         <TableCell>
                           <Stack spacing={0.5}>
                             {order.product_code === "TOPUP" && order.status === "PAID" && order.refunded_amount < order.amount && !["PENDING", "REVIEW"].includes(order.refund_status) && (
-                              <Button size="small" color="warning" disabled={busy} onClick={() => perform(() => refund(order))}>
+                              <Button size="small" color="warning" aria-busy={busy} disabled={busy} onClick={() => perform(() => refund(order))}>
                                 환불 가능 여부 확인
                               </Button>
                             )}
@@ -310,7 +310,7 @@ export default function PaymentHistoryPage({ admin = false, embedded = false }) 
             />
           </Paper>
         )}
-        <Button disabled={busy} onClick={() => perform(load)}>새로고침</Button>
+        <Button aria-busy={busy} disabled={busy} onClick={() => perform(load)}>새로고침</Button>
       </Stack>
     </Box>
   );

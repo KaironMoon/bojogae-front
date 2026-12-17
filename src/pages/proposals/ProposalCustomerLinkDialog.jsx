@@ -76,7 +76,7 @@ export default function ProposalCustomerLinkDialog({
         <Typography component="span" variant="h6" sx={{ fontWeight: 800 }}>
           {initialCustomerId ? "연결 고객 변경" : "고객 연결"}
         </Typography>
-        <IconButton aria-label="고객 연결 창 닫기" disabled={saving} onClick={onClose} size="small">
+        <IconButton aria-label="고객 연결 창 닫기" aria-busy={saving} disabled={saving} onClick={onClose} size="small">
           <CloseRoundedIcon />
         </IconButton>
       </DialogTitle>
@@ -100,12 +100,13 @@ export default function ProposalCustomerLinkDialog({
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
-        <Button onClick={onClose} disabled={saving}>
+        <Button onClick={onClose} aria-busy={saving} disabled={saving}>
           취소
         </Button>
         <Button
           variant="contained"
           color={!selectedCustomerId && initialCustomerId ? "warning" : "primary"}
+          aria-busy={Boolean(saving)} data-disabled-reason="변경된 내용이 없습니다."
           disabled={saving || isUnchanged}
           startIcon={saving ? <CircularProgress size={16} color="inherit" /> : null}
           onClick={handleSave}

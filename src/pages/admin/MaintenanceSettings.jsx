@@ -69,13 +69,13 @@ export default function MaintenanceSettings() {
             <TextField label="점검 제목" value={draft.title ?? ""} onChange={(event) => setDraft({ ...draft, title: event.target.value })} inputProps={{ maxLength: 80 }} />
             <TextField label="안내 문구" multiline minRows={2} value={draft.message ?? ""} onChange={(event) => setDraft({ ...draft, message: event.target.value })} inputProps={{ maxLength: 1000 }} />
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-              <TextField fullWidth label="예약 시작 (KST)" type="datetime-local" slotProps={{ inputLabel: { shrink: true } }} value={draft.starts_at ?? ""} onChange={(event) => setDraft({ ...draft, starts_at: event.target.value })} />
-              <TextField fullWidth label="종료 (KST)" type="datetime-local" slotProps={{ inputLabel: { shrink: true } }} value={draft.ends_at ?? ""} onChange={(event) => setDraft({ ...draft, ends_at: event.target.value })} />
+              <TextField data-guide-field="start" fullWidth label="예약 시작 (KST)" type="datetime-local" slotProps={{ inputLabel: { shrink: true } }} value={draft.starts_at ?? ""} onChange={(event) => setDraft({ ...draft, starts_at: event.target.value })} />
+              <TextField data-guide-field="end" fullWidth label="종료 (KST)" type="datetime-local" slotProps={{ inputLabel: { shrink: true } }} value={draft.ends_at ?? ""} onChange={(event) => setDraft({ ...draft, ends_at: event.target.value })} />
             </Stack>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Button variant="contained" disabled={working || !draft.ends_at} onClick={() => update("start")}>즉시 시작</Button>
-              <Button variant="outlined" disabled={working || !draft.starts_at || !draft.ends_at} onClick={() => update("schedule")}>예약 저장</Button>
-              <Button color="inherit" disabled={working || !["active", "scheduled"].includes(settings.state)} onClick={() => update("stop")}>즉시 해제</Button>
+              <Button variant="contained" aria-busy={Boolean(working)} data-disabled-reason="종료 시각을 입력해 주세요." data-focus-field="end" disabled={working || !draft.ends_at} onClick={() => update("start")}>즉시 시작</Button>
+              <Button variant="outlined" aria-busy={Boolean(working)} data-disabled-reason={!draft.starts_at ? '점검 시작 시각을 입력해 주세요.' : '점검 종료 시각을 입력해 주세요.'} data-focus-field={!draft.starts_at?'start':'end'} disabled={working || !draft.starts_at || !draft.ends_at} onClick={() => update("schedule")}>예약 저장</Button>
+              <Button color="inherit" aria-busy={Boolean(working)} data-disabled-reason="예약 중이거나 진행 중인 점검이 없습니다." disabled={working || !["active", "scheduled"].includes(settings.state)} onClick={() => update("stop")}>즉시 해제</Button>
             </Stack>
           </>
         )}

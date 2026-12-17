@@ -306,7 +306,7 @@ export default function CrmGoogleCalendarPage() {
               variant="contained"
               color="success"
               startIcon={syncing ? <CircularProgress size={16} color="inherit" /> : <SyncRoundedIcon />}
-              disabled={syncing || previewLoading}
+              data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={syncing || previewLoading}
               onClick={handleExecuteSync}
             >
               {syncing ? "동기화 중…" : "지금 양방향 동기화"}
@@ -441,14 +441,14 @@ export default function CrmGoogleCalendarPage() {
                           size="small"
                           color="error"
                           variant="contained"
-                          disabled={disconnecting}
+                          data-disabled-reason="연결을 해제하고 있습니다. 완료 후 다시 시도해 주세요." disabled={disconnecting}
                           onClick={handleDisconnect}
                         >
                           {disconnecting ? "해제 중…" : "해제 확인"}
                         </Button>
                         <Button
                           size="small"
-                          disabled={disconnecting}
+                          data-disabled-reason="연결을 해제하고 있습니다. 완료 후 다시 시도해 주세요." disabled={disconnecting}
                           onClick={() => setDisconnectConfirm(false)}
                         >
                           취소
@@ -582,7 +582,7 @@ export default function CrmGoogleCalendarPage() {
                     <ToggleButtonGroup
                       exclusive
                       size="small"
-                      disabled={saving}
+                      aria-busy={saving} disabled={saving}
                       value={status.sync_direction || "BIDIRECTIONAL"}
                       onChange={(_, val) => {
                         if (val) handleSettingsPatch({ sync_direction: val });
@@ -601,7 +601,7 @@ export default function CrmGoogleCalendarPage() {
                     <ToggleButtonGroup
                       exclusive
                       size="small"
-                      disabled={saving}
+                      aria-busy={saving} disabled={saving}
                       value={status.conflict_policy || "LATEST_WINS"}
                       onChange={(_, val) => {
                         if (val) handleSettingsPatch({ conflict_policy: val });
@@ -707,7 +707,7 @@ export default function CrmGoogleCalendarPage() {
                     startIcon={
                       previewLoading ? <CircularProgress size={16} /> : <PreviewRoundedIcon />
                     }
-                    disabled={previewLoading || syncing}
+                    data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={previewLoading || syncing}
                     onClick={handlePreview}
                   >
                     {previewLoading ? "비교 중…" : "변경 사항 미리보기"}
@@ -718,7 +718,7 @@ export default function CrmGoogleCalendarPage() {
                     startIcon={
                       syncing ? <CircularProgress size={16} color="inherit" /> : <SyncRoundedIcon />
                     }
-                    disabled={syncing || previewLoading}
+                    data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={syncing || previewLoading}
                     onClick={handleExecuteSync}
                   >
                     {syncing ? "동기화 실행 중…" : "지금 동기화 실행"}

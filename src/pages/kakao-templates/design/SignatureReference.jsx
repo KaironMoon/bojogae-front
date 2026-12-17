@@ -18,7 +18,7 @@ export default function SignatureReference({ vm }) {
               type="button"
               className="ns-hero-cta px-2.5 py-1.5 rounded-full text-white text-[11px] font-black flex items-center gap-1"
               onClick={() => vm.openCreate()}
-              disabled={vm.busy || !vm.page}
+              data-disabled-reason={vm.busy ? "목록을 불러오고 있습니다." : "목록을 불러오지 못했습니다. 다시 조회해 주세요."} disabled={vm.busy || !vm.page}
             >
               <TemplateIcon name="plus-circle" className="w-3.5 h-3.5" />
               <span>등록</span>
@@ -55,7 +55,7 @@ export default function SignatureReference({ vm }) {
               type="button"
               className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary css-15diaom ns-hero-cta px-4 py-2.5 rounded-xl text-white text-xs font-black flex items-center gap-1.5 shadow-sm"
               onClick={() => vm.openCreate()}
-              disabled={vm.busy || !vm.page}
+              data-disabled-reason={vm.busy ? "목록을 불러오고 있습니다." : "목록을 불러오지 못했습니다. 다시 조회해 주세요."} disabled={vm.busy || !vm.page}
             >
               <TemplateIcon name="plus-circle" className="w-4 h-4" />
               <span>서명 등록</span>
@@ -122,7 +122,7 @@ export default function SignatureReference({ vm }) {
                   type="button"
                   className="ns-hero-cta px-5 py-2.5 rounded-xl text-white text-xs font-black"
                   onClick={() => vm.openCreate()}
-                  disabled={vm.busy || !vm.page}
+                  data-disabled-reason={vm.busy ? "목록을 불러오고 있습니다." : "목록을 불러오지 못했습니다. 다시 조회해 주세요."} disabled={vm.busy || !vm.page}
                 >
                   + 첫 서명 등록하기
                 </button>
@@ -303,6 +303,7 @@ export default function SignatureReference({ vm }) {
                       type="button"
                       className="px-2.5 py-1.5 rounded-xl bg-[#f5f3ff] hover:bg-[#ede9fe] text-[#6b38fb] border border-[#ddd6fe] text-[11.5px] font-black flex items-center gap-1 transition-colors"
                       onClick={vm.insertSelected}
+                      data-disabled-reason="항목을 먼저 선택해 주세요."
                       disabled={!vm.selectedId}
                     >
                       <span>[[[상용구 제목]]] → 상용구 본문</span>
@@ -330,6 +331,7 @@ export default function SignatureReference({ vm }) {
                       type="button"
                       className="h-[36px] px-3.5 rounded-[12px] bg-[#121314] hover:bg-primary text-white text-xs font-black shrink-0 transition-colors"
                       onClick={vm.insertSelected}
+                      data-disabled-reason="항목을 먼저 선택해 주세요."
                       disabled={!vm.selectedId}
                     >
                       넣기
@@ -417,7 +419,7 @@ export default function SignatureReference({ vm }) {
                       type="button"
                       className="text-primary font-black hover:underline"
                       onClick={vm.copyPreview}
-                      disabled={!vm.preview || vm.previewBusy}
+                      data-disabled-reason={vm.previewBusy ? '미리보기를 생성 중입니다.' : '표시할 미리보기가 없습니다.'} disabled={!vm.preview || vm.previewBusy}
                     >
                       전체 복사
                     </button>

@@ -45,7 +45,7 @@ export default function SignatureCards({
               </button>
               <button
                 type="button"
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
                 aria-label={`${item.title} 수정`}
                 onClick={() => onEdit(item)}
                 className="px-3 py-1.5 rounded-xl bg-primary-soft hover:bg-emerald-100 text-primary text-xs font-black flex items-center gap-1"
@@ -55,7 +55,7 @@ export default function SignatureCards({
               </button>
               <button
                 type="button"
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
                 aria-label={`${item.title} 삭제`}
                 onClick={() => onDelete(item)}
                 className="px-2.5 py-1.5 rounded-xl hover:bg-rose-50 text-[#8b95a1] hover:text-[#f04452] text-xs font-bold"

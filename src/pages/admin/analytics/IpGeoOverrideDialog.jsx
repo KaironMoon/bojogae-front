@@ -148,13 +148,13 @@ function IpGeoOverrideDialog({
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2, justifyContent: "space-between" }}>
         {ipEntry?.geo_source === "manual" ? (
-          <Button color="inherit" disabled={saving} onClick={handleResetAuto}>
+          <Button color="inherit" aria-busy={saving} disabled={saving} onClick={handleResetAuto}>
             자동 추적으로 복원
           </Button>
         ) : <span />}
         <Stack direction="row" spacing={1}>
-          <Button onClick={onClose} disabled={saving}>취소</Button>
-          <Button type="submit" form="ip-geo-override-form" variant="contained" disabled={saving}>
+          <Button onClick={onClose} aria-busy={saving} disabled={saving}>취소</Button>
+          <Button type="submit" form="ip-geo-override-form" variant="contained" aria-busy={saving} disabled={saving}>
             {saving ? "저장 및 재집계 중..." : "저장 및 재집계"}
           </Button>
         </Stack>

@@ -206,7 +206,7 @@ function FileDialog({ field, value, example, onClose, onApply }) {
     </DialogContent>
     <DialogActions>
       <Button onClick={onClose}>취소</Button>
-      <Button variant="contained" disabled={Boolean(parsed.error)} onClick={() => onApply(parsed.value)}>적용</Button>
+      <Button variant="contained" data-disabled-reason="입력 형식 오류를 먼저 수정해 주세요." disabled={Boolean(parsed.error)} onClick={() => onApply(parsed.value)}>적용</Button>
     </DialogActions>
   </Dialog>;
 }
@@ -218,6 +218,13 @@ function previewDocument(html) {
   csp.content = "default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src data: blob:; base-uri 'none'; form-action 'none'";
   doc.head.prepend(csp);
   return "<!doctype html>\n" + doc.documentElement.outerHTML;
+}
+
+function previewReason(template, simple = false) {
+  if (!template.fragment_html && !(simple && template.html)) return "미리보기에 사용할 HTML을 등록해 주세요.";
+  if (!template.schema_document) return "스키마 문서를 등록해 주세요.";
+  if (!template.example_data) return "미리보기에 사용할 예시 데이터를 등록해 주세요.";
+  return undefined;
 }
 
 export default function ReportTemplateEditor({ value, onChange, disabled, title }) {
@@ -324,14 +331,15 @@ export default function ReportTemplateEditor({ value, onChange, disabled, title 
     {fieldsToShow.map((item) => <Stack key={item.key} spacing={0.75}>
       <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
         <Typography variant="body2" sx={{ flex: 1 }}>{item.label}{item.optional ? " (선택)" : ""}</Typography>
-        <Button size="small" disabled={disabled || value[item.key] == null} onClick={() => setField(item)}>편집</Button>
-        {item.optional && value[item.key] != null && <Button size="small" disabled={disabled}
+        <Button size="small" data-disabled-reason={disabled ? '편집 작업을 처리하고 있습니다.' : '편집할 파일을 먼저 등록해 주세요.'} disabled={disabled || value[item.key] == null} onClick={() => setField(item)}>편집</Button>
+        {item.optional && value[item.key] != null && <Button size="small" aria-busy={Boolean(disabled)} disabled={disabled}
           onClick={() => onChange((current) => ({ ...current, [item.key]: null, [item.filename]: undefined }))}>제거</Button>}
       </Stack>
       <FileDropZone label={item.label} accept={item.accept} filename={value[item.filename]} disabled={disabled}
         onFiles={(files) => upload(item, files)} />
     </Stack>)}
     {assembled && <Button variant="outlined" onClick={showPreview}
+      aria-busy={Boolean(previewLoading)} data-disabled-reason={previewReason(value)}
       disabled={previewLoading || !value.fragment_html || !value.schema_document || !value.example_data}
       sx={{ alignSelf: "flex-start" }}>예시 데이터로 조립 미리보기</Button>}
     {value?.simple_template && (
@@ -352,6 +360,7 @@ export default function ReportTemplateEditor({ value, onChange, disabled, title 
             variant="outlined"
             size="small"
             onClick={showSimplePreview}
+            aria-busy={Boolean(previewLoading)} data-disabled-reason={previewReason(value.simple_template, true)}
             disabled={previewLoading || !(value.simple_template.fragment_html || value.simple_template.html) || !value.simple_template.schema_document || !value.simple_template.example_data}
             sx={{ alignSelf: { xs: "flex-start", sm: "center" }, flexShrink: 0 }}
           >

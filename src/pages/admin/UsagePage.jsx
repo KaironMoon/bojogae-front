@@ -651,7 +651,7 @@ function UsagePage() {
             size="small"
             variant="outlined"
             startIcon={<SyncRoundedIcon />}
-            disabled={rollingUp}
+            aria-busy={Boolean(rollingUp)} disabled={rollingUp}
             onClick={() => handleRunRollup("incremental")}
           >
             집계 갱신
@@ -659,7 +659,7 @@ function UsagePage() {
           <Button
             size="small"
             variant="contained"
-            disabled={rollingUp}
+            aria-busy={Boolean(rollingUp)} disabled={rollingUp}
             onClick={() => handleRunRollup("full")}
           >
             {rollingUp ? "집계 중..." : "전체 기간 재집계"}
@@ -1123,7 +1123,7 @@ function UsagePage() {
                   color="inherit"
                   variant="outlined"
                   startIcon={<PublicRoundedIcon />}
-                  disabled={backfillingGeo}
+                  aria-busy={Boolean(backfillingGeo)} disabled={backfillingGeo}
                   onClick={handleBackfillGeo}
                 >
                   {backfillingGeo
@@ -1831,7 +1831,7 @@ function UsagePage() {
                     size="small"
                     variant="outlined"
                     startIcon={<DownloadRoundedIcon />}
-                    disabled={exporting}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={exporting}
                     onClick={() => handleExport("csv")}
                   >
                     CSV 추출
@@ -1840,7 +1840,7 @@ function UsagePage() {
                     size="small"
                     variant="contained"
                     startIcon={<DownloadRoundedIcon />}
-                    disabled={exporting}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={exporting}
                     onClick={() => handleExport("xlsx")}
                   >
                     {exporting ? "추출 중..." : "엑셀(.xlsx) 추출"}
@@ -1958,7 +1958,7 @@ function UsagePage() {
                 value={geminiUserId}
                 onChange={(e) => setGeminiUserId(e.target.value)}
               />
-              <Button variant="contained" onClick={loadGemini} disabled={geminiLoading}>
+              <Button variant="contained" onClick={loadGemini} data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={geminiLoading}>
                 조회
               </Button>
             </Stack>

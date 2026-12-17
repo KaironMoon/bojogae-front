@@ -60,7 +60,7 @@ function TalkGroupLoginForm({ busy, onSubmit }) { // eslint-disable-line react/p
   return (
     <Stack component="form" spacing={1.5} onSubmit={submit}>
       <Stack direction="row" spacing={1} alignItems="center">
-        <Autocomplete
+        <Autocomplete data-guide-field="groupName"
           freeSolo fullWidth options={groups} inputValue={groupName}
           open={searchOpen} onOpen={() => setSearchOpen(groups.length > 0)}
           onClose={() => setSearchOpen(false)} disabled={busy}
@@ -78,6 +78,7 @@ function TalkGroupLoginForm({ busy, onSubmit }) { // eslint-disable-line react/p
           )}
         />
         <Button type="button" variant="outlined" onClick={findGroups}
+          aria-busy={Boolean(busy || searchBusy)} data-disabled-reason="그룹명을 두 글자 이상 입력해 주세요." data-focus-field="groupName"
           disabled={busy || searchBusy || groupName.trim().length < 2} sx={{ flexShrink: 0 }}>
           {searchBusy ? "검색 중…" : "찾기"}
         </Button>
@@ -86,7 +87,7 @@ function TalkGroupLoginForm({ busy, onSubmit }) { // eslint-disable-line react/p
       <TextField name="employee_number" label="사번" required autoComplete="username" inputProps={{ maxLength: 50 }} />
       <TextField name="password" label="비밀번호" type="password" required
         autoComplete="current-password" inputProps={{ maxLength: 128 }} />
-      <Button type="submit" variant="contained" size="large" disabled={busy || searchBusy || !groupName.trim()}>
+      <Button type="submit" variant="contained" size="large" aria-busy={Boolean(busy || searchBusy)} data-disabled-reason="그룹명을 입력해 주세요." data-focus-field="groupName" disabled={busy || searchBusy || !groupName.trim()}>
         {busy ? "확인 중…" : "단체 로그인"}
       </Button>
     </Stack>
@@ -185,13 +186,13 @@ export default function TalkLoginPage() {
                   <>
                     <Tabs value={method} onChange={(_, value) => { setMethod(value); setError(""); }}
                       variant="fullWidth" aria-label="로그인 방식" sx={loginTabsSx}>
-                      <Tab value="group" label="단체 회원 로그인" id="talk-tab-group" aria-controls="talk-panel-group" disabled={busy} />
-                      <Tab value="personal" label="개인 회원 로그인" id="talk-tab-personal" aria-controls="talk-panel-personal" disabled={busy} />
+                      <Tab aria-busy={busy} value="group" label="단체 회원 로그인" id="talk-tab-group" aria-controls="talk-panel-group" disabled={busy} />
+                      <Tab aria-busy={busy} value="personal" label="개인 회원 로그인" id="talk-tab-personal" aria-controls="talk-panel-personal" disabled={busy} />
                     </Tabs>
                     {method === "personal" ? (
                       <Stack role="tabpanel" id="talk-panel-personal" aria-labelledby="talk-tab-personal" spacing={1.5}>
                         {loginProviders.map((provider) => (
-                          <SocialLoginButton key={provider.id} provider={provider} recent={lastProvider === provider.id} disabled={busy}
+                          <SocialLoginButton key={provider.id} provider={provider} recent={lastProvider === provider.id} aria-busy={busy} disabled={busy}
                             onClick={() => signIn("social", { provider: provider.id })} />
                         ))}
                         {authOptions?.local_email_login_enabled === true && (
@@ -201,7 +202,7 @@ export default function TalkLoginPage() {
                               event.preventDefault();
                               if (localEmail.trim()) void signIn("local", { email: localEmail.trim() });
                             }}>
-                              <TextField
+                              <TextField data-guide-field="email"
                                 type="email"
                                 label="이메일"
                                 value={localEmail}
@@ -215,6 +216,7 @@ export default function TalkLoginPage() {
                                 type="submit"
                                 variant="contained"
                                 size="large"
+                                aria-busy={Boolean(busy)} data-disabled-reason="이메일을 입력해 주세요." data-focus-field="email"
                                 disabled={busy || !localEmail.trim()}
                               >
                                 {busy ? "확인 중…" : "로컬 이메일로 로그인"}

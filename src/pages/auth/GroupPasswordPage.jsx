@@ -54,7 +54,7 @@ export default function GroupPasswordPage() {
     {!token && <TextField label="현재 비밀번호" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} required inputProps={{ autoComplete: 'current-password', maxLength: 128 }} />}
     <TextField label="새 비밀번호" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required helperText="8자 이상 입력하세요." inputProps={{ minLength: 8, maxLength: 128, autoComplete: 'new-password' }} />
     <TextField label="새 비밀번호 확인" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required inputProps={{ minLength: 8, maxLength: 128, autoComplete: 'new-password' }} />
-    <Button type="submit" variant="contained" disabled={busy || loading}>비밀번호 변경</Button>
-    <Button disabled={busy} onClick={() => exitSession()}>로그인 화면으로</Button>
+    <Button type="submit" variant="contained" data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading}>비밀번호 변경</Button>
+    <Button aria-busy={busy} disabled={busy} onClick={() => exitSession()}>로그인 화면으로</Button>
   </Stack></Paper></Container>;
 }

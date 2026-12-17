@@ -41,14 +41,14 @@ export default function SignupProfileFields({ value, onChange, disabled = false,
   }, [affiliation, disabled]);
   const change = (key, next) => onChange({ ...value, [key]: next });
   return <Stack spacing={2}>
-    <Autocomplete freeSolo options={options} inputValue={affiliation} value={affiliation}
+    <Autocomplete data-guide-field="affiliation" freeSolo options={options} inputValue={affiliation} value={affiliation}
       disabled={disabled} filterOptions={(items) => items}
       onInputChange={(_, next) => change('affiliation', next)}
       onChange={(_, next) => change('affiliation', next || '')}
       renderInput={(params) => <TextField {...params} label="GA 소속" required
         inputProps={{ ...params.inputProps, maxLength: 100 }}
         helperText={searchError ? '자동완성을 불러오지 못했습니다. 회사명을 직접 입력해 주세요.' : '예: 현대홈쇼핑, 에이플러스 · 목록에 없는 회사도 직접 입력할 수 있습니다.'} />} />
-    <TextField label={branchRequired ? "지점명" : "지점명 (선택)"} required={branchRequired} error={groupStatus === 'duplicate'} value={branchName} disabled={disabled}
+    <TextField data-guide-field="branch" label={branchRequired ? "지점명" : "지점명 (선택)"} required={branchRequired} error={groupStatus === 'duplicate'} value={branchName} disabled={disabled}
       onChange={(event) => change('branch_name', event.target.value)}
       onFocus={() => setBranchFocused(true)} onBlur={() => setBranchFocused(false)}
       inputProps={{ maxLength: 150 }}
@@ -59,9 +59,9 @@ export default function SignupProfileFields({ value, onChange, disabled = false,
         duplicate: '같은 GA 소속·지점명의 조직이 이미 등록되어 있거나 신청 중입니다.',
         failed: '중복 여부를 확인하지 못했습니다. 제출할 때 다시 확인합니다.' }[groupStatus]}
     </Typography>}
-    <TextField label={nameLabel} required value={value[nameKey] || ''} disabled={disabled}
+    <TextField data-guide-field="name" label={nameLabel} required value={value[nameKey] || ''} disabled={disabled}
       onChange={(event) => change(nameKey, event.target.value)} inputProps={{ maxLength: 100, autoComplete: 'name' }} />
-    <TextField label="전화번호" type="tel" required value={value[phoneKey] || ''} disabled={disabled}
+    <TextField data-guide-field="phone" label="전화번호" type="tel" required value={value[phoneKey] || ''} disabled={disabled}
       onChange={(event) => change(phoneKey, event.target.value)} inputProps={{ maxLength: 30, autoComplete: 'tel' }} helperText="연락받을 수 있는 전화번호를 입력해 주세요." />
   </Stack>;
 }

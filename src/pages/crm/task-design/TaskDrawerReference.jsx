@@ -28,7 +28,7 @@ export default function TaskDrawerReference({ vm }) {
         <button
           type="button"
           className="w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center"
-          disabled={vm.busy}
+          aria-busy={vm.busy} disabled={vm.busy}
           onClick={vm.close}
         >
           <TemplateIcon name="x" className="w-4 h-4" />
@@ -42,7 +42,7 @@ export default function TaskDrawerReference({ vm }) {
           <button
             type="button"
             className="p-3 rounded-2xl bg-primary-soft hover:bg-emerald-100 border border-emerald-200 text-primary font-black flex flex-col items-center gap-1"
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
             onClick={() => vm.action("DONE")}
           >
             <TemplateIcon name="check-circle-2" className="w-4 h-4" />
@@ -51,7 +51,7 @@ export default function TaskDrawerReference({ vm }) {
           <button
             type="button"
             className="p-3 rounded-2xl bg-[#fffbeb] hover:bg-amber-100 border border-[#fde68a] text-[#b45309] font-black flex flex-col items-center gap-1"
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
             onClick={() => vm.action("POSTPONE")}
           >
             <TemplateIcon name="calendar-arrow-up" className="w-4 h-4" />
@@ -61,7 +61,7 @@ export default function TaskDrawerReference({ vm }) {
             <button
               type="button"
               className="p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[#e11d48] font-black flex flex-col items-center gap-1"
-              disabled={vm.busy}
+              aria-busy={vm.busy} disabled={vm.busy}
               onClick={() => vm.action("CANCEL")}
             >
               <TemplateIcon name="x" className="w-4 h-4" />
@@ -71,7 +71,7 @@ export default function TaskDrawerReference({ vm }) {
             <button
               type="button"
               className="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[#334155] font-black flex flex-col items-center gap-1"
-              disabled={vm.busy}
+              aria-busy={vm.busy} disabled={vm.busy}
               onClick={() => vm.action("PENDING")}
             >
               <TemplateIcon name="calendar-arrow-up" className="w-4 h-4" />
@@ -81,6 +81,7 @@ export default function TaskDrawerReference({ vm }) {
           <button
             type="button"
             className="p-3 rounded-2xl bg-sub-soft hover:bg-purple-100 border border-purple-200 text-sub font-black flex flex-col items-center gap-1 disabled:opacity-45 disabled:cursor-not-allowed"
+            aria-busy={Boolean(vm.busy)} data-disabled-reason="먼저 일정에 고객을 연결해 주세요."
             disabled={vm.busy || !vm.form.customer_id}
             onClick={vm.sendTalk || vm.guide}
             title={!vm.form.customer_id ? "일반 일정에는 고객이 연결되어 있지 않습니다." : undefined}
@@ -176,7 +177,7 @@ export default function TaskDrawerReference({ vm }) {
         <button
           type="button"
           className="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[#f04452] text-xs font-extrabold"
-          disabled={vm.busy}
+          aria-busy={vm.busy} disabled={vm.busy}
           onClick={vm.remove}
         >
           일정 삭제
@@ -185,7 +186,7 @@ export default function TaskDrawerReference({ vm }) {
           <button
             type="button"
             className="px-4 py-2.5 rounded-xl border border-[#d1d6db] text-xs font-extrabold text-[#334155]"
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
             onClick={vm.close}
           >
             닫기
@@ -193,7 +194,7 @@ export default function TaskDrawerReference({ vm }) {
           <button
             type="submit"
             className="ns-hero-cta px-6 py-2.5 rounded-xl text-white text-xs font-black"
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
           >
             변경사항 저장
           </button>

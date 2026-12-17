@@ -164,7 +164,7 @@ export default function CrmImport({ onClose, onDone, renderRegistration }) {
             <Stack gap={1} mb={2}>
               <Stack direction="row" flexWrap="wrap" gap={1} alignItems="center" justifyContent="space-between">
                 <Typography role="status" fontWeight={700}>고객 {position + 1} / {job.rows.length} · 선택 {selected.length}명</Typography>
-                <Button type="button" disabled={busy} onClick={() => {
+                <Button type="button" aria-busy={busy} disabled={busy} onClick={() => {
                   rememberDraft(row.index, draft);
                   setError("");
                   setMappingOpen(true);
@@ -200,8 +200,8 @@ export default function CrmImport({ onClose, onDone, renderRegistration }) {
             return (
               <div className="customer-import-review-actions">
                 <Stack direction="row" gap={1}>
-                  <Button type="button" variant="outlined" disabled={busy || position === 0} onClick={() => move(-1)}>이전</Button>
-                  <Button type="button" variant="outlined" disabled={busy || position === job.rows.length - 1} onClick={() => move(1)}>다음</Button>
+                  <Button type="button" variant="outlined" aria-busy={Boolean(busy)} data-disabled-reason="첫 번째 항목입니다." disabled={busy || position === 0} onClick={() => move(-1)}>이전</Button>
+                  <Button type="button" variant="outlined" aria-busy={Boolean(busy)} data-disabled-reason="마지막 항목입니다." disabled={busy || position === job.rows.length - 1} onClick={() => move(1)}>다음</Button>
                 </Stack>
                 <Stack direction="row" flexWrap="wrap" alignItems="center" columnGap={1}>
                   <FormControlLabel
@@ -219,7 +219,7 @@ export default function CrmImport({ onClose, onDone, renderRegistration }) {
                       onChange={(event) => setSelected(event.target.checked ? selectable.map((item) => item.index) : [])} />}
                   />
                 </Stack>
-                <Button type="button" variant="contained" disabled={busy || !selected.length} onClick={() => commit(row.index, draft)}>
+                <Button type="button" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason="처리할 항목을 한 개 이상 선택해 주세요." disabled={busy || !selected.length} onClick={() => commit(row.index, draft)}>
                   {busy ? "등록 중…" : "선택한 고객 일괄 등록"}
                 </Button>
               </div>
@@ -280,14 +280,14 @@ export default function CrmImport({ onClose, onDone, renderRegistration }) {
                     options={Object.fromEntries(table.data_start_options.map((index) => [String(index), `${index + 1}행`]))}
                     onChange={(value) => parseFile(sourceFile, { headerRow: table.header_row, customerLines: table.customer_lines, dataStart: Number(value) })} />
                   {table.layout_error && (
-                    <Button disabled={busy} onClick={() => parseFile(sourceFile)}>루나로 다시 분석</Button>
+                    <Button aria-busy={busy} disabled={busy} onClick={() => parseFile(sourceFile)}>루나로 다시 분석</Button>
                   )}
                 </>
               ) : (
                 <>
                   <Field label="자료 형식" value={format} options={{ TSV: "엑셀 표", CSV: "CSV" }}
                     disabled={busy} onChange={(value) => { setFormat(value); setMapping({}); }} />
-                  <Field label="원본 내용 붙여넣기" value={text} multiline minRows={5}
+                  <Field data-guide-field="text" label="원본 내용 붙여넣기" value={text} multiline minRows={5}
                     disabled={busy} onChange={(value) => { setText(value); setMapping({}); }} />
                 </>
               )}
@@ -331,7 +331,7 @@ export default function CrmImport({ onClose, onDone, renderRegistration }) {
           ) : (
             <>
               <div className="customer-popup-import-choices">
-                <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}
+                <button type="button" aria-busy={busy} disabled={busy} onClick={() => fileInput.current?.click()}
                   onDragOver={(event) => event.preventDefault()}
                   onDrop={(event) => { event.preventDefault(); acceptFiles(Array.from(event.dataTransfer.files)); }}>
                   <Icon name="upload" />
@@ -350,7 +350,7 @@ export default function CrmImport({ onClose, onDone, renderRegistration }) {
                 <a href={`${import.meta.env.BASE_URL}templates/bojogae-customer-import.xlsx`} download>엑셀 양식</a>
                 <a href={`${import.meta.env.BASE_URL}templates/bojogae-customer-import.csv`} download>CSV 양식</a>
               </div>
-              <Button disabled={busy} onClick={() => setMappingOpen(true)}>
+              <Button aria-busy={busy} disabled={busy} onClick={() => setMappingOpen(true)}>
                 {table ? "항목 연결 확인·수정" : "엑셀 표 붙여넣기"}
               </Button>
             </>
@@ -358,8 +358,8 @@ export default function CrmImport({ onClose, onDone, renderRegistration }) {
         </Stack>
       </DialogContent>
       <DialogActions>
-        {mappingOpen && <Button disabled={busy} onClick={() => { setError(""); setMappingOpen(false); }}>{job ? "고객 검토로 돌아가기" : "돌아가기"}</Button>}
-        {mappingOpen && <Button disabled={busy || !text.trim() || Boolean(table?.layout_error)} variant="contained"
+        {mappingOpen && <Button aria-busy={busy} disabled={busy} onClick={() => { setError(""); setMappingOpen(false); }}>{job ? "고객 검토로 돌아가기" : "돌아가기"}</Button>}
+        {mappingOpen && <Button aria-busy={Boolean(busy)} data-disabled-reason={!text.trim() ? '원본 내용을 붙여넣어 주세요.' : '표의 행과 열을 인식하지 못했습니다. 표 형식을 수정해 주세요.'} data-focus-field="text" disabled={busy || !text.trim() || Boolean(table?.layout_error)} variant="contained"
           onClick={() => run(() => preview({
             format, text, mapping,
             ...(useTransform && table?.transform_source && {
@@ -368,7 +368,7 @@ export default function CrmImport({ onClose, onDone, renderRegistration }) {
           }, "", table?.customer_lines))}>
           {busy ? "자료 처리 중…" : job ? "적용하고 고객 다시 불러오기" : "고객 정보 확인"}
         </Button>}
-        {!mappingOpen && <Button disabled={busy} onClick={onClose}>닫기</Button>}
+        {!mappingOpen && <Button aria-busy={busy} disabled={busy} onClick={onClose}>닫기</Button>}
       </DialogActions>
     </Dialog>
   </>;

@@ -922,7 +922,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                     )}
 
                     <Stack direction="row" spacing={1} alignItems="center">
-                      <TextField
+                      <TextField data-guide-field="code"
                         inputRef={(el) => {
                           if (el) inputRefs.current[job.job_id] = el;
                           else delete inputRefs.current[job.job_id];
@@ -959,6 +959,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                       <Button
                         variant="contained"
                         color="warning"
+                        data-disabled-reason={isSending ? '인증번호를 확인하고 있습니다.' : leftSec === 0 ? '인증 시간이 만료되었습니다. 인증번호를 다시 요청해 주세요.' : '인증번호를 4자리 이상 입력해 주세요.'} data-focus-field="code"
                         disabled={isSending || codeVal.trim().length < 4 || leftSec === 0}
                         onClick={() => handleSubmit(job)}
                         sx={{ fontWeight: 700, whiteSpace: "nowrap", height: 40 }}
@@ -991,6 +992,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                           size="small"
                           variant="outlined"
                           color="warning"
+                          data-disabled-reason={leftSec === 0 ? '인증 시간이 만료되었습니다. 인증을 다시 시작해 주세요.' : resendCount >= 5 ? '인증번호 재전송 한도인 5회에 도달했습니다.' : resendWaitSec > 0 ? resendWaitSec + '초 후 다시 요청할 수 있습니다.' : '인증 요청을 처리하고 있습니다.'}
                           disabled={
                             isResending ||
                             isSending ||

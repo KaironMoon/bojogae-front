@@ -1,0 +1,17 @@
+button:disabled, input[type="submit"]:disabled, input[type="button"]:disabled,
+:is([role="button"],a.MuiButtonBase-root)[aria-disabled="true"] {
+  pointer-events: auto !important;
+}
+button:disabled > *, :is([role="button"],a.MuiButtonBase-root)[aria-disabled="true"] > * {
+  pointer-events: none !important;
+}
+.action-focus {
+  outline: 2px solid #006b47 !important;
+  outline-offset: 2px;
+}
+button.MuiButton-root[data-incomplete="true"]:not(:disabled),
+button.MuiButton-root[data-incomplete="true"]:not(:disabled):hover {
+  background: #e6eaee;
+  color: #485361;
+  box-shadow: none;
+}

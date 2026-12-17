@@ -127,7 +127,7 @@ export default function CustomerDocuments({
             className="crm-doc-create-btn"
             component={Link}
             to={`/proposals?customerId=${customerId}`}
-            disabled={disabled}
+            aria-busy={Boolean(disabled)} disabled={disabled}
             startIcon={<ContractDesignIcon name="sparkles" />}
           >
             새 문서 생성
@@ -288,7 +288,7 @@ export default function CustomerDocuments({
                       size="small"
                       variant="contained"
                       className="crm-doc-btn-register"
-                      disabled={disabled}
+                      aria-busy={Boolean(disabled)} disabled={disabled}
                       onClick={() => setSelected(doc)}
                       startIcon={<ContractDesignIcon name="folder_plus" />}
                     >
@@ -325,7 +325,7 @@ export default function CustomerDocuments({
             className="crm-doc-create-btn"
             component={Link}
             to={`/proposals?customerId=${customerId}`}
-            disabled={disabled}
+            aria-busy={Boolean(disabled)} disabled={disabled}
             startIcon={<ContractDesignIcon name="sparkles" />}
           >
             AI 보고서 생성하기

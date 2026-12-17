@@ -67,14 +67,14 @@ export default function AdminEmailSettings() {
         {settings && <>
           {!settings.schema_ready && <Alert severity="warning">메일 알림용 DB 설정이 적용된 후 저장과 발송을 사용할 수 있습니다.</Alert>}
           <Stack direction={{ xs: "column", sm: "row" }} gap={1}>
-            <TextField fullWidth size="small" label="수신 이메일 주소" value={draft} disabled={disabled}
+            <TextField data-guide-field="email" fullWidth size="small" label="수신 이메일 주소" value={draft} disabled={disabled}
               helperText="여러 주소는 쉼표로 구분하세요. 추가·삭제 후 저장을 눌러야 적용됩니다."
               onChange={(event) => { setDraft(event.target.value); setMessage(""); }}
               onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); add(); } }} />
-            <Button variant="outlined" disabled={disabled || !draft.trim()} onClick={add} sx={{ alignSelf: "flex-start", whiteSpace: "nowrap" }}>주소 추가</Button>
+            <Button variant="outlined" aria-busy={working} data-disabled-reason={disabled ? "서버에 이메일 알림 설정이 준비되지 않았습니다." : "이메일 주소를 입력해 주세요."} data-focus-field={disabled ? undefined : "email"} disabled={disabled || !draft.trim()} onClick={add} sx={{ alignSelf: "flex-start", whiteSpace: "nowrap" }}>주소 추가</Button>
           </Stack>
           <Stack direction="row" gap={1} useFlexGap flexWrap="wrap">
-            {settings.recipients.map((email) => <Chip key={email} label={email} disabled={disabled}
+            {settings.recipients.map((email) => <Chip key={email} label={email} data-disabled-reason={working ? '이메일 설정을 처리하고 있습니다.' : '이메일 알림 설정에 필요한 서버 데이터가 준비되지 않았습니다.'} disabled={disabled}
               sx={{ maxWidth: "100%" }} onDelete={() => {
                 setSettings({ ...settings, recipients: settings.recipients.filter((value) => value !== email) });
                 setMessage("");
@@ -96,7 +96,7 @@ export default function AdminEmailSettings() {
           <Typography variant="body2" color="text.secondary">
             선택을 해제한 항목과 삭제한 수신 주소에는 대기 중인 메일도 발송하지 않습니다. 자동 꼬막 지급과 이벤트 보상은 알림 대상이 아닙니다.
           </Typography>
-          <Button variant="contained" onClick={save} disabled={disabled} sx={{ alignSelf: "flex-start" }}>
+          <Button variant="contained" onClick={save} data-disabled-reason={working ? '이메일 설정을 처리하고 있습니다.' : '이메일 알림 설정에 필요한 서버 데이터가 준비되지 않았습니다.'} disabled={disabled} sx={{ alignSelf: "flex-start" }}>
             {working ? "저장 중..." : "메일 알림 설정 저장"}
           </Button>
         </>}

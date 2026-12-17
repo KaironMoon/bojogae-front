@@ -229,7 +229,7 @@ export default function GroupApplicationsPanel({ onOpened }) {
                   )),
                 })}
                 {field("note", "연락·요금 협의 메모", { multiline: true, minRows: 3, inputProps: { maxLength: 3000 } })}
-                <Button variant="outlined" disabled={busy} onClick={() => run(() => reviewGroupApplication(selected.id, { status: form.status, note: form.note }))}>
+                <Button variant="outlined" aria-busy={busy} disabled={busy} onClick={() => run(() => reviewGroupApplication(selected.id, { status: form.status, note: form.note }))}>
                   진행 상태와 메모 저장
                 </Button>
                 <Typography fontWeight={800} sx={{ pt: 1 }}>결제 확인 후 개통</Typography>
@@ -243,9 +243,9 @@ export default function GroupApplicationsPanel({ onOpened }) {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button disabled={busy} onClick={() => setSelected(null)}>닫기</Button>
+          <Button aria-busy={busy} disabled={busy} onClick={() => setSelected(null)}>닫기</Button>
           {selected?.status !== "ACTIVE" && (
-            <Button form="group-application-open" type="submit" variant="contained" disabled={busy}>결제 확인·개통</Button>
+            <Button form="group-application-open" type="submit" variant="contained" aria-busy={busy} disabled={busy}>결제 확인·개통</Button>
           )}
         </DialogActions>
       </Dialog>

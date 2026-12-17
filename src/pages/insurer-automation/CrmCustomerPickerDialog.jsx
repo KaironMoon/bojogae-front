@@ -112,7 +112,7 @@ export default function CrmCustomerPickerDialog({ open, onClose, onSelect }) {
             <Button
               variant="contained"
               onClick={handleSearch}
-              disabled={selecting}
+              aria-busy={Boolean(selecting)} disabled={selecting}
               startIcon={<SearchOutlinedIcon />}
               sx={{ whiteSpace: "nowrap" }}
             >
@@ -155,7 +155,7 @@ export default function CrmCustomerPickerDialog({ open, onClose, onSelect }) {
                           <Button
                             size="small"
                             variant="outlined"
-                            disabled={selecting}
+                            aria-busy={Boolean(selecting)} disabled={selecting}
                             onClick={() => handlePick(customer)}
                           >
                             불러오기
@@ -179,7 +179,7 @@ export default function CrmCustomerPickerDialog({ open, onClose, onSelect }) {
 
               {result.total > 10 && (
                 <Stack alignItems="center" sx={{ pt: 1 }}>
-                  <Pagination
+                  <Pagination data-disabled-reason={selecting ? "처리가 끝난 후 페이지를 이동할 수 있습니다." : undefined}
                     size="small"
                     count={Math.ceil(result.total / 10)}
                     page={search.page}
@@ -193,7 +193,7 @@ export default function CrmCustomerPickerDialog({ open, onClose, onSelect }) {
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} disabled={selecting}>
+        <Button onClick={onClose} aria-busy={Boolean(selecting)} disabled={selecting}>
           닫기
         </Button>
       </DialogActions>

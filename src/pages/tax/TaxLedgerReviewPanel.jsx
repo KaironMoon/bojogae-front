@@ -239,7 +239,7 @@ export default function TaxLedgerReviewPanel({
               variant="contained"
               startIcon={<AutoAwesomeRoundedIcon />}
               onClick={handleAiClassify}
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" } }}
             >
               AI 자동 기장 실행
@@ -251,7 +251,7 @@ export default function TaxLedgerReviewPanel({
                   variant="outlined"
                   color="success"
                   onClick={() => handleBulkReview("CONFIRMED")}
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                 >
                   선택 {selectedIds.length}건 업무 확정
                 </Button>
@@ -260,7 +260,7 @@ export default function TaxLedgerReviewPanel({
                   variant="outlined"
                   color="inherit"
                   onClick={() => handleBulkReview("EXCLUDED")}
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                 >
                   선택 개인 제외
                 </Button>
@@ -556,7 +556,7 @@ export default function TaxLedgerReviewPanel({
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setAddOpen(false)}>취소</Button>
-          <Button variant="contained" onClick={handleAddSubmit} disabled={busy}>
+          <Button variant="contained" onClick={handleAddSubmit} aria-busy={busy} disabled={busy}>
             저장
           </Button>
         </DialogActions>

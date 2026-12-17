@@ -387,7 +387,7 @@ function PromptCategoriesPanel() {
                 size="small"
                 startIcon={<AddRoundedIcon />}
                 onClick={() => startNew("")}
-                disabled={working}
+                aria-busy={working} disabled={working}
               >
                 대분류 추가
               </Button>
@@ -516,6 +516,7 @@ function PromptCategoriesPanel() {
                               <IconButton
                                 size="small"
                                 aria-label={`${root.name} 위로 이동`}
+                                aria-busy={Boolean(working)} data-disabled-reason={isSearching ? '검색을 해제한 뒤 순서를 변경해 주세요.' : "첫 번째 항목입니다."}
                                 disabled={working || isSearching || rootIndex === 0}
                                 onClick={() => moveCategory(root, rootIndex)}
                               >
@@ -528,6 +529,7 @@ function PromptCategoriesPanel() {
                               <IconButton
                                 size="small"
                                 aria-label={`${root.name} 아래로 이동`}
+                                aria-busy={Boolean(working)} data-disabled-reason={isSearching ? '검색을 해제한 뒤 순서를 변경해 주세요.' : "마지막 항목입니다."}
                                 disabled={working || isSearching || rootIndex === filteredCategories.length - 1}
                                 onClick={() => moveCategory(root, rootIndex + 2)}
                               >
@@ -539,7 +541,7 @@ function PromptCategoriesPanel() {
                             size="small"
                             variant="outlined"
                             startIcon={<AddRoundedIcon />}
-                            disabled={working}
+                            aria-busy={working} disabled={working}
                             onClick={() => startNew(root.id)}
                           >
                             소분류 추가
@@ -757,7 +759,7 @@ function PromptCategoriesPanel() {
                       size="small"
                       startIcon={<DeleteOutlineRoundedIcon />}
                       onClick={remove}
-                      disabled={working}
+                      aria-busy={working} disabled={working}
                     >
                       삭제
                     </Button>
@@ -767,7 +769,7 @@ function PromptCategoriesPanel() {
                     size="small"
                     startIcon={<SaveRoundedIcon />}
                     onClick={save}
-                    disabled={working}
+                    aria-busy={working} disabled={working}
                   >
                     저장
                   </Button>
@@ -829,7 +831,7 @@ function PromptCategoriesPanel() {
                             <IconButton
                               size="small"
                               aria-label="앞 순서로 이동"
-                              disabled={working || siblingIndex <= 0}
+                              data-disabled-reason={working ? '분류를 변경하고 있습니다.' : '이미 첫 번째 항목입니다.'} disabled={working || siblingIndex <= 0}
                               onClick={() => moveCategory(selected, siblingIndex)}
                               sx={{ border: 1, borderColor: "divider", borderRadius: 2 }}
                             >
@@ -842,6 +844,7 @@ function PromptCategoriesPanel() {
                             <IconButton
                               size="small"
                               aria-label="뒤 순서로 이동"
+                              aria-busy={Boolean(working)} data-disabled-reason="마지막 항목입니다."
                               disabled={working || siblingIndex === -1 || siblingIndex >= siblings.length - 1}
                               onClick={() => moveCategory(selected, siblingIndex + 2)}
                               sx={{ border: 1, borderColor: "divider", borderRadius: 2 }}
@@ -864,7 +867,7 @@ function PromptCategoriesPanel() {
                             variant="outlined"
                             startIcon={<SubdirectoryArrowRightRoundedIcon />}
                             onClick={() => startNew(selected.id)}
-                            disabled={working}
+                            aria-busy={working} disabled={working}
                           >
                             이 대분류에 소분류 추가
                           </Button>

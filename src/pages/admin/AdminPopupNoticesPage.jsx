@@ -333,7 +333,7 @@ export default function AdminPopupNoticesPage() {
                     <Button size="small" variant="outlined" startIcon={<EditOutlinedIcon />} onClick={() => openEdit(item)}>
                       수정
                     </Button>
-                    <Button size="small" color="error" startIcon={<DeleteOutlineRoundedIcon />} disabled={busy} onClick={() => handleDelete(item)}>
+                    <Button size="small" color="error" startIcon={<DeleteOutlineRoundedIcon />} aria-busy={busy} disabled={busy} onClick={() => handleDelete(item)}>
                       삭제
                     </Button>
                   </Stack>
@@ -475,8 +475,8 @@ export default function AdminPopupNoticesPage() {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setEditorOpen(false)} disabled={submitting}>취소</Button>
-          <Button variant="contained" onClick={saveForm} disabled={submitting}>
+          <Button onClick={() => setEditorOpen(false)} aria-busy={Boolean(submitting)} disabled={submitting}>취소</Button>
+          <Button variant="contained" onClick={saveForm} aria-busy={Boolean(submitting)} disabled={submitting}>
             {submitting ? "저장 중..." : "저장"}
           </Button>
         </DialogActions>

@@ -261,7 +261,7 @@ function ProposalSettingsPage() {
                 </Stack>
               </Paper>
               <Stack direction="row" justifyContent="flex-end">
-                <Button variant="contained" onClick={save} disabled={working}>
+                <Button variant="contained" onClick={save} aria-busy={working} disabled={working}>
                   {working ? "저장 중..." : "설정 저장"}
                 </Button>
               </Stack>
@@ -361,7 +361,7 @@ function ProposalSettingsPage() {
                           />
                           <Button
                             variant={changed ? "contained" : "outlined"}
-                            disabled={workingPromptId === item.prompt_id}
+                            aria-busy={Boolean(workingPromptId === item.prompt_id)} disabled={workingPromptId === item.prompt_id}
                             onClick={() => savePromptCost(item.prompt_id)}
                           >
                             저장

@@ -322,7 +322,7 @@ export default function CrmGoogleContactsModal({
         <IconButton
           aria-label="닫기"
           onClick={onClose}
-          disabled={syncing || disconnecting}
+          data-disabled-reason="연결을 해제하고 있습니다. 완료 후 다시 시도해 주세요." disabled={syncing || disconnecting}
           sx={{ color: "#fff" }}
         >
           <CloseRoundedIcon />
@@ -392,14 +392,14 @@ export default function CrmGoogleContactsModal({
                           size="small"
                           color="error"
                           variant="contained"
-                          disabled={disconnecting}
+                          data-disabled-reason="연결을 해제하고 있습니다. 완료 후 다시 시도해 주세요." disabled={disconnecting}
                           onClick={handleDisconnect}
                         >
                           {disconnecting ? "해제 중…" : "해제 확인"}
                         </Button>
                         <Button
                           size="small"
-                          disabled={disconnecting}
+                          data-disabled-reason="연결을 해제하고 있습니다. 완료 후 다시 시도해 주세요." disabled={disconnecting}
                           onClick={() => setDisconnectConfirm(false)}
                         >
                           취소
@@ -534,7 +534,7 @@ export default function CrmGoogleContactsModal({
                         <ToggleButtonGroup
                           exclusive
                           size="small"
-                          disabled={savingSettings}
+                          data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={savingSettings}
                           value={status.auto_sync_duplicate_policy || "SKIP"}
                           onChange={(_, val) => {
                             if (val) handleSettingsPatch({ auto_sync_duplicate_policy: val });
@@ -610,7 +610,7 @@ export default function CrmGoogleContactsModal({
                     size="small"
                     variant="outlined"
                     startIcon={<SyncRoundedIcon />}
-                    disabled={previewLoading || syncing}
+                    data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={previewLoading || syncing}
                     onClick={() => runPreview(selectedIds, syncOptions)}
                   >
                     중복 다시 검사
@@ -875,7 +875,7 @@ export default function CrmGoogleContactsModal({
             {actionCounts.skip}건
           </Typography>
         )}
-        <Button size={mobile ? "small" : "medium"} onClick={onClose} disabled={syncing || disconnecting}>
+        <Button size={mobile ? "small" : "medium"} onClick={onClose} data-disabled-reason="연결을 해제하고 있습니다. 완료 후 다시 시도해 주세요." disabled={syncing || disconnecting}>
           닫기
         </Button>
         {status?.connected && activeTab === "export" && selectedIds.length > 0 && preview && !syncResult && (
@@ -884,7 +884,7 @@ export default function CrmGoogleContactsModal({
             variant="contained"
             className="crm-customer-primary"
             startIcon={syncing ? <CircularProgress size={14} color="inherit" /> : <SyncRoundedIcon />}
-            disabled={syncing || previewLoading || actionCounts.active === 0}
+            data-disabled-reason={syncing || previewLoading ? '연락처를 확인하고 있습니다.' : '동기화할 연락처가 없습니다.'} disabled={syncing || previewLoading || actionCounts.active === 0}
             onClick={handleExecuteSync}
           >
             {syncing ? "동기화 중…" : `구글 연락처에 동기화 (${actionCounts.active}건)`}

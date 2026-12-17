@@ -247,17 +247,17 @@ export default function GroupsPage() {
         actions={(
           <>
             {groupId && admin && (
-              <Button component={Link} to={listPath} size="small" variant="outlined" startIcon={<ArrowBackRoundedIcon />} disabled={busy}>
+              <Button component={Link} to={listPath} size="small" variant="outlined" startIcon={<ArrowBackRoundedIcon />} aria-busy={busy} disabled={busy}>
                 조직 목록
               </Button>
             )}
             {groupId && admin && detail?.group.onboarding_status === "ACTIVE" && (
-              <Button size="small" color="error" variant="outlined" disabled={busy || pendingPurchases} onClick={() => open("close")}>
+              <Button size="small" color="error" variant="outlined" aria-busy={Boolean(busy)} data-disabled-reason="진행 중인 구매가 있습니다." disabled={busy || pendingPurchases} onClick={() => open("close")}>
                 단체 이용 종료
               </Button>
             )}
             {admin && (
-              <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} disabled={busy} onClick={() => open("create")}>
+              <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} aria-busy={busy} disabled={busy} onClick={() => open("create")}>
                 조직·리더 등록
               </Button>
             )}
@@ -415,9 +415,9 @@ export default function GroupsPage() {
                 </Typography>
               </Box>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                {admin && !closed && <Button size="small" variant="outlined" disabled={busy} onClick={() => open("monthly")}>월 지급량 설정</Button>}
-                {admin && !closed && <Button size="small" variant="outlined" disabled={busy} onClick={() => open("members-limit")}>인원 제한 설정</Button>}
-                {!admin && !isAndroidWebView && <Button size="small" variant="outlined" disabled={busy} onClick={() => open("purchase")}>추가 꼬막 구매 요청</Button>}
+                {admin && !closed && <Button size="small" variant="outlined" aria-busy={busy} disabled={busy} onClick={() => open("monthly")}>월 지급량 설정</Button>}
+                {admin && !closed && <Button size="small" variant="outlined" aria-busy={busy} disabled={busy} onClick={() => open("members-limit")}>인원 제한 설정</Button>}
+                {!admin && !isAndroidWebView && <Button size="small" variant="outlined" aria-busy={busy} disabled={busy} onClick={() => open("purchase")}>추가 꼬막 구매 요청</Button>}
               </Stack>
             </Stack>
           </Paper>
@@ -438,13 +438,13 @@ export default function GroupsPage() {
                     <Typography variant="h6" fontWeight={850}>구성원 ({selectedMembers.length}명 선택)</Typography>
                     {!closed && (
                       <>
-                        <Button size="small" variant="contained" disabled={busy || !selectedMembers.length || selectedMembers.some((item) => item.status !== "ACTIVE")} onClick={() => open("give")}>일괄 지급</Button>
-                        <Button size="small" variant="outlined" disabled={busy || !selectedMembers.length} onClick={() => open("reclaim")}>일괄 회수</Button>
+                        <Button size="small" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason={!selectedMembers.length ? '회원을 선택해 주세요.' : '활성 상태인 회원만 선택해 주세요.'} disabled={busy || !selectedMembers.length || selectedMembers.some((item) => item.status !== "ACTIVE")} onClick={() => open("give")}>일괄 지급</Button>
+                        <Button size="small" variant="outlined" aria-busy={Boolean(busy)} data-disabled-reason="회원을 선택해 주세요." disabled={busy || !selectedMembers.length} onClick={() => open("reclaim")}>일괄 회수</Button>
                       </>
                     )}
                   </Stack>
                   {!closed && (
-                    <Button size="small" variant="contained" startIcon={<AddRoundedIcon />} disabled={busy || memberLimitReached || detail.group.onboarding_status === "PENDING"} onClick={() => open("add")} sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}>
+                    <Button size="small" variant="contained" startIcon={<AddRoundedIcon />} aria-busy={Boolean(busy)} data-disabled-reason={memberLimitReached ? '단체 회원 수 한도에 도달했습니다.' : '단체 승인 후 회원을 추가할 수 있습니다.'} disabled={busy || memberLimitReached || detail.group.onboarding_status === "PENDING"} onClick={() => open("add")} sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}>
                       구성원 등록
                     </Button>
                   )}
@@ -507,15 +507,15 @@ export default function GroupsPage() {
                           <TableCell>
                             {!closed && (
                               <Stack direction="row" flexWrap="wrap" gap={0.5}>
-                                <Button size="small" disabled={busy} onClick={() => open("edit", item)}>수정</Button>
-                                {(admin || item.group_role !== "LEADER") && <Button size="small" disabled={busy} onClick={() => open("reset", item)}>비번 초기화</Button>}
+                                <Button size="small" aria-busy={busy} disabled={busy} onClick={() => open("edit", item)}>수정</Button>
+                                {(admin || item.group_role !== "LEADER") && <Button size="small" aria-busy={busy} disabled={busy} onClick={() => open("reset", item)}>비번 초기화</Button>}
                                 {item.group_role === "MEMBER" && (
-                                  <Button size="small" color={item.status === "ACTIVE" ? "error" : "primary"} disabled={busy} onClick={() => open("status", item)}>
+                                  <Button size="small" color={item.status === "ACTIVE" ? "error" : "primary"} aria-busy={busy} disabled={busy} onClick={() => open("status", item)}>
                                     {item.status === "ACTIVE" ? "비활성화" : "활성화"}
                                   </Button>
                                 )}
                                 {item.group_role === "MEMBER" && !item.employee_number.startsWith("d_") && (
-                                  <Button size="small" color="error" disabled={busy} onClick={() => open("delete", item)}>삭제</Button>
+                                  <Button size="small" color="error" aria-busy={busy} disabled={busy} onClick={() => open("delete", item)}>삭제</Button>
                                 )}
                               </Stack>
                             )}
@@ -534,7 +534,7 @@ export default function GroupsPage() {
               <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} gap={1} sx={{ mb: 2 }}>
                 <Typography variant="h6" fontWeight={850}>추가 꼬막 구매 내역</Typography>
                 {admin && !closed && (
-                  <Button size="small" variant="contained" disabled={busy || !leader || leader.status !== "ACTIVE"} onClick={() => open("direct")}>
+                  <Button size="small" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason="활성 상태인 단체장을 선택해 주세요." disabled={busy || !leader || leader.status !== "ACTIVE"} onClick={() => open("direct")}>
                     추가 꼬막 직접 지급
                   </Button>
                 )}
@@ -560,7 +560,7 @@ export default function GroupsPage() {
                         <TableCell>{item.payment_reference || "—"}</TableCell>
                         <TableCell>
                           {admin && item.status === "PENDING" && (
-                            <Button size="small" variant="contained" disabled={busy} onClick={() => open("decision", item)}>결제 확인·처리</Button>
+                            <Button size="small" variant="contained" aria-busy={busy} disabled={busy} onClick={() => open("decision", item)}>결제 확인·처리</Button>
                           )}
                         </TableCell>
                       </TableRow>
@@ -693,11 +693,12 @@ export default function GroupsPage() {
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button disabled={busy} onClick={() => setModal(null)}>취소</Button>
+            <Button aria-busy={busy} disabled={busy} onClick={() => setModal(null)}>취소</Button>
             <Button
               type="submit"
               variant="contained"
               color={modal?.type === "close" ? "error" : "primary"}
+              aria-busy={Boolean(busy)} data-disabled-reason={modal?.type === 'create' ? (groupCheckStatus === 'checking' ? '그룹명 중복 여부를 확인하고 있습니다.' : '이미 등록된 그룹명입니다.') : form.group_name?.trim() !== detail?.group?.name?.trim() ? '해지할 그룹명을 정확히 입력해 주세요.' : '해지 사유를 입력해 주세요.'}
               disabled={busy || (modal?.type === "create" && ["checking", "duplicate"].includes(groupCheckStatus)) || (modal?.type === "close" && (form.group_name?.trim() !== detail.group.name.trim() || !form.reason?.trim()))}
             >
               {busy ? "처리 중…" : modal?.type === "close" ? "즉시 종료" : "확인"}

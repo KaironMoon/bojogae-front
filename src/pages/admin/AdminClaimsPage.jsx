@@ -481,7 +481,7 @@ export default function AdminClaimsPage() {
                       size="small"
                       variant="outlined"
                       startIcon={downloadingKey === `req:${item.id}` ? <CircularProgress size={14} /> : <DownloadRoundedIcon />}
-                      disabled={Boolean(downloadingKey)}
+                      data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(downloadingKey)}
                       onClick={() => handleDownloadDocument(item.id)}
                     >
                       전송용 PDF
@@ -567,7 +567,7 @@ export default function AdminClaimsPage() {
                           size="small"
                           variant="outlined"
                           startIcon={downloadingKey === `req:${item.id}` ? <CircularProgress size={14} /> : <DownloadRoundedIcon />}
-                          disabled={Boolean(downloadingKey)}
+                          data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(downloadingKey)}
                           onClick={() => handleDownloadDocument(item.id)}
                         >
                           전송용 PDF
@@ -667,7 +667,7 @@ export default function AdminClaimsPage() {
                                 ? <CircularProgress size={14} />
                                 : <DownloadRoundedIcon />
                             }
-                            disabled={Boolean(downloadingKey)}
+                            data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(downloadingKey)}
                             onClick={() => handleDownloadDelivery(detail.id, delivery)}
                           >
                             전송용 PDF 다운로드
@@ -772,7 +772,7 @@ export default function AdminClaimsPage() {
                   ? <CircularProgress size={14} color="inherit" />
                   : <DownloadRoundedIcon />
               }
-              disabled={Boolean(downloadingKey)}
+              data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(downloadingKey)}
               onClick={() => handleDownloadDocument(detail.id)}
             >
               {detail.deliveries.length > 1 ? "전체 전송용 PDF (ZIP)" : "전송용 PDF 다운로드"}

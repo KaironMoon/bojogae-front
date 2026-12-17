@@ -16,7 +16,7 @@ export default function InquiryReference({ vm }) {
           className="text-slate-400 hover:text-white"
           aria-label="닫기"
           onClick={vm.close}
-          disabled={vm.busy}
+          aria-busy={vm.busy} disabled={vm.busy}
         >
           <Icon name="x" className="w-5 h-5" />
         </button>
@@ -143,14 +143,14 @@ export default function InquiryReference({ vm }) {
               className="px-4 py-2.5 rounded-xl border border-[#d1d6db] font-bold text-[#4e5968]"
               aria-label="닫기"
               onClick={vm.close}
-              disabled={vm.busy}
+              aria-busy={vm.busy} disabled={vm.busy}
             >
               닫기
             </button>
             <button
               type="submit"
               className="ns-hero-cta px-5 py-2.5 rounded-xl text-white font-black"
-              disabled={vm.busy}
+              aria-busy={vm.busy} disabled={vm.busy}
             >
               단체 문의 접수하기
             </button>

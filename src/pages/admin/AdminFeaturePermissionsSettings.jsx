@@ -195,7 +195,7 @@ export default function AdminFeaturePermissionsSettings() {
             size="small"
             variant="outlined"
             startIcon={<RefreshRoundedIcon />}
-            disabled={loading || Boolean(busyKey)}
+            data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={loading || Boolean(busyKey)}
             onClick={load}
             sx={{ alignSelf: { xs: "flex-start", sm: "center" }, flexShrink: 0 }}
           >
@@ -320,6 +320,7 @@ export default function AdminFeaturePermissionsSettings() {
                                 size="small"
                                 color="error"
                                 aria-label={`${account.email} ${feature.label} 권한 제거`}
+                                data-disabled-reason={account.is_root ? '최상위 관리자 권한은 변경할 수 없습니다.' : busyKey ? '다른 권한 변경을 처리하고 있습니다.' : '권한 설정에 필요한 서버 데이터가 준비되지 않았습니다.'}
                                 disabled={account.is_root || Boolean(busyKey) || !data?.schema_ready}
                                 onClick={() => setRevokeTarget({
                                   featureKey: feature.key,
@@ -370,7 +371,7 @@ export default function AdminFeaturePermissionsSettings() {
                         ))}
                       </TextField>
                     )}
-                    <TextField
+                    <TextField data-guide-field="email"
                       size="small"
                       type="email"
                       required
@@ -396,6 +397,7 @@ export default function AdminFeaturePermissionsSettings() {
                       variant="contained"
                       size="small"
                       startIcon={<AddCircleOutlineRoundedIcon />}
+                      data-disabled-reason={granting ? '권한을 부여하고 있습니다.' : !data?.schema_ready ? '권한 설정에 필요한 서버 데이터가 준비되지 않았습니다.' : '이메일을 입력해 주세요.'} data-focus-field="email"
                       disabled={granting || !draft.email?.trim() || !data?.schema_ready}
                       sx={{ minHeight: 40, px: 2, flexShrink: 0, bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" } }}
                     >
@@ -417,8 +419,8 @@ export default function AdminFeaturePermissionsSettings() {
           </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button onClick={() => setRevokeTarget(null)} disabled={Boolean(busyKey)}>취소</Button>
-          <Button color="error" variant="contained" onClick={handleConfirmRevoke} disabled={Boolean(busyKey)}>
+          <Button onClick={() => setRevokeTarget(null)} aria-busy={Boolean(busyKey)} disabled={Boolean(busyKey)}>취소</Button>
+          <Button color="error" variant="contained" onClick={handleConfirmRevoke} aria-busy={Boolean(busyKey)} disabled={Boolean(busyKey)}>
             제거
           </Button>
         </DialogActions>

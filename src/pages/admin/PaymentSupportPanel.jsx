@@ -142,7 +142,7 @@ export default function PaymentSupportPanel({ customer, onChanged, onBusyChange 
 
         {!customer && (
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ xs: "stretch", sm: "center" }}>
-            <TextField
+            <TextField data-guide-field="userId"
               size="small"
               label="사용자 ID (탈퇴 회원 포함)"
               type="number"
@@ -151,17 +151,17 @@ export default function PaymentSupportPanel({ customer, onChanged, onBusyChange 
               onChange={(e) => changeUser(e.target.value)}
               sx={{ minWidth: { sm: 240 } }}
             />
-            <Button variant="contained" disabled={busy || !/^\d+$/.test(userId)} onClick={() => run(async () => { setSummary(null); await load(); return null; })}>
+            <Button variant="contained" aria-busy={Boolean(busy)} data-disabled-reason="사용자 ID를 숫자로 입력해 주세요." data-focus-field="userId" disabled={busy || !/^\d+$/.test(userId)} onClick={() => run(async () => { setSummary(null); await load(); return null; })}>
               결제 내역 조회
             </Button>
-            <Button variant="outlined" disabled={busy} onClick={() => run(() => paymentPost("admin/reconcile"))}>
+            <Button variant="outlined" aria-busy={busy} disabled={busy} onClick={() => run(() => paymentPost("admin/reconcile"))}>
               통보 누락·예약 복구
             </Button>
           </Stack>
         )}
 
         {customer && (
-          <Button variant="outlined" size="small" disabled={busy} sx={{ alignSelf: "flex-start" }} onClick={() => run(async () => { await load(); return null; })}>
+          <Button variant="outlined" size="small" aria-busy={busy} disabled={busy} sx={{ alignSelf: "flex-start" }} onClick={() => run(async () => { await load(); return null; })}>
             상세 내역 새로고침
           </Button>
         )}
@@ -194,7 +194,7 @@ export default function PaymentSupportPanel({ customer, onChanged, onBusyChange 
                         {order.refund_status && <Typography variant="caption" display="block">환불 {statuses[order.refund_status] || order.refund_status}</Typography>}
                       </TableCell>
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        <Button size="small" variant="outlined" color="warning" disabled={busy || !canRefund(order)} onClick={() => selectOrder(order)}>
+                        <Button size="small" variant="outlined" color="warning" aria-busy={Boolean(busy)} data-disabled-reason="현재 상태에서는 환불할 수 없는 결제입니다." disabled={busy || !canRefund(order)} onClick={() => selectOrder(order)}>
                           환불 처리
                         </Button>
                       </TableCell>
@@ -220,6 +220,7 @@ export default function PaymentSupportPanel({ customer, onChanged, onBusyChange 
                         <Button
                           size="small"
                           variant={job.status === "REVIEW" ? "contained" : "outlined"}
+                          aria-busy={Boolean(busy)} data-disabled-reason="검토 대기 중인 요청만 처리할 수 있습니다."
                           disabled={busy || job.status !== "REVIEW"}
                           onClick={() => {
                             setReviewJobId(job.id);
@@ -242,7 +243,7 @@ export default function PaymentSupportPanel({ customer, onChanged, onBusyChange 
         <Paper variant="outlined" sx={{ p: 2, borderRadius: 2.5, bgcolor: "#F8FAFC" }}>
           <Stack spacing={1.5}>
             <Typography variant="subtitle2" fontWeight={800}>처리 실행</Typography>
-            <TextField
+            <TextField data-guide-field="reason"
               size="small"
               label="고객 요청·처리 사유"
               value={reason}
@@ -258,11 +259,12 @@ export default function PaymentSupportPanel({ customer, onChanged, onBusyChange 
               </Alert>
             )}
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Button variant="outlined" color="warning" disabled={busy || !/^\d+$/.test(userId) || !reason.trim()} onClick={terminateSubscription}>
+              <Button variant="outlined" color="warning" aria-busy={Boolean(busy)} data-disabled-reason={!/^\d+$/.test(userId) ? '사용자 ID를 숫자로 입력해 주세요.' : '처리 사유를 입력해 주세요.'} data-focus-field={!/^\d+$/.test(userId)?'userId':'reason'} disabled={busy || !/^\d+$/.test(userId) || !reason.trim()} onClick={terminateSubscription}>
                 고객 요청으로 즉시 구독 종료
               </Button>
               <Button
                 variant="contained"
+                aria-busy={Boolean(busy)} data-disabled-reason={selectedReview?.status !== 'REVIEW' ? '검토 대기 중인 요청만 처리할 수 있습니다.' : '처리 사유를 입력해 주세요.'} data-focus-field="reason"
                 disabled={busy || selectedReview?.status !== "REVIEW" || !reason.trim()}
                 onClick={() => {
                   if (window.confirm("환불 여부와 금액 검토를 완료하고, 필요한 환불의 완료를 확인했습니까? 검토 결과는 처리 사유에 기록해 주세요.")) {

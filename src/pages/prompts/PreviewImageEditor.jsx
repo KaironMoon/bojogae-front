@@ -56,7 +56,7 @@ export default function PreviewImageEditor({
         sx={{ p: 2, border: "2px dashed", borderColor: dragging ? "primary.main" : "divider", bgcolor: dragging ? "action.hover" : "grey.50", borderRadius: 2, opacity: disabled ? 0.6 : 1 }}>
         <Stack spacing={1.5} alignItems="center">
           <Typography color="text.secondary">이미지를 여기에 드래그앤드롭하거나 파일을 선택해 주세요.</Typography>
-          <Button component="label" variant="outlined" disabled={disabled || slides.length >= MAX_PREVIEW_IMAGES}>이미지 추가
+          <Button component="label" variant="outlined" data-disabled-reason={disabled ? '편집 작업을 처리 중입니다.' : '미리보기 이미지는 최대 ' + MAX_PREVIEW_IMAGES + '개까지 등록할 수 있습니다.'} disabled={disabled || slides.length >= MAX_PREVIEW_IMAGES}>이미지 추가
             <input hidden multiple type="file" accept="image/png,image/jpeg,image/webp" disabled={disabled || slides.length >= MAX_PREVIEW_IMAGES}
               onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }} />
           </Button>

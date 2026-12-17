@@ -41,7 +41,7 @@ export default function CardReference({ item, vm }) {
               title="즐겨찾기 등록/해제"
               className={`w-8 h-8 rounded-xl border ${item.fav ? "bg-[#fffbeb] border-[#fde68a] text-amber-500" : "border-[#e6eaee] text-slate-300 hover:text-amber-400"} flex items-center justify-center shrink-0 transition-colors`}
               onClick={vm.toggle}
-              disabled={vm.disabled}
+              data-disabled-reason="보험사별 즐겨찾기 설정을 불러오거나 저장하는 동안에는 변경할 수 없습니다." disabled={vm.disabled}
               aria-label={item.name + " 즐겨찾기"}
               aria-pressed={item.fav}
             >
@@ -56,6 +56,7 @@ export default function CardReference({ item, vm }) {
             <button
               className="flex items-center justify-between px-1.5 py-1 rounded-lg hover:bg-white cursor-pointer group transition-colors text-left w-full"
               onClick={() => vm.copy(item.callCenter)}
+              data-disabled-reason="등록된 번호가 없습니다."
               disabled={!item.callCenter || item.callCenter === "미확인"}
               type="button"
             >
@@ -73,6 +74,7 @@ export default function CardReference({ item, vm }) {
             <button
               className="flex items-center justify-between px-1.5 py-1 rounded-lg hover:bg-white cursor-pointer group transition-colors text-left w-full"
               onClick={() => vm.copy(incall)}
+              data-disabled-reason="등록된 번호가 없습니다."
               disabled={!incall || incall === "미확인"}
               type="button"
             >
@@ -94,6 +96,7 @@ export default function CardReference({ item, vm }) {
             <button
               className="flex items-center justify-between px-1.5 py-1 rounded-lg hover:bg-white cursor-pointer group transition-colors text-left w-full"
               onClick={() => vm.copy(item.agentDesk)}
+              data-disabled-reason="등록된 번호가 없습니다."
               disabled={!item.agentDesk || item.agentDesk === "미확인"}
               type="button"
             >
@@ -112,6 +115,7 @@ export default function CardReference({ item, vm }) {
             <button
               className="flex items-center justify-between px-1.5 py-1 rounded-lg hover:bg-white cursor-pointer group transition-colors text-left w-full"
               onClick={() => vm.copy(item.claimFax)}
+              data-disabled-reason="등록된 번호가 없습니다."
               disabled={!item.claimFax || item.claimFax === "미확인"}
               type="button"
             >

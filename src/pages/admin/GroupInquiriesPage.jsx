@@ -107,7 +107,7 @@ export default function GroupInquiriesPage() {
         title="단체 문의 관리"
         description="랜딩페이지에서 접수된 단체 도입 문의를 확인하고 연락·처리 상태를 관리합니다."
         actions={(
-          <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} onClick={load} disabled={loading}>
+          <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} onClick={load} aria-busy={loading} disabled={loading}>
             새로고침
           </Button>
         )}
@@ -272,8 +272,8 @@ export default function GroupInquiriesPage() {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button onClick={() => setSelected(null)} disabled={saving}>취소</Button>
-          <Button variant="contained" onClick={save} disabled={saving}>{saving ? "저장 중..." : "저장"}</Button>
+          <Button onClick={() => setSelected(null)} aria-busy={saving} disabled={saving}>취소</Button>
+          <Button variant="contained" onClick={save} aria-busy={saving} disabled={saving}>{saving ? "저장 중..." : "저장"}</Button>
         </DialogActions>
       </Dialog>
     </AdminPageContainer>

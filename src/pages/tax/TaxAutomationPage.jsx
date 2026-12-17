@@ -439,7 +439,7 @@ export default function TaxAutomationPage() {
             </Typography>
             <Grid container spacing={2} alignItems="center">
               <Grid item xs={12} md={5}>
-                <Button variant="outlined" component="label" fullWidth startIcon={<PictureAsPdfOutlinedIcon />}>
+                <Button variant="outlined" component="label" data-guide-field="upload" fullWidth startIcon={<PictureAsPdfOutlinedIcon />}>
                   {whFile ? whFile.name : "원천징수영수증 PDF 선택"}
                   <input hidden type="file" accept=".pdf" onChange={(e) => setWhFile(e.target.files?.[0] || null)} />
                 </Button>
@@ -459,6 +459,7 @@ export default function TaxAutomationPage() {
                 <Button
                   fullWidth
                   variant="contained"
+                  aria-busy={Boolean(busy)} data-disabled-reason="파일을 먼저 선택해 주세요." data-focus-field="upload"
                   disabled={!whFile || busy}
                   onClick={handleUploadWithholdingPdf}
                   sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" } }}
@@ -512,7 +513,7 @@ export default function TaxAutomationPage() {
                 />
               </Grid>
               <Grid item xs={12} sm={2}>
-                <Button fullWidth variant="outlined" onClick={handleCreateManualWh} disabled={busy} sx={{ height: 40 }}>
+                <Button fullWidth variant="outlined" onClick={handleCreateManualWh} aria-busy={busy} disabled={busy} sx={{ height: 40 }}>
                   추가
                 </Button>
               </Grid>
@@ -679,7 +680,7 @@ export default function TaxAutomationPage() {
                 <Button
                   fullWidth
                   variant="contained"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   onClick={handleCreateProfile}
                   sx={{ height: 40, bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" } }}
                 >

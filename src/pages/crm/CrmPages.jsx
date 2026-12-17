@@ -146,10 +146,10 @@ function Archive({ kind, value, onClose, onDone }) {
       </DialogContent>
       <ErrorNoticeDialog message={error} onClose={() => setError("")} />
       <DialogActions>
-        <Button onClick={onClose} disabled={busy}>
+        <Button onClick={onClose} aria-busy={busy} disabled={busy}>
           취소
         </Button>
-        <Button onClick={submit} disabled={busy}>
+        <Button onClick={submit} aria-busy={busy} disabled={busy}>
           확인
         </Button>
       </DialogActions>
@@ -162,7 +162,7 @@ function CustomerPageSize({ value, onChange, bottom = false }) {
 function BulkCustomerDelete({customers, onClose, onDone}) {
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   async function remove(){if(busy)return;setBusy(true);setError("");try{const result=await crmDeleteCustomers(customers.map(({id,version})=>({id,version})));onDone(result.count);}catch(e){setError(crmError(e));}finally{setBusy(false);}}
-  return <><Dialog open onClose={busy?undefined:onClose} fullWidth maxWidth="xs" aria-labelledby="customer-delete-title" slotProps={{paper:{className:"crm-customer-dialog customer-delete-dialog"}}}><DialogTitle id="customer-delete-title"><ContractDesignIcon name="trash" />선택 고객 삭제</DialogTitle><DialogContent><Typography>선택하신 {customers.length}명의 고객을 삭제하시겠습니까? 삭제된 고객은 목록에서 제외됩니다.</Typography><Typography variant="body2" sx={{mt:2}}>고객 정보와 상담·할 일 기록은 서버에 보존됩니다. 계약 또는 첨부파일이 연결된 고객은 먼저 연결 정보를 정리해야 합니다.</Typography></DialogContent><DialogActions><Button onClick={onClose} disabled={busy}>닫기</Button><Button variant="contained" color="error" onClick={remove} disabled={busy}>{busy?"삭제 중…":`${customers.length}명 삭제`}</Button></DialogActions></Dialog><ErrorNoticeDialog message={error} onClose={() => setError("")} /></>;
+  return <><Dialog open onClose={busy?undefined:onClose} fullWidth maxWidth="xs" aria-labelledby="customer-delete-title" slotProps={{paper:{className:"crm-customer-dialog customer-delete-dialog"}}}><DialogTitle id="customer-delete-title"><ContractDesignIcon name="trash" />선택 고객 삭제</DialogTitle><DialogContent><Typography>선택하신 {customers.length}명의 고객을 삭제하시겠습니까? 삭제된 고객은 목록에서 제외됩니다.</Typography><Typography variant="body2" sx={{mt:2}}>고객 정보와 상담·할 일 기록은 서버에 보존됩니다. 계약 또는 첨부파일이 연결된 고객은 먼저 연결 정보를 정리해야 합니다.</Typography></DialogContent><DialogActions><Button onClick={onClose} aria-busy={busy} disabled={busy}>닫기</Button><Button variant="contained" color="error" onClick={remove} aria-busy={busy} disabled={busy}>{busy?"삭제 중…":`${customers.length}명 삭제`}</Button></DialogActions></Dialog><ErrorNoticeDialog message={error} onClose={() => setError("")} /></>;
 }
 export function CustomersPage() {
   const navigate = useNavigate();
@@ -730,7 +730,7 @@ export function CustomersPage() {
                         })}
                       </div>
                       <div className="customer-category-dropdown-footer">
-                        <input
+                        <input data-guide-field="category"
                           type="text"
                           maxLength={40}
                           value={newCategoryName}
@@ -747,6 +747,7 @@ export function CustomersPage() {
                         <button
                           type="button"
                           className="customer-category-inline-save"
+                          data-disabled-reason="새 분류 이름을 입력해 주세요." data-focus-field="category"
                           disabled={addingCategory || !newCategoryName.trim()}
                           onClick={() => handleAddCategory()}
                         >
@@ -810,11 +811,11 @@ export function CustomersPage() {
             </div>
             <div className="customer-ref-batch-actions">
               {canUseGoogleContacts && (
-                <Button className="customer-google-sync" startIcon={<SyncRoundedIcon />} disabled={!selected.length || resource.loading} onClick={() => setGoogleModal({ customers: selected })}>구글 연락처 동기화</Button>
+                <Button className="customer-google-sync" startIcon={<SyncRoundedIcon />} data-disabled-reason={resource.loading ? '고객 목록을 불러오는 중입니다.' : !selected.length ? '고객을 한 명 이상 선택해 주세요.' : "고객을 한 명 이상 선택해 주세요."} disabled={!selected.length || resource.loading} onClick={() => setGoogleModal({ customers: selected })}>구글 연락처 동기화</Button>
               )}
-              <Button className="customer-batch-talk" startIcon={<ContractDesignIcon name="message" />} disabled={!selected.length || selected.some(c => c.archived) || resource.loading} onClick={() => setTalkTargets(selected)}>보조개톡 발송</Button>
-              <Button className="customer-group-register" startIcon={<ContractDesignIcon name="folder" />} disabled={!selected.length || selected.some(c => c.archived)} onClick={() => setGroupTargets(selected)}>선택 그룹 등록</Button>
-              <Button className="customer-bulk-delete" startIcon={<ContractDesignIcon name="trash" />} disabled={!selected.length || resource.loading} onClick={() => setDeleteTargets(selected)}>선택 고객 삭제</Button>
+              <Button className="customer-batch-talk" startIcon={<ContractDesignIcon name="message" />} data-disabled-reason={resource.loading ? '고객 목록을 불러오는 중입니다.' : !selected.length ? '고객을 한 명 이상 선택해 주세요.' : "보관하지 않은 고객을 선택해 주세요."} disabled={!selected.length || selected.some(c => c.archived) || resource.loading} onClick={() => setTalkTargets(selected)}>보조개톡 발송</Button>
+              <Button className="customer-group-register" startIcon={<ContractDesignIcon name="folder" />} data-disabled-reason={!selected.length ? '고객을 한 명 이상 선택해 주세요.' : '보관된 고객을 선택에서 제외해 주세요.'} disabled={!selected.length || selected.some(c => c.archived)} onClick={() => setGroupTargets(selected)}>선택 그룹 등록</Button>
+              <Button className="customer-bulk-delete" startIcon={<ContractDesignIcon name="trash" />} data-disabled-reason={resource.loading ? '고객 목록을 불러오는 중입니다.' : !selected.length ? '고객을 한 명 이상 선택해 주세요.' : "고객을 한 명 이상 선택해 주세요."} disabled={!selected.length || resource.loading} onClick={() => setDeleteTargets(selected)}>선택 고객 삭제</Button>
             </div>
             {!!selected.length && <div className="customer-selection-tray" aria-label="선택한 고객" tabIndex={0}>{selected.map(c => <button type="button" key={c.id} aria-label={`${c.name} 선택 해제`} onClick={() => selectCustomers(activeIds.filter(id => id !== c.id))}>{c.name} ×</button>)}</div>}
           </div>
@@ -1116,7 +1117,7 @@ function TaskCard({ task: t, onEdit, onAction, actingId, customerLocation }) {
             size="small"
             variant="outlined"
             color="error"
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
             onClick={() => onAction(t, "CANCEL")}
           >
             {busy ? "처리 중…" : t.kind === "VISIT" ? "약속 취소" : "일정 취소"}
@@ -1126,7 +1127,7 @@ function TaskCard({ task: t, onEdit, onAction, actingId, customerLocation }) {
           <Button
             size="small"
             variant="outlined"
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
             onClick={() => onAction(t, "PENDING")}
           >
             {busy ? "처리 중…" : "다시 예정으로"}
@@ -1137,7 +1138,7 @@ function TaskCard({ task: t, onEdit, onAction, actingId, customerLocation }) {
             size="small"
             variant="outlined"
             color="error"
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
             onClick={() => setConfirmDelete(true)}
           >
             {t.kind === "VISIT" ? "약속 삭제" : "일정 삭제"}
@@ -1148,7 +1149,7 @@ function TaskCard({ task: t, onEdit, onAction, actingId, customerLocation }) {
               size="small"
               variant="contained"
               color="error"
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               onClick={() => {
                 setConfirmDelete(false);
                 onAction(t, "ARCHIVE");
@@ -1159,7 +1160,7 @@ function TaskCard({ task: t, onEdit, onAction, actingId, customerLocation }) {
             <Button
               size="small"
               variant="text"
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               onClick={() => setConfirmDelete(false)}
             >
               취소
@@ -1480,6 +1481,7 @@ export function CustomerDetailPage() {
               )}
               <BojogaeTalkButton
                 size="small"
+                data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다."
                 disabled={c.archived}
                 onClick={() => setTalkOpen(true)}
               >
@@ -1487,6 +1489,7 @@ export function CustomerDetailPage() {
               </BojogaeTalkButton>
               <Directions location={c.location} />
               <Button
+                data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다."
                 disabled={c.archived}
                 startIcon={<ContractDesignIcon name="message_plus" />}
                 onClick={() => setEditor("consultation")}
@@ -1494,6 +1497,7 @@ export function CustomerDetailPage() {
                 상담 기록 등록
               </Button>
               <Button
+                data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다."
                 disabled={c.archived}
                 startIcon={<ContractDesignIcon name="calendar" />}
                 onClick={() => {
@@ -1504,6 +1508,7 @@ export function CustomerDetailPage() {
                 업무·방문 등록
               </Button>
               <Button
+                data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다."
                 disabled={c.archived}
                 startIcon={<ContractDesignIcon name="folder_plus" />}
                 onClick={() => setEditor("contract")}
@@ -1513,6 +1518,7 @@ export function CustomerDetailPage() {
               <Button
                 component={Link}
                 to={`/proposals?customerId=${c.id}`}
+                data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다."
                 disabled={c.archived}
                 className="crm-customer-ai-action"
                 startIcon={<ContractDesignIcon name="sparkles" />}
@@ -1554,6 +1560,7 @@ export function CustomerDetailPage() {
                     <Button
                       size="small"
                       variant="outlined"
+                      data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다."
                       disabled={c.archived}
                       startIcon={<ContractDesignIcon name="folder_plus" />}
                       onClick={() => setEditor("contract")}
@@ -2194,8 +2201,8 @@ function ContractDeleteDialog({ contracts, onClose, onDone }) {
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose} disabled={busy}>취소</Button>
-          <Button onClick={remove} variant="contained" color="error" disabled={busy || loading}>
+          <Button onClick={onClose} aria-busy={busy} disabled={busy}>취소</Button>
+          <Button onClick={remove} variant="contained" color="error" data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading}>
             {busy ? "삭제 중…" : `${contracts.length}건 영구 삭제`}
           </Button>
         </DialogActions>
@@ -2235,8 +2242,8 @@ function ContractBatchDialog({ action, contracts, reminder, onClose, onDone }) {
       </Box>
     </DialogContent>
     <DialogActions>
-      <Button onClick={onClose} disabled={busy}>취소</Button>
-      <Button onClick={submit} variant="contained" color={archive ? "error" : "primary"} disabled={busy}>
+      <Button onClick={onClose} aria-busy={busy} disabled={busy}>취소</Button>
+      <Button onClick={submit} variant="contained" color={archive ? "error" : "primary"} aria-busy={busy} disabled={busy}>
         {archive ? "보관하기" : "일정 등록하기"}
       </Button>
     </DialogActions>
@@ -2404,13 +2411,13 @@ export function ContractsPage() {
           <span className="crm-contract-batch-count">선택 {selected.length}건</span>
         </div>
         <div>
-          <Button variant="outlined" size="small" className="crm-contract-batch-schedule" disabled={!selected.length || hasArchivedSelected}
+          <Button variant="outlined" size="small" className="crm-contract-batch-schedule" data-disabled-reason={!selected.length ? '계약을 한 건 이상 선택해 주세요.' : '보관된 계약을 선택에서 제외해 주세요.'} disabled={!selected.length || hasArchivedSelected}
             startIcon={<ContractDesignIcon name="calendar" />} onClick={() => setBatch({ action: "schedule", contracts: selected, reminder })}>선택 계약 [할 일·방문 일정]에 알림 등록</Button>
-          <Button variant="outlined" size="small" className="crm-contract-batch-talk" disabled={!selected.length || hasArchivedSelected}
+          <Button variant="outlined" size="small" className="crm-contract-batch-talk" data-disabled-reason={!selected.length ? '계약을 한 건 이상 선택해 주세요.' : '보관된 계약을 선택에서 제외해 주세요.'} disabled={!selected.length || hasArchivedSelected}
             startIcon={<ContractDesignIcon name="message" />} onClick={() => setTalkBatch({ contracts: selected, reminder })}>보조개톡 안부·종료안내 발송</Button>
-          <Button variant="outlined" size="small" className="crm-contract-batch-archive" disabled={!selected.length || hasArchivedSelected}
+          <Button variant="outlined" size="small" className="crm-contract-batch-archive" data-disabled-reason={!selected.length ? '계약을 한 건 이상 선택해 주세요.' : '보관된 계약을 선택에서 제외해 주세요.'} disabled={!selected.length || hasArchivedSelected}
             startIcon={<ContractDesignIcon name="archive" />} onClick={() => setBatch({ action: "archive", contracts: selected })}>선택 계약 보관</Button>
-          <Button variant="outlined" size="small" className="crm-contract-batch-delete" disabled={!selected.length}
+          <Button variant="outlined" size="small" className="crm-contract-batch-delete" data-disabled-reason={'계약을 한 건 이상 선택해 주세요.'} disabled={!selected.length}
             startIcon={<ContractDesignIcon name="trash" />} onClick={() => setDeleteTargets(selected)}>선택 계약 삭제</Button>
         </div>
       </div>
@@ -2789,6 +2796,7 @@ export function ContractDetailPage() {
                               <Button
                                 size="small"
                                 variant="outlined"
+                                data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다."
                                 disabled={c.archived}
                                 startIcon={<ContractDesignIcon name="calendar" />}
                                 onClick={() => setEditor(`task:${p.customer_id}`)}

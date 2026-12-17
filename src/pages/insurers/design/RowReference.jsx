@@ -11,7 +11,7 @@ export default function RowReference({ item, vm }) {
         <button
           className="text-amber-500"
           onClick={vm.toggle}
-          disabled={vm.disabled}
+          data-disabled-reason="보험사별 즐겨찾기 설정을 불러오거나 저장하는 동안에는 변경할 수 없습니다." disabled={vm.disabled}
           aria-label={item.name + " 즐겨찾기"}
           aria-pressed={item.fav}
         >
@@ -49,6 +49,7 @@ export default function RowReference({ item, vm }) {
           <button
             className="cursor-pointer font-extrabold text-[#121314] hover:text-primary text-left"
             onClick={() => vm.copy(item.callCenter)}
+            data-disabled-reason="등록된 번호가 없습니다."
             disabled={!item.callCenter || item.callCenter === "미확인"}
             type="button"
           >
@@ -57,6 +58,7 @@ export default function RowReference({ item, vm }) {
           <button
             className="cursor-pointer text-[11px] font-bold text-emerald-700 text-left"
             onClick={() => vm.copy(incall)}
+            data-disabled-reason="등록된 번호가 없습니다."
             disabled={!incall || incall === "미확인"}
             type="button"
           >
@@ -65,6 +67,7 @@ export default function RowReference({ item, vm }) {
           <button
             className="cursor-pointer text-[11px] font-bold text-sub text-left"
             onClick={() => vm.copy(item.agentDesk)}
+            data-disabled-reason="등록된 번호가 없습니다."
             disabled={!item.agentDesk || item.agentDesk === "미확인"}
             type="button"
           >
@@ -77,6 +80,7 @@ export default function RowReference({ item, vm }) {
           <button
             className="cursor-pointer font-extrabold text-[#121314] hover:text-primary underline decoration-dotted text-left"
             onClick={() => vm.copy(item.claimFax)}
+            data-disabled-reason="등록된 번호가 없습니다."
             disabled={!item.claimFax || item.claimFax === "미확인"}
             type="button"
           >

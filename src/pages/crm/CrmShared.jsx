@@ -247,7 +247,7 @@ export function Editor({
               </div>
               <Typography variant="caption">{resolvedSubtitle}</Typography>
             </div>
-            <IconButton aria-label="닫기" onClick={onClose} disabled={busy}><ContractDesignIcon name="close" /></IconButton>
+            <IconButton aria-label="닫기" onClick={onClose} aria-busy={busy} disabled={busy}><ContractDesignIcon name="close" /></IconButton>
           </div> : <DialogTitle id={titleId}>{title}</DialogTitle>}
           <DialogContent>
             <Stack gap={2} pt={1}>
@@ -256,10 +256,10 @@ export function Editor({
           </DialogContent>
           <DialogActions>
             {resolvedFooterNote && <span className="crm-contract-dialog-footer-note">{resolvedFooterNote}</span>}
-            <Button className={styledModal ? "crm-dialog-cancel-btn" : undefined} disabled={busy} onClick={onClose}>
+            <Button className={styledModal ? "crm-dialog-cancel-btn" : undefined} aria-busy={busy} disabled={busy} onClick={onClose}>
               취소
             </Button>
-            <Button className={styledModal ? "crm-dialog-submit-btn" : undefined} variant="contained" disabled={busy} type="submit">
+            <Button className={styledModal ? "crm-dialog-submit-btn" : undefined} variant="contained" aria-busy={busy} disabled={busy} type="submit">
               {busy ? "저장 중…" : submitLabel}
             </Button>
           </DialogActions>
@@ -363,7 +363,7 @@ export function CustomerPicker({
     <Stack gap={1} className="crm-customer-picker">
       <Stack direction="row" gap={1}>
         <Field id={searchId} label={compact ? undefined : `${label} 검색`} inputProps={{ "aria-label": `${label} 검색` }} placeholder={compact ? `${label} 검색` : undefined} disabled={disabled} value={query} onChange={setQuery} />
-        <Button onClick={search} disabled={disabled} sx={{ minWidth: 90 }}>
+        <Button onClick={search} aria-busy={Boolean(disabled)} disabled={disabled} sx={{ minWidth: 90 }}>
           검색
         </Button>
       </Stack>
@@ -476,7 +476,7 @@ export function Attachments({ customerId, contractId, disabled = false }) {
           variant="outlined"
           size="small"
           className="crm-attachments-upload-btn"
-          disabled={disabled || busy}
+          aria-busy={Boolean(disabled || busy)} disabled={disabled || busy}
           startIcon={<ContractDesignIcon name="upload" />}
         >
           파일 첨부
@@ -508,7 +508,7 @@ export function Attachments({ customerId, contractId, disabled = false }) {
               <Button
                 size="small"
                 className="crm-attachment-archive-btn"
-                disabled={disabled || busy}
+                aria-busy={Boolean(disabled || busy)} disabled={disabled || busy}
                 color="inherit"
                 onClick={() => setRemove(r)}
               >
@@ -530,7 +530,7 @@ export function Attachments({ customerId, contractId, disabled = false }) {
         <DialogContent>{remove?.filename}</DialogContent>
         <DialogActions>
           <Button onClick={() => setRemove(null)}>취소</Button>
-          <Button disabled={busy} onClick={archive}>
+          <Button aria-busy={busy} disabled={busy} onClick={archive}>
             보관
           </Button>
         </DialogActions>
@@ -625,7 +625,7 @@ export function Directions({
         variant={variant}
         className={className}
         title={title}
-        disabled={!valid && !location?.address?.trim()}
+        data-disabled-reason="위치 좌표나 주소를 먼저 입력해 주세요." disabled={!valid && !location?.address?.trim()}
         onClick={() => setOpen(true)}
       >
         {label}
@@ -674,7 +674,7 @@ export function Directions({
               <>
                 <Button
                   variant="contained"
-                  disabled={!mobile && !webLink}
+                  data-disabled-reason="현재 기기에서 열 수 있는 지도 링크가 없습니다." disabled={!mobile && !webLink}
                   href={
                     mobile ? (android ? links.android : links.app) : webLink
                   }

@@ -18,7 +18,7 @@ export default function HistoryReference({ vm }) {
             type="button"
             className="ns-hero-cta px-2.5 py-1.5 rounded-full text-white text-[11px] font-black flex items-center gap-1"
             onClick={vm.create}
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
           >
             <Icon name="plus-circle" className="w-3.5 h-3.5" />
             <span>새 청구서</span>
@@ -53,7 +53,7 @@ export default function HistoryReference({ vm }) {
                 type="button"
                 className="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium css-1t2wubw px-4 py-2.5 rounded-xl border border-[#d1d6db] hover:border-primary hover:bg-primary-soft/50 text-xs font-extrabold text-[#121314] flex items-center gap-1.5 transition-all"
                 onClick={vm.refresh}
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
               >
                 <Icon name="refresh-cw" className="w-3.5 h-3.5 text-primary" />
                 <span>새로고침</span>
@@ -62,7 +62,7 @@ export default function HistoryReference({ vm }) {
                 type="button"
                 className="ns-hero-cta px-4 py-2.5 rounded-xl text-white text-xs font-black flex items-center gap-1.5"
                 onClick={vm.create}
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
               >
                 <Icon name="plus-circle" className="w-4 h-4" />
                 <span>+ 새 보험금 청구서 만들기</span>

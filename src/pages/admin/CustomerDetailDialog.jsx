@@ -455,7 +455,7 @@ export default function CustomerDetailDialog({
         <IconButton
           aria-label="설계사 상세 닫기"
           className="admin-user-dialog-close"
-          disabled={working}
+          aria-busy={working} disabled={working}
           onClick={onClose}
         >
           <CloseRoundedIcon fontSize="small" />
@@ -987,12 +987,12 @@ export default function CustomerDetailDialog({
       <DialogActions className="admin-user-dialog-footer">
         <div className="admin-user-footer-group">
           {onGrantPoints && (
-            <Button disabled={working || !resolvedUser} variant="outlined" onClick={() => onGrantPoints(resolvedUser)}>
+            <Button data-disabled-reason={working ? '회원 정보를 처리 중입니다.' : '회원 정보를 찾지 못했습니다. 목록을 새로고침해 주세요.'} disabled={working || !resolvedUser} variant="outlined" onClick={() => onGrantPoints(resolvedUser)}>
               꼬막 지급·회수
             </Button>
           )}
           {canViewBilling && onManualSubscription && canManageManualSubscription(resolvedUser) && (
-            <Button disabled={working || !resolvedUser} variant="outlined" onClick={() => onManualSubscription(resolvedUser)}>
+            <Button data-disabled-reason={working ? '회원 정보를 처리 중입니다.' : '회원 정보를 찾지 못했습니다. 목록을 새로고침해 주세요.'} disabled={working || !resolvedUser} variant="outlined" onClick={() => onManualSubscription(resolvedUser)}>
               {resolvedUser?.manual_subscription_id ? "수동 구독 관리" : "수동 구독 적용"}
             </Button>
           )}
@@ -1000,7 +1000,7 @@ export default function CustomerDetailDialog({
         <div className="admin-user-footer-group">
           {onImpersonate && (
             <Button
-              disabled={working || resolvedUser?.role !== "USER" || resolvedUser?.status !== "ACTIVE"}
+              data-disabled-reason={working ? '회원 정보를 처리 중입니다.' : !resolvedUser ? '회원 정보를 찾지 못했습니다.' : resolvedUser.role !== 'USER' ? '일반 회원에게만 사용할 수 있습니다.' : '활성 상태인 회원에게만 사용할 수 있습니다.'} disabled={working || resolvedUser?.role !== "USER" || resolvedUser?.status !== "ACTIVE"}
               variant="contained"
               className="admin-user-btn-primary"
               onClick={() => onImpersonate(resolvedUser)}
@@ -1008,7 +1008,7 @@ export default function CustomerDetailDialog({
               설계사로 접속 (Impersonate)
             </Button>
           )}
-          <Button disabled={working} variant="outlined" onClick={onClose}>
+          <Button aria-busy={working} disabled={working} variant="outlined" onClick={onClose}>
             닫기
           </Button>
         </div>

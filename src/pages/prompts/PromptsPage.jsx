@@ -981,7 +981,7 @@ function PromptsPage() {
                           variant="contained"
                           startIcon={<RestoreRoundedIcon />}
                           onClick={handleRecoverPrompt}
-                          disabled={working}
+                          aria-busy={working} disabled={working}
                         >
                           프롬프트 복구
                         </Button>
@@ -993,7 +993,7 @@ function PromptsPage() {
                               variant="outlined"
                               startIcon={<DeleteOutlineRoundedIcon />}
                               onClick={() => setConfirmAction({ type: "delete-prompt" })}
-                              disabled={working}
+                              aria-busy={working} disabled={working}
                             >
                               삭제
                             </Button>
@@ -1002,6 +1002,7 @@ function PromptsPage() {
                             variant="contained"
                             startIcon={<SaveRoundedIcon />}
                             onClick={savePrompt}
+                            aria-busy={Boolean(working)} data-disabled-reason="변경된 내용이 없습니다."
                             disabled={working || !isDirty}
                           >
                             저장
@@ -1057,7 +1058,7 @@ function PromptsPage() {
                               <Button
                                 size="small"
                                 variant="outlined"
-                                disabled={working}
+                                aria-busy={working} disabled={working}
                                 onClick={() => {
                                   setReportFolderError("");
                                   setReportFolderInput(selectedPrompt.report_folder || "");
@@ -1125,6 +1126,7 @@ function PromptsPage() {
                                 variant="outlined"
                                 startIcon={<AddRoundedIcon />}
                                 onClick={() => setCategoryPickerOpen(true)}
+                                aria-busy={Boolean(working)} data-disabled-reason="삭제된 프롬프트에서는 사용할 수 없습니다."
                                 disabled={selectedPrompt?.is_deleted || working}
                                 sx={{ ml: { sm: "auto" } }}
                               >
@@ -1396,7 +1398,7 @@ function PromptsPage() {
                       <span>
                         <IconButton
                           onClick={() => handleRecoverVersion(version)}
-                          disabled={working}
+                          aria-busy={working} disabled={working}
                           aria-label={`버전 ${version.version_no} 삭제 취소`}
                         >
                           <RestoreRoundedIcon />
@@ -1405,7 +1407,7 @@ function PromptsPage() {
                     </Tooltip>
                   ) : (
                     <>
-                      <Button size="small" disabled={working || selectedPrompt?.is_deleted}
+                      <Button size="small" aria-busy={Boolean(working)} data-disabled-reason="삭제된 프롬프트에서는 사용할 수 없습니다." disabled={working || selectedPrompt?.is_deleted}
                         onClick={() => {
                           setPublicationError("");
                           setPublication({
@@ -1423,6 +1425,7 @@ function PromptsPage() {
                           <span>
                             <IconButton
                               onClick={() => setConfirmAction({ type: "restore-version", version })}
+                              aria-busy={Boolean(working)} data-disabled-reason="삭제된 프롬프트에서는 사용할 수 없습니다."
                               disabled={working || selectedPrompt?.is_deleted}
                               aria-label={`버전 ${version.version_no} 복원`}
                             >
@@ -1436,7 +1439,7 @@ function PromptsPage() {
                           <IconButton
                             color="error"
                             onClick={() => setConfirmAction({ type: "delete-version", version })}
-                            disabled={working || version.is_current || version.is_published}
+                            data-disabled-reason={working ? '버전을 변경하고 있습니다.' : version.is_current ? '현재 사용 중인 버전입니다.' : '게시된 버전은 변경할 수 없습니다.'} disabled={working || version.is_current || version.is_published}
                             aria-label={`버전 ${version.version_no} 삭제`}
                           >
                             <DeleteOutlineRoundedIcon />
@@ -1629,6 +1632,7 @@ function PromptsPage() {
         <DialogActions sx={{ px: 2, py: 1.5 }}>
           <Button
             color="inherit"
+            data-disabled-reason="카테고리를 한 개 이상 선택해 주세요."
             disabled={!draft.category_ids.length}
             onClick={() => setDraft((current) => ({ ...current, category_ids: [] }))}
           >
@@ -1658,8 +1662,8 @@ function PromptsPage() {
           />
         </DialogContent>
         <DialogActions>
-          <Button disabled={working} onClick={() => setReportFolderInput(null)}>취소</Button>
-          <Button variant="contained" disabled={working} onClick={saveReportMapping}>저장</Button>
+          <Button aria-busy={working} disabled={working} onClick={() => setReportFolderInput(null)}>취소</Button>
+          <Button variant="contained" aria-busy={working} disabled={working} onClick={saveReportMapping}>저장</Button>
         </DialogActions>
       </Dialog>
 
@@ -1687,8 +1691,8 @@ function PromptsPage() {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button disabled={working} onClick={() => setPublication(null)}>취소</Button>
-          <Button disabled={working} variant="contained" onClick={applyPublication}>적용</Button>
+          <Button aria-busy={working} disabled={working} onClick={() => setPublication(null)}>취소</Button>
+          <Button aria-busy={working} disabled={working} variant="contained" onClick={applyPublication}>적용</Button>
         </DialogActions>
       </Dialog>
 

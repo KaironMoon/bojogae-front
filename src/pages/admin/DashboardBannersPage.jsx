@@ -262,7 +262,7 @@ export default function DashboardBannersPage() {
           <DialogContent dividers>
             <Stack spacing={2}>
               {error && <Alert severity="error">{error}</Alert>}
-              <TextField required size="small" label="제목" value={draft.title} inputProps={{ maxLength: 150 }} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+              <TextField data-guide-field="title" required size="small" label="제목" value={draft.title} inputProps={{ maxLength: 150 }} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
               <TextField size="small" label="설명" value={draft.description} inputProps={{ maxLength: 500 }} multiline minRows={2} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
               <TextField size="small" label="연결 주소" placeholder="https://" value={draft.linkUrl} inputProps={{ maxLength: 1000 }} onChange={(e) => setDraft({ ...draft, linkUrl: e.target.value })} />
               <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr 140px" }, gap: 1.5 }}>
@@ -282,7 +282,7 @@ export default function DashboardBannersPage() {
                         sx={{ width: "100%", height: 120, objectFit: "cover", borderRadius: 1.5, bgcolor: "#F1F5F9" }}
                       />
                     )}
-                    <Button component="label" size="small" variant="outlined" startIcon={<AddPhotoAlternateRoundedIcon />} sx={{ alignSelf: "flex-start" }}>
+                    <Button component="label" data-guide-field="upload" size="small" variant="outlined" startIcon={<AddPhotoAlternateRoundedIcon />} sx={{ alignSelf: "flex-start" }}>
                       {draft.image ? draft.image.name : editingId ? "데스크톱 이미지 변경" : "데스크톱 이미지 선택"}
                       <input hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setDraft({ ...draft, image: e.target.files?.[0] || null })} />
                     </Button>
@@ -312,8 +312,8 @@ export default function DashboardBannersPage() {
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button onClick={reset} disabled={working}>취소</Button>
-            <Button type="submit" variant="contained" disabled={working || !draft.title.trim() || (!editingId && !draft.image)}>
+            <Button onClick={reset} aria-busy={working} disabled={working}>취소</Button>
+            <Button type="submit" variant="contained" aria-busy={Boolean(working)} data-disabled-reason={!draft.title.trim() ? '배너 제목을 입력해 주세요.' : '배너 이미지를 선택해 주세요.'} data-focus-field={!draft.title.trim()?'title':'upload'} disabled={working || !draft.title.trim() || (!editingId && !draft.image)}>
               {working ? "저장 중…" : "저장"}
             </Button>
           </DialogActions>

@@ -307,7 +307,7 @@ export default function InsurerOccupationSearchDialog({
                     alignItems: "center",
                   }}
                 >
-                  <TextField
+                  <TextField data-guide-field="name"
                     fullWidth
                     size="small"
                     label="보험사 직업명 (필수)"
@@ -316,7 +316,7 @@ export default function InsurerOccupationSearchDialog({
                     onChange={(e) => setManualName(e.target.value)}
                     sx={{ bgcolor: "#fff" }}
                   />
-                  <TextField
+                  <TextField data-guide-field="code"
                     fullWidth
                     size="small"
                     label="직업 코드 (필수)"
@@ -337,6 +337,7 @@ export default function InsurerOccupationSearchDialog({
                   <Button
                     fullWidth
                     variant="contained"
+                    data-disabled-reason={!manualName.trim() ? '직업명을 입력해 주세요.' : '직업 코드를 입력해 주세요.'} data-focus-field={!manualName.trim()?'name':'code'}
                     disabled={!manualName.trim() || !manualCode.trim()}
                     onClick={handleManualApply}
                   >

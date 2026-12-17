@@ -220,7 +220,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
         <div className="customer-ai-examples">
           <button
             type="button"
-            disabled={busy || disabled}
+            aria-busy={Boolean(busy || disabled)} disabled={busy || disabled}
             onClick={() =>
               setText(
                 "고객명: 홍길동 / 19850307-1 / 010-0000-0000 / 서울 강남구 / 직업: 사무직 / 고혈압약 복용중, 2024년 대장용종 제거 / 보험 리모델링 상담 희망",
@@ -231,7 +231,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
           </button>
           <button
             type="button"
-            disabled={busy || disabled}
+            aria-busy={Boolean(busy || disabled)} disabled={busy || disabled}
             onClick={() => input.current?.click()}
           >
             🖼️ 고객 DB 이미지 첨부
@@ -262,7 +262,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
           void applyImageFile(droppedImage);
         }}
       >
-        <textarea
+        <textarea data-guide-field="text"
           id="aiCustomerPromptInput"
           rows={5}
           maxLength={10000}
@@ -283,7 +283,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
               <strong>{file.name}</strong>
               <p>{formatSize(file.size) ? `${formatSize(file.size)} · ` : ""}OCR 비전 분석 준비 완료</p>
             </div>
-            <button type="button" disabled={busy} onClick={() => setFile(null)}>
+            <button type="button" aria-busy={busy} disabled={busy} onClick={() => setFile(null)}>
               삭제 ✕
             </button>
           </div>
@@ -300,7 +300,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
             <button
               type="button"
               title="고객 DB 캡처·명함 이미지 첨부"
-              disabled={busy || disabled}
+              aria-busy={Boolean(busy || disabled)} disabled={busy || disabled}
               onClick={() => input.current?.click()}
             >
               <Icon name="image_plus" />
@@ -309,7 +309,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
             <button
               type="button"
               className="customer-ai-paste"
-              disabled={busy || disabled}
+              aria-busy={Boolean(busy || disabled)} disabled={busy || disabled}
               onClick={pasteFromClipboard}
             >
               <Icon name="clipboard" />
@@ -321,7 +321,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
                 event.target.value = "";
                 spreadsheet.onFiles(files);
               }} />
-              <button type="button" disabled={busy || disabled || spreadsheet.busy}
+              <button type="button" aria-busy={Boolean(busy || disabled || spreadsheet.busy)} disabled={busy || disabled || spreadsheet.busy}
                 onClick={() => spreadsheetInput.current?.click()}
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
@@ -336,6 +336,7 @@ export default function CustomerAiFill({ onApply, onBusy, spreadsheet, disabled 
           <button
             className="customer-ai-run"
             type="button"
+            aria-busy={Boolean(busy)} data-disabled-reason={disabled ? '고객 정보 편집이 끝난 후 다시 시도해 주세요.' : "텍스트를 입력하거나 파일을 첨부해 주세요."} data-focus-field="text"
             disabled={busy || disabled || (!text.trim() && !file)}
             onClick={extract}
           >

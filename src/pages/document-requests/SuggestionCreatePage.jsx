@@ -191,7 +191,7 @@ export default function SuggestionCreatePage() {
           <Button
             className="docreq-btn-ghost"
             startIcon={<ArrowBackRoundedIcon />}
-            disabled={working}
+            aria-busy={working} disabled={working}
             onClick={() => navigate("/document-suggestions")}
           >
             목록으로
@@ -221,7 +221,7 @@ export default function SuggestionCreatePage() {
                   type="button"
                   className="docreq-kind-tile"
                   aria-pressed={kind === item.key}
-                  disabled={working || loading || !editable}
+                  data-disabled-reason={working || loading ? '요청 정보를 처리하고 있습니다.' : '현재 처리 단계에서는 요청 내용을 수정할 수 없습니다.'} disabled={working || loading || !editable}
                   onClick={() => setKind(item.key)}
                 >
                   <strong>{item.title}</strong>
@@ -229,7 +229,7 @@ export default function SuggestionCreatePage() {
                 </button>
               ))}
             </div>
-            <TextField
+            <TextField data-guide-field="title"
               label="제목"
               placeholder="예: 간병인 사용일당 제안서 요약에 가족간병 유의사항 추가 요청"
               required
@@ -238,7 +238,7 @@ export default function SuggestionCreatePage() {
               inputProps={{ maxLength: 200 }}
               onChange={(e) => setTitle(e.target.value)}
             />
-            <TextField
+            <TextField data-guide-field="content"
               label="건의 내용"
               placeholder="필요한 보험사·상품명, 추가되었으면 하는 표/문구, 현장 상담 시 불편했던 점을 적어주세요."
               required
@@ -269,7 +269,7 @@ export default function SuggestionCreatePage() {
               <Button
                 className="docreq-btn-ghost"
                 startIcon={<DescriptionRoundedIcon />}
-                disabled={working || loading || !editable}
+                data-disabled-reason={working || loading ? '요청 정보를 처리하고 있습니다.' : '현재 처리 단계에서는 요청 내용을 수정할 수 없습니다.'} disabled={working || loading || !editable}
                 onClick={() => setPicker(true)}
               >
                 생성 보고서 선택
@@ -305,7 +305,7 @@ export default function SuggestionCreatePage() {
                   </Button>
                   <Button
                     color="error"
-                    disabled={working || loading || !editable}
+                    data-disabled-reason={working || loading ? '요청 정보를 처리하고 있습니다.' : '현재 처리 단계에서는 요청 내용을 수정할 수 없습니다.'} disabled={working || loading || !editable}
                     onClick={() => setGeneration(null)}
                   >
                     연결 해제
@@ -328,7 +328,7 @@ export default function SuggestionCreatePage() {
                 component="label"
                 className="docreq-btn-ghost"
                 startIcon={<CloudUploadRoundedIcon />}
-                disabled={working || loading || !editable}
+                data-disabled-reason={working || loading ? '요청 정보를 처리하고 있습니다.' : '현재 처리 단계에서는 요청 내용을 수정할 수 없습니다.'} disabled={working || loading || !editable}
               >
                 파일 추가
                 <input
@@ -350,7 +350,7 @@ export default function SuggestionCreatePage() {
                 </Button>
                 <Button
                   color="error"
-                  disabled={working || loading || !editable}
+                  data-disabled-reason={working || loading ? '요청 정보를 처리하고 있습니다.' : '현재 처리 단계에서는 요청 내용을 수정할 수 없습니다.'} disabled={working || loading || !editable}
                   onClick={() => setExistingFiles((current) => current.filter((item) => item.id !== file.id))}
                 >
                   제거
@@ -364,7 +364,7 @@ export default function SuggestionCreatePage() {
                 </Typography>
                 <Button
                   color="error"
-                  disabled={working || loading || !editable}
+                  data-disabled-reason={working || loading ? '요청 정보를 처리하고 있습니다.' : '현재 처리 단계에서는 요청 내용을 수정할 수 없습니다.'} disabled={working || loading || !editable}
                   onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}
                 >
                   제거
@@ -376,7 +376,7 @@ export default function SuggestionCreatePage() {
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} justifyContent="flex-end">
             <Button
               className="docreq-btn-ghost"
-              disabled={working}
+              aria-busy={working} disabled={working}
               onClick={() => navigate("/document-suggestions")}
             >
               건의 내역으로
@@ -384,6 +384,7 @@ export default function SuggestionCreatePage() {
             <Button
               type="submit"
               className="docreq-btn-primary"
+              aria-busy={Boolean(working || loading)} data-disabled-reason={!editable ? '현재 처리 단계에서는 내용을 수정할 수 없습니다.' : !title.trim() ? '제목을 입력해 주세요.' : '내용을 입력해 주세요.'} data-focus-field={!title.trim()?'title':'content'}
               disabled={working || loading || !editable || !title.trim() || !content.trim()}
             >
               {working ? "저장 중…" : editing ? "수정 저장" : "보고서 개선 건의 접수"}

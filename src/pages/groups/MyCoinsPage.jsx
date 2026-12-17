@@ -72,7 +72,7 @@ export default function MyCoinsPage() {
     {error && <Alert severity="error" className="wallet-status">{error}</Alert>}
     {exporting && <p role="status" className="wallet-status">선택한 조건의 전체 거래 내역을 내보내는 중입니다.</p>}
     <WalletReference wallet={wallet} detail={detail || emptyLedger} rows={rows}
-      pagination={<Pagination className="css-1xdhyk6 wallet-pagination" aria-label="pagination navigation" count={Math.max(1, detail?.total_pages || 1)} page={detail?.page || page} disabled={loading || !detail?.total_pages} onChange={(_, value) => setPage(value)} />}
+      pagination={<Pagination data-disabled-reason={loading ? "내역을 불러오고 있습니다." : !detail?.total_pages ? "조회된 내역이 없습니다." : undefined} className="css-1xdhyk6 wallet-pagination" aria-label="pagination navigation" count={Math.max(1, detail?.total_pages || 1)} page={detail?.page || page} disabled={loading || !detail?.total_pages} onChange={(_, value) => setPage(value)} />}
       category={category} query={query} onQuery={setQuery} onCategory={value => { setPage(1); setCategory(value); }}
       onBalance={() => setBalanceOpen(true)} onExport={exportLedger} exporting={exporting || loading || !detail?.total} />
     <Dialog open={balanceOpen} onClose={() => setBalanceOpen(false)} aria-label="잔여 꼬막 상세" maxWidth={false} slotProps={{paper:{className:'kkomak-design wallet-modal wallet-balance-modal'}}}>

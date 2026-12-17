@@ -37,6 +37,7 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
   const searchKey = JSON.stringify({ ...query, page, customer_ids: query.only_nonmembers ? ids : [] });
   const pageData = result?.key === searchKey ? result.data : null;
   const ready = !busy && !confirmDelete;
+  const groupBlockedReason = busy ? '그룹 정보를 처리하고 있습니다.' : '그룹 삭제를 확인하거나 취소한 뒤 진행해 주세요.';
   useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
@@ -93,7 +94,7 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
     <div className="customer-popup-group-editor-heading">
       <div className="group-editor-identity">
         <GroupDot color={draft.color} />
-        <input aria-label="그룹 이름" maxLength={100} value={draft.name} disabled={!ready} onChange={e => setDraft(old => ({ ...old, name: e.target.value }))} />
+        <input data-guide-field="name" aria-label="그룹 이름" maxLength={100} value={draft.name} disabled={!ready} onChange={e => setDraft(old => ({ ...old, name: e.target.value }))} />
         <span className="group-count">{memberCount}</span>
       </div>
       <div className="group-editor-actions">
@@ -101,7 +102,7 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
         {draft.id && ids.length > 1 && (
           <Button
             className="group-split"
-            disabled={!ready || dirty}
+            data-disabled-reason={!ready ? groupBlockedReason : '저장하지 않은 그룹 변경 사항이 있습니다. 먼저 저장해 주세요.'} disabled={!ready || dirty}
             title={dirty ? "변경사항을 먼저 저장한 뒤 분할할 수 있습니다." : "그룹을 일정 인원씩 나눕니다"}
             onClick={onOpenSplit}
           >
@@ -109,8 +110,8 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
             그룹 분할
           </Button>
         )}
-        {draft.id && <Button disabled={!ready} onClick={onFilter}>이 그룹만 메인 보기</Button>}
-        {draft.id && <Button className="group-delete" disabled={busy} onClick={() => confirmDelete ? onDelete() : setConfirmDelete(true)}>{confirmDelete ? "삭제 확인" : "그룹 삭제"}</Button>}
+        {draft.id && <Button data-disabled-reason={groupBlockedReason} disabled={!ready} onClick={onFilter}>이 그룹만 메인 보기</Button>}
+        {draft.id && <Button className="group-delete" aria-busy={busy} disabled={busy} onClick={() => confirmDelete ? onDelete() : setConfirmDelete(true)}>{confirmDelete ? "삭제 확인" : "그룹 삭제"}</Button>}
       </div>
     </div>
     {draft.id && ids.length > GROUP_SPLIT_RECOMMENDED && (
@@ -122,7 +123,7 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
             {dirty ? " (변경사항 저장 후 분할 가능)" : ""}
           </p>
         </div>
-        <Button disabled={!ready || dirty} onClick={onOpenSplit}>
+        <Button data-disabled-reason={!ready ? groupBlockedReason : '저장하지 않은 그룹 변경 사항이 있습니다. 먼저 저장해 주세요.'} disabled={!ready || dirty} onClick={onOpenSplit}>
           <Icon name="split" />
           {GROUP_SPLIT_RECOMMENDED.toLocaleString()}명씩 분할하기
         </Button>
@@ -132,14 +133,14 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
     <section className="group-member-box" aria-label="소속 고객">
       <div className="group-studio-controls">
         <div className="group-member-heading"><Icon name="person" /><strong>선택된 그룹 소속 고객 상자</strong><span className="group-count">{memberCount}</span></div>
-        <Button disabled={!ready || !ids.length} onClick={() => updateMembers(new Map())}>전체 비우기</Button>
+        <Button data-disabled-reason={!ready ? groupBlockedReason : "그룹에 등록된 고객이 없습니다."} disabled={!ready || !ids.length} onClick={() => updateMembers(new Map())}>전체 비우기</Button>
       </div>
       {ids.length ? <div className="customer-selection-tray" aria-label="그룹 소속 고객 목록" tabIndex={0}>
         {[...draft.members.values()].map(c => <span className="group-member-chip" key={c.id}>
           <span className="group-member-initial" aria-hidden="true">{c.name?.slice(0, 1)}</span>
           <span>{c.name}{c.archived ? " (보관)" : ""}</span>
           {residentPrefix(c.resident_number) && <small>{residentPrefix(c.resident_number)}</small>}
-          <button type="button" disabled={!ready} aria-label={`${c.name} 그룹에서 제외`} onClick={() => {
+          <button type="button" data-disabled-reason={groupBlockedReason} disabled={!ready} aria-label={`${c.name} 그룹에서 제외`} onClick={() => {
             const members = new Map(draft.members);
             members.delete(c.id);
             updateMembers(members);
@@ -152,10 +153,10 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
         <div className="group-search-input">
           <Icon name="search" />
           <CustomerField inputProps={{ "aria-label": "추가할 고객 검색", maxLength: 200 }} placeholder="예: 김**, 보험고객 / 현대홈쇼핑, 지점장 / 760113-1" value={query.q} onChange={q => updateSearch({ q })} disabled={!ready} />
-          <button type="button" aria-label="검색어 지우기" disabled={!ready || !query.q} onClick={() => updateSearch({ q: "" })}><Icon name="close" /></button>
+          <button type="button" aria-label="검색어 지우기" data-disabled-reason={!ready ? groupBlockedReason : '지울 검색어가 없습니다.'} disabled={!ready || !query.q} onClick={() => updateSearch({ q: "" })}><Icon name="close" /></button>
         </div>
         <div className="group-search-filters">
-          <ToggleButtonGroup exclusive value={query.logic} aria-label="검색 조건 조합" size="small" disabled={!ready} onChange={(_, logic) => { if (logic) updateSearch({ logic }); }}>
+          <ToggleButtonGroup exclusive value={query.logic} aria-label="검색 조건 조합" size="small" data-disabled-reason={groupBlockedReason} disabled={!ready} onChange={(_, logic) => { if (logic) updateSearch({ logic }); }}>
             <ToggleButton value="AND" aria-label="모든 조건 (AND)">AND</ToggleButton>
             <ToggleButton value="OR" aria-label="하나 이상 (OR)">OR</ToggleButton>
           </ToggleButtonGroup>
@@ -163,7 +164,7 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
         </div>
       </div>
       <div className="group-studio-controls group-search-examples">
-        <div>{searchExamples.map(q => <button key={q} type="button" disabled={!ready} onClick={() => updateSearch({ q, logic: "AND" })}>{q}</button>)}</div>
+        <div>{searchExamples.map(q => <button key={q} type="button" data-disabled-reason={groupBlockedReason} disabled={!ready} onClick={() => updateSearch({ q, logic: "AND" })}>{q}</button>)}</div>
         <label><input type="checkbox" checked={query.only_nonmembers} disabled={!ready} onChange={e => updateSearch({ only_nonmembers: e.target.checked })} />미소속만</label>
       </div>
     </section>
@@ -171,8 +172,8 @@ function GroupEditor({ draft, setDraft, busy, setBusy, setError, confirmDelete, 
       <div className="group-studio-controls group-results-heading">
         <strong aria-live="polite">검색 결과 <span>{pageData ? `${pageData.total.toLocaleString()}명` : "—"}</span></strong>
         <div>
-          <Button className="group-bulk-add" disabled={!ready || !pageData?.total} onClick={() => bulk("add")}><Icon name="check" />검색 고객 전체 추가</Button>
-          <Button className="group-bulk-remove" disabled={!ready || !pageData?.total || !ids.length || query.only_nonmembers} onClick={() => bulk("remove")}>일괄 제외</Button>
+          <Button className="group-bulk-add" data-disabled-reason={!ready ? groupBlockedReason : '추가할 고객이 검색되지 않았습니다.'} disabled={!ready || !pageData?.total} onClick={() => bulk("add")}><Icon name="check" />검색 고객 전체 추가</Button>
+          <Button className="group-bulk-remove" data-disabled-reason={!ready ? groupBlockedReason : !ids.length ? '그룹에 등록된 고객이 없습니다.' : query.only_nonmembers ? '미소속만 필터를 해제해 주세요.' : '검색 결과에 고객이 없습니다.'} disabled={!ready || !pageData?.total || !ids.length || query.only_nonmembers} onClick={() => bulk("remove")}>일괄 제외</Button>
         </div>
       </div>
       <div className="group-candidate-list" aria-label="검색 고객">
@@ -217,7 +218,7 @@ function GroupSplitDialog({ draft, busy, onClose, onConfirm }) {
           <div><h2 id={splitTitleId}>그룹 인원별 자동 분할</h2><span>카톡 발송 안전</span></div>
           <p>{draft.name} ({totalCount.toLocaleString()}명) · 이름 가나다순 배분</p>
         </div>
-        <button type="button" aria-label="그룹 분할 닫기" onClick={onClose} disabled={busy}><Icon name="close" /></button>
+        <button type="button" aria-label="그룹 분할 닫기" onClick={onClose} aria-busy={busy} disabled={busy}><Icon name="close" /></button>
       </header>
       <div className="group-split-body">
         <div className="group-split-field">
@@ -227,7 +228,7 @@ function GroupSplitDialog({ draft, busy, onClose, onConfirm }) {
               <button
                 key={size}
                 type="button"
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
                 aria-pressed={Number(chunkInput) === size}
                 onClick={() => setChunkInput(String(size))}
               >
@@ -318,9 +319,10 @@ function GroupSplitDialog({ draft, busy, onClose, onConfirm }) {
         )}
       </div>
       <footer className="group-studio-footer group-split-footer">
-        <Button disabled={busy} onClick={onClose}>취소</Button>
+        <Button aria-busy={busy} disabled={busy} onClick={onClose}>취소</Button>
         <Button
           className="group-save"
+          aria-busy={Boolean(busy)} data-disabled-reason="미리보기의 오류를 먼저 수정해 주세요."
           disabled={busy || !preview.valid}
           onClick={() => onConfirm({
             version: draft.version,
@@ -455,14 +457,14 @@ export default function CrmCustomerGroups({ selectedCustomers, onClose, onFilter
         <div><h2 id={titleId}>스마트 고객 그룹 관리</h2><span>1,000명+ 다중선택</span></div>
         <p>그룹 생성·색상 지정부터 다중 조건(김**, 보험고객) 검색 및 일괄 추가·제외</p>
       </div>
-      <button type="button" aria-label="스마트 고객 그룹 관리 닫기" onClick={close} disabled={busy}><Icon name="close" /></button>
+      <button type="button" aria-label="스마트 고객 그룹 관리 닫기" onClick={close} aria-busy={busy} disabled={busy}><Icon name="close" /></button>
     </header>
     {pending.length > 0 && !draft?.stagedSelection && <Alert className="group-studio-message" severity="info">선택한 고객 {pending.length}명입니다. 등록할 그룹을 선택하거나 새로 만드세요.</Alert>}
     <ErrorNoticeDialog message={error} onClose={() => setError("")} />
     {notice && <Alert className="group-studio-message" severity="success">{notice}</Alert>}
     {mobile && <div className="group-studio-tabs" role="group" aria-label="그룹 관리 화면">
       <Button aria-pressed={pane === "groups"} onClick={() => setPane("groups")}><Icon name="folder" />1. 그룹 선택·생성</Button>
-      <Button aria-pressed={pane === "members"} disabled={!draft} onClick={() => setPane("members")}><Icon name="user_plus" />2. 멤버 검색·추가</Button>
+      <Button aria-pressed={pane === "members"} data-disabled-reason="수정할 그룹을 먼저 선택해 주세요." disabled={!draft} onClick={() => setPane("members")}><Icon name="user_plus" />2. 멤버 검색·추가</Button>
     </div>}
     <div ref={panesRef} className="customer-popup-group-studio" data-pane={pane}>
       <aside>
@@ -470,12 +472,12 @@ export default function CrmCustomerGroups({ selectedCustomers, onClose, onFilter
           <div className="customer-popup-group-list-heading"><div><strong>내 고객 그룹 목록</strong><small>그룹 클릭 시 멤버 관리</small></div><span className="group-count">{groups.data?.items?.length ?? 0}개 그룹</span></div>
           <form className="customer-popup-group-create" onSubmit={e => { e.preventDefault(); createDraft(); }}>
             <strong><Icon name="folder_plus" />+ 새 그룹 만들기</strong>
-            <CustomerField inputProps={{ "aria-label": "새 그룹 이름", maxLength: 100 }} placeholder="그룹명 입력 (예: 11월 암보험 리모델링)" value={newName} onChange={setNewName} disabled={busy} />
+            <CustomerField data-guide-field="newName" inputProps={{ "aria-label": "새 그룹 이름", maxLength: 100 }} placeholder="그룹명 입력 (예: 11월 암보험 리모델링)" value={newName} onChange={setNewName} disabled={busy} />
             <div><GroupColorField label="새 그룹 색상" value={newColor} onChange={setNewColor} disabled={busy} />
-              <button type="submit" disabled={busy || !newName.trim()}>생성</button></div>
+              <button type="submit" aria-busy={Boolean(busy)} data-disabled-reason="새 그룹 이름을 입력해 주세요." data-focus-field="newName" disabled={busy || !newName.trim()}>생성</button></div>
           </form>
           <State resource={groups} />
-          <div className="customer-popup-group-list">{groups.data?.items?.map(group => <button type="button" key={group.id} disabled={busy} aria-pressed={draft?.id === group.id} onClick={() => openEditor(group.id)}><GroupDot color={group.color} /><strong>{group.name}</strong><small data-large={group.customer_count > GROUP_SPLIT_RECOMMENDED || undefined}>{group.customer_count.toLocaleString()}명</small></button>)}</div>
+          <div className="customer-popup-group-list">{groups.data?.items?.map(group => <button type="button" key={group.id} aria-busy={busy} disabled={busy} aria-pressed={draft?.id === group.id} onClick={() => openEditor(group.id)}><GroupDot color={group.color} /><strong>{group.name}</strong><small data-large={group.customer_count > GROUP_SPLIT_RECOMMENDED || undefined}>{group.customer_count.toLocaleString()}명</small></button>)}</div>
         </div>
         <p className="customer-popup-group-help">💡 여기서 만든 그룹은 <strong>고객 그룹 필터 바</strong>와 <strong>보조개톡 발송 그룹</strong>에 연동됩니다.</p>
       </aside>
@@ -484,9 +486,9 @@ export default function CrmCustomerGroups({ selectedCustomers, onClose, onFilter
           confirmDelete={confirmDelete} setConfirmDelete={setConfirmDelete} dirty={Boolean(dirty)} onOpenSplit={() => setSplitOpen(true)} onDelete={() => save(true)}
           onFilter={() => { if (allowDiscard()) onFilter(draft.id); }} /> : <p>그룹을 선택하면 소속 고객을 확인하고 추가·제외할 수 있습니다.</p>}
         <footer className="group-studio-footer">
-          <Button disabled={busy} onClick={close}>그룹 설정 완료</Button>
-          {confirmDelete ? <Button disabled={busy} onClick={() => setConfirmDelete(false)}>삭제 취소</Button> :
-            draft && <Button className="group-save" disabled={busy || !dirty || !draft.name.trim() || draft.members.size > GROUP_MEMBER_LIMIT} onClick={() => save()}><Icon name="save" />{busy ? "처리 중…" : "그룹 변경사항 저장"}</Button>}
+          <Button aria-busy={busy} disabled={busy} onClick={close}>그룹 설정 완료</Button>
+          {confirmDelete ? <Button aria-busy={busy} disabled={busy} onClick={() => setConfirmDelete(false)}>삭제 취소</Button> :
+            draft && <Button className="group-save" aria-busy={Boolean(busy)} data-disabled-reason={!draft.name.trim() ? '그룹 이름을 입력해 주세요.' : !dirty ? '변경된 내용이 없습니다.' : '그룹에 등록할 수 있는 인원을 초과했습니다.'} data-focus-field={!draft.name.trim()?'name':null} disabled={busy || !dirty || !draft.name.trim() || draft.members.size > GROUP_MEMBER_LIMIT} onClick={() => save()}><Icon name="save" />{busy ? "처리 중…" : "그룹 변경사항 저장"}</Button>}
         </footer>
       </section>
     </div>

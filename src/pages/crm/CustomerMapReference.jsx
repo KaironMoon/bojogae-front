@@ -15,10 +15,10 @@ export default function CustomerMapReference({
   return <div className="customer-map-reference">
     <section className="customer-map-search ns-card" aria-label="주변 고객 검색">
       <div className="search-row-grid">
-        <CustomerField id=":r3j:" label="검색 기준 주소·장소" placeholder="예: 상현역, 법조로 252" value={address} onChange={onAddress} />
+        <CustomerField data-guide-field="address" id=":r3j:" label="검색 기준 주소·장소" placeholder="예: 상현역, 법조로 252" value={address} onChange={onAddress} />
         <div className="customer-map-search-actions">
-          <Button onClick={onGeocode} disabled={busy || !canSearch || address.length < 2}><Icon name="search" />{busy ? "검색 중…" : "위치 검색"}</Button>
-          <Button onClick={onLocate} disabled={busy}><Icon name="pin" />내 위치</Button>
+          <Button onClick={onGeocode} aria-busy={Boolean(busy)} data-disabled-reason={!canSearch ? '주소 검색 서비스가 준비되지 않았습니다.' : "주소나 장소를 두 글자 이상 입력해 주세요."} data-focus-field="address" disabled={busy || !canSearch || address.length < 2}><Icon name="search" />{busy ? "검색 중…" : "위치 검색"}</Button>
+          <Button onClick={onLocate} aria-busy={busy} disabled={busy}><Icon name="pin" />내 위치</Button>
           <Button className="customer-map-filter-toggle" onClick={onFilters} aria-expanded={filtersOpen} aria-controls="customer-map-filters">상세필터 {filtersOpen ? "▴" : "▾"}</Button>
         </div>
         <div className="customer-map-radius" aria-label="빠른 반경 선택">{[1, 3, 5, 10].map(km => <button type="button" key={km} aria-pressed={Number(radius) === km} onClick={() => onRadius?.(String(km))}>{km}km</button>)}</div>
@@ -32,7 +32,7 @@ export default function CustomerMapReference({
         <CustomerField id=":r3t:" label="계약 보유" value={hasContract} options={{ "": "전체", true: "보유", false: "미보유" }} onChange={onHasContract} />
         <CustomerField id=":r3v:" label="업무 필터" value={tasks} options={{ "": "전체", CALL: "재연락 예정", OVERDUE: "기한 초과", TODAY_VISIT: "오늘 방문" }} onChange={onTasks} />
       </div>
-      <div className="customer-map-search-footer"><p><Icon name="pin" />{origin?.address || (origin ? "선택한 위치" : "주소 검색·내 위치·지도 선택으로 기준 위치를 지정하세요.")}</p><Button className="crm-customer-primary" variant="contained" disabled={!origin || searching} onClick={onSearch}>{searching ? "검색 중…" : "주변 고객 찾기"}</Button></div>
+      <div className="customer-map-search-footer"><p><Icon name="pin" />{origin?.address || (origin ? "선택한 위치" : "주소 검색·내 위치·지도 선택으로 기준 위치를 지정하세요.")}</p><Button className="crm-customer-primary" variant="contained" data-disabled-reason={searching ? '위치를 검색 중입니다.' : "출발지를 먼저 선택해 주세요."} disabled={!origin || searching} onClick={onSearch}>{searching ? "검색 중…" : "주변 고객 찾기"}</Button></div>
     </section>
     {notices}
     <div className="customer-map-mobile-tabs" role="tablist" aria-label="지도와 고객 목록 전환">

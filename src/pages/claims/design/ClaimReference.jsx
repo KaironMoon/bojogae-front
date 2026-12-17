@@ -145,7 +145,7 @@ export default function ClaimReference({ vm }) {
                     type="button"
                     className="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-primary text-[11px] font-extrabold hover:bg-emerald-50"
                     onClick={vm.selectPopular}
-                    disabled={vm.busy}
+                    aria-busy={vm.busy} disabled={vm.busy}
                   >
                     + 인기 3개사(KB·삼성·현대) 선택
                   </button>
@@ -154,7 +154,7 @@ export default function ClaimReference({ vm }) {
                   type="button"
                   className="px-2.5 py-1 rounded-lg bg-white border border-[#d1d6db] text-[#8b95a1] hover:text-[#f04452] text-[11px] font-bold"
                   onClick={vm.clear}
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                 >
                   전체 해제
                 </button>
@@ -373,7 +373,7 @@ export default function ClaimReference({ vm }) {
                     type="button"
                     className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-[#fffbeb] text-[#92400e] border border-[#fde68a] text-xs font-black flex items-center gap-1.5"
                     onClick={vm.fillStep2TestData}
-                    disabled={vm.busy}
+                    aria-busy={vm.busy} disabled={vm.busy}
                   >
                     <span>운영자 테스트 가상정보 입력</span>
                   </button>
@@ -382,7 +382,7 @@ export default function ClaimReference({ vm }) {
                   type="button"
                   className="px-3.5 py-2 rounded-xl bg-sub-soft hover:bg-purple-100 text-sub border border-purple-200 text-xs font-black flex items-center gap-1.5"
                   onClick={vm.openCustomer}
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                 >
                   <Icon name="user-check" className="w-4 h-4" />
                   <span>내 고객 정보 자동채우기</span>
@@ -429,7 +429,7 @@ export default function ClaimReference({ vm }) {
                   type="button"
                   className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-[#fffbeb] text-[#92400e] border border-[#fde68a] text-xs font-black flex items-center gap-1.5"
                   onClick={vm.fillStep3TestData}
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                 >
                   <span>운영자 테스트 가상정보 입력</span>
                 </button>

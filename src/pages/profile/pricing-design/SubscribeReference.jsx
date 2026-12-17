@@ -74,6 +74,7 @@ export default function SubscribeReference({ vm }) {
           <button
             className="flex-1 ns-hero-cta py-3 rounded-xl text-white text-xs font-black"
             onClick={vm.proceed}
+            data-disabled-reason={vm.applyReason}
             disabled={!vm.canApply}
             type="button"
           >

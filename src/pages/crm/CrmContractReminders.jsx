@@ -219,9 +219,9 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
         <p>증권번호 {contract.policy_number || "미확인"} · 계약 성립일 {contract.establishment_date || "미확인"}</p>
       </div>
       <div className="crm-contract-drawer-navigation">
-        <IconButton disabled={busy || !onPrevious} onClick={onPrevious} aria-label="이전 계약"><ContractDesignIcon name="up" /></IconButton>
-        <IconButton disabled={busy || !onNext} onClick={onNext} aria-label="다음 계약"><ContractDesignIcon name="down" /></IconButton>
-        <IconButton disabled={busy} onClick={onClose} aria-label="계약 상세 닫기"><ContractDesignIcon name="close" /></IconButton>
+        <IconButton aria-busy={Boolean(busy)} data-disabled-reason="첫 번째 항목입니다." disabled={busy || !onPrevious} onClick={onPrevious} aria-label="이전 계약"><ContractDesignIcon name="up" /></IconButton>
+        <IconButton aria-busy={Boolean(busy)} data-disabled-reason="마지막 항목입니다." disabled={busy || !onNext} onClick={onNext} aria-label="다음 계약"><ContractDesignIcon name="down" /></IconButton>
+        <IconButton aria-busy={busy} disabled={busy} onClick={onClose} aria-label="계약 상세 닫기"><ContractDesignIcon name="close" /></IconButton>
       </div>
     </header>
     <div className="crm-contract-drawer-content">
@@ -241,9 +241,9 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
         <p className="crm-contract-drawer-disclaimer">실제 면책·감액 적용 여부는 약관과 증권을 확인해 주세요.</p>
       </section>
       <div className="crm-contract-drawer-launchers">
-        <Button className="crm-contract-drawer-launcher crm-contract-drawer-launcher--message" disabled={busy || contract.archived} onClick={() => setTalkMode("coverage")} startIcon={<ContractDesignIcon name="message" />}><span>면책·감액종료 카톡</span></Button>
-        <Button className="crm-contract-drawer-launcher crm-contract-drawer-launcher--age" disabled={busy || contract.archived} onClick={() => setTalkMode("insurance_age")} startIcon={<ContractDesignIcon name="trend" />}><span>상령일 안내 카톡</span></Button>
-        <Button className="crm-contract-drawer-launcher" onClick={onSchedule} disabled={!canSchedule} startIcon={<ContractDesignIcon name="calendar" />}>할 일·일정에 알림등록</Button>
+        <Button className="crm-contract-drawer-launcher crm-contract-drawer-launcher--message" aria-busy={Boolean(busy)} data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다." disabled={busy || contract.archived} onClick={() => setTalkMode("coverage")} startIcon={<ContractDesignIcon name="message" />}><span>면책·감액종료 카톡</span></Button>
+        <Button className="crm-contract-drawer-launcher crm-contract-drawer-launcher--age" aria-busy={Boolean(busy)} data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다." disabled={busy || contract.archived} onClick={() => setTalkMode("insurance_age")} startIcon={<ContractDesignIcon name="trend" />}><span>상령일 안내 카톡</span></Button>
+        <Button className="crm-contract-drawer-launcher" onClick={onSchedule} data-disabled-reason={contract.archived ? '보관된 계약은 복원 후 알림을 등록할 수 있습니다.' : '계약에 연결된 고객이 없습니다. 먼저 고객을 연결해 주세요.'} disabled={!canSchedule} startIcon={<ContractDesignIcon name="calendar" />}>할 일·일정에 알림등록</Button>
       </div>
       <section className="crm-contract-drawer-summary" aria-labelledby="crm-contract-drawer-info">
         <Typography component="h3" id="crm-contract-drawer-info" className="crm-contract-sr-only">계약 정보</Typography>
@@ -264,20 +264,20 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
           <label>계약 성립일 (감액기간 기준)<input type="date" readOnly value={loaded?.establishment_date || contract.establishment_date || ""} /></label>
           <label>보장 개시일 (면책기간 90일 기준)<input type="date" value={draft?.coverage_start || ""} disabled={!draft || busy || contract.archived} onChange={event => setDraft({ ...draft, coverage_start: event.target.value })} /></label>
         </div>
-        <Button component={Link} to={`/crm/contracts/${contract.id}`} size="small" disabled={busy}>계약 성립일은 상태 변경에서 수정</Button>
+        <Button component={Link} to={`/crm/contracts/${contract.id}`} size="small" aria-busy={busy} disabled={busy}>계약 성립일은 상태 변경에서 수정</Button>
         <label>주요 보장 · 특약 및 면책/감액 조건 메모<textarea rows={3} value={draft?.coverage_note || ""} disabled={!draft || busy || contract.archived} onChange={event => setDraft({ ...draft, coverage_note: event.target.value })} /></label>
-        <Button onClick={onEdit} disabled={busy || contract.archived} size="small">보험 상품·관계자 등 전체 정보 수정</Button>
+        <Button onClick={onEdit} aria-busy={Boolean(busy)} data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다." disabled={busy || contract.archived} size="small">보험 상품·관계자 등 전체 정보 수정</Button>
       </section>
     </div>
     <footer className="crm-contract-drawer-footer">
       <div className="crm-contract-drawer-danger-group">
-        <Button className="crm-contract-drawer-archive" onClick={onArchive} disabled={busy || contract.archived} startIcon={<ContractDesignIcon name="archive" />}>계약 보관 처리</Button>
+        <Button className="crm-contract-drawer-archive" onClick={onArchive} aria-busy={Boolean(busy)} data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다." disabled={busy || contract.archived} startIcon={<ContractDesignIcon name="archive" />}>계약 보관 처리</Button>
         {onDelete && (
-          <Button className="crm-contract-drawer-delete" onClick={onDelete} disabled={busy} startIcon={<ContractDesignIcon name="trash" />}>계약 삭제</Button>
+          <Button className="crm-contract-drawer-delete" onClick={onDelete} aria-busy={busy} disabled={busy} startIcon={<ContractDesignIcon name="trash" />}>계약 삭제</Button>
         )}
       </div>
-      <Button onClick={onClose} disabled={busy} variant="outlined">닫기</Button>
-      <Button className="crm-contract-drawer-edit" onClick={save} disabled={!draft || busy || contract.archived} variant="contained" startIcon={<ContractDesignIcon name="check" />}>{busy ? "저장 중…" : "변경사항 저장"}</Button>
+      <Button onClick={onClose} aria-busy={busy} disabled={busy} variant="outlined">닫기</Button>
+      <Button className="crm-contract-drawer-edit" onClick={save} aria-busy={Boolean(busy)} data-disabled-reason={!draft ? '계약 정보를 불러온 뒤 변경할 수 있습니다.' : "보관된 항목은 복원한 후 사용할 수 있습니다."} disabled={!draft || busy || contract.archived} variant="contained" startIcon={<ContractDesignIcon name="check" />}>{busy ? "저장 중…" : "변경사항 저장"}</Button>
     </footer>
   </Drawer>
   <CrmTalkComposeDialog
@@ -328,7 +328,7 @@ export function ContractListEntry({ contract, selected, onSchedule, onDetails, c
       : <Typography variant="body2" color="text.secondary">면책·감액 참고일 미확인</Typography>}</div>
     <div className="crm-contract-entry-actions">
       <Button onClick={onDetails} variant="outlined" size="small" startIcon={<ContractDesignIcon name="bell" />}>상세·알림일</Button>
-      <Button onClick={onSchedule} disabled={contract.archived || !linked} size="small" startIcon={<ContractDesignIcon name="calendar" />}>일정 등록</Button>
+      <Button onClick={onSchedule} data-disabled-reason={contract.archived ? "보관된 항목은 복원한 후 사용할 수 있습니다." : '계약에 고객을 연결한 후 일정을 등록해 주세요.'} disabled={contract.archived || !linked} size="small" startIcon={<ContractDesignIcon name="calendar" />}>일정 등록</Button>
     </div>
   </Paper>;
 }

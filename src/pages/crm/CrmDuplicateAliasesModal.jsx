@@ -169,7 +169,7 @@ export default function CrmDuplicateAliasesModal({ open, onClose, onChanged }) {
                 size="small"
                 variant="outlined"
                 startIcon={<RefreshRoundedIcon />}
-                disabled={loading || busy}
+                data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={loading || busy}
                 onClick={load}
               >
                 새로고침
@@ -210,7 +210,7 @@ export default function CrmDuplicateAliasesModal({ open, onClose, onChanged }) {
                     <Button
                       size="small"
                       variant="outlined"
-                      disabled={busy}
+                      aria-busy={busy} disabled={busy}
                       onClick={() => applySuggestedAliases(group)}
                     >
                       구분명 자동 채우기
@@ -313,6 +313,7 @@ export default function CrmDuplicateAliasesModal({ open, onClose, onChanged }) {
                               <Button
                                 size="small"
                                 variant="contained"
+                                aria-busy={Boolean(busy)} data-disabled-reason="변경된 내용이 없습니다."
                                 disabled={busy || !changed}
                                 onClick={() => saveAlias(customer, draftValue)}
                               >
@@ -321,7 +322,7 @@ export default function CrmDuplicateAliasesModal({ open, onClose, onChanged }) {
                               <Button
                                 size="small"
                                 variant="outlined"
-                                disabled={busy || !currentAlias}
+                                data-disabled-reason={busy ? '고객 정보를 처리하고 있습니다.' : '등록된 별칭이 없습니다.'} disabled={busy || !currentAlias}
                                 onClick={() => saveAlias(customer, "")}
                               >
                                 비우기
@@ -332,7 +333,7 @@ export default function CrmDuplicateAliasesModal({ open, onClose, onChanged }) {
                                     size="small"
                                     color="error"
                                     variant="contained"
-                                    disabled={busy}
+                                    aria-busy={busy} disabled={busy}
                                     onClick={() => deleteCustomer(customer)}
                                   >
                                     삭제 확인
@@ -340,7 +341,7 @@ export default function CrmDuplicateAliasesModal({ open, onClose, onChanged }) {
                                   <Button
                                     size="small"
                                     variant="outlined"
-                                    disabled={busy}
+                                    aria-busy={busy} disabled={busy}
                                     onClick={() => setConfirmDeleteId(null)}
                                   >
                                     취소
@@ -351,7 +352,7 @@ export default function CrmDuplicateAliasesModal({ open, onClose, onChanged }) {
                                   size="small"
                                   className="crm-dup-alias-delete"
                                   startIcon={<ContractDesignIcon name="trash" />}
-                                  disabled={busy || !customer.can_delete}
+                                  data-disabled-reason={busy ? '고객 정보를 처리하고 있습니다.' : '계약 또는 첨부파일이 연결되어 삭제할 수 없습니다.'} disabled={busy || !customer.can_delete}
                                   title={
                                     customer.can_delete
                                       ? "중복 고객 삭제"
@@ -378,7 +379,7 @@ export default function CrmDuplicateAliasesModal({ open, onClose, onChanged }) {
           <span>
             대화명 변경·비우기 또는 삭제는 즉시 저장되며, 보조개톡 매칭에 바로 반영됩니다.
           </span>
-          <button type="button" disabled={busy} onClick={onClose}>
+          <button type="button" aria-busy={busy} disabled={busy} onClick={onClose}>
             닫기
           </button>
         </footer>

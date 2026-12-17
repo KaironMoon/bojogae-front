@@ -31,7 +31,7 @@ function PlanOption({ code, selected, disabled, onSelect }) { // eslint-disable-
   return (
     <ButtonBase
       onClick={() => onSelect(code)}
-      disabled={disabled || unavailable}
+      data-disabled-reason={unavailable ? '아직 출시되지 않은 요금제입니다.' : '인증 절차를 시작한 후에는 입력 정보 수정 버튼을 눌러 요금제를 변경해 주세요.'} disabled={disabled || unavailable}
       aria-pressed={selected}
       sx={{
         display: "block",
@@ -199,6 +199,20 @@ function SignupCompletePage() {
     );
   }
 
+  function emailRequestIssue() {
+    if (profileLoadFailed) return { message: '계정 정보를 불러오지 못했습니다. 다시 로그인해 주세요.' };
+    if (cooldown > 0) return { message: `${cooldown}초 후 인증메일을 다시 보낼 수 있습니다.` };
+    if (!email) return { field: 'email', message: '이메일을 입력해 주세요.' };
+    if (!signupForm) return null;
+    if (!planCode) return { field: 'plan', message: '요금제를 선택해 주세요.' };
+    if (!profile.affiliation.trim()) return { field: 'affiliation', message: 'GA 소속을 입력해 주세요.' };
+    if (!profile.name.trim()) return { field: 'name', message: '이름을 입력해 주세요.' };
+    if (!/^\+?[\d\s()-]{8,30}$/.test(profile.phone.trim())) return { field: 'phone', message: '전화번호를 확인해 주세요.' };
+    if (!termsAgreed) return { field: 'terms', message: '필수 약관에 동의해 주세요.' };
+    return null;
+  }
+
+  const issue = emailRequestIssue();
   return (
     <Box component="main" sx={{ minHeight: "100vh", display: "grid", placeItems: "center", p: 2, backgroundColor: "var(--bojogae-canvas)" }}>
       <Container maxWidth="sm">
@@ -212,7 +226,7 @@ function SignupCompletePage() {
               </Typography>
             </Stack>
 
-            <TextField
+            <TextField data-guide-field="email"
               label="이메일"
               type="email"
               value={email}
@@ -227,7 +241,7 @@ function SignupCompletePage() {
             {signupForm && <>
               {isAndroidWebView ? <Alert severity="info">무료체험으로 가입합니다.</Alert> : <Stack spacing={1.25}>
                 <Typography variant="subtitle2" fontWeight={800}>요금제 선택 (필수)</Typography>
-                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.25 }}>
+                <Box data-guide-field="plan" sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.25 }}>
                   {SIGNUP_PLAN_CODES.map((code) => (
                     <PlanOption key={code} code={code} selected={planCode === code} disabled={loading || sent} onSelect={setPlanCode} />
                   ))}
@@ -253,7 +267,7 @@ function SignupCompletePage() {
                 helperText="가입 완료 시 내 계정에 50꼬막이 추가 지급되며 30일간 사용할 수 있습니다. 가입 후 내정보에서도 한 번 등록할 수 있습니다. 등록 후에는 추천인을 변경할 수 없습니다." />
               <FormControlLabel
                 control={
-                  <Checkbox
+                  <Checkbox data-guide-field="terms"
                     checked={termsAgreed}
                     onChange={(event) => setTermsAgreed(event.target.checked)}
                     disabled={loading}
@@ -278,18 +292,21 @@ function SignupCompletePage() {
               variant="contained"
               size="large"
               onClick={requestEmail}
-              disabled={profileLoading || profileLoadFailed || loading || !email || (signupForm && (!planCode || !termsAgreed || !profile.name.trim() || !profile.affiliation.trim() || !/^\+?[\d\s()-]{8,30}$/.test(profile.phone.trim()))) || cooldown > 0}
+              aria-busy={profileLoading || loading}
+              data-disabled-reason={issue?.message}
+              data-focus-field={issue?.field}
+              disabled={profileLoading || loading || Boolean(issue)}
             >
               {sent && cooldown > 0 ? `${cooldown}초 후 재발송` : sent ? "인증메일 다시 보내기" : signupForm ? "인증메일 보내기" : check ? "이메일 인증 계속하기" : "이메일 확인"}
             </Button>
 
-            {sent && <Button disabled={loading} onClick={() => { setSent(false); setCode(""); setCheck(null); }}>입력 정보 수정</Button>}
+            {sent && <Button aria-busy={loading} disabled={loading} onClick={() => { setSent(false); setCode(""); setCheck(null); }}>입력 정보 수정</Button>}
             {sent && (
               <Stack spacing={2}>
                 <Alert severity="info">
                   메일의 인증 버튼을 누르거나 아래에 6자리 인증번호를 입력하세요.
                 </Alert>
-                <TextField
+                <TextField data-guide-field="code"
                   label="6자리 인증번호"
                   value={code}
                   onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
@@ -297,7 +314,7 @@ function SignupCompletePage() {
                   disabled={loading}
                   fullWidth
                 />
-                <Button variant="outlined" size="large" onClick={verifyCode} disabled={loading || code.length !== 6}>
+                <Button variant="outlined" size="large" onClick={verifyCode} aria-busy={Boolean(loading)} data-disabled-reason="인증번호 6자리를 입력해 주세요." data-focus-field="code" disabled={loading || code.length !== 6}>
                   인증번호 확인
                 </Button>
               </Stack>

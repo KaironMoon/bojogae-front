@@ -124,7 +124,7 @@ export default function FaxRefundReviewQueue() {
               발송 결과가 불명확한 팩스의 꼬막을 반환하거나 차감을 유지합니다. 실제 수신 여부는 발송 기록과 수신처 확인을 바탕으로 판단해 주세요.
             </Typography>
           </Box>
-          <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} onClick={reload} disabled={loading} sx={{ flexShrink: 0, alignSelf: { xs: "flex-start", sm: "center" } }}>
+          <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} onClick={reload} aria-busy={loading} disabled={loading} sx={{ flexShrink: 0, alignSelf: { xs: "flex-start", sm: "center" } }}>
             새로고침
           </Button>
         </Stack>
@@ -256,7 +256,7 @@ export default function FaxRefundReviewQueue() {
                     <MenuItem value="REFUND">{selected.point_cost}꼬막 전액 반환</MenuItem>
                     <MenuItem value="KEEP">차감 유지</MenuItem>
                   </TextField>
-                  <TextField label="검토·처리 사유" value={reason} onChange={(event) => setReason(event.target.value)} disabled={busy} multiline minRows={3} inputProps={{ maxLength: 500 }} required />
+                  <TextField data-guide-field="reason" label="검토·처리 사유" value={reason} onChange={(event) => setReason(event.target.value)} disabled={busy} multiline minRows={3} inputProps={{ maxLength: 500 }} required />
                 </>
               ) : (
                 <Alert severity="info">
@@ -269,9 +269,9 @@ export default function FaxRefundReviewQueue() {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button disabled={busy} onClick={() => setSelected(null)}>닫기</Button>
+          <Button aria-busy={busy} disabled={busy} onClick={() => setSelected(null)}>닫기</Button>
           {selected?.status === "REVIEW_REQUIRED" && (
-            <Button variant="contained" color={action === "REFUND" ? "success" : "warning"} disabled={busy || !reason.trim()} onClick={decide}>
+            <Button variant="contained" color={action === "REFUND" ? "success" : "warning"} aria-busy={Boolean(busy)} data-disabled-reason="처리 사유를 입력해 주세요." data-focus-field="reason" disabled={busy || !reason.trim()} onClick={decide}>
               {busy ? "처리 중…" : action === "REFUND" ? `${selected.point_cost}꼬막 반환 확정` : "차감 유지 확정"}
             </Button>
           )}

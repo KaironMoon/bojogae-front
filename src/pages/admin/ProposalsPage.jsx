@@ -602,7 +602,7 @@ function AdminProposalsPage() {
                         size="small"
                         variant="outlined"
                         startIcon={shareRerendering || detail.share_status === "RENDERING" ? <CircularProgress size={14} /> : <ReplayRoundedIcon fontSize="small" />}
-                        disabled={shareRerendering || detail.share_status === "RENDERING"}
+                        data-disabled-reason="공유 자료를 생성하고 있습니다. 완료 후 다시 시도해 주세요." disabled={shareRerendering || detail.share_status === "RENDERING"}
                         onClick={rerenderShare}
                       >
                         {detail.share_status === "RENDERING" ? "렌더링 중..." : "재렌더링"}

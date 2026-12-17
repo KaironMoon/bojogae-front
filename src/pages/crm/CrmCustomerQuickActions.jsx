@@ -379,7 +379,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                 </div>
               </div>
               <div className="crm-customer-form-grid">
-                <CustomerField
+                <CustomerField data-guide-field="date"
                   label="약속 날짜"
                   type="date"
                   required
@@ -541,7 +541,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                         <button
                           type="button"
                           className="crm-quick-history-cancel"
-                          disabled={busy || actionBusyId === visit.id}
+                          aria-busy={Boolean(busy || actionBusyId === visit.id)} disabled={busy || actionBusyId === visit.id}
                           onClick={() => handleVisitStatusAction(visit, "CANCEL")}
                         >
                           {actionBusyId === visit.id ? "처리 중…" : "약속 취소"}
@@ -551,7 +551,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                         <button
                           type="button"
                           className="crm-quick-history-restore"
-                          disabled={busy || actionBusyId === visit.id}
+                          aria-busy={Boolean(busy || actionBusyId === visit.id)} disabled={busy || actionBusyId === visit.id}
                           onClick={() => handleVisitStatusAction(visit, "PENDING")}
                         >
                           {actionBusyId === visit.id ? "처리 중…" : "다시 예정으로"}
@@ -561,7 +561,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                         <button
                           type="button"
                           className="crm-quick-history-delete"
-                          disabled={busy || actionBusyId === visit.id}
+                          aria-busy={Boolean(busy || actionBusyId === visit.id)} disabled={busy || actionBusyId === visit.id}
                           onClick={() => setConfirmDeleteId(visit.id)}
                         >
                           약속 삭제
@@ -571,7 +571,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                           <button
                             type="button"
                             className="crm-quick-history-cancel"
-                            disabled={busy || actionBusyId === visit.id}
+                            aria-busy={Boolean(busy || actionBusyId === visit.id)} disabled={busy || actionBusyId === visit.id}
                             onClick={() => handleVisitStatusAction(visit, "ARCHIVE")}
                           >
                             {actionBusyId === visit.id ? "삭제 중…" : "삭제 확인"}
@@ -579,7 +579,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
                           <button
                             type="button"
                             className="crm-quick-history-restore"
-                            disabled={busy || actionBusyId === visit.id}
+                            aria-busy={Boolean(busy || actionBusyId === visit.id)} disabled={busy || actionBusyId === visit.id}
                             onClick={() => setConfirmDeleteId(null)}
                           >
                             취소
@@ -594,10 +594,10 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
           </div>
           <footer className="customer-ref-modal-footer">
             <span>약속 일정·장소는 캘린더·내 업무·주변 고객 지도·구글 캘린더에 연동됩니다.</span>
-            <button type="button" disabled={busy} onClick={onClose}>
+            <button type="button" aria-busy={busy} disabled={busy} onClick={onClose}>
               취소
             </button>
-            <button type="submit" className="customer-ref-primary" disabled={busy || !dueDate}>
+            <button type="submit" className="customer-ref-primary" aria-busy={Boolean(busy)} data-disabled-reason="약속 날짜를 입력해 주세요." data-focus-field="date" disabled={busy || !dueDate}>
               {busyPhase === "syncing"
                 ? "구글 캘린더 동기화 중…"
                 : busy
@@ -815,13 +815,13 @@ export function QuickMedicalHistoryDialog({ customer, onClose, onSaved }) {
           </div>
           <footer className="customer-ref-modal-footer">
             <span>저장된 복약·병력 정보는 설계 의뢰 고지사항 작성에도 자동 반영됩니다.</span>
-            <button type="button" disabled={busy} onClick={onClose}>
+            <button type="button" aria-busy={busy} disabled={busy} onClick={onClose}>
               취소
             </button>
             <button
               type="submit"
               className="customer-ref-primary"
-              disabled={busy || loading || !fullData || !version}
+              data-disabled-reason={busy || loading ? '고객 정보를 불러오고 있습니다.' : '저장에 필요한 고객 정보를 가져오지 못했습니다. 고객을 다시 열어 주세요.'} disabled={busy || loading || !fullData || !version}
             >
               {busy ? "저장 중…" : "병력 저장"}
             </button>
@@ -1011,10 +1011,10 @@ export function QuickConsultationDialog({
           </div>
           <footer className="customer-ref-modal-footer">
             <span>상담 이력은 고객 상세 타임라인에 저장됩니다.</span>
-            <button type="button" disabled={busy} onClick={onClose}>
+            <button type="button" aria-busy={busy} disabled={busy} onClick={onClose}>
               취소
             </button>
-            <button type="submit" className="customer-ref-primary" disabled={busy}>
+            <button type="submit" className="customer-ref-primary" aria-busy={busy} disabled={busy}>
               {busy ? "저장 중…" : "상담 저장"}
             </button>
           </footer>
@@ -1504,7 +1504,7 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
                   type="button"
                   className="crm-design-manager-link-btn"
                   title="매니저 목록 새로고침"
-                  disabled={managersLoading}
+                  data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={managersLoading}
                   onClick={() => loadManagers()}
                 >
                   ↻
@@ -1581,7 +1581,7 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
                     : "고고당 복용 없음"}
               </Typography>
             </div>
-            <CustomerField
+            <CustomerField data-guide-field="message"
               multiline
               minRows={8}
               inputProps={{ "aria-label": "설계 의뢰 내용" }}
@@ -1670,12 +1670,13 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
             {edited ? "직접 수정된 내용이 저장·전달됩니다." : "매니저를 선택한 뒤 보조개톡으로 보내거나 복사하세요."}
           </span>
           <div className="crm-design-footer-actions">
-            <button type="button" disabled={saving || sendingTalk} onClick={onClose}>
+            <button type="button" data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={saving || sendingTalk} onClick={onClose}>
               닫기
             </button>
             <button
               type="button"
               className="customer-ref-save"
+              aria-busy={Boolean(saving)} data-disabled-reason={sendingTalk ? '메시지를 전송 중입니다.' : "설계 의뢰 내용을 입력해 주세요."} data-focus-field="message"
               disabled={saving || sendingTalk || !draftText.trim()}
               onClick={handleSave}
             >
@@ -1684,6 +1685,7 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
             <button
               type="button"
               className="customer-ref-primary"
+              aria-busy={Boolean(saving)} data-disabled-reason={sendingTalk ? '메시지를 전송 중입니다.' : "설계 의뢰 내용을 입력해 주세요."} data-focus-field="message"
               disabled={saving || sendingTalk || !draftText.trim()}
               onClick={handleCopy}
             >
@@ -1693,6 +1695,7 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
               size="small"
               icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 15 }} /> : null}
               loading={sendingTalk}
+              aria-busy={Boolean(saving)} data-disabled-reason="설계 의뢰 내용을 입력해 주세요." data-focus-field="message"
               disabled={saving || !draftText.trim()}
               onClick={handleSendToTalk}
             >

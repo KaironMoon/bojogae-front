@@ -164,9 +164,9 @@ export default function TalkErrorReportsPage() {
 
           {(query.page > 1 || data?.has_more) && (
             <Stack direction="row" alignItems="center" justifyContent="center" gap={1.5}>
-              <Button variant="outlined" size="small" disabled={query.page === 1 || !data} onClick={() => applyQuery({ ...query, page: query.page - 1 })}>이전</Button>
+              <Button variant="outlined" size="small" data-disabled-reason={!data ? '목록을 불러온 후 이동할 수 있습니다.' : "첫 번째 항목입니다."} disabled={query.page === 1 || !data} onClick={() => applyQuery({ ...query, page: query.page - 1 })}>이전</Button>
               <Typography variant="body2" fontWeight={700}>{query.page} 페이지</Typography>
-              <Button variant="outlined" size="small" disabled={!data?.has_more} onClick={() => applyQuery({ ...query, page: query.page + 1 })}>다음</Button>
+              <Button variant="outlined" size="small" data-disabled-reason="마지막 항목입니다." disabled={!data?.has_more} onClick={() => applyQuery({ ...query, page: query.page + 1 })}>다음</Button>
             </Stack>
           )}
         </Stack>

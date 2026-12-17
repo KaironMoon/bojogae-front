@@ -685,7 +685,7 @@ export default function AssistantPage() {
                     variant="outlined"
                     startIcon={exportingKey === "pdf:all" ? <CircularProgress size={13} /> : <PictureAsPdfOutlinedIcon />}
                     onClick={() => handleExport("pdf")}
-                    disabled={Boolean(exportingKey)}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
                   >
                     PDF
                   </Button>
@@ -696,7 +696,7 @@ export default function AssistantPage() {
                     variant="outlined"
                     startIcon={exportingKey === "docx:all" ? <CircularProgress size={13} /> : <DescriptionOutlinedIcon />}
                     onClick={() => handleExport("docx")}
-                    disabled={Boolean(exportingKey)}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
                   >
                     Word
                   </Button>
@@ -707,7 +707,7 @@ export default function AssistantPage() {
                     variant="outlined"
                     startIcon={exportingKey === "xlsx:all" ? <CircularProgress size={13} /> : <TableChartOutlinedIcon />}
                     onClick={() => handleExport("xlsx")}
-                    disabled={Boolean(exportingKey)}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
                   >
                     Excel
                   </Button>
@@ -928,7 +928,7 @@ export default function AssistantPage() {
                                 compact
                                 icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 14 }} /> : null}
                                 loading={sendingTalkMsgId === msg.id}
-                                disabled={Boolean(sendingTalkMsgId)}
+                                data-disabled-reason="발송 중입니다. 발송이 끝난 후 다시 시도해 주세요." disabled={Boolean(sendingTalkMsgId)}
                                 onClick={() => handleSendMessageToTalk(msg.id, msg.content)}
                               >
                                 {sendingTalkMsgId === msg.id
@@ -952,7 +952,7 @@ export default function AssistantPage() {
                                       )
                                     }
                                     onClick={() => handleExport("pdf", msg.id)}
-                                    disabled={Boolean(exportingKey)}
+                                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
                                     sx={{ minWidth: 0, py: 0.25, px: 0.8, fontSize: 12, color: "#334155" }}
                                   >
                                     PDF
@@ -968,7 +968,7 @@ export default function AssistantPage() {
                                       )
                                     }
                                     onClick={() => handleExport("docx", msg.id)}
-                                    disabled={Boolean(exportingKey)}
+                                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
                                     sx={{ minWidth: 0, py: 0.25, px: 0.8, fontSize: 12, color: "#334155" }}
                                   >
                                     Word
@@ -984,7 +984,7 @@ export default function AssistantPage() {
                                       )
                                     }
                                     onClick={() => handleExport("xlsx", msg.id)}
-                                    disabled={Boolean(exportingKey)}
+                                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
                                     sx={{ minWidth: 0, py: 0.25, px: 0.8, fontSize: 12, color: "#334155" }}
                                   >
                                     Excel
@@ -1036,7 +1036,7 @@ export default function AssistantPage() {
                 </Stack>
 
                 <Stack direction="row" spacing={1} alignItems="flex-end">
-                  <TextField
+                  <TextField data-guide-field="draft"
                     inputRef={inputRef}
                     fullWidth
                     multiline
@@ -1063,6 +1063,7 @@ export default function AssistantPage() {
                     variant="contained"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleSend()}
+                    aria-busy={Boolean(sending)} data-disabled-reason="보낼 메시지를 입력해 주세요." data-focus-field="draft"
                     disabled={sending || !draft.trim()}
                     sx={{ height: 54, px: 2.5, borderRadius: "14px", flexShrink: 0 }}
                     endIcon={sending ? <CircularProgress size={16} color="inherit" /> : <SendRoundedIcon />}
@@ -1100,7 +1101,7 @@ export default function AssistantPage() {
       <Dialog open={renameDialog.open} onClose={() => setRenameDialog({ open: false, conv: null, title: "" })} maxWidth="xs" fullWidth>
         <DialogTitle>대화 제목 변경</DialogTitle>
         <DialogContent>
-          <TextField
+          <TextField data-guide-field="title"
             autoFocus
             fullWidth
             size="small"
@@ -1114,7 +1115,7 @@ export default function AssistantPage() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setRenameDialog({ open: false, conv: null, title: "" })}>취소</Button>
-          <Button variant="contained" onClick={handleRenameSubmit} disabled={!renameDialog.title.trim()}>
+          <Button variant="contained" onClick={handleRenameSubmit} data-disabled-reason="대화 제목을 입력해 주세요." data-focus-field="title" disabled={!renameDialog.title.trim()}>
             저장
           </Button>
         </DialogActions>

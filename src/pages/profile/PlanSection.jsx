@@ -137,7 +137,7 @@ function LegacyPlanSection({ initialPlan, sectionId }) {
         {pending && (
           <Alert
             severity="warning"
-            action={<Button color="inherit" size="small" disabled={working} onClick={cancel}>신청 취소</Button>}
+            action={<Button color="inherit" size="small" aria-busy={working} disabled={working} onClick={cancel}>신청 취소</Button>}
           >
             {pending.requested_plan_code === "FREE" ? "해지" : `${planName(pending.requested_plan_code)} 변경`} 신청이 관리자 승인 대기 중입니다. ({formatDate(pending.requested_at)})
           </Alert>
@@ -153,7 +153,7 @@ function LegacyPlanSection({ initialPlan, sectionId }) {
               <Button
                 key={code}
                 variant={isCurrent ? "contained" : "outlined"}
-                disabled={working || isCurrent || info.comingSoon || pending?.requested_plan_code === code}
+                data-disabled-reason={working ? '요금제 변경을 처리하고 있습니다.' : isCurrent ? '이미 사용 중인 요금제입니다.' : info.comingSoon ? '아직 출시되지 않은 요금제입니다.' : '이미 변경을 신청한 요금제입니다.'} disabled={working || isCurrent || info.comingSoon || pending?.requested_plan_code === code}
                 onClick={() => setTarget(code)}
                 sx={{ flex: 1, flexDirection: "column", py: 1.25 }}
               >
@@ -164,7 +164,7 @@ function LegacyPlanSection({ initialPlan, sectionId }) {
           })}
         </Stack>
         {current !== "FREE" && plan.next_plan_code !== "FREE" && (
-          <Button color="inherit" size="small" disabled={working || pending?.requested_plan_code === "FREE"} onClick={() => setTarget("FREE")} sx={{ alignSelf: "flex-end", color: "text.secondary" }}>
+          <Button color="inherit" size="small" data-disabled-reason={working ? '요금제 변경을 처리하고 있습니다.' : '이미 무료 요금제 전환을 신청했습니다.'} disabled={working || pending?.requested_plan_code === "FREE"} onClick={() => setTarget("FREE")} sx={{ alignSelf: "flex-end", color: "text.secondary" }}>
             요금제 해지 신청
           </Button>
         )}
@@ -180,8 +180,8 @@ function LegacyPlanSection({ initialPlan, sectionId }) {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button color="inherit" disabled={working} onClick={() => setTarget(null)}>닫기</Button>
-          <Button variant="contained" disabled={working} onClick={submit}>{working ? <CircularProgress size={20} color="inherit" /> : "신청하기"}</Button>
+          <Button color="inherit" aria-busy={working} disabled={working} onClick={() => setTarget(null)}>닫기</Button>
+          <Button variant="contained" aria-busy={working} disabled={working} onClick={submit}>{working ? <CircularProgress size={20} color="inherit" /> : "신청하기"}</Button>
         </DialogActions>
       </Dialog>
     </Paper>
@@ -189,7 +189,7 @@ function LegacyPlanSection({ initialPlan, sectionId }) {
 }
 
 // eslint-disable-next-line react/prop-types
-function PlanSection({ onChanged, onContactSaved, sectionId = "plan" }) {
+function PlanSection({ conversion, onConvert, onChanged, onContactSaved, sectionId = "plan" }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -213,7 +213,8 @@ function PlanSection({ onChanged, onContactSaved, sectionId = "plan" }) {
     if (!updated.is_manual_subscription) await onChanged?.();
     return updated.is_manual_subscription;
   }
-  if (plan.is_manual_subscription) return <ManualSubscriptionSection sectionId={sectionId} config={config} plan={plan}
+  if (conversion && !plan.is_manual_subscription) return <Alert severity="info">현재 수동 구독이 아닙니다. 내 정보에서 구독 상태를 확인해 주세요.</Alert>;
+  if (plan.is_manual_subscription) return <ManualSubscriptionSection conversion={conversion} onConvert={onConvert} sectionId={sectionId} config={config} plan={plan}
     refreshPlan={refreshPlan} onChanged={onChanged} onContactSaved={onContactSaved} />;
   if (config.requestedEnabled && !config.enabled) return <Alert severity="error">결제 연동 설정이 완료되지 않았습니다. 관리자에게 문의해 주세요.</Alert>;
   if (config.enabled && !config.eligible) return (

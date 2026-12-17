@@ -47,7 +47,7 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                 </div>
 
                 
-                {isAndroidWebView ? <p id="plan" className="ns-card p-4 bg-white">월간 이용권은 보조개 웹사이트에서 신청할 수 있어요.</p> : <ProfilePlan key={vm.billingRevision} onManage={vm.openBilling} onWallet={() => vm.navigate('/my-coins')} />}
+                {isAndroidWebView ? <p id="plan" className="ns-card p-4 bg-white">월간 이용권은 보조개 웹사이트에서 신청할 수 있어요.</p> : <ProfilePlan key={vm.billingRevision} onConvert={vm.openConversion} onManage={vm.openBilling} onWallet={() => vm.navigate('/my-coins')} />}
 
                 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -207,7 +207,7 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
 
                             {vm.profileFeedback}
 
-                            <button tabIndex="0" type="submit" className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeLarge css-1p08or7 ns-hero-cta w-full py-3.5 px-6 rounded-2xl text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg" disabled={vm.saveDisabled}>
+                            <button tabIndex="0" type="submit" className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeLarge css-1p08or7 ns-hero-cta w-full py-3.5 px-6 rounded-2xl text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg" data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={vm.saveDisabled}>
                                 <span className="MuiButton-icon MuiButton-startIcon MuiButton-iconSizeLarge css-j2as55">
                                     <ProfileIcon name="save" className="w-4 h-4" />
                                 </span>
@@ -238,7 +238,7 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                                         </div>
                                         <p className="MuiFormHelperText-root css-liazc4 text-[11px] font-semibold text-[#8b95a1] mt-1.5" id=":r65:-helper-text">{vm.pendingEmail ? `인증 대기: ${vm.pendingEmail}. 인증 전에는 기존 이메일이 유지됩니다.` : vm.savedEmail ? "현재 인증된 이메일입니다. 변경하려면 새 이메일 인증이 필요합니다." : "등록된 이메일이 없습니다. 이메일 인증을 완료해 주세요."}</p>
                                     </div>
-                                {vm.user?.group_id && vm.savedEmail && <button type="button" className="text-xs text-sub font-bold" onClick={vm.resetOwnPassword} disabled={vm.saving}>등록 이메일로 비밀번호 재설정</button>}</div>
+                                {vm.user?.group_id && vm.savedEmail && <button type="button" className="text-xs text-sub font-bold" onClick={vm.resetOwnPassword} aria-busy={vm.saving} disabled={vm.saving}>등록 이메일로 비밀번호 재설정</button>}</div>
                             </div>
 
                         </div>
@@ -300,7 +300,7 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                                         </div>
                                     </div>
 
-                                    <button id="masterNotifToggleBtn" tabIndex="0" type="button" className="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-outlinedInherit MuiButton-sizeMedium css-1gugw2a px-3 py-2 rounded-xl border border-[#d1d6db] hover:border-[#f04452] hover:text-[#f04452] text-xs font-extrabold text-[#4e5968] shrink-0 transition-colors" onClick={() => vm.setModal("push")} disabled={vm.pushBusy || !vm.pushState?.supported || !vm.pushState?.configured || vm.pushState?.permission === "denied"}>{vm.pushBusy ? "처리 중…" : vm.pushState?.subscribed ? "알림 해제" : "알림 받기"}</button>
+                                    <button id="masterNotifToggleBtn" tabIndex="0" type="button" className="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-outlinedInherit MuiButton-sizeMedium css-1gugw2a px-3 py-2 rounded-xl border border-[#d1d6db] hover:border-[#f04452] hover:text-[#f04452] text-xs font-extrabold text-[#4e5968] shrink-0 transition-colors" onClick={() => vm.setModal("push")} data-disabled-reason={vm.pushBusy ? '알림 설정을 변경하고 있습니다.' : !vm.pushState?.supported ? '이 브라우저는 푸시 알림을 지원하지 않습니다.' : !vm.pushState?.configured ? '서버에 푸시 알림이 설정되지 않았습니다.' : '브라우저에서 알림이 차단되었습니다. 사이트 설정에서 알림을 허용해 주세요.'} disabled={vm.pushBusy || !vm.pushState?.supported || !vm.pushState?.configured || vm.pushState?.permission === "denied"}>{vm.pushBusy ? "처리 중…" : vm.pushState?.subscribed ? "알림 해제" : "알림 받기"}</button>
                                 </div>
 
                                 

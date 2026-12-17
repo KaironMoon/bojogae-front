@@ -90,20 +90,20 @@ export default function ManualRefundReviews() {
         </Typography>)}
         {target.review_status === 'PENDING' ? <>
           <Alert severity="info">입금 내역을 대조한 뒤 처리 결과를 기록해 주세요. 환불한 경우 실제 송금한 금액을 입력해 주세요.</Alert>
-          <TextField select required label="처리 결과" value={outcome} disabled={saving} onChange={e => setOutcome(e.target.value)}>
+          <TextField data-guide-field="outcome" select required label="처리 결과" value={outcome} disabled={saving} onChange={e => setOutcome(e.target.value)}>
             <MenuItem value="REFUNDED">계좌 환불 완료</MenuItem>
             <MenuItem value="NO_REFUND">환불 없음</MenuItem>
           </TextField>
-          {outcome === 'REFUNDED' && <TextField required label="실제 환불액 (원)" value={amount} disabled={saving}
+          {outcome === 'REFUNDED' && <TextField data-guide-field="amount" required label="실제 환불액 (원)" value={amount} disabled={saving}
             slotProps={{ htmlInput: { inputMode: 'numeric' } }} onChange={e => setAmount(e.target.value)} />}
-          <TextField required multiline minRows={2} label="처리 사유" value={note} disabled={saving}
+          <TextField data-guide-field="note" required multiline minRows={2} label="처리 사유" value={note} disabled={saving}
             slotProps={{ htmlInput: { maxLength: 500 } }} onChange={e => setNote(e.target.value)} />
         </> : <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>처리 사유 · {target.review_note}</Typography>}
         {error && <Alert severity="error">{error}</Alert>}
       </Stack></DialogContent>}
       <DialogActions>
-        <Button onClick={() => setTarget(null)} disabled={saving}>닫기</Button>
-        {target?.review_status === 'PENDING' && <Button variant="contained" disabled={!valid || saving} onClick={resolve}>검토 결과 저장</Button>}
+        <Button onClick={() => setTarget(null)} aria-busy={saving} disabled={saving}>닫기</Button>
+        {target?.review_status === 'PENDING' && <Button variant="contained" aria-busy={Boolean(saving)} data-disabled-reason={!outcome ? '처리 결과를 선택해 주세요.' : !note.trim() ? '처리 사유를 입력해 주세요.' : '환불액은 1원부터 2,147,483,647원까지 정수로 입력해 주세요.'} data-focus-field={!outcome?'outcome':outcome==='REFUNDED'&&(!/^[1-9]\d*$/.test(amount)||Number(amount)>2147483647)?'amount':'note'} disabled={!valid || saving} onClick={resolve}>검토 결과 저장</Button>}
       </DialogActions>
     </Dialog>
   </Stack>;

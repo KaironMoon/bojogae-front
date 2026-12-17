@@ -50,21 +50,21 @@ export default function ClaimCustomerDialog({ label, onClose, onSelect }) {
           <TextField autoFocus fullWidth size="small" label="고객 이름·연락처" value={text} disabled={selecting}
             inputProps={{ maxLength: 200 }} onChange={e => setText(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); find(); } }} />
-          <Button onClick={find} disabled={selecting}>검색</Button>
+          <Button onClick={find} aria-busy={Boolean(selecting)} disabled={selecting}>검색</Button>
         </Stack>
-        {error && <Alert severity="error">{error}<Button disabled={selecting} onClick={() => {
+        {error && <Alert severity="error">{error}<Button aria-busy={Boolean(selecting)} disabled={selecting} onClick={() => {
           setLoading(true); setSearch(previous => ({ ...previous }));
         }}>목록 다시 불러오기</Button></Alert>}
         {loading ? <CircularProgress size={24} aria-label="내 고객 검색 중" /> : !error && <>
           {!result.items.length && <Typography color="text.secondary">검색된 고객이 없습니다.</Typography>}
           <List disablePadding aria-label="내 고객 검색 결과">
             {result.items.map(customer => <ListItem key={customer.id} divider disableGutters
-              secondaryAction={<Button disabled={selecting} onClick={() => select(customer)} aria-label={`${customer.name} 고객 불러오기`}>불러오기</Button>}>
+              secondaryAction={<Button aria-busy={Boolean(selecting)} disabled={selecting} onClick={() => select(customer)} aria-label={`${customer.name} 고객 불러오기`}>불러오기</Button>}>
               <ListItemText sx={{ pr: 2, overflowWrap: 'anywhere' }} primary={customer.name}
                 secondary={formatClaimInput('insured_phone', customer.phone) || '연락처 미등록'} />
             </ListItem>)}
           </List>
-          {result.total > 10 && <Pagination count={Math.ceil(result.total / 10)} page={search.page} disabled={selecting}
+          {result.total > 10 && <Pagination data-disabled-reason={selecting ? "처리가 끝난 후 페이지를 이동할 수 있습니다." : undefined} count={Math.ceil(result.total / 10)} page={search.page} disabled={selecting}
             size="small" onChange={(_, page) => { setLoading(true); setSearch(previous => ({ ...previous, page })); }} />}
         </>}
         {selecting && <Typography role="status">고객 정보를 불러오는 중입니다.</Typography>}

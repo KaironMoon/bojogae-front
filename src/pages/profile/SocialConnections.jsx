@@ -75,10 +75,10 @@ export default function SocialConnections() {
             <span className="profile-account-badge" data-connected={connected}>{connected ? "연결됨" : "미연결"}</span>
           </div>
           <div className="profile-social-actions">
-            <button type="button" className="profile-account-button profile-account-secondary" disabled={busy}
+            <button type="button" className="profile-account-button profile-account-secondary" aria-busy={busy} disabled={busy}
               onClick={() => connect(provider)}>{connected ? "계정 변경" : "새로 연결"}</button>
             {connected && <button type="button" className="profile-account-button profile-account-danger-outline"
-              disabled={busy} onClick={() => setSelected(provider)}>연결 끊기</button>}
+              aria-busy={busy} disabled={busy} onClick={() => setSelected(provider)}>연결 끊기</button>}
           </div>
         </li>;
       })}
@@ -88,13 +88,13 @@ export default function SocialConnections() {
       <div className="profile-dialog-shell">
         <header>
           <div><ProfileIcon name="id-card" /><h2 id="social-disconnect-title">{socialProviderNames[selected]} 로그인 연결 끊기</h2></div>
-          <button type="button" aria-label="닫기" disabled={busy} onClick={closeDialog}><ProfileIcon name="x" /></button>
+          <button type="button" aria-label="닫기" aria-busy={busy} disabled={busy} onClick={closeDialog}><ProfileIcon name="x" /></button>
         </header>
         <div className="profile-dialog-body profile-account-dialog-body">
           <p className="profile-account-description">회원 정보는 유지됩니다. 로그아웃한 뒤 다시 연결하려면 보조개에 등록한 이메일로 인증해 주세요.</p>
           <div className="profile-dialog-actions">
-            <button type="button" disabled={busy} onClick={closeDialog}>취소</button>
-            <button type="button" className="profile-danger" disabled={busy} onClick={disconnect}>연결 끊기</button>
+            <button type="button" aria-busy={busy} disabled={busy} onClick={closeDialog}>취소</button>
+            <button type="button" className="profile-danger" aria-busy={busy} disabled={busy} onClick={disconnect}>연결 끊기</button>
           </div>
         </div>
       </div>

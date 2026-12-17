@@ -65,6 +65,7 @@ export default function AiCollectionPolicySettings() {
           <Alert severity="info">변경 후 저장을 눌러야 적용됩니다. AI 쪽 캐시나 정책에 따라 해제가 바로 반영되지 않을 수 있습니다. 수집 금지를 강제로 차단하는 기능은 아닙니다.</Alert>
           {!settings.ai_collection_disallowed && <Alert severity="warning">현재 AI 수집 금지 안내가 꺼져 있습니다. 점검을 마쳤다면 다시 켜 주세요.</Alert>}
           <Button variant="contained" onClick={save}
+            aria-busy={Boolean(working)} data-disabled-reason={!settings.schema_ready ? '수집 정책을 저장할 서버 설정이 준비되지 않았습니다.' : '변경된 수집 정책이 없습니다.'}
             disabled={working || !settings.schema_ready || disallowed === settings.ai_collection_disallowed}
             sx={{ alignSelf: "flex-start" }}>
             {working ? "저장 중..." : "AI 수집 금지 설정 저장"}

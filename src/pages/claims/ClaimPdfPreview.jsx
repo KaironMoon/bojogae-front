@@ -120,9 +120,9 @@ export default function ClaimPdfPreview({ blob, name }) {
 
   return <Stack spacing={1}>
     <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
-      <Button disabled={!document || page <= 1} onClick={() => setPage(p => p - 1)}>이전 쪽</Button>
+      <Button data-disabled-reason={!document ? 'PDF를 불러온 뒤 페이지를 이동할 수 있습니다.' : "첫 번째 항목입니다."} disabled={!document || page <= 1} onClick={() => setPage(p => p - 1)}>이전 쪽</Button>
       <Typography aria-live="polite">{page} / {document?.numPages || '…'}쪽</Typography>
-      <Button disabled={!document || page >= document.numPages} onClick={() => setPage(p => p + 1)}>다음 쪽</Button>
+      <Button data-disabled-reason={!document ? 'PDF를 불러온 뒤 페이지를 이동할 수 있습니다.' : "마지막 항목입니다."} disabled={!document || page >= document.numPages} onClick={() => setPage(p => p + 1)}>다음 쪽</Button>
     </Stack>
     {error && <Alert severity="warning">{error}</Alert>}
     <Box ref={container} sx={{ position: 'relative', width: '100%', minHeight: 160, border: '1px solid #dce2ea', bgcolor: 'white', overflow: 'hidden' }}>

@@ -320,7 +320,7 @@ export default function CustomerDocumentVaultPage() {
             variant="outlined"
             startIcon={<RefreshOutlinedIcon />}
             onClick={loadDocuments}
-            disabled={loading || busy}
+            data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={loading || busy}
           >
             새로고침
           </Button>
@@ -328,7 +328,7 @@ export default function CustomerDocumentVaultPage() {
             variant="contained"
             startIcon={<UploadFileOutlinedIcon />}
             onClick={handleOpenUpload}
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
           >
             문서 업로드
           </Button>
@@ -530,7 +530,7 @@ export default function CustomerDocumentVaultPage() {
                       variant="contained"
                       startIcon={<VisibilityOutlinedIcon />}
                       onClick={() => openPreview(doc)}
-                      disabled={busy}
+                      aria-busy={busy} disabled={busy}
                     >
                       미리보기
                     </Button>
@@ -550,7 +550,7 @@ export default function CustomerDocumentVaultPage() {
                       variant="outlined"
                       startIcon={<EditOutlinedIcon />}
                       onClick={() => openEditDialog(doc)}
-                      disabled={busy}
+                      aria-busy={busy} disabled={busy}
                     >
                       수정·연결
                     </Button>
@@ -560,7 +560,7 @@ export default function CustomerDocumentVaultPage() {
                       variant="outlined"
                       startIcon={<DeleteOutlineIcon />}
                       onClick={() => setDeleteTarget(doc)}
-                      disabled={busy}
+                      aria-busy={busy} disabled={busy}
                     >
                       삭제
                     </Button>
@@ -656,7 +656,7 @@ export default function CustomerDocumentVaultPage() {
           <DialogContent dividers>
             <Stack spacing={2} sx={{ pt: 0.5 }}>
               <Box>
-                <Button variant="outlined" component="label" startIcon={<UploadFileOutlinedIcon />}>
+                <Button variant="outlined" component="label" data-guide-field="upload" startIcon={<UploadFileOutlinedIcon />}>
                   {uploadFile ? `선택됨: ${uploadFile.name}` : "PDF / 이미지 파일 선택 (최대 50MB)"}
                   <input
                     hidden
@@ -699,7 +699,7 @@ export default function CustomerDocumentVaultPage() {
                   variant="outlined"
                   sx={{ flexShrink: 0 }}
                   onClick={() => setUploadPickerOpen(true)}
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                 >
                   내 고객 선택
                 </Button>
@@ -726,10 +726,10 @@ export default function CustomerDocumentVaultPage() {
             </Stack>
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setUploadOpen(false)} disabled={busy}>
+            <Button onClick={() => setUploadOpen(false)} aria-busy={busy} disabled={busy}>
               취소
             </Button>
-            <Button type="submit" variant="contained" disabled={busy || !uploadFile}>
+            <Button type="submit" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason="파일을 먼저 선택해 주세요." data-focus-field="upload" disabled={busy || !uploadFile}>
               {busy ? "업로드 중..." : "문서함에 저장"}
             </Button>
           </DialogActions>
@@ -770,7 +770,7 @@ export default function CustomerDocumentVaultPage() {
                   variant="outlined"
                   sx={{ flexShrink: 0 }}
                   onClick={() => setEditPickerOpen(true)}
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                 >
                   내 고객 선택
                 </Button>
@@ -797,10 +797,10 @@ export default function CustomerDocumentVaultPage() {
             </Stack>
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setEditTarget(null)} disabled={busy}>
+            <Button onClick={() => setEditTarget(null)} aria-busy={busy} disabled={busy}>
               취소
             </Button>
-            <Button type="submit" variant="contained" disabled={busy}>
+            <Button type="submit" variant="contained" aria-busy={busy} disabled={busy}>
               {busy ? "저장 중..." : "저장"}
             </Button>
           </DialogActions>
@@ -816,10 +816,10 @@ export default function CustomerDocumentVaultPage() {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteTarget(null)} disabled={busy}>
+          <Button onClick={() => setDeleteTarget(null)} aria-busy={busy} disabled={busy}>
             취소
           </Button>
-          <Button variant="contained" color="error" onClick={handleConfirmDelete} disabled={busy}>
+          <Button variant="contained" color="error" onClick={handleConfirmDelete} aria-busy={busy} disabled={busy}>
             {busy ? "삭제 중..." : "삭제"}
           </Button>
         </DialogActions>

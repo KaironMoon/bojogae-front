@@ -95,7 +95,7 @@ function CompanyAliasDialog({
             onChange={(e) => setCanonicalName(e.target.value)}
             required
           />
-          <Button type="submit" variant="contained" disabled={saving}>
+          <Button type="submit" variant="contained" aria-busy={saving} disabled={saving}>
             {saving ? "적용 및 재집계 중..." : "병합 규칙 추가 및 재집계"}
           </Button>
         </Stack>
@@ -126,7 +126,7 @@ function CompanyAliasDialog({
                 <IconButton
                   size="small"
                   color="error"
-                  disabled={saving}
+                  aria-busy={saving} disabled={saving}
                   onClick={() => handleDelete(item.id)}
                   aria-label="규칙 삭제"
                 >

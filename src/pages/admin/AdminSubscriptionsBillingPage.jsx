@@ -703,11 +703,11 @@ function PlanRequestsTab({ onDecided }) { // eslint-disable-line react/prop-type
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button onClick={() => setDecisionTarget(null)} disabled={deciding}>취소</Button>
+          <Button onClick={() => setDecisionTarget(null)} aria-busy={Boolean(deciding)} disabled={deciding}>취소</Button>
           <Button
             variant="contained"
             color={decisionTarget?.action === "APPROVE" ? "primary" : "warning"}
-            disabled={deciding}
+            aria-busy={Boolean(deciding)} disabled={deciding}
             onClick={handleConfirmDecision}
           >
             {deciding ? "처리 중..." : decisionTarget?.action === "APPROVE" ? "승인 실행" : "거절 실행"}
@@ -806,7 +806,7 @@ export default function AdminSubscriptionsBillingPage() {
               size="small"
               variant="contained"
               startIcon={<RefreshRoundedIcon />}
-              disabled={summaryLoading}
+              data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={summaryLoading}
               onClick={loadSummary}
               sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#00A84B" } }}
             >

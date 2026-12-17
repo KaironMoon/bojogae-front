@@ -378,6 +378,7 @@ export default function TaskStudio() {
         {(data.total > 50 || page > 1) && (
           <div className="task-pagination">
             <button
+              aria-busy={Boolean(busy)} data-disabled-reason={busy ? '목록을 불러오고 있습니다.' : "첫 번째 항목입니다."}
               disabled={page <= 1 || busy}
               onClick={() => setPage((p) => p - 1)}
             >
@@ -387,7 +388,7 @@ export default function TaskStudio() {
               {page} / {Math.max(1, Math.ceil(data.total / 50))}
             </span>
             <button
-              disabled={page * 50 >= data.total || busy}
+              data-disabled-reason={busy ? '목록을 불러오고 있습니다.' : '마지막 페이지입니다.'} disabled={page * 50 >= data.total || busy}
               onClick={() => setPage((p) => p + 1)}
             >
               다음
@@ -467,14 +468,14 @@ export default function TaskStudio() {
           <div className="flex justify-end gap-2">
             <button
               className="px-4 py-2 border rounded-xl"
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               onClick={() => setRemoving(false)}
             >
               취소
             </button>
             <button
               className="px-4 py-2 rounded-xl bg-[#f04452] text-white"
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               onClick={() => action(item, "ARCHIVE")}
             >
               삭제

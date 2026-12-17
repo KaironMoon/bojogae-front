@@ -208,7 +208,7 @@ export function CustomerConsentPanel({
             <button
               type="button"
               className="crm-quick-chip"
-              disabled={creatingLink}
+              aria-busy={Boolean(creatingLink)} disabled={creatingLink}
               onClick={handleCreateConsentLink}
             >
               {creatingLink ? "링크 생성 중…" : copied ? "✓ 전자동의 링크 복사됨" : "📱 모바일 전자동의 링크"}
@@ -346,7 +346,7 @@ export function CrmPrivacyAgreementDialog({ open, status, onAgreed }) {
           </div>
           <FormControlLabel
             control={
-              <Checkbox
+              <Checkbox data-guide-field="consignment"
                 checked={agreeConsignment}
                 onChange={(e) => setAgreeConsignment(e.target.checked)}
               />
@@ -355,7 +355,7 @@ export function CrmPrivacyAgreementDialog({ open, status, onAgreed }) {
           />
           <FormControlLabel
             control={
-              <Checkbox
+              <Checkbox data-guide-field="customerConsent"
                 checked={agreeCustomerConsent}
                 onChange={(e) => setAgreeCustomerConsent(e.target.checked)}
               />
@@ -370,6 +370,7 @@ export function CrmPrivacyAgreementDialog({ open, status, onAgreed }) {
         <button
           type="button"
           className="customer-ref-primary"
+          aria-busy={Boolean(busy)} data-disabled-reason="위탁 및 고객 동의 확인 항목을 모두 체크해 주세요." data-focus-field={!agreeConsignment?'consignment':'customerConsent'}
           disabled={busy || !agreeConsignment || !agreeCustomerConsent}
           onClick={handleSubmit}
         >
@@ -472,6 +473,7 @@ export function CrmPrivacyDashboardDialog({ open, status, onClose, onStatusChang
             <Button
               size="small"
               variant="outlined"
+              aria-busy={Boolean(purging)} data-disabled-reason="삭제할 대상이 없습니다."
               disabled={purging || !(status?.expired_deleted_count > 0)}
               onClick={() => handlePurge(false)}
             >
@@ -481,6 +483,7 @@ export function CrmPrivacyDashboardDialog({ open, status, onClose, onStatusChang
               size="small"
               color="error"
               variant="outlined"
+              aria-busy={Boolean(purging)} data-disabled-reason="삭제할 대상이 없습니다."
               disabled={purging || !(status?.soft_deleted_count > 0)}
               onClick={() => handlePurge(true)}
             >

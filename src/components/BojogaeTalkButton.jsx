@@ -45,7 +45,7 @@ export default function BojogaeTalkButton({
           icon || <TalkMessageCircleIcon size={compact ? 13 : 14} />
         )
       }
-      disabled={disabled || loading}
+      data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={disabled || loading}
       sx={mergedSx}
       {...props}
     >

@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { installActionGuidance } from "@/components/action-guidance";
+import "@/components/action-guidance.css";
 import { RouterProvider } from "react-router-dom";
 import { CssBaseline } from "@mui/material";
 import { ThemeProvider } from "@mui/material/styles";
@@ -10,6 +13,7 @@ import AppErrorBoundary from "@/pages/error/AppErrorBoundary";
 import { lightTheme } from "@/styles/theme";
 
 function App() {
+  useEffect(installActionGuidance, []);
   return (
     <ThemeProvider theme={lightTheme}>
       <CssBaseline />

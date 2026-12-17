@@ -1,10 +1,11 @@
 /* eslint-disable react/prop-types */
 import PaymentContactFields from './PaymentContactFields';
-import { normalizedPaymentContact, paymentContactFromProfile } from './payment-contact';
+import { paymentIssue, normalizedPaymentContact, paymentContactFromProfile } from './payment-contact';
+import PaymentAction from './PaymentAction';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Checkbox, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Radio, RadioGroup, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, CircularProgress, DialogActions, DialogContent, FormControlLabel, Radio, RadioGroup, Paper, Stack, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
-import ProfileIcon from './design/ProfileIcon';
+import { SubscriptionDialog, PlanOptions, CardSelector, CardAlias } from './SubscriptionControls';
 import { REFUND_NOTICE } from '@/constants/refund-policy';
 import { getMyProfile, savePaymentContact } from '@/services/profile-service';
 import { getPayments, getPaymentMethods, getTerminationPreview, createPaymentPopup, openBillingKey, completeMobilpayRegistration, paymentError, paymentPost } from '@/services/payment-service';
@@ -84,6 +85,12 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
   const canRetry = Boolean(sub?.can_retry_first_payment);
   const upgrading = dialog === 'change' && config.products[plan]?.amount > config.products[sub?.plan_code]?.amount;
   const needsContact = dialog === 'subscribe' && !hasRegisteredCards;
+  const immediateCancel = dialog === 'cancel' && cancelMode === 'immediate';
+  const issue = paymentIssue({
+    selectCard: dialog === 'subscribe' && hasRegisteredCards && !savedMethod,
+    alias: needsContact ? cardAlias : undefined, customer: needsContact && customer,
+    consent: !accepted && (dialog === 'cancel' ? immediateCancel && '즉시 구독 종료 동의 항목에 체크해 주세요.' : true),
+  });
   useEffect(() => {
     let cancelled = false;
     setUpgradeQuote(null);
@@ -205,7 +212,7 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
         <Typography variant="body2">{upgradeValidity}</Typography>
       </Stack></Alert>
       {error && !dialog && <Alert severity="error">{error}</Alert>}{message && <Alert severity="success">{message}</Alert>}
-      {new URLSearchParams(window.location.search).has('mobilpayIssue') && <Button disabled={busy} onClick={() => perform(async () => {
+      {new URLSearchParams(window.location.search).has('mobilpayIssue') && <Button aria-busy={busy} disabled={busy} onClick={() => perform(async () => {
         checkResult(await completeMobilpayRegistration(new URLSearchParams(window.location.search).get('mobilpayIssue')));
         window.history.replaceState(null, '', `${window.location.pathname}#plan`);
       })}>결제 결과 확인</Button>}
@@ -218,17 +225,17 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
         {sub?.status === 'FAILED' && <Alert severity="warning">결제 실패로 구독이 갱신되지 않았습니다. 자동 재결제는 하지 않습니다.</Alert>}
       </Box>}
       <Stack direction={{ xs:'column', sm:'row' }} spacing={1}>
-        {active ? <Button className="profile-plan-primary" variant="contained" disabled={busy || Boolean(termination)} onClick={() => openDialog('change')}>요금제 변경</Button> : <Button className="profile-plan-primary" variant="contained" disabled={busy || !data || Boolean(termination)} onClick={() => openDialog(canRetry ? 'retry' : 'subscribe')}>{canRetry ? '요금제 선택·재결제' : '구독 시작'}</Button>}
-        <Button component={Link} to="/payment-methods" disabled={busy}>결제수단 관리</Button>
-        {active && <Button color="warning" disabled={busy || Boolean(termination)} onClick={() => openDialog('cancel')}>구독 해지</Button>}
+        {active ? <Button className="profile-plan-primary" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason="구독 해지가 진행 중입니다. 해지 처리가 끝난 뒤 다시 시도해 주세요." disabled={busy || Boolean(termination)} onClick={() => openDialog('change')}>요금제 변경</Button> : <Button className="profile-plan-primary" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason={termination ? '구독 해지 처리가 진행 중입니다.' : '구독 정보를 불러오지 못했습니다. 다시 조회해 주세요.'} disabled={busy || !data || Boolean(termination)} onClick={() => openDialog(canRetry ? 'retry' : 'subscribe')}>{canRetry ? '요금제 선택·재결제' : '구독 시작'}</Button>}
+        <Button component={Link} to="/payment-methods" aria-busy={busy} disabled={busy}>결제수단 관리</Button>
+        {active && <Button color="warning" aria-busy={Boolean(busy)} data-disabled-reason="구독 해지가 진행 중입니다. 해지 처리가 끝난 뒤 다시 시도해 주세요." disabled={busy || Boolean(termination)} onClick={() => openDialog('cancel')}>구독 해지</Button>}
       </Stack>
       <Alert severity="info">{REFUND_NOTICE} 환불은 결제한 카드로 처리됩니다. 자세한 기준은 <Link to="/terms">이용약관</Link>에서 확인해 주세요.</Alert>
       <Button component={Link} to="/payment-history" variant="text">결제내역 보기</Button>
-      <Button disabled={busy} onClick={() => perform(load)}>새로고침</Button>
+      <Button aria-busy={busy} disabled={busy} onClick={() => perform(load)}>새로고침</Button>
     </Stack>
   </Paper>
-    <Dialog slotProps={{ paper: { className: "profile-payment-modal" } }} open={Boolean(dialog)} onClose={() => { if (!busy) setDialog(null); }} fullWidth maxWidth="sm" aria-labelledby="payment-dialog-title">
-      <DialogTitle id="payment-dialog-title" className="profile-payment-title"><span><ProfileIcon name="credit-card"/>{dialog === 'cancel' ? '구독 해지' : dialog === 'change' ? '요금제 변경' : dialog === 'retry' ? '요금제 선택·첫 결제 재시도' : hasRegisteredCards ? '구독 시작' : '구독 시작·카드 등록'}</span><button type="button" aria-label="결제 팝업 닫기" disabled={busy} onClick={() => setDialog(null)}><ProfileIcon name="x"/></button></DialogTitle>
+    <SubscriptionDialog open={Boolean(dialog)} busy={busy} onClose={() => setDialog(null)}
+      title={dialog === 'cancel' ? '구독 해지' : dialog === 'change' ? '요금제 변경' : dialog === 'retry' ? '요금제 선택·첫 결제 재시도' : hasRegisteredCards ? '구독 시작' : '구독 시작·카드 등록'}>
       <DialogContent dividers>
         <Stack spacing={2}>
           {error && <Alert severity="error">{error}</Alert>}
@@ -242,19 +249,13 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
               {quoteBusy ? <CircularProgress size={24} /> : terminationQuote && <Typography fontWeight={700}>예상 구독료 환불액: {terminationQuote.amount.toLocaleString()}원</Typography>}
               <Typography variant="body2" color="text.secondary">{REFUND_NOTICE} 표시 금액은 자동 처리 가능한 환불액이며 최종 사용 내역은 서버에서 다시 확인합니다.</Typography>
               {terminationQuote?.requires_review && <Alert severity="warning">자동 환불 대상이 아닌 결제 또는 확인 중인 결제가 있습니다. 즉시 종료하면 이용은 중단되고, 해당 환불은 관리자 검토 후 결정됩니다. 위 금액에는 검토 대상 금액이 포함되지 않습니다.</Alert>}
-              <FormControlLabel control={<Checkbox checked={accepted} disabled={busy} onChange={(e) => setAccepted(e.target.checked)} />} label="즉시 이용 종료·남은 이용량 소멸 및 안내된 환불 처리 방식에 동의합니다." />
+              <FormControlLabel control={<Checkbox data-guide-field="consent" checked={accepted} disabled={busy} onChange={(e) => setAccepted(e.target.checked)} />} label="즉시 이용 종료·남은 이용량 소멸 및 안내된 환불 처리 방식에 동의합니다." />
             </>}
           </> : <>
           {dialog === 'change' ? <Alert severity="info">{upgrading ? '남은 이용기간의 요금 차액을 등록된 카드로 결제하면 즉시 업그레이드됩니다. 다음 결제일은 유지됩니다.' : '상위 요금제는 남은 기간의 차액 결제 후 즉시 적용되고, 하위 요금제는 다음 결제부터 적용됩니다. 기존 결제일과 등록된 카드는 유지됩니다.'}</Alert> : dialog === 'retry' ? <Alert severity="info">등록된 카드로 선택한 요금제의 첫 결제를 다시 요청합니다. 승인되면 이용기간이 시작되고 이후 매월 자동 결제됩니다.</Alert> : <Typography variant="body2">{dialog === 'subscribe' ? hasRegisteredCards ? '선택한 결제수단으로 첫 구독 결제를 진행합니다.' : `카드 인증 후 선택한 요금제의 첫 구독료 ${config.products[plan]?.amount.toLocaleString()}원을 결제합니다. 승인되면 구독이 시작되며 다음 달부터 같은 카드로 자동결제됩니다.` : `결제자 정보를 확인한 뒤 ${config.provider === 'MOBILPAY' ? 'KG파이낸셜' : 'KG이니시스'} 결제창으로 이동합니다.`}</Typography>}
           {dialog === 'change' && sub?.cancel_at_period_end && <Alert severity="warning">{upgrading ? '차액 결제가 승인되면 자동 갱신 해지를 철회하고 다음 결제일부터 새 요금제 전액으로 자동 결제를 재개합니다.' : '자동 갱신 해지를 철회하고 선택한 요금제로 다음 회차부터 자동 결제를 재개합니다.'}</Alert>}
-            <div className="profile-plan-options" role="radiogroup" aria-label="월간 구독권">
-              {['BASIC','STANDARD','PRO'].filter(code => config.products[code]).map(code => <label key={code} className={`profile-plan-option ${plan === code ? 'is-selected' : ''}`}>
-                <input type="radio" name="profile-subscription-plan" value={code} checked={plan === code} disabled={busy || quoteBusy} onChange={() => {setAccepted(false);setUpgradeQuote(null);setPlan(code);}} />
-                <span className="profile-plan-option-name">{config.products[code].name}</span>
-                <span className="profile-plan-option-price">{config.products[code].amount.toLocaleString()}원<span>/월</span></span>
-                <span className="profile-plan-option-status">{plan === code ? '선택한 요금제' : '요금제 선택'}</span>
-              </label>)}
-            </div>
+          <PlanOptions products={config.products} plan={plan} busy={busy || quoteBusy}
+            onChange={code => { setAccepted(false); setUpgradeQuote(null); setPlan(code); }} />
           <Alert severity="info"><Stack spacing={1}>
             <Typography variant="body2">{monthlyValidity}</Typography>
             <Typography variant="body2">{upgradeValidity}</Typography>
@@ -268,27 +269,25 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
             <Typography variant="caption" color="text.secondary">남은 기간 비례 계산 · 금액 원 미만 버림 · 견적은 10분간 유효합니다.</Typography>
           </Stack></Paper>}
           {dialog === 'subscribe' && hasRegisteredCards && <Stack spacing={1} alignItems="flex-start">
-            {availableCards.length > 0 ? <TextField select fullWidth label="결제수단" value={methodId} disabled={busy}
-              onChange={event => { setMethodId(event.target.value); setAccepted(false); startKey.current = crypto.randomUUID(); }}>
-              {availableCards.map(card => <MenuItem key={card.id} value={card.id}>
-                {[card.alias || card.name, card.number, (card.is_default ?? card.selected) && '기본 카드'].filter(Boolean).join(' · ')}
-              </MenuItem>)}
-            </TextField> : <Alert severity="warning">구독에 사용할 수 있는 등록 카드가 없습니다.</Alert>}
-            <Button component={Link} to={`/payment-methods?plan=${encodeURIComponent(plan)}`}>결제수단 관리</Button>
+            {availableCards.length > 0 ? <CardSelector cards={availableCards} value={methodId} busy={busy}
+              onChange={id => { setMethodId(id); setAccepted(false); startKey.current = crypto.randomUUID(); }} /> : <Alert severity="warning">구독에 사용할 수 있는 등록 카드가 없습니다.</Alert>}
+            <Button data-guide-field="method" component={Link} to={`/payment-methods?plan=${encodeURIComponent(plan)}`}>결제수단 관리</Button>
           </Stack>}
-          {dialog === 'subscribe' && !hasRegisteredCards && <TextField label="카드 별칭" required value={cardAlias} onChange={(e) => setCardAlias(e.target.value)} disabled={busy} fullWidth slotProps={{ htmlInput:{ maxLength:50 } }} helperText="예: 생활비 카드, 회사 카드 · 카드번호는 입력하지 마세요." />}
+          {dialog === 'subscribe' && !hasRegisteredCards && <CardAlias value={cardAlias} onChange={setCardAlias} busy={busy} />}
           {needsContact && <>
             <PaymentContactFields {...{ customer, setCustomer, busy, saveContact, setSaveContact }} />
             {contactMessage && <Alert severity="info">{contactMessage}</Alert>}
           </>}
-          <FormControlLabel control={<Checkbox checked={accepted} disabled={busy} onChange={(e) => setAccepted(e.target.checked)} />} label={<Typography variant="body2"><Link to="/terms" target="_blank">이용약관</Link>, 월 자동결제·이용기간 종료 시 미사용 이용량 소멸·이월 불가 및 환불 기준을 확인하고 동의합니다. {REFUND_NOTICE}</Typography>} />
+          <FormControlLabel control={<Checkbox data-guide-field="consent" checked={accepted} disabled={busy} onChange={(e) => setAccepted(e.target.checked)} />} label={<Typography variant="body2"><Link to="/terms" target="_blank">이용약관</Link>, 월 자동결제·이용기간 종료 시 미사용 이용량 소멸·이월 불가 및 환불 기준을 확인하고 동의합니다. {REFUND_NOTICE}</Typography>} />
           </>}
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button disabled={busy} onClick={() => setDialog(null)}>닫기</Button>
-        {error && <Button component={Link} to="/payment-history" disabled={busy}>결제 내역 확인</Button>}
-        <Button variant="contained" disabled={busy || (dialog === 'cancel' ? cancelMode === 'immediate' && (quoteBusy || !accepted || !terminationQuote) : quoteBusy || !accepted || (dialog === 'subscribe' && (hasRegisteredCards ? !savedMethod : !cardAlias.trim())) || (upgrading && !upgradeQuote))} onClick={() => perform(async () => {
+        <Button aria-busy={busy} disabled={busy} onClick={() => setDialog(null)}>닫기</Button>
+        {error && <Button component={Link} to="/payment-history" aria-busy={busy} disabled={busy}>결제 내역 확인</Button>}
+        <PaymentAction variant="contained" issue={issue}
+          disabled={busy || quoteBusy || (immediateCancel && !terminationQuote) || (upgrading && !upgradeQuote)}
+          aria-busy={Boolean(busy || quoteBusy)} data-disabled-reason={busy || quoteBusy ? '결제 정보를 확인하고 있습니다.' : '결제 또는 환불 금액을 확인한 후 진행해 주세요.'} onClick={() => perform(async () => {
           if (dialog === 'cancel') {
             if (cancelMode === 'period_end') { await paymentPost('subscriptions/cancel'); setMessage('자동 갱신을 해지했습니다. 현재 이용기간 종료까지 이용할 수 있습니다.'); }
             else { const result = await paymentPost('subscriptions/terminate', { ...consent, expected_amount:terminationQuote.amount }); setMessage(`구독을 즉시 종료했습니다. 자동 처리 환불액은 ${result.amount.toLocaleString()}원입니다.${result.requires_review ? ' 별도 검토가 필요한 결제는 관리자 확인 후 안내합니다.' : ''} 처리 상태는 결제내역에서 확인해 주세요.`); }
@@ -298,8 +297,8 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
           else if (dialog === 'retry') { const verified = await paymentPost('subscriptions/retry', { ...consent, plan_code:plan, idempotency_key:retryKey.current }); checkResult(verified); setMessage(verified.status === 'PAID' ? '결제가 확인되어 월간 구독이 시작되었습니다.' : '결제 상태를 확인 중입니다. 내역을 확인해 주세요.'); }
           else await purchase();
           setDialog(null);
-        })}>{busy ? '처리 중…' : dialog === 'cancel' ? cancelMode === 'immediate' ? '즉시 종료·환불 확인' : '이용기간 종료 후 해지' : upgrading ? upgradeQuote ? `${upgradeQuote.amount.toLocaleString()}원 결제·즉시 변경` : '업그레이드 견적 확인' : dialog === 'change' ? '다음 결제부터 변경' : dialog === 'retry' ? `${config.products[plan].amount.toLocaleString()}원 재결제` : '첫 구독 결제'}</Button>
+        })}>{busy ? '처리 중…' : dialog === 'cancel' ? cancelMode === 'immediate' ? '즉시 종료·환불 확인' : '이용기간 종료 후 해지' : upgrading ? upgradeQuote ? `${upgradeQuote.amount.toLocaleString()}원 결제·즉시 변경` : '업그레이드 견적 확인' : dialog === 'change' ? '다음 결제부터 변경' : dialog === 'retry' ? `${config.products[plan].amount.toLocaleString()}원 재결제` : '첫 구독 결제'}</PaymentAction>
       </DialogActions>
-    </Dialog>
+    </SubscriptionDialog>
   </>;
 }

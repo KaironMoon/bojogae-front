@@ -97,7 +97,7 @@ export default function AdminPaymentHistory() {
               <Typography variant="h6" fontWeight={850}>전체 결제내역</Typography>
               <Typography variant="caption" color="text.secondary">총 {data.total.toLocaleString()}건</Typography>
             </Box>
-            <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} disabled={busy || loading} onClick={refresh}>
+            <Button size="small" variant="outlined" startIcon={<RefreshRoundedIcon />} data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading} onClick={refresh}>
               새로고침
             </Button>
           </Stack>
@@ -137,7 +137,7 @@ export default function AdminPaymentHistory() {
                 <MenuItem key={key} value={key}>{label}</MenuItem>
               ))}
             </TextField>
-            <Button type="submit" variant="contained" disabled={busy} sx={{ flexShrink: 0, px: 2.5 }}>
+            <Button type="submit" variant="contained" aria-busy={busy} disabled={busy} sx={{ flexShrink: 0, px: 2.5 }}>
               검색
             </Button>
           </Stack>
@@ -186,7 +186,7 @@ export default function AdminPaymentHistory() {
                           size="small"
                           variant="outlined"
                           color="warning"
-                          disabled={busy || loading || Boolean(listError)}
+                          data-disabled-reason={listError ? '결제 내역을 불러오지 못했습니다. 목록을 다시 조회해 주세요.' : '결제 내역을 조회 중입니다.'} disabled={busy || loading || Boolean(listError)}
                           onClick={() => {
                             setResult(null);
                             setActionError("");
@@ -252,7 +252,7 @@ export default function AdminPaymentHistory() {
                           size="small"
                           variant="outlined"
                           color="warning"
-                          disabled={busy || loading || Boolean(listError)}
+                          data-disabled-reason={listError ? '결제 내역을 불러오지 못했습니다. 목록을 다시 조회해 주세요.' : '결제 내역을 조회 중입니다.'} disabled={busy || loading || Boolean(listError)}
                           onClick={() => {
                             setResult(null);
                             setActionError("");

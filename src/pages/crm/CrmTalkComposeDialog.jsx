@@ -329,7 +329,7 @@ function CrmTalkComposeDialogBody({
         <IconButton
           aria-label="닫기"
           size="small"
-          disabled={sending}
+          data-disabled-reason="발송 중입니다. 발송이 끝난 후 다시 시도해 주세요." disabled={sending}
           onClick={onClose}
           sx={{ color: "#94A3B8", "&:hover": { color: "#FFFFFF" } }}
         >
@@ -487,7 +487,7 @@ function CrmTalkComposeDialogBody({
               {body.length.toLocaleString()} / {MAX_TALK_COMPOSE_CHARS.toLocaleString()}자
             </Typography>
           </Stack>
-          <TextField
+          <TextField data-guide-field="body"
             multiline
             minRows={6}
             maxRows={12}
@@ -568,7 +568,7 @@ function CrmTalkComposeDialogBody({
           gap: 1,
         }}
       >
-        <Button onClick={onClose} disabled={sending} color="inherit" sx={{ fontWeight: 700 }}>
+        <Button onClick={onClose} data-disabled-reason="발송 중입니다. 발송이 끝난 후 다시 시도해 주세요." disabled={sending} color="inherit" sx={{ fontWeight: 700 }}>
           닫기
         </Button>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -576,6 +576,7 @@ function CrmTalkComposeDialogBody({
             size="small"
             variant="outlined"
             startIcon={copied ? <CheckRoundedIcon /> : <ContentCopyRoundedIcon />}
+            data-disabled-reason="보낼 내용을 입력해 주세요." data-focus-field="body"
             disabled={!maskedFinalText.trim()}
             onClick={handleCopy}
           >
@@ -588,6 +589,7 @@ function CrmTalkComposeDialogBody({
               component="a"
               href={smsHref}
               startIcon={<SmsOutlinedIcon />}
+              data-disabled-reason="보낼 내용을 입력해 주세요." data-focus-field="body"
               disabled={!maskedFinalText.trim()}
               onClick={handleSmsClick}
             >
@@ -598,7 +600,7 @@ function CrmTalkComposeDialogBody({
               size="small"
               variant="outlined"
               startIcon={<SmsOutlinedIcon />}
-              disabled
+              data-disabled-reason={multiRecipient ? "문자는 한 명씩 선택해 주세요." : "연락처가 없어 문자 앱을 열 수 없습니다."} disabled
               title={
                 multiRecipient
                   ? "문자는 1명씩 선택 시 연락처로 발송할 수 있습니다."
@@ -612,6 +614,7 @@ function CrmTalkComposeDialogBody({
             size="small"
             icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 15 }} /> : null}
             loading={sending}
+            data-disabled-reason={!maskedFinalText.trim() ? '보낼 내용을 입력해 주세요.' : '메시지가 최대 글자 수를 초과했습니다. 내용을 줄여 주세요.'} data-focus-field="body"
             disabled={!maskedFinalText.trim() || overLimit}
             onClick={handleSendToTalk}
           >

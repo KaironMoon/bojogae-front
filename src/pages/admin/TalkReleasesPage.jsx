@@ -202,7 +202,7 @@ export default function TalkReleasesPage() {
                   <Button
                     size="small"
                     variant="outlined"
-                    disabled={busy}
+                    aria-busy={busy} disabled={busy}
                     aria-label={`${item.version} ${item.is_public ? "비공개로 전환" : "공개하기"}`}
                     onClick={() => toggleVisibility(item)}
                   >
@@ -212,7 +212,7 @@ export default function TalkReleasesPage() {
                     size="small"
                     variant="outlined"
                     startIcon={<EditOutlinedIcon />}
-                    disabled={busy}
+                    aria-busy={busy} disabled={busy}
                     aria-label={`${item.version} 수정`}
                     onClick={() => {
                       setError("");
@@ -286,8 +286,8 @@ export default function TalkReleasesPage() {
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button disabled={busy} onClick={() => reset()}>취소</Button>
-            <Button type="submit" variant="contained" disabled={busy || (!editing && (!draft.installer || !draft.version))}>
+            <Button aria-busy={busy} disabled={busy} onClick={() => reset()}>취소</Button>
+            <Button type="submit" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason={!draft.installer ? '설치 파일을 선택해 주세요.' : '버전을 입력해 주세요.'} disabled={busy || (!editing && (!draft.installer || !draft.version))}>
               {busy && togglingId === null ? "저장 중…" : "저장"}
             </Button>
           </DialogActions>

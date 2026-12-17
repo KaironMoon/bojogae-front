@@ -234,7 +234,7 @@ export default function SnippetStudio({ collection = "snippets" }) {
         <button
           type="button"
           className="template-more"
-          disabled={busy}
+          aria-busy={busy} disabled={busy}
           onClick={() =>
             run(async () => {
               const next = await listStudioTemplates(collection, {
@@ -347,7 +347,7 @@ export default function SnippetStudio({ collection = "snippets" }) {
           <button
             type="button"
             onClick={close}
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
             aria-label="닫기"
           >
             <TemplateIcon name="x" />
@@ -361,13 +361,13 @@ export default function SnippetStudio({ collection = "snippets" }) {
               : "이 상용구를 삭제할까요? 삭제하면 해당 제목의 치환 태그를 사용할 수 없습니다."}
           </p>
           <div className="template-dialog-actions">
-            <button type="button" onClick={close} disabled={busy}>
+            <button type="button" onClick={close} aria-busy={busy} disabled={busy}>
               취소
             </button>
             <button
               type="button"
               className="template-danger"
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               onClick={() =>
                 run(async () => {
                   await deleteTemplate(collection, removing.id);

@@ -34,7 +34,7 @@ export default function TaskEditorReference({ vm }) {
         <button
           type="button"
           className="text-slate-400 hover:text-white"
-          disabled={vm.busy}
+          aria-busy={vm.busy} disabled={vm.busy}
           onClick={vm.close}
         >
           <TemplateIcon name="x" className="w-5 h-5" />
@@ -89,7 +89,7 @@ export default function TaskEditorReference({ vm }) {
                     tabIndex="0"
                     type="button"
                     className="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary css-19610t3 px-3.5 py-2 rounded-xl bg-[#121314] hover:bg-primary text-white font-black shrink-0 transition-colors"
-                    disabled={vm.busy}
+                    aria-busy={vm.busy} disabled={vm.busy}
                     onClick={vm.searchCustomers}
                   >
                     검색
@@ -212,7 +212,7 @@ export default function TaskEditorReference({ vm }) {
               <button
                 type="button"
                 className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft hover:text-primary font-bold text-[11px]"
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() =>
                   vm.preset(
                     "CALL",
@@ -225,7 +225,7 @@ export default function TaskEditorReference({ vm }) {
               <button
                 type="button"
                 className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft hover:text-primary font-bold text-[11px]"
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() =>
                   vm.preset(
                     "DOCUMENT",
@@ -238,7 +238,7 @@ export default function TaskEditorReference({ vm }) {
               <button
                 type="button"
                 className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft hover:text-primary font-bold text-[11px]"
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() =>
                   vm.preset(
                     "VISIT",
@@ -251,7 +251,7 @@ export default function TaskEditorReference({ vm }) {
               <button
                 type="button"
                 className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft hover:text-primary font-bold text-[11px]"
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() =>
                   vm.preset(
                     "REVIEW",
@@ -264,7 +264,7 @@ export default function TaskEditorReference({ vm }) {
               <button
                 type="button"
                 className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft hover:text-primary font-bold text-[11px]"
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() =>
                   vm.preset(
                     "REVIEW",
@@ -287,7 +287,7 @@ export default function TaskEditorReference({ vm }) {
                 <button
                   type="button"
                   className="px-2 py-0.5 rounded bg-[#f4f6f8] hover:bg-primary-soft text-[10.5px] font-bold"
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                   onClick={() => vm.setField("time", "10:00")}
                 >
                   오전 10:00
@@ -295,7 +295,7 @@ export default function TaskEditorReference({ vm }) {
                 <button
                   type="button"
                   className="px-2 py-0.5 rounded bg-[#f4f6f8] hover:bg-primary-soft text-[10.5px] font-bold"
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                   onClick={() => vm.setField("time", "14:00")}
                 >
                   오후 2:00
@@ -303,7 +303,7 @@ export default function TaskEditorReference({ vm }) {
                 <button
                   type="button"
                   className="px-2 py-0.5 rounded bg-[#f4f6f8] hover:bg-primary-soft text-[10.5px] font-bold"
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                   onClick={() => vm.setField("time", "16:30")}
                 >
                   오후 4:30
@@ -430,7 +430,7 @@ export default function TaskEditorReference({ vm }) {
             tabIndex="0"
             type="button"
             className="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium css-1t2wubw px-5 py-2.5 rounded-xl border border-[#d1d6db] hover:bg-[#f4f6f8] text-xs font-extrabold text-[#334155]"
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
             onClick={vm.close}
           >
             취소
@@ -439,7 +439,7 @@ export default function TaskEditorReference({ vm }) {
             tabIndex="0"
             type="submit"
             className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium css-15diaom ns-hero-cta px-6 py-2.5 rounded-xl text-white text-xs font-black shadow-md"
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
           >
             저장
             <span className="MuiTouchRipple-root css-4mb1j7"></span>

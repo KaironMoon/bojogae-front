@@ -180,7 +180,7 @@ export default function MultiInsurerOccupationSelector({
             color="inherit"
             startIcon={<LockOpenOutlinedIcon fontSize="small" />}
             onClick={onUnlockAll}
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
           >
             전체 고정 해제
           </Button>
@@ -231,6 +231,7 @@ export default function MultiInsurerOccupationSelector({
           type="button"
           variant="contained"
           color="primary"
+          aria-busy={Boolean(busy)} data-disabled-reason="수정할 수 있는 보험사가 없습니다."
           disabled={busy || unlockedCodes.length === 0}
           onClick={() => triggerImmediateSearch(sharedQuery)}
           sx={{ whiteSpace: "nowrap", height: 40, px: 2, fontWeight: 700, flexShrink: 0 }}
@@ -254,6 +255,7 @@ export default function MultiInsurerOccupationSelector({
               label={chip.label}
               color={isActive ? "primary" : "default"}
               variant={isActive ? "filled" : "outlined"}
+              aria-busy={Boolean(busy)} data-disabled-reason="수정할 수 있는 보험사가 없습니다."
               disabled={busy || unlockedCodes.length === 0}
               onClick={() => {
                 onSharedQueryChange(chip.query);
@@ -270,6 +272,7 @@ export default function MultiInsurerOccupationSelector({
             variant={String(sharedQuery || "").trim() === crmOccupationHint ? "filled" : "outlined"}
             icon={<SearchOutlinedIcon />}
             label={`CRM 직업 "${crmOccupationHint}"`}
+            aria-busy={Boolean(busy)} data-disabled-reason="수정할 수 있는 보험사가 없습니다."
             disabled={busy || unlockedCodes.length === 0}
             onClick={() => {
               onSharedQueryChange(crmOccupationHint);
@@ -357,7 +360,7 @@ export default function MultiInsurerOccupationSelector({
                         color="inherit"
                         startIcon={<LockOpenOutlinedIcon fontSize="small" />}
                         onClick={() => onUnlockOccupation(code)}
-                        disabled={busy}
+                        aria-busy={busy} disabled={busy}
                         sx={{ minWidth: "auto", px: 1, height: 26, fontSize: "0.75rem", bgcolor: "#fff" }}
                       >
                         변경
@@ -377,7 +380,7 @@ export default function MultiInsurerOccupationSelector({
                         variant="text"
                         startIcon={<TuneOutlinedIcon fontSize="small" />}
                         onClick={() => onOpenDetailDialog(code)}
-                        disabled={busy}
+                        aria-busy={busy} disabled={busy}
                         sx={{ px: 0.75, height: 26, fontSize: "0.75rem" }}
                       >
                         상세·직접입력

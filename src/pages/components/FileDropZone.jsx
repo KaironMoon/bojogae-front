@@ -24,6 +24,7 @@ export default function FileDropZone({ label, accept, filename, disabled, onFile
       type="button"
       variant="outlined"
       aria-label={`${label} 파일 선택 또는 드래그 앤 드롭`}
+      aria-busy={disabled}
       disabled={disabled}
       onClick={() => input.current?.click()}
       onDragOver={(event) => {

@@ -19,8 +19,8 @@ export default function EmailReference({vm}) { return <div className="bg-white w
                 <div >
                     <label className="block font-black text-[#121314] mb-1.5">변경할 새 이메일 주소 *</label>
                     <div className="flex gap-2">
-                        <input type="email" id="newEmailModalInput" placeholder="new_email@bojogae.net" value={vm.profile.email} className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#d1d6db] focus:border-primary font-bold text-[#121314] outline-none" onChange={vm.updateField("email")} disabled={vm.saving} aria-label="변경할 새 이메일 주소" />
-                        <button type="button" className="px-3.5 py-2.5 rounded-xl bg-primary text-white font-black shrink-0 hover:bg-[#00b04e]" onClick={vm.sendEmailChange} disabled={vm.saving || !vm.emailChanged || !vm.profile.email}>
+                        <input data-guide-field="email" type="email" id="newEmailModalInput" placeholder="new_email@bojogae.net" value={vm.profile.email} className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#d1d6db] focus:border-primary font-bold text-[#121314] outline-none" onChange={vm.updateField("email")} disabled={vm.saving} aria-label="변경할 새 이메일 주소" />
+                        <button type="button" className="px-3.5 py-2.5 rounded-xl bg-primary text-white font-black shrink-0 hover:bg-[#00b04e]" onClick={vm.sendEmailChange} aria-busy={Boolean(vm.saving)} data-disabled-reason={!vm.profile.email ? "변경할 이메일을 입력해 주세요." : "현재 이메일과 다른 주소를 입력해 주세요."} data-focus-field="email" disabled={vm.saving || !vm.emailChanged || !vm.profile.email}>
                             인증번호 발송
                         </button>
                     </div>
@@ -31,13 +31,13 @@ export default function EmailReference({vm}) { return <div className="bg-white w
                         <span className="font-black text-[#121314]">이메일로 발송된 6자리 인증코드 입력</span>
                         <span className="font-mono font-black text-[#f04452]">인증번호</span>
                     </div>
-                    <input type="text" id="emailVerifyCodeInput" maxLength="6" value={vm.code} className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white font-mono font-black text-base tracking-widest text-center text-[#121314] outline-none" onChange={e => vm.setCode(e.target.value.replace(/\D/g, "").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" aria-label="6자리 인증번호" />
+                    <input data-guide-field="code" type="text" id="emailVerifyCodeInput" maxLength="6" value={vm.code} className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white font-mono font-black text-base tracking-widest text-center text-[#121314] outline-none" onChange={e => vm.setCode(e.target.value.replace(/\D/g, "").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" aria-label="6자리 인증번호" />
                     <p className="text-[11px] font-semibold text-[#4e5968]">이메일로 받은 인증번호를 입력해 주세요. 인증 완료 후 이메일이 변경됩니다.</p>
                 </div>
 
                 <div className="flex items-center gap-2 pt-2">
                     <button type="button" className="flex-1 py-3 rounded-xl border border-[#d1d6db] font-extrabold text-[#4e5968]" onClick={vm.closeModal}>취소</button>
-                    <button type="button" className="flex-1 ns-hero-cta py-3 rounded-xl text-white font-black" onClick={vm.confirmEmailCode} disabled={vm.saving || !vm.requestToken || vm.code.length !== 6}>인증 완료 및 이메일 변경</button>
+                    <button type="button" className="flex-1 ns-hero-cta py-3 rounded-xl text-white font-black" onClick={vm.confirmEmailCode} aria-busy={Boolean(vm.saving)} data-disabled-reason={!vm.requestToken ? "먼저 인증번호를 요청해 주세요." : "인증번호 6자리를 입력해 주세요."} data-focus-field={vm.requestToken ? "code" : "email"} disabled={vm.saving || !vm.requestToken || vm.code.length !== 6}>인증 완료 및 이메일 변경</button>
                 </div>
             </div>
         </div>; }

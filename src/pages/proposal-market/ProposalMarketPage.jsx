@@ -2695,7 +2695,7 @@ export default function ProposalMarketPage() {
                   ))}
                 </Select>
               </FormControl>
-              <Button variant="contained" onClick={() => handleRunRecommend()} disabled={recLoading} sx={{ fontWeight: 800 }}>
+              <Button variant="contained" onClick={() => handleRunRecommend()} data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={recLoading} sx={{ fontWeight: 800 }}>
                 {recLoading ? "분석 중…" : "인수·추천 후보 조회"}
               </Button>
             </Stack>

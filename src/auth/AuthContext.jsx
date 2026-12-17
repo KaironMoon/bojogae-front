@@ -12,15 +12,18 @@ const AuthContext = createContext(null);
 
 function AuthProvider({ children }) { // eslint-disable-line react/prop-types
   const [user, setUser] = useState(null);
+  const [loginUserId, setLoginUserId] = useState(null);
+  const finishLoginNotice = useCallback(() => setLoginUserId(null), []);
   const [loading, setLoading] = useState(true);
   const clearIdentity = useCallback(() => {
-    flushSync(() => { setUser(null); setLoading(true); });
+    flushSync(() => { setLoginUserId(null); setUser(null); setLoading(true); });
   }, []);
 
-  const refreshUser = useCallback(async () => {
+  const refreshUser = useCallback(async ({ login = false } = {}) => {
     try {
       const currentUser = await getCurrentUser();
-      commitPendingSocialLoginProvider();
+      const socialLogin = commitPendingSocialLoginProvider();
+      if (socialLogin || login) setLoginUserId(currentUser?.id);
       setUser(currentUser);
       return currentUser;
     } catch (error) {
@@ -37,7 +40,7 @@ function AuthProvider({ children }) { // eslint-disable-line react/prop-types
         return null;
       }
       if (error.response?.status === 401) {
-        setUser(null);
+        setLoginUserId(null); setUser(null);
         return null;
       }
       throw error;
@@ -85,12 +88,12 @@ function AuthProvider({ children }) { // eslint-disable-line react/prop-types
     }
     await requestLogout();
     await clearLocalBrowserPush().catch(() => {});
-    setUser(null);
+    setLoginUserId(null); setUser(null);
   }, [user?.is_impersonating, clearIdentity]);
 
   const value = useMemo(
-    () => ({ user, loading, refreshUser, logout, clearIdentity }),
-    [user, loading, refreshUser, logout, clearIdentity],
+    () => ({ user, loading, refreshUser, logout, clearIdentity, loginUserId, finishLoginNotice }),
+    [user, loading, refreshUser, logout, clearIdentity, loginUserId, finishLoginNotice],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

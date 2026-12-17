@@ -101,7 +101,7 @@ export default function KakaoTemplatesPage({ collection, label }) {
           <Typography variant="h4" component="h1" fontWeight={800}>{label}</Typography>
           <Typography color="text.secondary" sx={{ mt: 1 }}>카톡 센더에서 사용할 문구를 관리합니다.</Typography>
         </Box>
-        <Button variant="contained" onClick={openCreate} disabled={busy || !page} sx={{ alignSelf: "flex-start" }}>
+        <Button variant="contained" onClick={openCreate} data-disabled-reason={busy ? '템플릿을 불러오고 있습니다.' : '템플릿 목록이 없습니다. 다시 조회해 주세요.'} disabled={busy || !page} sx={{ alignSelf: "flex-start" }}>
           {label} 등록
         </Button>
       </Stack>
@@ -125,11 +125,11 @@ export default function KakaoTemplatesPage({ collection, label }) {
                   </Typography>
                 </Box>
                 <Stack direction="row" sx={{ flexShrink: 0 }}>
-                  <Button size="small" disabled={busy} aria-label={`${item.title} 수정`}
+                  <Button size="small" aria-busy={busy} disabled={busy} aria-label={`${item.title} 수정`}
                     onClick={() => run(async () => setEditor(await getTemplate(collection, item.id)))}>
                     수정
                   </Button>
-                  <Button size="small" color="error" disabled={busy} aria-label={`${item.title} 삭제`}
+                  <Button size="small" color="error" aria-busy={busy} disabled={busy} aria-label={`${item.title} 삭제`}
                     onClick={() => { setError(""); setNotice(""); setRemoving(item); }}>
                     삭제
                   </Button>
@@ -137,7 +137,7 @@ export default function KakaoTemplatesPage({ collection, label }) {
               </Stack>
             </Paper>
           ))}
-          {page.next_after !== null && <Button onClick={loadMore} disabled={busy} sx={{ alignSelf: "center" }}>더 보기</Button>}
+          {page.next_after !== null && <Button onClick={loadMore} aria-busy={busy} disabled={busy} sx={{ alignSelf: "center" }}>더 보기</Button>}
         </Stack>
       )}
 
@@ -151,8 +151,8 @@ export default function KakaoTemplatesPage({ collection, label }) {
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>이 항목을 삭제할까요?</Typography>
           </DialogContent>
           <DialogActions>
-            <Button onClick={closeDialog} disabled={busy}>취소</Button>
-            <Button onClick={remove} disabled={busy} color="error">삭제</Button>
+            <Button onClick={closeDialog} aria-busy={busy} disabled={busy}>취소</Button>
+            <Button onClick={remove} aria-busy={busy} disabled={busy} color="error">삭제</Button>
           </DialogActions>
         </Dialog>
       )}

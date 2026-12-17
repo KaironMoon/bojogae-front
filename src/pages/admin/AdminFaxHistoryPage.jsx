@@ -439,7 +439,7 @@ export default function AdminFaxHistoryPage() {
                 variant="contained"
                 startIcon={<RefreshRoundedIcon />}
                 onClick={() => load(result.page)}
-                disabled={loading}
+                aria-busy={loading} disabled={loading}
                 sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#00A84B" } }}
               >
                 새로고침
@@ -942,7 +942,7 @@ export default function AdminFaxHistoryPage() {
                                     <DownloadRoundedIcon />
                                   )
                                 }
-                                disabled={Boolean(downloadingKey)}
+                                data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(downloadingKey)}
                                 onClick={() => handleDownloadDeliveryPdf(detail.source_ref_id, delivery)}
                               >
                                 전송용 PDF
@@ -1042,7 +1042,7 @@ export default function AdminFaxHistoryPage() {
                   <DownloadRoundedIcon />
                 )
               }
-              disabled={Boolean(downloadingKey)}
+              data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(downloadingKey)}
               onClick={() => handleDownloadFaxReceipt(detail.fax_job_id)}
             >
               회신 PDF 다운로드
@@ -1058,7 +1058,7 @@ export default function AdminFaxHistoryPage() {
                   <DownloadRoundedIcon />
                 )
               }
-              disabled={Boolean(downloadingKey)}
+              data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(downloadingKey)}
               onClick={() => handleDownloadClaimPdf(detail.source_ref_id)}
             >
               전체 전송용 PDF

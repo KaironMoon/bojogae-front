@@ -1204,7 +1204,7 @@ export default function AdminInsurerRegistrationsPage() {
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button
             variant="outlined"
-            disabled={terminating}
+            aria-busy={Boolean(terminating)} disabled={terminating}
             onClick={() => setTerminateTarget(null)}
           >
             취소
@@ -1212,7 +1212,7 @@ export default function AdminInsurerRegistrationsPage() {
           <Button
             variant="contained"
             color="error"
-            disabled={terminating}
+            aria-busy={Boolean(terminating)} disabled={terminating}
             startIcon={terminating ? <CircularProgress size={16} color="inherit" /> : <StopCircleOutlinedIcon />}
             onClick={handleConfirmTerminate}
           >

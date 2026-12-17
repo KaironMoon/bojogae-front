@@ -60,13 +60,13 @@ export default function KakaoTemplateEditor({ item, label, busy, error, onClose,
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             {error && <Alert severity="error">{error}</Alert>}
-            <TextField autoFocus required label="제목" value={title} disabled={busy} error={titleLength > TITLE_LIMIT}
+            <TextField data-guide-field="title" autoFocus required label="제목" value={title} disabled={busy} error={titleLength > TITLE_LIMIT}
               onChange={(event) => setTitle(event.target.value)} helperText={`${titleLength}/${TITLE_LIMIT}자`} />
-            <TextField required label="본문" value={body} inputRef={bodyInput} disabled={busy} error={bodyLength > BODY_LIMIT}
+            <TextField data-guide-field="body" required label="본문" value={body} inputRef={bodyInput} disabled={busy} error={bodyLength > BODY_LIMIT}
               multiline minRows={5} maxRows={12} onChange={(event) => setBody(event.target.value)} helperText={`${bodyLength}/${BODY_LIMIT.toLocaleString()}자`} />
             <Box>
               <Button type="button" size="small" variant="outlined" startIcon={<EmojiEmotionsOutlinedIcon />}
-                disabled={busy} aria-expanded={emojiOpen} aria-controls={emojiOpen ? emojiListId : undefined}
+                aria-busy={busy} disabled={busy} aria-expanded={emojiOpen} aria-controls={emojiOpen ? emojiListId : undefined}
                 onClick={() => setEmojiOpen((open) => !open)}>
                 이모지 삽입
               </Button>
@@ -75,7 +75,7 @@ export default function KakaoTemplateEditor({ item, label, busy, error, onClose,
                   sx={{ display: "flex", flexWrap: "wrap", gap: 0.25, mt: 1, p: 0.5, border: 1, borderColor: "divider", borderRadius: 1 }}>
                   {EMOJIS.map(([emoji, name]) => (
                     <Tooltip key={emoji} title={name}>
-                      <IconButton type="button" aria-label={name} disabled={busy} onClick={() => insertEmoji(emoji)} sx={{ width: 40, height: 40, fontSize: 21 }}>
+                      <IconButton type="button" aria-label={name} aria-busy={busy} disabled={busy} onClick={() => insertEmoji(emoji)} sx={{ width: 40, height: 40, fontSize: 21 }}>
                         <span aria-hidden="true">{emoji}</span>
                       </IconButton>
                     </Tooltip>
@@ -86,8 +86,8 @@ export default function KakaoTemplateEditor({ item, label, busy, error, onClose,
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose} disabled={busy}>취소</Button>
-          <Button type="submit" variant="contained" disabled={!canSave}>{busy ? "저장 중…" : "저장"}</Button>
+          <Button onClick={onClose} aria-busy={busy} disabled={busy}>취소</Button>
+          <Button type="submit" variant="contained" data-disabled-reason={busy ? '저장 중입니다.' : unchanged ? '변경된 내용이 없습니다.' : !trimmedTitle ? '제목을 입력해 주세요.' : titleLength > TITLE_LIMIT ? '제목이 글자 수 제한을 초과했습니다.' : !body.trim() ? '본문을 입력해 주세요.' : '본문이 글자 수 제한을 초과했습니다.'} data-focus-field={!trimmedTitle||titleLength>TITLE_LIMIT?'title':'body'} disabled={!canSave}>{busy ? "저장 중…" : "저장"}</Button>
         </DialogActions>
       </Box>
     </Dialog>

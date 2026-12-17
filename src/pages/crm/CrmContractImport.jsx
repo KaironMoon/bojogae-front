@@ -338,7 +338,7 @@ export default function CrmContractImport({ onClose, onDone }) {
                 : "계약자 또는 피보험자 이름과 전화번호(앞 3자리·뒤 4자리 포함)가 내 고객과 일치하는 계약을 찾아 등록합니다."}
             </Typography>
           </div>
-          <IconButton aria-label="닫기" disabled={busy} onClick={onClose}>
+          <IconButton aria-label="닫기" aria-busy={busy} disabled={busy} onClick={onClose}>
             <ContractDesignIcon name="close" />
           </IconButton>
         </div>
@@ -353,7 +353,7 @@ export default function CrmContractImport({ onClose, onDone }) {
               <button
                 type="button"
                 className="crm-contract-import-dropzone"
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
                 onClick={() => fileInput.current?.click()}
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
@@ -450,7 +450,7 @@ export default function CrmContractImport({ onClose, onDone }) {
                   type="button"
                   variant="outlined"
                   size="small"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   startIcon={<ContractDesignIcon name="sparkles" />}
                   onClick={() => parseFile(sourceFile, {
                     sheetName: parsed.sheet_name || undefined,
@@ -559,7 +559,7 @@ export default function CrmContractImport({ onClose, onDone }) {
                       type="button"
                       variant="outlined"
                       size="small"
-                      disabled={busy || downloadingUnmatched}
+                      data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={busy || downloadingUnmatched}
                       startIcon={<DownloadRoundedIcon />}
                       onClick={handleDownloadUnmatched}
                     >
@@ -720,11 +720,12 @@ export default function CrmContractImport({ onClose, onDone }) {
         <DialogActions>
           {step === "mapping" && (
             <>
-              <Button disabled={busy} onClick={() => { setParsed(null); setMappingOpen(false); }}>
+              <Button aria-busy={busy} disabled={busy} onClick={() => { setParsed(null); setMappingOpen(false); }}>
                 다른 파일 선택
               </Button>
               <Button
                 variant="contained"
+                aria-busy={Boolean(busy)} data-disabled-reason={duplicateMappings.length ? '같은 열이 중복 연결되었습니다. 열 연결을 수정해 주세요.' : '계약 등록에 필요한 필수 열을 연결해 주세요.'}
                 disabled={busy || (!(useTransform && parsed?.transform_source) && (duplicateMappings.length > 0 || !hasRequiredContractMapping(mapping)))}
                 onClick={() => run(() => requestPreview(parsed, mapping, useTransform))}
               >
@@ -737,17 +738,18 @@ export default function CrmContractImport({ onClose, onDone }) {
               <span className="crm-contract-dialog-footer-note">
                 선택한 {validSelectedIndices.length}건이 기존 가입 보험으로 등록됩니다.
               </span>
-              <Button disabled={busy} onClick={() => setMappingOpen(true)}>
+              <Button aria-busy={busy} disabled={busy} onClick={() => setMappingOpen(true)}>
                 열 매핑 수정
               </Button>
-              <Button disabled={busy} onClick={() => { setJob(null); setParsed(null); setMappingOpen(false); }}>
+              <Button aria-busy={busy} disabled={busy} onClick={() => { setJob(null); setParsed(null); setMappingOpen(false); }}>
                 다른 파일 선택
               </Button>
-              <Button disabled={busy} onClick={onClose}>
+              <Button aria-busy={busy} disabled={busy} onClick={onClose}>
                 닫기
               </Button>
               <Button
                 variant="contained"
+                aria-busy={Boolean(busy)} data-disabled-reason="처리할 항목을 한 개 이상 선택해 주세요."
                 disabled={busy || !validSelectedIndices.length}
                 onClick={handleCommit}
               >
@@ -756,7 +758,7 @@ export default function CrmContractImport({ onClose, onDone }) {
             </>
           )}
           {step === "upload" && (
-            <Button disabled={busy} onClick={onClose}>닫기</Button>
+            <Button aria-busy={busy} disabled={busy} onClick={onClose}>닫기</Button>
           )}
         </DialogActions>
       </Dialog>

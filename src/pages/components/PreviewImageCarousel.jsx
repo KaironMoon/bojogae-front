@@ -175,7 +175,7 @@ export default function PreviewImageCarousel({ slides, title = "결과 미리보
         <IconButton
           type="button"
           aria-label={previous ? "이전 이미지" : "다음 이미지"}
-          disabled={isDisabled}
+          data-disabled-reason={previous ? '첫 번째 이미지입니다.' : '마지막 이미지입니다.'} disabled={isDisabled}
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -248,7 +248,7 @@ export default function PreviewImageCarousel({ slides, title = "결과 미리보
             </ButtonBase>
             {onRemove && <Stack alignItems="center" sx={{ flexShrink: 0, height: 58 }}>
               <Typography noWrap variant="caption" sx={{ maxWidth: "100%" }}>{slide.filename || `이미지 ${slideIndex + 1}`}</Typography>
-              <Button size="small" color="error" disabled={disabled} tabIndex={slideIndex >= index && slideIndex < index + visibleImages ? 0 : -1}
+              <Button size="small" color="error" aria-busy={Boolean(disabled)} disabled={disabled} tabIndex={slideIndex >= index && slideIndex < index + visibleImages ? 0 : -1}
                 aria-label={`${slideIndex + 1}번 이미지 삭제`}
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={(event) => { event.stopPropagation(); onRemove(slide); }}>삭제</Button>
@@ -334,6 +334,7 @@ export default function PreviewImageCarousel({ slides, title = "결과 미리보
                 <IconButton
                   size="small"
                   aria-label="확대 뷰어 축소"
+                  data-disabled-reason="최소 배율입니다."
                   disabled={zoom <= MIN_PREVIEW_ZOOM}
                   onClick={() => updateZoom(zoom - PREVIEW_ZOOM_STEP)}
                   sx={{ color: "white", "&.Mui-disabled": { color: "rgba(255,255,255,0.3)" } }}
@@ -360,6 +361,7 @@ export default function PreviewImageCarousel({ slides, title = "결과 미리보
                 <IconButton
                   size="small"
                   aria-label="확대 뷰어 확대"
+                  data-disabled-reason="최대 배율입니다."
                   disabled={zoom >= MAX_PREVIEW_ZOOM}
                   onClick={() => updateZoom(zoom + PREVIEW_ZOOM_STEP)}
                   sx={{ color: "white", "&.Mui-disabled": { color: "rgba(255,255,255,0.3)" } }}
@@ -384,6 +386,7 @@ export default function PreviewImageCarousel({ slides, title = "결과 미리보
           <IconButton
             size="small"
             aria-label="이전 페이지로 이동"
+            data-disabled-reason="첫 번째 항목입니다."
             disabled={currentExpandedPage === 0}
             onClick={() => scrollToPage(currentExpandedPage - 1, "smooth")}
             sx={{ color: "white", bgcolor: "#1e293b", "&.Mui-disabled": { color: "rgba(255,255,255,0.28)" } }}
@@ -436,6 +439,7 @@ export default function PreviewImageCarousel({ slides, title = "결과 미리보
           <IconButton
             size="small"
             aria-label="다음 페이지로 이동"
+            data-disabled-reason="마지막 항목입니다."
             disabled={currentExpandedPage >= slides.length - 1}
             onClick={() => scrollToPage(currentExpandedPage + 1, "smooth")}
             sx={{ color: "white", bgcolor: "#1e293b", "&.Mui-disabled": { color: "rgba(255,255,255,0.28)" } }}

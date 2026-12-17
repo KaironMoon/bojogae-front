@@ -248,7 +248,7 @@ export default function ClaimCustomerQuickRegisterDialog({
                   {aliasValue.length} / 20자
                 </span>
               </div>
-              <input
+              <input data-guide-field="alias"
                 ref={aliasInputRef}
                 id="claim-quick-customer-alias"
                 name="alias"
@@ -284,7 +284,7 @@ export default function ClaimCustomerQuickRegisterDialog({
                 >
                   고객명 *
                 </label>
-                <input
+                <input data-guide-field="name"
                   id="claim-quick-customer-name"
                   name="name"
                   type="text"
@@ -328,7 +328,7 @@ export default function ClaimCustomerQuickRegisterDialog({
                 >
                   주민번호 앞 7자리
                 </label>
-                <input
+                <input data-guide-field="resident"
                   id="claim-quick-customer-rrn"
                   name="resident_number"
                   type="text"
@@ -451,7 +451,7 @@ export default function ClaimCustomerQuickRegisterDialog({
                   <Button
                     size="small"
                     variant="outlined"
-                    disabled={saving}
+                    aria-busy={saving} disabled={saving}
                     onClick={onSkipAndProceed}
                     sx={{ alignSelf: "flex-start" }}
                   >
@@ -465,15 +465,16 @@ export default function ClaimCustomerQuickRegisterDialog({
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button disabled={saving} onClick={onClose}>
+          <Button aria-busy={saving} disabled={saving} onClick={onClose}>
             취소
           </Button>
-          <Button disabled={saving} onClick={onSkipAndProceed}>
+          <Button aria-busy={saving} disabled={saving} onClick={onSkipAndProceed}>
             등록 없이 진행
           </Button>
           <Button
             type="submit"
             variant="contained"
+            aria-busy={Boolean(saving)} data-disabled-reason={!data.name.trim() ? '고객명을 입력해 주세요.' : aliasDuplicate ? '이미 사용 중인 별칭입니다. 다른 별칭을 입력해 주세요.' : '주민등록번호 형식이 올바르지 않습니다.'} data-focus-field={!data.name.trim()?'name':aliasDuplicate?'alias':'resident'}
             disabled={
               saving ||
               aliasDuplicate ||

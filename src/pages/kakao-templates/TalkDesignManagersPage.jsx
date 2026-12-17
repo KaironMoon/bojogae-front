@@ -331,6 +331,7 @@ export default function TalkDesignManagersPage() {
                   size="small"
                   color="error"
                   variant="outlined"
+                  aria-busy={Boolean(saving)} data-disabled-reason={!selectedInsurer ? '보험사를 선택해 주세요.' : '등록된 담당자가 없습니다.'}
                   disabled={saving || !selectedInsurer || draftManagers.length === 0}
                   onClick={handleClearInsurer}
                 >
@@ -340,6 +341,7 @@ export default function TalkDesignManagersPage() {
                   variant="contained"
                   size="small"
                   startIcon={<SaveRoundedIcon />}
+                  aria-busy={Boolean(saving)} data-disabled-reason={!selectedInsurer ? '보험사를 선택해 주세요.' : '변경된 담당자 정보가 없습니다.'}
                   disabled={saving || !selectedInsurer || !dirty}
                   onClick={handleSaveLabels}
                   sx={{ bgcolor: "#03c75a", fontWeight: 800, "&:hover": { bgcolor: "#00a84b" } }}
@@ -364,7 +366,7 @@ export default function TalkDesignManagersPage() {
                 ))}
               </div>
               <div className="design-managers-add-row">
-                <input
+                <input data-guide-field="name"
                   type="text"
                   maxLength={100}
                   className="design-managers-input"
@@ -378,6 +380,7 @@ export default function TalkDesignManagersPage() {
                 <Button
                   type="submit"
                   variant="contained"
+                  aria-busy={Boolean(saving)} data-disabled-reason={!selectedInsurer ? '보험사를 먼저 선택해 주세요.' : '담당자 이름을 입력해 주세요.'} data-focus-field={!selectedInsurer?null:'name'}
                   disabled={saving || !selectedInsurer || !newName.trim()}
                   sx={{ bgcolor: "#121314", fontWeight: 800, "&:hover": { bgcolor: "#334155" } }}
                 >
@@ -423,6 +426,7 @@ export default function TalkDesignManagersPage() {
                       <Button
                         size="small"
                         variant="outlined"
+                        aria-busy={Boolean(saving)} data-disabled-reason="첫 번째 항목입니다."
                         disabled={saving || index === 0}
                         onClick={() => handleMoveManager(index, -1)}
                         aria-label={`${entry.kakao_name} 위로 이동`}
@@ -433,6 +437,7 @@ export default function TalkDesignManagersPage() {
                       <Button
                         size="small"
                         variant="outlined"
+                        aria-busy={Boolean(saving)} data-disabled-reason="마지막 항목입니다."
                         disabled={saving || index === draftManagers.length - 1}
                         onClick={() => handleMoveManager(index, 1)}
                         aria-label={`${entry.kakao_name} 아래로 이동`}
@@ -444,7 +449,7 @@ export default function TalkDesignManagersPage() {
                         size="small"
                         color="error"
                         variant="outlined"
-                        disabled={saving}
+                        aria-busy={saving} disabled={saving}
                         onClick={() => handleDeleteManager(index)}
                         aria-label={`${entry.kakao_name} 삭제`}
                         sx={{ minWidth: 32, p: 0.5 }}

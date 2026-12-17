@@ -64,8 +64,8 @@ export default function GroupInquiryDialog({ open, onClose }) { // eslint-disabl
             </Stack>
             <TextField label="이메일" type="email" value={values.email} onChange={update("email")} required inputProps={{ maxLength: 320, autoComplete: "email" }} />
             <Box sx={{ position: "absolute", left: -10000, width: 1, height: 1, overflow: "hidden" }} aria-hidden="true"><TextField label="웹사이트" value={values.website} onChange={update("website")} tabIndex={-1} autoComplete="off" /></Box>
-            <FormControlLabel control={<Checkbox checked={values.privacyAgreed} onChange={update("privacyAgreed")} required />} label={<Typography variant="body2" color="text.secondary">상담을 위한 개인정보 수집·이용에 동의합니다.</Typography>} />
-            <Button type="submit" variant="contained" disabled={working || !values.privacyAgreed} endIcon={working ? null : <ArrowForwardRoundedIcon />} sx={{ minHeight: 54, borderRadius: 3, fontWeight: 850 }}>{working ? <CircularProgress size={23} color="inherit" /> : "문의 접수하기"}</Button>
+            <FormControlLabel control={<Checkbox data-guide-field="privacy" checked={values.privacyAgreed} onChange={update("privacyAgreed")} required />} label={<Typography variant="body2" color="text.secondary">상담을 위한 개인정보 수집·이용에 동의합니다.</Typography>} />
+            <Button type="submit" variant="contained" aria-busy={Boolean(working)} data-disabled-reason="개인정보 수집·이용에 동의해 주세요." data-focus-field="privacy" disabled={working || !values.privacyAgreed} endIcon={working ? null : <ArrowForwardRoundedIcon />} sx={{ minHeight: 54, borderRadius: 3, fontWeight: 850 }}>{working ? <CircularProgress size={23} color="inherit" /> : "문의 접수하기"}</Button>
           </Stack>
         )}
       </DialogContent>

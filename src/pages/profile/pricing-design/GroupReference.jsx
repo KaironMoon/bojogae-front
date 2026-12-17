@@ -18,7 +18,7 @@ export default function GroupReference({ vm }) {
           onClick={vm.close}
           type="button"
           aria-label="닫기"
-          disabled={vm.busy}
+          aria-busy={vm.busy} disabled={vm.busy}
         >
           <Icon name="x" className="w-4 h-4" />
         </button>
@@ -146,14 +146,14 @@ export default function GroupReference({ vm }) {
             onClick={vm.close}
             type="button"
             aria-label="닫기"
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
           >
             닫기
           </button>
           <button
             className="ns-hero-cta px-5 py-2.5 rounded-xl text-white font-black"
             type="submit"
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
           >
             단체 도입 문의 등록
           </button>

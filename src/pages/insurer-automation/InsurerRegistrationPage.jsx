@@ -1566,7 +1566,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                   size={isMobile ? "small" : "medium"}
                   startIcon={<NotificationsActiveOutlinedIcon />}
                   onClick={handleEnableBrowserPush}
-                  disabled={pushBusy}
+                  aria-busy={Boolean(pushBusy)} disabled={pushBusy}
                   sx={{ fontWeight: 700 }}
                 >
                   {pushBusy ? "등록 중..." : isMobile ? "알림 등록" : "브라우저·앱 알림 등록"}
@@ -1578,7 +1578,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
               size={isMobile ? "small" : "medium"}
               startIcon={<RefreshOutlinedIcon />}
               onClick={() => loadAll({ forceCatalog: true })}
-              disabled={loading || busy}
+              data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={loading || busy}
             >
               새로고침
             </Button>
@@ -1791,7 +1791,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       variant="outlined"
                       startIcon={<PeopleOutlineIcon />}
                       onClick={() => setCustomerPickerOpen(true)}
-                      disabled={busy || prefillingCrmCustomer}
+                      aria-busy={Boolean(busy || prefillingCrmCustomer)} disabled={busy || prefillingCrmCustomer}
                       sx={{ width: { xs: "100%", sm: "auto" } }}
                     >
                       내 고객 불러오기
@@ -1914,7 +1914,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           variant="outlined"
                           startIcon={<SearchOutlinedIcon />}
                           onClick={() => setAddressSearchOpen(true)}
-                          disabled={busy}
+                          aria-busy={busy} disabled={busy}
                           sx={{ height: { xs: 40, sm: 56 }, px: { xs: 1.5, sm: 2 }, whiteSpace: "nowrap", flexShrink: 0 }}
                         >
                           주소 검색
@@ -2615,6 +2615,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         variant="contained"
                         size="large"
                         type="submit"
+                        aria-busy={Boolean(busy)} data-disabled-reason="보유 꼬막이 부족합니다."
                         disabled={busy || insufficientPoints}
                         startIcon={<SmartToyOutlinedIcon />}
                         sx={{ px: 4, fontWeight: 800 }}
@@ -2652,7 +2653,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           variant="outlined"
                           startIcon={<ArrowBackOutlinedIcon />}
                           onClick={handlePrevApplyStep}
-                          disabled={busy}
+                          aria-busy={busy} disabled={busy}
                           sx={{ flexShrink: 0, fontWeight: 700 }}
                         >
                           이전
@@ -2665,7 +2666,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           size="large"
                           endIcon={<ArrowForwardOutlinedIcon />}
                           onClick={handleNextApplyStep}
-                          disabled={busy}
+                          aria-busy={busy} disabled={busy}
                           sx={{ flex: 1, fontWeight: 800 }}
                         >
                           {applyStep === 0
@@ -2679,6 +2680,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           type="submit"
                           variant="contained"
                           size="large"
+                          aria-busy={Boolean(busy)} data-disabled-reason="보유 꼬막이 부족합니다."
                           disabled={busy || insufficientPoints}
                           startIcon={<SmartToyOutlinedIcon />}
                           sx={{ flex: 1, fontWeight: 800 }}
@@ -2804,6 +2806,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           color="error"
                           variant="contained"
                           startIcon={<DeleteOutlineIcon />}
+                          aria-busy={Boolean(busy)} data-disabled-reason="처리할 항목을 한 개 이상 선택해 주세요."
                           disabled={busy || selectedFailedJobIds.length === 0}
                           onClick={() =>
                             setDeleteTarget({
@@ -2819,7 +2822,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         {selectedFailedJobIds.length > 0 && (
                           <Button
                             size="small"
-                            disabled={busy}
+                            aria-busy={busy} disabled={busy}
                             onClick={() => setSelectedFailedJobIds([])}
                             sx={{ whiteSpace: "nowrap" }}
                           >
@@ -2832,7 +2835,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                             color="error"
                             variant="outlined"
                             startIcon={<DeleteOutlineIcon />}
-                            disabled={busy}
+                            aria-busy={busy} disabled={busy}
                             onClick={() => {
                               const insurerName =
                                 historyInsurer === "ALL"
@@ -3014,7 +3017,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                   size="small"
                                   color="warning"
                                   variant="contained"
-                                  disabled={busy}
+                                  aria-busy={busy} disabled={busy}
                                   onClick={() => requestOpenInsurerOtpDialog(job.job_id)}
                                 >
                                   인증번호 입력
@@ -3026,7 +3029,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                   size="small"
                                   color="primary"
                                   variant="outlined"
-                                  disabled={busy}
+                                  aria-busy={busy} disabled={busy}
                                   onClick={() =>
                                     navigate(`/crm/documents?docId=${job.coverage_analysis_document_id}`)
                                   }
@@ -3038,6 +3041,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               <Button
                                 size="small"
                                 variant="outlined"
+                                aria-busy={Boolean(busy)} data-disabled-reason="발송 확인증이 아직 준비되지 않았습니다."
                                 disabled={busy || !job.fax_status.receipt_available}
                                 onClick={() => openFaxReceipt(job)}
                               >
@@ -3049,7 +3053,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 size="small"
                                 color="error"
                                 variant="outlined"
-                                disabled={busy}
+                                aria-busy={busy} disabled={busy}
                                 onClick={() => handleCancelJob(job.job_id)}
                               >
                                 요청 취소
@@ -3062,7 +3066,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                   color={needsExternalVerificationBeforeRetry(job) ? "warning" : "primary"}
                                   variant="contained"
                                   startIcon={<ReplayOutlinedIcon />}
-                                  disabled={busy}
+                                  aria-busy={busy} disabled={busy}
                                   onClick={() => openRetryDialog(job)}
                                 >
                                   {needsExternalVerificationBeforeRetry(job) ? "확인 후 재신청" : "다시 신청"}
@@ -3072,7 +3076,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                   color="error"
                                   variant="outlined"
                                   startIcon={<DeleteOutlineIcon />}
-                                  disabled={busy}
+                                  aria-busy={busy} disabled={busy}
                                   onClick={() => setDeleteTarget({ mode: "single", job })}
                                 >
                                   삭제
@@ -3255,7 +3259,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                             size="small"
                             color="error"
                             startIcon={<DeleteOutlineIcon />}
-                            disabled={busy}
+                            aria-busy={busy} disabled={busy}
                             onClick={() => handleDeleteAccount(ins)}
                             sx={{ minHeight: { xs: 36, sm: "auto" } }}
                           >
@@ -3266,7 +3270,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           size="small"
                           variant={acct ? "outlined" : "contained"}
                           startIcon={<EditOutlinedIcon />}
-                          disabled={busy}
+                          aria-busy={busy} disabled={busy}
                           onClick={() => openAccountDialog(ins)}
                           sx={{ flex: { xs: 1, sm: "0 0 auto" }, minHeight: { xs: 36, sm: "auto" } }}
                         >
@@ -3376,10 +3380,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button onClick={() => setEditingInsurer(null)} disabled={busy}>
+            <Button onClick={() => setEditingInsurer(null)} aria-busy={busy} disabled={busy}>
               취소
             </Button>
-            <Button type="submit" variant="contained" disabled={busy}>
+            <Button type="submit" variant="contained" aria-busy={busy} disabled={busy}>
               {busy ? "저장 중..." : "암호화 저장"}
             </Button>
           </DialogActions>
@@ -3423,7 +3427,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 </Alert>
                 <FormControlLabel
                   control={
-                    <Checkbox
+                    <Checkbox data-guide-field="confirm"
                       checked={retryExternalChecked}
                       onChange={(e) => setRetryExternalChecked(e.target.checked)}
                     />
@@ -3517,7 +3521,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         <Button
                           size="small"
                           color="inherit"
-                          disabled={busy}
+                          aria-busy={busy} disabled={busy}
                           onClick={() => {
                             if (showRetrySignaturePad) {
                               setShowRetrySignaturePad(false);
@@ -3566,12 +3570,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button onClick={() => setRetryTarget(null)} disabled={busy}>
+          <Button onClick={() => setRetryTarget(null)} aria-busy={busy} disabled={busy}>
             취소
           </Button>
           <Button
             variant="contained"
             onClick={handleConfirmRetry}
+            aria-busy={Boolean(busy)} data-disabled-reason={insufficientRetryPoints ? '재시도에 필요한 꼬막이 부족합니다.' : '외부 처리 여부를 확인하고 체크해 주세요.'} data-focus-field={insufficientRetryPoints?null:'confirm'}
             disabled={
               busy ||
               insufficientRetryPoints ||
@@ -3729,14 +3734,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button onClick={() => setDeleteTarget(null)} disabled={busy}>
+          <Button onClick={() => setDeleteTarget(null)} aria-busy={busy} disabled={busy}>
             취소
           </Button>
           <Button
             variant="contained"
             color="error"
             onClick={handleConfirmDeleteFailed}
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
           >
             {busy ? "삭제 중..." : "삭제"}
           </Button>

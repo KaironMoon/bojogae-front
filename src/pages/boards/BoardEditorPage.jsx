@@ -227,7 +227,7 @@ export default function BoardEditorPage() {
                 <MenuItem key={value} value={value}>{label}</MenuItem>
               ))}
             </TextField>
-            <TextField
+            <TextField data-guide-field="title"
               required
               fullWidth
               label="제목"
@@ -239,7 +239,7 @@ export default function BoardEditorPage() {
             />
           </Stack>
 
-          <Box>
+          <Box data-guide-field="editor">
             <Typography variant="subtitle2" fontWeight={750} sx={{ mb: 1 }}>내용 *</Typography>
             <SunEditor
               key={editorKey}
@@ -362,8 +362,8 @@ export default function BoardEditorPage() {
           </Box>
 
           <Stack direction="row" justifyContent="flex-end" spacing={1}>
-            <Button component={Link} to={cancelTarget} variant="outlined" disabled={working}>취소</Button>
-            <Button type="submit" variant="contained" disabled={working || !form.title.trim() || !hasContent}>
+            <Button component={Link} to={cancelTarget} variant="outlined" aria-busy={working} disabled={working}>취소</Button>
+            <Button type="submit" variant="contained" aria-busy={Boolean(working)} data-disabled-reason={!form.title.trim() ? '게시글 제목을 입력해 주세요.' : '게시글 내용을 입력해 주세요.'} data-focus-field={!form.title.trim()?'title':'editor'} disabled={working || !form.title.trim() || !hasContent}>
               {working ? "저장 중…" : "저장"}
             </Button>
           </Stack>

@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import PaymentAction from './PaymentAction';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Checkbox, FormControlLabel, Paper, Radio, RadioGroup, Stack, Typography } from '@mui/material';
 import { planName } from '@/constants/plans';
@@ -9,12 +10,13 @@ const inKorea = value => new Date(value).toLocaleString('ko-KR', {
   timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit',
 });
 
-export default function ManualSubscriptionSection({ sectionId, config, plan, refreshPlan, onChanged, onContactSaved }) {
+export default function ManualSubscriptionSection({ conversion, onConvert, sectionId, config, plan, refreshPlan, onChanged, onContactSaved }) {
   const [quote, setQuote] = useState(null);
   const [editing, setEditing] = useState(false);
   const [mode, setMode] = useState('PERIOD_END');
   const [accepted, setAccepted] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [localBusy, setLocalBusy] = useState(false);
+  const { busy, setBusy } = conversion || { busy: localBusy, setBusy: setLocalBusy };
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const revision = useRef(0);
@@ -90,7 +92,11 @@ export default function ManualSubscriptionSection({ sectionId, config, plan, ref
   const until = quote?.period_end || result?.period_end;
   const cutoff = until && inKorea(until);
   const eligible = config.enabled && config.eligible && config.provider === 'MOBILPAY' && !config.billingTestMode;
-  return <Paper id={sectionId} variant="outlined" sx={{ p: { xs: 2, md: 3 }, mb: 3, borderRadius: 3 }}>
+  const cancelButton = <Button aria-busy={busy} disabled={busy} size="small" color="inherit" sx={{ alignSelf: 'center', minHeight: 44, color: 'text.secondary', fontSize: 13,
+              textDecoration: 'underline' }} onClick={openEditor}>
+              {scheduled ? '즉시 종료하기' : '수동 구독 해지'}
+            </Button>;
+  return <Paper id={sectionId} variant="outlined" sx={conversion ? { border: 0 } : { p: { xs: 2, md: 3 }, mb: 3, borderRadius: 3 }}>
     <Stack spacing={2}>
       <Typography variant="h6" fontWeight={800}>{planName(plan.plan_code)} · 수동 구독</Typography>
       {ended ? <>
@@ -101,16 +107,26 @@ export default function ManualSubscriptionSection({ sectionId, config, plan, ref
       </> : <>
         <Typography variant="body2">월 {plan.monthly_points.toLocaleString()}꼬막 · 현재 이용 주기 종료 {plan.current_period_end ? inKorea(plan.current_period_end) : '확인 중'}</Typography>
         {scheduled && <Alert severity="info">수동 구독 해지가 예약됐습니다. {cutoff}까지 이용할 수 있습니다.</Alert>}
-        {error && <Alert severity="warning" action={<Button size="small" disabled={busy} onClick={checkStatus}>다시 확인</Button>}>{error}</Alert>}
+        {error && <Alert severity="warning" action={<Button size="small" aria-busy={busy} disabled={busy} onClick={checkStatus}>다시 확인</Button>}>{error}</Alert>}
         {!editing && <>
           {!scheduled && <>
-            <Typography variant="body2" color="text.secondary">입금이 확인된 회차의 월 꼬막은 회차 시작 시 지급됩니다.</Typography>
-            {eligible && (quote || error) && <ManualConversion policyVersion={config.policyVersion} onChanged={onChanged}
-              refreshPlan={refreshPlan} onContactSaved={onContactSaved} />}
+            {eligible && conversion ? (
+              <ManualConversion {...conversion} cancelButton={cancelButton} policyVersion={config.policyVersion} onChanged={onChanged}
+                refreshPlan={refreshPlan} onContactSaved={onContactSaved} />
+            ) : eligible ? <>
+              <Typography variant="body2" color="text.secondary">
+                {quote?.conversion_scheduled ? '신청한 카드결제 전환 내역을 확인할 수 있습니다.'
+                  : '이미 입금한 기간은 그대로 이용하세요. 첫 카드결제부터 선택한 요금제가 적용됩니다. 미납 회차가 있으면 전환 확정 시 바로 결제됩니다.'}
+              </Typography>
+              <Button onClick={onConvert}
+                variant="contained" fullWidth sx={{ minHeight: 64, fontSize: 19, fontWeight: 800, borderRadius: 3,
+                  bgcolor: '#006b47', color: 'white', '&:hover': { bgcolor: '#005638' } }}>
+                {quote?.conversion_scheduled ? '카드결제 전환 내역 확인' : '카드결제로 전환'}
+              </Button>
+            </> : <Alert severity="info">현재 카드결제로 전환할 수 없습니다. 잠시 후 다시 확인해 주세요.</Alert>}
           </>}
-          {(!scheduled || quote?.can_end_now) && <Button className="manual-cancel-secondary" variant="outlined" color="warning" onClick={openEditor}>
-            {scheduled ? '즉시 종료하기' : '수동 구독 해지'}
-          </Button>}
+          {(scheduled ? quote?.can_end_now : !conversion || !eligible) &&
+            cancelButton}
         </>}
         {editing && <>
           <Typography component="h3" variant="subtitle1" fontWeight={800}>수동 구독 해지</Typography>
@@ -131,15 +147,17 @@ export default function ManualSubscriptionSection({ sectionId, config, plan, ref
               {quote.block_reason === 'payment_pending_review' ? '첫 카드 결제 결과를 확인 중입니다. 결과가 확인된 후 해지할 수 있습니다.'
                 : '처리 중인 꼬막 사용 내역이 있습니다. 완료 후 즉시 종료할 수 있습니다.'}
             </Alert>}
-            <FormControlLabel control={<Checkbox checked={accepted} disabled={busy || !allowed}
+            <FormControlLabel control={<Checkbox data-guide-field="consent" checked={accepted} disabled={busy || !allowed}
               onChange={event => setAccepted(event.target.checked)} />}
               label={mode === 'IMMEDIATE' ? '남은 월 꼬막 소멸과 입금액 환불 검토 절차를 확인하고 즉시 종료에 동의합니다.' : '안내된 시점에 수동 구독을 종료하는 데 동의합니다.'} />
           </>}
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <Button className="manual-cancel-secondary" disabled={busy} onClick={() => { setEditing(false); setAccepted(false); }}>돌아가기</Button>
-            {quote && <Button className="manual-cancel-confirm" color="warning" variant="contained" disabled={busy || !accepted || !allowed} onClick={submit}>
+            <Button className="manual-cancel-secondary" aria-busy={busy} disabled={busy} onClick={() => { setEditing(false); setAccepted(false); }}>돌아가기</Button>
+            {quote && <PaymentAction className="manual-cancel-confirm" color="warning" variant="contained"
+              disabled={busy || !allowed} aria-busy={Boolean(busy)} data-disabled-reason={busy ? '해지를 처리하고 있습니다.' : quote.block_reason === 'payment_pending_review' ? '첫 카드 결제 결과 확인 후 해지할 수 있습니다.' : '꼬막 사용 처리가 끝난 후 즉시 종료할 수 있습니다.'}
+              issue={!accepted && { field: 'consent', message: '수동 구독 해지 동의 항목에 체크해 주세요.' }} onClick={submit}>
               {busy ? '처리 중…' : mode === 'IMMEDIATE' ? '즉시 종료 및 검토 요청' : quote.period_end_due_now ? '수동 구독 해지 확정' : '이용기간 종료 후 해지 확정'}
-            </Button>}
+            </PaymentAction>}
           </Stack>
         </>}
       </>}

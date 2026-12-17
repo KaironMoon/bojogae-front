@@ -45,9 +45,9 @@ export default function InputSchemaEditor({ value = [], onChange, disabled, maxI
               <Stack spacing={1.5}>
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <Typography variant="body2" sx={{ flex: 1 }}>항목 {index + 1}</Typography>
-                  <Button size="small" disabled={disabled || index === 0} onClick={() => move(index, -1)}>위로</Button>
-                  <Button size="small" disabled={disabled || index === value.length - 1} onClick={() => move(index, 1)}>아래로</Button>
-                  <Button size="small" color="error" disabled={disabled} onClick={() => onChange(value.filter((_, i) => i !== index))}>삭제</Button>
+                  <Button size="small" data-disabled-reason={disabled ? '편집 작업이 끝난 후 다시 시도해 주세요.' : "첫 번째 항목입니다."} disabled={disabled || index === 0} onClick={() => move(index, -1)}>위로</Button>
+                  <Button size="small" data-disabled-reason={disabled ? '편집 작업이 끝난 후 다시 시도해 주세요.' : "마지막 항목입니다."} disabled={disabled || index === value.length - 1} onClick={() => move(index, 1)}>아래로</Button>
+                  <Button size="small" color="error" aria-busy={Boolean(disabled)} disabled={disabled} onClick={() => onChange(value.filter((_, i) => i !== index))}>삭제</Button>
                 </Stack>
                 <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
                   <TextField size="small" fullWidth label="항목 이름" value={field.label} disabled={disabled} onChange={(e) => update(index, { label: e.target.value })} inputProps={{ maxLength: 100 }} />
@@ -72,7 +72,7 @@ export default function InputSchemaEditor({ value = [], onChange, disabled, maxI
               </Stack>
             </Box>
           ))}
-          <Button variant="outlined" disabled={disabled || value.length >= 20} onClick={() => {
+          <Button variant="outlined" data-disabled-reason={disabled ? '편집 작업이 끝난 후 다시 시도해 주세요.' : "입력 항목은 최대 20개까지 등록할 수 있습니다."} disabled={disabled || value.length >= 20} onClick={() => {
             let number = value.length + 1;
             while (value.some((field) => field.key === `field_${number}`)) number += 1;
             onChange([...value, { key: `field_${number}`, label: "", type: "text", required: false, help: "", options: [], max_files: 10, file_types: ["pdf", "image", "html", "excel"] }]);

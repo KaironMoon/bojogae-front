@@ -406,7 +406,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
                   )}
                   <Button
                     className="docreq-detail-btn"
-                    disabled={opening}
+                    aria-busy={Boolean(opening)} disabled={opening}
                     onClick={() => open(item)}
                   >
                     상세 보기
@@ -483,7 +483,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
           </div>
           <IconButton
             aria-label="닫기"
-            disabled={working || opening}
+            aria-busy={Boolean(working || opening)} disabled={working || opening}
             onClick={() => setDetail(null)}
           >
             <CloseRoundedIcon />
@@ -514,7 +514,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
               </Typography>
               {editingRefund ? (
                 <Box component="form" id="refund-edit-form" onSubmit={saveRefund}>
-                  <TextField
+                  <TextField data-guide-field="content"
                     fullWidth
                     label="문제 내용 및 환불 요청 사유"
                     required
@@ -650,7 +650,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
                         <MenuItem key="reject" value="REJECTED">거절</MenuItem>,
                       ]}
                 </TextField>
-                <TextField
+                <TextField data-guide-field="response"
                   label={refund ? "처리 사유" : "답변 내용"}
                   required
                   multiline
@@ -673,13 +673,14 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
                   type="submit"
                   form="refund-edit-form"
                   className="docreq-btn-emerald"
+                  aria-busy={Boolean(working)} data-disabled-reason="내용을 입력해 주세요." data-focus-field="content"
                   disabled={working || !content.trim()}
                 >
                   수정 저장
                 </Button>
                 <Button
                   className="docreq-btn-ghost"
-                  disabled={working}
+                  aria-busy={working} disabled={working}
                   onClick={() => {
                     setEditingRefund(false);
                     setContent(detail.content);
@@ -693,7 +694,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
                 <Button
                   className="docreq-btn-ghost"
                   startIcon={<EditOutlinedIcon />}
-                  disabled={working || opening}
+                  aria-busy={Boolean(working || opening)} disabled={working || opening}
                   onClick={() =>
                     refund
                       ? setEditingRefund(true)
@@ -705,7 +706,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
                 <Button
                   color="error"
                   startIcon={<DeleteOutlineRoundedIcon />}
-                  disabled={working || opening}
+                  aria-busy={Boolean(working || opening)} disabled={working || opening}
                   onClick={() => setConfirmDelete(true)}
                 >
                   삭제
@@ -726,6 +727,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
           {admin && canProcess && (
             <Button
               className="docreq-btn-emerald"
+              aria-busy={Boolean(working || opening)} data-disabled-reason={opening ? '요청을 불러오는 중입니다.' : "답변을 입력해 주세요."} data-focus-field="response"
               disabled={working || opening || !response.trim()}
               onClick={decide}
             >
@@ -734,7 +736,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
           )}
           <Button
             className="docreq-btn-ghost"
-            disabled={working || opening}
+            aria-busy={Boolean(working || opening)} disabled={working || opening}
             onClick={() => setDetail(null)}
           >
             닫기
@@ -772,7 +774,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
         <DialogActions>
           <Button
             className="docreq-btn-ghost"
-            disabled={working}
+            aria-busy={working} disabled={working}
             onClick={() => setConfirmDelete(false)}
           >
             취소
@@ -780,7 +782,7 @@ export default function RequestHistoryPage({ kind, admin = false }) { // eslint-
           <Button
             color="error"
             variant="contained"
-            disabled={working}
+            aria-busy={working} disabled={working}
             onClick={remove}
           >
             {working ? "삭제 중…" : "삭제"}

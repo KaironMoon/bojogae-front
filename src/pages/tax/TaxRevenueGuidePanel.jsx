@@ -145,6 +145,7 @@ export default function TaxRevenueGuidePanel({
             />
             <Button
               variant="contained"
+              aria-busy={Boolean(saving)} data-disabled-reason={!primaryProfile ? '기본 프로필을 먼저 등록해 주세요.' : '변경된 내용이 없습니다.'}
               disabled={saving || !primaryProfile || !hasUnsavedChange}
               onClick={handleApply}
               sx={{
@@ -168,7 +169,7 @@ export default function TaxRevenueGuidePanel({
                     key={preset.key}
                     size="small"
                     clickable
-                    disabled={saving}
+                    aria-busy={saving} disabled={saving}
                     label={preset.label}
                     onClick={() => handleSelectPreset(preset.amount)}
                     sx={{

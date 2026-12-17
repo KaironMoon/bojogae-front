@@ -380,8 +380,8 @@ export default function BoardPostPage({ admin = false, embedded = false }) { // 
           <Typography>이 게시글과 첨부파일을 삭제할까요?</Typography>
         </DialogContent>
         <DialogActions>
-          <Button disabled={working} onClick={() => setConfirmDelete(false)}>취소</Button>
-          <Button disabled={working} color="error" variant="contained" onClick={remove}>
+          <Button aria-busy={working} disabled={working} onClick={() => setConfirmDelete(false)}>취소</Button>
+          <Button aria-busy={working} disabled={working} color="error" variant="contained" onClick={remove}>
             {working ? "삭제 중…" : "삭제"}
           </Button>
         </DialogActions>

@@ -1,3 +1,5 @@
+import { normalizedPaymentContact, paymentIssue } from './payment-contact';
+import PaymentAction from './PaymentAction';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
@@ -6,6 +8,11 @@ import { getMyProfile } from '@/services/profile-service';
 import { getPaymentConfig, createPaymentPopup, openBillingKey, completeMobilpayRegistration, paymentError, paymentPost } from '@/services/payment-service';
 
 const pendingStatuses = ['REVOKING','SCHEDULING','RESTORING','REVIEW'];
+const deleteReasons = {
+  payment_method_in_use: '이 카드에 연결된 구독이나 결제 예약이 있어 삭제할 수 없습니다.',
+  payment_pending_review: '결제 상태 확인이 끝난 뒤 삭제할 수 있습니다.',
+};
+
 export default function PaymentMethodsPage() {
   const [returnPlan] = useState(() => { const value = new URLSearchParams(window.location.search).get('plan'); return ['BASIC','STANDARD','PRO'].includes(value) ? value : null; });
   const returnTo = returnPlan ? `/profile?signupPlan=${encodeURIComponent(returnPlan)}#plan` : '/profile#plan';
@@ -83,8 +90,8 @@ export default function PaymentMethodsPage() {
     finally { setBusy(false); }
   };
   const register = async () => {
-    const contact = { fullName:customer.fullName.trim(), phoneNumber:customer.phoneNumber.replace(/-/g,''), email:customer.email.trim() };
-    if (!contact.fullName || !/^0\d{8,10}$/.test(contact.phoneNumber) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) throw new Error('결제자 이름·휴대폰 번호·이메일을 확인해 주세요.');
+    const contact = normalizedPaymentContact(customer);
+    if (!contact) throw new Error('결제자 이름·휴대폰 번호·이메일을 확인해 주세요.');
     if (!alias.trim()) throw new Error('카드 별칭을 입력해 주세요.');
     const popup = createPaymentPopup(config.provider);
     try {
@@ -103,8 +110,19 @@ export default function PaymentMethodsPage() {
       await confirm(result.billingKey, config.policyVersion);
     } catch (error) { popup?.close(); throw error; }
   };
+  const issue = paymentIssue({
+    alias: ['card', 'alias'].includes(dialog) ? alias : undefined,
+    customer: dialog === 'card' && customer,
+    consent: !accepted && (dialog === 'card' ? '카드 등록 동의 항목에 체크해 주세요.' : dialog === 'retry'),
+  });
   const pending = pendingStatuses.includes(data?.change_status) || Boolean(data?.verification);
   const registrationTiming = config?.registerCardWhileCancelPending ? '취소 요청 후 카드를 목록에 추가합니다.' : '취소 확인 후 카드를 목록에 추가합니다.';
+  const cardActionReason = data?.termination_pending ? '구독 해지 처리가 진행 중입니다.'
+    : data?.verification || pendingKey.current ? '카드 등록 결과를 먼저 확인해 주세요.'
+    : pendingStatuses.includes(data?.change_status) ? '결제수단 변경 결과를 확인 중입니다.'
+    : data?.change_block_reason ? paymentError({ response: { data: { detail: data.change_block_reason } } })
+    : '현재 구독에서 사용할 수 없는 카드입니다. 카드를 다시 등록해 주세요.';
+
   return <Box sx={{ maxWidth:720, mx:'auto', p:{ xs:2, md:3 } }}><Stack spacing={2}>
     <Stack direction="row" alignItems="center" justifyContent="space-between"><Typography variant="h5" fontWeight={800}>결제수단 관리</Typography><Button component={Link} to={returnTo}>내정보로</Button></Stack>
     {busy && <CircularProgress size={24} />}
@@ -122,7 +140,7 @@ export default function PaymentMethodsPage() {
         {pendingStatuses.includes(data?.change_status) && <Alert severity="warning">{data.change_status === 'REVIEW' ? '결제수단 변경 결과 확인이 필요합니다. 고객센터로 문의해 주세요.' : data.change_status === 'RESTORING' ? '기존 카드의 결제 예약을 복원하고 있습니다.' : '결제수단과 다음 결제 예약을 전환하고 있습니다.'} 완료 전에는 추가 변경·재결제를 진행할 수 없습니다.</Alert>}
         {data?.change_status === 'FAILED' && <Alert severity="warning">결제수단 변경에 실패했습니다. 기존 카드와 결제 예약을 유지했습니다.</Alert>}
         {data?.verification && <Alert severity="warning">{data.verification.status === 'REVIEW' ? '카드 등록 확인 결제에 고객센터 확인이 필요합니다.' : '카드 등록 결과를 확인 중입니다.'}</Alert>}
-        {data?.verification && <Button disabled={busy} onClick={() => perform(async () => registrationResult(await paymentPost(`methods/verifications/${encodeURIComponent(data.verification.id)}/check`)))}>카드 등록 상태 확인</Button>}
+        {data?.verification && <Button aria-busy={busy} disabled={busy} onClick={() => perform(async () => registrationResult(await paymentPost(`methods/verifications/${encodeURIComponent(data.verification.id)}/check`)))}>카드 등록 상태 확인</Button>}
         {!data && <Typography>{busy ? '카드 목록을 불러오는 중입니다.' : '카드 목록을 불러오지 못했습니다.'}</Typography>}
         {data?.cards.length === 0 && <Typography>등록된 카드가 없습니다.</Typography>}
         {data?.cards.map((card) => <Paper key={card.id} variant="outlined" sx={{ p:2, borderColor:card.selected ? 'primary.main' : 'divider' }}><Stack spacing={1}>
@@ -133,26 +151,25 @@ export default function PaymentMethodsPage() {
           {card.unavailable && <Typography variant="body2" color="error">카드 정보를 확인하지 못했습니다. 잠시 후 다시 확인해 주세요.</Typography>}
           {card.status === 'DELETING' && <Typography variant="body2">카드 삭제 결과를 확인 중입니다.</Typography>}
           <Stack direction="row" spacing={1} flexWrap="wrap">
-            {card.status === 'ACTIVE' && <Button disabled={busy || data.termination_pending} onClick={() => { setTarget(card); setAlias(card.alias || ''); setDialog('alias'); }}>별칭 변경</Button>}
-            {!card.selected && card.status === 'ACTIVE' && <Button variant="outlined" disabled={busy || !card.can_select || Boolean(pendingKey.current)} onClick={() => { setTarget(card); setDialog('select'); }}>결제수단으로 사용</Button>}
-            <Button color="error" disabled={busy || !card.can_delete || Boolean(pendingKey.current)} onClick={() => { setTarget(card); setDialog('delete'); }}>{card.status === 'DELETING' ? '삭제 상태 확인' : '카드 삭제'}</Button>
+            {card.status === 'ACTIVE' && <Button aria-busy={Boolean(busy)} data-disabled-reason="구독 해지가 진행 중입니다. 해지 처리가 끝난 뒤 다시 시도해 주세요." disabled={busy || data.termination_pending} onClick={() => { setTarget(card); setAlias(card.alias || ''); setDialog('alias'); }}>별칭 변경</Button>}
+            {!card.selected && card.status === 'ACTIVE' && <Button variant="outlined" aria-busy={Boolean(busy)} data-disabled-reason={config?.provider === 'MOBILPAY' && card.provider && card.provider !== 'MOBILPAY' ? '이전 결제사에 등록된 카드입니다. 카드를 다시 등록해 주세요.' : cardActionReason} disabled={busy || !card.can_select || Boolean(pendingKey.current)} onClick={() => { setTarget(card); setDialog('select'); }}>결제수단으로 사용</Button>}
+            <Button color="error" aria-busy={Boolean(busy)} data-disabled-reason={deleteReasons[card.delete_block_reason] || cardActionReason} disabled={busy || !card.can_delete || Boolean(pendingKey.current)} onClick={() => { setTarget(card); setDialog('delete'); }}>{card.status === 'DELETING' ? '삭제 상태 확인' : '카드 삭제'}</Button>
           </Stack>
-          {card.delete_block_reason === 'payment_method_in_use' && <Typography variant="caption" color="text.secondary">이 카드에 연결된 구독이나 결제 예약이 있어 삭제할 수 없습니다.</Typography>}
-          {card.delete_block_reason === 'payment_pending_review' && <Typography variant="caption" color="text.secondary">결제 상태 확인이 끝난 뒤 삭제할 수 있습니다.</Typography>}
+          {deleteReasons[card.delete_block_reason] && <Typography variant="caption" color="text.secondary">{deleteReasons[card.delete_block_reason]}</Typography>}
         </Stack></Paper>)}
-        {data?.can_register && <Button variant="contained" disabled={busy || Boolean(pendingKey.current)} onClick={open}>카드 등록</Button>}
+        {data?.can_register && <Button variant="contained" aria-busy={Boolean(busy)} data-disabled-reason="카드 등록 결과를 확인하고 있습니다. 확인 후 다시 시도해 주세요." disabled={busy || Boolean(pendingKey.current)} onClick={open}>카드 등록</Button>}
         {data && !data.plan_code && !data.termination_pending && <Button component={Link} to={returnTo}>구독 시작</Button>}
-        {data?.can_retry && !pending && <Button variant="outlined" disabled={busy || Boolean(pendingKey.current)} onClick={() => { setAccepted(false); setPlan(data.plan_code); retryKey.current = crypto.randomUUID(); setDialog('retry'); }}>첫 결제 재시도</Button>}
-        {pendingKey.current && <Button disabled={busy} onClick={() => perform(() => confirm(pendingKey.current, config.policyVersion))}>카드 등록 결과 다시 확인</Button>}
+        {data?.can_retry && !pending && <Button variant="outlined" aria-busy={Boolean(busy)} data-disabled-reason="카드 등록 결과를 확인하고 있습니다. 확인 후 다시 시도해 주세요." disabled={busy || Boolean(pendingKey.current)} onClick={() => { setAccepted(false); setPlan(data.plan_code); retryKey.current = crypto.randomUUID(); setDialog('retry'); }}>첫 결제 재시도</Button>}
+        {pendingKey.current && <Button aria-busy={busy} disabled={busy} onClick={() => perform(() => confirm(pendingKey.current, config.policyVersion))}>카드 등록 결과 다시 확인</Button>}
       </Stack></Paper>
-      <Stack direction="row" spacing={1}><Button disabled={busy} onClick={() => { if (new URLSearchParams(window.location.search).has('mobilpayIssue')) window.location.reload(); else perform(load); }}>새로고침</Button><Button component={Link} to="/payment-history">결제내역 보기</Button></Stack>
+      <Stack direction="row" spacing={1}><Button aria-busy={busy} disabled={busy} onClick={() => { if (new URLSearchParams(window.location.search).has('mobilpayIssue')) window.location.reload(); else perform(load); }}>새로고침</Button><Button component={Link} to="/payment-history">결제내역 보기</Button></Stack>
     </>}
   </Stack>
   <Dialog open={Boolean(dialog)} onClose={() => { if (!busy) setDialog(null); }} fullWidth maxWidth="sm">
     <DialogTitle>{dialog === 'alias' ? '카드 별칭 변경' : dialog === 'retry' ? '첫 구독 결제 재시도' : dialog === 'select' ? '결제수단 변경' : dialog === 'delete' ? '카드 삭제' : '카드 등록'}</DialogTitle>
     <DialogContent dividers><Stack spacing={2}>
       {error && <Alert severity="error">{error}</Alert>}
-      {dialog === 'alias' ? <TextField label="카드 별칭" required value={alias} disabled={busy} onChange={(e) => setAlias(e.target.value)} slotProps={{ htmlInput:{ maxLength:50 } }} helperText="예: 생활비 카드, 회사 카드 · 카드번호는 입력하지 마세요." /> : ['select','delete'].includes(dialog) ? <>
+      {dialog === 'alias' ? <TextField data-guide-field="alias" label="카드 별칭" required value={alias} disabled={busy} onChange={(e) => setAlias(e.target.value)} slotProps={{ htmlInput:{ maxLength:50 } }} helperText="예: 생활비 카드, 회사 카드 · 카드번호는 입력하지 마세요." /> : ['select','delete'].includes(dialog) ? <>
         <Typography fontWeight={700}>{target?.alias || target?.name}{target?.number ? ` · ${target.number}` : ''}</Typography>
         <Alert severity={dialog === 'delete' ? 'warning' : 'info'}>{dialog === 'delete' ? target?.deletion_scope === 'LOCAL' ? '보조개에 저장된 카드 결제정보를 삭제하고 이후 청구를 차단합니다. 다시 사용하려면 새로 등록해야 합니다.' : '이 카드를 목록과 PG에서 삭제합니다. 다시 사용하려면 새로 등록해야 합니다.' : '이 카드를 이후 구독 결제에 사용합니다. 지금 결제되지 않으며 요금제·이용기간과 자동 갱신 해지 상태는 유지됩니다.'}</Alert>
       </> : dialog === 'retry' ? <>
@@ -162,12 +179,12 @@ export default function PaymentMethodsPage() {
         </TextField>
       </> : <>
         <Alert severity="info">카드 확인을 위해 1,000원을 승인하고 즉시 전액 취소를 요청합니다. {registrationTiming} 카드사에 따라 취소 내역 반영에는 시간이 걸릴 수 있습니다. 등록 후 사용할 카드를 따로 선택해 주세요.</Alert>
-        <TextField label="카드 별칭" required value={alias} disabled={busy} onChange={(e) => setAlias(e.target.value)} slotProps={{ htmlInput:{ maxLength:50 } }} helperText="예: 생활비 카드, 회사 카드 · 카드번호는 입력하지 마세요." />
-        {[['fullName','결제자 이름'],['phoneNumber','휴대폰 번호'],['email','이메일']].map(([key,label]) => <TextField key={key} label={label} required value={customer[key]} disabled={busy} type={key === 'email' ? 'email' : key === 'phoneNumber' ? 'tel' : 'text'} onChange={(e) => setCustomer({ ...customer, [key]:e.target.value })} />)}
+        <TextField data-guide-field="alias" label="카드 별칭" required value={alias} disabled={busy} onChange={(e) => setAlias(e.target.value)} slotProps={{ htmlInput:{ maxLength:50 } }} helperText="예: 생활비 카드, 회사 카드 · 카드번호는 입력하지 마세요." />
+        {[['fullName','결제자 이름'],['phoneNumber','휴대폰 번호'],['email','이메일']].map(([key,label]) => <TextField data-guide-field={key} key={key} label={label} required value={customer[key]} disabled={busy} type={key === 'email' ? 'email' : key === 'phoneNumber' ? 'tel' : 'text'} onChange={(e) => setCustomer({ ...customer, [key]:e.target.value })} />)}
       </>}
-      {!['select','delete','alias'].includes(dialog) && <FormControlLabel control={<Checkbox checked={accepted} disabled={busy} onChange={(e) => setAccepted(e.target.checked)} />} label={dialog === 'retry' ? <Typography variant="body2"><Link to="/terms" target="_blank">이용약관</Link>, 월 자동결제·제공분 소멸 및 환불 기준에 동의합니다. 결제 후 7일 이내 해당 결제 이용량 미사용 시 전액 환불되며, 그 외에는 관계 법령에 따라 결정됩니다.</Typography> : '카드 등록을 위한 1,000원 승인·전액 취소와 결제수단 저장에 동의합니다.'} />}
+      {!['select','delete','alias'].includes(dialog) && <FormControlLabel control={<Checkbox data-guide-field="consent" checked={accepted} disabled={busy} onChange={(e) => setAccepted(e.target.checked)} />} label={dialog === 'retry' ? <Typography variant="body2"><Link to="/terms" target="_blank">이용약관</Link>, 월 자동결제·제공분 소멸 및 환불 기준에 동의합니다. 결제 후 7일 이내 해당 결제 이용량 미사용 시 전액 환불되며, 그 외에는 관계 법령에 따라 결정됩니다.</Typography> : '카드 등록을 위한 1,000원 승인·전액 취소와 결제수단 저장에 동의합니다.'} />}
     </Stack></DialogContent>
-    <DialogActions><Button disabled={busy} onClick={() => setDialog(null)}>닫기</Button><Button variant="contained" disabled={busy || (!['select','delete','alias'].includes(dialog) && !accepted) || (['card','alias'].includes(dialog) && !alias.trim())} onClick={() => perform(async () => {
+    <DialogActions><Button aria-busy={busy} disabled={busy} onClick={() => setDialog(null)}>닫기</Button><PaymentAction variant="contained" aria-busy={busy} disabled={busy} issue={issue} onClick={() => perform(async () => {
       if (dialog === 'alias') {
         await api.put(`/api/v1/payments/methods/${encodeURIComponent(target.id)}/alias`, { alias:alias.trim() });
         setMessage('카드 별칭을 변경했습니다.');
@@ -185,7 +202,7 @@ export default function PaymentMethodsPage() {
         setMessage(result.status === 'PAID' ? '첫 결제가 완료되었습니다.' : result.status === 'FAILED' ? '첫 결제가 실패했습니다. 결제내역을 확인해 주세요.' : '결제 결과 확인이 필요합니다. 재결제 전에 결제내역을 확인해 주세요.');
         setDialog(null);
       } else await register();
-    })}>{busy ? '처리 중…' : dialog === 'retry' ? `${config?.products[plan].amount.toLocaleString()}원 결제` : dialog === 'select' ? '결제수단 변경' : dialog === 'delete' ? '카드 삭제' : dialog === 'alias' ? '별칭 저장' : '카드 등록'}</Button></DialogActions>
+    })}>{busy ? '처리 중…' : dialog === 'retry' ? `${config?.products[plan].amount.toLocaleString()}원 결제` : dialog === 'select' ? '결제수단 변경' : dialog === 'delete' ? '카드 삭제' : dialog === 'alias' ? '별칭 저장' : '카드 등록'}</PaymentAction></DialogActions>
   </Dialog>
   </Box>;
 }

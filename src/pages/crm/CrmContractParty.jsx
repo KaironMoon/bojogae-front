@@ -49,7 +49,7 @@ export default function ContractParty({ value, holder, index, onChange, onRemove
             label="계약자와 동일" control={<Checkbox size="small" checked={!!same_as_holder} disabled={!holder}
               onChange={event => onChange(index, { same_as_holder: event.target.checked })} />} />}
         </div>
-        <fieldset className={`crm-contract-party-search crm-contract-party-search--${value.role.toLowerCase()}`} disabled={!!same_as_holder}>
+        <fieldset data-disabled-reason={same_as_holder ? "계약자와 동일 항목을 해제한 뒤 다른 고객을 선택할 수 있습니다." : undefined} className={`crm-contract-party-search crm-contract-party-search--${value.role.toLowerCase()}`} disabled={!!same_as_holder}>
           <legend className="crm-contract-sr-only">{value.role === "HOLDER" ? "계약자" : "피보험자"} 고객 불러오기</legend>
           <strong><ContractDesignIcon name="search" />내고객 목록에서 {value.role === "HOLDER" ? "계약자" : "피보험자"} 불러오기</strong>
           <CustomerPicker compact disabled={!!same_as_holder} searchId={fieldIds.search} selectId={fieldIds.select} label={value.role === "HOLDER" ? "계약자 고객" : "피보험자 고객"}

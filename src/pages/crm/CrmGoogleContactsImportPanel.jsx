@@ -245,7 +245,7 @@ export default function CrmGoogleContactsImportPanel({ onImported, busyExternal 
             startIcon={
               loadingPreview ? <CircularProgress size={16} color="inherit" /> : <DownloadRoundedIcon />
             }
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
             onClick={handleLoadContacts}
           >
             {loadingPreview
@@ -442,6 +442,7 @@ export default function CrmGoogleContactsImportPanel({ onImported, busyExternal 
                 variant="outlined"
                 startIcon={<CleaningServicesRoundedIcon />}
                 onClick={deduplicateSelectedAliases}
+                data-disabled-reason="처리할 항목을 한 개 이상 선택해 주세요."
                 disabled={selectedRows.length === 0}
               >
                 중복 대화명 자동 정리
@@ -587,6 +588,7 @@ export default function CrmGoogleContactsImportPanel({ onImported, busyExternal 
               startIcon={
                 committing ? <CircularProgress size={16} color="inherit" /> : <DownloadRoundedIcon />
               }
+              aria-busy={Boolean(busy)} data-disabled-reason="처리할 항목을 한 개 이상 선택해 주세요."
               disabled={busy || selectedRows.length === 0}
               onClick={handleCommit}
             >

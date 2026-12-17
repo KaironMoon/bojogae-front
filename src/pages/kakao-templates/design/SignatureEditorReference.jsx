@@ -35,7 +35,7 @@ export default function SignatureEditorReference({ vm }) {
           type="button"
           className="text-slate-400 hover:text-white"
           onClick={vm.onClose}
-          disabled={vm.busy}
+          aria-busy={vm.busy} disabled={vm.busy}
           aria-label="닫기"
         >
           <TemplateIcon name="x" className="w-5 h-5" />
@@ -71,7 +71,7 @@ export default function SignatureEditorReference({ vm }) {
                 >{`${vm.titleLength}/100자`}</p>
               </div>
               <div className="MuiInputBase-root MuiOutlinedInput-root css-113l0n9">
-                <input
+                <input data-guide-field="title"
                   aria-invalid="false"
                   aria-describedby=":r10n:-helper-text"
                   id=":r10n:"
@@ -123,7 +123,7 @@ export default function SignatureEditorReference({ vm }) {
                   onClick={() =>
                     vm.insertText("──────────────\n")
                   }
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                 >
                   ─ 구분선
                 </button>
@@ -135,7 +135,7 @@ export default function SignatureEditorReference({ vm }) {
                       "🏢 현대홈쇼핑 GA 강대한지점\n",
                     )
                   }
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                 >
                   + 소속·지점
                 </button>
@@ -145,7 +145,7 @@ export default function SignatureEditorReference({ vm }) {
                   onClick={() =>
                     vm.insertText("👩‍💼 담당 설계사: 김성춘\n")
                   }
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                 >
                   + 내 이름
                 </button>
@@ -157,14 +157,14 @@ export default function SignatureEditorReference({ vm }) {
                       "📞 직통 연락처: 010-9729-9649\n",
                     )
                   }
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                 >
                   + 내 전화번호
                 </button>
               </div>
 
               <div className="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-multiline css-15co1e4">
-                <textarea
+                <textarea data-guide-field="body"
                   aria-invalid="false"
                   aria-describedby=":r10o:-helper-text"
                   id=":r10o:"
@@ -190,7 +190,7 @@ export default function SignatureEditorReference({ vm }) {
                   id="emojiTriggerBtn"
                   className="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-outlinedPrimary MuiButton-sizeSmall css-2m4ogl px-3 py-1.5 rounded-xl border border-primary bg-primary-soft/50 hover:bg-primary-soft text-primary text-xs font-black flex items-center gap-1.5 transition-all"
                   onClick={() => vm.setEmojiOpen(!vm.emojiOpen)}
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                   aria-controls="emojiPickerPopover"
                 >
                   <span className="MuiButton-icon MuiButton-startIcon MuiButton-iconSizeSmall css-1siv2hp">
@@ -228,7 +228,7 @@ export default function SignatureEditorReference({ vm }) {
                     type="button"
                     className="text-[#8b95a1] hover:text-[#121314] font-bold"
                     onClick={() => vm.setEmojiOpen(!vm.emojiOpen)}
-                    disabled={vm.busy}
+                    aria-busy={vm.busy} disabled={vm.busy}
                   >
                     닫기 ✕
                   </button>
@@ -242,7 +242,7 @@ export default function SignatureEditorReference({ vm }) {
                       type="button"
                       key={emoji}
                       aria-label={`이모지 ${emoji}`}
-                      disabled={vm.busy}
+                      aria-busy={vm.busy} disabled={vm.busy}
                       onClick={() => vm.insertText(emoji)}
                       className="p-1 rounded-lg hover:bg-primary-soft"
                     >
@@ -301,7 +301,7 @@ export default function SignatureEditorReference({ vm }) {
             type="button"
             className="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium css-1t2wubw px-5 py-2.5 rounded-xl border border-[#d1d6db] hover:bg-[#f4f6f8] text-xs font-extrabold text-[#4e5968]"
             onClick={vm.onClose}
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
             aria-label="취소"
           >
             취소
@@ -309,6 +309,7 @@ export default function SignatureEditorReference({ vm }) {
           <button
             id="modalSaveSubmitBtn"
             type="submit"
+            data-disabled-reason={vm.busy ? '처리 중입니다.' : !vm.title.trim() ? '제목을 입력해 주세요.' : !vm.body.trim() ? '내용을 입력해 주세요.' : vm.titleLength > 100 ? '제목은 100자 이내로 입력해 주세요.' : vm.bodyLength > 5000 ? '내용은 5,000자 이내로 입력해 주세요.' : '변경된 내용이 없습니다.'} data-focus-field={!vm.title.trim()?'title':'body'}
             disabled={!vm.canSave}
             className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium css-15diaom ns-hero-cta px-6 py-2.5 rounded-xl text-white text-xs font-black disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
           >

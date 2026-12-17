@@ -150,6 +150,7 @@ export default function ImageZoomDialog({
           <IconButton
             size="small"
             aria-label="축소"
+            data-disabled-reason="최소 배율입니다."
             disabled={zoom <= MIN_ZOOM}
             onClick={() => setZoom((prev) => clampZoom(prev - 0.5))}
             sx={{ color: "#FFFFFF", "&.Mui-disabled": { color: "rgba(255,255,255,0.3)" } }}
@@ -175,6 +176,7 @@ export default function ImageZoomDialog({
           <IconButton
             size="small"
             aria-label="확대"
+            data-disabled-reason="최대 배율입니다."
             disabled={zoom >= MAX_ZOOM}
             onClick={() => setZoom((prev) => clampZoom(prev + 0.5))}
             sx={{ color: "#FFFFFF", "&.Mui-disabled": { color: "rgba(255,255,255,0.3)" } }}

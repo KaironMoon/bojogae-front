@@ -369,6 +369,7 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
               variant="outlined"
               size="small"
               onClick={handleAutoEnableAll}
+              aria-busy={Boolean(loading)} data-disabled-reason={autoEnabling ? '분석 작업을 처리하고 있습니다.' : '분석에 필요한 서버 데이터 구조가 준비되지 않았습니다. 관리자에게 문의해 주세요.'}
               disabled={autoEnabling || loading || statusData?.schema_ready === false}
             >
               {autoEnabling ? "일괄 설정 중…" : "분석 가능 제안서 일괄 ON"}
@@ -378,7 +379,7 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
               size="small"
               startIcon={<RefreshRoundedIcon />}
               onClick={loadAll}
-              disabled={loading}
+              aria-busy={loading} disabled={loading}
             >
               새로고침
             </Button>
@@ -386,6 +387,7 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
               variant="outlined"
               size="small"
               onClick={() => handleReclassifyRiders(true)}
+              aria-busy={Boolean(reclassifying)} data-disabled-reason={reclassifying ? '분석 작업을 처리하고 있습니다.' : '분석에 필요한 서버 데이터 구조가 준비되지 않았습니다. 관리자에게 문의해 주세요.'}
               disabled={reclassifying || statusData?.schema_ready === false}
             >
               재분류 미리보기
@@ -395,6 +397,7 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
               size="small"
               color="secondary"
               onClick={() => handleReclassifyRiders(false)}
+              aria-busy={Boolean(reclassifying)} data-disabled-reason={reclassifying ? '분석 작업을 처리하고 있습니다.' : '분석에 필요한 서버 데이터 구조가 준비되지 않았습니다. 관리자에게 문의해 주세요.'}
               disabled={reclassifying || statusData?.schema_ready === false}
             >
               {reclassifying ? "재분류 중…" : "기존 특약 재분류·재계산"}
@@ -403,6 +406,7 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
               variant="contained"
               size="small"
               onClick={handleManualRollup}
+              data-disabled-reason={rollingUp ? '분석 작업을 처리하고 있습니다.' : '분석에 필요한 서버 데이터 구조가 준비되지 않았습니다. 관리자에게 문의해 주세요.'}
               disabled={rollingUp || statusData?.schema_ready === false}
             >
               {rollingUp ? "집계 중…" : "지금 집계 실행"}
@@ -475,13 +479,13 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
             </Typography>
           </Box>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            <Button size="small" variant="outlined" disabled={backfilling || !backfillStatus?.schema_ready} onClick={() => handleBackfill({ sourceMode: "LLM_PDF", limit: 50, dryRun: true })}>
+            <Button size="small" variant="outlined" aria-busy={Boolean(backfilling)} data-disabled-reason={backfilling ? '분석 작업을 처리하고 있습니다.' : '분석에 필요한 서버 데이터 구조가 준비되지 않았습니다. 관리자에게 문의해 주세요.'} disabled={backfilling || !backfillStatus?.schema_ready} onClick={() => handleBackfill({ sourceMode: "LLM_PDF", limit: 50, dryRun: true })}>
               대상 미리보기
             </Button>
-            <Button size="small" variant="outlined" disabled={backfilling || !backfillStatus?.schema_ready} onClick={() => handleBackfill({ sourceMode: "HTML_FAST", limit: 50, dryRun: false })}>
+            <Button size="small" variant="outlined" aria-busy={Boolean(backfilling)} data-disabled-reason={backfilling ? '분석 작업을 처리하고 있습니다.' : '분석에 필요한 서버 데이터 구조가 준비되지 않았습니다. 관리자에게 문의해 주세요.'} disabled={backfilling || !backfillStatus?.schema_ready} onClick={() => handleBackfill({ sourceMode: "HTML_FAST", limit: 50, dryRun: false })}>
               빠른 HTML 백필 (50건)
             </Button>
-            <Button size="small" variant="contained" disabled={backfilling || !backfillStatus?.schema_ready} onClick={() => handleBackfill({ sourceMode: "LLM_PDF", limit: 20, dryRun: false })}>
+            <Button size="small" variant="contained" aria-busy={Boolean(backfilling)} data-disabled-reason={backfilling ? '분석 작업을 처리하고 있습니다.' : '분석에 필요한 서버 데이터 구조가 준비되지 않았습니다. 관리자에게 문의해 주세요.'} disabled={backfilling || !backfillStatus?.schema_ready} onClick={() => handleBackfill({ sourceMode: "LLM_PDF", limit: 20, dryRun: false })}>
               {backfilling ? "처리 중…" : "LLM PDF 백필 (20건)"}
             </Button>
           </Stack>
@@ -603,6 +607,7 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
             size="small"
             variant="outlined"
             onClick={handleUwSyncNow}
+            data-disabled-reason={uwSyncing ? '분석 작업을 처리하고 있습니다.' : '분석에 필요한 서버 데이터 구조가 준비되지 않았습니다. 관리자에게 문의해 주세요.'}
             disabled={uwSyncing || !uwSchemaReady}
             sx={{ flexShrink: 0 }}
           >
@@ -629,7 +634,7 @@ export default function AnalyticsPromptsPanel({ onPromptModeChanged }) {
           <TextField size="small" label="최소 경과월" type="number" value={ruleForm.min_months_since_last_treatment} onChange={(e) => setRuleForm((c) => ({ ...c, min_months_since_last_treatment: e.target.value }))} sx={{ width: 110 }} />
           <TextField size="small" label="적용 심사유형(쉼표구분)" value={ruleForm.applies_to_tier_codes} onChange={(e) => setRuleForm((c) => ({ ...c, applies_to_tier_codes: e.target.value }))} sx={{ width: 165 }} />
           <TextField size="small" label="지침 요약" value={ruleForm.condition_summary_ko} onChange={(e) => setRuleForm((c) => ({ ...c, condition_summary_ko: e.target.value }))} sx={{ minWidth: 200, flexGrow: 1 }} />
-          <Button variant="contained" size="small" disabled={uwSaving || !uwSchemaReady} onClick={handleCreateUwRule}>
+          <Button variant="contained" size="small" data-disabled-reason={uwSaving ? '분석 작업을 처리하고 있습니다.' : '분석에 필요한 서버 데이터 구조가 준비되지 않았습니다. 관리자에게 문의해 주세요.'} disabled={uwSaving || !uwSchemaReady} onClick={handleCreateUwRule}>
             지침 추가
           </Button>
         </Stack>

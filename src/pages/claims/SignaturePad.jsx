@@ -59,13 +59,13 @@ export default function SignaturePad({ label, value, onChange, disabled }) {
     <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.5} sx={{ mb: 0.5 }}>
       <Typography variant="body2" fontWeight={700}>{label}</Typography>
       <Stack direction="row" spacing={1} flexWrap="wrap">
-      <Button size="small" disabled title="자동 서명 생성은 준비 중입니다.">자동 서명 생성 · 준비중</Button>
-      <Button component="label" size="small" disabled={disabled || uploading}>
+      <Button size="small" data-disabled-reason="자동 서명 생성 기능은 준비 중입니다." disabled title="자동 서명 생성은 준비 중입니다.">자동 서명 생성 · 준비중</Button>
+      <Button component="label" size="small" data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={disabled || uploading}>
         {uploading ? '이미지 처리 중…' : '서명 이미지 업로드'}
         <input type="file" hidden accept="image/png,image/jpeg,image/webp" aria-label={`${label} 이미지 업로드`}
           disabled={disabled || uploading} onChange={upload} />
       </Button>
-      <Button size="small" disabled={disabled || uploading} onClick={() => {
+      <Button size="small" data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={disabled || uploading} onClick={() => {
         setError('');
         ref.current.getContext('2d').clearRect(0, 0, ref.current.width, ref.current.height); onChange('');
       }}>서명 지우기</Button>

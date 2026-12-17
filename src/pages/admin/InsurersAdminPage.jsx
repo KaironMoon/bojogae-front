@@ -69,7 +69,7 @@ function Fields({ item, fields, onChange, disabled }) {
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0,1fr))" }, gap: 1.5 }}>
       {fields.map(([path, label, type]) => (
         <TextField
-          key={path}
+          key={path} data-guide-field={path === "name" ? "insurerName" : undefined}
           label={label}
           type={type || "text"}
           value={read(item, path)}
@@ -92,7 +92,7 @@ function Rows({ title, rows, fields, makeRow, onChange, disabled }) {
       <Stack spacing={1.5}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Typography component="h3" variant="subtitle2" fontWeight={800}>{title} ({rows.length})</Typography>
-          <Button size="small" variant="outlined" disabled={disabled} startIcon={<AddRoundedIcon />} onClick={() => onChange([...rows, makeRow()])}>
+          <Button size="small" variant="outlined" aria-busy={Boolean(disabled)} disabled={disabled} startIcon={<AddRoundedIcon />} onClick={() => onChange([...rows, makeRow()])}>
             항목 추가
           </Button>
         </Stack>
@@ -100,7 +100,7 @@ function Rows({ title, rows, fields, makeRow, onChange, disabled }) {
           <Paper key={index} variant="outlined" sx={{ p: 1.75, borderRadius: 2, bgcolor: "#FFFFFF" }}>
             <Fields item={item} fields={fields} disabled={disabled} onChange={(value) => onChange(rows.map((row, i) => (i === index ? value : row)))} />
             <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1 }}>
-              <Button size="small" color="error" disabled={disabled} onClick={() => onChange(rows.filter((_, i) => i !== index))}>
+              <Button size="small" color="error" aria-busy={Boolean(disabled)} disabled={disabled} onClick={() => onChange(rows.filter((_, i) => i !== index))}>
                 항목 삭제
               </Button>
             </Stack>
@@ -215,10 +215,10 @@ export default function InsurersAdminPage() {
         description="보험사·공제기관의 연락처, 업무전산, 브라우저, 로고와 카드납 정보를 관리합니다."
         actions={(
           <>
-            <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} disabled={working} onClick={() => load().catch((err) => setError(insurerError(err)))}>
+            <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} aria-busy={working} disabled={working} onClick={() => load().catch((err) => setError(insurerError(err)))}>
               새로고침
             </Button>
-            <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} disabled={working} onClick={() => choose(blank())}>
+            <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} aria-busy={working} disabled={working} onClick={() => choose(blank())}>
               새 보험사
             </Button>
           </>
@@ -274,7 +274,7 @@ export default function InsurersAdminPage() {
                   <Button
                     key={item.id}
                     fullWidth
-                    disabled={working}
+                    aria-busy={working} disabled={working}
                     onClick={() => choose(item)}
                     variant={selected ? "contained" : "text"}
                     sx={{
@@ -329,7 +329,7 @@ export default function InsurersAdminPage() {
                     size="small"
                     variant="outlined"
                     startIcon={<ArrowBackRoundedIcon />}
-                    disabled={working}
+                    aria-busy={working} disabled={working}
                     onClick={() => { if (window.confirm("작성 중인 내용을 닫고 목록으로 돌아갈까요?")) setDraft(null); }}
                     sx={{ display: { xs: "inline-flex", md: "none" } }}
                   >
@@ -343,12 +343,12 @@ export default function InsurersAdminPage() {
                   <Button
                     size="small"
                     variant="outlined"
-                    disabled={working}
+                    aria-busy={working} disabled={working}
                     onClick={() => { if (window.confirm("작성 중인 내용을 닫을까요?")) setDraft(null); }}
                   >
                     닫기
                   </Button>
-                  <Button type="submit" size="small" variant="contained" disabled={working || !ready || !draft.id.trim() || !draft.name.trim()}>
+                  <Button type="submit" size="small" variant="contained" aria-busy={Boolean(working)} data-disabled-reason={!ready ? '보험사 정보를 아직 편집할 수 없습니다. 목록을 다시 불러와 주세요.' : !draft.id.trim() ? '보험사 ID를 입력해 주세요.' : '보험사 이름을 입력해 주세요.'} data-focus-field={!draft.id.trim()?'insurerId':'insurerName'} disabled={working || !ready || !draft.id.trim() || !draft.name.trim()}>
                     {working ? "저장 중…" : "저장"}
                   </Button>
                 </Stack>
@@ -373,7 +373,7 @@ export default function InsurersAdminPage() {
                 <>
                   <Fields item={draft} disabled={working} onChange={setDraft} fields={[["name", "보험사명"], ["sort_order", "표시 순서", "number"]]} />
                   <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.5 }}>
-                    <TextField
+                    <TextField data-guide-field="insurerId"
                       size="small"
                       label="보험사 ID"
                       value={draft.id}
@@ -400,11 +400,11 @@ export default function InsurersAdminPage() {
                         </Box>
                       ))}
                       <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                        <Button size="small" component="label" variant="outlined" disabled={working}>
+                        <Button size="small" component="label" variant="outlined" aria-busy={working} disabled={working}>
                           PNG 로고 선택
                           <input hidden type="file" accept="image/png" onChange={(e) => uploadLogo(e.target.files?.[0])} />
                         </Button>
-                        <Button size="small" variant="outlined" color="error" disabled={working || !draft.logo} onClick={() => update("logo", null)}>
+                        <Button size="small" variant="outlined" color="error" aria-busy={Boolean(working)} data-disabled-reason="로고 파일을 선택해 주세요." disabled={working || !draft.logo} onClick={() => update("logo", null)}>
                           로고 제거
                         </Button>
                       </Stack>
@@ -454,7 +454,7 @@ export default function InsurersAdminPage() {
                     <Stack spacing={1}>
                       <Typography variant="subtitle2" fontWeight={800}>보험금 청구 안내</Typography>
                       <Fields item={draft.claim} fields={linkFields} disabled={working} onChange={(value) => update("claim", value)} />
-                      <Button size="small" color="error" sx={{ alignSelf: "flex-start" }} onClick={() => update("claim", null)} disabled={working}>
+                      <Button size="small" color="error" sx={{ alignSelf: "flex-start" }} onClick={() => update("claim", null)} aria-busy={working} disabled={working}>
                         청구 안내 링크 제거
                       </Button>
                     </Stack>
@@ -514,7 +514,7 @@ export default function InsurersAdminPage() {
             icon={BusinessCenterOutlinedIcon}
             title="수정할 보험사를 선택해 주세요."
             description="좌측 목록에서 보험사를 클릭하거나 상단의 '새 보험사' 버튼을 눌러 정보를 편집할 수 있습니다."
-            action={<Button variant="contained" startIcon={<AddRoundedIcon />} disabled={working} onClick={() => choose(blank())}>새 보험사</Button>}
+            action={<Button variant="contained" startIcon={<AddRoundedIcon />} aria-busy={working} disabled={working} onClick={() => choose(blank())}>새 보험사</Button>}
           />
         )}
       </Box>

@@ -200,7 +200,7 @@ export default function AdminTaxAutomationPage() {
               variant="contained"
               startIcon={<SyncRoundedIcon />}
               onClick={handleSyncPg}
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" } }}
             >
               PG 매출 동기화
@@ -288,7 +288,7 @@ export default function AdminTaxAutomationPage() {
                   1단계로 PG 매출을 가져온 뒤 아래에서 매입 엑셀을 올려 주세요.
                 </Typography>
               </Box>
-              <Button variant="contained" startIcon={<SyncRoundedIcon />} onClick={handleSyncPg} disabled={busy}>
+              <Button variant="contained" startIcon={<SyncRoundedIcon />} onClick={handleSyncPg} aria-busy={busy} disabled={busy}>
                 내부 PG 결제(payment_orders) 즉시 가져오기
               </Button>
             </Stack>
@@ -452,7 +452,7 @@ export default function AdminTaxAutomationPage() {
                     value={partnerForm.partner_name}
                     onChange={(e) => setPartnerForm((p) => ({ ...p, partner_name: e.target.value }))}
                   />
-                  <TextField
+                  <TextField data-guide-field="email"
                     size="small"
                     label="세무사 이메일"
                     placeholder="tax@example.com"
@@ -469,6 +469,7 @@ export default function AdminTaxAutomationPage() {
                     variant="contained"
                     startIcon={<SendOutlinedIcon />}
                     onClick={handleSendPartner}
+                    aria-busy={Boolean(busy)} data-disabled-reason="거래처 이메일을 입력해 주세요." data-focus-field="email"
                     disabled={busy || !partnerForm.partner_email.trim()}
                   >
                     세무사 전달 패키지 생성 ({partnerExports.length}건)

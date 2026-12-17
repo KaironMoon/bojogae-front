@@ -152,11 +152,11 @@ export default function CrmLocationPicker({ value, onSelect, onClose, customerDe
       <DialogContent>
         <Stack gap={1.5} sx={{ pt: 1 }}>
           <Stack direction={{ xs: "column", sm: "row" }} gap={1}>
-            <TextField fullWidth size="small" label="주소 또는 장소명" placeholder="예: 상현역, 법조로 252" value={query}
+            <TextField data-guide-field="query" fullWidth size="small" label="주소 또는 장소명" placeholder="예: 상현역, 법조로 252" value={query}
               inputProps={{ maxLength: 300 }}
               onChange={(e) => { sequence.current += 1; setQuery(e.target.value); setCandidates([]); setError(""); setBusy(false); }}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); search(); } }} />
-            <Button disabled={!ready || !searchEnabled || busy || query.trim().length < 2} onClick={search} sx={{ minWidth: 80 }}>{busy ? "검색 중…" : "검색"}</Button>
+            <Button aria-busy={Boolean(busy)} data-disabled-reason={!searchEnabled ? '주소 검색 서비스가 설정되지 않았습니다.' : !ready ? '지도를 먼저 불러와야 검색할 수 있습니다.' : "검색어를 두 글자 이상 입력해 주세요."} data-focus-field="query" disabled={!ready || !searchEnabled || busy || query.trim().length < 2} onClick={search} sx={{ minWidth: 80 }}>{busy ? "검색 중…" : "검색"}</Button>
           </Stack>
           {candidates.map((candidate, index) => <Button key={index} variant="outlined" onClick={() => choose(candidate)}>{candidate.title ? `${candidate.title} · ${candidate.address}` : candidate.address}</Button>)}
           {!config && !mapError && <Typography>지도를 불러오는 중입니다.</Typography>}
@@ -165,13 +165,13 @@ export default function CrmLocationPicker({ value, onSelect, onClose, customerDe
           <Box ref={element} role="region" aria-label="위치 선택 지도" sx={{ width: "100%", height: { xs: 300, sm: 400 }, bgcolor: "grey.100", borderRadius: 1, overflow: "hidden" }} />
           <Typography variant="body2" color="text.secondary">검색한 주소와 좌표를 함께 저장합니다. 핀을 움직이면 지정한 좌표로 갱신합니다.</Typography>
           {selected && <Typography variant="body2">{selected.address || "핀을 선택했습니다."}</Typography>}
-          {!selected?.address && !value.address && <TextField fullWidth size="small" label="위치 설명 (선택)" value={description} inputProps={{ maxLength: 500 }} onChange={(e) => setDescription(e.target.value)} placeholder="예: 역삼동 공원 옆 건물" />}
+          {!selected?.address && !value.address && <TextField data-guide-field="description" fullWidth size="small" label="위치 설명 (선택)" value={description} inputProps={{ maxLength: 500 }} onChange={(e) => setDescription(e.target.value)} placeholder="예: 역삼동 공원 옆 건물" />}
           {error && <Alert severity="info">{error}</Alert>}
         </Stack>
       </DialogContent>
       <DialogActions sx={{ flexWrap: "wrap" }}>
         <Button onClick={onClose}>취소</Button>
-        <Button variant="contained" disabled={busy || (!selected && !value.address.trim() && !description.trim())} onClick={submit}>{selected ? "이 위치 사용" : "주소만 사용"}</Button>
+        <Button variant="contained" aria-busy={Boolean(busy)} data-disabled-reason="위치를 선택하거나 주소 또는 설명을 입력해 주세요." data-focus-field="description" disabled={busy || (!selected && !value.address.trim() && !description.trim())} onClick={submit}>{selected ? "이 위치 사용" : "주소만 사용"}</Button>
       </DialogActions>
     </Dialog>
   );

@@ -275,7 +275,7 @@ export default function CrmCalendarEventDialog({
           >
             {isEdit ? "일정 수정" : "새 일정 만들기"}
           </Typography>
-          <IconButton size="small" onClick={onClose} disabled={busy} aria-label="닫기">
+          <IconButton size="small" onClick={onClose} aria-busy={busy} disabled={busy} aria-label="닫기">
             <CloseRoundedIcon fontSize="small" />
           </IconButton>
         </div>
@@ -306,7 +306,7 @@ export default function CrmCalendarEventDialog({
                 <button
                   key={k.value}
                   type="button"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   className={`gcal-kind-pill${active ? " is-active" : ""}`}
                   style={{
                     "--pill-color": k.color,
@@ -450,7 +450,7 @@ export default function CrmCalendarEventDialog({
                   type="button"
                   variant="outlined"
                   size="small"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   sx={{ whiteSpace: "nowrap" }}
                   onClick={() => setLocationPickerOpen(true)}
                 >
@@ -514,7 +514,7 @@ export default function CrmCalendarEventDialog({
                   size="small"
                   color="error"
                   startIcon={<DeleteOutlineRoundedIcon />}
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   onClick={() => setConfirmDelete(true)}
                 >
                   삭제
@@ -525,25 +525,25 @@ export default function CrmCalendarEventDialog({
                     size="small"
                     color="error"
                     variant="contained"
-                    disabled={busy}
+                    aria-busy={busy} disabled={busy}
                     onClick={handleDelete}
                   >
                     삭제 확인
                   </Button>
-                  <Button size="small" disabled={busy} onClick={() => setConfirmDelete(false)}>
+                  <Button size="small" aria-busy={busy} disabled={busy} onClick={() => setConfirmDelete(false)}>
                     취소
                   </Button>
                 </Stack>
               )}
             </Box>
           )}
-          <Button onClick={onClose} disabled={busy}>
+          <Button onClick={onClose} aria-busy={busy} disabled={busy}>
             취소
           </Button>
           <Button
             type="submit"
             variant="contained"
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
             sx={{
               bgcolor: "#1a73e8",
               "&:hover": { bgcolor: "#1765cc" },

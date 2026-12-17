@@ -234,7 +234,7 @@ function CustomerListEntry({
     {!c.archived && onQuickAction && <>
       <Button
         className="customer-quick-btn customer-quick-btn--absence-talk"
-        disabled={Boolean(absenceSendingIds?.[c.id])}
+        data-disabled-reason="발송 중입니다. 발송이 끝난 후 다시 시도해 주세요." disabled={Boolean(absenceSendingIds?.[c.id])}
         title="등록된 부재 안내 문구와 명함·프로필 사진으로 보조개톡 발송 준비 (모바일은 카톡 공유)"
         onClick={() => onQuickAction("absence_talk", c)}
       >

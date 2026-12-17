@@ -83,14 +83,14 @@ export default function GroupLoginForm() {
       {notice && <Alert severity="success">{notice}</Alert>}
       <Stack direction="row" spacing={1} alignItems="center">
         <TextField label="사무실 그룹" value={loadingGroup ? '그룹 확인 중…' : group?.name || ''} placeholder="그룹을 선택해 주세요." InputProps={{ readOnly: true }} fullWidth />
-        <Button variant="outlined" disabled={busy || searchBusy} onClick={openSearch} sx={{ flexShrink: 0 }}>{group || savedId ? '변경' : '그룹 선택'}</Button>
+        <Button data-guide-field="group" variant="outlined" data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || searchBusy} onClick={openSearch} sx={{ flexShrink: 0 }}>{group || savedId ? '변경' : '그룹 선택'}</Button>
       </Stack>
       {!group && savedId && !loadingGroup && <Button onClick={() => setReload((value) => value + 1)}>다시 확인</Button>}
-      <TextField label="사번" value={employee} onChange={(e) => { setEmployee(e.target.value); saveEmployeeNumber(group?.id, e.target.value); }} required inputProps={{ maxLength: 50, autoComplete: 'username' }} />
+      <TextField data-guide-field="employee" label="사번" value={employee} onChange={(e) => { setEmployee(e.target.value); saveEmployeeNumber(group?.id, e.target.value); }} required inputProps={{ maxLength: 50, autoComplete: 'username' }} />
       {reset && <Typography variant="body2" color="text.secondary">미리 이메일을 등록한 회원만 재설정할 수 있습니다. 이메일이 없으면 그룹 관리자에게 초기화를 요청해 주세요.</Typography>}
       {reset ? <TextField type="email" label="등록한 이메일" value={email} onChange={(e) => setEmail(e.target.value)} required />
         : <TextField type="password" label="비밀번호" value={password} onChange={(e) => setPassword(e.target.value)} required inputProps={{ maxLength: 128, autoComplete: 'current-password' }} />}
-      <Button type="submit" variant="contained" disabled={busy || loadingGroup || !group || !employee.trim()}>{busy ? '처리 중…' : reset ? '재설정 이메일 받기' : '그룹 로그인'}</Button>
+      <Button type="submit" variant="contained" aria-busy={Boolean(busy || loadingGroup)} data-disabled-reason={!group ? '로그인할 그룹을 선택해 주세요.' : '사번을 입력해 주세요.'} data-focus-field={!group?'group':'employee'} disabled={busy || loadingGroup || !group || !employee.trim()}>{busy ? '처리 중…' : reset ? '재설정 이메일 받기' : '그룹 로그인'}</Button>
       {!isAndroidWebView && <Button component={Link} to="/signup/group">새 단체 가입 신청 / 신청 현황</Button>}
       <Button onClick={() => { setReset(!reset); setError(''); setNotice(''); }}>{reset ? '로그인으로 돌아가기' : '등록한 이메일로 비밀번호 재설정'}</Button>
     </Stack>
@@ -98,8 +98,8 @@ export default function GroupLoginForm() {
       <DialogTitle>사무실 그룹 검색</DialogTitle>
       <DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
         <Stack component="form" direction="row" spacing={1} onSubmit={search}>
-          <TextField label="그룹명 검색" value={query} onChange={(e) => { setQuery(e.target.value); setOptions([]); setSearched(false); }} autoFocus fullWidth inputProps={{ maxLength: 150 }} disabled={searchBusy} />
-          <Button type="submit" variant="contained" disabled={searchBusy || query.trim().length < 2}>{searchBusy ? '검색 중…' : '검색'}</Button>
+          <TextField data-guide-field="query" label="그룹명 검색" value={query} onChange={(e) => { setQuery(e.target.value); setOptions([]); setSearched(false); }} autoFocus fullWidth inputProps={{ maxLength: 150 }} disabled={searchBusy} />
+          <Button type="submit" variant="contained" aria-busy={Boolean(searchBusy)} data-disabled-reason="그룹명을 두 글자 이상 입력해 주세요." data-focus-field="query" disabled={searchBusy || query.trim().length < 2}>{searchBusy ? '검색 중…' : '검색'}</Button>
         </Stack>
         {searchError && <Alert severity="error">{searchError}</Alert>}
         {searchBusy ? <CircularProgress size={24} /> : <>
@@ -107,7 +107,7 @@ export default function GroupLoginForm() {
           <List aria-label="그룹 검색 결과" disablePadding>{options.map((value) => <ListItemButton key={value.id} onClick={() => choose(value)} selected={group?.id === value.id}><ListItemText primary={value.name} /></ListItemButton>)}</List>
         </>}
       </Stack></DialogContent>
-      <DialogActions><Button disabled={searchBusy} onClick={() => setDialogOpen(false)}>닫기</Button></DialogActions>
+      <DialogActions><Button data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={searchBusy} onClick={() => setDialogOpen(false)}>닫기</Button></DialogActions>
     </Dialog>
   </>;
 }

@@ -17,7 +17,7 @@ export function PortalLink({ href, children, ...props }) {
 // Preserve the reference footer button even when a portal is not registered.
 export function FooterPortalLink({href,children,...props}) {
   return href ? <a href={href} {...external} {...props}>{children}</a> :
-    <button {...props} type="button" disabled title="포털 주소 준비 중입니다.">{children}<span className="insurer-unavailable">준비 중</span></button>;
+    <button {...props} type="button" data-disabled-reason="보험사 포털 주소가 아직 등록되지 않았습니다." disabled title="포털 주소 준비 중입니다.">{children}<span className="insurer-unavailable">준비 중</span></button>;
 }
 export function Logo({ insurer, large = false }) {
   const [failed, setFailed] = useState(null),
@@ -139,7 +139,7 @@ export function Contacts({ items, copy, claimLimit }) {
     <button
       type="button"
       key={`${entry.label}-${i}`}
-      disabled={!entry.value}
+      data-disabled-reason="등록된 정보가 없어 복사할 수 없습니다." disabled={!entry.value}
       onClick={() => copy(entry.value, entry.label)}
       className={`text-left p-3.5 rounded-2xl border hover:border-primary transition-all ${contactStyles[i] || contactStyles[0]}`}
     >
@@ -235,6 +235,7 @@ export function Systems({ items, browser, copy }) {
           </span>
           <button
             type="button"
+            data-disabled-reason="등록된 링크가 없습니다."
             disabled={!s.link.url}
             onClick={() => copy(s.link.url, "전산 주소")}
             className={`text-[11px] font-extrabold ${i===0?"text-primary":"text-[#4e5968]"} flex items-center gap-1`}

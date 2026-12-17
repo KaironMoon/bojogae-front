@@ -103,13 +103,13 @@ export default function ReportShellPanel({ onDirtyChange }) {
       </TextField>
       <FileDropZone label="공통 HTML" accept=".html,.htm"
         filename={draft.html ? draft.filename : undefined} disabled={working} onFiles={upload} />
-      <TextField label="파일명" value={draft.filename} disabled={working}
+      <TextField data-guide-field="filename" label="파일명" value={draft.filename} disabled={working}
         onChange={(event) => setDraft({ ...draft, filename: event.target.value })} />
-      <TextField label="공통 HTML 소스" value={draft.html} disabled={working}
+      <TextField data-guide-field="html" label="공통 HTML 소스" value={draft.html} disabled={working}
         onChange={(event) => setDraft({ ...draft, html: event.target.value })}
         multiline minRows={12} maxRows={26}
         slotProps={{ input: { sx: { fontFamily: "monospace", fontSize: 13 } } }} />
-      <Button variant="contained" onClick={save} disabled={working || !dirty || !draft.filename.trim() || !draft.html.trim()}
+      <Button variant="contained" onClick={save} aria-busy={Boolean(working)} data-disabled-reason={!dirty ? '변경된 내용이 없습니다.' : !draft.filename.trim() ? '파일명을 입력해 주세요.' : 'HTML 내용을 입력해 주세요.'} data-focus-field={!draft.filename.trim()?'filename':'html'} disabled={working || !dirty || !draft.filename.trim() || !draft.html.trim()}
         sx={{ alignSelf: "flex-start" }}>새 버전으로 등록</Button>
     </Stack>
   </Paper>;

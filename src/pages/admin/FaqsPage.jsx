@@ -127,10 +127,10 @@ export default function FaqsPage() {
         description="자주 묻는 질문과 답변을 등록하고 사용자 노출 여부·순서를 관리합니다."
         actions={(
           <>
-            <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} onClick={refresh} disabled={busy || loading}>
+            <Button variant="outlined" size="small" startIcon={<RefreshRoundedIcon />} onClick={refresh} data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading}>
               새로고침
             </Button>
-            <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} disabled={busy || loading} onClick={() => openEditor()}>
+            <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading} onClick={() => openEditor()}>
               FAQ 등록
             </Button>
           </>
@@ -196,6 +196,7 @@ export default function FaqsPage() {
                     <span>
                       <IconButton
                         aria-label={`${item.question} 위로 이동`}
+                        aria-busy={Boolean(busy)} data-disabled-reason={isFiltered ? '필터를 해제한 뒤 순서를 변경해 주세요.' : "첫 번째 항목입니다."}
                         disabled={busy || isFiltered || index === 0}
                         onClick={() => move(index, -1)}
                         size="small"
@@ -211,6 +212,7 @@ export default function FaqsPage() {
                     <span>
                       <IconButton
                         aria-label={`${item.question} 아래로 이동`}
+                        aria-busy={Boolean(busy)} data-disabled-reason={isFiltered ? '필터를 해제한 뒤 순서를 변경해 주세요.' : "마지막 항목입니다."}
                         disabled={busy || isFiltered || index === filteredItems.length - 1}
                         onClick={() => move(index, 1)}
                         size="small"
@@ -250,14 +252,14 @@ export default function FaqsPage() {
                     {item.answer}
                   </Typography>
                   <Stack direction="row" flexWrap="wrap" gap={0.75} sx={{ mt: 1.5, pt: 1.25, borderTop: "1px solid #F1F5F9" }}>
-                    <Button size="small" variant="outlined" startIcon={<EditOutlinedIcon />} disabled={busy} onClick={() => openEditor(item)}>
+                    <Button size="small" variant="outlined" startIcon={<EditOutlinedIcon />} aria-busy={busy} disabled={busy} onClick={() => openEditor(item)}>
                       수정
                     </Button>
                     <Button
                       size="small"
                       variant="outlined"
                       startIcon={item.is_visible ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
-                      disabled={busy}
+                      aria-busy={busy} disabled={busy}
                       onClick={() => run(() => saveFaq({ ...item, is_visible: !item.is_visible }), item.is_visible ? "FAQ를 숨겼습니다." : "FAQ를 노출했습니다.")}
                     >
                       {item.is_visible ? "숨기기" : "노출하기"}
@@ -267,7 +269,7 @@ export default function FaqsPage() {
                       variant="outlined"
                       color="error"
                       startIcon={<DeleteOutlineRoundedIcon />}
-                      disabled={busy}
+                      aria-busy={busy} disabled={busy}
                       onClick={() => { setError(""); setRemoving(item); }}
                     >
                       삭제
@@ -286,7 +288,7 @@ export default function FaqsPage() {
           <DialogContent dividers>
             <Stack spacing={2}>
               {error && <Alert severity="error">{error}</Alert>}
-              <TextField
+              <TextField data-guide-field="question"
                 autoFocus
                 required
                 size="small"
@@ -297,7 +299,7 @@ export default function FaqsPage() {
                 onChange={(event) => setEditor({ ...editor, question: event.target.value })}
                 helperText={`${editor?.question.length || 0}/300`}
               />
-              <TextField
+              <TextField data-guide-field="answer"
                 required
                 size="small"
                 label="답변"
@@ -322,8 +324,8 @@ export default function FaqsPage() {
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button disabled={busy} onClick={() => setEditor(null)}>취소</Button>
-            <Button type="submit" variant="contained" disabled={busy || !editor?.question.trim() || !editor?.answer.trim()}>
+            <Button aria-busy={busy} disabled={busy} onClick={() => setEditor(null)}>취소</Button>
+            <Button type="submit" variant="contained" aria-busy={Boolean(busy)} data-disabled-reason={!editor?.question.trim() ? '질문을 입력해 주세요.' : '답변을 입력해 주세요.'} data-focus-field={!editor?.question.trim()?'question':'answer'} disabled={busy || !editor?.question.trim() || !editor?.answer.trim()}>
               {busy ? "저장 중…" : "저장"}
             </Button>
           </DialogActions>
@@ -340,8 +342,8 @@ export default function FaqsPage() {
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button disabled={busy} onClick={() => setRemoving(null)}>취소</Button>
-          <Button variant="contained" color="error" disabled={busy} onClick={() => run(async () => { await deleteFaq(removing); setRemoving(null); }, "FAQ를 삭제했습니다.")}>삭제</Button>
+          <Button aria-busy={busy} disabled={busy} onClick={() => setRemoving(null)}>취소</Button>
+          <Button variant="contained" color="error" aria-busy={busy} disabled={busy} onClick={() => run(async () => { await deleteFaq(removing); setRemoving(null); }, "FAQ를 삭제했습니다.")}>삭제</Button>
         </DialogActions>
       </Dialog>
     </AdminPageContainer>

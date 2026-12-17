@@ -201,7 +201,7 @@ return <main className="MuiBox-root css-1rylx60 max-w-[1280px] w-full mx-auto px
                                     <WalletIcon name="search" className="w-4 h-4 text-[#8b95a1] absolute left-3.5 top-1/2 -translate-y-1/2" />
                                     <input type="text" id="txSearchInput" placeholder="내역 검색 (예: 리모델링, 팩스, 고객등록)" className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#d1d6db] focus:border-primary text-xs font-bold text-[#121314] outline-none" value={query} onChange={event => onQuery(event.target.value)} aria-label="내역 검색" />
                                 </div>
-                                <button type="button" onClick={onExport} disabled={exporting} aria-label="엑셀 내보내기" className="px-3 py-2 rounded-xl border border-[#d1d6db] hover:border-[#121314] text-xs font-extrabold text-[#4e5968] flex items-center gap-1.5 shrink-0">
+                                <button type="button" onClick={onExport} data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={exporting} aria-label="엑셀 내보내기" className="px-3 py-2 rounded-xl border border-[#d1d6db] hover:border-[#121314] text-xs font-extrabold text-[#4e5968] flex items-center gap-1.5 shrink-0">
                                     <WalletIcon name="file-spreadsheet" className="w-3.5 h-3.5 text-primary" />
                                     <span className="hidden sm:inline">엑셀 내보내기</span>
                                 </button>

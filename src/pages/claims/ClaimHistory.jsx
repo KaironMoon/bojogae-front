@@ -355,6 +355,7 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
       history && history.total_pages > 1 ? (
         <Stack direction="row" gap={2} alignItems="center">
           <Button
+            aria-busy={Boolean(loading || busy)} data-disabled-reason="첫 번째 항목입니다."
             disabled={page === 1 || loading || busy}
             onClick={() => setPage((p) => p - 1)}
           >
@@ -364,6 +365,7 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
             {page} / {history.total_pages}
           </Typography>
           <Button
+            aria-busy={Boolean(loading || busy)} data-disabled-reason="마지막 항목입니다."
             disabled={page >= history.total_pages || loading || busy}
             onClick={() => setPage((p) => p + 1)}
           >
@@ -443,7 +445,7 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
                       </Typography>
                       <ClaimDeliveryStatus status={d.status} />
                       <HistoryFaxNumber delivery={d} insurers={insurers} />
-                      <Button disabled={busy} onClick={() => showPdf(d)}>
+                      <Button aria-busy={busy} disabled={busy} onClick={() => showPdf(d)}>
                         저장된 PDF 확인
                       </Button>
                       {detail.original_available && (
@@ -589,7 +591,7 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
                   {detail.files.map((file) => (
                     <Box key={file.id}>
                       <Button
-                        disabled={busy}
+                        aria-busy={busy} disabled={busy}
                         onClick={() => setPendingDownload({ file })}
                       >
                         {file.filename}
@@ -668,6 +670,7 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
                                     </Typography>
                                     <Button
                                       size="small"
+                                      aria-busy={Boolean(busy)} data-disabled-reason="전송 확인증을 아직 발급할 수 없습니다."
                                       disabled={
                                         busy || !attempt.receipt_available
                                       }
@@ -753,13 +756,13 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
           </Alert>
         </DialogContent>
         <DialogActions>
-          <Button disabled={busy} onClick={() => setPendingDelete(null)}>
+          <Button aria-busy={busy} disabled={busy} onClick={() => setPendingDelete(null)}>
             취소
           </Button>
           <Button
             color="error"
             variant="contained"
-            disabled={busy}
+            aria-busy={busy} disabled={busy}
             onClick={confirmDelete}
           >
             {busy ? "삭제 중…" : "삭제"}

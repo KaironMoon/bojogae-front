@@ -18,7 +18,7 @@ export default function TaskReference({ vm }) {
             <button
               type="button"
               className="ns-hero-cta px-2.5 py-1.5 rounded-full text-white text-[11px] font-black flex items-center gap-1"
-              disabled={vm.busy || !vm.data}
+              data-disabled-reason={vm.busy ? "목록을 불러오고 있습니다." : "목록을 불러오지 못했습니다. 다시 조회해 주세요."} disabled={vm.busy || !vm.data}
               onClick={vm.openCreate}
             >
               <TemplateIcon name="calendar-plus" className="w-3 h-3" />
@@ -71,6 +71,7 @@ export default function TaskReference({ vm }) {
             <button
               type="button"
               className="px-3.5 py-2 rounded-xl bg-sub-soft hover:bg-purple-100 text-sub border border-purple-200 text-xs font-black flex items-center gap-1.5 transition-all"
+              aria-busy={Boolean(vm.busy)} data-disabled-reason="등록할 수 있는 새 일정이 없습니다."
               disabled={vm.busy || !vm.data?.events.some((e) => !e.registered)}
               onClick={vm.addAll}
             >
@@ -82,7 +83,7 @@ export default function TaskReference({ vm }) {
               tabIndex="0"
               type="button"
               className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium css-15diaom ns-hero-cta px-4 py-2 rounded-xl text-white text-xs font-black flex items-center gap-1.5 shadow-sm"
-              disabled={vm.busy || !vm.data}
+              data-disabled-reason={vm.busy ? "목록을 불러오고 있습니다." : "목록을 불러오지 못했습니다. 다시 조회해 주세요."} disabled={vm.busy || !vm.data}
               onClick={vm.openCreate}
             >
               <TemplateIcon name="calendar-plus" className="w-3.5 h-3.5" />
@@ -123,7 +124,7 @@ export default function TaskReference({ vm }) {
                   "px-2.5 py-1 rounded-lg bg-[#121314] text-white text-[11.5px] font-black shadow-2xs transition-all" +
                   (vm.eventFilter === "ALL" ? " task-filter-active" : "")
                 }
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() => vm.setEventFilter("ALL")}
                 aria-pressed={vm.eventFilter === "ALL"}
               >
@@ -138,7 +139,7 @@ export default function TaskReference({ vm }) {
                   "px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-[#e11d48] border border-rose-200 text-[11.5px] font-extrabold transition-all" +
                   (vm.eventFilter === "BIRTHDAY" ? " task-filter-active" : "")
                 }
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() => vm.setEventFilter("BIRTHDAY")}
                 aria-pressed={vm.eventFilter === "BIRTHDAY"}
               >
@@ -154,7 +155,7 @@ export default function TaskReference({ vm }) {
                   "px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-[#b45309] border border-amber-300 text-[11.5px] font-extrabold transition-all" +
                   (vm.eventFilter === "SANGNYEONG" ? " task-filter-active" : "")
                 }
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() => vm.setEventFilter("SANGNYEONG")}
                 aria-pressed={vm.eventFilter === "SANGNYEONG"}
               >
@@ -170,7 +171,7 @@ export default function TaskReference({ vm }) {
                   "px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-[#00913f] border border-emerald-300 text-[11.5px] font-extrabold transition-all" +
                   (vm.eventFilter === "EXEMPTION" ? " task-filter-active" : "")
                 }
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() => vm.setEventFilter("EXEMPTION")}
                 aria-pressed={vm.eventFilter === "EXEMPTION"}
               >
@@ -186,7 +187,7 @@ export default function TaskReference({ vm }) {
                   "px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 text-[#5b21b6] border border-purple-200 text-[11.5px] font-extrabold transition-all" +
                   (vm.eventFilter === "REDUCTION" ? " task-filter-active" : "")
                 }
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() => vm.setEventFilter("REDUCTION")}
                 aria-pressed={vm.eventFilter === "REDUCTION"}
               >
@@ -279,7 +280,7 @@ export default function TaskReference({ vm }) {
             <button
               type="submit"
               className="px-3.5 py-1.5 rounded-xl bg-[#121314] hover:bg-primary text-white text-xs font-black shrink-0 transition-colors"
-              disabled={vm.busy}
+              aria-busy={vm.busy} disabled={vm.busy}
             >
               + 즉시 추가
             </button>
@@ -404,7 +405,7 @@ export default function TaskReference({ vm }) {
                     "px-2.5 py-1.5 rounded-xl bg-[#121314] text-white text-xs font-black" +
                     (vm.kind === "ALL" ? " task-filter-active" : "")
                   }
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                   onClick={() => vm.setKind("ALL")}
                   aria-pressed={vm.kind === "ALL"}
                 >
@@ -417,7 +418,7 @@ export default function TaskReference({ vm }) {
                     "px-2.5 py-1.5 rounded-xl bg-[#f4f6f8] text-[#334155] hover:bg-slate-200 text-xs font-extrabold" +
                     (vm.kind === "CALL" ? " task-filter-active" : "")
                   }
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                   onClick={() => vm.setKind("CALL")}
                   aria-pressed={vm.kind === "CALL"}
                 >
@@ -430,7 +431,7 @@ export default function TaskReference({ vm }) {
                     "px-2.5 py-1.5 rounded-xl bg-[#f4f6f8] text-[#334155] hover:bg-slate-200 text-xs font-extrabold" +
                     (vm.kind === "VISIT" ? " task-filter-active" : "")
                   }
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                   onClick={() => vm.setKind("VISIT")}
                   aria-pressed={vm.kind === "VISIT"}
                 >
@@ -443,7 +444,7 @@ export default function TaskReference({ vm }) {
                     "px-2.5 py-1.5 rounded-xl bg-[#f4f6f8] text-[#334155] hover:bg-slate-200 text-xs font-extrabold" +
                     (vm.kind === "DOCUMENT" ? " task-filter-active" : "")
                   }
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                   onClick={() => vm.setKind("DOCUMENT")}
                   aria-pressed={vm.kind === "DOCUMENT"}
                 >
@@ -456,7 +457,7 @@ export default function TaskReference({ vm }) {
                     "px-2.5 py-1.5 rounded-xl bg-[#f4f6f8] text-[#334155] hover:bg-slate-200 text-xs font-extrabold" +
                     (vm.kind === "REVIEW" ? " task-filter-active" : "")
                   }
-                  disabled={vm.busy}
+                  aria-busy={vm.busy} disabled={vm.busy}
                   onClick={() => vm.setKind("REVIEW")}
                   aria-pressed={vm.kind === "REVIEW"}
                 >
@@ -520,7 +521,7 @@ export default function TaskReference({ vm }) {
               <button
                 type="button"
                 className="ns-hero-cta px-4 py-2 rounded-xl text-white text-xs font-black"
-                disabled={vm.busy || !vm.data}
+                data-disabled-reason={vm.busy ? "목록을 불러오고 있습니다." : "목록을 불러오지 못했습니다. 다시 조회해 주세요."} disabled={vm.busy || !vm.data}
                 onClick={vm.openCreate}
               >
                 + 업무·방문 일정 등록
@@ -528,7 +529,7 @@ export default function TaskReference({ vm }) {
               <button
                 type="button"
                 className="px-4 py-2 rounded-xl border border-[#d1d6db] text-xs font-extrabold text-[#334155]"
-                disabled={vm.busy}
+                aria-busy={vm.busy} disabled={vm.busy}
                 onClick={() => vm.setScope("ALL")}
                 aria-pressed={vm.scope === "ALL"}
               >

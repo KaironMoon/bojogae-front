@@ -238,7 +238,7 @@ function UsersPage() {
         size="small"
         variant="contained"
         startIcon={<AddCardRoundedIcon />}
-        disabled={workingUserId === user.id}
+        aria-busy={Boolean(workingUserId === user.id)} disabled={workingUserId === user.id}
         onClick={(event) => {
           event.stopPropagation();
           setMessage("");
@@ -251,7 +251,7 @@ function UsersPage() {
         <Button
           size="small"
           variant="outlined"
-          disabled={workingUserId === user.id}
+          aria-busy={Boolean(workingUserId === user.id)} disabled={workingUserId === user.id}
           onClick={(event) => {
             event.stopPropagation();
             setMessage("");
@@ -274,6 +274,7 @@ function UsersPage() {
       <Button
         size="small"
         variant="outlined"
+        data-disabled-reason={workingUserId !== null ? '다른 회원 작업이 진행 중입니다.' : user.role !== 'USER' ? '일반 회원으로만 대리 접속할 수 있습니다.' : '활성 회원으로만 대리 접속할 수 있습니다.'}
         disabled={workingUserId !== null || user.role !== "USER" || user.status !== "ACTIVE"}
         onClick={(event) => {
           event.stopPropagation();
@@ -288,7 +289,7 @@ function UsersPage() {
             size="small"
             variant="contained"
             color="primary"
-            disabled={workingUserId === user.id}
+            aria-busy={Boolean(workingUserId === user.id)} disabled={workingUserId === user.id}
             onClick={(event) => {
               event.stopPropagation();
               decidePlan(user, "APPROVE");
@@ -300,7 +301,7 @@ function UsersPage() {
             size="small"
             variant="outlined"
             color="warning"
-            disabled={workingUserId === user.id}
+            aria-busy={Boolean(workingUserId === user.id)} disabled={workingUserId === user.id}
             onClick={(event) => {
               event.stopPropagation();
               decidePlan(user, "REJECT");
@@ -316,7 +317,7 @@ function UsersPage() {
             size="small"
             variant="outlined"
             color={user.role === "ADMIN" ? "warning" : "primary"}
-            disabled={
+            data-disabled-reason={workingUserId === user.id ? '회원 정보를 변경하고 있습니다.' : '보호된 관리자 계정은 변경할 수 없습니다.'} disabled={
               workingUserId === user.id
               || (user.role === "ADMIN" && user.email?.toLowerCase() === PROTECTED_ADMIN_EMAIL)
             }
@@ -335,7 +336,7 @@ function UsersPage() {
           size="small"
           variant="outlined"
           color="error"
-          disabled={workingUserId === user.id}
+          aria-busy={Boolean(workingUserId === user.id)} disabled={workingUserId === user.id}
           onClick={(event) => {
             event.stopPropagation();
             setDeleteTarget(user);

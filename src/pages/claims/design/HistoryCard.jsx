@@ -79,7 +79,7 @@ export default function HistoryCard({ item, vm }) {
         <div className="css-kvb41a pt-2 border-t border-[#f4f6f8] flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <button
-              disabled={vm.busy}
+              aria-busy={vm.busy} disabled={vm.busy}
               onClick={() => vm.open(item.id)}
               className="px-3.5 py-2 rounded-xl bg-primary-soft text-primary border border-emerald-200 text-xs font-black flex items-center gap-1.5"
             >
@@ -87,7 +87,7 @@ export default function HistoryCard({ item, vm }) {
               상세 보기 · 같은 내용으로 작성
             </button>
             <button
-              disabled={vm.busy}
+              aria-busy={vm.busy} disabled={vm.busy}
               onClick={() => vm.download(item.id)}
               className="px-3.5 py-2 rounded-xl bg-[#f4f6f8] text-[#121314] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
             >
@@ -96,7 +96,7 @@ export default function HistoryCard({ item, vm }) {
             </button>
           </div>
           <button
-            disabled={vm.busy}
+            aria-busy={vm.busy} disabled={vm.busy}
             onClick={() => vm.remove(item.id, item.insured_name)}
             className="px-3 py-2 rounded-xl text-[#f04452] text-xs font-bold flex items-center gap-1"
           >

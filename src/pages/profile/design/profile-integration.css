@@ -279,3 +279,40 @@
     grid-template-columns: 1fr;
   }
 }
+
+.profile-design #plan .profile-conversion-link {
+  cursor: pointer;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #006b47;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+.profile-design #plan .profile-conversion-link:hover { background: #005638; }
+.profile-design #plan .profile-conversion-link:focus-visible { outline: 3px solid #006b47; outline-offset: 3px; }
+
+.profile-payment-modal.profile-billing-modal .profile-conversion-submit.MuiButton-root {
+  min-height: 56px;
+  font-size: 16px;
+}
+
+.profile-payment-modal.profile-billing-modal .profile-conversion-submit[data-incomplete="true"],
+.profile-payment-modal.profile-billing-modal .profile-conversion-submit.Mui-disabled {
+  background: #e6eaee;
+  color: #485361;
+  opacity: 1;
+}
+@media (max-width: 599px) {
+  .profile-payment-modal.profile-billing-modal .MuiDialogActions-root { padding: 10px 12px; gap: 4px; }
+  .profile-payment-modal.profile-billing-modal .profile-conversion-submit.MuiButton-root { font-size: 14px; padding: 8px; }
+}

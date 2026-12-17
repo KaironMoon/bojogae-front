@@ -43,7 +43,7 @@ export default function ProposalApplicationDialog({ open, loading, error, draft,
       {saved && <Alert severity="success">내 계약에 등록했습니다. 계약 정보를 확인할 수 있습니다.</Alert>}
     </DialogContent>
     <DialogActions sx={{ p: 2, borderTop: "1px solid #e6eaee" }}>
-      <Button onClick={onClose} disabled={loading}>닫기</Button>
+      <Button onClick={onClose} aria-busy={loading} disabled={loading}>닫기</Button>
       {drafts?.length === 0 && emptyDraft && !saved && !loading && !error && (
         <Button sx={applicationButtonStyle} onClick={() => onSelect(emptyDraft)}>직접 입력하여 등록</Button>
       )}

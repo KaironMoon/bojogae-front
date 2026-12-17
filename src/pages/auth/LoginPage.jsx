@@ -86,7 +86,7 @@ function LoginPage() {
     try {
       await localEmailLogin(email.trim(), requestedPlan);
       setLastLoginMethod("personal");
-      const user = await refreshUser();
+      const user = await refreshUser({ login: true });
       const destination = user?.status === "ACTIVE"
         ? "/home"
         : user?.status === "PENDING"
@@ -208,7 +208,7 @@ function LoginPage() {
                     <>
                       <Divider sx={{ my: 0.5 }}>로컬 개발용 이메일 로그인</Divider>
                       <Stack component="form" spacing={1.5} onSubmit={submitLocalLogin}>
-                        <TextField
+                        <TextField data-guide-field="email"
                           type="email"
                           label="이메일"
                           value={email}
@@ -221,6 +221,7 @@ function LoginPage() {
                           type="submit"
                           fullWidth
                           variant="contained"
+                          aria-busy={Boolean(localWorking)} data-disabled-reason="이메일을 입력해 주세요." data-focus-field="email"
                           disabled={localWorking || !email.trim()}
                           sx={{ minHeight: 54, borderRadius: 2.5, fontWeight: 800 }}
                         >
@@ -230,10 +231,11 @@ function LoginPage() {
                         <Typography variant="body2" color="text.secondary">
                           새 테스트 회원은 소셜 인증만 생략합니다. 약관 동의·이메일 인증 후 가입하며 유료 이용은 결제가 필요합니다.
                         </Typography>
-                        <TextField label="가입할 이름" value={localSignupName}
+                        <TextField data-guide-field="name" label="가입할 이름" value={localSignupName}
                           onChange={(event) => setLocalSignupName(event.target.value)}
                           inputProps={{ maxLength: 100 }} fullWidth />
                         <Button type="button" variant="outlined" onClick={beginLocalSignup}
+                          aria-busy={Boolean(localWorking)} data-disabled-reason="이름을 입력해 주세요." data-focus-field="name"
                           disabled={localWorking || !localSignupName.trim()}>
                           로컬 테스트 회원가입
                         </Button>

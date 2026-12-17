@@ -87,7 +87,7 @@ export default function PlanHgaConnectionSection() {
               <button
                 type="button"
                 className="profile-account-button profile-account-secondary"
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
                 onClick={() => setSetupOpen(true)}
               >
                 {status.configured ? "계정 변경 · 알림톡 인증" : "계정 설정하기"}
@@ -96,7 +96,7 @@ export default function PlanHgaConnectionSection() {
                 <button
                   type="button"
                   className="profile-account-button profile-account-danger-outline"
-                  disabled={busy}
+                  aria-busy={busy} disabled={busy}
                   onClick={handleDisconnect}
                 >
                   연동 해제

@@ -89,7 +89,7 @@ export default function CustomerCategoryField({
       </select>
       {adding && !disabled && (
         <div className="customer-category-inline-add">
-          <input
+          <input data-guide-field="category"
             type="text"
             value={draft}
             maxLength={40}
@@ -106,6 +106,7 @@ export default function CustomerCategoryField({
           <button
             type="button"
             className="customer-category-inline-save"
+            aria-busy={Boolean(busy)} data-disabled-reason="분류 이름을 입력해 주세요." data-focus-field="category"
             disabled={busy || !draft.trim()}
             onClick={submitNewCategory}
           >

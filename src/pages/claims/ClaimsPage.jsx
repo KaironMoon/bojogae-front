@@ -1153,7 +1153,7 @@ export default function ClaimsPage() {
       <button
         type="button"
         key={item.id}
-        disabled={busy}
+        aria-busy={busy} disabled={busy}
         onClick={() => toggleInsurer(item.id, false)}
         className="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-primary flex items-center gap-2"
         aria-label={`${item.name} 선택 해제`}
@@ -1275,6 +1275,7 @@ export default function ClaimsPage() {
     stepper: STEPS.map((title, index) => (
       <button
         type="button"
+        aria-busy={Boolean(busy)} data-disabled-reason="앞 단계를 먼저 완료해 주세요."
         disabled={busy || index > step}
         onClick={() => {
           if (index >= step) return;
@@ -1401,7 +1402,7 @@ export default function ClaimsPage() {
             <Button
               variant="outlined"
               sx={{ alignSelf: "flex-start" }}
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
               onClick={() => setCustomerTarget("beneficiary")}
             >
               수익자 · 내 고객 불러오기
@@ -1517,7 +1518,7 @@ export default function ClaimsPage() {
               <button
                 type="button"
                 key={label}
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
                 aria-pressed={
                   payload.accident_type === type &&
                   payload.treatment_type === treatment
@@ -1571,7 +1572,7 @@ export default function ClaimsPage() {
               </span>
               <button
                 type="button"
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
                 onClick={() => update("accident_description", "자료 첨부")}
                 className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] hover:bg-primary-soft text-[#121314] text-[11px] font-bold border border-[#e6eaee]"
               >
@@ -1603,7 +1604,7 @@ export default function ClaimsPage() {
                   <button
                     key={opt}
                     type="button"
-                    disabled={busy}
+                    aria-busy={busy} disabled={busy}
                     onClick={() =>
                       updateMany({
                         traffic_auto_insured: opt,
@@ -1715,7 +1716,7 @@ export default function ClaimsPage() {
                 selectedBank={payload.bank_name}
                 onSelect={(bank) => update("bank_name", bank)}
                 onOpenAll={() => setBankPickerOpen(true)}
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
               />
             </div>
             {field("bank_name", "은행명", { required: true })}
@@ -1744,7 +1745,7 @@ export default function ClaimsPage() {
           <p className="text-xs text-[#f04452] mb-3">
             첨부서류의 개인정보는 자동 마스킹되지 않습니다.
           </p>
-          <Button variant="outlined" component="label" disabled={busy}>
+          <Button variant="outlined" component="label" aria-busy={busy} disabled={busy}>
             PDF·사진 추가 · 파일을 여기에 끌어 놓으세요
             <input
               type="file"
@@ -1914,6 +1915,7 @@ export default function ClaimsPage() {
                   >
                     <Button
                       variant="contained"
+                      aria-busy={Boolean(busy)} data-disabled-reason={saved ? '이미 저장된 청구입니다.' : !results.length || results.length !== selected.length ? '선택한 보험사의 서류를 모두 준비해 주세요.' : downloadOnlyInsurers.length ? '다운로드 전용 보험사가 포함되어 있어 팩스로 발송할 수 없습니다.' : '현재 팩스 발송 서비스를 이용할 수 없습니다.'}
                       disabled={
                         busy ||
                         Boolean(saved) ||
@@ -1977,6 +1979,7 @@ export default function ClaimsPage() {
           <Button
             type="button"
             variant="contained"
+            aria-busy={Boolean(busy)} data-disabled-reason={downloadingAll ? '일괄 다운로드를 준비 중입니다.' : "선택한 보험사의 서류가 모두 준비되어야 합니다."}
             disabled={busy || downloadingAll || !results.length || results.length !== selected.length}
             className="claim-download-all"
             startIcon={<Icon name="download" />}
@@ -2060,7 +2063,7 @@ export default function ClaimsPage() {
               <button
                 type="button"
                 className="claim-footer-previous"
-                disabled={step === 0 || busy}
+                data-disabled-reason={busy ? '청구 내용을 처리하고 있습니다.' : '이미 첫 단계입니다.'} disabled={step === 0 || busy}
                 onClick={previousStep}
               >
                 <Icon name="arrow-left" />
@@ -2089,7 +2092,7 @@ export default function ClaimsPage() {
             <button
               type="button"
               className="claim-footer-next ns-hero-cta"
-              disabled={busy || loading}
+              data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading}
               onClick={step === 2 ? generate : next}
             >
               <span>
@@ -2110,7 +2113,7 @@ export default function ClaimsPage() {
               variant="outlined"
               component={Link}
               to="/claims/history"
-              disabled={busy}
+              aria-busy={busy} disabled={busy}
             >
               청구내역으로
             </Button>
@@ -2174,6 +2177,7 @@ export default function ClaimsPage() {
           <Button
             variant="contained"
             color="warning"
+            aria-busy={Boolean(busy)} data-disabled-reason={saved ? '이미 저장된 청구입니다.' : !results.length || results.length !== selected.length ? '선택한 보험사의 서류를 모두 준비해 주세요.' : downloadOnlyInsurers.length ? '다운로드 전용 보험사가 포함되어 있어 팩스로 발송할 수 없습니다.' : '현재 팩스 발송 서비스를 이용할 수 없습니다.'}
             disabled={
               busy ||
               Boolean(saved) ||
