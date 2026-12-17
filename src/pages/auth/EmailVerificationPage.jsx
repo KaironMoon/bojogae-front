@@ -42,6 +42,10 @@ function EmailVerificationPage() {
             ? "가입 필수 정보가 추가되었습니다. 로그인 화면에서 가입을 다시 진행해 주세요."
             : detail === "verification_expired"
             ? "인증 링크가 만료되었거나 이미 사용되었습니다."
+            : detail === "account_suspended"
+            ? "이용이 제한된 계정 또는 연락처로는 가입·연동할 수 없습니다. 관리자에게 문의해 주세요."
+            : detail === "vpn_signup_blocked"
+            ? "VPN·프록시(비공개 릴레이 포함) 환경에서는 회원가입이 제한됩니다. 일반 인터넷 또는 모바일 데이터로 전환 후 다시 시도해 주세요."
             : "이메일 인증을 완료하지 못했습니다."),
         );
       });

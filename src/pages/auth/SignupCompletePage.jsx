@@ -71,6 +71,8 @@ const errorMessages = {
   invalid_signup_input: "이메일·전화번호 형식과 필수 입력 항목을 확인해 주세요.",
   signup_profile_required: "GA 소속·이름·전화번호를 입력한 뒤 인증메일을 다시 받아 주세요.",
   invalid_plan: "선택할 수 없는 요금제입니다.",
+  account_suspended: "이용이 제한된 계정 또는 연락처로는 가입·연동할 수 없습니다. 관리자에게 문의해 주세요.",
+  vpn_signup_blocked: "VPN·프록시(비공개 릴레이 포함) 환경에서는 회원가입이 제한됩니다. 일반 인터넷 또는 모바일 데이터로 전환 후 다시 시도해 주세요.",
 };
 
 
