@@ -32,7 +32,7 @@ import {
   AdminTableCard,
 } from "@/pages/admin/components/AdminPageShell";
 
-const statuses = { READY: "결제 확인 대기", SCHEDULED: "다음 결제 예약", PAID: "결제 완료", FAILED: "결제 실패", CANCELED: "취소", REVIEW: "고객센터 확인 필요" };
+const statuses = { READY: "결제 확인 대기", EXPIRED: "결제 만료", SCHEDULED: "다음 결제 예약", PAID: "결제 완료", FAILED: "결제 실패", CANCELED: "취소", REVIEW: "고객센터 확인 필요" };
 const chargeStatuses = { DISPATCHING: "승인 결과 확인 중", REVIEW: "고객센터 확인 필요", FAILED: "결제 실패" };
 const chargeReasons = {
   renewal_overdue: "예정 시각을 지나 자동 청구를 보류했습니다.",

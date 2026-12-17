@@ -3,12 +3,23 @@ import * as PortOne from '@portone/browser-sdk/v2';
 
 export async function getPaymentConfig() { return (await api.get('/api/v1/payments/config')).data; }
 export async function getTerminationPreview() { return (await api.get("/api/v1/payments/subscriptions/termination-preview")).data; }
+export async function getAdminTerminationPreview(userId, paymentId) {
+  const query = paymentId ? '?payment_id=' + encodeURIComponent(paymentId) : '';
+  return (await api.get(`/api/v1/payments/admin/users/${userId}/termination-preview` + query)).data;
+}
+export function topupRefundNotice(quote) {
+  if (!quote?.topup_cockles) return '';
+  return `남은 추가 충전 꼬막 ${quote.topup_cockles.toLocaleString('ko-KR')}개도 함께 자동 환불됩니다. 개당 ${quote.topup_unit_price}원 기준 예상 환불액은 ${quote.topup_amount.toLocaleString('ko-KR')}원입니다. 이미 환불한 금액은 결제 건별 한도에서 제외됩니다.`;
+}
 const manualCancellationPath = '/api/v1/payments/subscription/manual-cancellation';
 export async function getManualCancellation() { return (await api.get(manualCancellationPath)).data; }
 export async function endManualSubscription(body) { return (await api.post(manualCancellationPath, body)).data; }
 const manualConversionPath = '/api/v1/payments/subscription/manual-conversion';
 export async function getManualConversion() { return (await api.get(manualConversionPath)).data; }
 export async function cancelManualConversion(conversionId) { return (await api.delete(manualConversionPath, { conversion_id: conversionId })).data; }
+export function usableCards(cards, provider = 'PORTONE') {
+  return cards.filter(card => card.status === 'ACTIVE' && !card.unavailable && (!card.provider || card.provider === provider));
+}
 export async function getPaymentMethods() { return (await api.get('/api/v1/payments/methods')).data; }
 export async function getPayments() { return (await api.get('/api/v1/payments/me')).data; }
 export async function paymentPost(path, body = {}) { return (await api.post(`/api/v1/payments/${path}`, body, { timeout:180000 })).data; }
@@ -65,7 +76,11 @@ export function paymentError(error) {
   if (['ECONNABORTED','ERR_NETWORK'].includes(error.code)) return '결제 상태를 확인 중입니다. 다시 결제하지 말고 결제 내역 확인을 눌러 주세요.';
   const code = error.response?.data?.detail;
   if (Array.isArray(code) && code.some((item) => item.loc?.includes('alias'))) return '카드 별칭을 1~50자로 입력해 주세요. 카드번호는 별칭에 입력할 수 없습니다.';
-  return ({ payment_notification_url_required:'결제 결과를 수신할 주소가 설정되지 않았습니다.', invalid_card_alias:'카드 별칭을 1~50자로 입력해 주세요. 카드번호는 별칭에 입력할 수 없습니다.', card_verification_pending:'카드 등록 확인 결제의 승인·취소를 처리 중입니다. 결제수단 관리에서 확인해 주세요.', card_verification_consent_required:'1,000원 승인·취소 동의가 필요합니다. 카드 등록을 새로 시작해 주세요.', payment_method_not_found:'등록된 카드를 찾을 수 없습니다. 카드 목록을 새로고침해 주세요.', payment_method_in_use:'이 카드에 연결된 구독이나 결제 예약이 있어 삭제할 수 없습니다.', payment_method_pending:'결제수단 변경 결과를 확인 중입니다. 결제수단 관리에서 확인해 주세요.', payment_method_changed:'결제수단이 변경됐습니다. 다시 등록해 주세요.', billing_issue_expired:'카드 등록 시간이 만료됐습니다. 다시 등록해 주세요.', invalid_billing_key:'등록된 카드 정보를 확인할 수 없습니다. 다시 등록해 주세요.', payments_not_configured: '결제 서비스를 준비 중입니다.', portone_unavailable: '결제 상태를 확인 중입니다. 다시 결제하지 말고 결제 내역 확인을 눌러 주세요.',
+  return ({
+    topup_product_changed: '구매 금액이나 수량이 변경됐습니다. 창을 닫고 다시 확인해 주세요.',
+    topup_checkout_expired: '결제창 유효기간이 만료됐습니다. 추가 구매를 다시 시작해 주세요.',
+    idempotency_conflict: '이미 처리된 요청입니다. 결제 내역을 확인해 주세요.',
+    payment_notification_url_required:'결제 결과를 수신할 주소가 설정되지 않았습니다.', invalid_card_alias:'카드 별칭을 1~50자로 입력해 주세요. 카드번호는 별칭에 입력할 수 없습니다.', card_verification_pending:'카드 등록 확인 결제의 승인·취소를 처리 중입니다. 결제수단 관리에서 확인해 주세요.', card_verification_consent_required:'1,000원 승인·취소 동의가 필요합니다. 카드 등록을 새로 시작해 주세요.', payment_method_not_found:'등록된 카드를 찾을 수 없습니다. 카드 목록을 새로고침해 주세요.', payment_method_in_use:'이 카드에 연결된 구독이나 결제 예약이 있어 삭제할 수 없습니다.', payment_method_pending:'결제수단 변경 결과를 확인 중입니다. 결제수단 관리에서 확인해 주세요.', payment_method_changed:'결제수단이 변경됐습니다. 다시 등록해 주세요.', billing_issue_expired:'카드 등록 시간이 만료됐습니다. 다시 등록해 주세요.', invalid_billing_key:'등록된 카드 정보를 확인할 수 없습니다. 다시 등록해 주세요.', payments_not_configured: '결제 서비스를 준비 중입니다.', portone_unavailable: '결제 상태를 확인 중입니다. 다시 결제하지 말고 결제 내역 확인을 눌러 주세요.',
     portone_request_rejected:'결제 요청이 거절되었습니다. 결제 내역을 확인하거나 고객센터로 문의해 주세요.', billing_customer_missing:'등록된 결제자 정보가 부족합니다. 고객센터로 문의해 주세요.',
     subscription_retry_unavailable:'현재 상태에서는 등록된 카드로 재결제할 수 없습니다. 내역을 확인하거나 새 카드를 등록해 주세요.', billing_registration_required:'등록된 카드를 사용할 수 없습니다. 고객센터로 문의해 주세요.',
     active_subscription_required: '유료 구독 이용기간 중에 추가 충전할 수 있습니다.', subscription_already_exists: '구독이 이미 있습니다. 다음 결제부터 요금제를 변경해 주세요.',

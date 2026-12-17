@@ -31,12 +31,12 @@ export function PlanOptions({ products, plan, current, busy, onChange }) {
   </div>;
 }
 
-export function CardSelector({ cards, value, busy, onChange, allowNew }) {
+export function CardSelector({ cards, value, busy, onChange, allowNew, newLabel = "새 카드 등록" }) {
   return <TextField data-guide-field="method" select fullWidth label="결제수단" value={value} disabled={busy} onChange={event => onChange(event.target.value)}>
     {cards.map(card => <MenuItem key={card.id} value={card.id}>
       {[card.alias || card.name || '등록 카드', card.number, (card.is_default ?? card.selected) && '기본 카드'].filter(Boolean).join(' · ')}
     </MenuItem>)}
-    {allowNew && <MenuItem value="new">새 카드 등록</MenuItem>}
+    {allowNew && <MenuItem value="new">{newLabel}</MenuItem>}
   </TextField>;
 }
 

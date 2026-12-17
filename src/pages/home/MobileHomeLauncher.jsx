@@ -89,6 +89,9 @@ export default function MobileHomeLauncher({
 }) {
   const displayName = user?.display_name || user?.name || "설계사";
   const supportItems = SUPPORT_FEATURES.filter(item => !isAndroidWebView || item.to !== "/plans");
+  if (!isAndroidWebView && user?.role === "USER" && !user.group_id) {
+    supportItems.splice(1, 0, { title: "꼬막 추가 구매", desc: "150꼬막 · 9,900원", to: "/profile?topup=1", icon: AccountBalanceWalletOutlinedIcon });
+  }
   if (user?.group_role === "LEADER") {
     supportItems.push({ title: "조직 관리", desc: "구성원 · 꼬막 배분", to: "/group", icon: GroupOutlinedIcon });
   }

@@ -16,11 +16,12 @@ import {
   Typography,
 } from "@mui/material";
 import api from "@/services/api-caller";
-import { paymentError, paymentPost } from "@/services/payment-service";
+import { paymentError, paymentPost, getAdminTerminationPreview, topupRefundNotice } from "@/services/payment-service";
 import PaymentRefundDialog from "./PaymentRefundDialog";
 
 const statuses = {
   READY: "결제 대기",
+  EXPIRED: "결제 만료",
   SCHEDULED: "예약됨",
   PAID: "결제 완료",
   FAILED: "결제 실패",
@@ -41,7 +42,7 @@ const date = (value) => value ? new Date(value).toLocaleString("ko-KR", { timeZo
 const canRefund = (order) => (
   !order.isVerification
   && order.status === "PAID"
-  && order.refunded_amount < order.amount
+  && order.cancellable_amount > 0
   && !["PENDING", "REVIEW"].includes(order.refund_status)
 );
 
@@ -117,14 +118,22 @@ export default function PaymentSupportPanel({ customer, onChanged, onBusyChange 
     setResult(null);
   };
 
-  const terminateSubscription = () => {
-    if (!window.confirm(`사용자 ${userId}의 구독을 즉시 종료하고 남은 월 제공분을 중단합니다. 각 결제의 약관에 따라 자동 환불하거나 검토 대상으로 접수합니다.`)) return;
-    run(() => refreshAfterAction(async () => {
-      const response = await paymentPost(`admin/users/${userId}/terminate`, { reason });
+  const terminateSubscription = () => run(async () => {
+    const quote = await getAdminTerminationPreview(userId);
+    const message = [
+      `사용자 ${userId}의 구독을 즉시 종료하고 남은 월 제공분을 중단합니다.`,
+      topupRefundNotice(quote),
+      `예상 총 자동 환불액은 ${quote.amount.toLocaleString()}원입니다.`,
+      quote.requires_review && "검토가 필요한 결제는 자동 환불액에서 제외됩니다.",
+      "진행하시겠습니까?",
+    ].filter(Boolean).join("\n");
+    if (!window.confirm(message)) return null;
+    return refreshAfterAction(async () => {
+      const response = await paymentPost(`admin/users/${userId}/terminate`, { reason, expected_amount: quote.amount });
       setReviewJobId(response.job_id);
       return response;
-    }));
-  };
+    });
+  });
 
   const orders = [...(summary?.orders || []), ...(summary?.card_verifications || []).map((order) => ({ ...order, isVerification: true }))];
   const selectedReview = summary?.termination_jobs?.find((job) => job.id === reviewJobId);

@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import TopupLink from "@/pages/profile/TopupLink";
 // Structure copied from the public-home HTML design reference.
 import { isAndroidWebView } from "@/utils/android-webview";
 import Icon from "./LandingIcon";
@@ -1791,7 +1792,7 @@ export default function HomeReference({ vm }) {
             </div>
           </div>
 
-          {/* Paid top-up promotion intentionally hidden. */}
+          <TopupLink />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div className="ns-card p-4 bg-[#f8fafc] space-y-1">

@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import TopupLink from "@/pages/profile/TopupLink";
 // Layout copied from 로그인 홈페이지 개편안.html; values and actions supplied by the server-backed controller.
 import { Link } from "react-router-dom";
 import Icon from "./HomeIcon";
@@ -222,8 +223,9 @@ export default function HomeReference({ vm }) {
 
       <div className="space-y-5">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="ns-card p-4 bg-white flex flex-col justify-center gap-2">
           <Link
-            className="cursor-pointer ns-card p-4 bg-white hover:border-amber-400 flex items-center justify-between group"
+            className="cursor-pointer flex flex-wrap gap-2 items-center justify-between group"
             to="/my-coins"
           >
             <div className="flex items-center gap-3.5">
@@ -252,6 +254,8 @@ export default function HomeReference({ vm }) {
               내꼬막 내역 ↗
             </span>
           </Link>
+          <TopupLink compact />
+          </div>
 
           <a
             className="cursor-pointer ns-card p-4 bg-white hover:border-primary flex items-center justify-between group"

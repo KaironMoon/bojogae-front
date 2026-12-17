@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import TopupLink from "@/pages/profile/TopupLink";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
@@ -43,6 +44,8 @@ export default function ProfilePlan({onConvert, onManage, onWallet}) {
  <div className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] flex flex-col justify-between gap-2"><div className="flex items-center justify-between"><span className="text-xs font-black text-[#4e5968]">등록된 정기결제 카드</span><ProfileIcon name="credit-card" className="w-4 h-4 text-[#8b95a1]"/></div><div><p className="text-sm font-black">{data.cardError ? '카드 정보를 불러오지 못했습니다.' : card ? `${card.alias || card.name}${card.number ? ` (${card.number})` : ''}` : '등록된 결제수단 없음'}</p><p className="text-[11px] font-semibold text-[#8b95a1]">{card?.unavailable ? '카드 상태 확인 필요' : card ? '선택된 자동결제 카드' : '결제수단 관리에서 확인해 주세요.'}</p></div><Link to="/payment-methods" className="block text-center w-full py-2 rounded-xl bg-white border border-[#d1d6db] text-[#121314] text-xs font-extrabold">결제 카드 관리</Link></div>
  <div className="p-4 rounded-2xl bg-[#fffbeb] border border-[#fde68a] flex flex-col justify-between gap-2"><span className="text-xs font-black text-[#92400e]">다음 결제 일정 · 이용 내역</span><div><p className="text-sm font-black">{data.cardError && sub?.is_active && !sub.cancel_at_period_end ? '일정 확인 필요' : date(data.methods?.next_payment_at)}</p><p className="text-[11px] font-semibold text-[#92400e]">잔여 이용량과 사용 내역을 확인하세요.</p></div><button type="button" onClick={onWallet} className="w-full py-2 rounded-xl bg-[#121314] text-white text-xs font-black">내꼬막 이용 내역 보기</button></div>
  </div>
+ {data.config.enabled && data.config.eligible && !data.plan.is_manual_subscription && sub?.is_active && data.config.products?.TOPUP &&
+   <TopupLink compact product={data.config.products.TOPUP} />}
  </>}
  </section>;
 }

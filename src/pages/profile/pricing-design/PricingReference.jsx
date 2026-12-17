@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import TopupLink from "@/pages/profile/TopupLink";
 // Copied from the pricing HTML design; application data and actions are bound separately.
 import MobileCollapsibleInfo from "@/components/MobileCollapsibleInfo";
 
@@ -80,6 +81,8 @@ export default function PricingReference({ vm }) {
           </div>
           </header>
         </MobileCollapsibleInfo>
+
+        <TopupLink showPricing />
 
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
@@ -571,8 +574,6 @@ export default function PricingReference({ vm }) {
             </article>
           </div>
         </div>
-
-        {/* Additional paid top-up product hidden at user request. */}
 
         <section
           id="weaponsSection"

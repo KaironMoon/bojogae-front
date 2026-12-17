@@ -27,7 +27,7 @@ import PaymentRefundDialog from "./PaymentRefundDialog";
 import { AdminEmptyState, AdminTableCard } from "./components/AdminPageShell";
 
 const PAGE_SIZE = 20;
-const orderStatuses = { READY: "결제 대기", SCHEDULED: "예약됨", PAID: "결제 완료", FAILED: "결제 실패", CANCELED: "취소 완료", REVIEW: "확인 필요" };
+const orderStatuses = { READY: "결제 대기", EXPIRED: "결제 만료", SCHEDULED: "예약됨", PAID: "결제 완료", FAILED: "결제 실패", CANCELED: "취소 완료", REVIEW: "확인 필요" };
 const verificationStatuses = { READY: "카드 확인 대기", CHARGING: "승인 확인 중", CANCELING: "취소 확인 중", COMPLETED: "전액 취소 완료", FAILED: "승인 실패", REVIEW: "확인 필요" };
 const refundStatuses = { PENDING: "취소 확인 중", PENDING_VERIFICATION: "취소 확인 중", REVIEW: "관리자 확인 필요", COMPLETED: "취소 완료" };
 const providers = { MOBILPAY: "KG파이낸셜", PORTONE: "포트원" };

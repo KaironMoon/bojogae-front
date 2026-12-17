@@ -1,3 +1,4 @@
+import TopupDialog from "./TopupDialog";
 import { openAppNotificationSettings } from "@/services/app-push-service";
 import { isAndroidWebView } from "@/utils/android-webview";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -135,7 +136,7 @@ function ProfilePage() {
     let active = true;
     api.get('/api/v1/points/me').then(({data}) => {if(active)setBalance(data.total_points);}).catch(() => {});
     return () => {active=false;};
-  }, []);
+  }, [billingRevision]);
   useEffect(() => {
     let active = true;
     setGaOptions([]); setGaError(false); setGaIndex(-1);
@@ -150,7 +151,11 @@ function ProfilePage() {
   useEffect(() => {
     const params=new URLSearchParams(location.search);
     if (!isAndroidWebView && ['paymentReturn','billingReturn','signupPlan','mobilpayIssue'].some(key => params.has(key))) setModal('billing');
-  },[location.search]);
+    else if (!isAndroidWebView && params.get('topup') === '1') {
+      setModal('topup');
+      navigate('/profile', { replace: true });
+    }
+  },[location.search, navigate]);
 
   useEffect(() => {
     if (!location.state?.openManualConversion || isAndroidWebView) return;
@@ -372,7 +377,8 @@ function ProfilePage() {
     extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}</>};
   return <><div className="profile-design profile-page"><ProfileReference vm={vm}/></div>
     {modal === 'conversion' && <ManualConversionDialog onClose={closeModal} onChanged={refreshBilling} onContactSaved={contactSaved} />}
-    <Dialog open={Boolean(modal) && modal !== 'conversion'} onClose={closeModal} maxWidth={false} aria-label={{email:'새 이메일 주소 인증 및 변경',push:'브라우저·앱 알림 설정',billing:'월간 구독권 · 결제수단 관리',withdraw:'회원 탈퇴 확인'}[modal]} slotProps={{paper:{className:`profile-design profile-modal ${modal === 'billing' ? 'profile-billing-modal' : ''}`}}}>
+    {modal === 'topup' && <TopupDialog profile={profile} onContactSaved={contactSaved} onClose={closeModal} onChanged={refreshBilling} />}
+    <Dialog open={Boolean(modal) && modal !== 'conversion' && modal !== 'topup'} onClose={closeModal} maxWidth={false} aria-label={{email:'새 이메일 주소 인증 및 변경',push:'브라우저·앱 알림 설정',billing:'월간 구독권 · 결제수단 관리',withdraw:'회원 탈퇴 확인'}[modal]} slotProps={{paper:{className:`profile-design profile-modal ${modal === 'billing' ? 'profile-billing-modal' : ''}`}}}>
       {modal === 'email' && <EmailReference vm={vm}/>}
       {modal === 'push' && <PushReference vm={vm}/>}
       {['billing','withdraw'].includes(modal) && <div className={`profile-dialog-shell ${modal === 'withdraw' ? 'profile-withdrawal-dialog' : ''}`}><header><div><ProfileIcon name={modal === 'billing' ? 'credit-card' : 'shield-alert'} className="w-4 h-4"/><h2>{modal === 'billing' ? '월간 구독권 · 결제수단 관리' : '회원 탈퇴 확인'}</h2></div><button type="button" aria-label="닫기" aria-busy={saving} disabled={saving} onClick={closeModal}><ProfileIcon name="x"/></button></header><div className="profile-dialog-body">

@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import TopupLink from "@/pages/profile/TopupLink";
 import PaymentContactFields from './PaymentContactFields';
 import { paymentIssue, normalizedPaymentContact, paymentContactFromProfile } from './payment-contact';
 import PaymentAction from './PaymentAction';
@@ -8,15 +9,12 @@ import { Link } from 'react-router-dom';
 import { SubscriptionDialog, PlanOptions, CardSelector, CardAlias } from './SubscriptionControls';
 import { REFUND_NOTICE } from '@/constants/refund-policy';
 import { getMyProfile, savePaymentContact } from '@/services/profile-service';
-import { getPayments, getPaymentMethods, getTerminationPreview, createPaymentPopup, openBillingKey, completeMobilpayRegistration, paymentError, paymentPost } from '@/services/payment-service';
+import { usableCards, getPayments, getPaymentMethods, getTerminationPreview, topupRefundNotice, createPaymentPopup, openBillingKey, completeMobilpayRegistration, paymentError, paymentPost } from '@/services/payment-service';
 
 const date = (v) => v ? new Date(v).toLocaleString('ko-KR', { timeZone:'Asia/Seoul' }) : '-';
 const monthlyValidity = '월간 구독권은 매월 자동 결제되며, 결제 승인 후 한 달간 이용할 수 있습니다. 요금제별 이용 한도가 적용되며 미사용 이용량은 이용기간 종료 시 소멸하고 이월되지 않습니다. 이용 한도와 사용 내역은 별도 이용 내역 화면에서 확인해 주세요.';
 const upgradeValidity = '업그레이드는 남은 기간의 차액 결제 후 즉시 적용되며, 현재 이용기간 종료일은 유지됩니다.';
 const subscriptionStatuses = { ACTIVE:'구독 중', CANCELING:'자동 갱신 해지', CANCELED:'구독 종료', FAILED:'결제 실패', PENDING:'첫 결제 대기', REVIEW:'고객센터 확인 필요' };
-function usableCards(cards, provider) {
-  return cards.filter(card => card.status === 'ACTIVE' && !card.unavailable && (!card.provider || card.provider === provider));
-}
 function checkResult(verified) {
   if (verified.status === 'FAILED') throw new Error('결제가 실패했습니다. 결제 내역을 확인해 주세요.');
   if (['REVIEW','CANCELED'].includes(verified.status)) throw new Error('결제 내역 확인이 필요합니다. 고객센터로 문의해 주세요.');
@@ -72,8 +70,14 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
     // Browser return only identifies the checkout; the server verifies its result.
     perform(async () => {
       if (params.get('code')) throw new Error(params.get('message') || '결제가 취소되었습니다.');
-      if (params.get('mobilpayIssue')) checkResult(await completeMobilpayRegistration(params.get('mobilpayIssue')));
-      else if (id) checkResult(await paymentPost(`orders/${encodeURIComponent(id)}/complete`));
+      if (params.has('paymentReturn') && (id || params.get('mobilpayIssue'))) {
+        const verified = params.get('mobilpayIssue')
+          ? await completeMobilpayRegistration(params.get('mobilpayIssue'))
+          : await paymentPost(`orders/${encodeURIComponent(id)}/complete`);
+        checkResult(verified);
+        setMessage(verified.status === 'PAID' ? '꼬막 추가 구매가 완료되었습니다.' : '결제 상태 확인 중입니다. 결제 내역을 확인해 주세요.');
+      }
+      else if (params.get('mobilpayIssue')) checkResult(await completeMobilpayRegistration(params.get('mobilpayIssue')));
       else if (billingKey) checkResult(await paymentPost('subscriptions/activate', { billing_key:billingKey }));
       else throw new Error('결제 결과가 없습니다. 결제 내역을 확인해 주세요.');
       window.history.replaceState(null, '', `${window.location.pathname}#plan`);
@@ -229,6 +233,7 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
         <Button component={Link} to="/payment-methods" aria-busy={busy} disabled={busy}>결제수단 관리</Button>
         {active && <Button color="warning" aria-busy={Boolean(busy)} data-disabled-reason="구독 해지가 진행 중입니다. 해지 처리가 끝난 뒤 다시 시도해 주세요." disabled={busy || Boolean(termination)} onClick={() => openDialog('cancel')}>구독 해지</Button>}
       </Stack>
+      {active && config.products.TOPUP && !busy && !dialog && <TopupLink compact product={config.products.TOPUP} />}
       <Alert severity="info">{REFUND_NOTICE} 환불은 결제한 카드로 처리됩니다. 자세한 기준은 <Link to="/terms">이용약관</Link>에서 확인해 주세요.</Alert>
       <Button component={Link} to="/payment-history" variant="text">결제내역 보기</Button>
       <Button aria-busy={busy} disabled={busy} onClick={() => perform(load)}>새로고침</Button>
@@ -244,12 +249,20 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
               <FormControlLabel value="period_end" disabled={busy} control={<Radio />} label="이용기간 종료 후 해지" />
               <FormControlLabel value="immediate" disabled={busy} control={<Radio />} label="즉시 구독 종료·환불 확인" />
             </RadioGroup>
+            {quoteBusy && <CircularProgress size={24} />}
+            {terminationQuote?.topup_cockles > 0 && <Alert severity="info">
+              {topupRefundNotice(terminationQuote)}
+              {cancelMode === 'period_end' && ' 실제 환불액은 이용기간 종료 시점의 잔량에 따라 달라집니다.'}
+            </Alert>}
             {cancelMode === 'period_end' ? <Alert severity="info">{date(sub?.period_end)}까지 이용하고 다음 자동 결제부터 중단합니다. 이미 결제한 구독료는 환불하지 않습니다.</Alert> : <>
-              <Alert severity="warning">구독을 즉시 종료하며 남은 구독 이용량은 소멸합니다. 안내된 환불 기준에 따라 처리합니다.</Alert>
-              {quoteBusy ? <CircularProgress size={24} /> : terminationQuote && <Typography fontWeight={700}>예상 구독료 환불액: {terminationQuote.amount.toLocaleString()}원</Typography>}
-              <Typography variant="body2" color="text.secondary">{REFUND_NOTICE} 표시 금액은 자동 처리 가능한 환불액이며 최종 사용 내역은 서버에서 다시 확인합니다.</Typography>
+              <Alert severity="warning">구독을 즉시 종료하며 남은 월 제공량은 소멸합니다. 안내된 환불 기준에 따라 처리합니다.</Alert>
+              {terminationQuote && <>
+                <Typography fontWeight={700}>예상 구독료 환불액: {(terminationQuote.subscription_amount ?? terminationQuote.amount).toLocaleString()}원</Typography>
+                {terminationQuote.topup_cockles > 0 && <Typography fontWeight={800}>예상 총 환불액: {terminationQuote.amount.toLocaleString()}원</Typography>}
+              </>}
+              <Typography variant="body2" color="text.secondary">구독료 환불 기준은 다음과 같습니다. {REFUND_NOTICE} 표시 금액은 자동 처리 가능한 환불액이며 최종 사용 내역은 서버에서 다시 확인합니다.</Typography>
               {terminationQuote?.requires_review && <Alert severity="warning">자동 환불 대상이 아닌 결제 또는 확인 중인 결제가 있습니다. 즉시 종료하면 이용은 중단되고, 해당 환불은 관리자 검토 후 결정됩니다. 위 금액에는 검토 대상 금액이 포함되지 않습니다.</Alert>}
-              <FormControlLabel control={<Checkbox data-guide-field="consent" checked={accepted} disabled={busy} onChange={(e) => setAccepted(e.target.checked)} />} label="즉시 이용 종료·남은 이용량 소멸 및 안내된 환불 처리 방식에 동의합니다." />
+              <FormControlLabel control={<Checkbox data-guide-field="consent" checked={accepted} disabled={busy} onChange={(e) => setAccepted(e.target.checked)} />} label="즉시 이용 종료·남은 월 제공량 소멸 및 안내된 환불 처리 방식에 동의합니다." />
             </>}
           </> : <>
           {dialog === 'change' ? <Alert severity="info">{upgrading ? '남은 이용기간의 요금 차액을 등록된 카드로 결제하면 즉시 업그레이드됩니다. 다음 결제일은 유지됩니다.' : '상위 요금제는 남은 기간의 차액 결제 후 즉시 적용되고, 하위 요금제는 다음 결제부터 적용됩니다. 기존 결제일과 등록된 카드는 유지됩니다.'}</Alert> : dialog === 'retry' ? <Alert severity="info">등록된 카드로 선택한 요금제의 첫 결제를 다시 요청합니다. 승인되면 이용기간이 시작되고 이후 매월 자동 결제됩니다.</Alert> : <Typography variant="body2">{dialog === 'subscribe' ? hasRegisteredCards ? '선택한 결제수단으로 첫 구독 결제를 진행합니다.' : `카드 인증 후 선택한 요금제의 첫 구독료 ${config.products[plan]?.amount.toLocaleString()}원을 결제합니다. 승인되면 구독이 시작되며 다음 달부터 같은 카드로 자동결제됩니다.` : `결제자 정보를 확인한 뒤 ${config.provider === 'MOBILPAY' ? 'KG파이낸셜' : 'KG이니시스'} 결제창으로 이동합니다.`}</Typography>}
@@ -289,7 +302,7 @@ export default function PaymentSection({ config, onChanged, onContactSaved, sect
           disabled={busy || quoteBusy || (immediateCancel && !terminationQuote) || (upgrading && !upgradeQuote)}
           aria-busy={Boolean(busy || quoteBusy)} data-disabled-reason={busy || quoteBusy ? '결제 정보를 확인하고 있습니다.' : '결제 또는 환불 금액을 확인한 후 진행해 주세요.'} onClick={() => perform(async () => {
           if (dialog === 'cancel') {
-            if (cancelMode === 'period_end') { await paymentPost('subscriptions/cancel'); setMessage('자동 갱신을 해지했습니다. 현재 이용기간 종료까지 이용할 수 있습니다.'); }
+            if (cancelMode === 'period_end') { await paymentPost('subscriptions/cancel'); setMessage('자동 갱신을 해지했습니다. 현재 이용기간 종료까지 이용할 수 있습니다. 종료 시 남은 추가 충전 꼬막은 자동 환불됩니다.'); }
             else { const result = await paymentPost('subscriptions/terminate', { ...consent, expected_amount:terminationQuote.amount }); setMessage(`구독을 즉시 종료했습니다. 자동 처리 환불액은 ${result.amount.toLocaleString()}원입니다.${result.requires_review ? ' 별도 검토가 필요한 결제는 관리자 확인 후 안내합니다.' : ''} 처리 상태는 결제내역에서 확인해 주세요.`); }
           }
           else if (upgrading) { const verified = await paymentPost('subscriptions/upgrade', { ...consent, payment_id:upgradeQuote.paymentId }); checkResult(verified); setMessage(verified.status === 'PAID' ? '월간 구독권 업그레이드가 완료되었습니다.' : '차액 결제 상태를 확인 중입니다. 다시 결제하지 말고 결제내역을 확인해 주세요.'); }
