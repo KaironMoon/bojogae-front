@@ -204,6 +204,9 @@ export function getCustomerFriendlyJobMessage(job) {
   const raw = String(job.customer_message || job.message || "").trim();
 
   if (status === "COMPLETED") {
+    if (String(job.coverage_analysis_status || "").toUpperCase() === "CLAIM_HISTORY_ONLY") {
+      return "KB손해보험 업계보상력이 고객 문서함에 저장되었습니다.";
+    }
     if (outcome === "ALREADY_REGISTERED") {
       return "이미 등록된 고객으로 확인되었습니다.";
     }
@@ -380,6 +383,8 @@ export const insurerAutomationApi = {
       .then((r) => r.data),
   retryJob: (jobId, body = {}) =>
     api.post(`/api/v1/insurer-automation/jobs/${jobId}/retry`, body).then((r) => r.data),
+  retryClaimHistory: (jobId) =>
+    api.post(`/api/v1/insurer-automation/jobs/${jobId}/retry-claim-history`, {}).then((r) => r.data),
   submitOtp: (jobId, body) =>
     api.post(`/api/v1/insurer-automation/jobs/${jobId}/otp`, body).then((r) => r.data),
   resendOtp: (jobId, body) =>

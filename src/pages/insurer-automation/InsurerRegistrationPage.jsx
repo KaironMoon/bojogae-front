@@ -1202,6 +1202,24 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     }
   };
 
+  const handleRetryClaimHistory = async (job) => {
+    if (!job?.job_id) return;
+    setBusy(true);
+    try {
+      await insurerAutomationApi.retryClaimHistory(job.job_id);
+      notifyInsurerJobsChanged();
+      notify(
+        "success",
+        "KB손해보험 업계보상력 다운로드를 요청했습니다. 완료되면 고객 문서함에 저장됩니다."
+      );
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const openRetryDialog = (job) => {
     setRetryTarget(job);
     setRetryRequireFax(Boolean(job.require_fax_consent));
@@ -1415,6 +1433,20 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       const next = prev.filter((id) => validFailedIds.has(id));
       return next.length === prev.length ? prev : next;
     });
+  }, [jobs]);
+
+  const activeClaimHistoryParentIds = useMemo(() => {
+    const ids = new Set();
+    for (const j of jobs) {
+      if (
+        ACTIVE_JOB_STATUSES.has(j.status) &&
+        String(j.coverage_analysis_status || "").toUpperCase() === "CLAIM_HISTORY_ONLY" &&
+        j.retry_of_job_id
+      ) {
+        ids.add(j.retry_of_job_id);
+      }
+    }
+    return ids;
   }, [jobs]);
 
   const visibleFailedJobIds = useMemo(
@@ -2954,6 +2986,15 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 {job.outcome === "ALREADY_REGISTERED" && (
                                   <Chip size="small" color="info" label="기등록 고객" />
                                 )}
+                                {String(job.coverage_analysis_status || "").toUpperCase() ===
+                                  "CLAIM_HISTORY_ONLY" && (
+                                  <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    color="secondary"
+                                    label="업계보상력 다운로드"
+                                  />
+                                )}
                                 {job.download_coverage_analysis &&
                                   job.coverage_analysis_status !== "SAVED" &&
                                   job.coverage_analysis_status !== "FAILED" && (
@@ -3037,6 +3078,40 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                   보장분석 PDF 보기
                                 </Button>
                               )}
+                            {job.insurer_code === "KB_INSURE" &&
+                              job.status === "COMPLETED" &&
+                              ((job.claim_history_count || 0) > 0 ? (
+                                <Button
+                                  size="small"
+                                  color="info"
+                                  variant="outlined"
+                                  aria-busy={busy}
+                                  disabled={busy}
+                                  onClick={() =>
+                                    navigate(
+                                      job.crm_customer_id
+                                        ? `/crm/documents?customerId=${job.crm_customer_id}`
+                                        : `/crm/documents?docId=${job.claim_history_document_ids?.[0] || ""}`
+                                    )
+                                  }
+                                >
+                                  업계보상력 보기
+                                </Button>
+                              ) : String(job.coverage_analysis_status || "").toUpperCase() !==
+                                  "CLAIM_HISTORY_ONLY" && (
+                                <Button
+                                  size="small"
+                                  color="secondary"
+                                  variant="outlined"
+                                  aria-busy={busy}
+                                  disabled={busy || activeClaimHistoryParentIds.has(job.job_id)}
+                                  onClick={() => handleRetryClaimHistory(job)}
+                                >
+                                  {activeClaimHistoryParentIds.has(job.job_id)
+                                    ? "업계보상력 진행중"
+                                    : "업계보상력 다운로드"}
+                                </Button>
+                              ))}
                             {job.fax_status?.receipt_received_at && (
                               <Button
                                 size="small"
