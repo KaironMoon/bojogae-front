@@ -24,8 +24,6 @@ export const VEHICLE_TYPES = [
   "비운전",
 ];
 
-export const ACQUIRE_PATHS = ["소개", "지인", "DB", "개척", "기존고객"];
-
 export const INSURER_DIRECTORY_ID_MAP = {
   KB_INSURE: "non-life-kb",
   HYUNDAI_MARINE: "non-life-hyundai",
@@ -129,16 +127,12 @@ export function mapCrmCustomerToAutomationForm(detail) {
     }
   }
 
-  const rawSource = String(detail?.source || "").trim();
-  const matchedPath = ACQUIRE_PATHS.find((path) => rawSource.includes(path)) || "소개";
-
   return {
     name: String(detail?.name || "").trim(),
     rrn: String(detail?.resident_number || "").trim(),
     phone: formatKoreanPhone(detail?.phone || ""),
     address_base: String(detail?.location?.address || detail?.region || "").trim(),
     address_detail: String(detail?.address_detail || "").trim(),
-    acquire_path: matchedPath,
     job_preset,
     insurer_job_name,
     insurer_job_code: "",

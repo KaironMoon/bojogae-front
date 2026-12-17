@@ -51,7 +51,6 @@ import { useAuth } from "@/auth/AuthContext";
 import { AdminPageContainer, AdminPageHeader } from "@/pages/admin/components/AdminPageShell";
 import SignaturePad from "@/pages/claims/SignaturePad";
 import {
-  ACQUIRE_PATHS,
   ACTIVE_JOB_STATUSES,
   INSURER_DIRECTORY_ID_MAP,
   INSURER_JOBS_CHANGED_EVENT,
@@ -437,7 +436,6 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     address_base: "",
     address_detail: "",
     vehicle_type: "자가용 승용차",
-    acquire_path: "소개",
     guardian_name: "",
     guardian_relationship: "모",
   });
@@ -1137,7 +1135,6 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
               address_base: customerForm.address_base.trim(),
               address_detail: customerForm.address_detail.trim(),
               vehicle_type: customerForm.vehicle_type,
-              acquire_path: customerForm.acquire_path,
               job_preset: mapping.job_preset || null,
               insurer_job_code: String(mapping.insurer_job_code || "").trim() || null,
               insurer_job_name: String(mapping.insurer_job_name || "").trim() || null,
@@ -1987,22 +1984,6 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         {VEHICLE_TYPES.map((vt) => (
                           <MenuItem key={vt} value={vt}>
                             {vt}
-                          </MenuItem>
-                        ))}
-                      </TextField>
-                    </Grid>
-                    <Grid item xs={12} sm={6}>
-                      <TextField
-                        select
-                        fullWidth
-                        size={isMobile ? "small" : "medium"}
-                        label="정보 취득 경로"
-                        value={customerForm.acquire_path}
-                        onChange={(e) => setCustomerForm((p) => ({ ...p, acquire_path: e.target.value }))}
-                      >
-                        {ACQUIRE_PATHS.map((ap) => (
-                          <MenuItem key={ap} value={ap}>
-                            {ap}
                           </MenuItem>
                         ))}
                       </TextField>
