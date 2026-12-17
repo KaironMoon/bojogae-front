@@ -348,6 +348,12 @@ function getDefaultOccupation(code) {
   );
 }
 
+function isFreeDocumentOnlyJob(job) {
+  return ["CLAIM_HISTORY_ONLY", "COVERAGE_ONLY"].includes(
+    String(job?.coverage_analysis_status || "").toUpperCase()
+  );
+}
+
 const SECTION_TABS = [
   { key: "apply", label: "고객등록 신청", mobileLabel: "신청", path: "/insurer-registration/apply", icon: <PersonAddAlt1OutlinedIcon fontSize="small" /> },
   { key: "history", label: "고객등록 현황", mobileLabel: "이력", path: "/insurer-registration/history", icon: <HistoryOutlinedIcon fontSize="small" /> },
@@ -732,11 +738,16 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     : "베타 기간 종료일";
   const totalRegistrationCost = selectedInsurers.length * unitKkomakCost;
   const currentTotalPoints = Number(pointBalance?.total_points || 0);
+  const retryIsFreeDocOnly = isFreeDocumentOnlyJob(retryTarget);
   const insufficientPoints =
     pointBalanceLoaded && totalRegistrationCost > 0 && currentTotalPoints < totalRegistrationCost;
   const insufficientRetryPoints =
-    pointBalanceLoaded && unitKkomakCost > 0 && currentTotalPoints < unitKkomakCost;
-  const retryNeedsExternalCheck = needsExternalVerificationBeforeRetry(retryTarget);
+    !retryIsFreeDocOnly &&
+    pointBalanceLoaded &&
+    unitKkomakCost > 0 &&
+    currentTotalPoints < unitKkomakCost;
+  const retryNeedsExternalCheck =
+    !retryIsFreeDocOnly && needsExternalVerificationBeforeRetry(retryTarget);
 
   useEffect(() => {
     if (!customerRegStatus.matched || insurers.length === 0 || jobsLoading) return;
@@ -1210,7 +1221,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       notifyInsurerJobsChanged();
       notify(
         "success",
-        "KB손해보험 업계보상력 다운로드를 요청했습니다. 완료되면 고객 문서함에 저장됩니다."
+        "KB손해보험 업계보상력 다운로드를 요청했습니다 (무료 · 꼬막 차감 없음). 완료되면 고객 문서함에 저장됩니다."
       );
       await loadAll({ silent: true });
     } catch (error) {
@@ -3029,7 +3040,11 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                     size="small"
                                     variant="outlined"
                                     color="success"
-                                    label="베타 무료 (0꼬막)"
+                                    label={
+                                      isFreeDocumentOnlyJob(job)
+                                        ? "무료 (팩스 미발송 · 0꼬막)"
+                                        : "베타 무료 (0꼬막)"
+                                    }
                                   />
                                 ) : null}
                               </Stack>
@@ -3483,7 +3498,15 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 size="md"
               />
             )}
-            <span>고객등록 자동화 재신청 ({retryTarget?.customer_name})</span>
+            <span>
+              {String(retryTarget?.coverage_analysis_status || "").toUpperCase() ===
+              "CLAIM_HISTORY_ONLY"
+                ? `업계보상력 다운로드 재시도 (${retryTarget?.customer_name})`
+                : String(retryTarget?.coverage_analysis_status || "").toUpperCase() ===
+                    "COVERAGE_ONLY"
+                  ? `보장분석 PDF 재다운로드 (${retryTarget?.customer_name})`
+                  : `고객등록 자동화 재신청 (${retryTarget?.customer_name})`}
+            </span>
           </Stack>
         </DialogTitle>
         <DialogContent>
@@ -3511,8 +3534,19 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 />
               </Box>
             )}
-            <Alert severity={isBetaFree ? "success" : insufficientRetryPoints ? "warning" : "info"} variant="outlined">
-              {isBetaFree ? (
+            <Alert
+              severity={
+                retryIsFreeDocOnly || isBetaFree
+                  ? "success"
+                  : insufficientRetryPoints
+                    ? "warning"
+                    : "info"
+              }
+              variant="outlined"
+            >
+              {retryIsFreeDocOnly ? (
+                <>팩스 발송 없이 진행되므로 꼬막이 차감되지 않습니다 (무료 · 0꼬막).</>
+              ) : isBetaFree ? (
                 <>
                   베타테스트 기간({betaFreeDays}일간 · {betaFreeUntilFull}까지) 동안 재신청도{" "}
                   <strong>꼬막 차감 없이 무료</strong>로 진행됩니다.
@@ -3524,16 +3558,18 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 </>
               )}
             </Alert>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={retryRequireFax}
-                  onChange={(e) => setRetryRequireFax(e.target.checked)}
-                />
-              }
-              label="서명 동의서 자동 팩스 발송 포함 (이미 팩스가 정상 접수되었다면 체크 해제 가능)"
-            />
-            {retryTarget?.insurer_code === "KB_INSURE" && (
+            {!retryIsFreeDocOnly && (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={retryRequireFax}
+                    onChange={(e) => setRetryRequireFax(e.target.checked)}
+                  />
+                }
+                label="서명 동의서 자동 팩스 발송 포함 (이미 팩스가 정상 접수되었다면 체크 해제 가능)"
+              />
+            )}
+            {!retryIsFreeDocOnly && retryTarget?.insurer_code === "KB_INSURE" && (
               <FormControlLabel
                 control={
                   <Checkbox
@@ -3544,7 +3580,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 label="KB손해보험 보장분석 PDF 자동 다운로드 (고객 문서함 저장)"
               />
             )}
-            {retryRequireFax && (
+            {!retryIsFreeDocOnly && retryRequireFax && (
               <Box>
                 {retryIsMinor && (
                   <Stack spacing={1.5} sx={{ mb: 1.5 }}>
@@ -3660,9 +3696,11 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
           >
             {busy
               ? "재신청 중..."
-              : isBetaFree
-                ? "재신청 대기열 등록 (베타 무료)"
-                : `재신청 대기열 등록 (${unitKkomakCost}꼬막)`}
+              : retryIsFreeDocOnly
+                ? "다시 다운로드 요청 (무료 · 0꼬막)"
+                : isBetaFree
+                  ? "재신청 대기열 등록 (베타 무료)"
+                  : `재신청 대기열 등록 (${unitKkomakCost}꼬막)`}
           </Button>
         </DialogActions>
       </Dialog>

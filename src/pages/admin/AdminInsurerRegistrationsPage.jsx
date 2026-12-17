@@ -999,7 +999,11 @@ export default function AdminInsurerRegistrationsPage() {
                                 ? "차감(진행중)"
                                 : "확정 차감"
                           })`
-                        : "과금 없음 (이전 이력)"}
+                        : ["CLAIM_HISTORY_ONLY", "COVERAGE_ONLY"].includes(
+                              String(detail.coverage_analysis_status || "").toUpperCase()
+                            )
+                          ? "과금 없음 (팩스 미발송 · 무료)"
+                          : "과금 없음 (이전 이력)"}
                     </Typography>
                   </Box>
                 </Paper>
