@@ -25,14 +25,18 @@
 - **기대 로컬 경로**: `bojogae-front`의 형제 폴더 (`../bojogae-android-app`)
 - **앱 기본 정보**:
   - 애플리케이션 ID: `net.bojogae.android` (디버그 빌드 `net.bojogae.android.debug`)
-  - 현재 버전: `0.2.4` (`versionCode 6`)
+  - 현재 소스 버전: `0.2.6` (`versionCode 8`)
   - 개발 환경: JDK 17 / Android SDK 36 (`minSdk 26`, `targetSdk 36`)
   - 기본 접속 URL: `https://bojogae.net/`
 - **주요 빌드 명령 (`../bojogae-android-app` 기준)**:
   - 디버그 빌드 및 린트: `./gradlew :app:assembleDebug :app:lintDebug`
   - 테스트 HTTPS 호스트 지정: `./gradlew :app:assembleDebug -PbojogaeDebugUrl=https://your-test-host.example/`
 - **프런트엔드·백엔드 주요 연동 포인트**:
-  - **네이티브 공유 브릿지 (`BojogaeShare`)**: `src/services/app-share-service.js` (`window.BojogaeShare.postMessage`), `src/pages/claims/ClaimOriginalShare.jsx`, `src/pages/crm/PlanHgaGiftTalkDialog.jsx`에서 파일(base64)·텍스트를 Android 네이티브 공유로 전달합니다.
+  - **안드로이드 공유**는 `src/services/app-share-service.js`에서 `share`를 가져와 사용합니다. 0.2.6 이상에서 `BojogaeShareStream`으로 파일을 분할 전송합니다. 0.2.5도 지원해야 하는 기존 청구·사은품톡·부재카톡은 `shareFilesOnApp`의 `mobilefax`, `kakaotalk` 대상을 유지합니다.
+    - `await share({ packageName: "com.kakao.talk", files, text })`처럼 앱 패키지를 지정합니다. 패키지는 기능 담당자가 검증한 값으로 지정하며 URL 쿼리나 고객 입력에서 받지 않습니다.
+    - `await share({ files })` 또는 `await share({ text, url })`처럼 패키지를 생략하면 사용자가 직접 앱을 선택합니다. URL은 HTTP 또는 HTTPS 주소를 사용합니다.
+    - `files`는 파일명과 정확한 MIME 유형이 있는 File 배열을 권장합니다. 최대 100개, 합계 250 MiB입니다. 텍스트만 공유할 때는 생략합니다. 수신 앱에 따라 지원되는 파일 형식과 문구 동시 첨부 여부가 다릅니다.
+    - 지정 앱에서 열 수 없으면 기본적으로 오류를 반환합니다. `fallback: "confirm"`을 추가하면 사용자가 동의한 경우에만 선택창을 엽니다. `opened`는 공유 화면 열림만 의미하며 발송 완료로 기록하지 않습니다. `cancelled`는 다른 앱 선택을 거절한 경우입니다.
   - **소셜 로그인 App Link 복귀**: 기본 브라우저에서 인증 후 `/android/login-return` App Link를 통해 일회용 코드를 WebView에서 교환해 세션을 복원합니다.
   - **보고서 전체화면 전용 WebView / PDF·JPG 내보내기**: 보고서 전체보기·관리자 ‘결과 열기’ 전용 WebView, 상단 ‘PDF 저장’(Android 인쇄 화면) 및 JPG 파일 저장 창을 연동합니다.
   - **Google Play 인앱 업데이트**: 백엔드 `GET /api/v1/auth/android/update-policy` 정책과 Play 업데이트 상태를 조회해 선택/필수 업데이트를 안내합니다.

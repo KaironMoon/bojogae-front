@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hasAppShare, shareFilesOnApp } from "../src/services/app-share-service.js";
+import { hasAppShare, share, shareFilesOnApp } from "../src/services/app-share-service.js";
 
 function setupBridge(t, responder) {
   const sent = [];
@@ -113,4 +113,62 @@ test("팩스 앱이 없으면 설치 안내를 표시하고 공유 성공으로 
   t.after(() => { delete globalThis.window; });
   const files = [new File(["pdf"], "claim.pdf", { type: "application/pdf" })];
   await assert.rejects(shareFilesOnApp({ files, target: "mobilefax" }), /모바일팩스.*설치/);
+});
+
+function genericBridge(t, confirm) {
+  const requests = [];
+  let request;
+  globalThis.window = {
+    confirm,
+    BojogaeShareStream: {
+      postMessage(data) {
+        if (typeof data === "string") {
+          request = JSON.parse(data);
+          requests.push(request);
+        }
+        const ok = request.packageName !== "org.example.missing";
+        this.onmessage({ data: JSON.stringify({ id: request.id, ok, error: ok ? "" : "target_unavailable" }) });
+      },
+    },
+  };
+  t.after(() => { delete globalThis.window; });
+  return requests;
+}
+
+test("범용 공유는 텍스트와 URL만 보내거나 여러 형식의 파일과 대상 앱을 지정한다", async (t) => {
+  const sent = genericBridge(t);
+  await share({ text: "링크", url: "https://bojogae.net" });
+  assert.equal(sent[0].target, "generic");
+  assert.equal(sent[0].packageName, "");
+  assert.equal(sent[0].text, "링크\nhttps://bojogae.net");
+  assert.deepEqual(sent[0].files, []);
+  const files = [
+    new File(["a"], "첨부.hwp", { type: "application/x-hwp" }),
+    new File(["b"], "녹음.mp3", { type: "audio/mpeg" }),
+  ];
+  await shareFilesOnApp({ packageName: "org.example.chat", title: "자료", files });
+  assert.equal(sent[1].packageName, "org.example.chat");
+  assert.equal(sent[1].title, "자료");
+  assert.deepEqual(sent[1].files.map((item) => item.mimeType), ["application/x-hwp", "audio/mpeg"]);
+});
+
+test("지정 앱이 없으면 명시적으로 동의한 경우에만 선택창을 다시 연다", async (t) => {
+  let allow = false;
+  const sent = genericBridge(t, () => allow);
+  const message = { packageName: "org.example.missing", text: "자료" };
+  await assert.rejects(share(message), { code: "target_unavailable" });
+  assert.equal((await share({ ...message, fallback: "confirm" })).status, "cancelled");
+  assert.equal(sent.length, 2);
+  allow = true;
+  await share({ ...message, fallback: "confirm" });
+  assert.deepEqual(sent.slice(2).map((item) => item.packageName), ["org.example.missing", ""]);
+});
+
+test("빈 내용, 잘못된 대상, 기기 내부 URL과 파일 개수 초과 요청을 거절한다", async (t) => {
+  const sent = genericBridge(t);
+  await assert.rejects(share({}));
+  await assert.rejects(share({ packageName: "invalid/package", text: "test" }));
+  await assert.rejects(share({ url: "file:///private/test.txt" }));
+  await assert.rejects(share({ files: Array(101).fill(new Blob(["x"])) }));
+  assert.equal(sent.length, 0);
 });
