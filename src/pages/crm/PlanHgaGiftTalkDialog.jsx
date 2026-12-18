@@ -44,7 +44,7 @@ import {
   shareMessageOnMobile,
   talkComposeError,
 } from "@/services/talk-compose";
-import { hasAppShare, shareFilesOnApp } from "@/services/app-share-service";
+import { isBojogaeApp, shareFilesOnApp } from "@/services/app-share-service";
 import { maskResidentNumbers } from "./CrmPrivacyControls";
 
 const MAX_SELECTABLE_GIFTS = 10;
@@ -73,7 +73,7 @@ export default function PlanHgaGiftTalkDialog({
 }) {
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
-  const isMobileShare = isMobileShareEnvironment();
+  const isMobileShare = isBojogaeApp() || isMobileShareEnvironment();
   const uploadInputRef = useRef(null);
   const fileCacheRef = useRef(new Map());
   const fileInflightRef = useRef(new Map());
@@ -309,7 +309,7 @@ export default function PlanHgaGiftTalkDialog({
           ? cachedFiles
           : await Promise.all(selectedAssets.map((a) => loadGiftFile(a)));
 
-        if (hasAppShare()) {
+        if (isBojogaeApp()) {
           try {
             const appResult = await shareFilesOnApp({
               files,
@@ -321,12 +321,13 @@ export default function PlanHgaGiftTalkDialog({
               return;
             }
             maybeRecordConsultation();
-            const msg = `${customer.name}님 사은품 안내 문구와 사진 ${selectedAssets.length}장을 공유했습니다.`;
+            const msg = `${customer.name}님 사은품 사진 ${selectedAssets.length}장을 카카오톡으로 전달했습니다. 대화방에서 문구와 사진을 확인해 주세요.`;
             onSent?.(msg);
             onClose?.();
             return;
-          } catch {
-            // Fall through to download + shareMessageOnMobile fallback.
+          } catch (error) {
+            setError(error.message || "카카오톡을 열지 못했습니다.");
+            return;
           }
         } else {
           const sharePayload = { files, text: trimmedText };

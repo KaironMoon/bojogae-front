@@ -31,11 +31,13 @@ import {
   CustomerConsentPanel,
   maskResidentNumbers,
 } from "./CrmPrivacyControls";
-import { getAbsencePreset, renderAbsenceMessage } from "@/services/talk-absence-preset-service";
+import { AppShareError, isBojogaeApp, shareFilesOnApp } from "@/services/app-share-service";
+import { fetchAbsenceFile, getAbsencePreset, renderAbsenceMessage } from "@/services/talk-absence-preset-service";
 import {
   createTalkComposeHandoff,
   isMobileShareEnvironment,
   launchBojogaeTalk,
+  prepareMobileShareText,
   shareMessageOnMobile,
   talkComposeError,
 } from "@/services/talk-compose";
@@ -167,7 +169,7 @@ function BulkCustomerDelete({customers, onClose, onDone}) {
 }
 export function CustomersPage() {
   const navigate = useNavigate();
-  const isMobileShare = isMobileShareEnvironment();
+  const isMobileShare = isBojogaeApp() || isMobileShareEnvironment();
   const [pageSize, setPageSize] = useState(30);
   const [deleteTargets, setDeleteTargets] = useState(null);
   const mobile = useMediaQuery("(max-width: 767px)");
@@ -502,9 +504,21 @@ export function CustomersPage() {
         );
         if (!proceed) return;
       }
-      const attachmentIds = Array.isArray(preset?.attachments)
-        ? preset.attachments.map((att) => att.id).filter(Boolean)
-        : [];
+      const attachments = Array.isArray(preset.attachments) ? preset.attachments.filter((att) => att?.id) : [];
+      const attachmentIds = attachments.map((att) => att.id);
+      if (isBojogaeApp() && attachments.length) {
+        const files = await Promise.all(attachments.map(fetchAbsenceFile));
+        const result = await shareFilesOnApp({
+          files,
+          text: prepareMobileShareText(text, { recipientName: customer.name || "" }),
+          target: "kakaotalk",
+          title: "부재 안내",
+        });
+        if (result.status !== "cancelled") {
+          setActionNotice(`${customer.name}님 부재 안내 이미지 ${files.length}장을 카카오톡으로 전달했습니다. 대화방에서 문구와 사진을 확인해 주세요.`);
+        }
+        return;
+      }
       if (isMobileShare) {
         const result = await shareMessageOnMobile({
           text,
@@ -541,7 +555,7 @@ export function CustomersPage() {
         : " (카톡대화명이 미등록 상태라 보조개톡에서 수신자를 확인해 주세요.)";
       setActionNotice(`${customer.name}님 부재 안내 문구${imageSummary}을 보조개톡으로 전달했습니다.${aliasNote}`);
     } catch (err) {
-      setStageError(err?.response?.status ? talkComposeError(err) : crmError(err));
+      setStageError(err instanceof AppShareError ? err.message : err?.response?.status ? talkComposeError(err) : crmError(err));
     } finally {
       setAbsenceSendingIds((prev) => {
         const next = { ...prev };

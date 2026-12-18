@@ -5,12 +5,12 @@ import { Alert, Button, Stack, Typography, useMediaQuery } from '@mui/material';
 import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import { claimError, downloadClaimBlob, getClaimOriginalShare, getClaimOriginalDownload, prepareClaimShare } from '@/services/claim-service';
-import { hasAppShare, shareFilesOnApp } from '@/services/app-share-service';
+import { isBojogaeApp, shareFilesOnApp } from '@/services/app-share-service';
 
 export const PC_SHARE_NOTICE = '공유되었습니다. 안드로이드 모바일에서 청구내역의 [모바일 팩스로 보내기] 버튼을 누른 뒤 앱 목록에서 \'모바일 팩스\' 앱을 선택하면 보낼 문서가 자동으로 첨부됩니다. (아이폰은 파일 다운로드 후 모바일 팩스 앱에서 직접 추가해 주세요.)';
 
 export default function ClaimOriginalShare({ result, requestId, deliveryId, prepare, disabled, showDownload = true, additionalActions, feedbackId }) {
-  const mobile = useMediaQuery('(max-width: 600px), (pointer: coarse)');
+  const mobile = useMediaQuery('(max-width: 600px), (pointer: coarse)') || isBojogaeApp();
   const [expired, setExpired] = useState(false);
   const [files, setFiles] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -50,7 +50,7 @@ export default function ClaimOriginalShare({ result, requestId, deliveryId, prep
       if (!mobile) {
         if (prepare) await prepare();
         setNotice(PC_SHARE_NOTICE);
-      } else if (files?.length && hasAppShare()) {
+      } else if (files?.length && isBojogaeApp()) {
         const sharePromise = shareFilesOnApp({
           files,
           title: result?.name || '청구서',

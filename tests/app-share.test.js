@@ -70,3 +70,47 @@ test("shareFilesOnApp는 브릿지 실패 응답 시 오류를 던진다", async
     /share_failed/,
   );
 });
+
+test("명함과 사진은 순서대로 분할 전송하고 안내 문구를 유지한다", async (t) => {
+  const sent = [];
+  let id;
+  globalThis.window = {
+    BojogaeShareStream: {
+      postMessage(data) {
+        if (typeof data === "string") id = JSON.parse(data).id;
+        sent.push(data);
+        this.onmessage({ data: JSON.stringify({ id, ok: true }) });
+      },
+    },
+  };
+  t.after(() => { delete globalThis.window; });
+  const files = [
+    new File([new Uint8Array(262145)], "명함.jpg", { type: "image/jpeg" }),
+    new File(["photo"], "사진.png", { type: "image/png" }),
+  ];
+  assert.equal(hasAppShare(), true);
+  const result = await shareFilesOnApp({ files, target: "kakaotalk", text: "부재 안내" });
+  assert.equal(result.status, "opened");
+  const request = JSON.parse(sent[0]);
+  assert.equal(request.target, "kakaotalk");
+  assert.equal(request.text, "부재 안내");
+  assert.deepEqual(request.files.map((file) => file.name), ["명함.jpg", "사진.png"]);
+  assert.deepEqual(sent.slice(1).map((data) => data.byteLength), [262144, 1, 5]);
+  assert.equal(new TextDecoder().decode(sent.at(-1)), "photo");
+});
+
+test("팩스 앱이 없으면 설치 안내를 표시하고 공유 성공으로 처리하지 않는다", async (t) => {
+  let id;
+  globalThis.window = {
+    BojogaeShareStream: {
+      postMessage(data) {
+        const ok = typeof data === "string";
+        if (ok) id = JSON.parse(data).id;
+        this.onmessage({ data: JSON.stringify({ id, ok, error: ok ? "" : "target_unavailable" }) });
+      },
+    },
+  };
+  t.after(() => { delete globalThis.window; });
+  const files = [new File(["pdf"], "claim.pdf", { type: "application/pdf" })];
+  await assert.rejects(shareFilesOnApp({ files, target: "mobilefax" }), /모바일팩스.*설치/);
+});
