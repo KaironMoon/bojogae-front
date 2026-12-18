@@ -35,6 +35,10 @@ const DEMO_HIGHLIGHTS = {
   "planh-step3-google-contacts": "고객관리 > 내 고객 > [구글 연락처]",
   "planh-step4-proposal-contract": "보고서 만들기 > 연결할 고객 · 보고서 리스트 [청약] > 내 계약",
   "planh-step5-kakao-send": "카톡 상용구/서명 관리 · 보조개톡 앱",
+  "planh-gift-talk-overview": "내 고객 > [사은품톡] → 방송 사은품 사진 자동 선택 → 문구 확인 → PC 보조개톡 사진·문구 자동 첨부",
+  "planh-gift-talk-entry": "고객관리 > 내 고객 목록 · 고객 상세 슬라이드 · 전체 고객 상세 > [사은품톡]",
+  "planh-gift-talk-select": "사은품톡 미리보기 > 1. 사은품 사진 선택 · [게시판 최신화] · [전체 사은품 목록에서 직접 선택]",
+  "planh-gift-talk-handoff": "2. 발송 문구 확인 · 상담 이력 동시 기록 → [보조개톡으로 자동 입력] → 카톡 사진·문구 발송",
 };
 
 const CATEGORY_META = {

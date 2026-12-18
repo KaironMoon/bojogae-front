@@ -11,7 +11,18 @@ import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import PhoneAndroidRoundedIcon from "@mui/icons-material/PhoneAndroidRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
+import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
+import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
+import { TalkMessageCircleIcon } from "@/components/BojogaeTalkButton";
+
+const REDUCED_MOTION_SX = {
+  "@media (prefers-reduced-motion: reduce)": {
+    animation: "none !important",
+    opacity: 1,
+    transform: "none",
+  },
+};
 
 const PLANH_DEMO_HIGHLIGHTS = {
   "planh-workflow-overview": "PlanH 분배 DB → 내고객 → 상담 이력 PlanH 반영 → 휴대폰 연락처 → 제안서·계약 → 카톡 발송",
@@ -21,6 +32,10 @@ const PLANH_DEMO_HIGHLIGHTS = {
   "planh-step3-google-contacts": "고객관리 > 내 고객 > [구글 연락처]",
   "planh-step4-proposal-contract": "보고서 만들기 > 연결할 고객 · 보고서 리스트 [청약] > 내 계약",
   "planh-step5-kakao-send": "카톡 상용구/서명 관리 · 보조개톡 앱",
+  "planh-gift-talk-overview": "내 고객 > [사은품톡] → 방송 사은품 사진 자동 선택 → 문구 확인 → PC 보조개톡 사진·문구 자동 첨부",
+  "planh-gift-talk-entry": "고객관리 > 내 고객 목록 · 고객 상세 슬라이드 · 전체 고객 상세 > [사은품톡]",
+  "planh-gift-talk-select": "사은품톡 미리보기 > 1. 사은품 사진 선택 · [게시판 최신화] · [전체 사은품 목록에서 직접 선택]",
+  "planh-gift-talk-handoff": "2. 발송 문구 확인 · 상담 이력 동시 기록 → [보조개톡으로 자동 입력] → 카톡 사진·문구 발송",
 };
 
 function StepNumber({ num, color = "#03C75A" }) {
@@ -875,6 +890,757 @@ function Step5KakaoSendCutout() {
   );
 }
 
+function GiftPhotoIllustration({ kind, compact = false }) {
+  const size = compact ? 38 : 66;
+  if (kind === "pan") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <rect x="6" y="6" width="68" height="68" rx="14" fill="#ECFDF5" />
+        <ellipse cx="34" cy="42" rx="20" ry="16" fill="#334155" />
+        <ellipse cx="34" cy="40" rx="16" ry="12" fill="#475569" />
+        <ellipse cx="34" cy="40" rx="12" ry="8.5" fill="#94A3B8" opacity="0.45" />
+        <rect x="52" y="38" width="18" height="6.5" rx="3.2" fill="#1E293B" />
+        <circle cx="67" cy="41.2" r="1.4" fill="#ECFDF5" />
+        <circle cx="58" cy="22" r="8" fill="#03C75A" opacity="0.18" />
+        <path d="M54 22l3 3 5-6" stroke="#006E43" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "vacuum") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <rect x="6" y="6" width="68" height="68" rx="14" fill="#EFF6FF" />
+        <rect x="33" y="16" width="14" height="22" rx="6" fill="#2563EB" />
+        <rect x="37" y="36" width="6" height="20" rx="2.5" fill="#64748B" />
+        <path d="M24 58h32a4 4 0 0 1 4 4v3H20v-3a4 4 0 0 1 4-4Z" fill="#1E293B" />
+        <circle cx="40" cy="25" r="3.5" fill="#BFDBFE" />
+        <path d="M25 26c-4 3-4 8 0 11M55 26c4 3 4 8 0 11" stroke="#3B82F6" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+      </svg>
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 80 80" fill="none" aria-hidden="true">
+      <rect x="6" y="6" width="68" height="68" rx="14" fill="#FEF3C7" />
+      <rect x="26" y="16" width="28" height="46" rx="9" fill="#FFFFFF" stroke="#D97706" strokeWidth="2" />
+      <circle cx="40" cy="31" r="7.5" fill="#FDE68A" stroke="#D97706" strokeWidth="1.6" />
+      <line x1="33" y1="45" x2="47" y2="45" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" />
+      <line x1="33" y1="50" x2="47" y2="50" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" />
+      <line x1="33" y1="55" x2="47" y2="55" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const DEMO_GIFT_ITEMS = [
+  { id: 1, kind: "pan", title: "프라이팬 3종 세트", filename: "프라이팬_3종.jpg", animDelay: "0s", rowAnim: "giftCardSelect1" },
+  { id: 2, kind: "vacuum", title: "무선 핸디 청소기", filename: "무선_청소기.jpg", animDelay: "0.7s", rowAnim: "giftCardSelect2" },
+  { id: 3, kind: "purifier", title: "미니 공기청정기", filename: "공기청정기.jpg", animDelay: "1.4s", rowAnim: "giftCardSelect3" },
+];
+
+function GiftTalkOverviewDiagram() {
+  const steps = [
+    {
+      num: "1",
+      title: "[사은품톡] 실행",
+      desc: "내 고객 목록·슬라이드에서 클릭",
+      where: "내 고객 > 사은품톡",
+      color: "#B45309",
+      bg: "#FEFCE8",
+      border: "rgba(234, 179, 8, 0.45)",
+    },
+    {
+      num: "2",
+      title: "방송 사은품 자동 선택",
+      desc: "분배DB 캠페인 기준 최대 10장",
+      where: "PlanH 게시판 자동 동기화",
+      color: "#006E43",
+      bg: "#ECFDF5",
+      border: "rgba(3, 199, 90, 0.34)",
+    },
+    {
+      num: "3",
+      title: "문구 · 상담이력 확인",
+      desc: "안내 문구 수정 & 이력 동시 저장",
+      where: "기본 문구 자동 입력",
+      color: "#2563EB",
+      bg: "#EFF6FF",
+      border: "rgba(37, 99, 235, 0.28)",
+    },
+    {
+      num: "4",
+      title: "PC 보조개톡 자동 첨부",
+      desc: "사은품 사진 + 문구 원클릭 전달",
+      where: "Windows 보조개톡 연동",
+      color: "#6B38FB",
+      bg: "#F5F3FF",
+      border: "rgba(107, 56, 251, 0.28)",
+    },
+  ];
+
+  return (
+    <CutoutFrame location="현대홈쇼핑 전용 · PC 보조개톡" tag="사은품톡 전체 흐름 & 사진 첨부 시뮬레이션" accent="#03C75A">
+      <Stack spacing={1.2}>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" },
+            gap: 0.9,
+          }}
+        >
+          {steps.map((step) => (
+            <Paper
+              key={step.num}
+              variant="outlined"
+              sx={{
+                p: 1.05,
+                borderRadius: "11px",
+                bgcolor: step.bg,
+                borderColor: step.border,
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: 0.5,
+                minWidth: 0,
+              }}
+            >
+              <Box>
+                <Stack direction="row" alignItems="center" spacing={0.55} sx={{ mb: 0.4 }}>
+                  <StepNumber num={step.num} color={step.color} />
+                  <Typography variant="caption" sx={{ fontWeight: 900, color: "#0F172A", fontSize: 12, wordBreak: "keep-all" }}>
+                    {step.title}
+                  </Typography>
+                </Stack>
+                <Typography variant="caption" sx={{ display: "block", color: "#334155", fontWeight: 700, fontSize: 11, lineHeight: 1.45, wordBreak: "keep-all" }}>
+                  {step.desc}
+                </Typography>
+              </Box>
+              <Box
+                sx={{
+                  px: 0.7,
+                  py: 0.3,
+                  borderRadius: "6px",
+                  bgcolor: "rgba(255,255,255,0.88)",
+                  border: "1px solid rgba(15, 23, 42, 0.08)",
+                  fontSize: 10,
+                  fontWeight: 800,
+                  color: step.color,
+                  wordBreak: "keep-all",
+                }}
+              >
+                {step.where}
+              </Box>
+            </Paper>
+          ))}
+        </Box>
+
+        {/* Live Photo-Attachment Simulation Strip */}
+        <Box
+          sx={{
+            p: 1.1,
+            borderRadius: "12px",
+            bgcolor: "#F8FAFC",
+            border: "1px solid #CBD5E1",
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "1.15fr auto 1fr" },
+            gap: 1,
+            alignItems: "center",
+            "@keyframes giftAttachPulse": {
+              "0%, 100%": { opacity: 0.7, transform: "scale(0.98)" },
+              "35%, 75%": { opacity: 1, transform: "scale(1)" },
+            },
+            "@keyframes kakaoAlbumPop": {
+              "0%, 20%": { opacity: 0.45, transform: "translateY(4px)" },
+              "40%, 90%": { opacity: 1, transform: "translateY(0)" },
+              "100%": { opacity: 0.45, transform: "translateY(4px)" },
+            },
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.5} sx={{ mb: 0.65 }}>
+              <Typography variant="caption" fontWeight={900} color="#006E43">
+                실제 첨부 이미지 미리보기 (자동 선택 3장)
+              </Typography>
+              <Chip
+                size="small"
+                label="최대 10장"
+                sx={{ height: 18, fontSize: 9.5, fontWeight: 850, bgcolor: "#ECFDF5", color: "#006E43" }}
+              />
+            </Stack>
+            <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 0.65 }}>
+              {DEMO_GIFT_ITEMS.map((item) => (
+                <Box
+                  key={item.id}
+                  sx={{
+                    p: 0.55,
+                    borderRadius: "9px",
+                    bgcolor: "#FFFFFF",
+                    border: "1.5px solid #03C75A",
+                    textAlign: "center",
+                    position: "relative",
+                    animation: "giftAttachPulse 4.6s ease-in-out infinite",
+                    animationDelay: item.animDelay,
+                    ...REDUCED_MOTION_SX,
+                  }}
+                >
+                  <Box
+                    component="span"
+                    sx={{
+                      position: "absolute",
+                      top: 4,
+                      right: 4,
+                      width: 15,
+                      height: 15,
+                      borderRadius: "50%",
+                      bgcolor: "#03C75A",
+                      color: "#FFFFFF",
+                      fontSize: 9,
+                      fontWeight: 900,
+                      display: "grid",
+                      placeItems: "center",
+                    }}
+                  >
+                    {item.id}
+                  </Box>
+                  <Box sx={{ display: "flex", justifyContent: "center" }}>
+                    <GiftPhotoIllustration kind={item.kind} compact />
+                  </Box>
+                  <Typography
+                    variant="caption"
+                    sx={{ display: "block", fontSize: 9.8, fontWeight: 850, color: "#0F172A", mt: 0.25, wordBreak: "keep-all" }}
+                  >
+                    {item.title}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+
+          <Stack alignItems="center" spacing={0.35} sx={{ justifySelf: "center" }}>
+            <ArrowForwardRoundedIcon
+              sx={{ fontSize: 20, color: "#03C75A", transform: { xs: "rotate(90deg)", sm: "none" } }}
+            />
+            <Chip
+              size="small"
+              label="사진 3장+문구 전달"
+              sx={{ height: 19, fontSize: 9.5, fontWeight: 850, bgcolor: "#FEF9C3", color: "#854D0E", border: "1px solid #FDE047" }}
+            />
+          </Stack>
+
+          <Paper
+            variant="outlined"
+            sx={{
+              p: 1,
+              borderRadius: "11px",
+              bgcolor: "#BACEE0",
+              borderColor: "#94A3B8",
+              animation: "kakaoAlbumPop 4.6s ease-in-out infinite",
+              ...REDUCED_MOTION_SX,
+            }}
+          >
+            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.6 }}>
+              <Typography variant="caption" sx={{ fontSize: 10, fontWeight: 900, color: "#1E293B" }}>
+                카카오톡 발송 화면 예시
+              </Typography>
+              <Chip
+                size="small"
+                label="사진 3장 첨부됨"
+                sx={{ height: 18, fontSize: 9.5, fontWeight: 850, bgcolor: "#FFFFFF", color: "#0F172A" }}
+              />
+            </Stack>
+            <Stack spacing={0.55} alignItems="flex-end">
+              <Box
+                sx={{
+                  p: 0.55,
+                  borderRadius: "9px",
+                  bgcolor: "#FFFFFF",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  gap: 0.4,
+                  width: "100%",
+                  boxShadow: "0 1px 3px rgba(15, 23, 42, 0.12)",
+                }}
+              >
+                {DEMO_GIFT_ITEMS.map((item) => (
+                  <Box key={item.id} sx={{ display: "flex", justifyContent: "center", bgcolor: "#F8FAFC", borderRadius: "6px", p: 0.2 }}>
+                    <GiftPhotoIllustration kind={item.kind} compact />
+                  </Box>
+                ))}
+              </Box>
+              <Box
+                sx={{
+                  p: 0.75,
+                  borderRadius: "9px",
+                  bgcolor: "#FEE500",
+                  color: "#1E293B",
+                  width: "100%",
+                  boxShadow: "0 1px 3px rgba(15, 23, 42, 0.12)",
+                }}
+              >
+                <Typography variant="caption" sx={{ display: "block", fontSize: 10.5, fontWeight: 800, lineHeight: 1.45, wordBreak: "keep-all" }}>
+                  방송에서 보신 사은품 리스트입니다. 사진에서 하나를 골라주시면 접수도와드리겠습니다.
+                </Typography>
+              </Box>
+            </Stack>
+          </Paper>
+        </Box>
+      </Stack>
+    </CutoutFrame>
+  );
+}
+
+function GiftTalkEntryCutout() {
+  return (
+    <CutoutFrame location="고객관리 > 내 고객 · 고객 상세" tag="1단계 · [사은품톡] 버튼 위치 안내" accent="#B45309">
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "190px 1fr" },
+          gap: 1.25,
+          alignItems: "stretch",
+        }}
+      >
+        <SidebarCutout
+          items={[
+            { label: "보고서 만들기" },
+            { label: "고객관리" },
+            { label: "내 고객", sub: true, active: true },
+            { label: "내 계약", sub: true },
+            { label: "보조개톡 다운로드" },
+          ]}
+        />
+        <Stack spacing={0.95} sx={{ minWidth: 0 }}>
+          <Paper variant="outlined" sx={{ p: 1, borderRadius: "10px", bgcolor: "#F8FAFC" }}>
+            <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.5} sx={{ mb: 0.65 }}>
+              <Typography variant="caption" fontWeight={850} color="#0F172A">
+                1) 내 고객 목록 행/카드 빠른 버튼
+              </Typography>
+              <Typography variant="caption" sx={{ fontSize: 10.5, color: "#64748B", fontWeight: 700 }}>
+                홍길동 · 현대홈쇼핑
+              </Typography>
+            </Stack>
+            <Stack direction="row" flexWrap="wrap" gap={0.65} alignItems="center">
+              <SpotlightButton icon={<ChatBubbleOutlineRoundedIcon sx={{ fontSize: 12 }} />} label="부재카톡" tone="muted" active={false} />
+              <SpotlightButton
+                icon={<TalkMessageCircleIcon size={13} color="#854D0E" />}
+                label="사은품톡"
+                badge="클릭"
+                tone="emerald"
+              />
+              <SpotlightButton label="약속" tone="muted" active={false} />
+              <SpotlightButton label="상담" tone="muted" active={false} />
+              <SpotlightButton label="설계 의뢰" tone="muted" active={false} />
+            </Stack>
+          </Paper>
+
+          <Paper variant="outlined" sx={{ p: 1, borderRadius: "10px", bgcolor: "#F8FAFC" }}>
+            <Typography variant="caption" sx={{ display: "block", fontWeight: 850, color: "#0F172A", mb: 0.65 }}>
+              2) 고객 상세 슬라이드 &amp; 전체 고객 상세 상단 액션 바
+            </Typography>
+            <Stack direction="row" flexWrap="wrap" gap={0.65} alignItems="center">
+              <SpotlightButton label="제안서 만들기" tone="muted" active={false} />
+              <SpotlightButton label="보조개톡 발송" tone="muted" active={false} />
+              <SpotlightButton
+                icon={<TalkMessageCircleIcon size={13} color="#006E43" />}
+                label="사은품톡"
+                badge="클릭"
+                tone="emerald"
+              />
+              <SpotlightButton label="방문 길찾기" tone="muted" active={false} />
+            </Stack>
+          </Paper>
+        </Stack>
+      </Box>
+    </CutoutFrame>
+  );
+}
+
+function GiftTalkSelectCutout() {
+  return (
+    <CutoutFrame location="사은품톡 미리보기 > 1. 사은품 사진 선택" tag="2단계 · 방송 사은품 자동 필터링·사진 선택 화면" accent="#03C75A">
+      <Paper
+        variant="outlined"
+        sx={{
+          borderRadius: "12px",
+          overflow: "hidden",
+          borderColor: "#CBD5E1",
+          bgcolor: "#F8FAFC",
+          "@keyframes giftCardSelect1": {
+            "0%, 10%": { borderColor: "#CBD5E1", bgcolor: "#FFFFFF", boxShadow: "none" },
+            "20%, 88%": { borderColor: "#03C75A", bgcolor: "#ECFDF5", boxShadow: "0 4px 12px rgba(3, 199, 90, 0.22)" },
+            "100%": { borderColor: "#CBD5E1", bgcolor: "#FFFFFF", boxShadow: "none" },
+          },
+          "@keyframes giftCardSelect2": {
+            "0%, 24%": { borderColor: "#CBD5E1", bgcolor: "#FFFFFF", boxShadow: "none" },
+            "36%, 88%": { borderColor: "#03C75A", bgcolor: "#ECFDF5", boxShadow: "0 4px 12px rgba(3, 199, 90, 0.22)" },
+            "100%": { borderColor: "#CBD5E1", bgcolor: "#FFFFFF", boxShadow: "none" },
+          },
+          "@keyframes giftCardSelect3": {
+            "0%, 38%": { borderColor: "#CBD5E1", bgcolor: "#FFFFFF", boxShadow: "none" },
+            "50%, 88%": { borderColor: "#03C75A", bgcolor: "#ECFDF5", boxShadow: "0 4px 12px rgba(3, 199, 90, 0.22)" },
+            "100%": { borderColor: "#CBD5E1", bgcolor: "#FFFFFF", boxShadow: "none" },
+          },
+        }}
+      >
+        <Box
+          sx={{
+            px: 1.5,
+            py: 1,
+            bgcolor: "#121314",
+            color: "#FFFFFF",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 0.75,
+          }}
+        >
+          <Stack direction="row" alignItems="center" spacing={0.9}>
+            <Box
+              sx={{
+                width: 24,
+                height: 24,
+                borderRadius: "7px",
+                bgcolor: "#FEE500",
+                display: "grid",
+                placeItems: "center",
+                flexShrink: 0,
+              }}
+            >
+              <TalkMessageCircleIcon size={15} color="#191919" />
+            </Box>
+            <Typography variant="caption" sx={{ fontWeight: 900, color: "#FFFFFF", fontSize: 12 }}>
+              사은품톡 미리보기 · 홍길동 (홍길동 현대홈쇼핑 75 서울)
+            </Typography>
+          </Stack>
+          <Chip size="small" label="PC 보조개톡 연동" sx={{ height: 20, fontSize: 10, fontWeight: 850, bgcolor: "#FEE500", color: "#191919" }} />
+        </Box>
+
+        <Stack spacing={1} sx={{ p: { xs: 1, sm: 1.25 } }}>
+          <Box
+            sx={{
+              p: 0.9,
+              borderRadius: "10px",
+              bgcolor: "#FFFFFF",
+              border: "1px solid #E2E8F0",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 0.75,
+            }}
+          >
+            <Stack direction="row" flexWrap="wrap" gap={0.6} alignItems="center">
+              <Chip size="small" label="유입처 · 현대홈쇼핑" color="success" sx={{ height: 21, fontSize: 10.5, fontWeight: 850 }} />
+              <Chip size="small" label="캠페인 · 현대홈쇼핑 라이브" color="primary" variant="outlined" sx={{ height: 21, fontSize: 10.5, fontWeight: 800 }} />
+            </Stack>
+            <SpotlightButton icon={<SyncRoundedIcon sx={{ fontSize: 13 }} />} label="게시판 최신화" tone="blue" />
+          </Box>
+
+          <Box sx={{ p: 1, borderRadius: "10px", bgcolor: "#FFFFFF", border: "1px solid #E2E8F0" }}>
+            <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.6} sx={{ mb: 0.75 }}>
+              <Typography variant="caption" fontWeight={900} color="#0F172A">
+                1. 사은품 사진 선택 (3/10장 자동 선택됨)
+              </Typography>
+              <Stack direction="row" spacing={0.5} flexWrap="wrap">
+                <Chip size="small" label="캠페인 다시 조회" variant="outlined" sx={{ height: 20, fontSize: 10, fontWeight: 750 }} />
+                <Chip size="small" label="선택 비우기" sx={{ height: 20, fontSize: 10, fontWeight: 750, bgcolor: "#F1F5F9" }} />
+              </Stack>
+            </Stack>
+
+            <Stack direction="row" flexWrap="wrap" gap={0.55} alignItems="center" sx={{ mb: 0.9 }}>
+              <Typography variant="caption" fontWeight={800} color="text.secondary" sx={{ fontSize: 10.5 }}>
+                방송 제공 사은품:
+              </Typography>
+              {DEMO_GIFT_ITEMS.map((item) => (
+                <Chip key={item.id} size="small" label={item.title} color="success" sx={{ height: 20, fontSize: 10, fontWeight: 800 }} />
+              ))}
+            </Stack>
+
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" },
+                gap: 0.85,
+              }}
+            >
+              {DEMO_GIFT_ITEMS.map((item) => (
+                <Paper
+                  key={item.id}
+                  variant="outlined"
+                  sx={{
+                    borderRadius: "10px",
+                    overflow: "hidden",
+                    borderWidth: 2,
+                    animation: `${item.rowAnim} 4.8s ease-in-out infinite`,
+                    ...REDUCED_MOTION_SX,
+                  }}
+                >
+                  <Box
+                    sx={{
+                      position: "relative",
+                      py: 1.1,
+                      bgcolor: "#F8FAFC",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Chip
+                      size="small"
+                      label="방송 사은품"
+                      sx={{
+                        position: "absolute",
+                        top: 6,
+                        left: 6,
+                        height: 18,
+                        fontSize: 9.5,
+                        fontWeight: 900,
+                        bgcolor: "#6B38FB",
+                        color: "#FFFFFF",
+                      }}
+                    />
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        top: 6,
+                        right: 6,
+                        px: 0.65,
+                        py: 0.15,
+                        borderRadius: "99px",
+                        bgcolor: "#03C75A",
+                        color: "#FFFFFF",
+                        fontSize: 10,
+                        fontWeight: 900,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.25,
+                      }}
+                    >
+                      <CheckCircleRoundedIcon sx={{ fontSize: 11 }} />
+                      {item.id}
+                    </Box>
+                    <GiftPhotoIllustration kind={item.kind} />
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        bottom: 5,
+                        right: 6,
+                        px: 0.55,
+                        py: 0.15,
+                        borderRadius: "6px",
+                        bgcolor: "rgba(18, 19, 20, 0.72)",
+                        color: "#FFFFFF",
+                        fontSize: 9.5,
+                        fontWeight: 800,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.25,
+                      }}
+                    >
+                      <ZoomInRoundedIcon sx={{ fontSize: 11 }} />
+                      크게 보기
+                    </Box>
+                  </Box>
+                  <Box sx={{ px: 0.9, py: 0.7, borderTop: "1px solid #E2E8F0" }}>
+                    <Typography variant="caption" sx={{ fontWeight: 850, color: "#0F172A", fontSize: 11.5 }}>
+                      {item.title}
+                    </Typography>
+                  </Box>
+                </Paper>
+              ))}
+            </Box>
+
+            <Box sx={{ mt: 0.85, display: "flex", justifyContent: "flex-end" }}>
+              <Chip
+                size="small"
+                label="전체 사은품 목록에서 직접 선택 (전체 보기 전환)"
+                sx={{ height: 22, fontSize: 10.5, fontWeight: 800, bgcolor: "#F1F5F9", color: "#334155" }}
+              />
+            </Box>
+          </Box>
+        </Stack>
+      </Paper>
+    </CutoutFrame>
+  );
+}
+
+function GiftTalkHandoffCutout() {
+  return (
+    <CutoutFrame location="2. 발송 문구 확인 · 수정 → PC 보조개톡" tag="3단계 · 실제 사진 3장 첨부 & 카톡 발송 시뮬레이션" accent="#6B38FB">
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "1fr auto 1.12fr" },
+          gap: 1.1,
+          alignItems: "center",
+          "@keyframes handoffCtaPulse": {
+            "0%, 100%": { boxShadow: "none", transform: "scale(1)" },
+            "25%, 55%": { boxShadow: "0 0 0 4px rgba(250, 204, 21, 0.45)", transform: "scale(1.01)" },
+          },
+          "@keyframes arrowFlowPulse": {
+            "0%, 20%": { opacity: 0.45 },
+            "45%, 80%": { opacity: 1 },
+            "100%": { opacity: 0.45 },
+          },
+          "@keyframes giftBubbleReveal": {
+            "0%, 32%": { opacity: 0.4, transform: "translateY(4px)" },
+            "52%, 92%": { opacity: 1, transform: "translateY(0)" },
+            "100%": { opacity: 0.4, transform: "translateY(4px)" },
+          },
+        }}
+      >
+        {/* Left: Message & CTA */}
+        <Paper variant="outlined" sx={{ p: 1.15, borderRadius: "12px", bgcolor: "#FFFFFF" }}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.5} sx={{ mb: 0.7 }}>
+            <Typography variant="caption" fontWeight={900} color="#0F172A">
+              2. 발송 문구 확인 · 수정
+            </Typography>
+            <Chip
+              size="small"
+              icon={<RestartAltRoundedIcon sx={{ fontSize: "13px !important" }} />}
+              label="기본 문구 복원"
+              sx={{ height: 20, fontSize: 10, fontWeight: 800, bgcolor: "#EFF6FF", color: "#1D4ED8" }}
+            />
+          </Stack>
+
+          <Box
+            sx={{
+              p: 0.9,
+              borderRadius: "9px",
+              bgcolor: "#F8FAFC",
+              border: "1px solid #CBD5E1",
+              fontSize: 11,
+              lineHeight: 1.55,
+              color: "#1E293B",
+              wordBreak: "keep-all",
+            }}
+          >
+            방송에서 보신 사은품 리스트입니다. 보내드린 사진에서 하나를 골라주시면 접수도와드리겠습니다.
+            <br />
+            접수 후 실제 배송은 최대 4주정도 소요될 수도 있으니, 이점 양해바랍니다.
+          </Box>
+
+          <Stack direction="row" alignItems="center" spacing={0.55} sx={{ mt: 0.75, mb: 0.9 }}>
+            <CheckCircleRoundedIcon sx={{ fontSize: 15, color: "#2563EB" }} />
+            <Typography variant="caption" fontWeight={800} color="#334155" sx={{ fontSize: 11 }}>
+              전달 시 고객 상담 이력에도 함께 기록
+            </Typography>
+          </Stack>
+
+          <Box
+            sx={{
+              px: 1.2,
+              py: 0.75,
+              borderRadius: "9px",
+              bgcolor: "#FEE500",
+              border: "1.5px solid #EAB308",
+              color: "#191919",
+              fontSize: 11.5,
+              fontWeight: 900,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 0.55,
+              animation: "handoffCtaPulse 4.8s ease-in-out infinite",
+              ...REDUCED_MOTION_SX,
+            }}
+          >
+            <TalkMessageCircleIcon size={15} color="#191919" />
+            <span>보조개톡으로 자동 입력 (사진 3장)</span>
+          </Box>
+        </Paper>
+
+        {/* Center Transfer Arrow */}
+        <Stack
+          alignItems="center"
+          spacing={0.35}
+          sx={{
+            justifySelf: "center",
+            animation: "arrowFlowPulse 4.8s ease-in-out infinite",
+            ...REDUCED_MOTION_SX,
+          }}
+        >
+          <ArrowForwardRoundedIcon
+            sx={{ fontSize: 22, color: "#6B38FB", transform: { xs: "rotate(90deg)", md: "none" } }}
+          />
+          <Chip
+            size="small"
+            label="사진+문구 첨부"
+            sx={{ height: 19, fontSize: 9.5, fontWeight: 850, bgcolor: "#F5F3FF", color: "#5B21B6" }}
+          />
+        </Stack>
+
+        {/* Right: PC BojogaeTalk -> KakaoTalk Attachment Preview */}
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 1.15,
+            borderRadius: "12px",
+            bgcolor: "#F8FAFC",
+            borderColor: "#CBD5E1",
+            animation: "giftBubbleReveal 4.8s ease-in-out infinite",
+            ...REDUCED_MOTION_SX,
+          }}
+        >
+          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.5} sx={{ mb: 0.65 }}>
+            <Typography variant="caption" fontWeight={900} color="#0F172A">
+              PC 보조개톡 → 카카오톡 자동 발송 화면
+            </Typography>
+            <Chip size="small" label="Windows 보조개톡" sx={{ height: 19, fontSize: 9.5, fontWeight: 850, bgcolor: "#1E293B", color: "#FFFFFF" }} />
+          </Stack>
+
+          <Stack direction="row" flexWrap="wrap" gap={0.45} sx={{ mb: 0.7 }}>
+            <Chip size="small" label="수신자: 홍길동 현대홈쇼핑 75 서울" sx={{ height: 20, fontSize: 10, fontWeight: 800, bgcolor: "#FEFCE8", color: "#854D0E", border: "1px solid #FDE047" }} />
+          </Stack>
+
+          <Stack direction="row" flexWrap="wrap" gap={0.45} sx={{ mb: 0.75 }}>
+            {DEMO_GIFT_ITEMS.map((item) => (
+              <Chip
+                key={item.id}
+                size="small"
+                icon={<CheckCircleRoundedIcon sx={{ fontSize: "12px !important", color: "#006E43 !important" }} />}
+                label={item.filename}
+                sx={{ height: 20, fontSize: 10, fontWeight: 800, bgcolor: "#ECFDF5", color: "#006E43" }}
+              />
+            ))}
+          </Stack>
+
+          <Box sx={{ p: 0.95, borderRadius: "10px", bgcolor: "#BACEE0", border: "1px solid #94A3B8" }}>
+            <Stack spacing={0.55} alignItems="flex-end">
+              <Box
+                sx={{
+                  p: 0.6,
+                  borderRadius: "9px",
+                  bgcolor: "#FFFFFF",
+                  width: "100%",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                  gap: 0.45,
+                }}
+              >
+                {DEMO_GIFT_ITEMS.map((item) => (
+                  <Box key={item.id} sx={{ textAlign: "center", bgcolor: "#F8FAFC", borderRadius: "7px", p: 0.35 }}>
+                    <Box sx={{ display: "flex", justifyContent: "center" }}>
+                      <GiftPhotoIllustration kind={item.kind} compact />
+                    </Box>
+                    <Typography variant="caption" sx={{ display: "block", fontSize: 9, fontWeight: 800, color: "#334155", mt: 0.15 }}>
+                      {item.title}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+              <Box sx={{ p: 0.8, borderRadius: "9px", bgcolor: "#FEE500", color: "#191919", width: "100%" }}>
+                <Typography variant="caption" sx={{ display: "block", fontSize: 10.5, fontWeight: 800, lineHeight: 1.45, wordBreak: "keep-all" }}>
+                  방송에서 보신 사은품 리스트입니다. 보내드린 사진에서 하나를 골라주시면 접수도와드리겠습니다.
+                </Typography>
+              </Box>
+            </Stack>
+          </Box>
+        </Paper>
+      </Box>
+    </CutoutFrame>
+  );
+}
+
 export default function PlanHNoticeVisual({ demoKey, highlight }) {
   const resolvedHighlight = highlight || PLANH_DEMO_HIGHLIGHTS[demoKey];
   return (
@@ -886,6 +1652,10 @@ export default function PlanHNoticeVisual({ demoKey, highlight }) {
       {demoKey === "planh-step3-google-contacts" && <Step3GoogleContactsCutout />}
       {demoKey === "planh-step4-proposal-contract" && <Step4ProposalContractCutout />}
       {demoKey === "planh-step5-kakao-send" && <Step5KakaoSendCutout />}
+      {demoKey === "planh-gift-talk-overview" && <GiftTalkOverviewDiagram />}
+      {demoKey === "planh-gift-talk-entry" && <GiftTalkEntryCutout />}
+      {demoKey === "planh-gift-talk-select" && <GiftTalkSelectCutout />}
+      {demoKey === "planh-gift-talk-handoff" && <GiftTalkHandoffCutout />}
       {!PLANH_DEMO_HIGHLIGHTS[demoKey] && resolvedHighlight && (
         <Typography variant="caption" color="text.secondary">{resolvedHighlight}</Typography>
       )}
