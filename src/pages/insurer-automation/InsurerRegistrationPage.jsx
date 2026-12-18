@@ -494,6 +494,15 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     password: "",
     extra_fields: {},
   });
+  const [agentSignature, setAgentSignature] = useState({
+    has_signature: false,
+    signature_data_url: null,
+    updated_at: null,
+    schema_ready: true,
+  });
+  const [agentSigDraft, setAgentSigDraft] = useState("");
+  const [editingAgentSig, setEditingAgentSig] = useState(false);
+  const [agentSigBusy, setAgentSigBusy] = useState(false);
 
   const notify = useCallback((severity, message) => {
     setToast({ open: true, severity, message });
@@ -566,14 +575,18 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     const hasCoreCache = Boolean(cache.insurers && cache.accounts);
     if (!silent && !hasCoreCache) setLoading(true);
     try {
-      const [catalogRes, accountsRes] = await Promise.all([
+      const [catalogRes, accountsRes, agentSigRes] = await Promise.all([
         !force && cache.insurers ? Promise.resolve(cache.insurers) : insurerAutomationApi.listInsurers(),
         insurerAutomationApi.listAccounts(),
+        insurerAutomationApi.getAgentSignature().catch(() => null),
       ]);
       cache.insurers = catalogRes;
       cache.accounts = accountsRes;
       setInsurers(catalogRes);
       setAccounts(accountsRes);
+      if (agentSigRes) {
+        setAgentSignature(agentSigRes);
+      }
       setSchemaNotice("");
     } catch (error) {
       const msg = extractAutomationError(error);
@@ -1134,6 +1147,19 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       navigate("/insurer-registration/accounts");
       return;
     }
+    if (
+      selectedInsurers.includes("SAMSUNG_LIFE") &&
+      requireFaxConsent &&
+      agentSignature.schema_ready !== false &&
+      !agentSignature.has_signature
+    ) {
+      notify(
+        "warning",
+        "삼성생명 동의서 발송을 위해 [보험사 계정 등록] 탭에서 설계사 자필 서명을 먼저 등록해 주세요."
+      );
+      navigate("/insurer-registration/accounts");
+      return;
+    }
 
     for (const code of selectedInsurers) {
       const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
@@ -1209,6 +1235,45 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       setBusy(false);
     }
   };
+
+  async function handleSaveAgentSignature() {
+    if (!agentSigDraft) {
+      notify("warning", "설계사 자필 서명을 입력하거나 이미지를 업로드해 주세요.");
+      return;
+    }
+    setAgentSigBusy(true);
+    try {
+      const saved = await insurerAutomationApi.saveAgentSignature(agentSigDraft);
+      setAgentSignature(saved);
+      setAgentSigDraft("");
+      setEditingAgentSig(false);
+      notify("success", "설계사 자필 서명을 암호화하여 저장했습니다.");
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setAgentSigBusy(false);
+    }
+  }
+
+  async function handleDeleteAgentSignature() {
+    setAgentSigBusy(true);
+    try {
+      await insurerAutomationApi.deleteAgentSignature();
+      setAgentSignature({
+        has_signature: false,
+        signature_data_url: null,
+        updated_at: null,
+        schema_ready: true,
+      });
+      setAgentSigDraft("");
+      setEditingAgentSig(false);
+      notify("info", "등록된 설계사 자필 서명을 삭제했습니다.");
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setAgentSigBusy(false);
+    }
+  }
 
   async function openFaxReceipt(job) {
     setBusy(true);
@@ -2520,6 +2585,30 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                     </Alert>
                   )}
 
+                  {selectedInsurers.includes("SAMSUNG_LIFE") &&
+                    requireFaxConsent &&
+                    !agentSignature.has_signature && (
+                      <Alert
+                        severity="warning"
+                        sx={{ mb: 2 }}
+                        action={
+                          <Button
+                            size="small"
+                            color="warning"
+                            variant="contained"
+                            onClick={() => navigate("/insurer-registration/accounts")}
+                            sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                          >
+                            설계사 서명 등록하기
+                          </Button>
+                        }
+                      >
+                        삼성생명 동의서 하단 <strong>&apos;요청 컨설턴트 (서명)&apos;</strong> 칸에 들어갈{" "}
+                        <strong>설계사 자필 서명</strong>이 아직 등록되지 않았습니다. [보험사 계정 등록] 탭에서
+                        1회만 등록해 두면 자동으로 함께 발송됩니다.
+                      </Alert>
+                    )}
+
                   {selectedInsurers.includes("KB_INSURE") && (
                     <Paper
                       variant="outlined"
@@ -3329,6 +3418,130 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
               >
                 <strong>계정 보안 및 잠금 방지 안내:</strong> 모든 포털 비밀번호와 생년월일은 Fernet 대칭 암호화 후 DB에 저장되며, Windows 워커 실행 직전에만 복호화됩니다. <strong>KB손해보험 등은 1차 로그인 5회 연속 실패 시 계정이 잠기므로</strong> 실패 시 자동 재시도를 수행하지 않습니다.
               </Alert>
+
+              <Paper variant="outlined" sx={{ p: { xs: 1.75, sm: 2.25 }, borderRadius: 2.5 }}>
+                <Stack spacing={1.5}>
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    justifyContent="space-between"
+                    alignItems={{ xs: "flex-start", sm: "center" }}
+                    spacing={1}
+                  >
+                    <Box>
+                      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Typography variant="subtitle1" fontWeight={800}>
+                          설계사 자필 서명 등록 (동의서 요청 컨설턴트 서명)
+                        </Typography>
+                        <Chip
+                          size="small"
+                          color={agentSignature.has_signature ? "success" : "warning"}
+                          label={agentSignature.has_signature ? "등록 완료" : "미등록 · 삼성생명 필수"}
+                        />
+                        {agentSignature.has_signature && agentSignature.updated_at && (
+                          <Typography variant="caption" color="text.secondary">
+                            저장일 {formatDateTime(agentSignature.updated_at)}
+                          </Typography>
+                        )}
+                      </Stack>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.35 }}>
+                        삼성생명 등 설계사 서명란이 있는 가입설계동의서 팩스 발송 시 자동으로 함께 날인됩니다. (Fernet 암호화 보관)
+                      </Typography>
+                    </Box>
+                    {agentSignature.has_signature && !editingAgentSig && (
+                      <Stack direction="row" spacing={1} flexShrink={0}>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={<EditOutlinedIcon />}
+                          disabled={agentSigBusy}
+                          onClick={() => {
+                            setAgentSigDraft("");
+                            setEditingAgentSig(true);
+                          }}
+                        >
+                          서명 변경
+                        </Button>
+                        <Button
+                          size="small"
+                          color="error"
+                          variant="outlined"
+                          startIcon={<DeleteOutlineIcon />}
+                          disabled={agentSigBusy}
+                          onClick={handleDeleteAgentSignature}
+                        >
+                          서명 삭제
+                        </Button>
+                      </Stack>
+                    )}
+                  </Stack>
+
+                  {agentSignature.schema_ready === false ? (
+                    <Alert severity="info" variant="outlined">
+                      설계사 자필 서명 DB 스키마(<code>147_insurer_agent_signatures.sql</code>) 적용 후 등록할 수 있습니다.
+                    </Alert>
+                  ) : agentSignature.has_signature && !editingAgentSig ? (
+                    <Box
+                      sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        p: 1.5,
+                        border: "1px solid",
+                        borderColor: "divider",
+                        borderRadius: 2,
+                        bgcolor: "#fff",
+                        maxWidth: 320,
+                        minHeight: 88,
+                      }}
+                    >
+                      {agentSignature.signature_data_url ? (
+                        <Box
+                          component="img"
+                          src={agentSignature.signature_data_url}
+                          alt="등록된 설계사 자필 서명"
+                          sx={{ maxWidth: "100%", maxHeight: 76, objectFit: "contain" }}
+                        />
+                      ) : (
+                        <Typography variant="caption" color="text.secondary">
+                          설계사 자필 서명이 등록되어 있습니다.
+                        </Typography>
+                      )}
+                    </Box>
+                  ) : (
+                    <Stack spacing={1.25}>
+                      <SignaturePad
+                        label="설계사 자필 서명"
+                        value={agentSigDraft}
+                        onChange={setAgentSigDraft}
+                        disabled={agentSigBusy}
+                      />
+                      <Stack direction="row" spacing={1}>
+                        <Button
+                          variant="contained"
+                          size="small"
+                          disabled={!agentSigDraft || agentSigBusy}
+                          onClick={handleSaveAgentSignature}
+                        >
+                          {agentSigBusy ? "저장 중..." : "설계사 서명 저장"}
+                        </Button>
+                        {editingAgentSig && (
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            disabled={agentSigBusy}
+                            onClick={() => {
+                              setEditingAgentSig(false);
+                              setAgentSigDraft("");
+                            }}
+                          >
+                            취소
+                          </Button>
+                        )}
+                      </Stack>
+                    </Stack>
+                  )}
+                </Stack>
+              </Paper>
 
               <Paper variant="outlined" sx={{ px: { xs: 0.5, sm: 2 }, borderRadius: 2.5 }}>
                 <Tabs

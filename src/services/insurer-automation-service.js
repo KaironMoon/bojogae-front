@@ -392,6 +392,16 @@ export const insurerAutomationApi = {
     api.put(`/api/v1/insurer-automation/accounts/${insurerCode}`, body).then((r) => r.data),
   deleteAccount: (insurerCode) =>
     api.delete(`/api/v1/insurer-automation/accounts/${insurerCode}`),
+  getAgentSignature: () =>
+    api.get("/api/v1/insurer-automation/agent-signature").then((r) => r.data),
+  saveAgentSignature: (signatureDataUrl) =>
+    api
+      .put("/api/v1/insurer-automation/agent-signature", {
+        signature_data_url: signatureDataUrl,
+      })
+      .then((r) => r.data),
+  deleteAgentSignature: () =>
+    api.delete("/api/v1/insurer-automation/agent-signature"),
   listJobs: (params = {}) =>
     api.get("/api/v1/insurer-automation/jobs", params).then((r) => r.data.items || []),
   listPendingOtps: () =>
