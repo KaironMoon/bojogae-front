@@ -7,6 +7,8 @@ import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
@@ -14,6 +16,7 @@ import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsAc
 import NotificationsOffOutlinedIcon from "@mui/icons-material/NotificationsOffOutlined";
 import PeopleOutlineIcon from "@mui/icons-material/PeopleOutline";
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
+import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
@@ -565,7 +568,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     const cache = getAutomationCacheForUser(userId);
     if (!silent && !cache.jobs) setJobsLoading(true);
     try {
-      const jobsRes = await insurerAutomationApi.listJobs({ limit: 50 });
+      const jobsRes = await insurerAutomationApi.listJobs({ limit: 100 });
       cache.jobs = jobsRes;
       setJobs(jobsRes);
     } catch (error) {
@@ -3108,6 +3111,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 size="small"
                                 color="primary"
                                 variant="outlined"
+                                startIcon={<PictureAsPdfOutlinedIcon />}
                                 aria-busy={busy} disabled={busy}
                                 onClick={() =>
                                   navigate(`/crm/documents?docId=${job.coverage_analysis_document_id}`)
@@ -3123,7 +3127,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               <Button
                                 size="small"
                                 color="primary"
-                                variant="outlined"
+                                variant="contained"
+                                startIcon={
+                                  activeCoverageParentIds.has(job.job_id) ? (
+                                    <CircularProgress size={14} color="inherit" />
+                                  ) : (
+                                    <DownloadOutlinedIcon />
+                                  )
+                                }
                                 aria-busy={busy}
                                 disabled={busy || activeCoverageParentIds.has(job.job_id)}
                                 onClick={() => handleRetryCoverage(job)}
@@ -3140,6 +3151,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                   size="small"
                                   color="info"
                                   variant="outlined"
+                                  startIcon={<DescriptionOutlinedIcon />}
                                   aria-busy={busy}
                                   disabled={busy}
                                   onClick={() =>
@@ -3158,6 +3170,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                   size="small"
                                   color="secondary"
                                   variant="outlined"
+                                  startIcon={
+                                    activeClaimHistoryParentIds.has(job.job_id) ? (
+                                      <CircularProgress size={14} color="inherit" />
+                                    ) : (
+                                      <DownloadOutlinedIcon />
+                                    )
+                                  }
                                   aria-busy={busy}
                                   disabled={busy || activeClaimHistoryParentIds.has(job.job_id)}
                                   onClick={() => handleRetryClaimHistory(job)}
