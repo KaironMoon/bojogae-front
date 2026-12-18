@@ -15,6 +15,7 @@ import { useCustomerSelection } from "./use-customer-selection";
 import useMediaQuery from "@mui/material/useMediaQuery";
 /* eslint-disable react/prop-types */
 import { CustomerDesignDrawer, CustomerConsultationTimeline, CustomerContractPreview, PlanHgaConsultationSyncBadge } from "./CrmCustomerDesign";
+import PlanHgaGiftTalkDialog from "./PlanHgaGiftTalkDialog";
 import { UNSET_CATEGORY_TOKEN, categoryTone, mergeCategoryOptions } from "./customer-category-utils";
 import {
   DesignRequestDialog,
@@ -202,6 +203,7 @@ export function CustomersPage() {
   const [planhgaStatus, setPlanHgaStatus] = useState(null);
   const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
   const [planhgaImportOpen, setPlanHgaImportOpen] = useState(false);
+  const [giftTalkCustomer, setGiftTalkCustomer] = useState(null);
   const [quickAction, setQuickAction] = useState(null);
   const [quickPlanHgaPush, setQuickPlanHgaPush] = useState(null);
   const [privacyStatus, setPrivacyStatus] = useState(null);
@@ -553,6 +555,10 @@ export function CustomersPage() {
       handleAbsenceTalk(customer);
       return;
     }
+    if (type === "gift_talk") {
+      setGiftTalkCustomer(customer);
+      return;
+    }
     setQuickAction({ type, customer });
   }
   function selectCustomers(ids) {
@@ -833,6 +839,7 @@ export function CustomersPage() {
             categoryUpdatingIds={categoryUpdatingIds}
             absenceSendingIds={absenceSendingIds}
             canInsurerRegister={canUseInsurerAutomation}
+            canUsePlanHga={canUsePlanHga}
             onDetails={setDetail}
             onQuickAction={handleQuickAction}
           />
@@ -971,6 +978,19 @@ export function CustomersPage() {
           customer={quickAction.customer}
           onClose={() => setQuickAction(null)}
           onSaved={() => resource.reload()}
+        />
+      )}
+      {canUsePlanHga && (
+        <PlanHgaGiftTalkDialog
+          open={Boolean(giftTalkCustomer)}
+          customer={giftTalkCustomer}
+          onClose={() => setGiftTalkCustomer(null)}
+          onOpenSetup={() => {
+            setGiftTalkCustomer(null);
+            setPlanHgaSetupOpen(true);
+          }}
+          onSent={(msg) => setActionNotice(msg)}
+          onConsultationLogged={() => resource.reload()}
         />
       )}
       {canUsePlanHga && quickPlanHgaPush && (
@@ -1270,6 +1290,8 @@ export function CustomerDetailPage() {
   const [tab, setTab] = useState(() => targetTab || "summary");
   const [editor, setEditor] = useState("");
   const [talkOpen, setTalkOpen] = useState(false);
+  const [giftTalkOpen, setGiftTalkOpen] = useState(false);
+  const [giftTalkNotice, setGiftTalkNotice] = useState("");
   const [task, setTask] = useState(null);
   const [taskActingId, setTaskActingId] = useState("");
   const [taskActionError, setTaskActionError] = useState("");
@@ -1487,6 +1509,16 @@ export function CustomerDetailPage() {
               >
                 보조개톡·문자
               </BojogaeTalkButton>
+              {canUsePlanHga && !c.archived && (
+                <Button
+                  size="small"
+                  className="customer-quick-btn--gift-talk"
+                  startIcon={<ContractDesignIcon name="image" />}
+                  onClick={() => setGiftTalkOpen(true)}
+                >
+                  사은품톡
+                </Button>
+              )}
               <Directions location={c.location} />
               <Button
                 data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다."
@@ -1527,6 +1559,11 @@ export function CustomerDetailPage() {
               </Button>
             </div>
           </section>
+          {giftTalkNotice && (
+            <Alert severity="success" onClose={() => setGiftTalkNotice("")} sx={{ mb: 2, borderRadius: "14px" }}>
+              {giftTalkNotice}
+            </Alert>
+          )}
           <Box ref={tabsAnchorRef} sx={{ scrollMarginTop: "24px" }}>
             <Tabs
               className="crm-customer-detail-tabs"
@@ -2088,6 +2125,19 @@ export function CustomerDetailPage() {
               status={planhgaStatus}
               onClose={() => setPlanHgaSetupOpen(false)}
               onStatusChange={setPlanHgaStatus}
+            />
+          )}
+          {canUsePlanHga && (
+            <PlanHgaGiftTalkDialog
+              open={giftTalkOpen}
+              customer={c}
+              onClose={() => setGiftTalkOpen(false)}
+              onOpenSetup={() => {
+                setGiftTalkOpen(false);
+                setPlanHgaSetupOpen(true);
+              }}
+              onSent={(msg) => setGiftTalkNotice(msg)}
+              onConsultationLogged={() => resource.reload()}
             />
           )}
           <CrmTalkComposeDialog

@@ -20,6 +20,7 @@ import {
 import { useAuth } from "@/auth/AuthContext";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
+import PlanHgaGiftTalkDialog from "./PlanHgaGiftTalkDialog";
 import {
   DesignRequestDialog,
   MEDICATION_OPTIONS,
@@ -142,6 +143,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [visitNotice, setVisitNotice] = useState("");
   const [confirmDeleteVisitId, setConfirmDeleteVisitId] = useState(null);
   const [talkOpen, setTalkOpen] = useState(false);
+  const [giftTalkOpen, setGiftTalkOpen] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -247,6 +249,18 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
         <Link to="/proposals"><Icon name="sparkles" /><span>AI 보고서 생성</span></Link>
         <Link to="/claims/new"><Icon name="receipt" /><span>보험금 청구서</span></Link>
         <button type="button" aria-busy={Boolean(busy)} data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다." disabled={busy || customer.archived} onClick={() => setTalkOpen(true)}><Icon name="message" /><span>보조개톡 발송</span></button>
+        {canUsePlanHga && !customer.archived && (
+          <button
+            type="button"
+            className="customer-popup-gift-launcher"
+            aria-busy={Boolean(busy)}
+            disabled={busy}
+            onClick={() => setGiftTalkOpen(true)}
+          >
+            <Icon name="image" />
+            <span>사은품톡</span>
+          </button>
+        )}
         <Directions label={<><Icon name="navigation" /><span>방문 길찾기</span></>} location={data?.location || customer.location || {}} />
         <button type="button" className="customer-popup-design-launcher" onClick={() => setDesignRequestOpen(true)}><Icon name="sparkles" /><span>설계 의뢰</span></button>
       </div>
@@ -515,5 +529,25 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       }
     }}
   />
+  {canUsePlanHga && (
+    <PlanHgaGiftTalkDialog
+      open={giftTalkOpen}
+      customer={{ ...customer, ...(data || {}) }}
+      onClose={() => setGiftTalkOpen(false)}
+      onOpenSetup={() => {
+        setGiftTalkOpen(false);
+        setPlanHgaSetupOpen(true);
+      }}
+      onSent={(msg) => setPlanHgaNotice(msg)}
+      onConsultationLogged={async () => {
+        try {
+          const refreshed = await crmGet(`/customers/${customer.id}`);
+          setHistory(refreshed.consultations || []);
+        } catch {
+          /* ignore background refresh error */
+        }
+      }}
+    />
+  )}
   </>;
 }

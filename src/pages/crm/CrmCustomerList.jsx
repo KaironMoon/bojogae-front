@@ -139,6 +139,7 @@ function CustomerListEntry({
   onCategoryChange,
   categoryUpdatingIds,
   canInsurerRegister,
+  canUsePlanHga,
 }) {
   const address = customerAddressDisplay(c);
   const prefix = residentPrefix(c.resident_number);
@@ -240,6 +241,15 @@ function CustomerListEntry({
       >
         <Icon name="message" />{absenceSendingIds?.[c.id] ? "전달 중…" : "부재카톡"}
       </Button>
+      {canUsePlanHga && (
+        <Button
+          className="customer-quick-btn customer-quick-btn--gift-talk"
+          title="현대홈쇼핑 방송 사은품 사진을 선택해 보조개톡으로 자동 입력"
+          onClick={() => onQuickAction("gift_talk", c)}
+        >
+          <Icon name="image" />사은품톡
+        </Button>
+      )}
       <Button className="customer-quick-btn customer-quick-btn--appointment" onClick={() => onQuickAction("appointment", c)}><Icon name="calendar" />약속</Button>
       <Button className={`customer-quick-btn customer-quick-btn--medical${hasMedicalInfo(c) ? " has-data" : ""}`} title={c.medical_history || "병력·복약 이력 등록"} onClick={() => onQuickAction("medical", c)}><Icon name="document" />병력</Button>
       <Button className="customer-quick-btn customer-quick-btn--consultation" onClick={() => onQuickAction("consultation", c)}><Icon name="message_plus" />상담</Button>
@@ -287,7 +297,8 @@ export default function CrmCustomerList({ cards, customers, sort = "created_desc
     stageUpdatingIds={entry.stageUpdatingIds}
     categoryOptions={entry.categoryOptions} onCategoryChange={entry.onCategoryChange}
     categoryUpdatingIds={entry.categoryUpdatingIds} selection={entry.selection}
-    canInsurerRegister={entry.canInsurerRegister} />);
+    canInsurerRegister={entry.canInsurerRegister}
+    canUsePlanHga={entry.canUsePlanHga} />);
   const dateHeaderAriaSort = sort === "updated_desc" || sort === "created_desc"
     ? "descending"
     : sort === "updated_asc" || sort === "created_asc"

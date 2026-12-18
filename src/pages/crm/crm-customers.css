@@ -2752,6 +2752,16 @@ button.crm-customer-address-status { cursor:pointer; }
   background-color: #fef08a !important;
   border-color: #eab308 !important;
 }
+.customer-quick-btn--gift-talk {
+  border-color: #c4b5fd !important;
+  background-color: #f5f3ff !important;
+  color: #5b21b6 !important;
+  font-weight: 900 !important;
+}
+.customer-quick-btn--gift-talk:hover:not(:disabled) {
+  background-color: #ede9fe !important;
+  border-color: #8b5cf6 !important;
+}
 
 /* Google Contacts Bulk Import Panel */
 .crm-google-import-options {

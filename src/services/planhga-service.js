@@ -47,6 +47,12 @@ export function planhgaError(err) {
     planhga_memo_too_short: "PlanHGA 메모는 5자 이상 입력해야 저장됩니다.",
     planhga_memo_save_failed: "PlanHGA에 상담 메모를 저장하지 못했습니다.",
     planhga_csrf_missing: "PlanHGA 보안 토큰을 확인하지 못했습니다. 다시 인증해 주세요.",
+    planhga_gift_post_not_found: "PlanHGA 게시판에서 '사은품-라이브 방송 사은품 안내' 글을 찾지 못했습니다.",
+    planhga_gift_images_empty: "PlanHGA 사은품 게시글에서 저장 가능한 이미지 첨부를 찾지 못했습니다.",
+    planhga_gift_asset_not_found: "선택한 사은품 이미지를 찾을 수 없습니다. 최신화 후 다시 시도해 주세요.",
+    planhga_gift_storage_unavailable: "사은품 이미지 저장소(MinIO)에 연결할 수 없습니다.",
+    planhga_gift_image_too_large: "사은품 이미지 용량이 20MB를 초과하여 첨부할 수 없습니다.",
+    planhga_gift_invalid_image: "지원하지 않는 이미지 형식입니다.",
   };
   return map[detail] || err?.response?.data?.message || "PlanHGA 연동 처리에 실패했습니다.";
 }
@@ -99,6 +105,96 @@ export async function fetchPlanHgaDistributedCustomers(payload = {}) {
 
 export async function importPlanHgaCustomers(items) {
   return (await apiCaller.post("/api/v1/crm/planhga/import-customers", { items }, { timeout: 90000 })).data;
+}
+
+export const DEFAULT_PLANHGA_GIFT_TITLE = "사은품 안내";
+export const DEFAULT_PLANHGA_GIFT_MESSAGE =
+  "방송에서 보신 사은품 리스트입니다. 보내드린 사진에서 하나를 골라주시면 접수도와드리겠습니다.\n접수 후 실제 배송은 최대 4주정도 소요될 수도 있으니, 이점 양해바랍니다.";
+
+export async function getPlanHgaGifts() {
+  return (await apiCaller.get("/api/v1/crm/planhga/gifts")).data;
+}
+
+export async function syncPlanHgaGifts() {
+  return (await apiCaller.post("/api/v1/crm/planhga/gifts/sync", {}, { timeout: 120000 })).data;
+}
+
+export async function updatePlanHgaGiftAsset(assetId, payload) {
+  return (await apiCaller.patch(`/api/v1/crm/planhga/gifts/${assetId}`, payload)).data;
+}
+
+export async function uploadPlanHgaGiftAsset(formData) {
+  return (await apiCaller.upload("/api/v1/crm/planhga/gifts/upload", formData)).data;
+}
+
+export function getPlanHgaGiftImageUrl(assetId) {
+  const path = `/api/v1/crm/planhga/gifts/${assetId}/image`;
+  const base = String(apiCaller.baseUrl || "").replace(/\/+$/, "");
+  return base ? `${base}${path}` : path;
+}
+
+export async function downloadPlanHgaGiftBlob(assetId) {
+  const res = await apiCaller.get(`/api/v1/crm/planhga/gifts/${assetId}/image`, {}, { responseType: "blob" });
+  return res.data;
+}
+
+function normalizeMatchText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[\s\-_·.,:/()[\]]+/g, "");
+}
+
+function tokenizeMatchText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .split(/[\s\-_·.,:/()[\]+]+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2);
+}
+
+export function scoreGiftAssetForCustomer(asset, customer) {
+  if (!asset || !customer) return { score: 0, matchedTokens: [] };
+  const sourceText = String(customer.source || "").trim();
+  const contextText = [
+    sourceText,
+    customer.alias,
+    ...(Array.isArray(customer.tags) ? customer.tags : []),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const normSource = normalizeMatchText(sourceText);
+  const normContext = normalizeMatchText(contextText);
+  const contextTokens = tokenizeMatchText(contextText);
+  if (!normContext) return { score: 0, matchedTokens: [] };
+
+  const keywords = Array.isArray(asset.channel_keywords) ? asset.channel_keywords : [];
+  const candidates = [
+    ...keywords.map((k) => ({ raw: String(k || "").trim(), weight: 10 })),
+    { raw: String(asset.display_label || "").trim(), weight: 6 },
+    { raw: String(asset.filename || "").replace(/\.[^.]+$/, "").trim(), weight: 4 },
+  ];
+
+  let score = 0;
+  const matchedTokens = [];
+  const seen = new Set();
+
+  for (const cand of candidates) {
+    const tokens = tokenizeMatchText(cand.raw);
+    for (const tok of tokens) {
+      const normTok = normalizeMatchText(tok);
+      if (normTok.length < 2) continue;
+      const inSource = normSource && (normSource.includes(normTok) || normTok.includes(normSource));
+      const inContext = normContext.includes(normTok) || contextTokens.some((ct) => ct.includes(normTok) || normTok.includes(ct));
+      if (inSource || inContext) {
+        score += inSource ? cand.weight * 2 : cand.weight;
+        if (!seen.has(tok)) {
+          seen.add(tok);
+          matchedTokens.push(tok);
+        }
+      }
+    }
+  }
+  return { score, matchedTokens };
 }
 
 export const PLANHGA_ALIAS_TOKENS = [
