@@ -115,6 +115,16 @@ export async function getPlanHgaGifts() {
   return (await apiCaller.get("/api/v1/crm/planhga/gifts")).data;
 }
 
+export async function getCustomerPlanHgaGifts(customerId, { refresh = false } = {}) {
+  return (
+    await apiCaller.get(
+      `/api/v1/crm/planhga/customers/${customerId}/gifts`,
+      refresh ? { refresh: true } : {},
+      { timeout: 30000 },
+    )
+  ).data;
+}
+
 export async function syncPlanHgaGifts() {
   return (await apiCaller.post("/api/v1/crm/planhga/gifts/sync", {}, { timeout: 120000 })).data;
 }

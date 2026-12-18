@@ -87,6 +87,8 @@ function toEditableRow(item) {
     region: item.region || "",
     source: item.source || "",
     source_short: item.source_short || "",
+    campaign_no: item.campaign_no || "",
+    campaign_nm: item.campaign_nm || "",
     received_raw: item.received_raw || item.new_db_ymd || "",
     stage: item.stage || "UNCONTACTED",
     memo: item.memo || "",
@@ -364,6 +366,8 @@ export default function PlanHgaCustomerImportDialog({
         memo: r.memo.trim(),
         tags: r.source_short ? ["PlanHGA", r.source_short] : ["PlanHGA"],
         import_memos: Boolean(importMemos),
+        campaign_no: r.campaign_no || "",
+        campaign_nm: r.campaign_nm || "",
       }));
       const res = await importPlanHgaCustomers(payload);
       setImportResult(res);

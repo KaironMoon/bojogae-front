@@ -30,10 +30,9 @@ import {
   DEFAULT_PLANHGA_GIFT_MESSAGE,
   DEFAULT_PLANHGA_GIFT_TITLE,
   downloadPlanHgaGiftBlob,
+  getCustomerPlanHgaGifts,
   getPlanHgaGiftImageUrl,
-  getPlanHgaGifts,
   planhgaError,
-  scoreGiftAssetForCustomer,
   syncPlanHgaGifts,
   uploadPlanHgaGiftAsset,
 } from "@/services/planhga-service";
@@ -47,7 +46,6 @@ import {
 } from "@/services/talk-compose";
 import { maskResidentNumbers } from "./CrmPrivacyControls";
 
-const LAST_GIFT_IDS_STORAGE_KEY = "bojogae_planhga_last_gift_ids";
 const MAX_SELECTABLE_GIFTS = 10;
 
 function formatSyncTimestamp(iso) {
@@ -62,25 +60,6 @@ function formatSyncTimestamp(iso) {
     minute: "2-digit",
     hour12: false,
   }).format(dt);
-}
-
-function readLastGiftSelection() {
-  try {
-    const raw = window.localStorage.getItem(LAST_GIFT_IDS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveLastGiftSelection(ids) {
-  try {
-    window.localStorage.setItem(LAST_GIFT_IDS_STORAGE_KEY, JSON.stringify(ids));
-  } catch {
-    /* ignore storage errors */
-  }
 }
 
 export default function PlanHgaGiftTalkDialog({
@@ -100,6 +79,7 @@ export default function PlanHgaGiftTalkDialog({
   const [syncing, setSyncing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [showAllCatalog, setShowAllCatalog] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [giftData, setGiftData] = useState(null);
@@ -108,81 +88,66 @@ export default function PlanHgaGiftTalkDialog({
   const [logConsultation, setLogConsultation] = useState(false);
   const [previewAsset, setPreviewAsset] = useState(null);
 
-  const items = useMemo(() => (Array.isArray(giftData?.items) ? giftData.items : []), [giftData]);
-
-  const rankedItems = useMemo(() => {
-    return items
-      .map((item, idx) => {
-        const match = scoreGiftAssetForCustomer(item, customer);
-        return {
-          ...item,
-          _origIdx: idx,
-          matchScore: match.score,
-          matchedTokens: match.matchedTokens,
-        };
-      })
-      .sort((a, b) => {
-        if (a.matchScore !== b.matchScore) return b.matchScore - a.matchScore;
-        return a._origIdx - b._origIdx;
-      });
-  }, [items, customer]);
-
-  const applyInitialSelection = useCallback(
-    (rawItems) => {
-      if (!Array.isArray(rawItems) || rawItems.length === 0) {
-        setSelectedIds([]);
-        return;
-      }
-      const scored = rawItems
-        .map((item) => ({ item, score: scoreGiftAssetForCustomer(item, customer).score }))
-        .filter((entry) => entry.score > 0)
-        .sort((a, b) => b.score - a.score);
-
-      if (scored.length > 0) {
-        setSelectedIds(scored.slice(0, MAX_SELECTABLE_GIFTS).map((entry) => entry.item.id));
-        return;
-      }
-
-      const activeSet = new Set(rawItems.map((it) => it.id));
-      const remembered = readLastGiftSelection().filter((id) => activeSet.has(id));
-      if (remembered.length > 0) {
-        setSelectedIds(remembered.slice(0, MAX_SELECTABLE_GIFTS));
-        return;
-      }
-
-      if (rawItems.length === 1) {
-        setSelectedIds([rawItems[0].id]);
-        return;
-      }
-
-      setSelectedIds([]);
-    },
-    [customer],
+  const campaignItems = useMemo(
+    () => (Array.isArray(giftData?.items) ? giftData.items : []),
+    [giftData],
   );
+  const allCatalogItems = useMemo(
+    () => (Array.isArray(giftData?.all_items) ? giftData.all_items : campaignItems),
+    [giftData, campaignItems],
+  );
+  const campaignGifts = useMemo(
+    () => (Array.isArray(giftData?.campaign_gifts) ? giftData.campaign_gifts : []),
+    [giftData],
+  );
+  const lookupStatus = giftData?.campaign_lookup_status || "";
 
-  const loadGifts = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await getPlanHgaGifts();
-      setGiftData(data);
-      if (data?.default_message && messageText === DEFAULT_PLANHGA_GIFT_MESSAGE) {
-        setMessageText(data.default_message);
-      }
-      applyInitialSelection(data?.items || []);
-    } catch (err) {
-      setError(planhgaError(err));
-    } finally {
-      setLoading(false);
+  const visibleItems = useMemo(() => {
+    if (showAllCatalog) {
+      const matchedIds = new Set(campaignItems.map((it) => it.id));
+      const rest = allCatalogItems.filter((it) => !matchedIds.has(it.id));
+      return [...campaignItems, ...rest];
     }
-  }, [applyInitialSelection]); // eslint-disable-line react-hooks/exhaustive-deps
+    return campaignItems;
+  }, [showAllCatalog, campaignItems, allCatalogItems]);
+
+  const applyInitialSelection = useCallback((matchedItems) => {
+    if (!Array.isArray(matchedItems) || matchedItems.length === 0) {
+      setSelectedIds([]);
+      return;
+    }
+    setSelectedIds(matchedItems.slice(0, MAX_SELECTABLE_GIFTS).map((it) => it.id));
+  }, []);
+
+  const loadGifts = useCallback(
+    async ({ refresh = false } = {}) => {
+      if (!customer?.id) return;
+      setLoading(true);
+      setError("");
+      try {
+        const data = await getCustomerPlanHgaGifts(customer.id, { refresh });
+        setGiftData(data);
+        if (data?.default_message && messageText === DEFAULT_PLANHGA_GIFT_MESSAGE) {
+          setMessageText(data.default_message);
+        }
+        applyInitialSelection(data?.items || []);
+      } catch (err) {
+        setError(planhgaError(err));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [customer?.id, applyInitialSelection], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   useEffect(() => {
     if (!open || !customer) return;
     setNotice("");
     setError("");
+    setShowAllCatalog(false);
+    setSelectedIds([]);
     setMessageText(DEFAULT_PLANHGA_GIFT_MESSAGE);
-    loadGifts();
+    loadGifts({ refresh: false });
   }, [open, customer?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSync = async () => {
@@ -192,8 +157,6 @@ export default function PlanHgaGiftTalkDialog({
     setNotice("");
     try {
       const res = await syncPlanHgaGifts();
-      setGiftData(res);
-      applyInitialSelection(res?.items || []);
       const s = res?.sync;
       if (s?.status === "SKIPPED_NO_SESSION") {
         setError("활성화된 PlanHGA 세션이 없어 동기화하지 못했습니다. PlanHGA 로그인 후 다시 시도해 주세요.");
@@ -204,6 +167,7 @@ export default function PlanHgaGiftTalkDialog({
       } else {
         setNotice("PlanHGA 사은품 게시판이 이미 최신 상태입니다.");
       }
+      await loadGifts({ refresh: true });
     } catch (err) {
       setError(planhgaError(err));
     } finally {
@@ -222,9 +186,9 @@ export default function PlanHgaGiftTalkDialog({
       const fd = new FormData();
       fd.append("file", file);
       const uploaded = await uploadPlanHgaGiftAsset(fd);
-      const data = await getPlanHgaGifts();
-      setGiftData(data);
+      await loadGifts({ refresh: false });
       if (uploaded?.id) {
+        setShowAllCatalog(true);
         setSelectedIds((prev) =>
           prev.includes(uploaded.id) ? prev : [...prev, uploaded.id].slice(0, MAX_SELECTABLE_GIFTS),
         );
@@ -252,9 +216,12 @@ export default function PlanHgaGiftTalkDialog({
   };
 
   const selectedAssets = useMemo(() => {
-    const byId = new Map(items.map((it) => [it.id, it]));
+    const byId = new Map(allCatalogItems.map((it) => [it.id, it]));
+    for (const it of campaignItems) {
+      byId.set(it.id, it);
+    }
     return selectedIds.map((id) => byId.get(id)).filter(Boolean);
-  }, [items, selectedIds]);
+  }, [allCatalogItems, campaignItems, selectedIds]);
 
   const trimmedText = useMemo(
     () => maskResidentNumbers(String(messageText || "").replace(/\s+$/g, "")),
@@ -302,8 +269,6 @@ export default function PlanHgaGiftTalkDialog({
     setError("");
     setNotice("");
     try {
-      saveLastGiftSelection(selectedAssets.map((a) => a.id));
-
       if (isMobileShare) {
         const files = [];
         for (const asset of selectedAssets) {
@@ -386,10 +351,13 @@ export default function PlanHgaGiftTalkDialog({
 
   if (!open || !customer) return null;
 
-  const hasMatchedRecommendations = rankedItems.some((it) => it.matchScore > 0);
+  const matchedCampaignIds = new Set(campaignItems.map((it) => it.id));
   const canOpenAuthFromError =
     typeof onOpenSetup === "function" &&
-    (error.includes("세션") || error.includes("PlanHGA 로그인") || error.includes("아이디와 비밀번호"));
+    (lookupStatus === "NEEDS_AUTH" ||
+      error.includes("세션") ||
+      error.includes("PlanHGA 로그인") ||
+      error.includes("아이디와 비밀번호"));
 
   return (
     <>
@@ -473,6 +441,24 @@ export default function PlanHgaGiftTalkDialog({
                   variant={customer.source ? "filled" : "outlined"}
                   sx={{ fontWeight: 800 }}
                 />
+                {giftData?.campaign_nm && (
+                  <Chip
+                    size="small"
+                    label={`캠페인 · ${giftData.campaign_nm}`}
+                    color="primary"
+                    variant="outlined"
+                    sx={{ fontWeight: 800 }}
+                  />
+                )}
+                {giftData?.registered_gift_nm && (
+                  <Chip
+                    size="small"
+                    label={`등록 사은품 · ${giftData.registered_gift_nm}`}
+                    color="secondary"
+                    variant="outlined"
+                    sx={{ fontWeight: 800 }}
+                  />
+                )}
                 {!customer.alias && (
                   <Chip
                     size="small"
@@ -569,27 +555,61 @@ export default function PlanHgaGiftTalkDialog({
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
                     {giftData?.post_title || "사은품-라이브 방송 사은품 안내"}
-                    {hasMatchedRecommendations ? " · 고객 유입처와 일치하는 사진을 먼저 추천했습니다." : ""}
+                    {lookupStatus === "MATCHED"
+                      ? ` · PlanHGA 방송 사은품 목록에 해당하는 사진 ${campaignItems.length}장을 자동으로 선택했습니다.`
+                      : ""}
                   </Typography>
                 </Box>
-                {selectedIds.length > 0 && (
-                  <Button size="small" onClick={() => setSelectedIds([])} sx={{ fontWeight: 700 }}>
-                    선택 비우기
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    disabled={loading || syncing}
+                    onClick={() => loadGifts({ refresh: true })}
+                    sx={{ fontWeight: 700 }}
+                  >
+                    캠페인 다시 조회
                   </Button>
-                )}
+                  {selectedIds.length > 0 && (
+                    <Button size="small" onClick={() => setSelectedIds([])} sx={{ fontWeight: 700 }}>
+                      선택 비우기
+                    </Button>
+                  )}
+                </Stack>
               </Stack>
+
+              {campaignGifts.length > 0 && (
+                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+                  <Typography variant="caption" fontWeight={800} color="text.secondary" sx={{ alignSelf: "center", mr: 0.5 }}>
+                    방송 제공 사은품:
+                  </Typography>
+                  {campaignGifts.map((cg) => {
+                    const hasMatch = Boolean(cg.matched_asset_id);
+                    return (
+                      <Chip
+                        key={`${cg.value}-${cg.text}`}
+                        size="small"
+                        label={hasMatch ? cg.text : `${cg.text} (사진 없음)`}
+                        color={hasMatch ? "success" : "warning"}
+                        variant={hasMatch ? "filled" : "outlined"}
+                        sx={{ fontWeight: 700 }}
+                      />
+                    );
+                  })}
+                </Stack>
+              )}
 
               {loading ? (
                 <Stack alignItems="center" justifyContent="center" py={5} spacing={1.5}>
                   <CircularProgress size={28} />
                   <Typography variant="body2" color="text.secondary" fontWeight={700}>
-                    사은품 이미지를 불러오는 중입니다…
+                    고객의 PlanHGA 방송 사은품 목록을 조회하는 중입니다…
                   </Typography>
                 </Stack>
-              ) : rankedItems.length === 0 ? (
+              ) : visibleItems.length === 0 ? (
                 <Box
                   sx={{
-                    py: 4,
+                    py: 3.5,
                     px: 2,
                     textAlign: "center",
                     border: "1px dashed #CBD5E1",
@@ -597,22 +617,71 @@ export default function PlanHgaGiftTalkDialog({
                     bgcolor: "#F8FAFC",
                   }}
                 >
-                  <Typography variant="body2" fontWeight={800} color="text.primary" gutterBottom>
-                    아직 서버에 저장된 사은품 이미지가 없습니다.
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
-                    상단의 [게시판 최신화]를 눌러 PlanH 사은품 게시글의 사진을 가져오세요.
-                  </Typography>
-                  <Button
-                    size="small"
-                    variant="contained"
-                    startIcon={syncing ? <CircularProgress size={14} color="inherit" /> : <SyncRoundedIcon />}
-                    disabled={syncing}
-                    onClick={handleSync}
-                    sx={{ bgcolor: "#03C75A", fontWeight: 800, "&:hover": { bgcolor: "#00A84B" } }}
-                  >
-                    지금 사은품 사진 가져오기
-                  </Button>
+                  {lookupStatus === "NEEDS_AUTH" ? (
+                    <>
+                      <Typography variant="body2" fontWeight={800} color="text.primary" gutterBottom>
+                        고객의 방송 사은품 목록을 불러오려면 PlanHGA 연결이 필요합니다.
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+                        PlanHGA 로그인 세션을 연결하면 분배DB의 사은품 목록에 맞는 사진만 자동으로 골라줍니다.
+                      </Typography>
+                      {typeof onOpenSetup === "function" && (
+                        <Button
+                          size="small"
+                          variant="contained"
+                          onClick={onOpenSetup}
+                          sx={{ bgcolor: "#03C75A", fontWeight: 800, "&:hover": { bgcolor: "#00A84B" } }}
+                        >
+                          PlanHGA 연결하기
+                        </Button>
+                      )}
+                    </>
+                  ) : lookupStatus === "NO_MATCHED_IMAGES" ? (
+                    <>
+                      <Typography variant="body2" fontWeight={800} color="text.primary" gutterBottom>
+                        방송에서 제공하는 사은품에 해당하는 이미지가 게시판에 없습니다.
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+                        {campaignGifts.map((cg) => cg.text).join(", ") || "제공 사은품"} 항목은 이미지 없이 안내되거나 게시판에 사진이 등록되지 않았습니다.
+                      </Typography>
+                    </>
+                  ) : allCatalogItems.length === 0 ? (
+                    <>
+                      <Typography variant="body2" fontWeight={800} color="text.primary" gutterBottom>
+                        아직 서버에 저장된 사은품 이미지가 없습니다.
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+                        상단의 [게시판 최신화]를 눌러 PlanH 사은품 게시글의 사진을 가져오세요.
+                      </Typography>
+                      <Button
+                        size="small"
+                        variant="contained"
+                        startIcon={syncing ? <CircularProgress size={14} color="inherit" /> : <SyncRoundedIcon />}
+                        disabled={syncing}
+                        onClick={handleSync}
+                        sx={{ bgcolor: "#03C75A", fontWeight: 800, "&:hover": { bgcolor: "#00A84B" } }}
+                      >
+                        지금 사은품 사진 가져오기
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Typography variant="body2" fontWeight={800} color="text.primary" gutterBottom>
+                        이 고객의 PlanHGA 분배DB 캠페인 사은품 목록을 찾지 못했습니다.
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+                        최근 120일 이내 분배DB에 등록되지 않았거나 캠페인 사은품 정보가 없는 고객입니다.
+                      </Typography>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => loadGifts({ refresh: true })}
+                        sx={{ fontWeight: 800 }}
+                      >
+                        PlanHGA에서 다시 조회
+                      </Button>
+                    </>
+                  )}
                 </Box>
               ) : (
                 <Box
@@ -629,10 +698,10 @@ export default function PlanHgaGiftTalkDialog({
                     pr: 0.5,
                   }}
                 >
-                  {rankedItems.map((asset) => {
+                  {visibleItems.map((asset) => {
                     const orderIdx = selectedIds.indexOf(asset.id);
                     const isSelected = orderIdx !== -1;
-                    const isRecommended = asset.matchScore > 0;
+                    const isCampaignGift = matchedCampaignIds.has(asset.id);
                     const imgUrl = getPlanHgaGiftImageUrl(asset.id);
                     return (
                       <Box
@@ -674,10 +743,10 @@ export default function PlanHgaGiftTalkDialog({
                               objectFit: "cover",
                             }}
                           />
-                          {isRecommended && (
+                          {isCampaignGift && (
                             <Chip
                               size="small"
-                              label="유입처 추천"
+                              label="방송 사은품"
                               sx={{
                                 position: "absolute",
                                 top: 6,
@@ -751,6 +820,21 @@ export default function PlanHgaGiftTalkDialog({
                       </Box>
                     );
                   })}
+                </Box>
+              )}
+
+              {!loading && allCatalogItems.length > campaignItems.length && (
+                <Box sx={{ mt: 1.5, display: "flex", justifyContent: "flex-end" }}>
+                  <Button
+                    size="small"
+                    color="inherit"
+                    onClick={() => setShowAllCatalog((prev) => !prev)}
+                    sx={{ fontWeight: 700, color: "#475569" }}
+                  >
+                    {showAllCatalog
+                      ? "이 고객 방송 사은품만 보기"
+                      : `전체 사은품 목록에서 직접 선택 (${allCatalogItems.length}장)`}
+                  </Button>
                 </Box>
               )}
             </Box>
