@@ -2,23 +2,103 @@ export const SAMSUNG_LIFE_ARS_PHONE = "1599-9551";
 export const SAMSUNG_LIFE_FAX_PHONE = "1599-9555";
 export const SAMSUNG_LIFE_ARS_WAIT_MINUTES = 15;
 
-export function isSamsungLifeArsWaitingJob(job) {
+export const LIFE_INSURER_ARS_GUIDES = {
+  SAMSUNG_LIFE: {
+    insurerCode: "SAMSUNG_LIFE",
+    insurerName: "삼성생명",
+    arsPhone: SAMSUNG_LIFE_ARS_PHONE,
+    faxPhone: SAMSUNG_LIFE_FAX_PHONE,
+    waitMinutes: SAMSUNG_LIFE_ARS_WAIT_MINUTES,
+    consultantCodeLabel: "컨설턴트 코드",
+    consultantCodeSuffix: "#",
+    requiresConsultantCode: true,
+    sameDayRule:
+      "반드시 오늘(당일) 안에 완료해야 승인되며, 당일 미완료 시 다음 날 미승인 건 삭제 후 동의서를 재발행해야 합니다.",
+    postTimeoutHint:
+      "대기 시간(15분) 초과 후에도 오늘 안에 ARS 입력을 마치면 '다시 신청' 시 팩스 재발송 없이 승인 확인이 진행됩니다.",
+  },
+};
+
+function resolveInsurerCode(jobOrCode) {
+  if (jobOrCode && typeof jobOrCode === "object") {
+    return String(jobOrCode.insurer_code || "").trim().toUpperCase();
+  }
+  return String(jobOrCode || "").trim().toUpperCase();
+}
+
+export function getLifeInsurerArsGuide(jobOrCode) {
+  const code = resolveInsurerCode(jobOrCode);
+  return code ? LIFE_INSURER_ARS_GUIDES[code] || null : null;
+}
+
+export function hasLifeInsurerArsGuide(jobOrCode) {
+  return Boolean(getLifeInsurerArsGuide(jobOrCode));
+}
+
+export function isLifeInsurerArsWaitingJob(job) {
   return Boolean(
     job &&
-      String(job.insurer_code || "").trim().toUpperCase() === "SAMSUNG_LIFE" &&
+      hasLifeInsurerArsGuide(job.insurer_code) &&
       String(job.status || "").trim().toUpperCase() === "FAX_SENT"
   );
 }
 
-export function buildSamsungLifeCustomerArsGuideText(customerName = "") {
-  const namePrefix = String(customerName || "").trim() ? `${String(customerName).trim()} 고객님, ` : "";
-  return (
-    `${namePrefix}삼성생명 가입설계 동의서 팩스 접수가 완료되었습니다.\n` +
-    `최종 승인을 위해 아래 번호로 전화해 주민등록번호를 직접 입력해 주세요.\n` +
-    `1) 삼성생명 ARS 전화: ${SAMSUNG_LIFE_ARS_PHONE}\n` +
-    "2) 안내 음성에 따라 주민등록번호 13자리 입력\n" +
-    "※ 반드시 오늘(당일) 안에 완료해야 승인되며, 당일 미완료 시 다음 날 동의서를 삭제 후 다시 발행해야 합니다."
+export function isSamsungLifeArsWaitingJob(job) {
+  return Boolean(
+    job &&
+      resolveInsurerCode(job.insurer_code) === "SAMSUNG_LIFE" &&
+      String(job.status || "").trim().toUpperCase() === "FAX_SENT"
   );
+}
+
+export function getLifeInsurerArsSteps(jobOrCode, agentId = "") {
+  const guide = getLifeInsurerArsGuide(jobOrCode);
+  if (!guide) return [];
+  const cleanAgentId = String(agentId || "").trim();
+  const steps = [`고객이 ${guide.arsPhone}으로 전화`];
+  if (guide.requiresConsultantCode) {
+    steps.push(
+      cleanAgentId
+        ? `동의서 하단 ${guide.consultantCodeLabel} ${cleanAgentId} 입력 후 ${guide.consultantCodeSuffix}(우물정자) 입력`
+        : `동의서 하단 ${guide.consultantCodeLabel} 입력 후 ${guide.consultantCodeSuffix}(우물정자) 입력`
+    );
+  }
+  steps.push("안내 음성에 따라 주민등록번호 13자리 직접 입력");
+  return steps;
+}
+
+export function buildLifeInsurerCustomerArsGuideText(
+  jobOrCode,
+  { customerName = "", agentId = "" } = {}
+) {
+  const guide = getLifeInsurerArsGuide(jobOrCode) || LIFE_INSURER_ARS_GUIDES.SAMSUNG_LIFE;
+  const cleanName = String(customerName || "").trim();
+  const cleanAgentId = String(agentId || "").trim();
+  const namePrefix = cleanName ? `${cleanName} 고객님, ` : "";
+  const lines = [
+    `${namePrefix}${guide.insurerName} 가입설계 동의서 팩스 접수가 완료되었습니다.`,
+    "최종 승인을 위해 아래 순서대로 전화해 직접 입력해 주세요.",
+    `1) ${guide.insurerName} ARS 전화: ${guide.arsPhone}`,
+  ];
+  if (guide.requiresConsultantCode) {
+    lines.push(
+      cleanAgentId
+        ? `2) ${guide.consultantCodeLabel} 입력: ${cleanAgentId} 누른 뒤 ${guide.consultantCodeSuffix}(우물정자) 입력`
+        : `2) ${guide.consultantCodeLabel} 입력: 동의서 하단 ${guide.consultantCodeLabel} 누른 뒤 ${guide.consultantCodeSuffix}(우물정자) 입력`
+    );
+    lines.push("3) 안내 음성에 따라 주민등록번호 13자리 입력");
+  } else {
+    lines.push("2) 안내 음성에 따라 주민등록번호 13자리 입력");
+  }
+  lines.push(`※ ${guide.sameDayRule}`);
+  return lines.join("\n");
+}
+
+export function buildSamsungLifeCustomerArsGuideText(customerName = "", agentId = "") {
+  return buildLifeInsurerCustomerArsGuideText("SAMSUNG_LIFE", {
+    customerName,
+    agentId,
+  });
 }
 
 export function getSamsungLifeArsFallbackMessage(status, errorCode, rawMessage = "") {
@@ -30,13 +110,13 @@ export function getSamsungLifeArsFallbackMessage(status, errorCode, rawMessage =
     if (raw.includes("재발송 생략") || raw.includes("재발송 없이")) {
       return (
         `기존 당일 동의서 팩스(${SAMSUNG_LIFE_FAX_PHONE}) 접수가 확인되어 재발송 없이 승인 확인 중입니다. ` +
-        `고객이 삼성생명 ARS(${SAMSUNG_LIFE_ARS_PHONE})로 전화해 주민등록번호를 직접 입력해야 최종 승인됩니다. ` +
+        `고객이 삼성생명 ARS(${SAMSUNG_LIFE_ARS_PHONE})로 전화해 컨설턴트 코드 입력 후 #(우물정자) → 주민등록번호를 직접 입력해야 최종 승인됩니다. ` +
         `(당일 내 완료 필수 · 미완료 시 다음 날 삭제 후 재발행 필요 · 최대 ${SAMSUNG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기)`
       );
     }
     return (
       `동의서 팩스(${SAMSUNG_LIFE_FAX_PHONE}) 발송이 완료되었습니다. ` +
-      `고객이 삼성생명 ARS(${SAMSUNG_LIFE_ARS_PHONE})로 전화해 주민등록번호를 직접 입력해야 최종 승인됩니다. ` +
+      `고객이 삼성생명 ARS(${SAMSUNG_LIFE_ARS_PHONE})로 전화해 컨설턴트 코드 입력 후 #(우물정자) → 주민등록번호를 직접 입력해야 최종 승인됩니다. ` +
       `(당일 내 완료 필수 · 미완료 시 다음 날 삭제 후 재발행 필요 · 최대 ${SAMSUNG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기)`
     );
   }
@@ -56,7 +136,7 @@ export function getSamsungLifeArsFallbackMessage(status, errorCode, rawMessage =
     }
     return (
       `삼성생명 동의 승인(팩스 ${SAMSUNG_LIFE_FAX_PHONE} + 고객 ARS ${SAMSUNG_LIFE_ARS_PHONE} 주민등록번호 입력)이 대기 시간 내에 확인되지 않았습니다. ` +
-      `고객이 오늘 안에 ${SAMSUNG_LIFE_ARS_PHONE}로 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 ` +
+      `고객이 오늘 안에 ${SAMSUNG_LIFE_ARS_PHONE}로 컨설턴트 코드+# 및 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 ` +
       "팩스 재발송 없이 승인 확인이 진행됩니다. (당일 미완료 시 다음 날 재발행 필요)"
     );
   }

@@ -4,6 +4,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
+import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
 import SmsOutlinedIcon from "@mui/icons-material/SmsOutlined";
 import {
   Alert,
@@ -28,16 +29,17 @@ import api from "@/services/api-caller";
 import {
   INSURER_DIRECTORY_ID_MAP,
   INSURER_JOBS_CHANGED_EVENT,
+  INSURER_OPEN_ARS_DIALOG_EVENT,
   INSURER_OPEN_OTP_DIALOG_EVENT,
   JOB_STATUS_META,
-  SAMSUNG_LIFE_ARS_PHONE,
-  SAMSUNG_LIFE_ARS_WAIT_MINUTES,
-  SAMSUNG_LIFE_FAX_PHONE,
-  buildSamsungLifeCustomerArsGuideText,
+  buildLifeInsurerCustomerArsGuideText,
   extractAutomationError,
   getCustomerFriendlyJobMessage,
+  getLifeInsurerArsGuide,
+  getLifeInsurerArsSteps,
+  hasLifeInsurerArsGuide,
   insurerAutomationApi,
-  isSamsungLifeArsWaitingJob,
+  isLifeInsurerArsWaitingJob,
   needsExternalVerificationBeforeRetry,
   notifyInsurerJobsChanged,
 } from "@/services/insurer-automation-service";
@@ -99,6 +101,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   const [foldedToastOpen, setFoldedToastOpen] = useState(false);
   const [progressDialogOpen, setProgressDialogOpen] = useState(false);
   const [resultDialogOpen, setResultDialogOpen] = useState(false);
+  const [arsDialogJob, setArsDialogJob] = useState(null);
   const [reflectionToast, setReflectionToast] = useState({ open: false, message: "" });
 
   const [codes, setCodes] = useState({});
@@ -121,8 +124,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   const cardRefs = useRef({});
   const inputRefs = useRef({});
 
-  const handleCopySamsungArsGuide = useCallback(async (job) => {
-    const text = buildSamsungLifeCustomerArsGuideText(job?.customer_name);
+  const handleCopyText = useCallback(async (text, successMessage, fallbackPrompt) => {
     try {
       if (navigator?.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
@@ -131,12 +133,29 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
       }
       setReflectionToast({
         open: true,
-        message: `${job?.customer_name || "고객"}님 ARS 안내 문구(${SAMSUNG_LIFE_ARS_PHONE})를 복사했습니다.`,
+        message: successMessage,
       });
     } catch {
-      window.prompt("아래 고객 ARS 안내 문구를 복사해 전달해 주세요.", text);
+      window.prompt(fallbackPrompt || "아래 내용을 복사해 전달해 주세요.", text);
     }
   }, []);
+
+  const handleCopyLifeArsGuide = useCallback(
+    (job) => {
+      const guide = getLifeInsurerArsGuide(job?.insurer_code);
+      const agentId = String(job?.agent_id || "").trim();
+      const text = buildLifeInsurerCustomerArsGuideText(job?.insurer_code || "SAMSUNG_LIFE", {
+        customerName: job?.customer_name,
+        agentId,
+      });
+      handleCopyText(
+        text,
+        `${job?.customer_name || "고객"}님 ${guide?.insurerName || "보험사"} ARS 안내 문구(${guide?.arsPhone || ""})를 복사했습니다.`,
+        "아래 고객 ARS 안내 문구를 복사해 전달해 주세요."
+      );
+    },
+    [handleCopyText]
+  );
 
   const refreshPushNotificationState = useCallback(async () => {
     if (!canUseAutomation) {
@@ -270,21 +289,23 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
             message: `${job.insurer_name || job.insurer_code} (${job.customer_name}) 동의서 반영이 확인되어 고객 등록을 마무리 중입니다.`,
           });
         }
-        if (isSamsungLifeArsWaitingJob(job) && !seenSamsungArsJobsRef.current.has(job.job_id)) {
+        if (isLifeInsurerArsWaitingJob(job) && !seenSamsungArsJobsRef.current.has(job.job_id)) {
           seenSamsungArsJobsRef.current.add(job.job_id);
+          const arsGuide = getLifeInsurerArsGuide(job.insurer_code);
+          const agentCodePart = job.agent_id ? ` · 컨설턴트 코드 ${job.agent_id}#` : "";
           showLocalInsurerNotification({
-            title: `삼성생명 고객 ARS 입력 안내 필요 (${SAMSUNG_LIFE_ARS_PHONE})`,
-            body: `${job.customer_name}님 동의서 팩스(${SAMSUNG_LIFE_FAX_PHONE}) 발송 완료 · 고객에게 ${SAMSUNG_LIFE_ARS_PHONE} 전화 후 당일 내 주민등록번호 입력을 안내해 주세요.`,
+            title: `${arsGuide?.insurerName || "생명보험"} 고객 ARS 입력 안내 필요 (${arsGuide?.arsPhone || ""})`,
+            body: `${job.customer_name}님 동의서 팩스 발송 완료 · ${arsGuide?.arsPhone || ""} 전화${agentCodePart} 후 당일 내 주민등록번호 입력 안내`,
             tag: `insurer-ars:${job.job_id}`,
             requireInteraction: true,
-            onClick: () => setProgressDialogOpen(true),
+            onClick: () => setArsDialogJob(job),
           });
           setReflectionToast({
             open: true,
-            message: `삼성생명(${job.customer_name}) 팩스 발송 완료 — 고객에게 ${SAMSUNG_LIFE_ARS_PHONE} ARS 주민등록번호 입력(당일 필수)을 안내해 주세요.`,
+            message: `${arsGuide?.insurerName || "생명보험"}(${job.customer_name}) 팩스 발송 완료 — ${arsGuide?.arsPhone || ""} ARS 안내${agentCodePart} (당일 필수)`,
           });
           if (!hasNewChallenge && items.length === 0) {
-            setProgressDialogOpen(true);
+            setArsDialogJob(job);
           }
         }
       }
@@ -372,6 +393,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
       setOtpDialogOpen(false);
       setProgressDialogOpen(false);
       setResultDialogOpen(false);
+      setArsDialogJob(null);
       return undefined;
     }
     fetchPending();
@@ -395,12 +417,20 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
       fetchPending();
       setOtpDialogOpen(true);
     };
+    const handleOpenArs = (event) => {
+      const targetJob = event?.detail?.job;
+      if (targetJob && hasLifeInsurerArsGuide(targetJob.insurer_code)) {
+        setArsDialogJob(targetJob);
+      }
+    };
     window.addEventListener(INSURER_JOBS_CHANGED_EVENT, handleRefresh);
     window.addEventListener(INSURER_OPEN_OTP_DIALOG_EVENT, handleOpenOtp);
+    window.addEventListener(INSURER_OPEN_ARS_DIALOG_EVENT, handleOpenArs);
     document.addEventListener("visibilitychange", handleRefresh);
     return () => {
       window.removeEventListener(INSURER_JOBS_CHANGED_EVENT, handleRefresh);
       window.removeEventListener(INSURER_OPEN_OTP_DIALOG_EVENT, handleOpenOtp);
+      window.removeEventListener(INSURER_OPEN_ARS_DIALOG_EVENT, handleOpenArs);
       document.removeEventListener("visibilitychange", handleRefresh);
     };
   }, [canUseAutomation, fetchPending]);
@@ -414,7 +444,10 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   useEffect(() => {
     if (
       !canUseAutomation ||
-      (pendingJobs.length === 0 && activeJobs.length === 0 && pendingResults.length === 0) ||
+      (pendingJobs.length === 0 &&
+        activeJobs.length === 0 &&
+        pendingResults.length === 0 &&
+        !arsDialogJob) ||
       loadedDirRef.current
     ) {
       return;
@@ -425,7 +458,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
       .catch(() => {
         loadedDirRef.current = false;
       });
-  }, [canUseAutomation, pendingJobs.length, activeJobs.length, pendingResults.length]);
+  }, [canUseAutomation, pendingJobs.length, activeJobs.length, pendingResults.length, arsDialogJob]);
 
   useEffect(() => {
     if (pendingJobs.length === 0) return undefined;
@@ -571,7 +604,9 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   const showOtpPill = sortedPendingJobs.length > 0 && !otpDialogOpen;
   const showActivePill = !showOtpPill && activeJobs.length > 0;
   const otherActiveCount = Math.max(0, activeJobs.length - sortedPendingJobs.length);
-  const samsungArsWaitingCount = activeJobs.filter((job) => isSamsungLifeArsWaitingJob(job)).length;
+  const arsWaitingJobs = activeJobs.filter((job) => isLifeInsurerArsWaitingJob(job));
+  const firstArsGuide =
+    arsWaitingJobs.length > 0 ? getLifeInsurerArsGuide(arsWaitingJobs[0].insurer_code) : null;
   const visibleFloatingJobs = sortedPendingJobs.slice(0, 3);
   const extraFloatingCount = Math.max(0, sortedPendingJobs.length - visibleFloatingJobs.length);
 
@@ -702,10 +737,22 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
           ) : (
             <Button
               variant="contained"
-              color={samsungArsWaitingCount > 0 ? "warning" : "primary"}
+              color={arsWaitingJobs.length > 0 ? "warning" : "primary"}
               size="medium"
-              startIcon={<CircularProgress size={16} color="inherit" />}
-              onClick={() => setProgressDialogOpen(true)}
+              startIcon={
+                arsWaitingJobs.length > 0 ? (
+                  <PhoneInTalkOutlinedIcon />
+                ) : (
+                  <CircularProgress size={16} color="inherit" />
+                )
+              }
+              onClick={() => {
+                if (arsWaitingJobs.length > 0) {
+                  setArsDialogJob(arsWaitingJobs[0]);
+                } else {
+                  setProgressDialogOpen(true);
+                }
+              }}
               sx={{
                 fontWeight: 800,
                 borderRadius: 99,
@@ -714,8 +761,8 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                 boxShadow: 5,
               }}
             >
-              {samsungArsWaitingCount > 0
-                ? `삼성생명 ARS 안내 필요 (${samsungArsWaitingCount}건)`
+              {arsWaitingJobs.length > 0
+                ? `${firstArsGuide?.insurerName || "생명보험"} ARS 안내 다시 보기 (${arsWaitingJobs.length}건)`
                 : `보험사 자동화 진행중 (${activeJobs.length}건)`}
             </Button>
           )}
@@ -790,29 +837,54 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                         </Button>
                       )}
                     </Stack>
-                    {isSamsungLifeArsWaitingJob(job) && (
-                      <Alert
-                        severity="warning"
-                        variant="outlined"
-                        sx={{ py: 0.5 }}
-                        action={
-                          <Button
-                            size="small"
-                            color="warning"
-                            variant="contained"
-                            startIcon={<ContentCopyOutlinedIcon />}
-                            onClick={() => handleCopySamsungArsGuide(job)}
-                            sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
-                          >
-                            고객 안내 문구 복사
-                          </Button>
-                        }
-                      >
-                        고객에게 <strong>{SAMSUNG_LIFE_ARS_PHONE}</strong> ARS 전화 후{" "}
-                        <strong>당일 내 주민등록번호 입력</strong>을 안내해 주세요. (최대{" "}
-                        {SAMSUNG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 · 미완료 시 익일 재발행 필요)
-                      </Alert>
-                    )}
+                    {isLifeInsurerArsWaitingJob(job) && (() => {
+                      const guide = getLifeInsurerArsGuide(job.insurer_code);
+                      const agentIdText = String(job.agent_id || "").trim();
+                      return (
+                        <Alert
+                          severity="warning"
+                          variant="outlined"
+                          sx={{ py: 0.75 }}
+                        >
+                          <Stack spacing={0.75}>
+                            <Typography variant="body2">
+                              고객에게 <strong>{guide?.arsPhone}</strong> ARS 전화 후{" "}
+                              {agentIdText ? (
+                                <>
+                                  컨설턴트 코드 <strong>{agentIdText}#</strong> →{" "}
+                                </>
+                              ) : (
+                                "컨설턴트 코드+# → "
+                              )}
+                              <strong>당일 내 주민등록번호 입력</strong>을 안내해 주세요. (최대{" "}
+                              {guide?.waitMinutes || 15}분 자동 확인 · 미완료 시 익일 재발행 필요)
+                            </Typography>
+                            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                              <Button
+                                size="small"
+                                color="warning"
+                                variant="outlined"
+                                startIcon={<PhoneInTalkOutlinedIcon />}
+                                onClick={() => setArsDialogJob(job)}
+                                sx={{ fontWeight: 700, bgcolor: "#fff" }}
+                              >
+                                ARS 안내 팝업 보기
+                              </Button>
+                              <Button
+                                size="small"
+                                color="warning"
+                                variant="contained"
+                                startIcon={<ContentCopyOutlinedIcon />}
+                                onClick={() => handleCopyLifeArsGuide(job)}
+                                sx={{ fontWeight: 700 }}
+                              >
+                                고객 안내 문구 복사
+                              </Button>
+                            </Stack>
+                          </Stack>
+                        </Alert>
+                      );
+                    })()}
                   </Stack>
                 </Paper>
               );
@@ -1185,6 +1257,20 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                     <Typography variant="body2">
                       {getCustomerFriendlyJobMessage(job)}
                     </Typography>
+                    {hasLifeInsurerArsGuide(job.insurer_code) && (
+                      <Box>
+                        <Button
+                          size="small"
+                          color="info"
+                          variant="outlined"
+                          startIcon={<PhoneInTalkOutlinedIcon />}
+                          onClick={() => setArsDialogJob(job)}
+                          sx={{ fontWeight: 700, bgcolor: "#fff" }}
+                        >
+                          ARS 안내 보기 (컨설턴트 코드 확인)
+                        </Button>
+                      </Box>
+                    )}
                     {job.status === "FAILED" &&
                       job.point_cost > 0 &&
                       job.point_status === "REFUNDED" && (
@@ -1208,6 +1294,194 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
         </DialogActions>
       </Dialog>
 
+      {/* Reusable life-insurer ARS guide dialog (can always be reopened from dock/history/results) */}
+      {(() => {
+        const arsGuide = arsDialogJob ? getLifeInsurerArsGuide(arsDialogJob.insurer_code) : null;
+        if (!arsDialogJob || !arsGuide) return null;
+        const arsAgentId = String(arsDialogJob.agent_id || "").trim();
+        const arsStatus = String(arsDialogJob.status || "").trim().toUpperCase();
+        const arsSteps = getLifeInsurerArsSteps(arsGuide.insurerCode, arsAgentId);
+        const statusChipProps =
+          arsStatus === "FAX_SENT"
+            ? { color: "warning", label: "ARS 입력 대기중" }
+            : arsStatus === "COMPLETED"
+              ? { color: "success", label: "등록 완료 · 확인용" }
+              : arsStatus === "FAILED"
+                ? { color: "error", label: "미완료 · 확인용" }
+                : { color: "info", label: "안내 확인" };
+        return (
+          <Dialog
+            open={Boolean(arsDialogJob)}
+            onClose={() => setArsDialogJob(null)}
+            maxWidth="sm"
+            fullWidth
+          >
+            <DialogTitle sx={{ fontWeight: 850 }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                alignItems="center"
+                justifyContent="space-between"
+                flexWrap="wrap"
+                useFlexGap
+              >
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <PhoneInTalkOutlinedIcon color="warning" />
+                  <InsurerLogoBadge
+                    logo={directoryByCode[arsDialogJob.insurer_code]?.logo}
+                    code={arsDialogJob.insurer_code}
+                    name={arsDialogJob.insurer_name || arsGuide.insurerName}
+                    size="sm"
+                  />
+                  <span>{arsGuide.insurerName} 고객 ARS 동의 안내</span>
+                </Stack>
+                <Chip
+                  size="small"
+                  color={statusChipProps.color}
+                  label={statusChipProps.label}
+                  sx={{ fontWeight: 800 }}
+                />
+              </Stack>
+            </DialogTitle>
+            <DialogContent dividers>
+              <Stack spacing={2}>
+                <Typography variant="body2" color="text.secondary">
+                  대상 고객:{" "}
+                  <strong style={{ color: "#0F172A" }}>
+                    {arsDialogJob.customer_name || "고객"}
+                  </strong>
+                  {arsDialogJob.customer_rrn_masked
+                    ? ` (${arsDialogJob.customer_rrn_masked})`
+                    : ""}
+                </Typography>
+
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+                    gap: 1.5,
+                  }}
+                >
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 1.75,
+                      borderRadius: 2,
+                      bgcolor: "#FFFBEB",
+                      borderColor: "warning.main",
+                    }}
+                  >
+                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                      고객 ARS 전화번호
+                    </Typography>
+                    <Typography variant="h6" fontWeight={900} color="warning.dark" sx={{ mt: 0.25 }}>
+                      {arsGuide.arsPhone}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      발신 팩스 {arsGuide.faxPhone} · 최대 {arsGuide.waitMinutes}분 자동 확인
+                    </Typography>
+                  </Paper>
+
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 1.75,
+                      borderRadius: 2,
+                      bgcolor: "#F0FDF4",
+                      borderColor: "success.main",
+                    }}
+                  >
+                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                          {arsGuide.consultantCodeLabel} (동의서 하단)
+                        </Typography>
+                        <Typography
+                          variant="h6"
+                          fontWeight={900}
+                          color="text.primary"
+                          sx={{ mt: 0.25, fontVariantNumeric: "tabular-nums" }}
+                        >
+                          {arsAgentId
+                            ? `${arsAgentId}${arsGuide.consultantCodeSuffix}`
+                            : "등록된 계정 ID 확인 필요"}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {arsAgentId
+                            ? `숫자 '${arsAgentId}' 입력 후 ${arsGuide.consultantCodeSuffix}(우물정자) 입력`
+                            : "보험사 계정 탭에서 등록 ID 확인"}
+                        </Typography>
+                      </Box>
+                      {arsAgentId && (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          color="success"
+                          startIcon={<ContentCopyOutlinedIcon />}
+                          onClick={() =>
+                            handleCopyText(
+                              arsAgentId,
+                              `컨설턴트 코드(${arsAgentId})를 복사했습니다. ARS에서 ${arsAgentId} 입력 후 ${arsGuide.consultantCodeSuffix}을 눌러주세요.`,
+                              "아래 컨설턴트 코드를 복사해 전달해 주세요."
+                            )
+                          }
+                          sx={{ fontWeight: 700, whiteSpace: "nowrap", bgcolor: "#fff" }}
+                        >
+                          코드 복사
+                        </Button>
+                      )}
+                    </Stack>
+                  </Paper>
+                </Box>
+
+                <Paper variant="outlined" sx={{ p: 1.75, borderRadius: 2, bgcolor: "#F8FAFC" }}>
+                  <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1 }}>
+                    고객 전화 ARS 입력 순서
+                  </Typography>
+                  <Stack spacing={0.75}>
+                    {arsSteps.map((stepText, stepIdx) => (
+                      <Typography key={stepText} variant="body2">
+                        <strong>{stepIdx + 1}.</strong> {stepText}
+                      </Typography>
+                    ))}
+                  </Stack>
+                </Paper>
+
+                <Alert severity="warning" variant="outlined">
+                  <Typography variant="body2" fontWeight={700} sx={{ mb: 0.25 }}>
+                    {arsGuide.sameDayRule}
+                  </Typography>
+                  {arsGuide.postTimeoutHint && (
+                    <Typography variant="caption" color="text.secondary" display="block">
+                      {arsGuide.postTimeoutHint}
+                    </Typography>
+                  )}
+                </Alert>
+
+                <Typography variant="caption" color="text.secondary">
+                  이 안내 창을 닫아도 고객등록 이력 카드의 <strong>&apos;ARS 안내 보기&apos;</strong>{" "}
+                  버튼으로 언제든 다시 확인할 수 있습니다.
+                </Typography>
+              </Stack>
+            </DialogContent>
+            <DialogActions sx={{ flexWrap: "wrap", gap: 1 }}>
+              <Button
+                variant="contained"
+                color="warning"
+                startIcon={<ContentCopyOutlinedIcon />}
+                onClick={() => handleCopyLifeArsGuide(arsDialogJob)}
+                sx={{ fontWeight: 800 }}
+              >
+                고객 안내 문구 복사
+              </Button>
+              <Button variant="outlined" onClick={() => setArsDialogJob(null)}>
+                닫기
+              </Button>
+            </DialogActions>
+          </Dialog>
+        );
+      })()}
+
       <Snackbar
         open={reflectionToast.open}
         autoHideDuration={5000}
@@ -1222,6 +1496,194 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
           {reflectionToast.message}
         </Alert>
       </Snackbar>
+      {/* Reusable life-insurer ARS guide dialog (can always be reopened from dock/history/results) */}
+      {(() => {
+        const arsGuide = arsDialogJob ? getLifeInsurerArsGuide(arsDialogJob.insurer_code) : null;
+        if (!arsDialogJob || !arsGuide) return null;
+        const arsAgentId = String(arsDialogJob.agent_id || "").trim();
+        const arsStatus = String(arsDialogJob.status || "").trim().toUpperCase();
+        const arsSteps = getLifeInsurerArsSteps(arsGuide.insurerCode, arsAgentId);
+        const statusChipProps =
+          arsStatus === "FAX_SENT"
+            ? { color: "warning", label: "ARS 입력 대기중" }
+            : arsStatus === "COMPLETED"
+              ? { color: "success", label: "등록 완료 · 확인용" }
+              : arsStatus === "FAILED"
+                ? { color: "error", label: "미완료 · 확인용" }
+                : { color: "info", label: "안내 확인" };
+        return (
+          <Dialog
+            open={Boolean(arsDialogJob)}
+            onClose={() => setArsDialogJob(null)}
+            maxWidth="sm"
+            fullWidth
+          >
+            <DialogTitle sx={{ fontWeight: 850 }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                alignItems="center"
+                justifyContent="space-between"
+                flexWrap="wrap"
+                useFlexGap
+              >
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <PhoneInTalkOutlinedIcon color="warning" />
+                  <InsurerLogoBadge
+                    logo={directoryByCode[arsDialogJob.insurer_code]?.logo}
+                    code={arsDialogJob.insurer_code}
+                    name={arsDialogJob.insurer_name || arsGuide.insurerName}
+                    size="sm"
+                  />
+                  <span>{arsGuide.insurerName} 고객 ARS 동의 안내</span>
+                </Stack>
+                <Chip
+                  size="small"
+                  color={statusChipProps.color}
+                  label={statusChipProps.label}
+                  sx={{ fontWeight: 800 }}
+                />
+              </Stack>
+            </DialogTitle>
+            <DialogContent dividers>
+              <Stack spacing={2}>
+                <Typography variant="body2" color="text.secondary">
+                  대상 고객:{" "}
+                  <strong style={{ color: "#0F172A" }}>
+                    {arsDialogJob.customer_name || "고객"}
+                  </strong>
+                  {arsDialogJob.customer_rrn_masked
+                    ? ` (${arsDialogJob.customer_rrn_masked})`
+                    : ""}
+                </Typography>
+
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+                    gap: 1.5,
+                  }}
+                >
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 1.75,
+                      borderRadius: 2,
+                      bgcolor: "#FFFBEB",
+                      borderColor: "warning.main",
+                    }}
+                  >
+                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                      고객 ARS 전화번호
+                    </Typography>
+                    <Typography variant="h6" fontWeight={900} color="warning.dark" sx={{ mt: 0.25 }}>
+                      {arsGuide.arsPhone}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      발신 팩스 {arsGuide.faxPhone} · 최대 {arsGuide.waitMinutes}분 자동 확인
+                    </Typography>
+                  </Paper>
+
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 1.75,
+                      borderRadius: 2,
+                      bgcolor: "#F0FDF4",
+                      borderColor: "success.main",
+                    }}
+                  >
+                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                          {arsGuide.consultantCodeLabel} (동의서 하단)
+                        </Typography>
+                        <Typography
+                          variant="h6"
+                          fontWeight={900}
+                          color="text.primary"
+                          sx={{ mt: 0.25, fontVariantNumeric: "tabular-nums" }}
+                        >
+                          {arsAgentId
+                            ? `${arsAgentId}${arsGuide.consultantCodeSuffix}`
+                            : "등록된 계정 ID 확인 필요"}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {arsAgentId
+                            ? `숫자 '${arsAgentId}' 입력 후 ${arsGuide.consultantCodeSuffix}(우물정자) 입력`
+                            : "보험사 계정 탭에서 등록 ID 확인"}
+                        </Typography>
+                      </Box>
+                      {arsAgentId && (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          color="success"
+                          startIcon={<ContentCopyOutlinedIcon />}
+                          onClick={() =>
+                            handleCopyText(
+                              arsAgentId,
+                              `컨설턴트 코드(${arsAgentId})를 복사했습니다. ARS에서 ${arsAgentId} 입력 후 ${arsGuide.consultantCodeSuffix}을 눌러주세요.`,
+                              "아래 컨설턴트 코드를 복사해 전달해 주세요."
+                            )
+                          }
+                          sx={{ fontWeight: 700, whiteSpace: "nowrap", bgcolor: "#fff" }}
+                        >
+                          코드 복사
+                        </Button>
+                      )}
+                    </Stack>
+                  </Paper>
+                </Box>
+
+                <Paper variant="outlined" sx={{ p: 1.75, borderRadius: 2, bgcolor: "#F8FAFC" }}>
+                  <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1 }}>
+                    고객 전화 ARS 입력 순서
+                  </Typography>
+                  <Stack spacing={0.75}>
+                    {arsSteps.map((stepText, stepIdx) => (
+                      <Typography key={stepText} variant="body2">
+                        <strong>{stepIdx + 1}.</strong> {stepText}
+                      </Typography>
+                    ))}
+                  </Stack>
+                </Paper>
+
+                <Alert severity="warning" variant="outlined">
+                  <Typography variant="body2" fontWeight={700} sx={{ mb: 0.25 }}>
+                    {arsGuide.sameDayRule}
+                  </Typography>
+                  {arsGuide.postTimeoutHint && (
+                    <Typography variant="caption" color="text.secondary" display="block">
+                      {arsGuide.postTimeoutHint}
+                    </Typography>
+                  )}
+                </Alert>
+
+                <Typography variant="caption" color="text.secondary">
+                  이 안내 창을 닫아도 고객등록 이력 카드의 <strong>&apos;ARS 안내 보기&apos;</strong>{" "}
+                  버튼으로 언제든 다시 확인할 수 있습니다.
+                </Typography>
+              </Stack>
+            </DialogContent>
+            <DialogActions sx={{ flexWrap: "wrap", gap: 1 }}>
+              <Button
+                variant="contained"
+                color="warning"
+                startIcon={<ContentCopyOutlinedIcon />}
+                onClick={() => handleCopyLifeArsGuide(arsDialogJob)}
+                sx={{ fontWeight: 800 }}
+              >
+                고객 안내 문구 복사
+              </Button>
+              <Button variant="outlined" onClick={() => setArsDialogJob(null)}>
+                닫기
+              </Button>
+            </DialogActions>
+          </Dialog>
+        );
+      })()}
+
       <Snackbar
         open={foldedToastOpen}
         autoHideDuration={4500}

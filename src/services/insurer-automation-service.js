@@ -1,19 +1,31 @@
 import api from "@/services/api-caller";
 import {
+  LIFE_INSURER_ARS_GUIDES,
   SAMSUNG_LIFE_ARS_PHONE,
   SAMSUNG_LIFE_ARS_WAIT_MINUTES,
   SAMSUNG_LIFE_FAX_PHONE,
+  buildLifeInsurerCustomerArsGuideText,
   buildSamsungLifeCustomerArsGuideText,
+  getLifeInsurerArsGuide,
+  getLifeInsurerArsSteps,
   getSamsungLifeArsFallbackMessage,
+  hasLifeInsurerArsGuide,
+  isLifeInsurerArsWaitingJob,
   isSamsungLifeArsWaitingJob,
 } from "./samsung-life-ars-guide.js";
 
 export {
+  LIFE_INSURER_ARS_GUIDES,
   SAMSUNG_LIFE_ARS_PHONE,
   SAMSUNG_LIFE_ARS_WAIT_MINUTES,
   SAMSUNG_LIFE_FAX_PHONE,
+  buildLifeInsurerCustomerArsGuideText,
   buildSamsungLifeCustomerArsGuideText,
+  getLifeInsurerArsGuide,
+  getLifeInsurerArsSteps,
   getSamsungLifeArsFallbackMessage,
+  hasLifeInsurerArsGuide,
+  isLifeInsurerArsWaitingJob,
   isSamsungLifeArsWaitingJob,
 };
 
@@ -355,6 +367,18 @@ export function requestOpenInsurerOtpDialog(jobId = "") {
     window.dispatchEvent(
       new CustomEvent(INSURER_OPEN_OTP_DIALOG_EVENT, {
         detail: { jobId: jobId || "" },
+      })
+    );
+  }
+}
+
+export const INSURER_OPEN_ARS_DIALOG_EVENT = "bojogae:insurer-open-ars-dialog";
+
+export function requestOpenInsurerArsDialog(job) {
+  if (typeof window !== "undefined" && job) {
+    window.dispatchEvent(
+      new CustomEvent(INSURER_OPEN_ARS_DIALOG_EVENT, {
+        detail: { job },
       })
     );
   }

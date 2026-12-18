@@ -17,6 +17,7 @@ import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsAc
 import NotificationsOffOutlinedIcon from "@mui/icons-material/NotificationsOffOutlined";
 import PeopleOutlineIcon from "@mui/icons-material/PeopleOutline";
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
+import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
 import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
@@ -64,16 +65,18 @@ import {
   SAMSUNG_LIFE_ARS_WAIT_MINUTES,
   SAMSUNG_LIFE_FAX_PHONE,
   VEHICLE_TYPES,
-  buildSamsungLifeCustomerArsGuideText,
+  buildLifeInsurerCustomerArsGuideText,
   extractAutomationError,
   getCustomerFriendlyJobMessage,
   getInsurerCiColor,
   getInsurerRegistrationUnitCost,
+  getLifeInsurerArsGuide,
   insurerAutomationApi,
-  isSamsungLifeArsWaitingJob,
+  isLifeInsurerArsWaitingJob,
   mapCrmCustomerToAutomationForm,
   needsExternalVerificationBeforeRetry,
   notifyInsurerJobsChanged,
+  requestOpenInsurerArsDialog,
   requestOpenInsurerOtpDialog,
 } from "@/services/insurer-automation-service";
 import { crmError, crmGet } from "@/services/crm-service";
@@ -509,8 +512,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   }, []);
 
   const handleCopySamsungLifeArsGuide = useCallback(
-    async (job) => {
-      const text = buildSamsungLifeCustomerArsGuideText(job?.customer_name);
+    async (job, agentIdOverride = "") => {
+      const text = buildLifeInsurerCustomerArsGuideText(
+        job?.insurer_code || "SAMSUNG_LIFE",
+        {
+          customerName: job?.customer_name,
+          agentId: agentIdOverride || job?.agent_id || "",
+        }
+      );
       try {
         if (navigator?.clipboard?.writeText) {
           await navigator.clipboard.writeText(text);
@@ -2572,14 +2581,44 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                   />
 
                   {selectedInsurers.includes("SAMSUNG_LIFE") && requireFaxConsent && (
-                    <Alert severity="info" variant="outlined" sx={{ mb: 2 }}>
+                    <Alert
+                      severity="info"
+                      variant="outlined"
+                      sx={{ mb: 2 }}
+                      action={
+                        <Button
+                          size="small"
+                          color="info"
+                          variant="outlined"
+                          startIcon={<PhoneInTalkOutlinedIcon />}
+                          onClick={() =>
+                            requestOpenInsurerArsDialog({
+                              insurer_code: "SAMSUNG_LIFE",
+                              insurer_name: "삼성생명",
+                              status: "PREVIEW",
+                              customer_name: customerForm.name.trim() || "고객",
+                              agent_id: accountByCode.SAMSUNG_LIFE?.agent_id || "",
+                            })
+                          }
+                          sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                        >
+                          ARS 안내 미리보기
+                        </Button>
+                      }
+                    >
                       <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.5 }}>
                         삼성생명 동의 절차 안내 (팩스 + 고객 ARS 필수)
                       </Typography>
                       <Typography variant="body2">
                         동의서 팩스({SAMSUNG_LIFE_FAX_PHONE}) 자동 발송 후,{" "}
-                        <strong>고객이 직접 ARS({SAMSUNG_LIFE_ARS_PHONE})로 전화해 주민등록번호를 입력</strong>해야 최종 승인됩니다.
-                        (발송 후 최대 {SAMSUNG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기 ·{" "}
+                        <strong>
+                          고객이 직접 ARS({SAMSUNG_LIFE_ARS_PHONE})로 전화해{" "}
+                          {accountByCode.SAMSUNG_LIFE?.agent_id
+                            ? `컨설턴트 코드(${accountByCode.SAMSUNG_LIFE.agent_id}#) 및 `
+                            : "컨설턴트 코드(#) 및 "}
+                          주민등록번호를 입력
+                        </strong>
+                        해야 최종 승인됩니다. (발송 후 최대 {SAMSUNG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기 ·{" "}
                         <strong>당일 내 완료 필수</strong>, 미완료 시 다음 날 삭제 후 재발행 필요)
                       </Typography>
                     </Alert>
@@ -3081,7 +3120,12 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           color: "default",
                         };
                   const customerMsg = getCustomerFriendlyJobMessage(job);
-                  const isSamsungArsWaiting = isSamsungLifeArsWaitingJob(job);
+                  const arsGuide = getLifeInsurerArsGuide(job.insurer_code);
+                  const isSamsungArsWaiting = isLifeInsurerArsWaitingJob(job);
+                  const resolvedAgentId = String(
+                    job.agent_id || accountByCode[job.insurer_code]?.agent_id || ""
+                  ).trim();
+                  const showArsGuideButton = Boolean(arsGuide && !isCancelled);
                   const showNoticeBox =
                     job.status === "FAILED" || job.status === "WAITING_OTP" || isSamsungArsWaiting;
                   const isSelectedFailed =
@@ -3232,6 +3276,22 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                   인증번호 입력
                                 </Button>
                               )}
+                            {showArsGuideButton && (
+                              <Button
+                                size="small"
+                                color={isSamsungArsWaiting ? "warning" : "info"}
+                                variant={isSamsungArsWaiting ? "contained" : "outlined"}
+                                startIcon={<PhoneInTalkOutlinedIcon />}
+                                onClick={() =>
+                                  requestOpenInsurerArsDialog({
+                                    ...job,
+                                    agent_id: resolvedAgentId,
+                                  })
+                                }
+                              >
+                                {isSamsungArsWaiting ? "ARS 안내 다시 보기" : "ARS 안내 보기"}
+                              </Button>
+                            )}
                             {job.coverage_analysis_document_id &&
                             job.coverage_analysis_status === "SAVED" ? (
                               <Button
@@ -3373,7 +3433,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 color="warning"
                                 variant="contained"
                                 startIcon={<ContentCopyOutlinedIcon />}
-                                onClick={() => handleCopySamsungLifeArsGuide(job)}
+                                onClick={() => handleCopySamsungLifeArsGuide(job, resolvedAgentId)}
                                 sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
                               >
                                 고객 안내 문구 복사
@@ -3381,12 +3441,21 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                             }
                           >
                             <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.25 }}>
-                              고객 ARS 전화 입력 필요 · {SAMSUNG_LIFE_ARS_PHONE} (당일 완료 필수)
+                              고객 ARS 전화 입력 필요 · {arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE}
+                              {resolvedAgentId ? ` · 컨설턴트 코드 ${resolvedAgentId}#` : ""} (당일 완료 필수)
                             </Typography>
                             <Typography variant="body2">
-                              동의서 팩스({SAMSUNG_LIFE_FAX_PHONE}) 발송 완료 · 고객에게{" "}
-                              <strong>{SAMSUNG_LIFE_ARS_PHONE}</strong>으로 전화해 주민등록번호를 입력하도록 안내해 주세요.{" "}
-                              최대 {SAMSUNG_LIFE_ARS_WAIT_MINUTES}분간 자동 확인되며, 시간 초과 후에도 당일 안에 ARS 입력을 마치면{" "}
+                              동의서 팩스({arsGuide?.faxPhone || SAMSUNG_LIFE_FAX_PHONE}) 발송 완료 · 고객에게{" "}
+                              <strong>{arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE}</strong>으로 전화해{" "}
+                              {resolvedAgentId ? (
+                                <>
+                                  <strong>컨설턴트 코드 {resolvedAgentId} + #</strong> 입력 후{" "}
+                                </>
+                              ) : (
+                                "컨설턴트 코드 + # 입력 후 "
+                              )}
+                              주민등록번호를 입력하도록 안내해 주세요. 최대{" "}
+                              {arsGuide?.waitMinutes || SAMSUNG_LIFE_ARS_WAIT_MINUTES}분간 자동 확인되며, 시간 초과 후에도 당일 안에 ARS 입력을 마치면{" "}
                               <strong>&apos;다시 신청&apos;</strong> 시 팩스 재발송 없이 승인 확인됩니다. (당일 미완료 시 익일 삭제 후 재발행 필요)
                             </Typography>
                           </Alert>
