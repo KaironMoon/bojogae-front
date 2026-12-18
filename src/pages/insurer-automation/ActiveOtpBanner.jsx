@@ -66,6 +66,8 @@ export default function ActiveOtpBanner({
             : 0;
         const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
         const ss = String(leftSec % 60).padStart(2, "0");
+        const isPasswordChangeChallenge = String(challenge?.prompt || "").includes("비밀번호 변경");
+        const minInputLen = isPasswordChangeChallenge ? 8 : 4;
 
         return (
           <Paper
@@ -150,11 +152,16 @@ export default function ActiveOtpBanner({
               <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
                 <TextField data-guide-field="code"
                   size="small"
-                  label="인증번호 6자리"
-                  placeholder="예: 123456"
+                  type={isPasswordChangeChallenge ? "password" : "text"}
+                  label={isPasswordChangeChallenge ? "새 비밀번호" : "인증번호 6자리"}
+                  placeholder={isPasswordChangeChallenge ? "영문+숫자+특수문자 8자 이상" : "예: 123456"}
                   value={codeValue}
                   disabled={isJobSubmitting || leftSec === 0}
-                  inputProps={{ inputMode: "numeric", autoComplete: "one-time-code" }}
+                  inputProps={{
+                    inputMode: isPasswordChangeChallenge ? "text" : "numeric",
+                    autoComplete: isPasswordChangeChallenge ? "new-password" : "one-time-code",
+                    maxLength: isPasswordChangeChallenge ? 64 : undefined,
+                  }}
                   onChange={(e) =>
                     setCodes((prev) => ({
                       ...prev,
@@ -162,25 +169,38 @@ export default function ActiveOtpBanner({
                     }))
                   }
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && codeValue.trim().length >= 4 && !isJobSubmitting && leftSec > 0) {
+                    if (e.key === "Enter" && codeValue.trim().length >= minInputLen && !isJobSubmitting && leftSec > 0) {
                       onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim());
                     }
                   }}
-                  sx={{ flex: { xs: 1, md: "0 0 auto" }, width: { xs: "100%", md: 170 }, bgcolor: "#fff" }}
+                  sx={{ flex: { xs: 1, md: "0 0 auto" }, width: { xs: "100%", md: isPasswordChangeChallenge ? 210 : 170 }, bgcolor: "#fff" }}
                 />
                 <Button
                   variant="contained"
                   color="warning"
-                  data-disabled-reason={isJobSubmitting ? '인증번호를 확인하고 있습니다.' : leftSec === 0 ? '인증 시간이 만료되었습니다. 인증번호를 다시 요청해 주세요.' : '인증번호를 4자리 이상 입력해 주세요.'} data-focus-field="code"
-                  disabled={isJobSubmitting || codeValue.trim().length < 4 || leftSec === 0}
+                  data-disabled-reason={
+                    isJobSubmitting
+                      ? "요청을 확인하고 있습니다."
+                      : leftSec === 0
+                        ? "입력 시간이 만료되었습니다. 다시 요청해 주세요."
+                        : isPasswordChangeChallenge
+                          ? "새 비밀번호를 8자 이상 입력해 주세요."
+                          : "인증번호를 4자리 이상 입력해 주세요."
+                  }
+                  data-focus-field="code"
+                  disabled={isJobSubmitting || codeValue.trim().length < minInputLen || leftSec === 0}
                   onClick={() =>
                     onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim())
                   }
                   sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
                 >
-                  {isJobSubmitting ? "전송 중..." : "인증번호 전송"}
+                  {isJobSubmitting
+                    ? "전송 중..."
+                    : isPasswordChangeChallenge
+                      ? "비밀번호 변경 적용"
+                      : "인증번호 전송"}
                 </Button>
-                {onResendOtp && (
+                {onResendOtp && !isPasswordChangeChallenge && (
                   <Button
                     variant="outlined"
                     color="warning"

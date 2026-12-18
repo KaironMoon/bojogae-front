@@ -980,6 +980,9 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
               const resendNotice = resendNoticeByJobId[job.job_id] || "";
               const jobError = errorByJobId[job.job_id] || "";
               const isCaptchaChallenge = Boolean(challenge?.image_data_url);
+              const isPasswordChangeChallenge =
+                !isCaptchaChallenge && String(challenge?.prompt || "").includes("비밀번호 변경");
+              const minInputLen = isPasswordChangeChallenge ? 8 : 4;
               const isFocused = sortedPendingJobs.length > 1 && focusedJobId === job.job_id;
 
               return (
@@ -1090,14 +1093,31 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                         }
                         fullWidth
                         size="small"
-                        label={isCaptchaChallenge ? "보안문자" : "인증번호"}
-                        placeholder={isCaptchaChallenge ? "이미지에 보이는 문자 입력" : "예: 123456"}
+                        type={isPasswordChangeChallenge ? "password" : "text"}
+                        label={
+                          isPasswordChangeChallenge
+                            ? "새 비밀번호"
+                            : isCaptchaChallenge
+                              ? "보안문자"
+                              : "인증번호"
+                        }
+                        placeholder={
+                          isPasswordChangeChallenge
+                            ? "영문+숫자+특수문자 8자 이상"
+                            : isCaptchaChallenge
+                              ? "이미지에 보이는 문자 입력"
+                              : "예: 123456"
+                        }
                         value={codeVal}
                         disabled={isSending || leftSec === 0}
                         inputProps={{
-                          inputMode: isCaptchaChallenge ? "text" : "numeric",
-                          autoComplete: isCaptchaChallenge ? "off" : "one-time-code",
-                          maxLength: isCaptchaChallenge ? 12 : undefined,
+                          inputMode: isPasswordChangeChallenge || isCaptchaChallenge ? "text" : "numeric",
+                          autoComplete: isPasswordChangeChallenge
+                            ? "new-password"
+                            : isCaptchaChallenge
+                              ? "off"
+                              : "one-time-code",
+                          maxLength: isPasswordChangeChallenge ? 64 : isCaptchaChallenge ? 12 : undefined,
                         }}
                         onChange={(e) => {
                           const raw = e.target.value.replace(/\s+/g, "");
@@ -1107,7 +1127,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                           }));
                         }}
                         onKeyDown={(e) => {
-                          if (e.key === "Enter" && codeVal.trim().length >= 4 && !isSending) {
+                          if (e.key === "Enter" && codeVal.trim().length >= minInputLen && !isSending) {
                             e.preventDefault();
                             handleSubmit(job);
                           }
@@ -1117,20 +1137,35 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                       <Button
                         variant="contained"
                         color="warning"
-                        data-disabled-reason={isSending ? '인증번호를 확인하고 있습니다.' : leftSec === 0 ? '인증 시간이 만료되었습니다. 인증번호를 다시 요청해 주세요.' : '인증번호를 4자리 이상 입력해 주세요.'} data-focus-field="code"
-                        disabled={isSending || codeVal.trim().length < 4 || leftSec === 0}
+                        data-disabled-reason={
+                          isSending
+                            ? "요청을 확인하고 있습니다."
+                            : leftSec === 0
+                              ? "입력 시간이 만료되었습니다. 다시 요청해 주세요."
+                              : isPasswordChangeChallenge
+                                ? "새 비밀번호를 8자 이상 입력해 주세요."
+                                : "인증번호를 4자리 이상 입력해 주세요."
+                        }
+                        data-focus-field="code"
+                        disabled={isSending || codeVal.trim().length < minInputLen || leftSec === 0}
                         onClick={() => handleSubmit(job)}
                         sx={{ fontWeight: 700, whiteSpace: "nowrap", height: 40 }}
                       >
                         {isSending
                           ? "전송 중..."
-                          : isCaptchaChallenge
-                            ? "보안문자 전송"
-                            : "인증번호 전송"}
+                          : isPasswordChangeChallenge
+                            ? "비밀번호 변경 적용"
+                            : isCaptchaChallenge
+                              ? "보안문자 전송"
+                              : "인증번호 전송"}
                       </Button>
                     </Stack>
 
-                    {isCaptchaChallenge ? (
+                    {isPasswordChangeChallenge ? (
+                      <Typography variant="caption" color="text.secondary">
+                        {"영문·숫자·특수문자 조합 8자 이상(기호 +=[]{}\\-_<>() 및 최근 4회 비밀번호 제외)"}
+                      </Typography>
+                    ) : isCaptchaChallenge ? (
                       <Typography variant="caption" color="text.secondary">
                         보안문자가 잘 보이지 않으면 임의 문자를 전송하면 새 보안문자 이미지로 다시 요청합니다.
                       </Typography>
