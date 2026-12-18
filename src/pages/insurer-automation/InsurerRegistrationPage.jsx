@@ -1228,6 +1228,24 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     }
   };
 
+  const handleRetryCoverage = async (job) => {
+    if (!job?.job_id) return;
+    setBusy(true);
+    try {
+      await insurerAutomationApi.retryCoverage(job.job_id);
+      notifyInsurerJobsChanged();
+      notify(
+        "success",
+        "KB손해보험 보장분석 PDF 다운로드를 요청했습니다 (고객등록·팩스 없음 · 무료). 완료되면 고객 문서함에 저장됩니다."
+      );
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const openRetryDialog = (job) => {
     setRetryTarget(job);
     setRetryRequireFax(Boolean(job.require_fax_consent));
@@ -1449,6 +1467,20 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       if (
         ACTIVE_JOB_STATUSES.has(j.status) &&
         String(j.coverage_analysis_status || "").toUpperCase() === "CLAIM_HISTORY_ONLY" &&
+        j.retry_of_job_id
+      ) {
+        ids.add(j.retry_of_job_id);
+      }
+    }
+    return ids;
+  }, [jobs]);
+
+  const activeCoverageParentIds = useMemo(() => {
+    const ids = new Set();
+    for (const j of jobs) {
+      if (
+        ACTIVE_JOB_STATUSES.has(j.status) &&
+        String(j.coverage_analysis_status || "").toUpperCase() === "COVERAGE_ONLY" &&
         j.retry_of_job_id
       ) {
         ids.add(j.retry_of_job_id);
@@ -2987,7 +3019,17 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                     label="업계보상력 다운로드"
                                   />
                                 )}
+                                {String(job.coverage_analysis_status || "").toUpperCase() ===
+                                  "COVERAGE_ONLY" && (
+                                  <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    color="primary"
+                                    label="보장분석 PDF 다운로드"
+                                  />
+                                )}
                                 {job.download_coverage_analysis &&
+                                  String(job.coverage_analysis_status || "").toUpperCase() !== "COVERAGE_ONLY" &&
                                   job.coverage_analysis_status !== "SAVED" &&
                                   job.coverage_analysis_status !== "FAILED" && (
                                     <Chip size="small" variant="outlined" color="primary" label="보장분석 PDF 포함" />
@@ -3061,19 +3103,36 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 </Button>
                               )}
                             {job.coverage_analysis_document_id &&
-                              job.coverage_analysis_status === "SAVED" && (
-                                <Button
-                                  size="small"
-                                  color="primary"
-                                  variant="outlined"
-                                  aria-busy={busy} disabled={busy}
-                                  onClick={() =>
-                                    navigate(`/crm/documents?docId=${job.coverage_analysis_document_id}`)
-                                  }
-                                >
-                                  보장분석 PDF 보기
-                                </Button>
-                              )}
+                            job.coverage_analysis_status === "SAVED" ? (
+                              <Button
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                                aria-busy={busy} disabled={busy}
+                                onClick={() =>
+                                  navigate(`/crm/documents?docId=${job.coverage_analysis_document_id}`)
+                                }
+                              >
+                                보장분석 PDF 보기
+                              </Button>
+                            ) : job.insurer_code === "KB_INSURE" &&
+                              job.status === "COMPLETED" &&
+                              !["CLAIM_HISTORY_ONLY", "COVERAGE_ONLY"].includes(
+                                String(job.coverage_analysis_status || "").toUpperCase()
+                              ) ? (
+                              <Button
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                                aria-busy={busy}
+                                disabled={busy || activeCoverageParentIds.has(job.job_id)}
+                                onClick={() => handleRetryCoverage(job)}
+                              >
+                                {activeCoverageParentIds.has(job.job_id)
+                                  ? "보장분석 진행중"
+                                  : "보장분석 PDF 다운로드"}
+                              </Button>
+                            ) : null}
                             {job.insurer_code === "KB_INSURE" &&
                               job.status === "COMPLETED" &&
                               ((job.claim_history_count || 0) > 0 ? (

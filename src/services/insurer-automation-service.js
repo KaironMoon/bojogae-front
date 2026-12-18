@@ -377,6 +377,8 @@ export const insurerAutomationApi = {
       .then((r) => r.data),
   retryJob: (jobId, body = {}) =>
     api.post(`/api/v1/insurer-automation/jobs/${jobId}/retry`, body).then((r) => r.data),
+  retryCoverage: (jobId) =>
+    api.post(`/api/v1/insurer-automation/jobs/${jobId}/retry-coverage`, {}).then((r) => r.data),
   retryClaimHistory: (jobId) =>
     api.post(`/api/v1/insurer-automation/jobs/${jobId}/retry-claim-history`, {}).then((r) => r.data),
   submitOtp: (jobId, body) =>
