@@ -33,13 +33,6 @@ export async function fetchAbsenceAttachmentBlobUrl(attachmentId) {
   return URL.createObjectURL(await fetchAbsenceBlob(attachmentId));
 }
 
-export async function fetchAbsenceFile(attachment) {
-  const blob = await fetchAbsenceBlob(attachment.id);
-  return new File([blob], attachment.filename || `absence_${attachment.id}`, {
-    type: attachment.content_type || blob.type,
-  });
-}
-
 export function renderAbsenceMessage(template, customerName = "", fallback = "고객") {
   const raw = String(template ?? "");
   const cleanName = String(customerName ?? "").trim();

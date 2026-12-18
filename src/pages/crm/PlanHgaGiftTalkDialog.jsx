@@ -29,7 +29,6 @@ import { crmPost } from "@/services/crm-service";
 import {
   DEFAULT_PLANHGA_GIFT_MESSAGE,
   DEFAULT_PLANHGA_GIFT_TITLE,
-  downloadPlanHgaGiftBlob,
   getCustomerPlanHgaGifts,
   getPlanHgaGiftImageUrl,
   planhgaError,
@@ -41,10 +40,13 @@ import {
   createTalkComposeHandoff,
   isMobileShareEnvironment,
   launchBojogaeTalk,
-  shareMessageOnMobile,
   talkComposeError,
 } from "@/services/talk-compose";
-import { isBojogaeApp, shareFilesOnApp } from "@/services/app-share-service";
+import { allTemplateOptions } from "@/services/kakao-template-service";
+import { getMyProfile } from "@/services/profile-service";
+import { hasSignatureFields, personalizeSignature, resolveSignatureProfile } from "@/services/signature-personalization";
+import useMobileTalkImage from "./useMobileTalkImage";
+import { isBojogaeApp, AppShareError } from "@/services/app-share-service";
 import { maskResidentNumbers } from "./CrmPrivacyControls";
 
 const MAX_SELECTABLE_GIFTS = 10;
@@ -75,8 +77,7 @@ export default function PlanHgaGiftTalkDialog({
   const isAdmin = user?.role === "ADMIN";
   const isMobileShare = isBojogaeApp() || isMobileShareEnvironment();
   const uploadInputRef = useRef(null);
-  const fileCacheRef = useRef(new Map());
-  const fileInflightRef = useRef(new Map());
+  const { shareImage, previewDialog } = useMobileTalkImage();
 
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -90,6 +91,42 @@ export default function PlanHgaGiftTalkDialog({
   const [messageText, setMessageText] = useState(DEFAULT_PLANHGA_GIFT_MESSAGE);
   const [logConsultation, setLogConsultation] = useState(false);
   const [previewAsset, setPreviewAsset] = useState(null);
+
+  const [signatures, setSignatures] = useState([]);
+  const [signatureId, setSignatureId] = useState("");
+  const [signatureStatus, setSignatureStatus] = useState("");
+  const selectedSignature = signatures.find(item => String(item.id) === signatureId);
+
+  useEffect(() => {
+    if (!open || !isMobileShare) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setSignatures([]);
+    setSignatureId("");
+    setSignatureStatus("서명을 불러오는 중입니다.");
+    async function loadSignatures() {
+      const options = await allTemplateOptions("signatures", signal);
+      if (signal.aborted) return;
+      const config = { examples: false };
+      const needsProfile = options.some(item => hasSignatureFields(item.body, config));
+      const profile = needsProfile
+        ? resolveSignatureProfile(await getMyProfile().catch(() => null), { display_name: user?.display_name })
+        : {};
+      if (signal.aborted) return;
+      setSignatures(options.map(item => {
+        try {
+          return { ...item, body: maskResidentNumbers(personalizeSignature(item.body, profile, config)) };
+        } catch (error) {
+          return { ...item, body: "", error: error.message };
+        }
+      }));
+      setSignatureStatus(options.length ? "" : "등록한 서명이 없습니다.");
+    }
+    loadSignatures().catch(() => {
+      if (!signal.aborted) setSignatureStatus("서명을 불러오지 못했습니다. 서명 없이 공유할 수 있습니다.");
+    });
+    return () => controller.abort();
+  }, [open, customer?.id, isMobileShare, user?.display_name]);
 
   const campaignItems = useMemo(
     () => (Array.isArray(giftData?.items) ? giftData.items : []),
@@ -170,7 +207,6 @@ export default function PlanHgaGiftTalkDialog({
       } else {
         setNotice("PlanHGA 사은품 게시판이 이미 최신 상태입니다.");
       }
-      fileCacheRef.current.clear();
       await loadGifts({ refresh: true });
     } catch (err) {
       setError(planhgaError(err));
@@ -227,35 +263,6 @@ export default function PlanHgaGiftTalkDialog({
     return selectedIds.map((id) => byId.get(id)).filter(Boolean);
   }, [allCatalogItems, campaignItems, selectedIds]);
 
-  const loadGiftFile = useCallback((asset) => {
-    const cached = fileCacheRef.current.get(asset.id);
-    if (cached) return cached;
-    const inflight = fileInflightRef.current.get(asset.id);
-    if (inflight) return inflight;
-    const promise = downloadPlanHgaGiftBlob(asset.id)
-      .then((blob) => {
-        const file = new File([blob], asset.filename || `gift_${asset.id}.jpg`, {
-          type: asset.content_type || blob.type || "image/jpeg",
-        });
-        fileCacheRef.current.set(asset.id, file);
-        return file;
-      })
-      .finally(() => {
-        fileInflightRef.current.delete(asset.id);
-      });
-    fileInflightRef.current.set(asset.id, promise);
-    return promise;
-  }, []);
-
-  useEffect(() => {
-    if (!open || !isMobileShare || selectedAssets.length === 0) return;
-    selectedAssets.forEach((asset) => {
-      if (!fileCacheRef.current.has(asset.id)) {
-        Promise.resolve(loadGiftFile(asset)).catch(() => {});
-      }
-    });
-  }, [open, isMobileShare, selectedAssets, loadGiftFile]);
-
   const trimmedText = useMemo(
     () => maskResidentNumbers(String(messageText || "").replace(/\s+$/g, "")),
     [messageText],
@@ -303,96 +310,14 @@ export default function PlanHgaGiftTalkDialog({
     setNotice("");
     try {
       if (isMobileShare) {
-        const cachedFiles = selectedAssets.map((a) => fileCacheRef.current.get(a.id));
-        const allCached = cachedFiles.every(Boolean);
-        const files = allCached
-          ? cachedFiles
-          : await Promise.all(selectedAssets.map((a) => loadGiftFile(a)));
-
-        if (isBojogaeApp()) {
-          try {
-            const appResult = await shareFilesOnApp({
-              files,
-              text: trimmedText,
-              title: giftData?.default_title || DEFAULT_PLANHGA_GIFT_TITLE,
-              target: "kakaotalk",
-            });
-            if (appResult?.status === "cancelled") {
-              return;
-            }
-            maybeRecordConsultation();
-            const msg = `${customer.name}님 사은품 사진 ${selectedAssets.length}장을 카카오톡으로 전달했습니다. 대화방에서 문구와 사진을 확인해 주세요.`;
-            onSent?.(msg);
-            onClose?.();
-            return;
-          } catch (error) {
-            setError(error.message || "카카오톡을 열지 못했습니다.");
-            return;
-          }
-        } else {
-          const sharePayload = { files, text: trimmedText };
-          if (
-            typeof navigator?.share === "function" &&
-            (typeof navigator.canShare !== "function" || navigator.canShare(sharePayload))
-          ) {
-            try {
-              await navigator.share(sharePayload);
-              maybeRecordConsultation();
-              const msg = `${customer.name}님 사은품 안내 문구와 사진 ${selectedAssets.length}장을 공유했습니다.`;
-              onSent?.(msg);
-              onClose?.();
-              return;
-            } catch (shareErr) {
-              if (shareErr?.name === "AbortError") {
-                return;
-              }
-            }
-          }
-
-          if (
-            typeof navigator?.share === "function" &&
-            typeof navigator?.canShare === "function" &&
-            navigator.canShare({ files })
-          ) {
-            try {
-              await navigator.share({ files });
-              await navigator.clipboard?.writeText?.(trimmedText).catch(() => {});
-              maybeRecordConsultation();
-              const msg = `${customer.name}님 사은품 사진 ${selectedAssets.length}장을 공유했고 안내 문구를 복사했습니다.`;
-              onSent?.(msg);
-              onClose?.();
-              return;
-            } catch (shareErr) {
-              if (shareErr?.name === "AbortError") {
-                return;
-              }
-            }
-          }
-        }
-
-        // Mobile WebView fallback: download image(s) + copy/share text
-        for (const file of files) {
-          const objUrl = URL.createObjectURL(file);
-          const link = document.createElement("a");
-          link.href = objUrl;
-          link.download = file.name;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(objUrl), 3000);
-        }
-        const textShare = await shareMessageOnMobile({
+        const opened = await shareImage({
           text: trimmedText,
-          recipientName: customer.name || "",
+          signature: selectedSignature?.body,
+          assetIds: selectedAssets.map((asset) => asset.id),
         });
-        if (textShare.status === "cancelled") {
-          return;
-        }
+        if (!opened) return;
         maybeRecordConsultation();
-        const fallbackMsg = `${customer.name}님 사은품 사진 ${selectedAssets.length}장을 기기에 저장했고 문구를 ${
-          textShare.status === "copied" ? "복사" : "공유"
-        }했습니다. 카카오톡에서 사진과 함께 발송해 주세요.`;
-        onSent?.(fallbackMsg);
+        onSent?.(`${customer.name}님 사은품 안내 문구와 사진을 이미지 한 장으로 만들었습니다. 대화방에서 전송을 확인해 주세요.`);
         onClose?.();
         return;
       }
@@ -414,7 +339,7 @@ export default function PlanHgaGiftTalkDialog({
       onSent?.(msg);
       onClose?.();
     } catch (err) {
-      setError(err?.response?.status ? talkComposeError(err) : planhgaError(err));
+      setError(err instanceof AppShareError ? err.message : err?.response?.status ? talkComposeError(err) : planhgaError(err));
     } finally {
       setSending(false);
     }
@@ -474,7 +399,9 @@ export default function PlanHgaGiftTalkDialog({
                 {customer.alias ? ` (${customer.alias})` : ""}
               </Typography>
               <Typography variant="caption" sx={{ color: "#94A3B8", display: "block" }}>
-                방송/유입처에 맞는 사은품 사진을 선택하고 문구를 확인한 뒤 보조개톡으로 바로 입력합니다.
+                {isMobileShare
+                  ? "안내 문구와 사진을 한 장으로 공유합니다. 서명을 선택하면 사진 아래에 들어갑니다."
+                  : "방송/유입처에 맞는 사은품 사진을 선택하고 문구를 확인한 뒤 보조개톡으로 바로 입력합니다."}
               </Typography>
             </Box>
           </Stack>
@@ -952,6 +879,29 @@ export default function PlanHgaGiftTalkDialog({
                 helperText={`${trimmedText.length.toLocaleString()} / ${MAX_TALK_COMPOSE_CHARS.toLocaleString()}자`}
                 inputProps={{ "aria-label": "사은품 안내 문구" }}
               />
+              {isMobileShare && (
+                <Stack spacing={1} sx={{ mt: 2 }}>
+                  <TextField
+                    select
+                    label="사은품톡 서명"
+                    InputLabelProps={{ shrink: true }}
+                    SelectProps={{ native: true }}
+                    value={signatureId}
+                    disabled={sending}
+                    onChange={event => setSignatureId(event.target.value)}
+                    error={Boolean(selectedSignature?.error)}
+                    helperText={selectedSignature?.error || signatureStatus}
+                  >
+                    <option value="">안 넣음</option>
+                    {signatures.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+                  </TextField>
+                  {selectedSignature?.body && (
+                    <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                      {selectedSignature.body}
+                    </Typography>
+                  )}
+                </Stack>
+              )}
               {!customer.archived && (
                 <FormControlLabel
                   sx={{ mt: 0.5 }}
@@ -978,18 +928,19 @@ export default function PlanHgaGiftTalkDialog({
             취소
           </Button>
           <BojogaeTalkButton
-            disabled={sending || loading || selectedAssets.length === 0 || !trimmedText.trim() || overLimit}
+            disabled={sending || loading || selectedAssets.length === 0 || !trimmedText.trim() || overLimit || (isMobileShare && Boolean(signatureId) && !selectedSignature?.body)}
             onClick={handleSend}
           >
             {sending
               ? "전달 중…"
               : isMobileShare
-                ? `카톡으로 공유 (사진 ${selectedAssets.length}장)`
+                ? "문구와 사진을 한 장으로 공유"
                 : `보조개톡으로 자동 입력 (사진 ${selectedAssets.length}장)`}
           </BojogaeTalkButton>
         </DialogActions>
       </Dialog>
 
+      {previewDialog}
       {/* Lightbox Image Preview */}
       <Dialog
         open={Boolean(previewAsset)}

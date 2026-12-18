@@ -143,11 +143,6 @@ export function getPlanHgaGiftImageUrl(assetId) {
   return base ? `${base}${path}` : path;
 }
 
-export async function downloadPlanHgaGiftBlob(assetId) {
-  const res = await apiCaller.get(`/api/v1/crm/planhga/gifts/${assetId}/image`, {}, { responseType: "blob" });
-  return res.data;
-}
-
 function normalizeMatchText(value) {
   return String(value || "")
     .toLowerCase()

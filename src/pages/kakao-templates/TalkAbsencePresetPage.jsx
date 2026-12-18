@@ -15,6 +15,8 @@ import {
   saveAbsencePreset,
   uploadAbsenceAttachment,
 } from "@/services/talk-absence-preset-service";
+import { isBojogaeApp } from "@/services/app-share-service";
+import { isMobileShareEnvironment } from "@/services/talk-compose";
 import "./talk-absence-preset.css";
 
 const MAX_ATTACHMENTS = 5;
@@ -48,6 +50,7 @@ function AttachmentPreviewImage({ attachmentId, alt }) {
 }
 
 export default function TalkAbsencePresetPage() {
+  const mobile = isBojogaeApp() || isMobileShareEnvironment();
   const location = useLocation();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -221,8 +224,9 @@ export default function TalkAbsencePresetPage() {
           </div>
           <h1>부재 안내 설정</h1>
           <p>
+            {mobile ? "내고객에서 부재카톡을 누르면 안내 문구와 등록한 사진을 한 장으로 공유합니다. 서명은 따로 붙이지 않습니다." : <>
             내고객 화면에서 <strong>[부재카톡]</strong>을 누르면, 해당 고객이 자동 선택되고 여기에 등록한{" "}
-            <strong>명함·프로필 사진</strong>과 <strong>부재 안내 문구</strong>가 보조개톡에 바로 입력됩니다.
+            <strong>명함·프로필 사진</strong>과 <strong>부재 안내 문구</strong>가 보조개톡에 바로 입력됩니다.</>}
           </p>
         </div>
         <Button component={Link} to="/crm/customers" variant="outlined" size="small">
@@ -303,7 +307,7 @@ export default function TalkAbsencePresetPage() {
                 <div>
                   <strong style={{ fontSize: 13.5, color: "#0f172a" }}>명함 · 프로필 사진 첨부</strong>
                   <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748b" }}>
-                    등록한 이미지({attachments.length}/{MAX_ATTACHMENTS}장)가 보조개톡 전송 파일 목록에 자동으로 추가됩니다.
+                    등록한 이미지({attachments.length}/{MAX_ATTACHMENTS}장)가 {mobile ? "안내 문구 아래에 순서대로 들어갑니다." : "보조개톡 전송 파일 목록에 자동으로 추가됩니다."}
                   </p>
                 </div>
               </div>

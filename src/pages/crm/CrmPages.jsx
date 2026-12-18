@@ -31,8 +31,9 @@ import {
   CustomerConsentPanel,
   maskResidentNumbers,
 } from "./CrmPrivacyControls";
-import { AppShareError, isBojogaeApp, shareFilesOnApp } from "@/services/app-share-service";
-import { fetchAbsenceFile, getAbsencePreset, renderAbsenceMessage } from "@/services/talk-absence-preset-service";
+import { AppShareError, isBojogaeApp } from "@/services/app-share-service";
+import useMobileTalkImage from "./useMobileTalkImage";
+import { getAbsencePreset, renderAbsenceMessage } from "@/services/talk-absence-preset-service";
 import {
   createTalkComposeHandoff,
   isMobileShareEnvironment,
@@ -220,7 +221,7 @@ export function CustomersPage() {
   const [addingCategory, setAddingCategory] = useState(false);
   const categoryMenuRef = useRef(null);
   const planhgaPromptChecked = useRef(false);
-  const absencePresetRef = useRef(null);
+  const { shareImage, previewDialog } = useMobileTalkImage();
   const duplicateAliases = useCrm("/customers/duplicate-aliases");
   const categoriesRes = useCrm("/customer-categories");
   const categoryOptions = mergeCategoryOptions(categoriesRes.data);
@@ -264,21 +265,6 @@ export function CustomersPage() {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!isMobileShare) return undefined;
-    let active = true;
-    getAbsencePreset()
-      .then((preset) => {
-        if (active && preset) {
-          absencePresetRef.current = preset;
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [isMobileShare]);
 
   useEffect(() => {
     if (!canUseGoogleContacts) return;
@@ -470,13 +456,7 @@ export function CustomersPage() {
     setAbsenceSendingIds((prev) => ({ ...prev, [customer.id]: true }));
     setStageError("");
     try {
-      const preset =
-        isMobileShare && absencePresetRef.current
-          ? absencePresetRef.current
-          : await getAbsencePreset();
-      if (isMobileShare && preset) {
-        absencePresetRef.current = preset;
-      }
+      const preset = await getAbsencePreset();
       const rawBody = (preset?.message_body || "").trim();
       if (!preset || preset.is_default || !rawBody) {
         navigate("/kakao-message-templates/absence-preset", {
@@ -506,17 +486,11 @@ export function CustomersPage() {
       }
       const attachments = Array.isArray(preset.attachments) ? preset.attachments.filter((att) => att?.id) : [];
       const attachmentIds = attachments.map((att) => att.id);
-      if (isBojogaeApp() && attachments.length) {
-        const files = await Promise.all(attachments.map(fetchAbsenceFile));
-        const result = await shareFilesOnApp({
-          files,
+      if (isMobileShare && attachments.length) {
+        const opened = await shareImage({
           text: prepareMobileShareText(text, { recipientName: customer.name || "" }),
-          target: "kakaotalk",
-          title: "부재 안내",
         });
-        if (result.status !== "cancelled") {
-          setActionNotice(`${customer.name}님 부재 안내 이미지 ${files.length}장을 카카오톡으로 전달했습니다. 대화방에서 문구와 사진을 확인해 주세요.`);
-        }
+        if (opened) setActionNotice(`${customer.name || "고객"}님 부재 안내 문구와 사진을 이미지 한 장으로 만들었습니다. 대화방에서 전송을 확인해 주세요.`);
         return;
       }
       if (isMobileShare) {
@@ -527,17 +501,14 @@ export function CustomersPage() {
         if (result.status === "cancelled") {
           return;
         }
-        const mobileImageNote = attachmentIds.length
-          ? " (모바일 공유에서는 문구만 전달되며, 첨부 이미지는 PC 보조개톡에서 함께 발송됩니다.)"
-          : "";
         if (result.status === "copied") {
           setActionNotice(
-            `현재 브라우저에서 바로 공유를 지원하지 않아 ${customer.name}님 부재 안내 문구를 클립보드에 복사했습니다. 카카오톡에 붙여넣어 발송해 주세요.${mobileImageNote}`,
+            `현재 브라우저에서 바로 공유를 지원하지 않아 ${customer.name}님 부재 안내 문구를 클립보드에 복사했습니다. 카카오톡에 붙여넣어 발송해 주세요.`,
           );
           return;
         }
         setActionNotice(
-          `${customer.name}님 부재 안내 문구를 공유했습니다. 카카오톡에서 대화방을 선택해 발송해 주세요.${mobileImageNote}`,
+          `${customer.name}님 부재 안내 문구를 공유했습니다. 카카오톡에서 대화방을 선택해 발송해 주세요.`,
         );
         return;
       }
@@ -1038,6 +1009,7 @@ export function CustomersPage() {
         onClose={() => setPrivacyDashboardOpen(false)}
         onStatusChange={setPrivacyStatus}
       />
+      {previewDialog}
       <ErrorNoticeDialog message={stageError} onClose={() => setStageError("")} />
       <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); categoriesRes.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); categoriesRes.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
         onPrevious={resource.data?.items.indexOf(detail) > 0 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) - 1]) : undefined}
