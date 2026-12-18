@@ -211,6 +211,11 @@ function ProposalSettingsPage() {
                   select
                   label="LLM 모델"
                   value={values.llm_model}
+                  helperText={
+                    values.llm_model === "gemini-3.8-flash"
+                      ? "2027-01-01 00:00(KST)부터 Gemini Helium으로 자동 전환됩니다."
+                      : undefined
+                  }
                   onChange={(event) => setValues({ ...values, llm_model: event.target.value })}
                 >
                   {values.llm_models.map((model) => (
