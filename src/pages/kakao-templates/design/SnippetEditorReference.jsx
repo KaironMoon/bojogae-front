@@ -5,7 +5,7 @@ export default function SnippetEditorReference({ vm }) {
   return (
     <form
       onSubmit={vm.submit}
-      className="MuiBox-root css-0 flex flex-col flex-1 overflow-hidden"
+      className="flex flex-col flex-1 overflow-hidden"
     >
       <div className="bg-[#121314] text-white px-6 py-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
@@ -15,7 +15,7 @@ export default function SnippetEditorReference({ vm }) {
           <div>
             <div className="flex items-center gap-2">
               <h2
-                className="MuiTypography-root MuiTypography-h6 MuiDialogTitle-root css-2o971p text-base sm:text-lg font-black text-white"
+                className="text-base sm:text-lg font-black text-white"
                 id=":r10k:"
               >
                 {vm.item.id ? "상용구 수정" : "상용구 등록"}
@@ -42,21 +42,21 @@ export default function SnippetEditorReference({ vm }) {
         </button>
       </div>
 
-      <div className="MuiDialogContent-root css-1nbx5hx p-4 sm:p-6 overflow-y-auto flex-1 bg-[#f8fafc]">
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-[#f8fafc]">
         {vm.feedback}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-7 MuiStack-root css-159oxo3 space-y-4 text-xs">
-            <div className="MuiFormControl-root MuiTextField-root css-1pv2xcc p-4 rounded-2xl bg-white border border-[#e6eaee] space-y-2.5 shadow-2xs">
-              <div className="flex items-center justify-between">
+          <div className="lg:col-span-7 space-y-4 text-xs">
+            <div className="p-4 rounded-2xl bg-white border border-[#e6eaee] space-y-2.5 shadow-2xs">
+              <div className="flex items-center justify-between gap-2">
                 <label
-                  className="MuiFormLabel-root MuiInputLabel-root Mui-required css-8ya4fc font-black text-[#121314] text-xs"
+                  className="font-black text-[#121314] text-xs"
                   htmlFor=":r10n:"
                   id=":r10n:-label"
                 >
                   제목
                   <span
                     aria-hidden="true"
-                    className="MuiFormLabel-asterisk MuiInputLabel-asterisk css-12fvayo text-[#f04452]"
+                    className="text-[#f04452]"
                   >
                     {" "}
                     *
@@ -66,7 +66,7 @@ export default function SnippetEditorReference({ vm }) {
                   </span>
                 </label>
                 <p
-                  className="MuiFormHelperText-root MuiFormHelperText-sizeMedium MuiFormHelperText-contained Mui-required css-liazc4 font-bold text-[#8b95a1]"
+                  className="font-bold text-[#8b95a1] shrink-0"
                   id=":r10n:-helper-text"
                 >{`${vm.titleLength}/100자`}</p>
               </div>
@@ -87,7 +87,7 @@ export default function SnippetEditorReference({ vm }) {
                     <option value="GREETING">🎂 생일·계절 안부</option>
                   </select>
                 </div>
-                <div className="sm:col-span-8 MuiInputBase-root MuiOutlinedInput-root css-113l0n9">
+                <div className="sm:col-span-8">
                   <input data-guide-field="title"
                     aria-invalid="false"
                     aria-describedby=":r10n:-helper-text"
@@ -96,7 +96,7 @@ export default function SnippetEditorReference({ vm }) {
                     type="text"
                     maxLength="100"
                     placeholder="예: 리포트전달 / 면책종료축하 / 청구서류안내"
-                    className="MuiInputBase-input MuiOutlinedInput-input css-1emfee7 reg-input w-full px-3.5 py-2.5 text-sm font-extrabold text-[#121314]"
+                    className="reg-input w-full px-3.5 py-2.5 text-sm font-extrabold text-[#121314]"
                     value={vm.title}
                     onChange={(e) => vm.setTitle(e.target.value)}
                     disabled={vm.busy}
@@ -106,24 +106,24 @@ export default function SnippetEditorReference({ vm }) {
               </div>
             </div>
 
-            <div className="MuiFormControl-root MuiTextField-root css-1pv2xcc p-4 rounded-2xl bg-white border border-[#e6eaee] space-y-2.5 shadow-2xs relative">
-              <div className="flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-[#e6eaee] space-y-2.5 shadow-2xs relative">
+              <div className="flex items-center justify-between gap-2">
                 <label
-                  className="MuiFormLabel-root MuiInputLabel-root Mui-required css-8ya4fc font-black text-[#121314] text-xs"
+                  className="font-black text-[#121314] text-xs"
                   htmlFor=":r10o:"
                   id=":r10o:-label"
                 >
                   본문
                   <span
                     aria-hidden="true"
-                    className="MuiFormLabel-asterisk MuiInputLabel-asterisk css-12fvayo text-[#f04452]"
+                    className="text-[#f04452]"
                   >
                     {" "}
                     *
                   </span>
                 </label>
                 <p
-                  className="MuiFormHelperText-root MuiFormHelperText-sizeMedium MuiFormHelperText-contained Mui-required css-liazc4 font-bold text-[#8b95a1]"
+                  className="font-bold text-[#8b95a1] shrink-0"
                   id=":r10o:-helper-text"
                 >{`${vm.bodyLength}/5,000자`}</p>
               </div>
@@ -164,7 +164,7 @@ export default function SnippetEditorReference({ vm }) {
                 </button>
               </div>
 
-              <div className="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-multiline css-15co1e4">
+              <div>
                 <textarea data-guide-field="body"
                   aria-invalid="false"
                   aria-describedby=":r10o:-helper-text"
@@ -174,7 +174,7 @@ export default function SnippetEditorReference({ vm }) {
                   placeholder={
                     "[[[이름]]] 고객님 안녕하세요! 😊\n요청하신 보장분석 및 리모델링 비교 리포트를 보내드립니다."
                   }
-                  className="MuiInputBase-input MuiOutlinedInput-input MuiInputBase-inputMultiline css-1m88iit reg-input w-full p-3.5 text-[13.5px] font-semibold text-[#121314] bp-clean-text"
+                  className="reg-input w-full p-3.5 text-[13.5px] font-semibold text-[#121314] bp-clean-text"
                   value={vm.body}
                   onChange={(e) => vm.setBody(e.target.value)}
                   disabled={vm.busy}
@@ -183,20 +183,20 @@ export default function SnippetEditorReference({ vm }) {
                 ></textarea>
               </div>
 
-              <div className="MuiBox-root css-0 flex items-center justify-between pt-1">
+              <div className="flex items-center justify-between gap-2 pt-1">
                 <button
                   tabIndex="0"
                   type="button"
                   aria-expanded={vm.emojiOpen}
                   id="bpEmojiTriggerBtn"
-                  className="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-outlinedPrimary MuiButton-sizeSmall css-2m4ogl px-3 py-1.5 rounded-xl border border-primary bg-primary-soft/50 hover:bg-primary-soft text-primary text-xs font-black flex items-center gap-1.5 transition-all"
+                  className="px-3 py-1.5 rounded-xl border border-primary bg-primary-soft/50 hover:bg-primary-soft text-primary text-xs font-black flex items-center gap-1.5 transition-all"
                   onClick={() => vm.setEmojiOpen(!vm.emojiOpen)}
                   aria-busy={vm.busy} disabled={vm.busy}
                   aria-controls="bpEmojiPickerPopover"
                 >
-                  <span className="MuiButton-icon MuiButton-startIcon MuiButton-iconSizeSmall css-1siv2hp">
+                  <span>
                     <svg
-                      className="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-q7mezt w-4 h-4 fill-current"
+                      className="w-4 h-4 fill-current"
                       focusable="false"
                       aria-hidden="true"
                       viewBox="0 0 24 24"
@@ -296,7 +296,7 @@ export default function SnippetEditorReference({ vm }) {
         </div>
       </div>
 
-      <div className="MuiDialogActions-root MuiDialogActions-spacing css-8mwzdy px-6 py-4 bg-white border-t border-[#e6eaee] flex items-center justify-between shrink-0">
+      <div className="px-6 py-4 bg-white border-t border-[#e6eaee] flex items-center justify-between shrink-0">
         <div className="text-[11px] font-bold text-[#8b95a1] hidden sm:block">
           * 저장 시 보조개톡 Windows 앱에서도 즉시 불러와 사용할 수 있습니다.
         </div>
@@ -304,7 +304,7 @@ export default function SnippetEditorReference({ vm }) {
           <button
             tabIndex="0"
             type="button"
-            className="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium css-1t2wubw px-5 py-2.5 rounded-xl border border-[#d1d6db] hover:bg-[#f4f6f8] text-xs font-extrabold text-[#4e5968]"
+            className="px-5 py-2.5 rounded-xl border border-[#d1d6db] hover:bg-[#f4f6f8] text-xs font-extrabold text-[#4e5968]"
             onClick={vm.onClose}
             aria-busy={vm.busy} disabled={vm.busy}
             aria-label="취소"
@@ -316,7 +316,7 @@ export default function SnippetEditorReference({ vm }) {
             type="submit"
             data-disabled-reason={vm.busy ? '처리 중입니다.' : !vm.title.trim() ? '제목을 입력해 주세요.' : !vm.body.trim() ? '내용을 입력해 주세요.' : vm.titleLength > 100 ? '제목은 100자 이내로 입력해 주세요.' : vm.bodyLength > 5000 ? '내용은 5,000자 이내로 입력해 주세요.' : '변경된 내용이 없습니다.'} data-focus-field={!vm.title.trim()?'title':'body'}
             disabled={!vm.canSave}
-            className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium css-15diaom ns-hero-cta px-6 py-2.5 rounded-xl text-white text-xs font-black disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
+            className="ns-hero-cta px-6 py-2.5 rounded-xl text-white text-xs font-black disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
           >
             {vm.busy ? "저장 중…" : "저장"}
           </button>

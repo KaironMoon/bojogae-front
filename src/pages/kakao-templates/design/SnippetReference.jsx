@@ -37,7 +37,7 @@ export default function SnippetReference({ vm }) {
               </span>
             </div>
             <div className="flex items-center gap-3 flex-wrap pt-0.5">
-              <h5 className="MuiTypography-root MuiTypography-h5 css-j405rk text-xl sm:text-2xl font-black text-[#121314] tracking-tight">
+              <h5 className="text-xl sm:text-2xl font-black text-[#121314] tracking-tight">
                 카톡 상용구 관리
               </h5>
               <p className="text-xs sm:text-[13.5px] font-semibold text-[#4e5968]">
@@ -70,7 +70,7 @@ export default function SnippetReference({ vm }) {
             <button
               tabIndex="0"
               type="button"
-              className="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary css-15diaom ns-hero-cta px-4 py-2.5 rounded-xl text-white text-xs font-black flex items-center gap-1.5 shadow-sm"
+              className="ns-hero-cta px-4 py-2.5 rounded-xl text-white text-xs font-black flex items-center gap-1.5 shadow-sm"
               onClick={() => vm.openCreate()}
               data-disabled-reason={vm.busy ? "목록을 불러오고 있습니다." : "목록을 불러오지 못했습니다. 다시 조회해 주세요."} disabled={vm.busy || !vm.page}
             >
