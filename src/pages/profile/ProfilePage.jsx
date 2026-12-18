@@ -1,3 +1,4 @@
+import { observeAppVersion } from "@/services/app-version";
 import TopupDialog from "./TopupDialog";
 import { openAppNotificationSettings } from "@/services/app-push-service";
 import { isAndroidWebView } from "@/utils/android-webview";
@@ -61,6 +62,12 @@ const errorMessages = {
 
 function requestErrorCode(error) {
   return error.response?.data?.detail || "unknown";
+}
+
+function InstalledAppVersion() {
+  const [label, setLabel] = useState("");
+  useEffect(() => observeAppVersion(window.BojogaeAppInfo, setLabel), []);
+  return label ? <p className="profile-app-version">{label}</p> : null;
 }
 
 function ProfilePage() {
@@ -374,7 +381,8 @@ function ProfilePage() {
     pushState,pushBusy,balance,billingRevision,modal,setModal,closeModal,navigate,gaOpen,setGaOpen,gaOptions,gaError,gaIndex,gaKeyDown,selectGa,
     openConversion:()=>setModal('conversion'), openBilling:()=>setModal('billing'), confirmPush:async()=>{await changePushSubscription();},
     saveDisabled:saving,
-    extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}</>};
+    extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}
+      <InstalledAppVersion/></>};
   return <><div className="profile-design profile-page"><ProfileReference vm={vm}/></div>
     {modal === 'conversion' && <ManualConversionDialog onClose={closeModal} onChanged={refreshBilling} onContactSaved={contactSaved} />}
     {modal === 'topup' && <TopupDialog profile={profile} onContactSaved={contactSaved} onClose={closeModal} onChanged={refreshBilling} />}

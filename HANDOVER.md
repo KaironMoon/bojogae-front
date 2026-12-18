@@ -25,7 +25,8 @@
 - **기대 로컬 경로**: `bojogae-front`의 형제 폴더 (`../bojogae-android-app`)
 - **앱 기본 정보**:
   - 애플리케이션 ID: `net.bojogae.android` (디버그 빌드 `net.bojogae.android.debug`)
-  - 현재 소스 버전: `0.2.6` (`versionCode 8`)
+  - 현재 소스 버전: `0.2.7` (`versionCode 9`)
+  - 빌드 9부터 내 정보 하단에 `BojogaeAppInfo`로 받은 설치 버전과 빌드 번호를 표시합니다. 출시 노트 첫 줄도 같은 형식으로 표기합니다. 안드로이드 번들 빌드 시 생성되는 `app/build/outputs/release-notes/ko-KR.txt`를 사용합니다.
   - 개발 환경: JDK 17 / Android SDK 36 (`minSdk 26`, `targetSdk 36`)
   - 기본 접속 URL: `https://bojogae.net/`
 - **주요 빌드 명령 (`../bojogae-android-app` 기준)**:

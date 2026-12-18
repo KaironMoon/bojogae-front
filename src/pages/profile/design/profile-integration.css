@@ -316,3 +316,11 @@
   .profile-payment-modal.profile-billing-modal .MuiDialogActions-root { padding: 10px 12px; gap: 4px; }
   .profile-payment-modal.profile-billing-modal .profile-conversion-submit.MuiButton-root { font-size: 14px; padding: 8px; }
 }
+
+.profile-design .profile-app-version {
+  margin: 16px 0 8px;
+  text-align: center;
+  color: #596779;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
