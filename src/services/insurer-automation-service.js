@@ -1,4 +1,21 @@
 import api from "@/services/api-caller";
+import {
+  SAMSUNG_LIFE_ARS_PHONE,
+  SAMSUNG_LIFE_ARS_WAIT_MINUTES,
+  SAMSUNG_LIFE_FAX_PHONE,
+  buildSamsungLifeCustomerArsGuideText,
+  getSamsungLifeArsFallbackMessage,
+  isSamsungLifeArsWaitingJob,
+} from "./samsung-life-ars-guide.js";
+
+export {
+  SAMSUNG_LIFE_ARS_PHONE,
+  SAMSUNG_LIFE_ARS_WAIT_MINUTES,
+  SAMSUNG_LIFE_FAX_PHONE,
+  buildSamsungLifeCustomerArsGuideText,
+  getSamsungLifeArsFallbackMessage,
+  isSamsungLifeArsWaitingJob,
+};
 
 export const ACTIVE_JOB_STATUSES = new Set([
   "QUEUED",
@@ -237,6 +254,12 @@ export function getCustomerFriendlyJobMessage(job) {
       return "보험사 비밀번호 유효기간이 만료되었습니다. 보험사 포털에서 비밀번호를 변경한 뒤 계정을 수정해 주세요.";
     }
     if (errorCode === "FAX_CONSENT_TIMEOUT") {
+      if (String(job.insurer_code || "").toUpperCase() === "SAMSUNG_LIFE") {
+        if (raw && !INTERNAL_MESSAGE_PATTERN.test(raw) && raw.includes(SAMSUNG_LIFE_ARS_PHONE)) {
+          return raw;
+        }
+        return getSamsungLifeArsFallbackMessage("FAILED", errorCode, raw);
+      }
       return "가입설계동의서 반영이 지연되고 있습니다. 잠시 후 다시 시도하거나, 이미 동의가 완료된 경우 팩스 발송 옵션을 해제해 재신청해 주세요.";
     }
     if (errorCode === "VALIDATION_ERROR") {
@@ -267,7 +290,12 @@ export function getCustomerFriendlyJobMessage(job) {
   if (status === "QUEUED") return "고객등록 요청이 접수되었습니다. 순서대로 자동 진행됩니다.";
   if (status === "WAITING_OTP") return "휴대폰으로 발송된 인증번호를 입력해 주세요.";
   if (status === "FAX_PENDING") return "가입설계동의서 팩스를 발송하고 있습니다.";
-  if (status === "FAX_SENT") return "동의서 팩스 발송이 완료되어 보험사 반영을 기다리고 있습니다.";
+  if (status === "FAX_SENT") {
+    if (String(job.insurer_code || "").toUpperCase() === "SAMSUNG_LIFE") {
+      return getSamsungLifeArsFallbackMessage(status, errorCode, raw);
+    }
+    return "동의서 팩스 발송이 완료되어 보험사 반영을 기다리고 있습니다.";
+  }
   return "보험사 고객등록을 진행하고 있습니다.";
 }
 

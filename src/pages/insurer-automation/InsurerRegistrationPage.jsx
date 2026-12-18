@@ -6,6 +6,7 @@ import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
@@ -59,12 +60,17 @@ import {
   INSURER_JOBS_CHANGED_EVENT,
   JOB_STATUS_META,
   LOGIN_CHECK_META,
+  SAMSUNG_LIFE_ARS_PHONE,
+  SAMSUNG_LIFE_ARS_WAIT_MINUTES,
+  SAMSUNG_LIFE_FAX_PHONE,
   VEHICLE_TYPES,
+  buildSamsungLifeCustomerArsGuideText,
   extractAutomationError,
   getCustomerFriendlyJobMessage,
   getInsurerCiColor,
   getInsurerRegistrationUnitCost,
   insurerAutomationApi,
+  isSamsungLifeArsWaitingJob,
   mapCrmCustomerToAutomationForm,
   needsExternalVerificationBeforeRetry,
   notifyInsurerJobsChanged,
@@ -492,6 +498,23 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const notify = useCallback((severity, message) => {
     setToast({ open: true, severity, message });
   }, []);
+
+  const handleCopySamsungLifeArsGuide = useCallback(
+    async (job) => {
+      const text = buildSamsungLifeCustomerArsGuideText(job?.customer_name);
+      try {
+        if (navigator?.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          throw new Error("clipboard_unavailable");
+        }
+        notify("success", "고객 ARS 안내 문구를 복사했습니다. 카카오톡·문자로 바로 전달해 주세요.");
+      } catch {
+        window.prompt("아래 고객 ARS 안내 문구를 복사해 전달해 주세요.", text);
+      }
+    },
+    [notify]
+  );
 
   useEffect(() => {
     let active = true;
@@ -2483,6 +2506,20 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                     }}
                   />
 
+                  {selectedInsurers.includes("SAMSUNG_LIFE") && requireFaxConsent && (
+                    <Alert severity="info" variant="outlined" sx={{ mb: 2 }}>
+                      <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.5 }}>
+                        삼성생명 동의 절차 안내 (팩스 + 고객 ARS 필수)
+                      </Typography>
+                      <Typography variant="body2">
+                        동의서 팩스({SAMSUNG_LIFE_FAX_PHONE}) 자동 발송 후,{" "}
+                        <strong>고객이 직접 ARS({SAMSUNG_LIFE_ARS_PHONE})로 전화해 주민등록번호를 입력</strong>해야 최종 승인됩니다.
+                        (발송 후 최대 {SAMSUNG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기 ·{" "}
+                        <strong>당일 내 완료 필수</strong>, 미완료 시 다음 날 삭제 후 재발행 필요)
+                      </Typography>
+                    </Alert>
+                  )}
+
                   {selectedInsurers.includes("KB_INSURE") && (
                     <Paper
                       variant="outlined"
@@ -2955,8 +2992,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           color: "default",
                         };
                   const customerMsg = getCustomerFriendlyJobMessage(job);
+                  const isSamsungArsWaiting = isSamsungLifeArsWaitingJob(job);
                   const showNoticeBox =
-                    job.status === "FAILED" || job.status === "WAITING_OTP";
+                    job.status === "FAILED" || job.status === "WAITING_OTP" || isSamsungArsWaiting;
                   const isSelectedFailed =
                     job.status === "FAILED" && selectedFailedIdSet.has(job.job_id);
 
@@ -3235,14 +3273,45 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           </Stack>
                         </Stack>
 
-                        {showNoticeBox && customerMsg && (
+                        {isSamsungArsWaiting ? (
                           <Alert
-                            severity={isCancelled ? "info" : job.status === "FAILED" ? "error" : "warning"}
+                            severity="warning"
                             variant="outlined"
-                            sx={{ py: 0.5 }}
+                            sx={{ py: 0.75 }}
+                            action={
+                              <Button
+                                size="small"
+                                color="warning"
+                                variant="contained"
+                                startIcon={<ContentCopyOutlinedIcon />}
+                                onClick={() => handleCopySamsungLifeArsGuide(job)}
+                                sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                              >
+                                고객 안내 문구 복사
+                              </Button>
+                            }
                           >
-                            {customerMsg}
+                            <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.25 }}>
+                              고객 ARS 전화 입력 필요 · {SAMSUNG_LIFE_ARS_PHONE} (당일 완료 필수)
+                            </Typography>
+                            <Typography variant="body2">
+                              동의서 팩스({SAMSUNG_LIFE_FAX_PHONE}) 발송 완료 · 고객에게{" "}
+                              <strong>{SAMSUNG_LIFE_ARS_PHONE}</strong>으로 전화해 주민등록번호를 입력하도록 안내해 주세요.{" "}
+                              최대 {SAMSUNG_LIFE_ARS_WAIT_MINUTES}분간 자동 확인되며, 시간 초과 후에도 당일 안에 ARS 입력을 마치면{" "}
+                              <strong>&apos;다시 신청&apos;</strong> 시 팩스 재발송 없이 승인 확인됩니다. (당일 미완료 시 익일 삭제 후 재발행 필요)
+                            </Typography>
                           </Alert>
+                        ) : (
+                          showNoticeBox &&
+                          customerMsg && (
+                            <Alert
+                              severity={isCancelled ? "info" : job.status === "FAILED" ? "error" : "warning"}
+                              variant="outlined"
+                              sx={{ py: 0.5 }}
+                            >
+                              {customerMsg}
+                            </Alert>
+                          )
                         )}
                       </Stack>
                     </Paper>
@@ -3575,6 +3644,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 안내: {getCustomerFriendlyJobMessage(retryTarget)}
               </Alert>
             )}
+            {retryTarget?.insurer_code === "SAMSUNG_LIFE" &&
+              retryTarget?.error_code === "FAX_CONSENT_TIMEOUT" && (
+                <Alert severity="info" variant="outlined">
+                  고객이 <strong>오늘(당일) 안에 {SAMSUNG_LIFE_ARS_PHONE} ARS 입력</strong>을 완료했다면
+                  다시 신청 시 팩스 재발송 없이 승인 여부만 바로 확인합니다. 날짜가 넘어간 경우 기존
+                  미승인 건을 정리하고 새 동의서를 재발행합니다.
+                </Alert>
+              )}
             {retryNeedsExternalCheck && (
               <Box>
                 <Alert severity="warning" sx={{ mb: 1 }}>

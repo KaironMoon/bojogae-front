@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import SmsOutlinedIcon from "@mui/icons-material/SmsOutlined";
@@ -29,9 +30,14 @@ import {
   INSURER_JOBS_CHANGED_EVENT,
   INSURER_OPEN_OTP_DIALOG_EVENT,
   JOB_STATUS_META,
+  SAMSUNG_LIFE_ARS_PHONE,
+  SAMSUNG_LIFE_ARS_WAIT_MINUTES,
+  SAMSUNG_LIFE_FAX_PHONE,
+  buildSamsungLifeCustomerArsGuideText,
   extractAutomationError,
   getCustomerFriendlyJobMessage,
   insurerAutomationApi,
+  isSamsungLifeArsWaitingJob,
   needsExternalVerificationBeforeRetry,
   notifyInsurerJobsChanged,
 } from "@/services/insurer-automation-service";
@@ -105,6 +111,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const seenChallengesRef = useRef(new Set());
+  const seenSamsungArsJobsRef = useRef(new Set());
   const seenReflectionToastRef = useRef(new Set());
   const dispatchedResultKeysRef = useRef(new Set());
   const acknowledgedResultsRef = useRef(loadAcknowledgedResultKeys());
@@ -113,6 +120,23 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   const loadedDirRef = useRef(false);
   const cardRefs = useRef({});
   const inputRefs = useRef({});
+
+  const handleCopySamsungArsGuide = useCallback(async (job) => {
+    const text = buildSamsungLifeCustomerArsGuideText(job?.customer_name);
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error("clipboard_unavailable");
+      }
+      setReflectionToast({
+        open: true,
+        message: `${job?.customer_name || "고객"}님 ARS 안내 문구(${SAMSUNG_LIFE_ARS_PHONE})를 복사했습니다.`,
+      });
+    } catch {
+      window.prompt("아래 고객 ARS 안내 문구를 복사해 전달해 주세요.", text);
+    }
+  }, []);
 
   const refreshPushNotificationState = useCallback(async () => {
     if (!canUseAutomation) {
@@ -245,6 +269,23 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
             open: true,
             message: `${job.insurer_name || job.insurer_code} (${job.customer_name}) 동의서 반영이 확인되어 고객 등록을 마무리 중입니다.`,
           });
+        }
+        if (isSamsungLifeArsWaitingJob(job) && !seenSamsungArsJobsRef.current.has(job.job_id)) {
+          seenSamsungArsJobsRef.current.add(job.job_id);
+          showLocalInsurerNotification({
+            title: `삼성생명 고객 ARS 입력 안내 필요 (${SAMSUNG_LIFE_ARS_PHONE})`,
+            body: `${job.customer_name}님 동의서 팩스(${SAMSUNG_LIFE_FAX_PHONE}) 발송 완료 · 고객에게 ${SAMSUNG_LIFE_ARS_PHONE} 전화 후 당일 내 주민등록번호 입력을 안내해 주세요.`,
+            tag: `insurer-ars:${job.job_id}`,
+            requireInteraction: true,
+            onClick: () => setProgressDialogOpen(true),
+          });
+          setReflectionToast({
+            open: true,
+            message: `삼성생명(${job.customer_name}) 팩스 발송 완료 — 고객에게 ${SAMSUNG_LIFE_ARS_PHONE} ARS 주민등록번호 입력(당일 필수)을 안내해 주세요.`,
+          });
+          if (!hasNewChallenge && items.length === 0) {
+            setProgressDialogOpen(true);
+          }
         }
       }
 
@@ -530,6 +571,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   const showOtpPill = sortedPendingJobs.length > 0 && !otpDialogOpen;
   const showActivePill = !showOtpPill && activeJobs.length > 0;
   const otherActiveCount = Math.max(0, activeJobs.length - sortedPendingJobs.length);
+  const samsungArsWaitingCount = activeJobs.filter((job) => isSamsungLifeArsWaitingJob(job)).length;
   const visibleFloatingJobs = sortedPendingJobs.slice(0, 3);
   const extraFloatingCount = Math.max(0, sortedPendingJobs.length - visibleFloatingJobs.length);
 
@@ -660,7 +702,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
           ) : (
             <Button
               variant="contained"
-              color="primary"
+              color={samsungArsWaitingCount > 0 ? "warning" : "primary"}
               size="medium"
               startIcon={<CircularProgress size={16} color="inherit" />}
               onClick={() => setProgressDialogOpen(true)}
@@ -672,7 +714,9 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                 boxShadow: 5,
               }}
             >
-              보험사 자동화 진행중 ({activeJobs.length}건)
+              {samsungArsWaitingCount > 0
+                ? `삼성생명 ARS 안내 필요 (${samsungArsWaitingCount}건)`
+                : `보험사 자동화 진행중 (${activeJobs.length}건)`}
             </Button>
           )}
         </Box>
@@ -746,6 +790,29 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                         </Button>
                       )}
                     </Stack>
+                    {isSamsungLifeArsWaitingJob(job) && (
+                      <Alert
+                        severity="warning"
+                        variant="outlined"
+                        sx={{ py: 0.5 }}
+                        action={
+                          <Button
+                            size="small"
+                            color="warning"
+                            variant="contained"
+                            startIcon={<ContentCopyOutlinedIcon />}
+                            onClick={() => handleCopySamsungArsGuide(job)}
+                            sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                          >
+                            고객 안내 문구 복사
+                          </Button>
+                        }
+                      >
+                        고객에게 <strong>{SAMSUNG_LIFE_ARS_PHONE}</strong> ARS 전화 후{" "}
+                        <strong>당일 내 주민등록번호 입력</strong>을 안내해 주세요. (최대{" "}
+                        {SAMSUNG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 · 미완료 시 익일 재발행 필요)
+                      </Alert>
+                    )}
                   </Stack>
                 </Paper>
               );
