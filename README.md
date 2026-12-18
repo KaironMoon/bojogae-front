@@ -31,3 +31,12 @@ pnpm build
 
 개발 환경의 개인/PC별 API 주소가 다를 경우 추적 파일(`.env.development`)을 수정하지 말고
 `.env.development.local.example`을 `.env.development.local`로 복사해 오버라이드하세요(`.gitignore`의 `*.local`로 제외됩니다).
+
+## Handover & Android App
+
+다른 PC(집·회사)에서 작업을 이어갈 때는 [`HANDOVER.md`](./HANDOVER.md)를 참고하거나 에이전트에게 **`"HANDOVER.md 읽고 이어서 진행해줘"`**라고 요청하세요.
+안드로이드 앱 저장소(`../bojogae-android-app`) 최초 클론 및 최신화는 아래 명령으로 실행할 수 있습니다.
+
+```bash
+pnpm sync:android
+```

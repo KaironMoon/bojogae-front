@@ -14,7 +14,8 @@
     "dev:stack": "powershell -NoProfile -ExecutionPolicy Bypass -File ../bojogae-backend/tools/local_dev/start-local.ps1 -WithWorker",
     "stop:stack": "powershell -NoProfile -ExecutionPolicy Bypass -File ../bojogae-backend/tools/local_dev/stop-local.ps1",
     "status:stack": "powershell -NoProfile -ExecutionPolicy Bypass -File ../bojogae-backend/tools/local_dev/status-local.ps1",
-    "sync:server": "powershell -NoProfile -ExecutionPolicy Bypass -File ../bojogae-backend/tools/local_dev/sync-from-server.ps1 -FullDb -AllS3 -Restart"
+    "sync:server": "powershell -NoProfile -ExecutionPolicy Bypass -File ../bojogae-backend/tools/local_dev/sync-from-server.ps1 -FullDb -AllS3 -Restart",
+    "sync:android": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/sync-android-app.ps1"
   },
   "dependencies": {
     "@emotion/react": "^11.13.5",
