@@ -518,6 +518,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         {
           customerName: job?.customer_name,
           agentId: agentIdOverride || job?.agent_id || "",
+          serialNumber: job?.consent_serial_number || "",
         }
       );
       try {
@@ -2612,10 +2613,18 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       <Typography variant="body2">
                         동의서 팩스({SAMSUNG_LIFE_FAX_PHONE}) 자동 발송 후,{" "}
                         <strong>
-                          고객이 직접 ARS({SAMSUNG_LIFE_ARS_PHONE})로 전화해{" "}
+                          고객이 직접 ARS(
+                          <Box
+                            component="a"
+                            href={`tel:${SAMSUNG_LIFE_ARS_PHONE.replace(/[^0-9+*#]/g, "")}`}
+                            sx={{ color: "inherit", fontWeight: 800, textDecoration: "underline" }}
+                          >
+                            {SAMSUNG_LIFE_ARS_PHONE}
+                          </Box>
+                          )로 전화해{" "}
                           {accountByCode.SAMSUNG_LIFE?.agent_id
-                            ? `컨설턴트 코드(${accountByCode.SAMSUNG_LIFE.agent_id}#) 및 `
-                            : "컨설턴트 코드(#) 및 "}
+                            ? `컨설턴트 코드(${accountByCode.SAMSUNG_LIFE.agent_id}#) · 일련번호(#) · `
+                            : "컨설턴트 코드(#) · 일련번호(#) · "}
                           주민등록번호를 입력
                         </strong>
                         해야 최종 승인됩니다. (발송 후 최대 {SAMSUNG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기 ·{" "}
@@ -3441,18 +3450,41 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                             }
                           >
                             <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.25 }}>
-                              고객 ARS 전화 입력 필요 · {arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE}
-                              {resolvedAgentId ? ` · 컨설턴트 코드 ${resolvedAgentId}#` : ""} (당일 완료 필수)
+                              고객 ARS 전화 입력 필요 ·{" "}
+                              <Box
+                                component="a"
+                                href={`tel:${String(arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE).replace(/[^0-9+*#]/g, "")}`}
+                                sx={{ color: "inherit", fontWeight: 800, textDecoration: "underline" }}
+                              >
+                                {arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE}
+                              </Box>
+                              {resolvedAgentId ? ` · 컨설턴트 코드 ${resolvedAgentId}#` : ""}
+                              {job.consent_serial_number ? ` · 일련번호 ${job.consent_serial_number}#` : ""}{" "}
+                              (당일 완료 필수)
                             </Typography>
                             <Typography variant="body2">
                               동의서 팩스({arsGuide?.faxPhone || SAMSUNG_LIFE_FAX_PHONE}) 발송 완료 · 고객에게{" "}
-                              <strong>{arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE}</strong>으로 전화해{" "}
+                              <Box
+                                component="a"
+                                href={`tel:${String(arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE).replace(/[^0-9+*#]/g, "")}`}
+                                sx={{ color: "inherit", fontWeight: 800, textDecoration: "underline" }}
+                              >
+                                {arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE}
+                              </Box>
+                              으로 전화해{" "}
                               {resolvedAgentId ? (
                                 <>
-                                  <strong>컨설턴트 코드 {resolvedAgentId} + #</strong> 입력 후{" "}
+                                  <strong>컨설턴트 코드 {resolvedAgentId}#</strong> ·{" "}
                                 </>
                               ) : (
-                                "컨설턴트 코드 + # 입력 후 "
+                                "컨설턴트 코드# · "
+                              )}
+                              {job.consent_serial_number ? (
+                                <>
+                                  <strong>일련번호 {job.consent_serial_number}#</strong> →{" "}
+                                </>
+                              ) : (
+                                "동의서 일련번호# → "
                               )}
                               주민등록번호를 입력하도록 안내해 주세요. 최대{" "}
                               {arsGuide?.waitMinutes || SAMSUNG_LIFE_ARS_WAIT_MINUTES}분간 자동 확인되며, 시간 초과 후에도 당일 안에 ARS 입력을 마치면{" "}

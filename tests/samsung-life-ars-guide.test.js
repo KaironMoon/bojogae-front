@@ -46,11 +46,12 @@ test("LIFE_INSURER_ARS_GUIDES & isLifeInsurerArsWaitingJob cover SAMSUNG_LIFE cl
   assert.equal(isSamsungLifeArsWaitingJob(null), false);
 });
 
-test("buildLifeInsurerCustomerArsGuideText & steps include consultant code with # and same-day warning", () => {
-  const textWithCode = buildSamsungLifeCustomerArsGuideText("정영숙", "2167158");
+test("buildLifeInsurerCustomerArsGuideText & steps include consultant code, serial number with # and same-day warning", () => {
+  const textWithCode = buildSamsungLifeCustomerArsGuideText("정영숙", "2167158", "261210001");
   assert.match(textWithCode, /정영숙 고객님/);
   assert.match(textWithCode, new RegExp(SAMSUNG_LIFE_ARS_PHONE));
   assert.match(textWithCode, /2167158/);
+  assert.match(textWithCode, /261210001/);
   assert.match(textWithCode, /#\(우물정자\)/);
   assert.match(textWithCode, /주민등록번호 13자리/);
   assert.match(textWithCode, /당일/);
@@ -59,17 +60,20 @@ test("buildLifeInsurerCustomerArsGuideText & steps include consultant code with 
   const viaGeneric = buildLifeInsurerCustomerArsGuideText("SAMSUNG_LIFE", {
     customerName: "정영숙",
     agentId: "2167158",
+    serialNumber: "261210001",
   });
   assert.equal(viaGeneric, textWithCode);
 
   const fallbackWithoutCode = buildSamsungLifeCustomerArsGuideText("정영숙");
   assert.match(fallbackWithoutCode, /컨설턴트 코드/);
+  assert.match(fallbackWithoutCode, /일련번호/);
   assert.match(fallbackWithoutCode, /#\(우물정자\)/);
 
-  const steps = getLifeInsurerArsSteps("SAMSUNG_LIFE", "2167158");
-  assert.equal(steps.length, 3);
+  const steps = getLifeInsurerArsSteps("SAMSUNG_LIFE", "2167158", "261210001");
+  assert.equal(steps.length, 4);
   assert.match(steps[1], /2167158/);
-  assert.match(steps[1], /#\(우물정자\)/);
+  assert.match(steps[2], /261210001/);
+  assert.match(steps[2], /#\(우물정자\)/);
 });
 
 test("getSamsungLifeArsFallbackMessage handles FAX_SENT and FAX_CONSENT_TIMEOUT", () => {
