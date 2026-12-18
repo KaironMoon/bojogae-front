@@ -174,3 +174,24 @@ export function loadNaver(key) {
   // Failures are sticky for this page: no retry loop that could repeatedly consume calls.
   return loader;
 }
+
+export function isPlanHgaCustomer(customer) {
+  if (!customer) return false;
+  if (customer.planhga_linked) return true;
+  return Array.isArray(customer.tags) && customer.tags.some((t) => String(t || "").trim().toLowerCase() === "planhga");
+}
+
+export function isPlanHgaPermissionCustomer(customer) {
+  if (!customer) return false;
+  const tagHasPermission = Array.isArray(customer.tags) && customer.tags.some((t) => String(t || "").includes("퍼미션"));
+  if (tagHasPermission) return true;
+  if ([customer.source, customer.customer_category, customer.alias].some((v) => String(v || "").includes("퍼미션"))) {
+    return true;
+  }
+  const campaignNm = String(customer.planhga_campaign_nm || "");
+  return campaignNm.includes("퍼미션") || campaignNm.includes("해피콜");
+}
+
+export function canShowPlanHgaGiftTalkRowAction(customer) {
+  return Boolean(customer) && !customer.archived && isPlanHgaCustomer(customer) && !isPlanHgaPermissionCustomer(customer);
+}

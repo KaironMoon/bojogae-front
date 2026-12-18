@@ -4,6 +4,7 @@ import {
   naverLinks,
   hasLocation,
   localDateTime,
+  canShowPlanHgaGiftTalkRowAction,
 } from "../src/pages/crm/crm-utils.js";
 import {
   CUSTOMER_SORTS,
@@ -215,5 +216,105 @@ describe("Duplicate alias cleanup helpers", () => {
     assert.equal(suggestions[30], "가나다라마바사아자차카타파하가나다라마4");
     assert.ok(Object.values(suggestions).every((value) => value.length <= 20));
     assert.equal(new Set(Object.values(suggestions)).size, 3);
+  });
+});
+
+describe("PlanH gift talk row visibility", () => {
+  it("shows only for non-permission PlanH customers", () => {
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 1,
+        tags: ["PlanHGA", "현대해상"],
+        source: "라이브_현대해상_퍼펙트",
+        planhga_linked: true,
+      }),
+      true,
+    );
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 2,
+        tags: [],
+        source: "이브_흥국생명_오튼튼",
+        planhga_linked: true,
+      }),
+      true,
+    );
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 3,
+        tags: ["PlanHGA", "현대해상"],
+        source: "라이브_현대해상_퍼펙트",
+        planhga_linked: true,
+        memo: "[퍼미션 상담원 메모] 방송 문의",
+      }),
+      true,
+    );
+
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 4,
+        tags: ["PlanHGA", "퍼미션"],
+        source: "퍼미션DB(일반)",
+        planhga_linked: true,
+      }),
+      false,
+    );
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 5,
+        tags: ["PlanHGA"],
+        source: "퍼미션DB(기계약)",
+        planhga_linked: true,
+      }),
+      false,
+    );
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 6,
+        tags: [],
+        source: "",
+        planhga_linked: true,
+        planhga_campaign_nm: "20261217_해피콜동의",
+      }),
+      false,
+    );
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 7,
+        tags: ["PlanHGA"],
+        alias: "홍길동 퍼미션 80 서울",
+        customer_category: "신규분배",
+        planhga_linked: true,
+      }),
+      false,
+    );
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 8,
+        tags: ["PlanHGA"],
+        customer_category: "퍼미션",
+        planhga_linked: true,
+      }),
+      false,
+    );
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 9,
+        tags: ["사은품TF", "20260323_라이브방송(삼성화재)"],
+        source: "20260323_라이브방송(삼성화재)",
+        planhga_linked: false,
+      }),
+      false,
+    );
+    assert.equal(
+      canShowPlanHgaGiftTalkRowAction({
+        id: 10,
+        archived: true,
+        tags: ["PlanHGA", "현대해상"],
+        source: "라이브_현대해상_퍼펙트",
+        planhga_linked: true,
+      }),
+      false,
+    );
   });
 });

@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import Icon from "./ContractDesignIcon";
 import { Directions } from "./CrmShared";
 import { customerAddressDisplay } from "./customer-address-display";
-import { METHODS, RESULTS, STAGES, formatPhone, hasNavigableLocation, localDateTime } from "./crm-utils";
+import { METHODS, RESULTS, STAGES, canShowPlanHgaGiftTalkRowAction, formatPhone, hasNavigableLocation, localDateTime } from "./crm-utils";
 import { categoryTone, mergeCategoryOptions } from "./customer-category-utils";
 import { customerSortState, nextCustomerSort, residentPrefix } from "./customer-group-options";
 import { hasMedicalInfo } from "./CrmCustomerQuickActions";
@@ -241,7 +241,7 @@ function CustomerListEntry({
       >
         <Icon name="message" />{absenceSendingIds?.[c.id] ? "전달 중…" : "부재카톡"}
       </Button>
-      {canUsePlanHga && (
+      {canUsePlanHga && canShowPlanHgaGiftTalkRowAction(c) && (
         <Button
           className="customer-quick-btn customer-quick-btn--gift-talk"
           title="현대홈쇼핑 방송 사은품 사진을 선택해 보조개톡으로 자동 입력"
