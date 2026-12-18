@@ -5,6 +5,7 @@ import { Alert, Button, Stack, Typography, useMediaQuery } from '@mui/material';
 import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import { claimError, downloadClaimBlob, getClaimOriginalShare, getClaimOriginalDownload, prepareClaimShare } from '@/services/claim-service';
+import { hasAppShare, shareFilesOnApp } from '@/services/app-share-service';
 
 export const PC_SHARE_NOTICE = '공유되었습니다. 안드로이드 모바일에서 청구내역의 [모바일 팩스로 보내기] 버튼을 누른 뒤 앱 목록에서 \'모바일 팩스\' 앱을 선택하면 보낼 문서가 자동으로 첨부됩니다. (아이폰은 파일 다운로드 후 모바일 팩스 앱에서 직접 추가해 주세요.)';
 
@@ -49,6 +50,15 @@ export default function ClaimOriginalShare({ result, requestId, deliveryId, prep
       if (!mobile) {
         if (prepare) await prepare();
         setNotice(PC_SHARE_NOTICE);
+      } else if (files?.length && hasAppShare()) {
+        const sharePromise = shareFilesOnApp({
+          files,
+          title: result?.name || '청구서',
+          target: 'mobilefax',
+        });
+        const [shared, stored] = await Promise.allSettled([sharePromise, prepare?.()]);
+        if (stored.status === 'rejected') throw stored.reason;
+        if (shared.status === 'rejected') throw shared.reason;
       } else if (files?.length && navigator.canShare?.({ files }) && navigator.share) {
         // Open the share sheet before saving so Safari retains the click's user activation.
         // Save even if the user cancels sharing, and report save failures independently.

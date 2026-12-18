@@ -44,6 +44,7 @@ import {
   shareMessageOnMobile,
   talkComposeError,
 } from "@/services/talk-compose";
+import { hasAppShare, shareFilesOnApp } from "@/services/app-share-service";
 import { maskResidentNumbers } from "./CrmPrivacyControls";
 
 const MAX_SELECTABLE_GIFTS = 10;
@@ -74,6 +75,8 @@ export default function PlanHgaGiftTalkDialog({
   const isAdmin = user?.role === "ADMIN";
   const isMobileShare = isMobileShareEnvironment();
   const uploadInputRef = useRef(null);
+  const fileCacheRef = useRef(new Map());
+  const fileInflightRef = useRef(new Map());
 
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -167,6 +170,7 @@ export default function PlanHgaGiftTalkDialog({
       } else {
         setNotice("PlanHGA 사은품 게시판이 이미 최신 상태입니다.");
       }
+      fileCacheRef.current.clear();
       await loadGifts({ refresh: true });
     } catch (err) {
       setError(planhgaError(err));
@@ -223,6 +227,35 @@ export default function PlanHgaGiftTalkDialog({
     return selectedIds.map((id) => byId.get(id)).filter(Boolean);
   }, [allCatalogItems, campaignItems, selectedIds]);
 
+  const loadGiftFile = useCallback((asset) => {
+    const cached = fileCacheRef.current.get(asset.id);
+    if (cached) return cached;
+    const inflight = fileInflightRef.current.get(asset.id);
+    if (inflight) return inflight;
+    const promise = downloadPlanHgaGiftBlob(asset.id)
+      .then((blob) => {
+        const file = new File([blob], asset.filename || `gift_${asset.id}.jpg`, {
+          type: asset.content_type || blob.type || "image/jpeg",
+        });
+        fileCacheRef.current.set(asset.id, file);
+        return file;
+      })
+      .finally(() => {
+        fileInflightRef.current.delete(asset.id);
+      });
+    fileInflightRef.current.set(asset.id, promise);
+    return promise;
+  }, []);
+
+  useEffect(() => {
+    if (!open || !isMobileShare || selectedAssets.length === 0) return;
+    selectedAssets.forEach((asset) => {
+      if (!fileCacheRef.current.has(asset.id)) {
+        Promise.resolve(loadGiftFile(asset)).catch(() => {});
+      }
+    });
+  }, [open, isMobileShare, selectedAssets, loadGiftFile]);
+
   const trimmedText = useMemo(
     () => maskResidentNumbers(String(messageText || "").replace(/\s+$/g, "")),
     [messageText],
@@ -270,31 +303,68 @@ export default function PlanHgaGiftTalkDialog({
     setNotice("");
     try {
       if (isMobileShare) {
-        const files = [];
-        for (const asset of selectedAssets) {
-          const blob = await downloadPlanHgaGiftBlob(asset.id);
-          files.push(
-            new File([blob], asset.filename || `gift_${asset.id}.jpg`, {
-              type: asset.content_type || blob.type || "image/jpeg",
-            }),
-          );
-        }
+        const cachedFiles = selectedAssets.map((a) => fileCacheRef.current.get(a.id));
+        const allCached = cachedFiles.every(Boolean);
+        const files = allCached
+          ? cachedFiles
+          : await Promise.all(selectedAssets.map((a) => loadGiftFile(a)));
 
-        const sharePayload = { files, text: trimmedText };
-        if (
-          typeof navigator?.share === "function" &&
-          (typeof navigator.canShare !== "function" || navigator.canShare(sharePayload))
-        ) {
+        if (hasAppShare()) {
           try {
-            await navigator.share(sharePayload);
+            const appResult = await shareFilesOnApp({
+              files,
+              text: trimmedText,
+              title: giftData?.default_title || DEFAULT_PLANHGA_GIFT_TITLE,
+              target: "kakaotalk",
+            });
+            if (appResult?.status === "cancelled") {
+              return;
+            }
             maybeRecordConsultation();
             const msg = `${customer.name}님 사은품 안내 문구와 사진 ${selectedAssets.length}장을 공유했습니다.`;
             onSent?.(msg);
             onClose?.();
             return;
-          } catch (shareErr) {
-            if (shareErr?.name === "AbortError") {
+          } catch {
+            // Fall through to download + shareMessageOnMobile fallback.
+          }
+        } else {
+          const sharePayload = { files, text: trimmedText };
+          if (
+            typeof navigator?.share === "function" &&
+            (typeof navigator.canShare !== "function" || navigator.canShare(sharePayload))
+          ) {
+            try {
+              await navigator.share(sharePayload);
+              maybeRecordConsultation();
+              const msg = `${customer.name}님 사은품 안내 문구와 사진 ${selectedAssets.length}장을 공유했습니다.`;
+              onSent?.(msg);
+              onClose?.();
               return;
+            } catch (shareErr) {
+              if (shareErr?.name === "AbortError") {
+                return;
+              }
+            }
+          }
+
+          if (
+            typeof navigator?.share === "function" &&
+            typeof navigator?.canShare === "function" &&
+            navigator.canShare({ files })
+          ) {
+            try {
+              await navigator.share({ files });
+              await navigator.clipboard?.writeText?.(trimmedText).catch(() => {});
+              maybeRecordConsultation();
+              const msg = `${customer.name}님 사은품 사진 ${selectedAssets.length}장을 공유했고 안내 문구를 복사했습니다.`;
+              onSent?.(msg);
+              onClose?.();
+              return;
+            } catch (shareErr) {
+              if (shareErr?.name === "AbortError") {
+                return;
+              }
             }
           }
         }
