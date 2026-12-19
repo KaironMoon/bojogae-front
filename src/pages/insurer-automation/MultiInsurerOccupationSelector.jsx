@@ -44,6 +44,7 @@ export default function MultiInsurerOccupationSelector({
   insurers,
   directoryByCode,
   jobMappingsByInsurer,
+  optionalOccupationCodes = null,
   sharedQuery,
   onSharedQueryChange,
   crmOccupationHint = "",
@@ -57,6 +58,9 @@ export default function MultiInsurerOccupationSelector({
   const [searchNonce, setSearchNonce] = useState(0);
   const [resultsByCode, setResultsByCode] = useState({});
 
+  const isOptionalInsurer = (code) =>
+    Boolean(optionalOccupationCodes && optionalOccupationCodes.has(code));
+
   useEffect(() => {
     const trimmed = String(sharedQuery || "").trim();
     const timer = setTimeout(() => {
@@ -66,8 +70,13 @@ export default function MultiInsurerOccupationSelector({
   }, [sharedQuery]);
 
   const unlockedCodes = useMemo(
-    () => selectedInsurers.filter((code) => !jobMappingsByInsurer[code]?.locked),
-    [selectedInsurers, jobMappingsByInsurer]
+    () =>
+      selectedInsurers.filter(
+        (code) =>
+          !(optionalOccupationCodes && optionalOccupationCodes.has(code)) &&
+          !jobMappingsByInsurer[code]?.locked
+      ),
+    [selectedInsurers, jobMappingsByInsurer, optionalOccupationCodes]
   );
 
   const unlockedKey = unlockedCodes.join(",");
@@ -142,9 +151,18 @@ export default function MultiInsurerOccupationSelector({
   }
 
   const confirmedCount = selectedInsurers.filter((code) => {
+    if (isOptionalInsurer(code)) return true;
     const m = jobMappingsByInsurer[code];
     return Boolean(m?.locked && String(m?.insurer_job_code || "").trim());
   }).length;
+  const lockedManualCount = selectedInsurers.filter((code) => {
+    const m = jobMappingsByInsurer[code];
+    return Boolean(m?.locked && String(m?.insurer_job_code || "").trim());
+  }).length;
+  const allSelectedOptional = selectedInsurers.every((code) => isOptionalInsurer(code));
+  const searchDisabledReason = allSelectedOptional
+    ? "선택한 보험사는 별도 직업코드 입력이 필요하지 않습니다."
+    : "수정할 수 있는 보험사가 없습니다.";
   const hasQuery = Boolean(debouncedQuery);
 
   const triggerImmediateSearch = (rawValue = sharedQuery) => {
@@ -174,7 +192,7 @@ export default function MultiInsurerOccupationSelector({
             sx={{ fontWeight: 700 }}
           />
         </Stack>
-        {confirmedCount > 0 && (
+        {lockedManualCount > 0 && (
           <Button
             size="small"
             color="inherit"
@@ -188,7 +206,9 @@ export default function MultiInsurerOccupationSelector({
       </Stack>
 
       <Typography variant="body2" color="text.secondary">
-        공통 직업 키워드를 검색하면 아직 고정되지 않은 모든 보험사의 직업 코드·상해급수 후보가 동시에 표시됩니다. 한 보험사 직업을 클릭해 고정한 뒤, 다른 키워드로 나머지 보험사도 차례대로 선택할 수 있습니다.
+        {allSelectedOptional
+          ? "선택한 보험사는 성명·생년월일·성별만으로 고객등록이 진행되어 별도 직업코드 선택이 필요하지 않습니다. 필요한 경우 각 카드의 '참고 조회'로 직업코드를 확인할 수 있습니다."
+          : "공통 직업 키워드를 검색하면 아직 고정되지 않은 모든 보험사의 직업 코드·상해급수 후보가 동시에 표시됩니다. 한 보험사 직업을 클릭해 고정한 뒤, 다른 키워드로 나머지 보험사도 차례대로 선택할 수 있습니다."}
       </Typography>
 
       {/* Shared keyword search */}
@@ -231,7 +251,7 @@ export default function MultiInsurerOccupationSelector({
           type="button"
           variant="contained"
           color="primary"
-          aria-busy={Boolean(busy)} data-disabled-reason="수정할 수 있는 보험사가 없습니다."
+          aria-busy={Boolean(busy)} data-disabled-reason={searchDisabledReason}
           disabled={busy || unlockedCodes.length === 0}
           onClick={() => triggerImmediateSearch(sharedQuery)}
           sx={{ whiteSpace: "nowrap", height: 40, px: 2, fontWeight: 700, flexShrink: 0 }}
@@ -255,7 +275,7 @@ export default function MultiInsurerOccupationSelector({
               label={chip.label}
               color={isActive ? "primary" : "default"}
               variant={isActive ? "filled" : "outlined"}
-              aria-busy={Boolean(busy)} data-disabled-reason="수정할 수 있는 보험사가 없습니다."
+              aria-busy={Boolean(busy)} data-disabled-reason={searchDisabledReason}
               disabled={busy || unlockedCodes.length === 0}
               onClick={() => {
                 onSharedQueryChange(chip.query);
@@ -272,7 +292,7 @@ export default function MultiInsurerOccupationSelector({
             variant={String(sharedQuery || "").trim() === crmOccupationHint ? "filled" : "outlined"}
             icon={<SearchOutlinedIcon />}
             label={`CRM 직업 "${crmOccupationHint}"`}
-            aria-busy={Boolean(busy)} data-disabled-reason="수정할 수 있는 보험사가 없습니다."
+            aria-busy={Boolean(busy)} data-disabled-reason={searchDisabledReason}
             disabled={busy || unlockedCodes.length === 0}
             onClick={() => {
               onSharedQueryChange(crmOccupationHint);
@@ -299,6 +319,8 @@ export default function MultiInsurerOccupationSelector({
           const mapping = jobMappingsByInsurer[code] || {};
           const hasJobCode = Boolean(String(mapping.insurer_job_code || "").trim());
           const isLocked = Boolean(mapping.locked && hasJobCode);
+          const isOptional = isOptionalInsurer(code);
+          const isSatisfied = isLocked || isOptional;
           const resState = resultsByCode[code] || {
             loading: false,
             error: "",
@@ -316,9 +338,9 @@ export default function MultiInsurerOccupationSelector({
                 height: "100%",
                 minWidth: 0,
                 borderRadius: 2.5,
-                bgcolor: isLocked ? "#F0FDF4" : "#F8FAFC",
-                borderColor: isLocked ? "success.main" : "divider",
-                borderWidth: isLocked ? 2 : 1,
+                bgcolor: isSatisfied ? "#F0FDF4" : "#F8FAFC",
+                borderColor: isSatisfied ? "success.main" : "divider",
+                borderWidth: isSatisfied ? 2 : 1,
                 display: "flex",
                 flexDirection: "column",
                 gap: 1.25,
@@ -366,6 +388,26 @@ export default function MultiInsurerOccupationSelector({
                         변경
                       </Button>
                     </Stack>
+                  ) : isOptional ? (
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      <Chip
+                        size="small"
+                        color="success"
+                        variant="outlined"
+                        label="직업 입력 불필요"
+                        sx={{ fontWeight: 700, height: 24, bgcolor: "#fff" }}
+                      />
+                      <Button
+                        size="small"
+                        variant="text"
+                        startIcon={<TuneOutlinedIcon fontSize="small" />}
+                        onClick={() => onOpenDetailDialog(code)}
+                        aria-busy={busy} disabled={busy}
+                        sx={{ px: 0.75, height: 26, fontSize: "0.75rem" }}
+                      >
+                        참고 조회
+                      </Button>
+                    </Stack>
                   ) : (
                     <Stack direction="row" spacing={0.5} alignItems="center">
                       <Chip
@@ -389,7 +431,7 @@ export default function MultiInsurerOccupationSelector({
                   )}
                 </Stack>
 
-                {/* Locked State Body */}
+                {/* Locked / Optional State Body */}
                 {isLocked ? (
                   <Paper
                     variant="outlined"
@@ -428,6 +470,15 @@ export default function MultiInsurerOccupationSelector({
                         </Typography>
                       )}
                     </Stack>
+                  </Paper>
+                ) : isOptional ? (
+                  <Paper
+                    variant="outlined"
+                    sx={{ p: 1.75, borderRadius: 2, bgcolor: "#fff", borderColor: "success.light" }}
+                  >
+                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
+                      성명·생년월일·성별만으로 고객등록이 진행되어 별도 직업코드 선택이 필요하지 않습니다. (필요 시 우측 &apos;참고 조회&apos;로 확인 가능)
+                    </Typography>
                   </Paper>
                 ) : (
                   <>

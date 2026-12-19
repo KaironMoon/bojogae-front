@@ -242,6 +242,51 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     injury_grade: "1급",
     category_major: "사무·관리직",
   },
+  SAMSUNG_LIFE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "012212",
+    insurer_job_name: "회사 사무직 종사자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "비위험",
+    category_major: "사무·관리직",
+  },
+  DB_LIFE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "031110",
+    insurer_job_name: "회사 사무직 종사원",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "비위험",
+    category_major: "관리자 (사무직)",
+  },
+  MIRAE_ASSET_LIFE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "12021",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "비위험",
+    category_major: "관리자 (사무직)",
+  },
+  HEUNGKUK_LIFE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "12021",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "비위험",
+    category_major: "관리자 (사무직)",
+  },
+  HANWHA_LIFE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "12021",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "비위험",
+    category_major: "관리자 (사무직)",
+  },
 };
 
 function getPresetJobCodeFallback(insurerCode, jobPreset) {
@@ -277,6 +322,21 @@ function getPresetJobCodeFallback(insurerCode, jobPreset) {
     if (jobPreset === "OFFICE_WORKER") return "012212";
     if (jobPreset === "HOMEMAKER") return "113200";
     if (jobPreset === "PRESCHOOL_CHILD") return "116100";
+  }
+  if (insurerCode === "DB_LIFE") {
+    if (jobPreset === "OFFICE_WORKER") return "031110";
+    if (jobPreset === "HOMEMAKER") return "113200";
+    if (jobPreset === "PRESCHOOL_CHILD") return "111102";
+  }
+  if (insurerCode === "HANWHA_LIFE") {
+    if (jobPreset === "OFFICE_WORKER") return "12021";
+    if (jobPreset === "HOMEMAKER") return "510201";
+    if (jobPreset === "PRESCHOOL_CHILD") return "B6100";
+  }
+  if (insurerCode === "MIRAE_ASSET_LIFE" || insurerCode === "HEUNGKUK_LIFE") {
+    if (jobPreset === "OFFICE_WORKER") return "12021";
+    if (jobPreset === "HOMEMAKER") return "B3200";
+    if (jobPreset === "PRESCHOOL_CHILD") return "B6100";
   }
   return "";
 }
@@ -1026,28 +1086,30 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     );
     if (occHint) {
       await Promise.all(
-        targetSelected.map(async (code) => {
-          try {
-            const res = await insurerAutomationApi.searchOccupations(code, {
-              q: occHint,
-              limit: 5,
-            });
-            const first = res?.items?.[0];
-            if (first) {
-              updateJobMapping(code, {
-                locked: false,
-                job_preset: first.preset_key || null,
-                insurer_job_code: first.job_code || "",
-                insurer_job_name: first.job_name || "",
-                insurer_job_search_keyword: first.search_keyword || first.job_name || "",
-                injury_grade: first.injury_grade || "",
-                category_major: first.category_major || "",
+        targetSelected
+          .filter((code) => !OCCUPATION_OPTIONAL_INSURERS.has(code))
+          .map(async (code) => {
+            try {
+              const res = await insurerAutomationApi.searchOccupations(code, {
+                q: occHint,
+                limit: 5,
               });
+              const first = res?.items?.[0];
+              if (first) {
+                updateJobMapping(code, {
+                  locked: false,
+                  job_preset: first.preset_key || null,
+                  insurer_job_code: first.job_code || "",
+                  insurer_job_name: first.job_name || "",
+                  insurer_job_search_keyword: first.search_keyword || first.job_name || "",
+                  injury_grade: first.injury_grade || "",
+                  category_major: first.category_major || "",
+                });
+              }
+            } catch {
+              // CRM 직업 자동 매칭 실패 시 기본/힌트 값 유지
             }
-          } catch {
-            // CRM 직업 자동 매칭 실패 시 기본/힌트 값 유지
-          }
-        })
+          })
       );
     }
   };
@@ -1713,6 +1775,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         insurers={insurers}
         directoryByCode={directoryByCode}
         jobMappingsByInsurer={jobMappingsByInsurer}
+        optionalOccupationCodes={OCCUPATION_OPTIONAL_INSURERS}
         sharedQuery={sharedOccupationQuery}
         onSharedQueryChange={setSharedOccupationQuery}
         crmOccupationHint={crmOccupationHint}
@@ -2614,7 +2677,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               const jobCode = String(mapping.insurer_job_code || "").trim();
                               const isConfirmed = Boolean(mapping.locked && jobCode);
                               if (!isConfirmed) {
-                                return `${name}(미확정)`;
+                                return OCCUPATION_OPTIONAL_INSURERS.has(code)
+                                  ? `${name}(직업 불필요)`
+                                  : `${name}(미확정)`;
                               }
                               const jobName = mapping.insurer_job_name || jobCode;
                               return `${name}([${jobCode}] ${jobName})`;
