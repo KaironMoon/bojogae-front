@@ -66,7 +66,17 @@ export default function ActiveOtpBanner({
             : 0;
         const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
         const ss = String(leftSec % 60).padStart(2, "0");
-        const isPasswordChangeChallenge = String(challenge?.prompt || "").includes("비밀번호 변경");
+        const promptText = String(challenge?.prompt || "");
+        const isTempPasswordChallenge = promptText.includes("임시 비밀번호");
+        const isPasswordChangeChallenge =
+          !isTempPasswordChallenge &&
+          (promptText.includes("비밀번호 변경") ||
+            promptText.includes("통합비밀번호변경") ||
+            promptText.includes("신규 비밀번호"));
+        const isFourDigitOtp =
+          !isPasswordChangeChallenge &&
+          !isTempPasswordChallenge &&
+          promptText.includes("4자리");
         const minInputLen = isPasswordChangeChallenge ? 8 : 4;
 
         return (
@@ -153,14 +163,41 @@ export default function ActiveOtpBanner({
                 <TextField data-guide-field="code"
                   size="small"
                   type={isPasswordChangeChallenge ? "password" : "text"}
-                  label={isPasswordChangeChallenge ? "새 비밀번호" : "인증번호 6자리"}
-                  placeholder={isPasswordChangeChallenge ? "영문+숫자+특수문자 8자 이상" : "예: 123456"}
+                  label={
+                    isPasswordChangeChallenge
+                      ? "새 비밀번호"
+                      : isTempPasswordChallenge
+                        ? "임시 비밀번호"
+                        : isFourDigitOtp
+                          ? "인증번호 4자리"
+                          : "인증번호 6자리"
+                  }
+                  placeholder={
+                    isPasswordChangeChallenge
+                      ? promptText.includes("DB생명")
+                        ? "영문+숫자 조합 8~10자"
+                        : "영문+숫자+특수문자 8자 이상"
+                      : isTempPasswordChallenge
+                        ? "문자로 받은 임시 비밀번호 입력"
+                        : isFourDigitOtp
+                          ? "예: 1234"
+                          : "예: 123456"
+                  }
                   value={codeValue}
                   disabled={isJobSubmitting || leftSec === 0}
                   inputProps={{
-                    inputMode: isPasswordChangeChallenge ? "text" : "numeric",
-                    autoComplete: isPasswordChangeChallenge ? "new-password" : "one-time-code",
-                    maxLength: isPasswordChangeChallenge ? 64 : undefined,
+                    inputMode:
+                      isPasswordChangeChallenge || isTempPasswordChallenge
+                        ? "text"
+                        : "numeric",
+                    autoComplete: isPasswordChangeChallenge
+                      ? "new-password"
+                      : "one-time-code",
+                    maxLength: isPasswordChangeChallenge
+                      ? 64
+                      : isTempPasswordChallenge
+                        ? 32
+                        : undefined,
                   }}
                   onChange={(e) =>
                     setCodes((prev) => ({
@@ -173,7 +210,14 @@ export default function ActiveOtpBanner({
                       onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim());
                     }
                   }}
-                  sx={{ flex: { xs: 1, md: "0 0 auto" }, width: { xs: "100%", md: isPasswordChangeChallenge ? 210 : 170 }, bgcolor: "#fff" }}
+                  sx={{
+                    flex: { xs: 1, md: "0 0 auto" },
+                    width: {
+                      xs: "100%",
+                      md: isPasswordChangeChallenge || isTempPasswordChallenge ? 210 : 170,
+                    },
+                    bgcolor: "#fff",
+                  }}
                 />
                 <Button
                   variant="contained"
@@ -185,7 +229,9 @@ export default function ActiveOtpBanner({
                         ? "입력 시간이 만료되었습니다. 다시 요청해 주세요."
                         : isPasswordChangeChallenge
                           ? "새 비밀번호를 8자 이상 입력해 주세요."
-                          : "인증번호를 4자리 이상 입력해 주세요."
+                          : isTempPasswordChallenge
+                            ? "임시 비밀번호를 4자 이상 입력해 주세요."
+                            : "인증번호를 4자리 이상 입력해 주세요."
                   }
                   data-focus-field="code"
                   disabled={isJobSubmitting || codeValue.trim().length < minInputLen || leftSec === 0}
@@ -198,7 +244,9 @@ export default function ActiveOtpBanner({
                     ? "전송 중..."
                     : isPasswordChangeChallenge
                       ? "비밀번호 변경 적용"
-                      : "인증번호 전송"}
+                      : isTempPasswordChallenge
+                        ? "임시 비밀번호 전송"
+                        : "인증번호 전송"}
                 </Button>
                 {onResendOtp && !isPasswordChangeChallenge && (
                   <Button

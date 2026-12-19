@@ -979,9 +979,21 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
               const resendWaitSec = Math.max(0, Math.ceil((cooldownUntil - nowMs) / 1000));
               const resendNotice = resendNoticeByJobId[job.job_id] || "";
               const jobError = errorByJobId[job.job_id] || "";
+              const promptText = String(challenge?.prompt || "");
               const isCaptchaChallenge = Boolean(challenge?.image_data_url);
+              const isTempPasswordChallenge =
+                !isCaptchaChallenge && promptText.includes("임시 비밀번호");
               const isPasswordChangeChallenge =
-                !isCaptchaChallenge && String(challenge?.prompt || "").includes("비밀번호 변경");
+                !isCaptchaChallenge &&
+                !isTempPasswordChallenge &&
+                (promptText.includes("비밀번호 변경") ||
+                  promptText.includes("통합비밀번호변경") ||
+                  promptText.includes("신규 비밀번호"));
+              const isFourDigitOtp =
+                !isCaptchaChallenge &&
+                !isTempPasswordChallenge &&
+                !isPasswordChangeChallenge &&
+                promptText.includes("4자리");
               const minInputLen = isPasswordChangeChallenge ? 8 : 4;
               const isFocused = sortedPendingJobs.length > 1 && focusedJobId === job.job_id;
 
@@ -1097,27 +1109,48 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                         label={
                           isPasswordChangeChallenge
                             ? "새 비밀번호"
-                            : isCaptchaChallenge
-                              ? "보안문자"
-                              : "인증번호"
+                            : isTempPasswordChallenge
+                              ? "임시 비밀번호"
+                              : isCaptchaChallenge
+                                ? "보안문자"
+                                : isFourDigitOtp
+                                  ? "인증번호 4자리"
+                                  : "인증번호"
                         }
                         placeholder={
                           isPasswordChangeChallenge
-                            ? "영문+숫자+특수문자 8자 이상"
-                            : isCaptchaChallenge
-                              ? "이미지에 보이는 문자 입력"
-                              : "예: 123456"
+                            ? promptText.includes("DB생명")
+                              ? "영문+숫자 조합 8~10자"
+                              : "영문+숫자+특수문자 8자 이상"
+                            : isTempPasswordChallenge
+                              ? "문자로 받은 임시 비밀번호 입력"
+                              : isCaptchaChallenge
+                                ? "이미지에 보이는 문자 입력"
+                                : isFourDigitOtp
+                                  ? "예: 1234"
+                                  : "예: 123456"
                         }
                         value={codeVal}
                         disabled={isSending || leftSec === 0}
                         inputProps={{
-                          inputMode: isPasswordChangeChallenge || isCaptchaChallenge ? "text" : "numeric",
+                          inputMode:
+                            isPasswordChangeChallenge ||
+                            isTempPasswordChallenge ||
+                            isCaptchaChallenge
+                              ? "text"
+                              : "numeric",
                           autoComplete: isPasswordChangeChallenge
                             ? "new-password"
                             : isCaptchaChallenge
                               ? "off"
                               : "one-time-code",
-                          maxLength: isPasswordChangeChallenge ? 64 : isCaptchaChallenge ? 12 : undefined,
+                          maxLength: isPasswordChangeChallenge
+                            ? 64
+                            : isTempPasswordChallenge
+                              ? 32
+                              : isCaptchaChallenge
+                                ? 12
+                                : undefined,
                         }}
                         onChange={(e) => {
                           const raw = e.target.value.replace(/\s+/g, "");
@@ -1144,7 +1177,9 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                               ? "입력 시간이 만료되었습니다. 다시 요청해 주세요."
                               : isPasswordChangeChallenge
                                 ? "새 비밀번호를 8자 이상 입력해 주세요."
-                                : "인증번호를 4자리 이상 입력해 주세요."
+                                : isTempPasswordChallenge
+                                  ? "임시 비밀번호를 4자 이상 입력해 주세요."
+                                  : "인증번호를 4자리 이상 입력해 주세요."
                         }
                         data-focus-field="code"
                         disabled={isSending || codeVal.trim().length < minInputLen || leftSec === 0}
@@ -1155,15 +1190,19 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                           ? "전송 중..."
                           : isPasswordChangeChallenge
                             ? "비밀번호 변경 적용"
-                            : isCaptchaChallenge
-                              ? "보안문자 전송"
-                              : "인증번호 전송"}
+                            : isTempPasswordChallenge
+                              ? "임시 비밀번호 전송"
+                              : isCaptchaChallenge
+                                ? "보안문자 전송"
+                                : "인증번호 전송"}
                       </Button>
                     </Stack>
 
                     {isPasswordChangeChallenge ? (
                       <Typography variant="caption" color="text.secondary">
-                        {"영문·숫자·특수문자 조합 8자 이상(기호 +=[]{}\\-_<>() 및 최근 4회 비밀번호 제외)"}
+                        {promptText.includes("DB생명")
+                          ? "영문·숫자 조합 8~10자 (대소문자 구분, 기존 비밀번호와 다르게 입력)"
+                          : "영문·숫자·특수문자 조합 8자 이상(기호 +=[]{}\\-_<>() 및 최근 4회 비밀번호 제외)"}
                       </Typography>
                     ) : isCaptchaChallenge ? (
                       <Typography variant="caption" color="text.secondary">
