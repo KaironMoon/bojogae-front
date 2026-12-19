@@ -61,6 +61,9 @@ import {
   INSURER_JOBS_CHANGED_EVENT,
   JOB_STATUS_META,
   LOGIN_CHECK_META,
+  AIA_LIFE_ARS_PHONE,
+  AIA_LIFE_ARS_WAIT_MINUTES,
+  AIA_LIFE_FAX_PHONE,
   SAMSUNG_LIFE_ARS_PHONE,
   SAMSUNG_LIFE_ARS_WAIT_MINUTES,
   SAMSUNG_LIFE_FAX_PHONE,
@@ -145,6 +148,8 @@ function isUnder14FromRrn(rrn, referenceDate = new Date()) {
   }
   return age >= 0 && age < 14;
 }
+
+const OCCUPATION_OPTIONAL_INSURERS = new Set(["AIA_LIFE"]);
 
 const DEFAULT_OCCUPATION_BY_INSURER = {
   KB_INSURE: {
@@ -785,6 +790,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     () =>
       selectedInsurers
         .map((code) => {
+          if (OCCUPATION_OPTIONAL_INSURERS.has(code)) return null;
           const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
           const hasCode = Boolean(String(mapping?.insurer_job_code || "").trim());
           const isConfirmed = Boolean(mapping?.locked && hasCode);
@@ -1211,6 +1217,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     }
 
     for (const code of selectedInsurers) {
+      if (OCCUPATION_OPTIONAL_INSURERS.has(code)) continue;
       const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
       if (!mapping?.locked || !String(mapping?.insurer_job_code || "").trim()) {
         setOccupationRequiredModal({ missing: unconfirmedOccupationInsurers });
@@ -2685,6 +2692,54 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         </strong>
                         해야 최종 승인됩니다. (발송 후 최대 {SAMSUNG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기 ·{" "}
                         <strong>당일 내 완료 필수</strong>, 미완료 시 다음 날 삭제 후 재발행 필요)
+                      </Typography>
+                    </Alert>
+                  )}
+
+                  {selectedInsurers.includes("AIA_LIFE") && requireFaxConsent && (
+                    <Alert
+                      severity="info"
+                      variant="outlined"
+                      sx={{ mb: 2 }}
+                      action={
+                        <Button
+                          size="small"
+                          color="info"
+                          variant="outlined"
+                          startIcon={<PhoneInTalkOutlinedIcon />}
+                          onClick={() =>
+                            requestOpenInsurerArsDialog({
+                              insurer_code: "AIA_LIFE",
+                              insurer_name: "AIA생명",
+                              status: "PREVIEW",
+                              customer_name: customerForm.name.trim() || "고객",
+                              agent_id: accountByCode.AIA_LIFE?.agent_id || "",
+                            })
+                          }
+                          sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                        >
+                          ARS 안내 미리보기
+                        </Button>
+                      }
+                    >
+                      <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.5 }}>
+                        AIA생명 동의 절차 안내 (팩스 + 고객 ARS 필수)
+                      </Typography>
+                      <Typography variant="body2">
+                        동의서 팩스({AIA_LIFE_FAX_PHONE}) 자동 발송 후,{" "}
+                        <strong>
+                          고객이 직접 ARS(
+                          <Box
+                            component="a"
+                            href={`tel:${AIA_LIFE_ARS_PHONE.replace(/[^0-9+*#]/g, "")}`}
+                            sx={{ color: "inherit", fontWeight: 800, textDecoration: "underline" }}
+                          >
+                            {AIA_LIFE_ARS_PHONE}
+                          </Box>
+                          )로 전화해 발행번호(6자리) 및 주민등록번호를 입력
+                        </strong>
+                        해야 최종 승인됩니다. (발송 후 최대 {AIA_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기 ·{" "}
+                        <strong>동의일로부터 1영업일 이내 완료 필수</strong>, 미승인 시 자동 삭제)
                       </Typography>
                     </Alert>
                   )}

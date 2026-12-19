@@ -2,6 +2,10 @@ export const SAMSUNG_LIFE_ARS_PHONE = "1599-9551";
 export const SAMSUNG_LIFE_FAX_PHONE = "1599-9555";
 export const SAMSUNG_LIFE_ARS_WAIT_MINUTES = 15;
 
+export const AIA_LIFE_ARS_PHONE = "1599-9899";
+export const AIA_LIFE_FAX_PHONE = "02-2021-4527";
+export const AIA_LIFE_ARS_WAIT_MINUTES = 15;
+
 export const LIFE_INSURER_ARS_GUIDES = {
   SAMSUNG_LIFE: {
     insurerCode: "SAMSUNG_LIFE",
@@ -13,11 +17,31 @@ export const LIFE_INSURER_ARS_GUIDES = {
     consultantCodeSuffix: "#",
     requiresConsultantCode: true,
     serialNumberLabel: "동의서 일련번호",
+    serialNumberLocation: "동의서 하단",
+    serialNumberSuffix: "#",
     requiresSerialNumber: true,
     sameDayRule:
       "반드시 오늘(당일) 안에 완료해야 승인되며, 당일 미완료 시 다음 날 미승인 건 삭제 후 동의서를 재발행해야 합니다.",
     postTimeoutHint:
       "대기 시간(15분) 초과 후에도 오늘 안에 ARS 입력을 마치면 '다시 신청' 시 팩스 재발송 없이 승인 확인이 진행됩니다.",
+  },
+  AIA_LIFE: {
+    insurerCode: "AIA_LIFE",
+    insurerName: "AIA생명",
+    arsPhone: AIA_LIFE_ARS_PHONE,
+    faxPhone: AIA_LIFE_FAX_PHONE,
+    waitMinutes: AIA_LIFE_ARS_WAIT_MINUTES,
+    consultantCodeLabel: "",
+    consultantCodeSuffix: "",
+    requiresConsultantCode: false,
+    serialNumberLabel: "발행번호 (6자리)",
+    serialNumberLocation: "동의서 상단·하단",
+    serialNumberSuffix: "",
+    requiresSerialNumber: true,
+    sameDayRule:
+      "동의일로부터 1영업일 이내에 완료해야 승인되며, 미승인 시 자동 삭제되어 상품설계(가상설계 제외) 및 청약이 불가합니다.",
+    postTimeoutHint:
+      "대기 시간(15분) 초과 후에도 1영업일 이내에 ARS 입력을 마치면 '다시 신청' 시 팩스 재발송 없이 승인 확인이 진행됩니다.",
   },
 };
 
@@ -58,20 +82,30 @@ export function getLifeInsurerArsSteps(jobOrCode, agentId = "", serialNumber = "
   if (!guide) return [];
   const cleanAgentId = String(agentId || "").trim();
   const cleanSerial = String(serialNumber || "").trim();
+  const serialSuffix = guide.serialNumberSuffix ?? "";
+  const serialLoc = guide.serialNumberLocation || "동의서 하단";
   const steps = [`고객이 ${guide.arsPhone}으로 전화`];
   if (guide.requiresConsultantCode) {
     steps.push(
       cleanAgentId
         ? `${guide.consultantCodeLabel} ${cleanAgentId} 입력 후 ${guide.consultantCodeSuffix}(우물정자) 입력`
-        : `동의서 하단 ${guide.consultantCodeLabel} 입력 후 ${guide.consultantCodeSuffix}(우물정자) 입력`
+        : `${serialLoc} ${guide.consultantCodeLabel} 입력 후 ${guide.consultantCodeSuffix}(우물정자) 입력`
     );
   }
   if (guide.requiresSerialNumber) {
-    steps.push(
-      cleanSerial
-        ? `동의서 하단 일련번호 ${cleanSerial} 입력 후 ${guide.consultantCodeSuffix}(우물정자) 입력`
-        : `동의서 하단 일련번호 입력 후 ${guide.consultantCodeSuffix}(우물정자) 입력`
-    );
+    if (serialSuffix) {
+      steps.push(
+        cleanSerial
+          ? `${serialLoc} ${guide.serialNumberLabel} ${cleanSerial} 입력 후 ${serialSuffix}(우물정자) 입력`
+          : `${serialLoc} ${guide.serialNumberLabel} 입력 후 ${serialSuffix}(우물정자) 입력`
+      );
+    } else {
+      steps.push(
+        cleanSerial
+          ? `${guide.serialNumberLabel} ${cleanSerial} 입력`
+          : `${serialLoc} ${guide.serialNumberLabel} 입력`
+      );
+    }
   }
   steps.push("안내 음성에 따라 주민등록번호 13자리 직접 입력");
   return steps;
@@ -85,6 +119,8 @@ export function buildLifeInsurerCustomerArsGuideText(
   const cleanName = String(customerName || "").trim();
   const cleanAgentId = String(agentId || "").trim();
   const cleanSerial = String(serialNumber || "").trim();
+  const serialSuffix = guide.serialNumberSuffix ?? "";
+  const serialLoc = guide.serialNumberLocation || "동의서 하단";
   const namePrefix = cleanName ? `${cleanName} 고객님, ` : "";
   const lines = [
     `${namePrefix}${guide.insurerName} 가입설계 동의서 팩스 접수가 완료되었습니다.`,
@@ -96,16 +132,24 @@ export function buildLifeInsurerCustomerArsGuideText(
     lines.push(
       cleanAgentId
         ? `${stepNo}) ${guide.consultantCodeLabel} 입력: ${cleanAgentId} 누른 뒤 ${guide.consultantCodeSuffix}(우물정자) 입력`
-        : `${stepNo}) ${guide.consultantCodeLabel} 입력: 동의서 하단 ${guide.consultantCodeLabel} 누른 뒤 ${guide.consultantCodeSuffix}(우물정자) 입력`
+        : `${stepNo}) ${guide.consultantCodeLabel} 입력: ${serialLoc} ${guide.consultantCodeLabel} 누른 뒤 ${guide.consultantCodeSuffix}(우물정자) 입력`
     );
     stepNo += 1;
   }
   if (guide.requiresSerialNumber) {
-    lines.push(
-      cleanSerial
-        ? `${stepNo}) ${guide.serialNumberLabel} 입력: ${cleanSerial} 누른 뒤 ${guide.consultantCodeSuffix}(우물정자) 입력`
-        : `${stepNo}) ${guide.serialNumberLabel} 입력: 동의서 하단 일련번호 누른 뒤 ${guide.consultantCodeSuffix}(우물정자) 입력`
-    );
+    if (serialSuffix) {
+      lines.push(
+        cleanSerial
+          ? `${stepNo}) ${guide.serialNumberLabel} 입력: ${cleanSerial} 누른 뒤 ${serialSuffix}(우물정자) 입력`
+          : `${stepNo}) ${guide.serialNumberLabel} 입력: ${serialLoc} ${guide.serialNumberLabel} 누른 뒤 ${serialSuffix}(우물정자) 입력`
+      );
+    } else {
+      lines.push(
+        cleanSerial
+          ? `${stepNo}) ${guide.serialNumberLabel} 입력: ${cleanSerial}`
+          : `${stepNo}) ${guide.serialNumberLabel} 입력: ${serialLoc} ${guide.serialNumberLabel} 확인 후 입력`
+      );
+    }
     stepNo += 1;
   }
   lines.push(`${stepNo}) 안내 음성에 따라 주민등록번호 13자리 입력`);
@@ -123,6 +167,51 @@ export function buildSamsungLifeCustomerArsGuideText(
     agentId,
     serialNumber,
   });
+}
+
+export function getLifeInsurerArsFallbackMessage(
+  insurerCode,
+  status,
+  errorCode,
+  rawMessage = ""
+) {
+  const code = resolveInsurerCode(insurerCode);
+  const st = String(status || "").trim().toUpperCase();
+  const errCode = String(errorCode || "").trim().toUpperCase();
+  const raw = String(rawMessage || "").trim();
+
+  if (code === "AIA_LIFE") {
+    if (st === "FAX_SENT") {
+      if (raw.includes("재발송 생략") || raw.includes("재발송 없이")) {
+        return (
+          `기존 당일 동의서 팩스(${AIA_LIFE_FAX_PHONE}) 접수가 확인되어 재발송 없이 승인 확인 중입니다. ` +
+          `고객이 AIA생명 ARS(${AIA_LIFE_ARS_PHONE})로 전화해 발행번호(6자리) 및 주민등록번호를 직접 입력해야 최종 승인됩니다. ` +
+          `(동의일로부터 1영업일 이내 미승인 시 자동 삭제 · 최대 ${AIA_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기)`
+        );
+      }
+      return (
+        `동의서 팩스(${AIA_LIFE_FAX_PHONE}) 발송이 완료되었습니다. ` +
+        `고객이 AIA생명 ARS(${AIA_LIFE_ARS_PHONE})로 전화해 발행번호(6자리) 및 주민등록번호를 직접 입력해야 최종 승인됩니다. ` +
+        `(동의일로부터 1영업일 이내 미승인 시 자동 삭제 · 최대 ${AIA_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기)`
+      );
+    }
+    if (st === "FAILED" && errCode === "FAX_CONSENT_TIMEOUT") {
+      if (raw.includes("반송") || /(서명 누락|서명 불량|체크 누락)/.test(raw)) {
+        return (
+          "AIA생명 동의서가 서명 또는 동의 체크 누락으로 반송 처리되었습니다. " +
+          "서명 상태를 확인한 뒤 '다시 신청'해 주세요."
+        );
+      }
+      return (
+        `AIA생명 동의 승인(팩스 ${AIA_LIFE_FAX_PHONE} + 고객 ARS ${AIA_LIFE_ARS_PHONE} 발행번호 6자리·주민등록번호 입력)이 대기 시간 내에 확인되지 않았습니다. ` +
+        `고객이 동의일로부터 1영업일 이내에 ${AIA_LIFE_ARS_PHONE}로 발행번호(6자리)와 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 ` +
+        "팩스 재발송 없이 승인 확인이 진행됩니다. (1영업일 미완료 시 자동 삭제)"
+      );
+    }
+    return null;
+  }
+
+  return getSamsungLifeArsFallbackMessage(status, errorCode, rawMessage);
 }
 
 export function getSamsungLifeArsFallbackMessage(status, errorCode, rawMessage = "") {

@@ -1,11 +1,15 @@
 import api from "@/services/api-caller";
 import {
+  AIA_LIFE_ARS_PHONE,
+  AIA_LIFE_ARS_WAIT_MINUTES,
+  AIA_LIFE_FAX_PHONE,
   LIFE_INSURER_ARS_GUIDES,
   SAMSUNG_LIFE_ARS_PHONE,
   SAMSUNG_LIFE_ARS_WAIT_MINUTES,
   SAMSUNG_LIFE_FAX_PHONE,
   buildLifeInsurerCustomerArsGuideText,
   buildSamsungLifeCustomerArsGuideText,
+  getLifeInsurerArsFallbackMessage,
   getLifeInsurerArsGuide,
   getLifeInsurerArsSteps,
   getSamsungLifeArsFallbackMessage,
@@ -15,12 +19,16 @@ import {
 } from "./samsung-life-ars-guide.js";
 
 export {
+  AIA_LIFE_ARS_PHONE,
+  AIA_LIFE_ARS_WAIT_MINUTES,
+  AIA_LIFE_FAX_PHONE,
   LIFE_INSURER_ARS_GUIDES,
   SAMSUNG_LIFE_ARS_PHONE,
   SAMSUNG_LIFE_ARS_WAIT_MINUTES,
   SAMSUNG_LIFE_FAX_PHONE,
   buildLifeInsurerCustomerArsGuideText,
   buildSamsungLifeCustomerArsGuideText,
+  getLifeInsurerArsFallbackMessage,
   getLifeInsurerArsGuide,
   getLifeInsurerArsSteps,
   getSamsungLifeArsFallbackMessage,
@@ -72,6 +80,7 @@ export const INSURER_DIRECTORY_ID_MAP = {
   HANWHA_LIFE: "life-hanwha",
   TONGYANG_LIFE: "life-dongyang",
   LINA_LIFE: "life-lina",
+  AIA_LIFE: "life-aia",
 };
 
 export const INSURER_CI_COLOR_MAP = {
@@ -93,6 +102,7 @@ export const INSURER_CI_COLOR_MAP = {
   HANWHA_LIFE: "#F37321",
   TONGYANG_LIFE: "#006DAA",
   LINA_LIFE: "#0072CE",
+  AIA_LIFE: "#D31145",
 };
 
 export function getInsurerCiColor(code, directoryItem) {
@@ -122,6 +132,7 @@ export const INSURER_LOGO_MAP = {
   HANWHA_LIFE: "/insurer-assets/life-hanwha.png",
   TONGYANG_LIFE: "/insurer-assets/life-dongyang.png",
   LINA_LIFE: "/insurer-assets/life-lina.png",
+  AIA_LIFE: "/insurer-assets/life-aia.jpg",
 };
 
 export function getInsurerLogoPath(insurerOrCode) {
@@ -272,11 +283,12 @@ export function getCustomerFriendlyJobMessage(job) {
       return "보험사 비밀번호 유효기간이 만료되었습니다. 보험사 포털에서 비밀번호를 변경한 뒤 계정을 수정해 주세요.";
     }
     if (errorCode === "FAX_CONSENT_TIMEOUT") {
-      if (String(job.insurer_code || "").toUpperCase() === "SAMSUNG_LIFE") {
-        if (raw && !INTERNAL_MESSAGE_PATTERN.test(raw) && raw.includes(SAMSUNG_LIFE_ARS_PHONE)) {
+      const arsGuide = getLifeInsurerArsGuide(job.insurer_code);
+      if (arsGuide) {
+        if (raw && !INTERNAL_MESSAGE_PATTERN.test(raw) && raw.includes(arsGuide.arsPhone)) {
           return raw;
         }
-        return getSamsungLifeArsFallbackMessage("FAILED", errorCode, raw);
+        return getLifeInsurerArsFallbackMessage(job.insurer_code, "FAILED", errorCode, raw);
       }
       return "가입설계동의서 반영이 지연되고 있습니다. 잠시 후 다시 시도하거나, 이미 동의가 완료된 경우 팩스 발송 옵션을 해제해 재신청해 주세요.";
     }
@@ -309,8 +321,8 @@ export function getCustomerFriendlyJobMessage(job) {
   if (status === "WAITING_OTP") return "휴대폰으로 발송된 인증번호를 입력해 주세요.";
   if (status === "FAX_PENDING") return "가입설계동의서 팩스를 발송하고 있습니다.";
   if (status === "FAX_SENT") {
-    if (String(job.insurer_code || "").toUpperCase() === "SAMSUNG_LIFE") {
-      return getSamsungLifeArsFallbackMessage(status, errorCode, raw);
+    if (hasLifeInsurerArsGuide(job.insurer_code)) {
+      return getLifeInsurerArsFallbackMessage(job.insurer_code, status, errorCode, raw);
     }
     return "동의서 팩스 발송이 완료되어 보험사 반영을 기다리고 있습니다.";
   }

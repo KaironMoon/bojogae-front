@@ -1474,7 +1474,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
 
                 {arsStatus === "COMPLETED" && (
                   <Alert severity="success" variant="outlined" sx={{ py: 0.5 }}>
-                    삼성생명 포털에서 이미 <strong>최종 동의 승인</strong>이 확인되어 고객등록이
+                    {arsGuide.insurerName} 포털에서 이미 <strong>최종 동의 승인</strong>이 확인되어 고객등록이
                     완료되었습니다. 추가 ARS 전화 없이 바로 가입설계가 가능하며, 아래 번호·코드는
                     참고용입니다.
                   </Alert>
@@ -1547,90 +1547,30 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                     </Stack>
                   </Paper>
 
-                  <Paper
-                    variant="outlined"
-                    sx={{
-                      p: { xs: 1.25, sm: 1.75 },
-                      borderRadius: 2,
-                      bgcolor: "#F0FDF4",
-                      borderColor: "success.main",
-                    }}
-                  >
-                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
-                      <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                          {arsGuide.consultantCodeLabel} (동의서 하단)
-                        </Typography>
-                        <Typography
-                          variant="h6"
-                          fontWeight={900}
-                          color="text.primary"
-                          sx={{ mt: 0.25, fontVariantNumeric: "tabular-nums" }}
-                        >
-                          {arsAgentId
-                            ? `${arsAgentId}${arsGuide.consultantCodeSuffix}`
-                            : "등록된 계정 ID 확인 필요"}
-                        </Typography>
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          display="block"
-                          sx={{ wordBreak: "keep-all" }}
-                        >
-                          {arsAgentId
-                            ? `숫자 '${arsAgentId}' 후 ${arsGuide.consultantCodeSuffix}(우물정자) 입력`
-                            : "보험사 계정 탭에서 등록 ID 확인"}
-                        </Typography>
-                      </Box>
-                      {arsAgentId && (
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          color="success"
-                          startIcon={<ContentCopyOutlinedIcon />}
-                          onClick={() =>
-                            handleCopyText(
-                              arsAgentId,
-                              `컨설턴트 코드(${arsAgentId})를 복사했습니다. ARS에서 ${arsAgentId} 입력 후 ${arsGuide.consultantCodeSuffix}을 눌러주세요.`,
-                              "아래 컨설턴트 코드를 복사해 전달해 주세요."
-                            )
-                          }
-                          sx={{ fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0, bgcolor: "#fff" }}
-                        >
-                          코드 복사
-                        </Button>
-                      )}
-                    </Stack>
-                  </Paper>
-
-                  {arsGuide.requiresSerialNumber && (
+                  {arsGuide.requiresConsultantCode && (
                     <Paper
                       variant="outlined"
                       sx={{
                         p: { xs: 1.25, sm: 1.75 },
                         borderRadius: 2,
-                        bgcolor: "#EFF6FF",
-                        borderColor: "info.main",
+                        bgcolor: "#F0FDF4",
+                        borderColor: "success.main",
                       }}
                     >
                       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
                         <Box sx={{ minWidth: 0 }}>
                           <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                            {arsGuide.serialNumberLabel} (동의서 하단)
+                            {arsGuide.consultantCodeLabel} (동의서 하단)
                           </Typography>
                           <Typography
                             variant="h6"
                             fontWeight={900}
                             color="text.primary"
-                            sx={{
-                              mt: 0.25,
-                              fontVariantNumeric: "tabular-nums",
-                              fontSize: arsSerialNumber ? undefined : "0.95rem",
-                            }}
+                            sx={{ mt: 0.25, fontVariantNumeric: "tabular-nums" }}
                           >
-                            {arsSerialNumber
-                              ? `${arsSerialNumber}${arsGuide.consultantCodeSuffix}`
-                              : "신규 발송 건 자동 추출"}
+                            {arsAgentId
+                              ? `${arsAgentId}${arsGuide.consultantCodeSuffix}`
+                              : "등록된 계정 ID 확인 필요"}
                           </Typography>
                           <Typography
                             variant="caption"
@@ -1638,32 +1578,103 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                             display="block"
                             sx={{ wordBreak: "keep-all" }}
                           >
-                            {arsSerialNumber
-                              ? `숫자 '${arsSerialNumber}' 후 ${arsGuide.consultantCodeSuffix}(우물정자) 입력`
-                              : "이후 팩스 발송 건부터 자동 표시됩니다"}
+                            {arsAgentId
+                              ? `숫자 '${arsAgentId}' 후 ${arsGuide.consultantCodeSuffix}(우물정자) 입력`
+                              : "보험사 계정 탭에서 등록 ID 확인"}
                           </Typography>
                         </Box>
-                        {arsSerialNumber && (
+                        {arsAgentId && (
                           <Button
                             size="small"
                             variant="outlined"
-                            color="info"
+                            color="success"
                             startIcon={<ContentCopyOutlinedIcon />}
                             onClick={() =>
                               handleCopyText(
-                                arsSerialNumber,
-                                `동의서 일련번호(${arsSerialNumber})를 복사했습니다. ARS에서 ${arsSerialNumber} 입력 후 ${arsGuide.consultantCodeSuffix}을 눌러주세요.`,
-                                "아래 동의서 일련번호를 복사해 전달해 주세요."
+                                arsAgentId,
+                                `컨설턴트 코드(${arsAgentId})를 복사했습니다. ARS에서 ${arsAgentId} 입력 후 ${arsGuide.consultantCodeSuffix}을 눌러주세요.`,
+                                "아래 컨설턴트 코드를 복사해 전달해 주세요."
                               )
                             }
                             sx={{ fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0, bgcolor: "#fff" }}
                           >
-                            번호 복사
+                            코드 복사
                           </Button>
                         )}
                       </Stack>
                     </Paper>
                   )}
+
+                  {arsGuide.requiresSerialNumber && (() => {
+                    const serialSuffix = arsGuide.serialNumberSuffix ?? "";
+                    const serialLocation = arsGuide.serialNumberLocation || "동의서 하단";
+                    return (
+                      <Paper
+                        variant="outlined"
+                        sx={{
+                          p: { xs: 1.25, sm: 1.75 },
+                          borderRadius: 2,
+                          bgcolor: "#EFF6FF",
+                          borderColor: "info.main",
+                          gridColumn: arsGuide.requiresConsultantCode ? undefined : { sm: "span 2" },
+                        }}
+                      >
+                        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                              {arsGuide.serialNumberLabel} ({serialLocation})
+                            </Typography>
+                            <Typography
+                              variant="h6"
+                              fontWeight={900}
+                              color="text.primary"
+                              sx={{
+                                mt: 0.25,
+                                fontVariantNumeric: "tabular-nums",
+                                fontSize: arsSerialNumber ? undefined : "0.95rem",
+                              }}
+                            >
+                              {arsSerialNumber
+                                ? `${arsSerialNumber}${serialSuffix}`
+                                : "신규 발송 건 자동 추출"}
+                            </Typography>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              display="block"
+                              sx={{ wordBreak: "keep-all" }}
+                            >
+                              {arsSerialNumber
+                                ? serialSuffix
+                                  ? `숫자 '${arsSerialNumber}' 후 ${serialSuffix}(우물정자) 입력`
+                                  : `ARS 안내에 따라 숫자 '${arsSerialNumber}' 입력`
+                                : "이후 팩스 발송 건부터 자동 표시됩니다"}
+                            </Typography>
+                          </Box>
+                          {arsSerialNumber && (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              color="info"
+                              startIcon={<ContentCopyOutlinedIcon />}
+                              onClick={() =>
+                                handleCopyText(
+                                  arsSerialNumber,
+                                  serialSuffix
+                                    ? `${arsGuide.serialNumberLabel}(${arsSerialNumber})를 복사했습니다. ARS에서 ${arsSerialNumber} 입력 후 ${serialSuffix}을 눌러주세요.`
+                                    : `${arsGuide.serialNumberLabel}(${arsSerialNumber})를 복사했습니다. ARS 안내에 따라 ${arsSerialNumber}을 입력해 주세요.`,
+                                  `아래 ${arsGuide.serialNumberLabel}를 복사해 전달해 주세요.`
+                                )
+                              }
+                              sx={{ fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0, bgcolor: "#fff" }}
+                            >
+                              번호 복사
+                            </Button>
+                          )}
+                        </Stack>
+                      </Paper>
+                    );
+                  })()}
                 </Box>
 
                 <Paper
