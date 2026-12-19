@@ -292,6 +292,34 @@ function formatResidentNumberInput(raw) {
   return `${digits.slice(0, 6)}-${digits.slice(6)}`;
 }
 
+function normalizeKoreanPhoneDigits(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 13 && digits.startsWith("8201")) {
+    digits = digits.slice(2);
+  } else if ((digits.length === 11 || digits.length === 12) && digits.startsWith("821")) {
+    digits = `0${digits.slice(2)}`;
+  } else if (
+    digits.length === 10 &&
+    ["10", "11", "16", "17", "18", "19"].includes(digits.slice(0, 2))
+  ) {
+    digits = `0${digits}`;
+  }
+  return digits;
+}
+
+function isValidKoreanPhone(raw) {
+  const digits = normalizeKoreanPhoneDigits(raw);
+  return (digits.length === 10 || digits.length === 11) && digits.startsWith("0");
+}
+
+function formatKoreanPhoneInput(raw) {
+  const digits = normalizeKoreanPhoneDigits(raw).slice(0, 11);
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+  if (digits.length <= 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+}
+
 function getCustomerInsurerStatusMap(jobs, name, rrn) {
   const trimmedName = String(name || "").trim();
   const rrnDigits = String(rrn || "").replace(/\D/g, "");
@@ -915,6 +943,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       postal_code: "",
       ...baseFields,
       rrn: formatResidentNumberInput(baseFields.rrn),
+      phone: isValidKoreanPhone(baseFields.phone)
+        ? formatKoreanPhoneInput(baseFields.phone)
+        : String(baseFields.phone || "").trim(),
     }));
     setApplyStep(0);
     const crmRegStatus = getCustomerInsurerStatusMap(jobs, baseFields.name, baseFields.rrn);
@@ -1068,6 +1099,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         notify("warning", "휴대폰 번호를 입력해 주세요.");
         return false;
       }
+      if (!isValidKoreanPhone(customerForm.phone)) {
+        notify("warning", "휴대폰 번호는 숫자 10자리 또는 11자리(예: 010-1234-5678)로 정확히 입력해 주세요.");
+        return false;
+      }
     }
     if (stepIdx === 1) {
       if (selectedInsurers.length === 0) {
@@ -1138,6 +1173,10 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       notify("warning", "주민등록번호 13자리를 정확히 입력해 주세요.");
       return;
     }
+    if (!isValidKoreanPhone(customerForm.phone)) {
+      notify("warning", "휴대폰 번호는 숫자 10자리 또는 11자리(예: 010-1234-5678)로 정확히 입력해 주세요.");
+      return;
+    }
     if (requireFaxConsent && customerIsMinor && !String(customerForm.guardian_name || "").trim()) {
       notify("warning", "만 14세 미만 미성년자는 법정대리인(친권자) 성함을 입력해 주세요.");
       return;
@@ -1192,7 +1231,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             customer: {
               name: customerForm.name.trim(),
               rrn: rrnDigits,
-              phone: customerForm.phone.trim(),
+              phone: normalizeKoreanPhoneDigits(customerForm.phone),
               postal_code: (customerForm.postal_code || "").trim(),
               address_base: customerForm.address_base.trim(),
               address_detail: customerForm.address_detail.trim(),
@@ -2016,16 +2055,33 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       />
                     </Grid>
                     <Grid item xs={12} sm={4}>
-                      <TextField
-                        required
-                        fullWidth
-                        size={isMobile ? "small" : "medium"}
-                        label="휴대폰 번호"
-                        placeholder="예: 010-1234-5678"
-                        value={customerForm.phone}
-                        inputProps={{ inputMode: "tel" }}
-                        onChange={(e) => setCustomerForm((p) => ({ ...p, phone: e.target.value }))}
-                      />
+                      {(() => {
+                        const phoneHasValue = Boolean(String(customerForm.phone || "").trim());
+                        const phoneInvalid = phoneHasValue && !isValidKoreanPhone(customerForm.phone);
+                        return (
+                          <TextField
+                            required
+                            fullWidth
+                            size={isMobile ? "small" : "medium"}
+                            label="휴대폰 번호"
+                            placeholder="예: 010-1234-5678"
+                            value={customerForm.phone}
+                            error={phoneInvalid}
+                            helperText={
+                              phoneInvalid
+                                ? "휴대폰 번호는 숫자 10~11자리(예: 010-1234-5678)여야 합니다. 신청 전 확인해 주세요."
+                                : ""
+                            }
+                            inputProps={{ inputMode: "tel", maxLength: 16 }}
+                            onChange={(e) =>
+                              setCustomerForm((p) => ({
+                                ...p,
+                                phone: formatKoreanPhoneInput(e.target.value),
+                              }))
+                            }
+                          />
+                        );
+                      })()}
                     </Grid>
 
                     {customerIsMinor && (
