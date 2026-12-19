@@ -3607,67 +3607,129 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           </Stack>
                         </Stack>
 
-                        {isSamsungArsWaiting ? (
-                          <Alert
-                            severity="warning"
-                            variant="outlined"
-                            sx={{ py: 0.75 }}
-                            action={
-                              <Button
-                                size="small"
-                                color="warning"
-                                variant="contained"
-                                startIcon={<ContentCopyOutlinedIcon />}
-                                onClick={() => handleCopySamsungLifeArsGuide(job, resolvedAgentId)}
-                                sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
-                              >
-                                고객 안내 문구 복사
-                              </Button>
-                            }
-                          >
-                            <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.25 }}>
-                              고객 ARS 전화 입력 필요 ·{" "}
-                              <Box
-                                component="a"
-                                href={`tel:${String(arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE).replace(/[^0-9+*#]/g, "")}`}
-                                sx={{ color: "inherit", fontWeight: 800, textDecoration: "underline" }}
-                              >
-                                {arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE}
-                              </Box>
-                              {resolvedAgentId ? ` · 컨설턴트 코드 ${resolvedAgentId}#` : ""}
-                              {job.consent_serial_number ? ` · 일련번호 ${job.consent_serial_number}#` : ""}{" "}
-                              (당일 완료 필수)
-                            </Typography>
-                            <Typography variant="body2">
-                              동의서 팩스({arsGuide?.faxPhone || SAMSUNG_LIFE_FAX_PHONE}) 발송 완료 · 고객에게{" "}
-                              <Box
-                                component="a"
-                                href={`tel:${String(arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE).replace(/[^0-9+*#]/g, "")}`}
-                                sx={{ color: "inherit", fontWeight: 800, textDecoration: "underline" }}
-                              >
-                                {arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE}
-                              </Box>
-                              으로 전화해{" "}
-                              {resolvedAgentId ? (
-                                <>
-                                  <strong>컨설턴트 코드 {resolvedAgentId}#</strong> ·{" "}
-                                </>
-                              ) : (
-                                "컨설턴트 코드# · "
-                              )}
-                              {job.consent_serial_number ? (
-                                <>
-                                  <strong>일련번호 {job.consent_serial_number}#</strong> →{" "}
-                                </>
-                              ) : (
-                                "동의서 일련번호# → "
-                              )}
-                              주민등록번호를 입력하도록 안내해 주세요. 최대{" "}
-                              {arsGuide?.waitMinutes || SAMSUNG_LIFE_ARS_WAIT_MINUTES}분간 자동 확인되며, 시간 초과 후에도 당일 안에 ARS 입력을 마치면{" "}
-                              <strong>&apos;다시 신청&apos;</strong> 시 팩스 재발송 없이 승인 확인됩니다. (당일 미완료 시 익일 삭제 후 재발행 필요)
-                            </Typography>
-                          </Alert>
-                        ) : (
+                        {isSamsungArsWaiting ? (() => {
+                          const arsPhone = arsGuide?.arsPhone || SAMSUNG_LIFE_ARS_PHONE;
+                          const faxPhone = arsGuide?.faxPhone || SAMSUNG_LIFE_FAX_PHONE;
+                          const telHref = `tel:${String(arsPhone).replace(/[^0-9+*#]/g, "")}`;
+                          const needsConsultant = Boolean(arsGuide?.requiresConsultantCode);
+                          const consultantLabel = arsGuide?.consultantCodeLabel || "컨설턴트 코드";
+                          const consultantSuffix = arsGuide?.consultantCodeSuffix ?? "#";
+                          const serialLabel = arsGuide?.serialNumberLabel || "동의서 일련번호";
+                          const serialSuffix = arsGuide?.serialNumberSuffix ?? "";
+                          const serialVal = String(job.consent_serial_number || "").trim();
+                          const deadlineShort = arsGuide?.deadlineShort || "당일 완료 필수";
+                          const postTimeoutHint =
+                            arsGuide?.postTimeoutHint ||
+                            "시간 초과 후에도 기한 내에 ARS 입력을 마치면 '다시 신청' 시 팩스 재발송 없이 승인 확인됩니다.";
+                          return (
+                            <Alert
+                              severity="warning"
+                              variant="outlined"
+                              sx={{
+                                py: 1,
+                                "& .MuiAlert-message": { width: "100%", minWidth: 0 },
+                              }}
+                            >
+                              <Stack spacing={1} sx={{ width: "100%" }}>
+                                <Typography
+                                  variant="subtitle2"
+                                  fontWeight={800}
+                                  sx={{ wordBreak: "keep-all", lineHeight: 1.45 }}
+                                >
+                                  고객 ARS 전화 입력 필요 ·{" "}
+                                  <Box
+                                    component="a"
+                                    href={telHref}
+                                    sx={{
+                                      color: "inherit",
+                                      fontWeight: 800,
+                                      textDecoration: "underline",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
+                                    {arsPhone}
+                                  </Box>
+                                  {needsConsultant && resolvedAgentId
+                                    ? ` · ${consultantLabel} ${resolvedAgentId}${consultantSuffix}`
+                                    : ""}
+                                  {serialVal ? ` · ${serialLabel} ${serialVal}${serialSuffix}` : ""}{" "}
+                                  ({deadlineShort})
+                                </Typography>
+                                <Typography
+                                  variant="body2"
+                                  sx={{ wordBreak: "keep-all", lineHeight: 1.55 }}
+                                >
+                                  동의서 팩스({faxPhone}) 발송 완료 · 고객에게{" "}
+                                  <Box
+                                    component="a"
+                                    href={telHref}
+                                    sx={{
+                                      color: "inherit",
+                                      fontWeight: 800,
+                                      textDecoration: "underline",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
+                                    {arsPhone}
+                                  </Box>
+                                  으로 전화해{" "}
+                                  {needsConsultant ? (
+                                    resolvedAgentId ? (
+                                      <>
+                                        <strong>
+                                          {consultantLabel} {resolvedAgentId}
+                                          {consultantSuffix}
+                                        </strong>{" "}
+                                        ·{" "}
+                                      </>
+                                    ) : (
+                                      `${consultantLabel}${consultantSuffix} · `
+                                    )
+                                  ) : null}
+                                  {arsGuide?.requiresSerialNumber !== false ? (
+                                    serialVal ? (
+                                      <>
+                                        <strong>
+                                          {serialLabel} {serialVal}
+                                          {serialSuffix}
+                                        </strong>{" "}
+                                        →{" "}
+                                      </>
+                                    ) : (
+                                      `${serialLabel}${serialSuffix} → `
+                                    )
+                                  ) : null}
+                                  주민등록번호를 입력하도록 안내해 주세요. {postTimeoutHint}
+                                </Typography>
+                                {arsGuide?.operatingHoursNote && (
+                                  <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                    sx={{ display: "block", wordBreak: "keep-all", lineHeight: 1.5 }}
+                                  >
+                                    ※ {arsGuide.operatingHoursNote}
+                                  </Typography>
+                                )}
+                                <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ pt: 0.25 }}>
+                                  <Button
+                                    size="small"
+                                    color="warning"
+                                    variant="contained"
+                                    startIcon={<ContentCopyOutlinedIcon />}
+                                    onClick={() => handleCopySamsungLifeArsGuide(job, resolvedAgentId)}
+                                    sx={{
+                                      fontWeight: 700,
+                                      whiteSpace: "nowrap",
+                                      alignSelf: { xs: "stretch", sm: "flex-start" },
+                                    }}
+                                  >
+                                    고객 안내 문구 복사
+                                  </Button>
+                                </Stack>
+                              </Stack>
+                            </Alert>
+                          );
+                        })() : (
                           showNoticeBox &&
                           customerMsg && (
                             <Alert

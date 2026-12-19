@@ -294,17 +294,25 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
         if (isLifeInsurerArsWaitingJob(job) && !seenSamsungArsJobsRef.current.has(job.job_id)) {
           seenSamsungArsJobsRef.current.add(job.job_id);
           const arsGuide = getLifeInsurerArsGuide(job.insurer_code);
-          const agentCodePart = job.agent_id ? ` · 컨설턴트 코드 ${job.agent_id}#` : "";
+          const agentCodePart =
+            arsGuide?.requiresConsultantCode && job.agent_id
+              ? ` · ${arsGuide.consultantCodeLabel || "컨설턴트 코드"} ${job.agent_id}${arsGuide.consultantCodeSuffix ?? "#"}`
+              : "";
+          const serialPart =
+            arsGuide?.requiresSerialNumber && job.consent_serial_number
+              ? ` · ${arsGuide.serialNumberLabel || "일련번호"} ${job.consent_serial_number}${arsGuide.serialNumberSuffix ?? ""}`
+              : "";
+          const deadlineText = arsGuide?.deadlineShort || "기한 내";
           showLocalInsurerNotification({
             title: `${arsGuide?.insurerName || "생명보험"} 고객 ARS 입력 안내 필요 (${arsGuide?.arsPhone || ""})`,
-            body: `${job.customer_name}님 동의서 팩스 발송 완료 · ${arsGuide?.arsPhone || ""} 전화${agentCodePart} 후 당일 내 주민등록번호 입력 안내`,
+            body: `${job.customer_name}님 동의서 팩스 발송 완료 · ${arsGuide?.arsPhone || ""} 전화${agentCodePart}${serialPart} (${deadlineText})`,
             tag: `insurer-ars:${job.job_id}`,
             requireInteraction: true,
             onClick: () => setArsDialogJob(job),
           });
           setReflectionToast({
             open: true,
-            message: `${arsGuide?.insurerName || "생명보험"}(${job.customer_name}) 팩스 발송 완료 — ${arsGuide?.arsPhone || ""} ARS 안내${agentCodePart} (당일 필수)`,
+            message: `${arsGuide?.insurerName || "생명보험"}(${job.customer_name}) 팩스 발송 완료 — ${arsGuide?.arsPhone || ""} ARS 안내${agentCodePart}${serialPart} (${deadlineText})`,
           });
           if (!hasNewChallenge && items.length === 0) {
             setArsDialogJob(job);
@@ -604,9 +612,12 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   }
 
   const showOtpPill = sortedPendingJobs.length > 0 && !otpDialogOpen;
-  const showActivePill = !showOtpPill && activeJobs.length > 0;
-  const otherActiveCount = Math.max(0, activeJobs.length - sortedPendingJobs.length);
   const arsWaitingJobs = activeJobs.filter((job) => isLifeInsurerArsWaitingJob(job));
+  const isOnHistoryPage = location.pathname.startsWith("/insurer-registration/history");
+  const suppressRedundantHistoryArsPill =
+    isOnHistoryPage && arsWaitingJobs.length > 0 && arsWaitingJobs.length === activeJobs.length;
+  const showActivePill = !showOtpPill && activeJobs.length > 0 && !suppressRedundantHistoryArsPill;
+  const otherActiveCount = Math.max(0, activeJobs.length - sortedPendingJobs.length);
   const firstArsGuide =
     arsWaitingJobs.length > 0 ? getLifeInsurerArsGuide(arsWaitingJobs[0].insurer_code) : null;
   const visibleFloatingJobs = sortedPendingJobs.slice(0, 3);
@@ -758,8 +769,9 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
               sx={{
                 fontWeight: 800,
                 borderRadius: 99,
-                px: 2.25,
-                py: 1.1,
+                fontSize: { xs: "0.8rem", sm: "0.875rem" },
+                px: { xs: 1.75, sm: 2.25 },
+                py: { xs: 0.85, sm: 1.1 },
                 boxShadow: 5,
               }}
             >
@@ -851,33 +863,50 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                           sx={{ py: 0.75 }}
                         >
                           <Stack spacing={0.75}>
-                            <Typography variant="body2">
+                            <Typography variant="body2" sx={{ wordBreak: "keep-all" }}>
                               고객에게{" "}
                               <Box
                                 component="a"
                                 href={telHref}
-                                sx={{ color: "inherit", fontWeight: 800, textDecoration: "underline" }}
+                                sx={{ color: "inherit", fontWeight: 800, textDecoration: "underline", whiteSpace: "nowrap" }}
                               >
                                 {guide?.arsPhone}
                               </Box>{" "}
                               ARS 전화 후{" "}
-                              {agentIdText ? (
-                                <>
-                                  컨설턴트 코드 <strong>{agentIdText}#</strong> ·{" "}
-                                </>
-                              ) : (
-                                "컨설턴트 코드+# · "
-                              )}
+                              {guide?.requiresConsultantCode ? (
+                                agentIdText ? (
+                                  <>
+                                    {guide.consultantCodeLabel || "컨설턴트 코드"}{" "}
+                                    <strong>
+                                      {agentIdText}
+                                      {guide.consultantCodeSuffix ?? "#"}
+                                    </strong>{" "}
+                                    ·{" "}
+                                  </>
+                                ) : (
+                                  `${guide.consultantCodeLabel || "컨설턴트 코드"}${guide.consultantCodeSuffix ?? "#"} · `
+                                )
+                              ) : null}
                               {serialText ? (
                                 <>
-                                  일련번호 <strong>{serialText}#</strong> →{" "}
+                                  {guide?.serialNumberLabel || "일련번호"}{" "}
+                                  <strong>
+                                    {serialText}
+                                    {guide?.serialNumberSuffix ?? ""}
+                                  </strong>{" "}
+                                  →{" "}
                                 </>
                               ) : guide?.requiresSerialNumber ? (
-                                "일련번호+# → "
+                                `${guide?.serialNumberLabel || "일련번호"}${guide?.serialNumberSuffix ?? ""} → `
                               ) : null}
-                              <strong>당일 내 주민등록번호 입력</strong>을 안내해 주세요. (최대{" "}
-                              {guide?.waitMinutes || 15}분 자동 확인 · 미완료 시 익일 재발행 필요)
+                              <strong>주민등록번호 입력</strong>을 안내해 주세요. (
+                              {guide?.deadlineShort || "기한 내"} · 최대 {guide?.waitMinutes || 15}분 자동 확인)
                             </Typography>
+                            {guide?.operatingHoursNote && (
+                              <Typography variant="caption" color="text.secondary" sx={{ wordBreak: "keep-all" }}>
+                                ※ {guide.operatingHoursNote}
+                              </Typography>
+                            )}
                             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                               <Button
                                 size="small"
@@ -1360,7 +1389,9 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                           onClick={() => setArsDialogJob(job)}
                           sx={{ fontWeight: 700, bgcolor: "#fff" }}
                         >
-                          ARS 안내 보기 (컨설턴트 코드 확인)
+                          {getLifeInsurerArsGuide(job.insurer_code)?.requiresConsultantCode
+                            ? "ARS 안내 보기 (컨설턴트 코드 확인)"
+                            : "ARS 안내 보기 (발행번호 확인)"}
                         </Button>
                       </Box>
                     )}
@@ -1697,6 +1728,14 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
                   <Typography variant="body2" fontWeight={700} sx={{ mb: 0.25, wordBreak: "keep-all" }}>
                     {arsGuide.sameDayRule}
                   </Typography>
+                  {arsGuide.operatingHoursNote && (
+                    <Typography
+                      variant="body2"
+                      sx={{ mb: 0.25, wordBreak: "keep-all" }}
+                    >
+                      ※ {arsGuide.operatingHoursNote}
+                    </Typography>
+                  )}
                   {arsGuide.postTimeoutHint && (
                     <Typography
                       variant="caption"
