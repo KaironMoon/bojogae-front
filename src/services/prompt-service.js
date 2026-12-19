@@ -184,6 +184,9 @@ async function createPrompt(title, body, categoryIds = [], inputSchema = [], des
     ...(releaseFlags.analytics_extraction_mode
       ? { analytics_extraction_mode: releaseFlags.analytics_extraction_mode }
       : {}),
+    ...(Object.prototype.hasOwnProperty.call(releaseFlags, "recommendation_criteria")
+      ? { recommendation_criteria: releaseFlags.recommendation_criteria || null }
+      : {}),
   });
   return response.data;
 }
@@ -204,6 +207,9 @@ async function updatePrompt(promptId, title, body, categoryIds = [], inputSchema
     is_contract_application_enabled: releaseFlags.is_contract_application_enabled ?? false,
     ...(releaseFlags.analytics_extraction_mode
       ? { analytics_extraction_mode: releaseFlags.analytics_extraction_mode }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(releaseFlags, "recommendation_criteria")
+      ? { recommendation_criteria: releaseFlags.recommendation_criteria || null }
       : {}),
   });
   return response.data;

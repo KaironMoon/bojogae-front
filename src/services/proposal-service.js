@@ -46,6 +46,28 @@ async function getPointBalance() {
   return response.data;
 }
 
+async function recommendPrompts({ files, pdfPasswords = [], signal }) {
+  const form = new FormData();
+  files.forEach((file) => form.append("files", file));
+  form.append("pdf_passwords", JSON.stringify(pdfPasswords));
+  const response = await apiCaller.post("/api/v1/proposals/recommend-prompts", form, {
+    timeout: 60000,
+    signal,
+  });
+  return response.data;
+}
+
+async function matchProposalCustomers({ files, pdfPasswords = [], signal }) {
+  const form = new FormData();
+  files.forEach((file) => form.append("files", file));
+  form.append("pdf_passwords", JSON.stringify(pdfPasswords));
+  const response = await apiCaller.post("/api/v1/proposals/match-customers", form, {
+    timeout: 20000,
+    signal,
+  });
+  return response.data;
+}
+
 async function createProposal({
   title, promptId, files, idempotencyKey, inputValues = {}, fileFields = [],
   attachedGenerationIds = [], attachedGenerationFields = [], promptVersionId, pdfPasswords = [],
@@ -225,6 +247,8 @@ export {
   proposalEventSource,
   proposalFileUrl,
   proposalRawResponseUrl,
+  matchProposalCustomers,
+  recommendPrompts,
   recoverProposal,
   retryProposal,
   decideProposalPoints,

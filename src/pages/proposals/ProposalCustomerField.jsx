@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Autocomplete, Box, Button, CircularProgress, Paper, Stack, TextField, Typography } from "@mui/material";
+import { Autocomplete, Box, Button, Chip, CircularProgress, Paper, Stack, TextField, Typography } from "@mui/material";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
@@ -18,6 +18,10 @@ export default function ProposalCustomerField({
   onChange,
   disabled = false,
   onCustomersLoaded,
+  recommendedMatches = [],
+  detectedCustomerNames = [],
+  matchLoading = false,
+  autoMatched = false,
 }) {
   const [items, setItems] = useState([]);
   const [resolvedById, setResolvedById] = useState({});
@@ -97,6 +101,25 @@ export default function ProposalCustomerField({
     };
   }, [value, resolvedById]);
 
+  useEffect(() => {
+    if (!Array.isArray(recommendedMatches) || !recommendedMatches.length) return;
+    setResolvedById((current) => {
+      let changed = false;
+      const next = { ...current };
+      for (const match of recommendedMatches) {
+        if (!match?.customer_id || next[match.customer_id]) continue;
+        next[match.customer_id] = {
+          id: match.customer_id,
+          name: match.name,
+          alias: match.alias || "",
+          phone: match.phone || "",
+        };
+        changed = true;
+      }
+      return changed ? next : current;
+    });
+  }, [recommendedMatches]);
+
   const selectedCustomer = useMemo(() => {
     if (!value) return null;
     return resolvedById[value] || { id: value, name: `고객 #${value}` };
@@ -131,6 +154,29 @@ export default function ProposalCustomerField({
           <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#121314" }}>
             연결할 고객
           </Typography>
+          {autoMatched && value && recommendedMatches.some((match) => match.customer_id === value) && (
+            <Chip
+              size="small"
+              icon={<AutoAwesomeRoundedIcon sx={{ fontSize: "13px !important", color: "#006E43 !important" }} />}
+              label="문서 자동 매칭"
+              sx={{
+                height: 20,
+                fontSize: 11,
+                fontWeight: 800,
+                bgcolor: "#DCFCE7",
+                color: "#006E43",
+                border: "1px solid rgba(3, 199, 90, 0.35)",
+              }}
+            />
+          )}
+          {matchLoading && (
+            <Stack direction="row" spacing={0.4} alignItems="center">
+              <CircularProgress size={11} sx={{ color: "#006E43" }} />
+              <Typography variant="caption" sx={{ color: "#64748B", fontWeight: 650 }}>
+                고객명 확인 중...
+              </Typography>
+            </Stack>
+          )}
           <Box
             component="span"
             sx={{
@@ -296,6 +342,51 @@ export default function ProposalCustomerField({
           </Button>
         )}
       </Stack>
+
+      {recommendedMatches.length > 0 && (
+        <Stack spacing={0.6} sx={{ mt: 1 }}>
+          <Typography variant="caption" sx={{ color: "#006E43", fontWeight: 800 }}>
+            문서에서 찾은 내 고객 추천
+          </Typography>
+          <Stack direction="row" gap={0.6} flexWrap="wrap" useFlexGap>
+            {recommendedMatches.map((match) => {
+              const active = value === match.customer_id;
+              const namePart = match.alias ? `${match.name} (${match.alias})` : match.name;
+              const subPart = match.birth_display || match.phone || "";
+              const primaryReason = match.match_reasons?.[0] || "";
+              const label = [namePart, subPart, primaryReason].filter(Boolean).join(" · ");
+              return (
+                <Chip
+                  key={match.customer_id}
+                  size="small"
+                  clickable={!disabled}
+                  disabled={disabled}
+                  icon={active ? <CheckRoundedIcon sx={{ fontSize: "14px !important", color: "#FFFFFF !important" }} /> : undefined}
+                  label={label}
+                  onClick={() => onChange(active ? null : match.customer_id)}
+                  sx={{
+                    height: 26,
+                    fontSize: 11.5,
+                    fontWeight: active ? 800 : 700,
+                    bgcolor: active ? "#03C75A" : "#FFFFFF",
+                    color: active ? "#FFFFFF" : "#1E293B",
+                    border: "1px solid",
+                    borderColor: active ? "#03C75A" : "rgba(3, 199, 90, 0.35)",
+                    "&:hover": {
+                      bgcolor: active ? "#02B14F" : "#ECFDF5",
+                    },
+                  }}
+                />
+              );
+            })}
+          </Stack>
+        </Stack>
+      )}
+      {!recommendedMatches.length && !matchLoading && !value && detectedCustomerNames.length > 0 && (
+        <Typography variant="caption" sx={{ display: "block", mt: 0.75, color: "#64748B" }}>
+          문서에서 감지된 고객명({detectedCustomerNames.join(", ")})과 일치하는 내 고객을 찾지 못했어요.
+        </Typography>
+      )}
 
       <Stack direction="row" spacing={0.75} alignItems="flex-start" sx={{ mt: 1 }}>
         {value ? (

@@ -69,7 +69,7 @@ import SimplePromptsPanel from "./SimplePromptsPanel";
 import AnalyticsPromptsPanel from "./AnalyticsPromptsPanel";
 
 
-const EMPTY_PROMPT = { report_template: {}, is_new: false, is_recently_updated: false, is_simple_enabled: true, is_contract_application_enabled: false, title: "", description: "", body: "", category_ids: [], input_schema: [], max_input_files: 10, common_prompt_ids: [] };
+const EMPTY_PROMPT = { report_template: {}, is_new: false, is_recently_updated: false, is_simple_enabled: true, is_contract_application_enabled: false, title: "", description: "", recommendation_criteria: "", body: "", category_ids: [], input_schema: [], max_input_files: 10, common_prompt_ids: [] };
 
 function categoryIds(prompt) {
   return (prompt?.categories || []).map((category) => category.id).sort((a, b) => a - b);
@@ -197,6 +197,7 @@ function PromptsPage() {
         || draft.is_contract_application_enabled
         || draft.title
         || draft.description
+        || draft.recommendation_criteria
         || draft.category_ids.length
         || draft.input_schema.length
         || draft.common_prompt_ids.length
@@ -211,6 +212,7 @@ function PromptsPage() {
       || Boolean(draft.is_contract_application_enabled) !== Boolean(selectedPrompt.is_contract_application_enabled)
       || draft.title !== selectedPrompt.title
       || draft.description !== (selectedPrompt.description || "")
+      || draft.recommendation_criteria !== (selectedPrompt.recommendation_criteria || "")
       || draft.body !== selectedPrompt.body
       || JSON.stringify(draft.report_template) !== JSON.stringify(selectedPrompt.report_template ?? null)
       || draft.max_input_files !== (selectedPrompt.max_input_files ?? 10)
@@ -267,7 +269,7 @@ function PromptsPage() {
         setPreviewRemoved([]);
         setSimplePreviewFile(null);
         setSimplePreviewRemoved([]);
-        setDraft({ report_template: prompt.report_template ?? null, is_new: Boolean(prompt.is_new), is_recently_updated: Boolean(prompt.is_recently_updated), is_simple_enabled: Boolean(prompt.is_simple_enabled ?? true), is_contract_application_enabled: Boolean(prompt.is_contract_application_enabled), title: prompt.title, body: prompt.body, category_ids: categoryIds(prompt), input_schema: prompt.input_schema || [], max_input_files: prompt.max_input_files ?? 10, description: prompt.description || "", common_prompt_ids: prompt.common_prompt_ids || [] });
+        setDraft({ report_template: prompt.report_template ?? null, is_new: Boolean(prompt.is_new), is_recently_updated: Boolean(prompt.is_recently_updated), is_simple_enabled: Boolean(prompt.is_simple_enabled ?? true), is_contract_application_enabled: Boolean(prompt.is_contract_application_enabled), title: prompt.title, body: prompt.body, category_ids: categoryIds(prompt), input_schema: prompt.input_schema || [], max_input_files: prompt.max_input_files ?? 10, description: prompt.description || "", recommendation_criteria: prompt.recommendation_criteria || "", common_prompt_ids: prompt.common_prompt_ids || [] });
         setVersions(versionRows);
       } catch {
         setError("프롬프트를 불러오지 못했습니다.");
@@ -401,8 +403,8 @@ function PromptsPage() {
     setError("");
     try {
       let saved = isNew
-        ? await createPrompt(title, bodyToSave, draft.category_ids, draft.input_schema, draft.description, draft.common_prompt_ids, draft.max_input_files, { is_new: draft.is_new, is_recently_updated: draft.is_recently_updated, is_simple_enabled: draft.is_simple_enabled, is_contract_application_enabled: draft.is_contract_application_enabled }, draft.report_template)
-        : await updatePrompt(selectedPrompt.id, title, bodyToSave, draft.category_ids, draft.input_schema, draft.description, draft.common_prompt_ids, draft.max_input_files, { is_new: draft.is_new, is_recently_updated: draft.is_recently_updated, is_simple_enabled: draft.is_simple_enabled, is_contract_application_enabled: draft.is_contract_application_enabled }, draft.report_template);
+        ? await createPrompt(title, bodyToSave, draft.category_ids, draft.input_schema, draft.description, draft.common_prompt_ids, draft.max_input_files, { is_new: draft.is_new, is_recently_updated: draft.is_recently_updated, is_simple_enabled: draft.is_simple_enabled, is_contract_application_enabled: draft.is_contract_application_enabled, recommendation_criteria: draft.recommendation_criteria }, draft.report_template)
+        : await updatePrompt(selectedPrompt.id, title, bodyToSave, draft.category_ids, draft.input_schema, draft.description, draft.common_prompt_ids, draft.max_input_files, { is_new: draft.is_new, is_recently_updated: draft.is_recently_updated, is_simple_enabled: draft.is_simple_enabled, is_contract_application_enabled: draft.is_contract_application_enabled, recommendation_criteria: draft.recommendation_criteria }, draft.report_template);
       setSelectedPrompt(saved);
       setSelectedId(saved.id);
       if (previewFile?.length || previewRemoved.length) {
@@ -424,7 +426,7 @@ function PromptsPage() {
       setPreviewRemoved([]);
       setSimplePreviewFile(null);
       setSimplePreviewRemoved([]);
-      setDraft({ report_template: saved.report_template ?? null, is_new: Boolean(saved.is_new), is_recently_updated: Boolean(saved.is_recently_updated), is_simple_enabled: Boolean(saved.is_simple_enabled ?? true), is_contract_application_enabled: Boolean(saved.is_contract_application_enabled), title: saved.title, body: saved.body, category_ids: categoryIds(saved), input_schema: saved.input_schema || [], max_input_files: saved.max_input_files ?? 10, description: saved.description || "", common_prompt_ids: saved.common_prompt_ids || [] });
+      setDraft({ report_template: saved.report_template ?? null, is_new: Boolean(saved.is_new), is_recently_updated: Boolean(saved.is_recently_updated), is_simple_enabled: Boolean(saved.is_simple_enabled ?? true), is_contract_application_enabled: Boolean(saved.is_contract_application_enabled), title: saved.title, body: saved.body, category_ids: categoryIds(saved), input_schema: saved.input_schema || [], max_input_files: saved.max_input_files ?? 10, description: saved.description || "", recommendation_criteria: saved.recommendation_criteria || "", common_prompt_ids: saved.common_prompt_ids || [] });
       await Promise.all([
         loadVersions(saved.id, includeDeletedVersions),
         loadList(saved.id),
@@ -1095,6 +1097,19 @@ function PromptsPage() {
                         disabled={selectedPrompt?.is_deleted || working}
                         helperText={`보고서 선택 화면에 표시됩니다. 버전 관리 대상이 아닙니다. (${draft.description.length}/300)`}
                         inputProps={{ maxLength: 300 }}
+                        multiline
+                        minRows={2}
+                        fullWidth
+                      />
+                      <TextField
+                        size="small"
+                        label="AI 자동 추천 기준 (선택)"
+                        placeholder="예: 단일 신규 건강/암 가입설계서 PDF 1건을 고객 설명용으로 정리할 때 추천합니다. 기존 보장분석표와 비교하는 건은 제외하세요."
+                        value={draft.recommendation_criteria || ""}
+                        onChange={(event) => setDraft((current) => ({ ...current, recommendation_criteria: event.target.value }))}
+                        disabled={selectedPrompt?.is_deleted || working}
+                        helperText={`Gemini Decision 2 자동 추천 판단 시 참고할 기준입니다. 비워두면 제목·설명·카테고리·입력 UI를 자동 조합합니다. (${(draft.recommendation_criteria || "").length}/1000)`}
+                        inputProps={{ maxLength: 1000 }}
                         multiline
                         minRows={2}
                         fullWidth

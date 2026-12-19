@@ -6,6 +6,15 @@ import ProposalFeatureAnnouncementDialog from "./ProposalFeatureAnnouncementDial
 import ProposalLatestNewsWidget from "./ProposalLatestNewsWidget";
 import ProposalPopupNoticeDialog from "./ProposalPopupNoticeDialog";
 import ProposalVideoGuideColumn from "./ProposalVideoGuideColumn";
+import PromptAutoRecommendPanel from "./PromptAutoRecommendPanel";
+import {
+  areAutoRecommendFilesDirty,
+  buildHydratedPromptState,
+  persistCreationMode,
+  readStoredCreationMode,
+  resolveInitialCreationMode,
+  resolveRecommendedCustomerSelection,
+} from "@/services/prompt-auto-recommend-utils";
 import {
   isVideoColumnHidden,
   persistVideoColumnHidden,
@@ -120,6 +129,7 @@ import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import MobileCollapsibleInfo from "@/components/MobileCollapsibleInfo";
@@ -140,6 +150,8 @@ import {
   proposalEventSource,
   proposalFileUrl,
   proposalRawResponseUrl,
+  matchProposalCustomers,
+  recommendPrompts,
   retryProposal,
   updateShareSummary,
   saveProposalDocument,
@@ -147,6 +159,12 @@ import {
 
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
+const buildFileMatchSignature = (fileList, getPdfState) => (fileList || [])
+  .map((file) => {
+    const state = getPdfState?.(file) || {};
+    return `${file?.name || ""}:${file?.size || 0}:${file?.lastModified || 0}:${state.password || ""}`;
+  })
+  .join("|");
 const ACTIVE = new Set(["QUEUED", "RUNNING", "CANCEL_REQUESTED"]);
 const CANVAS_DOC_WIDTH = 860;
 const REMODELING_VIDEO_URL = "https://youtu.be/wkNfG7Eq6QI";
@@ -502,6 +520,27 @@ function ProposalsPage() {
   const listPageSize = mobilePreview ? 5 : 10;
   const [promptOptions, setPromptOptions] = useState([]);
   const [promptTab, setPromptTab] = useState("recommended");
+  const [creationMode, setCreationMode] = useState(() => (
+    resolveInitialCreationMode(searchParams, readStoredCreationMode())
+  ));
+  const [autoFiles, setAutoFiles] = useState([]);
+  const [autoStage, setAutoStage] = useState("upload");
+  const [autoRecommendLoading, setAutoRecommendLoading] = useState(false);
+  const [autoRecommendResult, setAutoRecommendResult] = useState(null);
+  const [autoRecommendError, setAutoRecommendError] = useState("");
+  const [lastAnalyzedAutoSignature, setLastAnalyzedAutoSignature] = useState("");
+  const [selectedAutoRecommendation, setSelectedAutoRecommendation] = useState(null);
+  const [customerMatchResult, setCustomerMatchResult] = useState(null);
+  const [customerMatchLoading, setCustomerMatchLoading] = useState(false);
+  const [customerTouched, setCustomerTouched] = useState(() => {
+    const id = Number(searchParams.get("customerId"));
+    return Number.isSafeInteger(id) && id > 0;
+  });
+  const [customerAutoMatched, setCustomerAutoMatched] = useState(false);
+  const pendingAutoApplyRef = useRef(null);
+  const autoRecommendAbortRef = useRef(null);
+  const customerMatchAbortRef = useRef(null);
+  const lastCustomerMatchKeyRef = useRef("");
   const [favoriteSavingId, setFavoriteSavingId] = useState(null);
   const favoriteRequest = useRef(false);
   const [pointBalance, setPointBalance] = useState({ free_points: 0, paid_points: 0, total_points: 0 });
@@ -819,7 +858,11 @@ function ProposalsPage() {
   const selectedUploads = useMemo(() => customInputs
     ? inputSchema.flatMap((field) => fieldUploads[field.key] || [])
     : files, [customInputs, inputSchema, fieldUploads, files]);
-  const pdfPasswords = usePdfPasswords(selectedUploads);
+  const allTrackedUploads = useMemo(
+    () => Array.from(new Set([...selectedUploads, ...autoFiles])),
+    [selectedUploads, autoFiles],
+  );
+  const pdfPasswords = usePdfPasswords(allTrackedUploads);
 
   const movePromptSlide = (nextIndex) => {
     const boundedIndex = Math.max(0, Math.min(nextIndex, displayedPromptOptions.length - 1));
@@ -841,6 +884,22 @@ function ProposalsPage() {
   };
 
   useEffect(() => {
+    const pending = pendingAutoApplyRef.current;
+    if (pending && pending.promptId === promptId) {
+      setInputValues({});
+      setFieldUploads(pending.fieldUploads);
+      setFiles(pending.files);
+      setFieldDocuments({});
+      setReportVariant(pending.reportVariant);
+      setSimpleOptions(pending.simpleOptions);
+      if (pending.suggestedTitle) {
+        setTitle(pending.suggestedTitle);
+        setTitleTouched(false);
+      }
+      pendingAutoApplyRef.current = null;
+      submissionKey.current = null;
+      return;
+    }
     setInputValues({});
     setFieldUploads({});
     setFieldDocuments({});
@@ -862,8 +921,133 @@ function ProposalsPage() {
     setDetail((current) => (current?.id === updated.id ? { ...current, ...updated } : current));
   };
 
+  const applyCustomerMatchResult = useCallback((matchData, { currentCustomerId, touched }) => {
+    const normalized = {
+      detected_customer_names: Array.isArray(matchData?.detected_customer_names)
+        ? matchData.detected_customer_names
+        : [],
+      customer_matches: Array.isArray(matchData?.customer_matches)
+        ? matchData.customer_matches
+        : [],
+      recommended_customer_id: Number.isInteger(matchData?.recommended_customer_id)
+        ? matchData.recommended_customer_id
+        : null,
+    };
+    setCustomerMatchResult(normalized);
+    if (normalized.customer_matches.length) {
+      registerLoadedCustomers(
+        normalized.customer_matches.map((match) => ({
+          id: match.customer_id,
+          name: match.name,
+          alias: match.alias || "",
+          phone: match.phone || "",
+        })),
+      );
+    }
+    const { autoSelectedId } = resolveRecommendedCustomerSelection(normalized, {
+      currentCustomerId,
+      customerTouched: touched,
+    });
+    if (autoSelectedId) {
+      setCustomerId(autoSelectedId);
+      setCustomerAutoMatched(true);
+      submissionKey.current = null;
+    }
+  }, [registerLoadedCustomers]);
+
+  const customerIdRef = useRef(customerId);
+  customerIdRef.current = customerId;
+  const customerTouchedRef = useRef(customerTouched);
+  customerTouchedRef.current = customerTouched;
+  const customerAutoMatchedRef = useRef(customerAutoMatched);
+  customerAutoMatchedRef.current = customerAutoMatched;
+  const pdfPasswordsStateForRef = useRef(pdfPasswords.stateFor);
+  pdfPasswordsStateForRef.current = pdfPasswords.stateFor;
+
+  const isManualOrConfigureMode = creationMode === "manual" || autoStage === "configure";
+  const selectedUploadsReady = (() => {
+    if (!selectedUploads.length) return false;
+    return selectedUploads.every((file) => {
+      if (!/\.pdf$/i.test(file?.name || "")) return true;
+      const state = pdfPasswords.stateFor(file);
+      if (!state || state.checking) return false;
+      if (state.error || state.serverError) return false;
+      if (state.encrypted && !state.password) return false;
+      return true;
+    });
+  })();
+  const selectedUploadsSignature = selectedUploads.length
+    ? buildFileMatchSignature(selectedUploads, pdfPasswords.stateFor)
+    : "";
+  const currentAutoFilesSignature = autoFiles.length
+    ? buildFileMatchSignature(autoFiles, pdfPasswords.stateFor)
+    : "";
+  const autoFilesDirty = areAutoRecommendFilesDirty(
+    Boolean(autoRecommendResult),
+    lastAnalyzedAutoSignature,
+    currentAutoFilesSignature,
+  );
+
+  useEffect(() => {
+    if (!isManualOrConfigureMode) return undefined;
+    if (!selectedUploads.length) {
+      customerMatchAbortRef.current?.abort();
+      setCustomerMatchLoading(false);
+      setCustomerMatchResult(null);
+      lastCustomerMatchKeyRef.current = "";
+      if (customerAutoMatchedRef.current && !customerTouchedRef.current) {
+        setCustomerId(null);
+        setCustomerAutoMatched(false);
+      }
+      return undefined;
+    }
+    if (!selectedUploadsReady) return undefined;
+    if (selectedUploadsSignature === lastCustomerMatchKeyRef.current) return undefined;
+    if (selectedUploads.length > 10) return undefined;
+
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      customerMatchAbortRef.current?.abort();
+      const controller = new AbortController();
+      customerMatchAbortRef.current = controller;
+      setCustomerMatchLoading(true);
+      try {
+        const result = await matchProposalCustomers({
+          files: selectedUploads,
+          pdfPasswords: selectedUploads.map((file) => pdfPasswordsStateForRef.current(file).password || ""),
+          signal: controller.signal,
+        });
+        if (cancelled || controller.signal.aborted) return;
+        lastCustomerMatchKeyRef.current = selectedUploadsSignature;
+        applyCustomerMatchResult(result, {
+          currentCustomerId: customerIdRef.current,
+          touched: customerTouchedRef.current,
+        });
+      } catch {
+        // Non-blocking: customer matching never interrupts proposal creation.
+      } finally {
+        if (!cancelled && !controller.signal.aborted) {
+          setCustomerMatchLoading(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [
+    isManualOrConfigureMode,
+    selectedUploads,
+    selectedUploadsReady,
+    selectedUploadsSignature,
+    applyCustomerMatchResult,
+  ]);
+
   useEffect(() => () => {
     promptPreviewDownloadAbortRef.current?.abort();
+    autoRecommendAbortRef.current?.abort();
+    customerMatchAbortRef.current?.abort();
   }, []);
 
   const closePromptPreview = () => {
@@ -1462,6 +1646,20 @@ function ProposalsPage() {
       setInputValues({});
       setFieldUploads({});
       setFieldDocuments({});
+      setAutoFiles([]);
+      setAutoRecommendResult(null);
+      setAutoRecommendError("");
+      setLastAnalyzedAutoSignature("");
+      setSelectedAutoRecommendation(null);
+      setAutoStage("upload");
+      customerMatchAbortRef.current?.abort();
+      if (customerAutoMatched) {
+        setCustomerId(null);
+      }
+      setCustomerMatchResult(null);
+      setCustomerAutoMatched(false);
+      setCustomerTouched(false);
+      lastCustomerMatchKeyRef.current = "";
       setOpenedDocument(null);
       setPreviewItem(null);
       setCanvasOpen(false);
@@ -1944,6 +2142,173 @@ function ProposalsPage() {
     }
   };
 
+  const switchCreationMode = (nextMode) => {
+    if (nextMode !== "auto" && nextMode !== "manual") return;
+    setCreationMode(nextMode);
+    persistCreationMode(nextMode);
+    setError("");
+    if (nextMode === "auto") {
+      setAutoRecommendError("");
+    }
+    if (isMobileProposal) {
+      setMobileStep(nextMode === "manual" ? 1 : autoStage === "configure" ? 3 : 1);
+    }
+  };
+
+  const addAutoFiles = (incoming) => {
+    if (!incoming.length) return;
+    const nextFiles = [...autoFiles, ...incoming];
+    if (nextFiles.length > 10) {
+      setAutoRecommendError("자동 추천은 한 번에 최대 10개 파일까지 첨부할 수 있습니다.");
+      return;
+    }
+    const invalid = incoming.find(
+      (file) => !acceptsFile({}, file) || file.size > MAX_FILE_BYTES,
+    );
+    if (invalid) {
+      setAutoRecommendError("PDF·이미지(JPG/JPEG, PNG, WEBP)·HTML·엑셀(XLSX, XLS) 파일만 가능하며 파일당 100MB 이하여야 합니다.");
+      return;
+    }
+    setAutoRecommendError("");
+    setAutoFiles(nextFiles);
+    setSelectedAutoRecommendation(null);
+  };
+
+  const removeAutoFile = (index) => {
+    const nextFiles = autoFiles.filter((_, idx) => idx !== index);
+    setAutoFiles(nextFiles);
+    setAutoRecommendError("");
+    setSelectedAutoRecommendation(null);
+    if (!nextFiles.length) {
+      setAutoRecommendResult(null);
+      setLastAnalyzedAutoSignature("");
+      setAutoStage("upload");
+      if (customerAutoMatchedRef.current && !customerTouchedRef.current) {
+        setCustomerId(null);
+        setCustomerAutoMatched(false);
+      }
+    }
+  };
+
+  const runAutoRecommend = async () => {
+    if (!autoFiles.length) {
+      setAutoRecommendError("분석할 파일을 1개 이상 추가해 주세요.");
+      return;
+    }
+    setAutoRecommendLoading(true);
+    setAutoRecommendError("");
+    try {
+      const resolvedPdfStates = await pdfPasswords.ensureChecked(autoFiles);
+      for (const file of autoFiles) {
+        const state = resolvedPdfStates.get(file) || pdfPasswords.stateFor(file);
+        if (state.error || (state.encrypted && !state.password)) {
+          setAutoRecommendError(state.error || `${file.name}: PDF 암호를 입력해 주세요.`);
+          return;
+        }
+      }
+      autoRecommendAbortRef.current?.abort();
+      const controller = new AbortController();
+      autoRecommendAbortRef.current = controller;
+      const analyzedSignature = buildFileMatchSignature(
+        autoFiles,
+        (file) => resolvedPdfStates.get(file) || pdfPasswords.stateFor(file),
+      );
+      const result = await recommendPrompts({
+        files: autoFiles,
+        pdfPasswords: autoFiles.map((file) => (resolvedPdfStates.get(file) || pdfPasswords.stateFor(file)).password || ""),
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      setLastAnalyzedAutoSignature(analyzedSignature);
+      setAutoRecommendResult(result);
+      applyCustomerMatchResult(result, {
+        currentCustomerId: customerIdRef.current,
+        touched: customerTouchedRef.current,
+      });
+      setAutoStage("results");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (requestError) {
+      if (requestError?.name === "CanceledError" || requestError?.name === "AbortError") return;
+      const detail = requestError.response?.data?.detail;
+      const detailCode = typeof detail === "string" ? detail : detail?.code;
+      const pdfError = {
+        pdf_password_required: "암호가 설정된 PDF입니다. 파일의 암호를 입력해 주세요.",
+        pdf_password_invalid: "PDF 암호가 올바르지 않습니다. 다시 입력해 주세요.",
+        invalid_pdf_file: "PDF를 읽지 못했습니다. 파일을 확인하고 다시 첨부해 주세요.",
+        file_too_large: "암호 해제 후 PDF 크기가 100MB를 초과합니다.",
+      }[detailCode];
+      if (pdfError && Number.isInteger(detail?.file_index) && autoFiles[detail.file_index]) {
+        const file = autoFiles[detail.file_index];
+        if (detailCode.startsWith("pdf_password_")) pdfPasswords.setFileError(file, pdfError);
+        setAutoRecommendError(`${file.name}: ${pdfError}`);
+        return;
+      }
+      setAutoRecommendError(
+        detailCode === "recommend_rate_limited"
+          ? "잠시 요청이 많았습니다. 1분 후 다시 시도해 주세요."
+          : typeof detail === "object" && detail?.message
+            ? detail.message
+            : "자동 추천 분석에 실패했습니다. 잠시 후 다시 시도하거나 수동 선택을 이용해 주세요.",
+      );
+    } finally {
+      setAutoRecommendLoading(false);
+    }
+  };
+
+  const applyAutoRecommendation = (recommendation) => {
+    const targetPrompt = promptOptions.find((option) => option.id === recommendation.prompt_id);
+    if (!targetPrompt) {
+      setAutoRecommendError("선택한 프롬프트 정보를 찾지 못했습니다. 수동 선택을 이용해 주세요.");
+      return;
+    }
+    const hydrated = buildHydratedPromptState(
+      recommendation,
+      targetPrompt,
+      autoFiles,
+      SIMPLE_SECTION_OPTIONS,
+    );
+    const targetSchema = (targetPrompt?.input_schema || []).filter(
+      (field) => field.label !== "진료 기록 파일에 걸린 암호",
+    );
+    const hydratedFiles = hydrated.customInputs
+      ? targetSchema.flatMap((field) => hydrated.fieldUploads[field.key] || [])
+      : hydrated.files;
+    lastCustomerMatchKeyRef.current = buildFileMatchSignature(hydratedFiles, pdfPasswords.stateFor);
+    clearReportSelection();
+    setError("");
+    setSelectedAutoRecommendation(recommendation);
+    setPromptTab("recommended");
+    setSelectedCategoryId(null);
+    if (promptQuery) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("promptQuery");
+      setSearchParams(nextParams, { replace: true });
+    }
+    setRemodelingGuideArmed(/리모델링/.test(targetPrompt.title || ""));
+    if (promptId === targetPrompt.id) {
+      pendingAutoApplyRef.current = null;
+      setInputValues({});
+      setFieldUploads(hydrated.fieldUploads);
+      setFiles(hydrated.files);
+      setFieldDocuments({});
+      setReportVariant(hydrated.reportVariant);
+      setSimpleOptions(hydrated.simpleOptions);
+      if (hydrated.suggestedTitle) {
+        setTitle(hydrated.suggestedTitle);
+        setTitleTouched(false);
+      }
+      submissionKey.current = null;
+    } else {
+      pendingAutoApplyRef.current = { promptId: targetPrompt.id, ...hydrated };
+      setPromptId(targetPrompt.id);
+    }
+    setAutoStage("configure");
+    if (isMobileProposal) {
+      setMobileStep(3);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const resetWorkspace = () => {
     documentRequest.current += 1;
     setStatusItem(null);
@@ -1954,6 +2319,21 @@ function ProposalsPage() {
     setFiles([]);
     setInputValues({});
     setFieldUploads({});
+    setAutoFiles([]);
+    setAutoRecommendResult(null);
+    setAutoRecommendError("");
+    setLastAnalyzedAutoSignature("");
+    setSelectedAutoRecommendation(null);
+    setAutoStage("upload");
+    pendingAutoApplyRef.current = null;
+    customerMatchAbortRef.current?.abort();
+    if (customerAutoMatched) {
+      setCustomerId(null);
+    }
+    setCustomerMatchResult(null);
+    setCustomerAutoMatched(false);
+    setCustomerTouched(false);
+    lastCustomerMatchKeyRef.current = "";
     setTitle("");
     setTitleTouched(false);
     setError("");
@@ -2123,6 +2503,75 @@ function ProposalsPage() {
 
           {mobileMode === "create" && (
             <>
+              <Paper
+                variant="outlined"
+                sx={{
+                  p: 0.6,
+                  borderRadius: 3,
+                  bgcolor: "#FFFFFF",
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 0.6,
+                }}
+              >
+                {[
+                  { key: "auto", label: "AI 자동 추천", icon: <AutoAwesomeRoundedIcon sx={{ fontSize: 16 }} /> },
+                  { key: "manual", label: "수동 선택", icon: <TuneRoundedIcon sx={{ fontSize: 16 }} /> },
+                ].map((modeOpt) => {
+                  const active = creationMode === modeOpt.key;
+                  return (
+                    <Button
+                      key={modeOpt.key}
+                      type="button"
+                      size="small"
+                      startIcon={modeOpt.icon}
+                      onClick={() => switchCreationMode(modeOpt.key)}
+                      sx={{
+                        minHeight: 38,
+                        borderRadius: 2.25,
+                        fontSize: 13,
+                        fontWeight: active ? 900 : 700,
+                        bgcolor: active ? (modeOpt.key === "auto" ? "#03C75A" : "#0F172A") : "transparent",
+                        color: active ? "#FFFFFF" : "#475569",
+                        "&:hover": {
+                          bgcolor: active ? (modeOpt.key === "auto" ? "#02B14F" : "#1E293B") : "#F1F5F9",
+                        },
+                      }}
+                    >
+                      {modeOpt.label}
+                    </Button>
+                  );
+                })}
+              </Paper>
+
+              {creationMode === "auto" && autoStage !== "configure" ? (
+                <PromptAutoRecommendPanel
+                  stage={autoStage}
+                  files={autoFiles}
+                  pdfPasswords={pdfPasswords}
+                  loading={autoRecommendLoading}
+                  error={autoRecommendError}
+                  result={autoRecommendResult}
+                  promptOptions={promptOptions}
+                  disabled={working}
+                  onAddFiles={addAutoFiles}
+                  onRemoveFile={removeAutoFile}
+                  onAnalyze={runAutoRecommend}
+                  onSelectRecommendation={applyAutoRecommendation}
+                  onSwitchToManual={() => switchCreationMode("manual")}
+                  onOpenPreview={openPromptPreview}
+                  filesDirty={autoFilesDirty}
+                  selectedCustomerId={customerId}
+                  onSelectCustomer={(id) => {
+                    setCustomerId(id);
+                    setCustomerTouched(true);
+                    setCustomerAutoMatched(false);
+                    submissionKey.current = null;
+                  }}
+                />
+              ) : (
+            <>
+              {creationMode === "manual" && (
               <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 0.75 }}>
                 {[
                   { step: 1, title: "1. 카테고리", disabled: false },
@@ -2162,8 +2611,9 @@ function ProposalsPage() {
                   );
                 })}
               </Box>
+              )}
 
-              {mobileStep === 1 ? (
+              {creationMode === "manual" && mobileStep === 1 ? (
                 <Stack spacing={1.5}>
                   <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1 }}>
                     <Button
@@ -2341,7 +2791,7 @@ function ProposalsPage() {
                     </Box>
                   </Paper>
                 </Stack>
-              ) : mobileStep === 2 ? (
+              ) : creationMode === "manual" && mobileStep === 2 ? (
                 <Stack spacing={1.5}>
                   <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 3, bgcolor: "#F8FAFC" }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
@@ -2565,14 +3015,27 @@ function ProposalsPage() {
                       <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
                         <Box sx={{ minWidth: 0 }}>
                           <Typography variant="caption" sx={{ color: "#006E43", fontWeight: 800, display: "block" }}>
-                            선택된 프롬프트 · {selectedPointCost.toLocaleString()}꼬막
+                            {creationMode === "auto" && selectedAutoRecommendation
+                              ? `AI 추천 선택됨 (일치도 ${selectedAutoRecommendation.match_percent}%) · ${selectedPointCost.toLocaleString()}꼬막`
+                              : `선택된 프롬프트 · ${selectedPointCost.toLocaleString()}꼬막`}
                           </Typography>
                           <Typography variant="subtitle2" fontWeight={850} noWrap>
                             {selectedPrompt.title} v{selectedPrompt.current_version_no}
                           </Typography>
                         </Box>
-                        <Button size="small" variant="outlined" onClick={() => setMobileStep(2)} sx={{ flexShrink: 0, bgcolor: "#fff", borderRadius: 2 }}>
-                          변경
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => {
+                            if (creationMode === "auto") {
+                              setAutoStage(autoRecommendResult ? "results" : "upload");
+                            } else {
+                              setMobileStep(2);
+                            }
+                          }}
+                          sx={{ flexShrink: 0, bgcolor: "#fff", borderRadius: 2 }}
+                        >
+                          {creationMode === "auto" ? "추천 목록" : "변경"}
                         </Button>
                       </Stack>
                     </Paper>
@@ -2824,8 +3287,14 @@ function ProposalsPage() {
                         value={customerId}
                         disabled={working}
                         onCustomersLoaded={registerLoadedCustomers}
+                        recommendedMatches={customerMatchResult?.customer_matches || []}
+                        detectedCustomerNames={customerMatchResult?.detected_customer_names || []}
+                        matchLoading={customerMatchLoading}
+                        autoMatched={customerAutoMatched}
                         onChange={(id) => {
                           setCustomerId(id);
+                          setCustomerTouched(true);
+                          setCustomerAutoMatched(false);
                           submissionKey.current = null;
                         }}
                       />
@@ -2846,7 +3315,11 @@ function ProposalsPage() {
                         startIcon={<ArrowBackRoundedIcon />}
                         aria-busy={working} disabled={working}
                         onClick={() => {
-                          setMobileStep(2);
+                          if (creationMode === "auto") {
+                            setAutoStage(autoRecommendResult ? "results" : "upload");
+                          } else {
+                            setMobileStep(2);
+                          }
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
                         sx={{ flexShrink: 0, borderRadius: 2.5, minHeight: 44 }}
@@ -2874,6 +3347,8 @@ function ProposalsPage() {
                     </Stack>
                   </Paper>
                 </Stack>
+              )}
+            </>
               )}
             </>
           )}
@@ -3120,16 +3595,85 @@ function ProposalsPage() {
       )}
 
       {!isMobileProposal && (
+      <>
+      <Paper
+        variant="outlined"
+        sx={{
+          mb: 2,
+          p: 0.75,
+          borderRadius: "16px",
+          bgcolor: "#FFFFFF",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1.5,
+          flexWrap: "wrap",
+          boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
+        }}
+      >
+        <Stack direction="row" spacing={0.75} alignItems="center">
+          <Button
+            type="button"
+            startIcon={<AutoAwesomeRoundedIcon fontSize="small" />}
+            onClick={() => switchCreationMode("auto")}
+            sx={{
+              minHeight: 40,
+              px: 2.25,
+              borderRadius: "12px",
+              fontWeight: creationMode === "auto" ? 900 : 700,
+              fontSize: 13.5,
+              bgcolor: creationMode === "auto" ? "#03C75A" : "transparent",
+              color: creationMode === "auto" ? "#FFFFFF" : "#475569",
+              "&:hover": {
+                bgcolor: creationMode === "auto" ? "#02B14F" : "#F1F5F9",
+              },
+            }}
+          >
+            AI 자동 추천 모드
+          </Button>
+          <Button
+            type="button"
+            startIcon={<TuneRoundedIcon fontSize="small" />}
+            onClick={() => switchCreationMode("manual")}
+            sx={{
+              minHeight: 40,
+              px: 2.25,
+              borderRadius: "12px",
+              fontWeight: creationMode === "manual" ? 900 : 700,
+              fontSize: 13.5,
+              bgcolor: creationMode === "manual" ? "#0F172A" : "transparent",
+              color: creationMode === "manual" ? "#FFFFFF" : "#475569",
+              "&:hover": {
+                bgcolor: creationMode === "manual" ? "#1E293B" : "#F1F5F9",
+              },
+            }}
+          >
+            기존 수동 선택 모드
+          </Button>
+        </Stack>
+        <Typography variant="caption" color="text.secondary" sx={{ px: 1, fontWeight: 650 }}>
+          {creationMode === "auto"
+            ? "파일만 올리면 AI가 어울리는 보고서와 입력 화면을 자동으로 준비해요"
+            : "카테고리에서 원하는 보고서 프롬프트를 직접 고를 수 있어요"}
+        </Typography>
+      </Paper>
+
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: showInlineVideoColumn
-            ? { xs: "minmax(0, 1fr)", md: "minmax(220px, 1fr) minmax(0, 3fr)", lg: "minmax(200px, 1fr) minmax(0, 2.9fr) minmax(190px, 1fr)" }
-            : { xs: "minmax(0, 1fr)", md: "minmax(220px, 1fr) minmax(0, 3fr)" },
+          gridTemplateColumns: creationMode === "auto"
+            ? (showInlineVideoColumn
+              ? { xs: "minmax(0, 1fr)", lg: "minmax(0, 3.9fr) minmax(190px, 1fr)" }
+              : "minmax(0, 1fr)")
+            : (showInlineVideoColumn
+              ? { xs: "minmax(0, 1fr)", md: "minmax(220px, 1fr) minmax(0, 3fr)", lg: "minmax(200px, 1fr) minmax(0, 2.9fr) minmax(190px, 1fr)" }
+              : { xs: "minmax(0, 1fr)", md: "minmax(220px, 1fr) minmax(0, 3fr)" }),
           gap: { xs: 2, md: 2.5 },
           alignItems: "start",
         }}
       >
+
+        {creationMode === "manual" && (
         <Stack spacing={2} sx={{ minWidth: 0, minHeight: 0 }}>
           <Paper
             data-report-help="categories"
@@ -3351,8 +3895,80 @@ function ProposalsPage() {
 
 
         </Stack>
+        )}
 
         <Stack spacing={0} sx={{ minWidth: 0, alignSelf: "start" }}>
+          {creationMode === "auto" && autoStage !== "configure" ? (
+            <Box sx={{ mb: 2.5 }}>
+              <PromptAutoRecommendPanel
+                stage={autoStage}
+                files={autoFiles}
+                pdfPasswords={pdfPasswords}
+                loading={autoRecommendLoading}
+                error={autoRecommendError}
+                result={autoRecommendResult}
+                promptOptions={promptOptions}
+                disabled={working}
+                onAddFiles={addAutoFiles}
+                onRemoveFile={removeAutoFile}
+                onAnalyze={runAutoRecommend}
+                onSelectRecommendation={applyAutoRecommendation}
+                onSwitchToManual={() => switchCreationMode("manual")}
+                onOpenPreview={openPromptPreview}
+                filesDirty={autoFilesDirty}
+                selectedCustomerId={customerId}
+                onSelectCustomer={(id) => {
+                  setCustomerId(id);
+                  setCustomerTouched(true);
+                  setCustomerAutoMatched(false);
+                  submissionKey.current = null;
+                }}
+              />
+            </Box>
+          ) : (
+            <>
+              {creationMode === "auto" && autoStage === "configure" && selectedAutoRecommendation && (
+                <Paper
+                  variant="outlined"
+                  sx={{
+                    p: 1.75,
+                    mb: 2,
+                    borderRadius: "16px",
+                    bgcolor: "#ECFDF5",
+                    borderColor: "#86EFAC",
+                  }}
+                >
+                  <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={1.25}>
+                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                      <Chip
+                        icon={<AutoAwesomeRoundedIcon sx={{ fontSize: "14px !important", color: "#006E43 !important" }} />}
+                        label={`AI 추천 선택됨 · 일치도 ${selectedAutoRecommendation.match_percent}%`}
+                        size="small"
+                        sx={{ bgcolor: "#FFFFFF", color: "#006E43", fontWeight: 900, border: "1px solid #6EE7B7" }}
+                      />
+                      <Typography variant="body2" fontWeight={850} sx={{ color: "#064E3B" }}>
+                        {selectedAutoRecommendation.title}
+                      </Typography>
+                      {(selectedAutoRecommendation.missing_requirements || []).length > 0 && (
+                        <Typography variant="caption" sx={{ color: "#92400E", fontWeight: 750 }}>
+                          · 추가 입력 권장: {selectedAutoRecommendation.missing_requirements.join(", ")}
+                        </Typography>
+                      )}
+                    </Stack>
+                    <Stack direction="row" spacing={0.75} sx={{ flexShrink: 0 }}>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => setAutoStage(autoRecommendResult ? "results" : "upload")}
+                        sx={{ bgcolor: "#FFFFFF", borderRadius: 2, fontWeight: 750 }}
+                      >
+                        추천 목록 · 파일 변경
+                      </Button>
+                    </Stack>
+                  </Stack>
+                </Paper>
+              )}
+              {creationMode === "manual" && (
           <Paper
             data-report-help="favorites"
             variant="outlined"
@@ -3546,6 +4162,7 @@ function ProposalsPage() {
               </Stack>
             )}
           </Paper>
+              )}
           <Paper data-report-help="inputs" variant="outlined" sx={{ p: { xs: 2, sm: 3 }, scrollMarginTop: { xs: 118, md: 80 }, boxShadow: "0 1px 3px rgba(15, 23, 42, 0.05)" }}>
             {selectedPrompt && <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 2, pb: 1.5, borderBottom: 1, borderColor: "divider" }}>
               <Chip label="선택된 프롬프트" size="small" sx={{ borderRadius: "8px", bgcolor: "#D1FAE5", color: "#00452B", fontWeight: 900 }} />
@@ -3885,8 +4502,14 @@ function ProposalsPage() {
                 value={customerId}
                 disabled={working}
                 onCustomersLoaded={registerLoadedCustomers}
+                recommendedMatches={customerMatchResult?.customer_matches || []}
+                detectedCustomerNames={customerMatchResult?.detected_customer_names || []}
+                matchLoading={customerMatchLoading}
+                autoMatched={customerAutoMatched}
                 onChange={(id) => {
                   setCustomerId(id);
+                  setCustomerTouched(true);
+                  setCustomerAutoMatched(false);
                   submissionKey.current = null;
                 }}
               />
@@ -3916,6 +4539,8 @@ function ProposalsPage() {
               <Box component="span" aria-hidden="true" sx={reportHeroBadge}>CORE FEATURE</Box>
             </Box>
           </Button>
+            </>
+          )}
 
           <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, mt: 2.5, boxShadow: "0 1px 3px rgba(15, 23, 42, 0.05)" }}>
             <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={1} sx={{ mb: { xs: 1, sm: 2 }, pb: 1.25, borderBottom: 1, borderColor: "divider" }}>
@@ -4250,6 +4875,7 @@ function ProposalsPage() {
         )}
 
       </Box>
+      </>
       )}
 
       <ProposalLatestNewsWidget userId={user?.id} hidden={isMobileProposal || canvasOpen || helpStep !== null} />
