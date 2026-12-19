@@ -69,6 +69,7 @@ export const INSURER_DIRECTORY_ID_MAP = {
   SHINHAN_LIFE: "life-shinhan",
   HEUNGKUK_LIFE: "life-heungkuk",
   DB_LIFE: "life-db",
+  HANWHA_LIFE: "life-hanwha",
   TONGYANG_LIFE: "life-dongyang",
   LINA_LIFE: "life-lina",
 };
@@ -89,6 +90,7 @@ export const INSURER_CI_COLOR_MAP = {
   SHINHAN_LIFE: "#0046FF",
   HEUNGKUK_LIFE: "#C80064",
   DB_LIFE: "#00854A",
+  HANWHA_LIFE: "#F37321",
   TONGYANG_LIFE: "#006DAA",
   LINA_LIFE: "#0072CE",
 };
@@ -117,6 +119,7 @@ export const INSURER_LOGO_MAP = {
   SHINHAN_LIFE: "/insurer-assets/life-shinhan.png",
   HEUNGKUK_LIFE: "/insurer-assets/life-heungkuk.png",
   DB_LIFE: "/insurer-assets/life-db.jpg",
+  HANWHA_LIFE: "/insurer-assets/life-hanwha.png",
   TONGYANG_LIFE: "/insurer-assets/life-dongyang.png",
   LINA_LIFE: "/insurer-assets/life-lina.png",
 };
