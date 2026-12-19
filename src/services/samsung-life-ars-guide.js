@@ -6,6 +6,10 @@ export const AIA_LIFE_ARS_PHONE = "1599-9899";
 export const AIA_LIFE_FAX_PHONE = "02-2021-4527";
 export const AIA_LIFE_ARS_WAIT_MINUTES = 15;
 
+export const SHINHAN_LIFE_ARS_PHONE = "080-580-5800";
+export const SHINHAN_LIFE_FAX_PHONE = "02-2200-2999";
+export const SHINHAN_LIFE_ARS_WAIT_MINUTES = 15;
+
 export const LIFE_INSURER_ARS_GUIDES = {
   SAMSUNG_LIFE: {
     insurerCode: "SAMSUNG_LIFE",
@@ -42,6 +46,24 @@ export const LIFE_INSURER_ARS_GUIDES = {
       "동의일로부터 1영업일 이내에 완료해야 승인되며, 미승인 시 자동 삭제되어 상품설계(가상설계 제외) 및 청약이 불가합니다.",
     postTimeoutHint:
       "대기 시간(15분) 초과 후에도 1영업일 이내에 ARS 입력을 마치면 '다시 신청' 시 팩스 재발송 없이 승인 확인이 진행됩니다.",
+  },
+  SHINHAN_LIFE: {
+    insurerCode: "SHINHAN_LIFE",
+    insurerName: "신한라이프",
+    arsPhone: SHINHAN_LIFE_ARS_PHONE,
+    faxPhone: SHINHAN_LIFE_FAX_PHONE,
+    waitMinutes: SHINHAN_LIFE_ARS_WAIT_MINUTES,
+    consultantCodeLabel: "",
+    consultantCodeSuffix: "",
+    requiresConsultantCode: false,
+    serialNumberLabel: "발행번호 (11자리)",
+    serialNumberLocation: "동의서 우측 상단",
+    serialNumberSuffix: "",
+    requiresSerialNumber: true,
+    sameDayRule:
+      "팩스 승인 후 고객 휴대폰으로 발송된 웹링크 문자 또는 ARS(080-580-5800)로 발행번호와 주민등록번호를 입력하면 즉시 고객등록이 완료됩니다.",
+    postTimeoutHint:
+      "대기 시간(15분) 초과 후에도 웹링크 문자 또는 ARS(080-580-5800)로 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 팩스 재발송 없이 등록이 진행됩니다.",
   },
 };
 
@@ -206,6 +228,27 @@ export function getLifeInsurerArsFallbackMessage(
         `AIA생명 동의 승인(팩스 ${AIA_LIFE_FAX_PHONE} + 고객 ARS ${AIA_LIFE_ARS_PHONE} 발행번호 6자리·주민등록번호 입력)이 대기 시간 내에 확인되지 않았습니다. ` +
         `고객이 동의일로부터 1영업일 이내에 ${AIA_LIFE_ARS_PHONE}로 발행번호(6자리)와 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 ` +
         "팩스 재발송 없이 승인 확인이 진행됩니다. (1영업일 미완료 시 자동 삭제)"
+      );
+    }
+    return null;
+  }
+
+  if (code === "SHINHAN_LIFE") {
+    if (st === "FAX_SENT") {
+      if (raw.includes("웹링크") || raw.includes("승인되었습니다")) {
+        return raw;
+      }
+      return (
+        `신한라이프 서면동의서 팩스(${SHINHAN_LIFE_FAX_PHONE}) 발송이 완료되었습니다. ` +
+        `팩스 승인 후 고객 휴대폰으로 발송된 웹링크 문자 또는 ARS(${SHINHAN_LIFE_ARS_PHONE})로 ` +
+        `발행번호(11자리)와 주민등록번호를 입력해 주세요. (최대 ${SHINHAN_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기)`
+      );
+    }
+    if (st === "FAILED" && errCode === "FAX_CONSENT_TIMEOUT") {
+      return (
+        `신한라이프 동의 승인(팩스 ${SHINHAN_LIFE_FAX_PHONE} + 웹링크 문자 또는 ARS ${SHINHAN_LIFE_ARS_PHONE})이 대기 시간 내에 확인되지 않았습니다. ` +
+        `고객이 웹링크 문자 또는 ${SHINHAN_LIFE_ARS_PHONE}로 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 ` +
+        "팩스 재발송 없이 등록이 진행됩니다."
       );
     }
     return null;
