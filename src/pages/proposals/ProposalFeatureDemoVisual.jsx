@@ -9,6 +9,7 @@ import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import PlanHNoticeVisual from "@/pages/boards/PlanHNoticeVisuals";
+import AutoRecommendNoticeVisual from "@/pages/boards/AutoRecommendNoticeVisuals";
 
 const REDUCED_MOTION_SX = {
   "@media (prefers-reduced-motion: reduce)": {
@@ -620,6 +621,9 @@ function ReportSubtitleDemo() {
 export default function ProposalFeatureDemoVisual({ demoKey, highlight }) {
   if (String(demoKey || "").startsWith("planh-")) {
     return <PlanHNoticeVisual demoKey={demoKey} highlight={highlight} />;
+  }
+  if (String(demoKey || "").startsWith("auto-recommend-")) {
+    return <AutoRecommendNoticeVisual demoKey={demoKey} highlight={highlight} />;
   }
   return (
     <Paper

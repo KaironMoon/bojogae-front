@@ -39,6 +39,10 @@ const DEMO_HIGHLIGHTS = {
   "planh-gift-talk-entry": "고객관리 > 내 고객 목록 · 고객 상세 슬라이드 · 전체 고객 상세 > [사은품톡]",
   "planh-gift-talk-select": "사은품톡 미리보기 > 1. 사은품 사진 선택 · [게시판 최신화] · [전체 사은품 목록에서 직접 선택]",
   "planh-gift-talk-handoff": "2. 발송 문구 확인 · 상담 이력 동시 기록 → [보조개톡으로 자동 입력] → 카톡 사진·문구 발송",
+  "auto-recommend-overview": "보고서 만들기 > AI 자동 추천 모드 → 파일 업로드 → 무료 AI 분석 → 보고서·고객 자동 매칭 → 파일 자동 배치",
+  "auto-recommend-upload": "보고서 만들기 상단 > [AI 자동 추천 모드] · 파일 첨부 → [AI로 딱 맞는 보고서 추천받기]",
+  "auto-recommend-results": "AI 분석 결과 > 추천 보고서 카드(일치도·미리보기) · 문서 속 내 고객 자동 매칭",
+  "auto-recommend-hydrate": "선택 완료 > 입력 칸 파일 자동 배치 · 연결할 고객 자동 선택 · [추천 목록 · 파일 변경]",
 };
 
 const CATEGORY_META = {
