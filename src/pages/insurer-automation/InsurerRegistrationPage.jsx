@@ -287,6 +287,15 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     injury_grade: "비위험",
     category_major: "관리자 (사무직)",
   },
+  LINA_LIFE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "120215",
+    insurer_job_name: "경영지원 사무직 관리자",
+    insurer_job_search_keyword: "사무직",
+    injury_grade: "비위험",
+    category_major: "관리자 (사무직)",
+  },
 };
 
 function getPresetJobCodeFallback(insurerCode, jobPreset) {
@@ -337,6 +346,11 @@ function getPresetJobCodeFallback(insurerCode, jobPreset) {
     if (jobPreset === "OFFICE_WORKER") return "12021";
     if (jobPreset === "HOMEMAKER") return "B3200";
     if (jobPreset === "PRESCHOOL_CHILD") return "B6100";
+  }
+  if (insurerCode === "LINA_LIFE") {
+    if (jobPreset === "OFFICE_WORKER") return "120215";
+    if (jobPreset === "HOMEMAKER") return "B32005";
+    if (jobPreset === "PRESCHOOL_CHILD") return "B61005";
   }
   return "";
 }
