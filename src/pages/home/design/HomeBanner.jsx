@@ -5,11 +5,31 @@ import { dashboardBannerImageUrl } from "@/services/dashboard-service";
 import Icon from "./HomeIcon";
 const campaigns = [
   {
+    title: "손보·생보 19개사 고객등록을\n한 번에 자동 신청하세요",
+    tag: "보험사 고객등록 자동화 BETA",
+    badge: "INSURER AUTO REGISTRATION",
+    description:
+      "계정·서명 1회 등록으로 고객등록부터 생보사 ARS 안내, KB 보장분석 PDF 수집까지 지원합니다.",
+    to: "/insurer-registration/apply",
+    cta: "고객등록 신청 →",
+    icon: "bot",
+  },
+  {
+    title: "병력 맞춤 추천·주간문자·내 CRM을\n보조개 AI에게 물어보세요",
+    tag: "보조개 AI · 설계 트렌드",
+    badge: "BOJOGAE AI & TRENDS",
+    description:
+      "실시간 GA 시세 비교부터 고객·계약 검색, 카톡 안부 문구 10세트 생성까지 한곳에서 해결합니다.",
+    to: "/assistant",
+    cta: "보조개 AI 열기 →",
+    icon: "trending-up",
+  },
+  {
     title: "필요한 보고서를 선택하고\n고객 맞춤 상담을 시작하세요",
     tag: "보조개 AI 보고서",
     badge: "BOJOGAE AI REPORT",
     description:
-      "보장분석부터 상품 비교까지, 실전 상담에 필요한 보고서를 확인하세요.",
+      "AI 자동 추천과 고객 자동 매칭으로 보장분석부터 청약 입력까지 빠르게 연결하세요.",
     to: "/proposals?tab=all",
     cta: "보고서 만들기 →",
     icon: "file-text",
@@ -27,20 +47,10 @@ const campaigns = [
     title: "자주 쓰는 상담 문구와 서명을\n보조개톡에 연결하세요",
     tag: "카톡 상용구·서명 관리",
     badge: "BOJOGAETALK",
-    description: "고객 안내에 필요한 상용구와 서명을 관리하세요.",
+    description: "고객 안내에 필요한 상용구, 부재카톡, 서명을 관리하세요.",
     to: "/kakao-message-templates/snippets",
     cta: "상용구 관리 바로가기 →",
     icon: "message-circle",
-  },
-  {
-    title: "내고객·계약과 일정을\n한 곳에서 확인하세요",
-    tag: "내고객·계약 업무",
-    badge: "CUSTOMER MANAGEMENT",
-    description:
-      "생일·상령일·면책·감액종료 참고 일정과 오늘 할 일을 확인하세요.",
-    to: "/crm/tasks",
-    cta: "오늘의 업무 보기 →",
-    icon: "calendar-days",
   },
 ];
 export default function HomeBanner({ banners = [] }) {

@@ -8,21 +8,27 @@ import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettin
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
+import FolderSharedOutlinedIcon from "@mui/icons-material/FolderSharedOutlined";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 
 const CORE_FEATURES = [
   {
+    key: "customers",
     title: "내 고객 관리",
     desc: "고객 목록 · 주변 지도",
     to: "/crm/customers",
@@ -31,22 +37,45 @@ const CORE_FEATURES = [
     bg: "#EEF2FF",
   },
   {
+    key: "insurer_registration",
+    title: "보험사 고객등록",
+    desc: "19개사 자동등록 · KB보장분석",
+    to: "/insurer-registration/apply",
+    icon: SmartToyOutlinedIcon,
+    color: "#2563EB",
+    bg: "#EFF6FF",
+    defaultBadge: { label: "BETA", color: "#1D4ED8", bg: "#DBEAFE" },
+  },
+  {
+    key: "contracts",
     title: "내 계약 관리",
     desc: "계약 현황 · 갱신 관리",
     to: "/crm/contracts",
     icon: DescriptionOutlinedIcon,
-    color: "#2563EB",
-    bg: "#EFF6FF",
+    color: "#0284C7",
+    bg: "#E0F2FE",
   },
   {
+    key: "documents",
+    title: "고객 문서함",
+    desc: "보장분석 PDF · 고객 서류",
+    to: "/crm/documents",
+    icon: FolderSharedOutlinedIcon,
+    color: "#0D9488",
+    bg: "#CCFBF1",
+    defaultBadge: { label: "NEW", color: "#0F766E", bg: "#CCFBF1" },
+  },
+  {
+    key: "claims",
     title: "보험금 청구",
-    desc: "모바일 팩스 · 청구내역",
+    desc: "모바일 팩스 0꼬막 · 청구내역",
     to: "/claims/new",
     icon: ReceiptLongOutlinedIcon,
     color: "#059669",
     bg: "#ECFDF5",
   },
   {
+    key: "tasks",
     title: "할 일 · 방문 일정",
     desc: "오늘 일정 · 고객 이벤트",
     to: "/crm/tasks",
@@ -55,20 +84,64 @@ const CORE_FEATURES = [
     bg: "#FFF1F2",
   },
   {
+    key: "calendar",
+    title: "캘린더(달력)",
+    desc: "일정 달력 · 구글 양방향 연동",
+    to: "/crm/calendar-sync",
+    icon: CalendarMonthOutlinedIcon,
+    color: "#4338CA",
+    bg: "#EEF2FF",
+  },
+  {
+    key: "snippets",
+    title: "카톡 상용구·서명",
+    desc: "상용구 · 부재카톡 · 서명",
+    to: "/kakao-message-templates/snippets",
+    icon: ChatBubbleOutlineRoundedIcon,
+    color: "#D97706",
+    bg: "#FFFBEB",
+  },
+];
+
+const INSIGHT_FEATURES = [
+  {
+    key: "assistant",
+    title: "보조개 AI",
+    desc: "병력 추천 · 주간문자 · 내 CRM",
+    to: "/assistant",
+    icon: AutoAwesomeRoundedIcon,
+    color: "#6B38FB",
+    bg: "#F5F3FF",
+    badge: { label: "BETA", color: "#5B21B6", bg: "#EDE9FE" },
+  },
+  {
+    key: "trends",
+    title: "설계 트렌드",
+    desc: "비통치·간병인 실시간 시세",
+    to: "/proposal-trends",
+    icon: TrendingUpRoundedIcon,
+    color: "#4F46E5",
+    bg: "#EEF2FF",
+    badge: { label: "NEW", color: "#3730A3", bg: "#E0E7FF" },
+  },
+  {
+    key: "tax",
+    title: "세무자동화",
+    desc: "장부 · 원천징수 · 경조사 증빙",
+    to: "/tax",
+    icon: CalculateOutlinedIcon,
+    color: "#059669",
+    bg: "#ECFDF5",
+    badge: { label: "BETA", color: "#047857", bg: "#D1FAE5" },
+  },
+  {
+    key: "insurers",
     title: "보험사 정보·링크",
     desc: "고객센터 · 전산 · 카드납",
     to: "/insurers",
     icon: AccountBalanceOutlinedIcon,
     color: "#7C3AED",
     bg: "#F5F3FF",
-  },
-  {
-    title: "카톡 상용구·서명",
-    desc: "메시지 템플릿 관리",
-    to: "/kakao-message-templates/snippets",
-    icon: ChatBubbleOutlineRoundedIcon,
-    color: "#D97706",
-    bg: "#FFFBEB",
   },
 ];
 
@@ -81,10 +154,53 @@ const SUPPORT_FEATURES = [
   { title: "내 정보 수정", desc: "계정 · 구독 설정", to: "/profile", icon: ManageAccountsOutlinedIcon },
 ];
 
+function getCoreBadge(key, stats, hasPoints, defaultBadge) {
+  if (!hasPoints || !stats) return defaultBadge || null;
+  const crm = stats.crm;
+  const insurer = stats.insurer;
+  const vault = stats.vault;
+  const calendar = stats.calendar;
+
+  if (key === "customers" && typeof crm?.customers === "number") {
+    return { label: `${crm.customers.toLocaleString("ko-KR")}명`, color: "#3730A3", bg: "#EEF2FF" };
+  }
+  if (key === "insurer_registration") {
+    if (insurer?.needsAttentionCount > 0) {
+      return { label: `대기 ${insurer.needsAttentionCount}`, color: "#991B1B", bg: "#FEE2E2" };
+    }
+    if (insurer?.activeCount > 0) {
+      return { label: `진행 ${insurer.activeCount}`, color: "#1D4ED8", bg: "#DBEAFE" };
+    }
+    return defaultBadge;
+  }
+  if (key === "contracts" && typeof crm?.contracts === "number") {
+    return { label: `${crm.contracts.toLocaleString("ko-KR")}건`, color: "#0369A1", bg: "#E0F2FE" };
+  }
+  if (key === "documents" && typeof vault?.total === "number") {
+    return { label: `${vault.total.toLocaleString("ko-KR")}건`, color: "#0F766E", bg: "#CCFBF1" };
+  }
+  if (key === "tasks") {
+    const overdue = Number(crm?.overdue?.total || 0);
+    const today = Number(crm?.today?.total || 0);
+    if (overdue > 0) {
+      return { label: `초과 ${overdue}`, color: "#BE123C", bg: "#FFE4E6" };
+    }
+    if (today > 0) {
+      return { label: `오늘 ${today}`, color: "#047857", bg: "#D1FAE5" };
+    }
+  }
+  if (key === "calendar" && calendar?.connected) {
+    return { label: "연동됨", color: "#047857", bg: "#D1FAE5" };
+  }
+  return defaultBadge || null;
+}
+
 export default function MobileHomeLauncher({
   user,
   promptCount,
   favoriteCount,
+  stats,
+  hasPoints = false,
   onOpenDashboard,
 }) {
   const displayName = user?.display_name || user?.name || "설계사";
@@ -98,6 +214,11 @@ export default function MobileHomeLauncher({
   if (user?.role === "ADMIN") {
     supportItems.push({ title: "관리자 대시보드", desc: "통계 · 운영 현황", to: "/admin/dashboard", icon: AdminPanelSettingsOutlinedIcon });
   }
+
+  const attentionCount = hasPoints ? Number(stats?.insurer?.needsAttentionCount || 0) : 0;
+  const overdueCount = hasPoints ? Number(stats?.crm?.overdue?.total || 0) : 0;
+  const todayCount = hasPoints ? Number(stats?.crm?.today?.total || 0) : 0;
+  const showAlerts = attentionCount > 0 || overdueCount > 0 || todayCount > 0;
 
   return (
     <Box sx={{ p: 1.75, pb: 3, maxWidth: 640, mx: "auto", minWidth: 0 }}>
@@ -138,7 +259,7 @@ export default function MobileHomeLauncher({
           display: "block",
           textDecoration: "none",
           p: 2.25,
-          mb: 2.5,
+          mb: showAlerts ? 1.5 : 2.5,
           borderRadius: "18px",
           background: "linear-gradient(135deg, #121314 0%, #132A21 55%, #006E43 100%)",
           color: "#FFFFFF",
@@ -181,7 +302,7 @@ export default function MobileHomeLauncher({
               보고서 만들기
             </Typography>
             <Typography variant="caption" sx={{ color: "#CBD5E1", display: "block", mt: 0.35, lineHeight: 1.4 }}>
-              카테고리별로 AI 보장분석·리모델링·청구 보고서 생성
+              AI 자동 추천 · 보장분석 · 리모델링 · 청구 보고서
             </Typography>
           </Box>
           <Box
@@ -201,11 +322,136 @@ export default function MobileHomeLauncher({
         </Stack>
       </Paper>
 
+      {showAlerts && (
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2.25 }}>
+          {attentionCount > 0 && (
+            <Chip
+              component={Link}
+              to="/insurer-registration/history"
+              clickable
+              label={`고객등록 인증·ARS 대기 ${attentionCount}건`}
+              size="small"
+              sx={{
+                bgcolor: "#FEF2F2",
+                color: "#B91C1C",
+                border: "1px solid #FECACA",
+                fontWeight: 850,
+                fontSize: 12,
+                height: 30,
+              }}
+            />
+          )}
+          {overdueCount > 0 && (
+            <Chip
+              component={Link}
+              to="/crm/tasks?scope=OVERDUE"
+              clickable
+              label={`기한 초과 리터치 ${overdueCount}건`}
+              size="small"
+              sx={{
+                bgcolor: "#FFF1F2",
+                color: "#BE123C",
+                border: "1px solid #FECDD3",
+                fontWeight: 850,
+                fontSize: 12,
+                height: 30,
+              }}
+            />
+          )}
+          {todayCount > 0 && (
+            <Chip
+              component={Link}
+              to="/crm/tasks?scope=TODAY"
+              clickable
+              label={`오늘 일정 ${todayCount}건`}
+              size="small"
+              sx={{
+                bgcolor: "#ECFDF5",
+                color: "#047857",
+                border: "1px solid #A7F3D0",
+                fontWeight: 850,
+                fontSize: 12,
+                height: 30,
+              }}
+            />
+          )}
+        </Stack>
+      )}
+
       <Typography variant="subtitle2" sx={{ fontWeight: 850, color: "#0F172A", mb: 1.25 }}>
         핵심 업무
       </Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1.25, mb: 2.5 }}>
         {CORE_FEATURES.map((item) => {
+          const IconComponent = item.icon;
+          const badge = getCoreBadge(item.key, stats, hasPoints, item.defaultBadge);
+          return (
+            <Paper
+              key={item.to}
+              component={Link}
+              to={item.to}
+              variant="outlined"
+              sx={{
+                display: "block",
+                textDecoration: "none",
+                p: 1.5,
+                borderRadius: 3,
+                bgcolor: "#FFFFFF",
+                minWidth: 0,
+                transition: "border-color 140ms ease, transform 140ms ease",
+                "&:hover": { borderColor: "#03C75A" },
+              }}
+            >
+              <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={0.75} sx={{ mb: 1 }}>
+                <Box
+                  sx={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 2.25,
+                    bgcolor: item.bg,
+                    color: item.color,
+                    display: "grid",
+                    placeItems: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <IconComponent fontSize="small" />
+                </Box>
+                {badge && (
+                  <Box
+                    component="span"
+                    sx={{
+                      px: 0.85,
+                      py: 0.25,
+                      borderRadius: 99,
+                      bgcolor: badge.bg,
+                      color: badge.color,
+                      fontSize: 10,
+                      fontWeight: 900,
+                      lineHeight: 1.35,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {badge.label}
+                  </Box>
+                )}
+              </Stack>
+              <Typography variant="body2" fontWeight={850} color="#0F172A" noWrap>
+                {item.title}
+              </Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25, lineHeight: 1.35 }}>
+                {item.desc}
+              </Typography>
+            </Paper>
+          );
+        })}
+      </Box>
+
+      <Typography variant="subtitle2" sx={{ fontWeight: 850, color: "#0F172A", mb: 1.25 }}>
+        AI · 시장 분석 · 세무
+      </Typography>
+      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1.25, mb: 2.5 }}>
+        {INSIGHT_FEATURES.map((item) => {
           const IconComponent = item.icon;
           return (
             <Paper
@@ -216,28 +462,49 @@ export default function MobileHomeLauncher({
               sx={{
                 display: "block",
                 textDecoration: "none",
-                p: 1.6,
+                p: 1.5,
                 borderRadius: 3,
                 bgcolor: "#FFFFFF",
+                minWidth: 0,
                 transition: "border-color 140ms ease, transform 140ms ease",
                 "&:hover": { borderColor: "#03C75A" },
               }}
             >
-              <Box
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 2.25,
-                  bgcolor: item.bg,
-                  color: item.color,
-                  display: "grid",
-                  placeItems: "center",
-                  mb: 1,
-                }}
-              >
-                <IconComponent fontSize="small" />
-              </Box>
-              <Typography variant="body2" fontWeight={850} color="#0F172A">
+              <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={0.75} sx={{ mb: 1 }}>
+                <Box
+                  sx={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 2.25,
+                    bgcolor: item.bg,
+                    color: item.color,
+                    display: "grid",
+                    placeItems: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <IconComponent fontSize="small" />
+                </Box>
+                {item.badge && (
+                  <Box
+                    component="span"
+                    sx={{
+                      px: 0.85,
+                      py: 0.25,
+                      borderRadius: 99,
+                      bgcolor: item.badge.bg,
+                      color: item.badge.color,
+                      fontSize: 10,
+                      fontWeight: 900,
+                      lineHeight: 1.35,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {item.badge.label}
+                  </Box>
+                )}
+              </Stack>
+              <Typography variant="body2" fontWeight={850} color="#0F172A" noWrap>
                 {item.title}
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25, lineHeight: 1.35 }}>
@@ -340,7 +607,7 @@ export default function MobileHomeLauncher({
               홈 대시보드 보기
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-              배너 · 인기 보고서 · 최근 작업 · 고객 이벤트
+              배너 · 신규 업무 통계 · 인기 보고서 · 고객 이벤트
             </Typography>
           </Box>
         </Stack>

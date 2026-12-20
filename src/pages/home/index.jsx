@@ -6,10 +6,22 @@ import { useTheme } from "@mui/material/styles";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import { useAuth } from "@/auth/AuthContext";
 import { hasPointsAccess } from "@/auth/RouteGuards";
+import { isAndroidWebView } from "@/utils/android-webview";
 import { getDashboard } from "@/services/dashboard-service";
 import { getPromptOptions } from "@/services/proposal-service";
 import { promptPreviewImageUrl } from "@/services/prompt-service";
-import { crmGet } from "@/services/crm-service";
+import { crmDocumentVaultList, crmGet } from "@/services/crm-service";
+import { insurerAutomationApi } from "@/services/insurer-automation-service";
+import { getClaimRequests } from "@/services/claim-service";
+import { getGoogleCalendarStatus } from "@/services/google-calendar-service";
+import { assistantApi } from "@/services/assistant-service";
+import { agentTaxApi } from "@/services/tax-service";
+import { getMarketTrends } from "@/services/proposal-market-service";
+import {
+  summarizeInsurerAutomation,
+  summarizeMarketTrends,
+  summarizeTaxOverview,
+} from "./home-stats-utils";
 import MobileHomeLauncher from "./MobileHomeLauncher";
 import HomeReference from "./design/HomeReference";
 import ReportCard from "./design/ReportCard";
@@ -114,10 +126,20 @@ export default function Home() {
     searchParams.get("view") === "dashboard" ? "dashboard" : "launcher"
   ));
   const { user } = useAuth();
+  const hasPoints = hasPointsAccess(user);
+  const taxYear = new Date().getFullYear();
   const [data, setData] = useState(null),
     [crm, setCrm] = useState(null),
     [workspace, setWorkspace] = useState(null),
     [prompts, setPrompts] = useState(null),
+    [insurerAccounts, setInsurerAccounts] = useState(null),
+    [insurerJobs, setInsurerJobs] = useState(null),
+    [docVault, setDocVault] = useState(null),
+    [claimSummary, setClaimSummary] = useState(null),
+    [calendarStatus, setCalendarStatus] = useState(null),
+    [assistantInfo, setAssistantInfo] = useState(null),
+    [taxOverview, setTaxOverview] = useState(null),
+    [marketTrends, setMarketTrends] = useState(null),
     [errors, setErrors] = useState({}),
     [preview, setPreview] = useState(null),
     [indices, setIndices] = useState({ latest: 0, updated: 0 });
@@ -132,20 +154,46 @@ export default function Home() {
         .catch(() => {
           if (active) setErrors((current) => ({ ...current, [name]: true }));
         });
+    const loadQuiet = (request, set) =>
+      request
+        .then((value) => {
+          if (active) set(value);
+        })
+        .catch(() => {
+          if (active) set(null);
+        });
     load("dashboard", getDashboard(), setData);
-    if (hasPointsAccess(user)) {
+    if (hasPoints) {
       load("crm", crmGet("/summary"), setCrm);
       load(
         "events",
         crmGet("/tasks/workspace", { scope: "TODAY" }),
         setWorkspace,
       );
+      loadQuiet(insurerAutomationApi.listAccounts(), setInsurerAccounts);
+      loadQuiet(insurerAutomationApi.listJobs({ limit: 100 }), setInsurerJobs);
+      loadQuiet(crmDocumentVaultList({ page: 1, page_size: 1 }), setDocVault);
+      loadQuiet(getClaimRequests(1, undefined, { summary: true }), setClaimSummary);
+      loadQuiet(getGoogleCalendarStatus(), setCalendarStatus);
+      loadQuiet(assistantApi.listConversations(5), setAssistantInfo);
+      loadQuiet(agentTaxApi.getOverview({ tax_year: taxYear }), setTaxOverview);
+      loadQuiet(
+        getMarketTrends({
+          window_days: 30,
+          age_band: "ALL",
+          gender: "ALL",
+          product_category: "ALL",
+          underwriting_type: "ALL",
+          maturity_group: "ALL",
+        }),
+        setMarketTrends,
+      );
     }
     load("prompts", getPromptOptions(), setPrompts);
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, hasPoints, taxYear]);
   useEffect(() => {
     const cleanups = [];
     for (const [key, id] of Object.entries(TRACKS)) {
@@ -216,8 +264,45 @@ export default function Home() {
             : "등록된 보고서가 없습니다."}
       </Empty>
     );
+  const insurerStats =
+    insurerAccounts || insurerJobs
+      ? summarizeInsurerAutomation(insurerAccounts, insurerJobs)
+      : null;
+  const marketStats = marketTrends ? summarizeMarketTrends(marketTrends) : null;
+  const taxStats = taxOverview ? summarizeTaxOverview(taxOverview) : null;
+  const vaultStats = docVault?.summary || null;
+  const claimStats = claimSummary?.counts || null;
+  const assistantStats = assistantInfo
+    ? {
+        quota: assistantInfo.quota || null,
+        conversationCount: Array.isArray(assistantInfo.items)
+          ? assistantInfo.items.length
+          : 0,
+      }
+    : null;
+  const calendarStats = calendarStatus
+    ? {
+        connected: Boolean(calendarStatus.connected),
+        configured: Boolean(calendarStatus.configured),
+        google_email: calendarStatus.google_email || "",
+      }
+    : null;
+  const ops = {
+    taxYear,
+    insurer: insurerStats,
+    market: marketStats,
+    tax: taxStats,
+    vault: vaultStats,
+    claims: claimStats,
+    assistant: assistantStats,
+    calendar: calendarStats,
+    crm,
+  };
   const vm = {
     name: user?.display_name || "고객",
+    hasPoints,
+    isAndroidWebView,
+    ops,
     promptCount: prompts?.length ?? "—",
     favoriteCount: prompts ? favorites.length : "—",
     newsCount: data?.latest_posts.length ?? "—",
@@ -403,6 +488,8 @@ export default function Home() {
         user={user}
         promptCount={prompts?.length}
         favoriteCount={favorites.length}
+        stats={ops}
+        hasPoints={hasPoints}
         onOpenDashboard={() => {
           setMobileView("dashboard");
           window.scrollTo({ top: 0, behavior: "smooth" });

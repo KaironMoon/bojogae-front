@@ -2,8 +2,24 @@
 import TopupLink from "@/pages/profile/TopupLink";
 // Layout copied from 로그인 홈페이지 개편안.html; values and actions supplied by the server-backed controller.
 import { Link } from "react-router-dom";
+import { formatCompactKrw } from "../home-stats-utils";
 import Icon from "./HomeIcon";
+
+const fmtCount = (value, suffix = "건") =>
+  value === null || value === undefined ? "—" : `${Number(value).toLocaleString("ko-KR")}${suffix}`;
+
 export default function HomeReference({ vm }) {
+  const ops = vm.ops || {};
+  const hasPoints = Boolean(vm.hasPoints);
+  const insurer = ops.insurer;
+  const vault = ops.vault;
+  const claims = ops.claims;
+  const assistant = ops.assistant;
+  const market = ops.market;
+  const tax = ops.tax;
+  const calendar = ops.calendar;
+  const taxYear = ops.taxYear || new Date().getFullYear();
+
   return (
     <div id="viewHomeWorkspace" className="space-y-5">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
@@ -24,7 +40,7 @@ export default function HomeReference({ vm }) {
                   <span className="">BOJOGAE AI</span>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-white/10 text-slate-200 text-[11px] font-bold">
-                  총 {vm.promptCount}종 실전 보고서 프롬프트 가동 중
+                  총 {vm.promptCount}종 보고서 · AI 자동 추천 · 고객 자동 매칭
                 </span>
               </div>
               <Link
@@ -41,40 +57,63 @@ export default function HomeReference({ vm }) {
                 {vm.name}님, 오늘은 어떤 보고서를 만들까요?
               </h1>
               <p className="text-xs sm:text-sm font-semibold text-slate-300">
-                버튼을 눌러 필요한 보고서 종류를 선택해 주세요.
+                제안서 AI 자동 추천과 고객 자동 매칭부터 보험사 19개사 고객등록·보조개 AI까지 한곳에서 바로 실행하세요.
               </p>
             </div>
 
-            <div className="pt-2 flex flex-wrap items-center gap-2.5">
+            <div className="home-hero-primary-row">
               <Link
                 data-discover="true"
-                className="ns-hero-cta px-6 py-3.5 rounded-2xl text-white text-sm font-black flex items-center gap-2 shadow-lg"
+                className="ns-hero-cta home-hero-btn-primary shadow-lg"
                 to="/proposals?tab=all"
               >
                 <Icon name="sparkles" className="w-4 h-4" />
-                <span>보고서 만들기 ({vm.promptCount}종 전체 선택)</span>
-                <span className="">
-                  <Icon name="arrow-right" className="w-4 h-4" />
-                </span>
+                <span>보고서 만들기 ({vm.promptCount}종)</span>
+                <Icon name="arrow-right" className="w-4 h-4" />
               </Link>
 
               <Link
                 data-discover="true"
-                className="px-3.5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-extrabold flex items-center gap-1.5 transition-all"
-                to="/claims/new"
+                className="home-hero-btn-insurer"
+                to="/insurer-registration/apply"
               >
+                <Icon name="bot" className="w-4 h-4" />
+                <span>보험사 고객등록</span>
+                {insurer?.needsAttentionCount > 0 ? (
+                  <span className="home-hero-btn-tag is-alert">
+                    대기 {insurer.needsAttentionCount}
+                  </span>
+                ) : (
+                  <span className="home-hero-btn-tag is-blue">19개사 BETA</span>
+                )}
+              </Link>
+
+              <Link
+                data-discover="true"
+                className="home-hero-btn-ai"
+                to="/assistant"
+              >
+                <Icon name="message-circle" className="w-4 h-4" />
+                <span>보조개 AI</span>
+                <span className="home-hero-btn-tag is-purple">BETA</span>
+              </Link>
+            </div>
+
+            <div className="home-hero-sub-row">
+              <Link data-discover="true" className="home-hero-pill" to="/claims/new">
                 <Icon name="receipt" className="w-3.5 h-3.5 text-emerald-400" />
                 <span>보험금 청구</span>
-                <span className="px-1.5 py-0.2 rounded bg-[#03c75a] text-white text-[9.5px] font-black">
-                  모바일팩스 0꼬막
-                </span>
+                <span className="home-hero-pill-badge">모바일팩스 0꼬막</span>
               </Link>
-
-              <Link
-                data-discover="true"
-                className="px-3.5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-extrabold flex items-center gap-1.5 transition-all"
-                to="/insurers"
-              >
+              <Link data-discover="true" className="home-hero-pill" to="/proposal-trends">
+                <Icon name="trending-up" className="w-3.5 h-3.5 text-emerald-300" />
+                <span>설계 트렌드</span>
+              </Link>
+              <Link data-discover="true" className="home-hero-pill" to="/crm/documents">
+                <Icon name="folder-open" className="w-3.5 h-3.5 text-amber-300" />
+                <span>고객 문서함</span>
+              </Link>
+              <Link data-discover="true" className="home-hero-pill" to="/insurers">
                 <Icon name="landmark" className="w-3.5 h-3.5 text-purple-300" />
                 <span>보험사 정보·링크</span>
               </Link>
@@ -113,7 +152,19 @@ export default function HomeReference({ vm }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="home-crm-actions">
+            <Link data-discover="true" className="home-crm-chip-btn" to="/crm/documents">
+              <Icon name="folder-open" className="w-3.5 h-3.5" />
+              <span>
+                고객 문서함
+                {hasPoints && vault ? ` (${Number(vault.total || 0).toLocaleString("ko-KR")})` : ""}
+              </span>
+            </Link>
+            <Link data-discover="true" className="home-crm-chip-btn" to="/crm/calendar-sync">
+              <span className={`home-crm-dot ${calendar?.connected ? "is-on" : ""}`} aria-hidden="true" />
+              <Icon name="calendar-days" className="w-3.5 h-3.5" />
+              <span>{calendar?.connected ? "캘린더 (연동됨)" : "캘린더(달력)"}</span>
+            </Link>
             <Link
               data-discover="true"
               className="px-3.5 py-1.5 rounded-xl bg-[#121314] hover:bg-primary text-white text-xs font-black flex items-center gap-1 transition-colors"
@@ -220,6 +271,371 @@ export default function HomeReference({ vm }) {
           </div>
         </div>
       </div>
+
+      <section className="home-ops-section" aria-labelledby="homeOpsTitle">
+        <div className="home-ops-header">
+          <div>
+            <div className="home-ops-title-row">
+              <h2 id="homeOpsTitle" className="home-ops-title">
+                신규 · 자동화 업무 대시보드
+              </h2>
+              <span className="home-ops-header-badge">실시간 집계</span>
+            </div>
+            <p className="home-ops-subtitle">
+              보험사 고객등록 자동화, 고객 문서함, 보험금 청구 팩스, 보조개 AI, 설계 트렌드, 세무자동화 현황을 한눈에 확인하세요.
+            </p>
+          </div>
+          {!hasPoints && (
+            <Link to="/my-coins" className="home-ops-lock-note">
+              <Icon name="shield-check" className="w-3.5 h-3.5" />
+              <span>꼬막 보유 시 실시간 집계 및 기능 이용 가능 →</span>
+            </Link>
+          )}
+        </div>
+
+        <div className="home-ops-grid">
+          {/* 1. 보험사 고객등록 자동화 */}
+          <article className="home-ops-card is-blue">
+            <div className="home-ops-card-top">
+              <div className="home-ops-title-wrap">
+                <span className="home-ops-icon">
+                  <Icon name="bot" className="w-5 h-5" />
+                </span>
+                <div>
+                  <p className="home-ops-name">보험사 고객등록 자동화</p>
+                  <p className="home-ops-sublabel">손보·생보 19개사 · KB 보장분석</p>
+                </div>
+              </div>
+              <span className="home-ops-badge">BETA</span>
+            </div>
+            <div className="home-ops-kpi">
+              <strong className="home-ops-value">
+                {hasPoints && insurer ? fmtCount(insurer.completedCount, "건 완료") : "—"}
+              </strong>
+              <span className="home-ops-meta">
+                연동 계정{" "}
+                {hasPoints && insurer
+                  ? `${insurer.accountCount}개사 (정상 ${insurer.validAccountCount})`
+                  : "—"}
+              </span>
+            </div>
+            <div className="home-ops-pills">
+              <span className="home-ops-pill is-info">
+                진행 중 {hasPoints && insurer ? `${insurer.activeCount}건` : "—"}
+              </span>
+              <span className="home-ops-pill is-good">
+                KB 보장분석 {hasPoints && insurer ? `${insurer.kbCoverageSavedCount}건` : "—"}
+              </span>
+              {hasPoints && insurer?.needsAttentionCount > 0 ? (
+                <span className="home-ops-alert-pill">
+                  <Icon name="clock" className="w-3 h-3" />
+                  {insurer.otpWaitingCount > 0 ? `OTP ${insurer.otpWaitingCount}` : ""}
+                  {insurer.otpWaitingCount > 0 && insurer.arsWaitingCount > 0 ? " · " : ""}
+                  {insurer.arsWaitingCount > 0 ? `ARS ${insurer.arsWaitingCount}` : ""}
+                  {" 대기"}
+                </span>
+              ) : hasPoints && insurer?.failedCount > 0 ? (
+                <span className="home-ops-alert-pill is-warn">
+                  실패 {insurer.failedCount}건
+                </span>
+              ) : null}
+            </div>
+            <div className="home-ops-footer">
+              <div className="home-ops-links">
+                <Link to="/insurer-registration/apply" className="home-ops-link">
+                  신청 →
+                </Link>
+                <Link to="/insurer-registration/history" className="home-ops-link-muted">
+                  이력
+                </Link>
+                <Link to="/insurer-registration/accounts" className="home-ops-link-muted">
+                  계정 관리
+                </Link>
+              </div>
+              <span className="home-ops-meta">
+                최근 {hasPoints && insurer ? `${insurer.totalJobs}건` : "—"}
+              </span>
+            </div>
+          </article>
+
+          {/* 2. 고객 문서함 */}
+          <article className="home-ops-card is-teal">
+            <div className="home-ops-card-top">
+              <div className="home-ops-title-wrap">
+                <span className="home-ops-icon">
+                  <Icon name="folder-open" className="w-5 h-5" />
+                </span>
+                <div>
+                  <p className="home-ops-name">고객 문서함</p>
+                  <p className="home-ops-sublabel">보장분석 PDF · 고객 서류 보관</p>
+                </div>
+              </div>
+              <span className="home-ops-badge">NEW</span>
+            </div>
+            <div className="home-ops-kpi">
+              <strong className="home-ops-value">
+                {hasPoints && vault ? fmtCount(vault.total, "건") : "—"}
+              </strong>
+              <span className="home-ops-meta">고객별 통합 보관</span>
+            </div>
+            <div className="home-ops-pills">
+              <span className="home-ops-pill is-info">
+                자동수집 {hasPoints && vault ? `${vault.auto_count || 0}건` : "—"}
+              </span>
+              <span className="home-ops-pill">
+                직접 업로드 {hasPoints && vault ? `${vault.manual_count || 0}건` : "—"}
+              </span>
+            </div>
+            <div className="home-ops-footer">
+              <Link to="/crm/documents" className="home-ops-link">
+                문서함 열기 →
+              </Link>
+              <span className="home-ops-meta">PDF · 이미지 보관</span>
+            </div>
+          </article>
+
+          {/* 3. 보험금 청구 · 모바일팩스 */}
+          <article className="home-ops-card is-emerald">
+            <div className="home-ops-card-top">
+              <div className="home-ops-title-wrap">
+                <span className="home-ops-icon">
+                  <Icon name="receipt" className="w-5 h-5" />
+                </span>
+                <div>
+                  <p className="home-ops-name">보험금 청구 · 모바일팩스</p>
+                  <p className="home-ops-sublabel">청구서 자동작성 · 팩스 발송</p>
+                </div>
+              </div>
+              <span className="home-ops-badge">0꼬막</span>
+            </div>
+            <div className="home-ops-kpi">
+              <strong className="home-ops-value">
+                {hasPoints && claims ? fmtCount(claims.all, "건") : "—"}
+              </strong>
+              <span className="home-ops-meta">
+                파일 보관 {hasPoints && claims ? fmtCount(claims.saved, "건") : "—"}
+              </span>
+            </div>
+            <div className="home-ops-pills">
+              <span className="home-ops-pill is-good">
+                발송 성공 {hasPoints && claims ? `${claims.success || 0}건` : "—"}
+              </span>
+              <span className="home-ops-pill is-info">
+                진행 중 {hasPoints && claims ? `${claims.active1h || 0}건` : "—"}
+              </span>
+            </div>
+            <div className="home-ops-footer">
+              <div className="home-ops-links">
+                <Link to="/claims/new" className="home-ops-link">
+                  새 청구 →
+                </Link>
+                <Link to="/claims/history" className="home-ops-link-muted">
+                  청구내역
+                </Link>
+              </div>
+              <span className="home-ops-meta">모바일 공유 지원</span>
+            </div>
+          </article>
+
+          {/* 4. 보조개 AI 어시스턴트 */}
+          <article className="home-ops-card is-purple">
+            <div className="home-ops-card-top">
+              <div className="home-ops-title-wrap">
+                <span className="home-ops-icon">
+                  <Icon name="message-circle" className="w-5 h-5" />
+                </span>
+                <div>
+                  <p className="home-ops-name">보조개 AI 어시스턴트</p>
+                  <p className="home-ops-sublabel">병력 추천 · 주간문자 · 내 CRM</p>
+                </div>
+              </div>
+              <span className="home-ops-badge">BETA</span>
+            </div>
+            <div className="home-ops-kpi">
+              <strong className="home-ops-value">
+                {hasPoints && assistant?.quota
+                  ? `${Number(assistant.quota.daily_remaining ?? 0).toLocaleString("ko-KR")}회 남음`
+                  : "—"}
+              </strong>
+              <span className="home-ops-meta">
+                오늘{" "}
+                {hasPoints && assistant?.quota
+                  ? `${assistant.quota.daily_used ?? 0}/${assistant.quota.daily_limit ?? 0}회`
+                  : "—"}
+              </span>
+            </div>
+            <div className="home-ops-pills">
+              <span className="home-ops-pill is-info">
+                최근 대화 {hasPoints && assistant ? `${assistant.conversationCount}건` : "—"}
+              </span>
+              <span className="home-ops-pill">주간문자 10세트</span>
+            </div>
+            <div className="home-ops-footer">
+              <Link to="/assistant" className="home-ops-link">
+                AI 대화 열기 →
+              </Link>
+              <span className="home-ops-meta">유튜브 안부 문구</span>
+            </div>
+          </article>
+
+          {/* 5. 설계 트렌드 */}
+          <article className="home-ops-card is-indigo">
+            <div className="home-ops-card-top">
+              <div className="home-ops-title-wrap">
+                <span className="home-ops-icon">
+                  <Icon name="trending-up" className="w-5 h-5" />
+                </span>
+                <div>
+                  <p className="home-ops-name">설계 트렌드</p>
+                  <p className="home-ops-sublabel">최근 30일 GA 현장 시세 비교</p>
+                </div>
+              </div>
+              <span className="home-ops-badge">NEW</span>
+            </div>
+            <div className="home-ops-kpi">
+              <strong className="home-ops-value">
+                {hasPoints && market?.ready ? fmtCount(market.snapshotCount, "건") : "—"}
+              </strong>
+              <span className="home-ops-meta">
+                {hasPoints && market?.ready
+                  ? `${market.insurerCount}개 보험사`
+                  : "시장 집계"}
+              </span>
+            </div>
+            <div className="home-ops-pills">
+              {hasPoints && market?.ready && market.topTheme ? (
+                <span className="home-ops-pill is-info">
+                  {market.topTheme.label}
+                </span>
+              ) : (
+                <span className="home-ops-pill">비통치 · 간병인 시세</span>
+              )}
+              {hasPoints && market?.ready && market.topProduct?.insurer_name && (
+                <span className="home-ops-pill">
+                  인기: {market.topProduct.insurer_name}
+                </span>
+              )}
+            </div>
+            <div className="home-ops-footer">
+              <Link to="/proposal-trends" className="home-ops-link">
+                실시간 시세 보기 →
+              </Link>
+              <span className="home-ops-meta">
+                {hasPoints && market?.latestDate ? `기준 ${market.latestDate}` : "기준일 —"}
+              </span>
+            </div>
+          </article>
+
+          {/* 6. 설계사 세무자동화 */}
+          <article className="home-ops-card is-amber">
+            <div className="home-ops-card-top">
+              <div className="home-ops-title-wrap">
+                <span className="home-ops-icon">
+                  <Icon name="calculator" className="w-5 h-5" />
+                </span>
+                <div>
+                  <p className="home-ops-name">설계사 세무자동화</p>
+                  <p className="home-ops-sublabel">
+                    {taxYear}년 · {hasPoints && tax ? tax.bookkeepingLabel : "장부 · 원천징수"}
+                  </p>
+                </div>
+              </div>
+              <span className="home-ops-badge">BETA</span>
+            </div>
+            <div className="home-ops-kpi">
+              <strong className="home-ops-value">
+                {hasPoints && tax ? formatCompactKrw(tax.totalIncome) : "—"}
+              </strong>
+              <span className="home-ops-meta">
+                {taxYear}년 총수입
+              </span>
+            </div>
+            <div className="home-ops-pills">
+              <span className="home-ops-pill">
+                확정 경비 {hasPoints && tax ? formatCompactKrw(tax.confirmedExpense) : "—"}
+              </span>
+              <span className="home-ops-pill">
+                원천세 {hasPoints && tax ? formatCompactKrw(tax.withheldTotal) : "—"}
+              </span>
+              {hasPoints && tax?.pendingCount > 0 && (
+                <span className="home-ops-alert-pill is-warn">
+                  미검토 {tax.pendingCount}건
+                </span>
+              )}
+            </div>
+            <div className="home-ops-footer">
+              <Link to="/tax" className="home-ops-link">
+                세무 장부 열기 →
+              </Link>
+              <span className="home-ops-meta">
+                {hasPoints && tax?.expectedRefundOrPayable != null
+                  ? tax.isRefund
+                    ? `예상 환급 +${formatCompactKrw(tax.expectedRefundOrPayable)}`
+                    : `추가 납부 ${formatCompactKrw(Math.abs(tax.expectedRefundOrPayable))}`
+                  : "경조사비 증빙 보관"}
+              </span>
+            </div>
+          </article>
+        </div>
+
+        <div className="home-quick-strip">
+          <Link to="/crm/calendar-sync" className="home-quick-item">
+            <span className="home-quick-icon">
+              <Icon name="calendar-days" className="w-4 h-4 text-primary" />
+            </span>
+            <div className="home-quick-meta">
+              <span className="home-quick-title">캘린더(달력) · 구글 연동</span>
+              <span className="home-quick-desc">
+                {hasPoints && calendar?.connected
+                  ? `연동됨 · ${calendar.google_email || "Google 캘린더"}`
+                  : "미연결 · 양방향 일정 동기화"}
+              </span>
+            </div>
+          </Link>
+
+          <Link to="/kakao-message-templates/absence-preset" className="home-quick-item">
+            <span className="home-quick-icon">
+              <Icon name="message-circle" className="w-4 h-4 text-amber-600" />
+            </span>
+            <div className="home-quick-meta">
+              <span className="home-quick-title">부재카톡 · 상용구/서명</span>
+              <span className="home-quick-desc">원클릭 부재 안내 · 사은품톡 설정</span>
+            </div>
+          </Link>
+
+          <Link to="/crm/customers" className="home-quick-item">
+            <span className="home-quick-icon">
+              <Icon name="sparkles" className="w-4 h-4 text-sub" />
+            </span>
+            <div className="home-quick-meta">
+              <span className="home-quick-title">고객 AI 간편등록</span>
+              <span className="home-quick-desc">텍스트 · 이미지 20MB 자동 채우기</span>
+            </div>
+          </Link>
+
+          {vm.isAndroidWebView ? (
+            <Link to="/insurers" className="home-quick-item">
+              <span className="home-quick-icon">
+                <Icon name="landmark" className="w-4 h-4 text-sub" />
+              </span>
+              <div className="home-quick-meta">
+                <span className="home-quick-title">보험사 정보·링크</span>
+                <span className="home-quick-desc">고객센터 · 전산 · 카드납 링크</span>
+              </div>
+            </Link>
+          ) : (
+            <Link to="/talk/download" className="home-quick-item">
+              <span className="home-quick-icon">
+                <Icon name="download" className="w-4 h-4 text-primary" />
+              </span>
+              <div className="home-quick-meta">
+                <span className="home-quick-title">보조개톡 다운로드</span>
+                <span className="home-quick-desc">PC 카톡 자동 발송 도우미</span>
+              </div>
+            </Link>
+          )}
+        </div>
+      </section>
 
       <div className="space-y-5">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
