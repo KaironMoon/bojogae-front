@@ -6,6 +6,7 @@ import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PlayCircleOutlineRoundedIcon from "@mui/icons-material/PlayCircleOutlineRounded";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
@@ -21,6 +22,7 @@ import {
   Chip,
   CircularProgress,
   InputAdornment,
+  MenuItem,
   Paper,
   Stack,
   TextField,
@@ -39,6 +41,36 @@ import {
 } from "@/services/talk-compose";
 import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 
+const REGION_STORAGE_KEY = "bojogae_kakao_weather_region";
+const DEFAULT_KR_REGIONS = [
+  { code: "seoul", label: "서울", name: "서울특별시" },
+  { code: "busan", label: "부산", name: "부산광역시" },
+  { code: "daegu", label: "대구", name: "대구광역시" },
+  { code: "incheon", label: "인천", name: "인천광역시" },
+  { code: "gwangju", label: "광주", name: "광주광역시" },
+  { code: "daejeon", label: "대전", name: "대전광역시" },
+  { code: "ulsan", label: "울산", name: "울산광역시" },
+  { code: "sejong", label: "세종", name: "세종특별자치시" },
+  { code: "gyeonggi", label: "경기", name: "경기도" },
+  { code: "gangwon", label: "강원", name: "강원특별자치도" },
+  { code: "chungbuk", label: "충북", name: "충청북도" },
+  { code: "chungnam", label: "충남", name: "충청남도" },
+  { code: "jeonbuk", label: "전북", name: "전북특별자치도" },
+  { code: "jeonnam", label: "전남", name: "전라남도" },
+  { code: "gyeongbuk", label: "경북", name: "경상북도" },
+  { code: "gyeongnam", label: "경남", name: "경상남도" },
+  { code: "jeju", label: "제주", name: "제주특별자치도" },
+];
+
+function readStoredRegion() {
+  try {
+    const saved = window.localStorage.getItem(REGION_STORAGE_KEY) || "";
+    return DEFAULT_KR_REGIONS.some((item) => item.code === saved) ? saved : "";
+  } catch {
+    return "";
+  }
+}
+
 export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWithAi, onNotify }) {
   const navigate = useNavigate();
   const isMobileShare = isMobileShareEnvironment();
@@ -46,12 +78,15 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
   const [category, setCategory] = useState("ALL");
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState(readStoredRegion);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [poolData, setPoolData] = useState({
     categories: [],
     items: [],
+    region: null,
+    available_regions: [],
     context: null,
     live_item_count: 0,
     total_pool_size: 0,
@@ -73,30 +108,34 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     return () => clearTimeout(timer);
   }, [query]);
 
-  const loadPool = useCallback(async (targetPeriod, targetCategory, targetQuery, { silent = false } = {}) => {
-    if (!silent) {
-      setLoading(true);
-      setError("");
-    }
-    try {
-      const data = await assistantApi.listKakaoSuggestions({
-        period: targetPeriod,
-        category: targetCategory,
-        q: targetQuery,
-      });
-      setPoolData(data);
-    } catch (err) {
+  const loadPool = useCallback(
+    async (targetPeriod, targetCategory, targetQuery, targetRegion, { silent = false } = {}) => {
       if (!silent) {
-        setError(extractAssistantError(err, "카톡 추천 문구를 불러오지 못했습니다."));
+        setLoading(true);
+        setError("");
       }
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, []);
+      try {
+        const data = await assistantApi.listKakaoSuggestions({
+          period: targetPeriod,
+          category: targetCategory,
+          q: targetQuery,
+          region: targetRegion,
+        });
+        setPoolData(data);
+      } catch (err) {
+        if (!silent) {
+          setError(extractAssistantError(err, "카톡 추천 문구를 불러오지 못했습니다."));
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    []
+  );
 
   useEffect(() => {
-    loadPool(period, category, debouncedQuery);
-  }, [period, category, debouncedQuery, loadPool]);
+    loadPool(period, category, debouncedQuery, selectedRegion);
+  }, [period, category, debouncedQuery, selectedRegion, loadPool]);
 
   useEffect(() => {
     if (!poolData.ai_generating) return undefined;
@@ -113,6 +152,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
           period,
           category,
           q: debouncedQuery,
+          region: selectedRegion,
         });
         if (!cancelled) {
           setPoolData(data);
@@ -126,7 +166,23 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
       cancelled = true;
       clearInterval(timer);
     };
-  }, [poolData.ai_generating, period, category, debouncedQuery]);
+  }, [poolData.ai_generating, period, category, debouncedQuery, selectedRegion]);
+
+  const handleRegionChange = (event) => {
+    const nextRegion = event.target.value;
+    setSelectedRegion(nextRegion);
+    setCustomWeeklyData(null);
+    setCategory("ALL");
+    try {
+      if (nextRegion) {
+        window.localStorage.setItem(REGION_STORAGE_KEY, nextRegion);
+      } else {
+        window.localStorage.removeItem(REGION_STORAGE_KEY);
+      }
+    } catch {
+      /* Ignore storage quota or privacy-mode errors. */
+    }
+  };
 
   const activeData = customWeeklyData || poolData;
 
@@ -209,7 +265,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     setRefreshing(true);
     try {
       const targetCount = 10;
-      const data = await assistantApi.refreshKakaoSuggestions(period, targetCount);
+      const data = await assistantApi.refreshKakaoSuggestions(period, targetCount, selectedRegion);
       setPoolData(data);
       setCustomWeeklyData(null);
       setRandomMode(false);
@@ -235,7 +291,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     setGeneratingYoutube(true);
     setError("");
     try {
-      const data = await assistantApi.generateWeeklyFromYoutube(trimmed, 10, period);
+      const data = await assistantApi.generateWeeklyFromYoutube(trimmed, 10, period, selectedRegion);
       setCustomWeeklyData(data);
       setCategory("ALL");
       setRandomMode(false);
@@ -258,6 +314,17 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
   const koreaNews = liveContext?.korea_news || [];
   const weather = liveContext?.weather;
   const recommendedVideos = activeData.videos || [];
+  const availableRegions = activeData.available_regions?.length
+    ? activeData.available_regions
+    : DEFAULT_KR_REGIONS;
+  const activeRegion = liveContext?.region || activeData.region || null;
+  const regionLabel = activeRegion?.label || weather?.region_label || "접속 지역";
+  const autoRegionOptionLabel =
+    !selectedRegion && activeRegion?.source === "ip"
+      ? `접속 지역 자동 (${activeRegion.label}${activeRegion.detected_city ? ` · ${activeRegion.detected_city}` : ""})`
+      : !selectedRegion && activeRegion?.source === "fallback"
+        ? `접속 지역 자동 (${activeRegion.label} 기본)`
+        : "접속 지역 자동";
 
   return (
     <Box
@@ -291,8 +358,8 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
             </Typography>
             <Typography sx={{ fontSize: 13, color: "#006E43", mt: 0.3 }}>
               {period === "weekly"
-                ? "매주 월요일 고객 발송용 주간문자 10세트입니다. 최근 건강 유튜브 10편 요약·링크가 매칭되며, 원하는 유튜브 링크로 바로 맞춤 생성할 수 있습니다."
-                : "오늘 날짜·실시간 서울 날씨·최신 뉴스와 최근 건강 유튜브 10편 요약·링크를 매칭한 오늘의 안부 10세트입니다. 원하는 유튜브 링크로도 바로 생성할 수 있습니다."}
+                ? `매주 월요일 고객 발송용 주간문자 10세트입니다. ${regionLabel} 이번 주 예보와 최근 건강 유튜브 10편 요약·링크가 매칭되며, 원하는 유튜브 링크로 바로 맞춤 생성할 수 있습니다.`
+                : `오늘 날짜·실시간 ${regionLabel} 날씨·최신 뉴스와 최근 건강 유튜브 10편 요약·링크를 매칭한 오늘의 안부 10세트입니다. 원하는 유튜브 링크로도 바로 생성할 수 있습니다.`}
             </Typography>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
               <Typography sx={{ fontSize: 12, color: "#065F46", fontWeight: 600 }}>
@@ -313,7 +380,36 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
               )}
             </Stack>
           </Box>
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+            <TextField
+              select
+              size="small"
+              value={selectedRegion}
+              onChange={handleRegionChange}
+              aria-label="날씨 기준 지역"
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start" sx={{ mr: 0.25 }}>
+                    <LocationOnOutlinedIcon sx={{ fontSize: 16, color: "#006E43" }} />
+                  </InputAdornment>
+                ),
+              }}
+              SelectProps={{ displayEmpty: true }}
+              sx={{
+                minWidth: 150,
+                maxWidth: 240,
+                bgcolor: "#FFFFFF",
+                borderRadius: "10px",
+                "& .MuiSelect-select": { fontSize: 13, fontWeight: 700, py: 0.75 },
+              }}
+            >
+              <MenuItem value="">{autoRegionOptionLabel}</MenuItem>
+              {availableRegions.map((item) => (
+                <MenuItem key={item.code} value={item.code}>
+                  {item.label}
+                </MenuItem>
+              ))}
+            </TextField>
             <ToggleButtonGroup
               size="small"
               exclusive

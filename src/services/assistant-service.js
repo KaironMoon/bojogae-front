@@ -46,20 +46,27 @@ export const assistantApi = {
     );
   },
 
-  listKakaoSuggestions: ({ period = "daily", category = "", q = "" } = {}) => {
+  listKakaoSuggestions: ({ period = "daily", category = "", q = "", region = "" } = {}) => {
     const params = { period };
     if (category && category !== "ALL") params.category = category;
     if (q && q.trim()) params.q = q.trim();
+    if (region && region.trim()) params.region = region.trim();
     return api.get("/api/v1/assistant/kakao-suggestions", params, { timeout: 30000 }).then((r) => r.data);
   },
-  refreshKakaoSuggestions: (period = "daily", count = 5) =>
-    api.post("/api/v1/assistant/kakao-suggestions/refresh", { period, count }, { timeout: 95000 }).then((r) => r.data),
-  generateWeeklyFromYoutube: (youtubeUrl, count = 10, period = "weekly") =>
-    api
+  refreshKakaoSuggestions: (period = "daily", count = 5, region = "") => {
+    const payload = { period, count };
+    if (region && region.trim()) payload.region = region.trim();
+    return api.post("/api/v1/assistant/kakao-suggestions/refresh", payload, { timeout: 95000 }).then((r) => r.data);
+  },
+  generateWeeklyFromYoutube: (youtubeUrl, count = 10, period = "weekly", region = "") => {
+    const payload = { youtube_url: youtubeUrl, count, period };
+    if (region && region.trim()) payload.region = region.trim();
+    return api
       .post(
         "/api/v1/assistant/kakao-suggestions/weekly-from-youtube",
-        { youtube_url: youtubeUrl, count, period },
+        payload,
         { timeout: 95000 },
       )
-      .then((r) => r.data),
+      .then((r) => r.data);
+  },
 };
