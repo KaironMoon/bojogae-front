@@ -527,6 +527,30 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
                           ? ` · 모색 ${detail.claim.pet_coat_color}`
                           : ""}
                       </Typography>
+                      {(detail.claim.pet_contract_number ||
+                        detail.claim.pet_registration_number) && (
+                        <Typography variant="body2">
+                          {detail.claim.pet_contract_number
+                            ? `계약번호: ${detail.claim.pet_contract_number}`
+                            : ""}
+                          {detail.claim.pet_contract_number &&
+                          detail.claim.pet_registration_number
+                            ? " · "
+                            : ""}
+                          {detail.claim.pet_registration_number
+                            ? `동물등록번호: ${detail.claim.pet_registration_number}`
+                            : ""}
+                        </Typography>
+                      )}
+                      {detail.claim.notice_target === "planner" && (
+                        <Typography variant="body2">
+                          신청자(접수·보상 안내): 담당 설계사{" "}
+                          {detail.claim.planner_name || "-"}{" "}
+                          {detail.claim.planner_phone
+                            ? `(${detail.claim.planner_phone})`
+                            : ""}
+                        </Typography>
+                      )}
                       {(detail.claim.pet_vet_name ||
                         detail.claim.pet_vet_phone) && (
                         <Typography variant="body2">

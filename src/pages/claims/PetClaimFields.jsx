@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { Alert, Box, MenuItem, Stack } from "@mui/material";
+import { Alert, Box, Stack } from "@mui/material";
 import { formatPetFaxNumber } from "@/services/claim-validation";
 import { FaxMemoCard, QuickBankButtons } from "./ClaimGuideDialogs";
 
@@ -23,6 +23,7 @@ export function PetStep2Fields({
   guardianFields,
   customerNotice,
   onClearCustomerNotice,
+  plannerDefaults,
 }) {
   const petFields = petConfig?.pet_fields || [
     "name",
@@ -47,13 +48,20 @@ export function PetStep2Fields({
 
       {purposeEntries.length > 0 && (
         <div className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-2.5">
-          <div>
-            <p className="text-xs font-black text-[#121314]">
-              팩스 용도 선택 ({petConfig?.name} 펫보험)
-            </p>
-            <p className="text-[11px] font-semibold text-[#8b95a1]">
-              선택한 용도의 전용 팩스번호와 양식에 맞춰 청구서가 생성됩니다.
-            </p>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <p className="text-xs font-black text-[#121314]">
+                팩스 용도 선택 ({petConfig?.name} 펫보험)
+              </p>
+              <p className="text-[11px] font-semibold text-[#8b95a1]">
+                선택한 용도의 전용 팩스번호와 양식에 맞춰 청구서가 생성됩니다.
+              </p>
+            </div>
+            {petConfig?.official_template && (
+              <span className="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary border border-emerald-200 text-[10.5px] font-black">
+                공식 양식 적용 ({petConfig.pages || 5}쪽: 청구서 + 상세 동의서)
+              </span>
+            )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {purposeEntries.map(([code, entry]) => {
@@ -112,28 +120,86 @@ export function PetStep2Fields({
             required: true,
             type: "tel",
           })}
-          {field("notice_target", "보상 안내를 받을 사람", {
-            select: true,
-            children: [
-              <MenuItem key="insured" value="insured">
-                계약자(반려동물 보호자)
-              </MenuItem>,
-              <MenuItem key="planner" value="planner">
-                설계사
-              </MenuItem>,
-            ],
-          })}
-        </Box>
-        {payload.notice_target === "planner" && (
-          <Box sx={FIELD_GRID}>
-            {field("planner_name", "설계사 이름", { required: true })}
-            {field("planner_phone", "설계사 연락처", {
-              required: true,
-              type: "tel",
+          {petConfig?.has_contract_number &&
+            field("pet_contract_number", "계약번호 / 증권번호 (선택)", {
+              placeholder: "예: 1234567890123",
+              inputProps: { maxLength: 40 },
             })}
-          </Box>
-        )}
+        </Box>
         {guardianFields("insured", "보호자")}
+      </div>
+
+      <div className="p-4 rounded-2xl bg-[#f0fdf4] border border-emerald-200 space-y-3">
+        <div className="flex items-start justify-between gap-2 flex-wrap">
+          <div>
+            <h3 className="text-xs font-black text-[#121314]">
+              신청자 · 접수 및 보상 안내 수신자
+            </h3>
+            <p className="text-[11px] font-semibold text-[#4e5968] mt-0.5">
+              계약자(보호자) 본인 서명은 그대로 유지되며, 담당 설계사를 선택하면
+              청구서에 신청자(접수·보완·보상 안내 수신자)로 설계사 성명과 연락처가
+              함께 기재됩니다.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {[
+            ["insured", "계약자(보호자) 본인"],
+            ["planner", "담당 설계사 (신청자·안내 수신)"],
+          ].map(([value, label]) => {
+            const active = (payload.notice_target || "insured") === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-busy={busy}
+                disabled={busy}
+                aria-pressed={active}
+                onClick={() => update("notice_target", value)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black border transition-all ${
+                  active
+                    ? "bg-primary text-white border-primary"
+                    : "bg-white text-[#4e5968] border-[#d1d6db] hover:border-primary"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        {payload.notice_target === "planner" && (
+          <div className="space-y-2.5 pt-1">
+            {(plannerDefaults?.name || plannerDefaults?.phone) && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  aria-busy={busy}
+                  disabled={busy}
+                  onClick={() =>
+                    updateMany({
+                      ...(plannerDefaults.name
+                        ? { planner_name: plannerDefaults.name }
+                        : {}),
+                      ...(plannerDefaults.phone
+                        ? { planner_phone: plannerDefaults.phone }
+                        : {}),
+                    })
+                  }
+                  className="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-primary text-[11px] font-black hover:bg-emerald-50"
+                >
+                  내 설계사 정보 채우기
+                </button>
+              </div>
+            )}
+            <Box sx={FIELD_GRID}>
+              {field("planner_name", "설계사 이름", { required: true })}
+              {field("planner_phone", "설계사 연락처", {
+                required: true,
+                type: "tel",
+              })}
+            </Box>
+          </div>
+        )}
       </div>
 
       {petConfig?.has_receipt_type && (
@@ -199,6 +265,18 @@ export function PetStep2Fields({
               placeholder: "예: 크림색, 갈색",
               inputProps: { maxLength: 30 },
             })}
+          {petConfig?.has_registration_number && (
+            <div>
+              {field("pet_registration_number", "동물등록번호 (선택)", {
+                placeholder: "예: 410000000000000",
+                inputProps: { maxLength: 30 },
+              })}
+              <p className="text-[11px] font-semibold text-[#8b95a1] mt-1">
+                미등록견인 경우 반려동물 전면·측면 전신 사진 2장을 함께 첨부해
+                주세요.
+              </p>
+            </div>
+          )}
         </Box>
 
         <div className="flex flex-wrap gap-4 pt-1">
@@ -382,6 +460,18 @@ export function PetStep3Fields({
           field("pet_diagnosis", "진단명", {
             placeholder: "예: 외이염, 슬개골 탈구",
             inputProps: { maxLength: 100 },
+          })}
+        {petConfig?.has_disease_code &&
+          !isLiability &&
+          field("pet_disease_code", "상병코드 (선택)", {
+            placeholder: "예: AU011 (외이염)",
+            inputProps: { maxLength: 20 },
+          })}
+        {petConfig?.has_treatment_amount &&
+          !isLiability &&
+          field("pet_treatment_amount", "치료비 금액 (선택)", {
+            placeholder: "예: 120,000원",
+            inputProps: { maxLength: 30 },
           })}
         {petConfig?.has_treatment_fields &&
           !isLiability &&
@@ -641,23 +731,29 @@ export function PetStep3Fields({
   );
 }
 
-export function PetAttachmentExtras({ payload, update, busy }) {
+export function PetAttachmentExtras({ payload, petConfig, update, busy }) {
   const isLiability = payload.pet_fax_purpose === "LIABILITY";
   const checklist = isLiability
     ? [
         "사고 현장·피해 사진 또는 수리/치료 영수증",
         "배상 합의서 또는 손해 입증 내역서",
+        "보호자(청구권자) 신분증 사본 및 본인 명의 통장 사본",
         "동물등록증 또는 반려동물 가입 확인서류",
       ]
     : [
         "동물병원 진료비 영수증 (병원 직인/결제 내역 포함)",
         "진료비 세부내역서 (처치·검사·약제 항목 상세)",
-        "진단서 또는 진료차트 (초진기록·진단명 기재)",
-        "동물등록증 또는 반려동물 식별 자료 (보험사 요청 시)",
+        "진단서 또는 진료차트 (초진기록·진단명·상병코드 기재)",
+        "보호자(청구권자) 신분증 사본",
+        "보험금 수령 통장 사본 (본인 명의)",
+        "정부 미등록 반려동물의 경우 전면·측면 전신 사진 2장",
       ];
 
   return (
     <Stack spacing={2}>
+      {petConfig?.fax_receive_guide && (
+        <Alert severity="info">{petConfig.fax_receive_guide}</Alert>
+      )}
       <div className="p-3.5 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-1.5">
         <p className="text-xs font-black text-[#121314]">
           펫보험 {isLiability ? "배상용" : "의료용"} 구비서류 체크리스트

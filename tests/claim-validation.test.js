@@ -135,3 +135,29 @@ test('성인은 법정대리인을 수동 추가하며 미성년자는 대리인
   assert.deepEqual(claimInputErrors(child, 1, today), {});
   assert.ok(claimInputErrors({ ...child, insured_guardian_signature: '' }, 1, today).insured_guardian_signature);
 });
+
+test('펫보험 설계사 신청자 및 선택 필드 길이와 단계를 검증한다', () => {
+  const petBase = {
+    ...valid,
+    claim_category: 'PET',
+    pet_name: '보리',
+    pet_breed: '말티즈',
+    pet_account_type: '일반',
+    pet_contract_number: '1234567890123',
+    pet_registration_number: '410000215245246',
+    pet_disease_code: 'AU011',
+    pet_treatment_amount: '120,000원',
+  };
+  assert.deepEqual(claimInputErrors(petBase, 2, today), {});
+  const missingPlanner = claimInputErrors({ ...petBase, notice_target: 'planner', planner_name: '', planner_phone: '' }, 1, today);
+  assert.ok(missingPlanner.planner_name && missingPlanner.planner_phone);
+  assert.equal(claimErrorStep(missingPlanner), 1);
+
+  const tooLongStep2 = claimInputErrors({ ...petBase, pet_contract_number: '1'.repeat(41), pet_registration_number: '2'.repeat(31) }, 2, today);
+  assert.ok(tooLongStep2.pet_contract_number && tooLongStep2.pet_registration_number);
+  assert.equal(claimErrorStep(tooLongStep2), 1);
+
+  const tooLongStep3 = claimInputErrors({ ...petBase, pet_disease_code: 'A'.repeat(21), pet_treatment_amount: '9'.repeat(31) }, 2, today);
+  assert.ok(tooLongStep3.pet_disease_code && tooLongStep3.pet_treatment_amount);
+  assert.equal(claimErrorStep(tooLongStep3), 2);
+});

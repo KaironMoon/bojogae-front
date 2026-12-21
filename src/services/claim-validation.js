@@ -131,12 +131,22 @@ export function claimInputErrors(p, stage = 2, today = new Date(), requiresManua
     phone(`${party}_guardian_phone`, `${label} 법정대리인 연락처`);
     if (!p[`${party}_guardian_signature`]) errors[`${party}_guardian_signature`] = `${label} 법정대리인 서명을 입력하거나 업로드해 주세요.`;
   };
+  const optionalText = (key, label, max) => {
+    const value = String(p[key] || '');
+    if (!value) return;
+    if (value.length > max) errors[key] = `${label}: ${max}자 이내로 입력해 주세요.`;
+    else if (Array.from(value).some(c => c.charCodeAt(0) < 32 && c !== '\n' && c !== '\t')) {
+      errors[key] = `${label}에 사용할 수 없는 문자가 있습니다.`;
+    }
+  };
   if (p.claim_category === 'PET') {
     text('insured_name', '계약자(반려동물 보호자) 이름', 40);
     identity('insured_id', '계약자(반려동물 보호자) 주민등록번호');
     phone('insured_phone', '계약자(반려동물 보호자) 연락처');
     if (!p.insured_signature && !claimNeedsGuardian(p.insured_id, today)) errors.insured_signature = '계약자(반려동물 보호자) 서명을 입력하거나 업로드해 주세요.';
     guardian('insured', '보호자');
+    optionalText('pet_contract_number', '계약번호 / 증권번호', 40);
+    optionalText('pet_registration_number', '동물등록번호', 30);
     text('pet_name', '반려동물 이름', 40);
     text('pet_breed', '반려동물 품종', 50);
     if (p.pet_age && !/^\d{1,3}$/.test(String(p.pet_age).trim())) errors.pet_age = '반려동물 나이는 숫자(세)로 입력해 주세요.';
@@ -150,6 +160,8 @@ export function claimInputErrors(p, stage = 2, today = new Date(), requiresManua
     if (!['질병', '상해', '배상', '재물'].includes(p.accident_type)) errors.accident_type = '사고 유형을 선택해 주세요.';
     validPastDate('accident_date', '사고일 / 최초 진료일', true);
     validPastDate('pet_treatment_date', '치료 일자', false);
+    optionalText('pet_disease_code', '상병코드', 20);
+    optionalText('pet_treatment_amount', '치료비 금액', 30);
     if (p.pet_location_mode === 'DIRECT' && String(p.pet_accident_location || '').length > 50) {
       errors.pet_accident_location = '사고 장소는 50자 이내로 입력해 주세요.';
     }
@@ -220,6 +232,7 @@ const DETAILS = new Set([
   'accident_type', 'accident_date', 'accident_description', 'bank_name', 'account_number', 'account_holder', 'consent',
   'traffic_insurer_name', 'traffic_insurer_phone', 'traffic_vehicle_number',
   'pet_accident_time', 'pet_accident_location', 'pet_diagnosis', 'pet_treatment_date', 'pet_treatment_details',
+  'pet_disease_code', 'pet_treatment_amount',
   'pet_victim_name', 'pet_victim_phone', 'pet_victim_damage', 'pet_account_type', 'pet_account_holder_id', 'fax_memo',
 ]);
 export function claimErrorStep(errors) {

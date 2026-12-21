@@ -104,6 +104,10 @@ const EMPTY = {
   pet_victim_damage: "",
   pet_account_type: "일반",
   pet_account_holder_id: "",
+  pet_contract_number: "",
+  pet_registration_number: "",
+  pet_disease_code: "",
+  pet_treatment_amount: "",
   fax_memo: "",
   insured_name: "",
   insured_id: "",
@@ -955,7 +959,8 @@ export default function ClaimsPage() {
       pet_receipt_type: nextReceipt,
       pet_account_type: nextAccount,
       accident_type: nextAccident,
-      pet_coverages: [],
+      pet_coverages:
+        id === "27" && nextPurpose === "MEDICAL" ? ["의료비"] : [],
       automatic_debit_insurer_ids: [],
     }));
   }
@@ -1011,6 +1016,12 @@ export default function ClaimsPage() {
       ) {
         patch.pet_vet_name = "김수의";
         patch.pet_vet_phone = "02-1234-5678";
+      }
+      if (selectedPetConfig?.has_contract_number) {
+        patch.pet_contract_number = "1234567890123";
+      }
+      if (selectedPetConfig?.has_registration_number) {
+        patch.pet_registration_number = "410000215245246";
       }
     }
     updateMany(patch);
@@ -1087,6 +1098,10 @@ export default function ClaimsPage() {
           ? "해피동물병원"
           : "",
         pet_diagnosis: selectedPetConfig?.has_diagnosis_field ? "외이염" : "",
+        pet_disease_code: selectedPetConfig?.has_disease_code ? "AU011" : "",
+        pet_treatment_amount: selectedPetConfig?.has_treatment_amount
+          ? "120,000원"
+          : "",
         pet_accident_time: selectedPetConfig?.has_accident_time ? "14:30" : "",
         pet_treatment_date: selectedPetConfig?.has_treatment_fields
           ? fallbackDate
@@ -1348,6 +1363,10 @@ export default function ClaimsPage() {
         guardianFields={guardianFields}
         customerNotice={customerNotice}
         onClearCustomerNotice={() => setCustomerNotice("")}
+        plannerDefaults={{
+          name: user?.name || user?.display_name || "",
+          phone: formatClaimInput("planner_phone", user?.phone || ""),
+        }}
       />
     ) : (
       <Stack spacing={2.5}>
@@ -1833,6 +1852,7 @@ export default function ClaimsPage() {
         {isPet ? (
           <PetAttachmentExtras
             payload={payload}
+            petConfig={selectedPetConfig}
             update={update}
             busy={busy}
           />
