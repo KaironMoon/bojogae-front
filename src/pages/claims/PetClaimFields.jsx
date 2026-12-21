@@ -93,7 +93,13 @@ export function PetStep2Fields({
                   <div
                     className={`text-[11px] font-bold mt-0.5 ${active ? "text-white/90" : "text-[#8b95a1]"}`}
                   >
-                    팩스 {formatPetFaxNumber(entry.fax_number)}
+                    {code === "MEDICAL" &&
+                    petConfig?.accident_fax_numbers?.질병 &&
+                    petConfig?.accident_fax_numbers?.상해 &&
+                    petConfig.accident_fax_numbers.질병 !==
+                      petConfig.accident_fax_numbers.상해
+                      ? `질병 ${formatPetFaxNumber(petConfig.accident_fax_numbers.질병)} · 상해 ${formatPetFaxNumber(petConfig.accident_fax_numbers.상해)}`
+                      : `팩스 ${formatPetFaxNumber(entry.fax_number)}`}
                   </div>
                 </button>
               );
@@ -125,6 +131,14 @@ export function PetStep2Fields({
               placeholder: "예: 1234567890123",
               inputProps: { maxLength: 40 },
             })}
+          {petConfig?.has_address_field && (
+            <Box sx={{ gridColumn: "1 / -1" }}>
+              {field("insured_address", "보호자 주소 (선택)", {
+                placeholder: "예: 서울특별시 강남구 테헤란로 123",
+                inputProps: { maxLength: 200 },
+              })}
+            </Box>
+          )}
         </Box>
         {guardianFields("insured", "보호자")}
       </div>

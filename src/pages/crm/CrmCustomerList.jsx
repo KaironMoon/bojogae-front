@@ -266,6 +266,17 @@ function CustomerListEntry({
         <Icon name="user_plus" />고객등록
       </Button>
     )}
+    {!c.archived && (
+      <Button
+        className="customer-quick-btn customer-quick-btn--claim"
+        component={Link}
+        to={`/claims/new?customerId=${encodeURIComponent(c.id)}`}
+        state={{ crmCustomer: c }}
+        title="이 고객 정보로 보험금 청구 작성"
+      >
+        <Icon name="receipt" />청구
+      </Button>
+    )}
     {c.phone && cards && <Button component="a" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />전화</Button>}
     <Button component={Link} to={`/crm/customers/${c.id}`} onClick={detail}>상세</Button>
     {visitTask && (

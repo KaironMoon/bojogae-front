@@ -107,6 +107,7 @@ export default function ClaimReference({ vm }) {
       </MobileCollapsibleInfo>
 
       {vm.feedback}
+      {vm.draftsPanel}
 
       <div className="MuiStepper-root MuiStepper-horizontal MuiStepper-alternativeLabel css-14fmjab ns-card p-4 sm:p-5 bg-white">
         <div

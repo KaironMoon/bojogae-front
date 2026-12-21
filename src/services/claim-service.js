@@ -56,6 +56,46 @@ export async function deleteClaimRequest(id) {
   await apiCaller.delete(`/api/v1/claims/requests/${id}`);
 }
 
+export async function getClaimDrafts(signal) {
+  return (await apiCaller.get('/api/v1/claims/drafts', {}, { signal })).data;
+}
+
+export async function getClaimDraft(id, signal) {
+  return (await apiCaller.get(`/api/v1/claims/drafts/${id}`, {}, { signal, timeout: 30000 })).data;
+}
+
+export async function getClaimDraftFile(draftId, fileId, signal) {
+  return (await apiCaller.get(`/api/v1/claims/drafts/${draftId}/files/${fileId}`, {},
+    { responseType: 'blob', signal, timeout: 120000 })).data;
+}
+
+export async function saveClaimDraft(draftPayload, files = [], draftId = null) {
+  const form = new FormData();
+  const fileOrder = [];
+  let newIndex = 0;
+  for (const file of files) {
+    if (draftId && file._draftId === draftId && file._draftFileId) {
+      fileOrder.push({ kind: 'existing', id: file._draftFileId });
+    } else {
+      form.append('files', file);
+      fileOrder.push({ kind: 'new', index: newIndex });
+      newIndex += 1;
+    }
+  }
+  const body = {
+    ...draftPayload,
+    ...(draftId ? { file_order: fileOrder } : {}),
+  };
+  form.append('payload', JSON.stringify(body));
+  const url = draftId ? `/api/v1/claims/drafts/${draftId}` : '/api/v1/claims/drafts';
+  const method = draftId ? apiCaller.put : apiCaller.post;
+  return (await method(url, form, { timeout: 300000 })).data;
+}
+
+export async function deleteClaimDraft(id) {
+  await apiCaller.delete(`/api/v1/claims/drafts/${id}`);
+}
+
 export async function getClaimFile(requestId, fileId, pdf = false, signal) {
   return (await apiCaller.get(`/api/v1/claims/requests/${requestId}/files/${fileId}`, { pdf },
     { responseType: 'blob', signal, timeout: 120000 })).data;

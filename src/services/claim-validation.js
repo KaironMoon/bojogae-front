@@ -147,6 +147,7 @@ export function claimInputErrors(p, stage = 2, today = new Date(), requiresManua
     guardian('insured', '보호자');
     optionalText('pet_contract_number', '계약번호 / 증권번호', 40);
     optionalText('pet_registration_number', '동물등록번호', 30);
+    optionalText('insured_address', '보호자 주소', 200);
     text('pet_name', '반려동물 이름', 40);
     text('pet_breed', '반려동물 품종', 50);
     if (p.pet_age && !/^\d{1,3}$/.test(String(p.pet_age).trim())) errors.pet_age = '반려동물 나이는 숫자(세)로 입력해 주세요.';

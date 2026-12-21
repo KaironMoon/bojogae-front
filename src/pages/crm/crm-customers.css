@@ -1646,6 +1646,14 @@ button.crm-customer-address-status { cursor:pointer; }
 .customer-quick-btn--insurer-register.MuiButton-root:hover {
   background: #ffe4dc;
 }
+.customer-quick-btn--claim.MuiButton-root {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.customer-quick-btn--claim.MuiButton-root:hover {
+  background: #d1fae5;
+}
 .crm-med-field-block {
   display: flex;
   flex-direction: column;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Alert,
   Box,
@@ -32,6 +32,7 @@ import ClaimFaxHelp from "./ClaimFaxHelp";
 import ClaimPdfResult from "./ClaimPdfResult";
 import ClaimPdfPreview from "./ClaimPdfPreview";
 import ClaimHistory from "./ClaimHistory";
+import ClaimDraftsPanel from "./ClaimDraftsPanel";
 import ClaimFaxDestinations from "./ClaimFaxDestinations";
 import ClaimCustomerDialog from "./ClaimCustomerDialog";
 import ClaimCustomerQuickRegisterDialog from "./ClaimCustomerQuickRegisterDialog";
@@ -40,6 +41,7 @@ import {
   shouldPromptClaimCustomerRegister,
 } from "./claim-customer-register-utils";
 import { checkRegisteredCrmCustomer } from "@/services/crm-customer-lookup";
+import { crmError, crmGet } from "@/services/crm-service";
 import {
   PetAttachmentExtras,
   PetStep2Fields,
@@ -60,6 +62,11 @@ import {
   getClaimConfiguration,
   saveClaimRequest,
   downloadClaimDocument,
+  getClaimDrafts,
+  getClaimDraft,
+  getClaimDraftFile,
+  saveClaimDraft,
+  deleteClaimDraft,
 } from "@/services/claim-service";
 import {
   requestOpenClaimFaxProgressDialog,
@@ -188,12 +195,25 @@ function createTestSignatureDataUrl() {
   return canvas.toDataURL("image/png");
 }
 
+function resolveCrmCustomerAddress(customer) {
+  const base = String(
+    customer?.location?.address || customer?.address || customer?.region || "",
+  ).trim();
+  const detail = String(customer?.address_detail || "").trim();
+  if (base && detail) {
+    return base.includes(detail) ? base : `${base} ${detail}`;
+  }
+  return base || detail || "";
+}
+
 export default function ClaimsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const view =
-    useLocation().pathname === "/claims/history" ? "history" : "create";
+    location.pathname === "/claims/history" ? "history" : "create";
   const [insurers, setInsurers] = useState([]);
   const [petInsurers, setPetInsurers] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -217,6 +237,10 @@ export default function ClaimsPage() {
   const [saved, setSaved] = useState(null);
   const [customerTarget, setCustomerTarget] = useState(null);
   const [customerNotice, setCustomerNotice] = useState("");
+  const [prefillingCustomer, setPrefillingCustomer] = useState(false);
+  const [prefillNotice, setPrefillNotice] = useState("");
+  const prefilledCustomerIdRef = useRef("");
+  const loadCustomerRef = useRef(null);
   const [loadedInsuredName, setLoadedInsuredName] = useState("");
   const [handledCustomerKey, setHandledCustomerKey] = useState("");
   const [customerRegisterModal, setCustomerRegisterModal] = useState(null);
@@ -225,6 +249,12 @@ export default function ClaimsPage() {
   const [limitDialogOpen, setLimitDialogOpen] = useState(false);
   const [docsDialogOpen, setDocsDialogOpen] = useState(false);
   const [bankPickerOpen, setBankPickerOpen] = useState(false);
+  const [drafts, setDrafts] = useState([]);
+  const [draftsLoading, setDraftsLoading] = useState(false);
+  const [activeDraftId, setActiveDraftId] = useState(null);
+  const [draftSaving, setDraftSaving] = useState(false);
+  const [draftNotice, setDraftNotice] = useState("");
+  const [pendingDeleteDraft, setPendingDeleteDraft] = useState(null);
   const [partyRevision, setPartyRevision] = useState({
     insured: 0,
     beneficiary: 0,
@@ -246,6 +276,9 @@ export default function ClaimsPage() {
   const virtualSelectedInsurers = !isPet
     ? selectedInsurers.filter((item) => item.use_virtual_fax)
     : [];
+  const hasPendingVirtualFax = virtualSelectedInsurers.some(
+    (item) => !item.fax_numbers?.length && !(faxNumbers[item.id] || "").trim(),
+  );
   const automaticDebitInsurers = isPet
     ? []
     : selectedInsurers.filter((item) => item.automatic_debit);
@@ -376,8 +409,22 @@ export default function ClaimsPage() {
   function previousStep() {
     setStep((previous) => previous - 1);
   }
+  const refreshDrafts = (signal) => {
+    setDraftsLoading(true);
+    return getClaimDrafts(signal)
+      .then((data) => {
+        if (!signal?.aborted) setDrafts(Array.isArray(data?.items) ? data.items : []);
+      })
+      .catch(() => {
+        if (!signal?.aborted) setDrafts([]);
+      })
+      .finally(() => {
+        if (!signal?.aborted) setDraftsLoading(false);
+      });
+  };
   useEffect(() => {
     const controller = new AbortController();
+    refreshDrafts(controller.signal);
     getClaimConfiguration(controller.signal)
       .then((configuration) => {
         setInsurers(configuration.items);
@@ -404,7 +451,303 @@ export default function ClaimsPage() {
     setResults([]);
     setSaved(null);
     setError("");
+    setDraftNotice("");
     requestKey.current = null;
+  }
+  function hasDraftContent() {
+    return (
+      selected.length > 0 ||
+      files.length > 0 ||
+      Boolean(
+        payload.insured_name.trim() ||
+          payload.insured_id.trim() ||
+          payload.insured_phone.trim() ||
+          payload.pet_name.trim() ||
+          payload.accident_description.trim() ||
+          payload.hospital_name.trim() ||
+          payload.bank_name.trim() ||
+          payload.account_number.trim() ||
+          payload.insured_signature,
+      )
+    );
+  }
+  async function saveDraft() {
+    if (busy || draftSaving) return;
+    setError("");
+    setDraftNotice("");
+    if (!hasDraftContent()) {
+      setError("임시저장할 입력 내용이 없습니다.");
+      return;
+    }
+    setDraftSaving(true);
+    try {
+      const savedDraft = await saveClaimDraft(
+        {
+          step,
+          sector,
+          insurer_ids: selected,
+          fax_numbers: faxNumbers,
+          claim: payload,
+        },
+        files,
+        activeDraftId,
+      );
+      if (Array.isArray(savedDraft?.files) && savedDraft.files.length === files.length) {
+        setFiles((prev) =>
+          prev.map((file, index) => {
+            const meta = savedDraft.files[index];
+            if (meta?.id) {
+              file._draftId = savedDraft.id;
+              file._draftFileId = meta.id;
+            }
+            return file;
+          }),
+        );
+      }
+      setActiveDraftId(savedDraft.id);
+      setDraftNotice(
+        "임시저장되었습니다. 가상팩스 번호를 발급받은 뒤 언제든 이어서 작성할 수 있습니다.",
+      );
+      await refreshDrafts();
+    } catch (e) {
+      setError(await claimError(e));
+    } finally {
+      setDraftSaving(false);
+    }
+  }
+  async function generatePdfsForState(
+    targetSelected,
+    targetClaim,
+    targetFiles,
+    targetSource,
+  ) {
+    setBusy(true);
+    const controller = new AbortController();
+    pending.current = controller;
+    const generated = [];
+    const failures = [];
+    for (const id of targetSelected) {
+      const company = targetSource.find((item) => item.id === id);
+      if (!company) {
+        failures.push(`알 수 없는 보험사(${id})`);
+        continue;
+      }
+      setProgress(
+        `${company.name} PDF 생성 중 (${generated.length + failures.length + 1}/${targetSelected.length})`,
+      );
+      try {
+        const result = await generateClaimPdf(
+          id,
+          targetClaim,
+          targetFiles,
+          controller.signal,
+        );
+        if (controller.signal.aborted) return { generated: [], failures: [] };
+        generated.push({ ...result, id, name: company.name });
+      } catch (e) {
+        if (controller.signal.aborted) return { generated: [], failures: [] };
+        failures.push(`${company.name}: ${await claimError(e)}`);
+      }
+    }
+    setBusy(false);
+    setProgress("");
+    return { generated, failures };
+  }
+  function buildSubmissionClaimFromState(rawPayload, targetSelected, targetIsPet, targetPetConfig) {
+    const claim = activeClaimPayload(rawPayload);
+    const source = targetIsPet ? petInsurers : insurers;
+    const chosenInsurers = source.filter((item) => targetSelected.includes(item.id));
+    const autoIds = targetIsPet
+      ? []
+      : chosenInsurers
+          .filter((item) => item.automatic_debit && (rawPayload.automatic_debit_insurer_ids || []).includes(item.id))
+          .map((item) => item.id);
+    const manualInsurers = chosenInsurers.filter((item) => !autoIds.includes(item.id));
+    const needsManual = targetIsPet
+      ? !rawPayload.pet_account_type || rawPayload.pet_account_type === "일반"
+      : manualInsurers.length > 0;
+    const pFields = new Set(targetIsPet ? [] : chosenInsurers.flatMap((item) => item.profile_fields || []));
+    const usesDetail = (party, key) => {
+      if (targetIsPet) {
+        return party === "insured" && key === "address" && Boolean(targetPetConfig?.has_address_field);
+      }
+      if (rawPayload.beneficiary_same) {
+        return party === "insured" && (pFields.has(`insured_${key}`) || pFields.has(`beneficiary_${key}`));
+      }
+      return pFields.has(`${party}_${key}`);
+    };
+    claim.automatic_debit_insurer_ids = autoIds;
+    for (const party of ["insured", "beneficiary"]) {
+      for (const [key] of PARTY_DETAILS) {
+        if (!usesDetail(party, key)) claim[`${party}_${key}`] = "";
+      }
+    }
+    if (!needsManual) {
+      Object.assign(claim, {
+        bank_name: "",
+        account_number: "",
+        account_holder: "",
+        pet_account_holder_id: "",
+      });
+    }
+    if (targetIsPet) {
+      claim.is_group_silson = false;
+      if (!targetPetConfig?.has_receipt_type) claim.pet_receipt_type = "";
+      if (!targetPetConfig?.fax_purposes || !Object.keys(targetPetConfig.fax_purposes).length) {
+        claim.pet_fax_purpose = "";
+      }
+    } else if (!chosenInsurers.some((item) => item.group_silson_enabled)) {
+      claim.is_group_silson = false;
+    }
+    return { claim, needsManual };
+  }
+  async function resumeDraft(draftId) {
+    if (busy || draftSaving) return;
+    setBusy(true);
+    setError("");
+    setDraftNotice("");
+    try {
+      const draft = await getClaimDraft(draftId);
+      const items = draft.files || [];
+      const restoredFiles = new Array(items.length);
+      const concurrency = Math.min(3, items.length);
+      let nextIndex = 0;
+      async function worker() {
+        while (nextIndex < items.length) {
+          const current = nextIndex++;
+          const item = items[current];
+          const blob = await getClaimDraftFile(draft.id, item.id);
+          const file = new File([blob], item.filename, {
+            type: item.content_type,
+          });
+          file._draftId = draft.id;
+          file._draftFileId = item.id;
+          restoredFiles[current] = file;
+        }
+      }
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+
+      const rawClaim = draft.claim || {};
+      const nextPayload = {
+        ...EMPTY,
+        ...rawClaim,
+        accident_date: rawClaim.accident_date || defaultAccidentDate.current || "",
+        pet_birth_date: rawClaim.pet_birth_date || "",
+        pet_treatment_date: rawClaim.pet_treatment_date || "",
+      };
+      for (const key of ["insured_id", "beneficiary_id", "pet_account_holder_id"]) {
+        if (nextPayload[key]) {
+          nextPayload[key] = formatClaimInput(key, String(nextPayload[key]).replace(/\D/g, ""));
+        }
+      }
+      for (const key of Object.keys(nextPayload)) {
+        if (key.endsWith("_phone") && nextPayload[key]) {
+          nextPayload[key] = formatClaimInput(key, nextPayload[key]);
+        }
+      }
+      const nextSelected = Array.isArray(draft.insurer_ids) ? draft.insurer_ids : [];
+      const nextIsPet = nextPayload.claim_category === "PET" || draft.sector === "PET";
+      const nextSector = nextIsPet ? "PET" : draft.sector || "ALL";
+      const nextSource = nextIsPet ? petInsurers : insurers;
+      const nextPetConfig =
+        nextIsPet && nextSelected.length === 1
+          ? petInsurers.find((item) => item.id === nextSelected[0]) || null
+          : null;
+
+      invalidate();
+      setPayload(nextPayload);
+      setSector(nextSector);
+      setSelected(nextSelected);
+      setFaxNumbers(draft.fax_numbers || {});
+      setFiles(restoredFiles);
+      setFieldErrors({});
+      setActiveDraftId(draft.id);
+      setPartyRevision((prev) => ({
+        insured: prev.insured + 1,
+        beneficiary: prev.beneficiary + 1,
+      }));
+      setCustomerNotice("");
+      setRegisteredCustomerNotice("");
+      navigate("/claims/new");
+
+      if (draft.step === 3 && nextSelected.length > 0 && nextSource.length > 0) {
+        const { claim, needsManual } = buildSubmissionClaimFromState(
+          nextPayload,
+          nextSelected,
+          nextIsPet,
+          nextPetConfig,
+        );
+        const validationErrors = claimInputErrors(
+          nextPayload,
+          2,
+          new Date(),
+          needsManual,
+          nextPetConfig,
+        );
+        if (!Object.keys(validationErrors).length) {
+          const { generated, failures } = await generatePdfsForState(
+            nextSelected,
+            claim,
+            restoredFiles,
+            nextSource,
+          );
+          if (generated.length) {
+            setResults(generated);
+            setStep(3);
+            if (failures.length) setError(failures.join("\n"));
+            setDraftNotice("임시저장된 내용을 불러와 PDF를 다시 생성했습니다. 가상팩스 번호를 입력해 발송해 주세요.");
+            return;
+          }
+          if (failures.length) setError(failures.join("\n"));
+        }
+        setStep(2);
+        setDraftNotice("임시저장된 내용을 불러왔습니다. 입력 내용을 확인한 뒤 PDF를 다시 생성해 주세요.");
+      } else {
+        setStep(Math.min(2, Math.max(0, Number(draft.step || 0))));
+        setDraftNotice("임시저장된 내용을 불러왔습니다.");
+      }
+    } catch (e) {
+      setError(await claimError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  function startFreshFromDraft() {
+    setActiveDraftId(null);
+    setPrefillNotice("");
+    setFiles((prev) =>
+      prev.map((file) => {
+        delete file._draftId;
+        delete file._draftFileId;
+        return file;
+      }),
+    );
+    setDraftNotice("새 청구서로 전환했습니다. 기존 임시저장은 목록에 유지됩니다.");
+  }
+  async function confirmDeleteDraft() {
+    if (!pendingDeleteDraft || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await deleteClaimDraft(pendingDeleteDraft.id);
+      if (activeDraftId === pendingDeleteDraft.id) {
+        setActiveDraftId(null);
+        setFiles((prev) =>
+          prev.map((file) => {
+            delete file._draftId;
+            delete file._draftFileId;
+            return file;
+          }),
+        );
+      }
+      setPendingDeleteDraft(null);
+      setDraftNotice("임시저장된 청구서를 삭제했습니다.");
+      await refreshDrafts();
+    } catch (e) {
+      setError(await claimError(e));
+    } finally {
+      setBusy(false);
+    }
   }
   function update(key, value) {
     invalidate();
@@ -420,9 +763,10 @@ export default function ClaimsPage() {
       return next;
     });
   }
-  function loadCustomer(customer) {
-    const party = customerTarget;
-    const address = String(customer.address || "").trim().slice(0, 200);
+  function loadCustomer(customer, explicitParty) {
+    const party = explicitParty || customerTarget;
+    if (!party) return;
+    const address = resolveCrmCustomerAddress(customer).slice(0, 200);
     const occupation = String(customer.occupation || "").trim().slice(0, 60);
     const values = {
       [`${party}_name`]: customer.name,
@@ -466,6 +810,74 @@ export default function ClaimsPage() {
     }
     setCustomerTarget(null);
   }
+  loadCustomerRef.current = loadCustomer;
+
+  const prefillCustomerId = searchParams.get("customerId");
+  useEffect(() => {
+    if (view !== "create" || !prefillCustomerId) return undefined;
+    if (!/^[1-9]\d*$/.test(prefillCustomerId)) return undefined;
+    if (prefilledCustomerIdRef.current === prefillCustomerId) return undefined;
+
+    const stateCustomer =
+      location.state?.crmCustomer &&
+      String(location.state.crmCustomer.id) === prefillCustomerId
+        ? location.state.crmCustomer
+        : null;
+    const controller = new AbortController();
+
+    const clearCustomerIdParam = () => {
+      const nextParams = new URLSearchParams(searchParams);
+      if (nextParams.has("customerId")) {
+        nextParams.delete("customerId");
+        setSearchParams(nextParams, { replace: true });
+      }
+    };
+
+    const applyPrefill = (data) => {
+      prefilledCustomerIdRef.current = prefillCustomerId;
+      loadCustomerRef.current?.(data, "insured");
+      setPrefillNotice(
+        `${data.name} 고객 정보(이름·연락처·주민번호 앞자리·주소)를 자동으로 불러왔습니다. 청구할 보험사를 선택해 주세요.`,
+      );
+      clearCustomerIdParam();
+    };
+
+    setPrefillingCustomer(true);
+    Promise.all([
+      crmGet(`/customers/${prefillCustomerId}/contract-party`, {}, { signal: controller.signal }),
+      stateCustomer
+        ? Promise.resolve(stateCustomer)
+        : crmGet(`/customers/${prefillCustomerId}`, {}, { signal: controller.signal }).catch(() => null),
+    ])
+      .then(([partyDetail, sourceDetail]) => {
+        if (controller.signal.aborted) return;
+        const merged = {
+          ...partyDetail,
+          address:
+            resolveCrmCustomerAddress(partyDetail) ||
+            resolveCrmCustomerAddress(sourceDetail),
+          occupation: String(
+            partyDetail?.occupation || sourceDetail?.occupation || "",
+          ).trim(),
+        };
+        applyPrefill(merged);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        if (stateCustomer) {
+          applyPrefill(stateCustomer);
+        } else {
+          setError(crmError(err));
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setPrefillingCustomer(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [view, prefillCustomerId, location.state, searchParams, setSearchParams]);
   function field(key, label, options = {}) {
     const formatted = isFormattedClaimField(key),
       identity = key === "insured_id" || key === "beneficiary_id";
@@ -813,6 +1225,14 @@ export default function ClaimsPage() {
       );
       setSaved(result);
       if (mode === "FAX") {
+        if (activeDraftId) {
+          deleteClaimDraft(activeDraftId)
+            .then(() => {
+              setActiveDraftId(null);
+              refreshDrafts();
+            })
+            .catch(() => {});
+        }
         trackClaimFaxRequest(
           result,
           {
@@ -1919,6 +2339,26 @@ export default function ClaimsPage() {
         <Typography variant="h6" fontWeight={700}>
           생성된 PDF {results.length}건
         </Typography>
+        {hasPendingVirtualFax && !saved && (
+          <Alert
+            severity="warning"
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                disabled={busy || draftSaving}
+                onClick={saveDraft}
+                sx={{ fontWeight: 800, whiteSpace: "nowrap" }}
+              >
+                {draftSaving ? "저장 중…" : activeDraftId ? "임시저장 업데이트" : "현재 내용 임시저장"}
+              </Button>
+            }
+          >
+            가상팩스 번호를 아직 발급받지 못하셨나요? 입력한 내용·서명·첨부서류를
+            임시저장해 두었다가 번호 발급 후 그대로 이어서 발송할 수 있습니다.
+            다운로드·모바일 공유는 번호 없이 바로 가능합니다.
+          </Alert>
+        )}
         <Typography variant="body2" color="text.secondary">
           보험사별 내용을 확인한 뒤 공유하기, PDF 다운로드 또는 팩스 발송을
           선택하세요. 다운로드·공유 파일은 흑백 PDF로 제공됩니다.
@@ -2056,8 +2496,61 @@ export default function ClaimsPage() {
         </Typography>
       </Stack>
     ),
+    draftsPanel:
+      drafts.length > 0 || draftsLoading ? (
+        <ClaimDraftsPanel
+          drafts={drafts}
+          loading={draftsLoading}
+          busy={busy || draftSaving}
+          activeDraftId={activeDraftId}
+          onResume={resumeDraft}
+          onDelete={(item) => setPendingDeleteDraft(item)}
+          compact
+        />
+      ) : null,
     feedback: (
       <>
+        {prefillingCustomer && (
+          <Alert severity="info" role="status">
+            선택한 고객 정보를 불러오는 중입니다...
+          </Alert>
+        )}
+        {prefillNotice && !saved && (
+          <Alert
+            severity="success"
+            role="status"
+            onClose={() => setPrefillNotice("")}
+          >
+            {prefillNotice}
+          </Alert>
+        )}
+        {draftNotice && (
+          <Alert
+            severity="success"
+            role="status"
+            onClose={() => setDraftNotice("")}
+          >
+            {draftNotice}
+          </Alert>
+        )}
+        {activeDraftId && !saved && (
+          <Alert
+            severity="info"
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                disabled={busy || draftSaving}
+                onClick={startFreshFromDraft}
+              >
+                새 청구서로 전환
+              </Button>
+            }
+          >
+            임시저장된 청구서(#{activeDraftId})를 이어서 작성 중입니다. 저장하면
+            이 항목이 업데이트됩니다.
+          </Alert>
+        )}
         {registeredCustomerNotice && (
           <Alert
             severity="success"
@@ -2151,38 +2644,57 @@ export default function ClaimsPage() {
                     : "다운로드·모바일 공유는 무료, PC 팩스 발송은 장수별 요금이 차감됩니다."}
             </span>
           </div>
-          {step < 3 ? (
-            <button
-              type="button"
-              className="claim-footer-next ns-hero-cta"
-              data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading || checkingCustomer}
-              onClick={step === 2 ? generate : next}
-            >
-              <span>
-                {step === 0
-                  ? isPet
-                    ? `다음 · 보호자·반려동물 정보 (${selected.length}곳 선택됨)`
-                    : `다음 · 인적사항·서명 입력 (${selected.length}곳 선택됨)`
-                  : step === 1
-                    ? checkingCustomer
-                      ? "고객 등록 여부 확인 중..."
-                      : "다음 · 사고·계좌·첨부 입력"
-                    : isPet
-                      ? "펫보험 청구서 PDF 생성 및 확인"
-                      : `청구서 PDF 생성 및 확인 (${selected.length}곳)`}
-              </span>
-              <Icon name="arrow-right" />
-            </button>
-          ) : (
-            <Button
-              variant="outlined"
-              component={Link}
-              to="/claims/history"
-              aria-busy={busy} disabled={busy}
-            >
-              청구내역으로
-            </Button>
-          )}
+          <div className="claim-footer-trailing">
+            {!saved && (
+              <button
+                type="button"
+                className="claim-footer-draft"
+                disabled={busy || draftSaving || loading || checkingCustomer}
+                aria-busy={draftSaving}
+                onClick={saveDraft}
+              >
+                <span>
+                  {draftSaving
+                    ? "저장 중…"
+                    : activeDraftId
+                      ? "임시저장 업데이트"
+                      : "임시저장"}
+                </span>
+              </button>
+            )}
+            {step < 3 ? (
+              <button
+                type="button"
+                className="claim-footer-next ns-hero-cta"
+                data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading || checkingCustomer || draftSaving}
+                onClick={step === 2 ? generate : next}
+              >
+                <span>
+                  {step === 0
+                    ? isPet
+                      ? `다음 · 보호자·반려동물 정보 (${selected.length}곳 선택됨)`
+                      : `다음 · 인적사항·서명 입력 (${selected.length}곳 선택됨)`
+                    : step === 1
+                      ? checkingCustomer
+                        ? "고객 등록 여부 확인 중..."
+                        : "다음 · 사고·계좌·첨부 입력"
+                      : isPet
+                        ? "펫보험 청구서 PDF 생성 및 확인"
+                        : `청구서 PDF 생성 및 확인 (${selected.length}곳)`}
+                </span>
+                <Icon name="arrow-right" />
+              </button>
+            ) : (
+              <Button
+                variant="outlined"
+                component={Link}
+                to="/claims/history"
+                aria-busy={busy} disabled={busy}
+              >
+                청구내역으로
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     ),
@@ -2193,7 +2705,16 @@ export default function ClaimsPage() {
       sx={{ maxWidth: 1440, mx: "auto", p: { xs: 2, md: 3 } }}
     >
       {view === "history" ? (
-        <ClaimHistory onReuse={reuse} insurers={insurers} />
+        <ClaimHistory
+          onReuse={reuse}
+          insurers={insurers}
+          drafts={drafts}
+          draftsLoading={draftsLoading}
+          activeDraftId={activeDraftId}
+          onResumeDraft={resumeDraft}
+          onDeleteDraft={(item) => setPendingDeleteDraft(item)}
+          onRefreshDrafts={() => refreshDrafts()}
+        />
       ) : (
         <ClaimReference vm={vm} />
       )}
@@ -2291,7 +2812,7 @@ export default function ClaimsPage() {
         <ClaimCustomerDialog
           label={customerTarget === "insured" ? "피보험자" : "수익자"}
           onClose={() => setCustomerTarget(null)}
-          onSelect={loadCustomer}
+          onSelect={(customer) => loadCustomer(customer)}
         />
       )}
       {view === "create" && customerRegisterModal && (
@@ -2324,6 +2845,38 @@ export default function ClaimsPage() {
           }}
         />
       )}
+      <Dialog
+        slotProps={{ paper: { className: "claim-design claim-dialog" } }}
+        open={Boolean(pendingDeleteDraft)}
+        onClose={() => {
+          if (!busy) setPendingDeleteDraft(null);
+        }}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="claim-draft-delete-title"
+      >
+        <DialogTitle id="claim-draft-delete-title">임시저장 삭제</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            {pendingDeleteDraft?.insured_name?.trim() || "미입력 고객"} 임시저장
+            청구서를 삭제하시겠습니까? 저장된 입력 내용·서명·첨부파일이 함께
+            삭제되며 복구할 수 없습니다.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button disabled={busy} onClick={() => setPendingDeleteDraft(null)}>
+            취소
+          </Button>
+          <Button
+            color="error"
+            variant="contained"
+            disabled={busy}
+            onClick={confirmDeleteDraft}
+          >
+            {busy ? "삭제 중…" : "삭제"}
+          </Button>
+        </DialogActions>
+      </Dialog>
       <ClaimLimitDialog
         open={limitDialogOpen}
         onClose={() => setLimitDialogOpen(false)}

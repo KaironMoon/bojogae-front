@@ -204,6 +204,19 @@ export default function HistoryReference({ vm }) {
               {vm.counts?.saved ?? "—"}
             </span>
           </button>
+          <button
+            className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 ${vm.status === "drafts" ? "bg-[#121314] text-white" : "bg-amber-50 text-[#92400e] border border-amber-200"}`}
+            onClick={() => vm.setStatus("drafts")}
+            aria-pressed={vm.status === "drafts"}
+          >
+            <span>임시저장</span>
+            <span
+              id="badgeCountDrafts"
+              className={`px-1.5 py-0.2 rounded-full text-[10px] ${vm.status === "drafts" ? "bg-white/20 text-white" : "bg-amber-200/80 text-[#92400e]"}`}
+            >
+              {vm.draftCount ?? 0}
+            </span>
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -234,11 +247,17 @@ export default function HistoryReference({ vm }) {
       </div>
 
       {vm.feedback}
-      <div id="claimHistoryListContainer" className="space-y-3.5">
-        {vm.cards}
-      </div>
+      {vm.status === "drafts" ? (
+        vm.draftsContent
+      ) : (
+        <>
+          <div id="claimHistoryListContainer" className="space-y-3.5">
+            {vm.cards}
+          </div>
 
-      {vm.pagination}
+          {vm.pagination}
+        </>
+      )}
     </div>
   );
 }

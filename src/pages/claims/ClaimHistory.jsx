@@ -39,6 +39,7 @@ import {
 } from "@/services/claim-fax-tracker";
 import ClaimPdfPreview from "./ClaimPdfPreview";
 import ClaimOriginalShare from "./ClaimOriginalShare";
+import ClaimDraftsPanel from "./ClaimDraftsPanel";
 import FaxNumberCopy from "./FaxNumberCopy";
 import ClaimDeliveryStatus from "./ClaimDeliveryStatus";
 
@@ -79,8 +80,18 @@ function HistoryFaxNumber({ delivery, insurers }) {
   /* eslint-enable react/prop-types */
 }
 
-// eslint-disable-next-line react/prop-types
-export default function ClaimHistory({ onReuse, insurers = [] }) {
+/* eslint-disable react/prop-types */
+export default function ClaimHistory({
+  onReuse,
+  insurers = [],
+  drafts = [],
+  draftsLoading = false,
+  activeDraftId = null,
+  onResumeDraft,
+  onDeleteDraft,
+  onRefreshDrafts,
+}) {
+/* eslint-enable react/prop-types */
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
@@ -105,6 +116,10 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
     detailIdRef.current = detail?.id ?? null;
   }, [detail]);
   useEffect(() => {
+    if (status === "drafts") {
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -301,6 +316,17 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
     query,
     status,
     counts: history?.counts,
+    draftCount: drafts.length,
+    draftsContent: (
+      <ClaimDraftsPanel
+        drafts={drafts}
+        loading={draftsLoading}
+        busy={busy}
+        activeDraftId={activeDraftId}
+        onResume={onResumeDraft}
+        onDelete={onDeleteDraft}
+      />
+    ),
     timestamp,
     setQuery: (value) => {
       setQuery(value);
@@ -310,7 +336,10 @@ export default function ClaimHistory({ onReuse, insurers = [] }) {
       setStatus(value);
       setPage(1);
     },
-    refresh: () => setRefresh((v) => v + 1),
+    refresh: () => {
+      setRefresh((v) => v + 1);
+      onRefreshDrafts?.();
+    },
     create: () => navigate("/claims/new"),
     open,
     download: (id) => setPendingDownload({ id }),

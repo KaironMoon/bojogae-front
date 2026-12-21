@@ -25,9 +25,12 @@
 .claim-design .claim-footer-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
 .claim-design .claim-footer-leading{display:flex;align-items:center;gap:10px;min-width:0}
 .claim-design .claim-footer-status{font-size:12px;font-weight:800;color:#4e5968}
-.claim-design .claim-footer-previous,.claim-design .claim-footer-next{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-size:12px;line-height:1.5;font-weight:800;flex-shrink:0}
+.claim-design .claim-footer-previous,.claim-design .claim-footer-draft,.claim-design .claim-footer-next{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-size:12px;line-height:1.5;font-weight:800;flex-shrink:0}
 .claim-design .claim-footer-previous{padding:10px 16px;border:1px solid #d1d6db;color:#4e5968}
 .claim-design .claim-footer-previous:hover:not(:disabled){background:#f4f6f8}
+.claim-design .claim-footer-draft{padding:10px 14px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e}
+.claim-design .claim-footer-draft:hover:not(:disabled){background:#fef3c7}
+.claim-design .claim-footer-trailing{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .claim-design .claim-footer-next{padding:12px 24px;color:#fff;font-size:14px;font-weight:900}
-@media(max-width:639px){.claim-design .claim-footer-status{display:none}.claim-design .claim-footer-next{font-size:12px;padding:12px;flex:1;min-width:0}.claim-design .claim-footer-previous{padding:10px}.claim-design .claim-footer-leading{flex-shrink:0}.claim-design .claim-footer-actions{gap:8px}}
+@media(max-width:639px){.claim-design .claim-footer-status{display:none}.claim-design .claim-footer-trailing{flex:1;min-width:0;justify-content:flex-end}.claim-design .claim-footer-draft{padding:10px 11px;font-size:11.5px}.claim-design .claim-footer-next{font-size:12px;padding:12px;flex:1;min-width:0}.claim-design .claim-footer-previous{padding:10px}.claim-design .claim-footer-leading{flex-shrink:0}.claim-design .claim-footer-actions{gap:6px}}
 @media(max-width:899.95px){.claim-design .claim-sticky-footer{bottom:calc(68px + env(safe-area-inset-bottom, 0px))!important;z-index:1050;padding:10px 12px}.claim-design .claim-create{padding-bottom:16px}}
