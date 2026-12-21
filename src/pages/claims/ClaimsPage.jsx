@@ -39,6 +39,7 @@ import {
   claimCustomerKey,
   shouldPromptClaimCustomerRegister,
 } from "./claim-customer-register-utils";
+import { checkRegisteredCrmCustomer } from "@/services/crm-customer-lookup";
 import {
   PetAttachmentExtras,
   PetStep2Fields,
@@ -215,6 +216,7 @@ export default function ClaimsPage() {
   const [loadedInsuredName, setLoadedInsuredName] = useState("");
   const [handledCustomerKey, setHandledCustomerKey] = useState("");
   const [customerRegisterModal, setCustomerRegisterModal] = useState(null);
+  const [checkingCustomer, setCheckingCustomer] = useState(false);
   const [registeredCustomerNotice, setRegisteredCustomerNotice] = useState("");
   const [limitDialogOpen, setLimitDialogOpen] = useState(false);
   const [docsDialogOpen, setDocsDialogOpen] = useState(false);
@@ -657,7 +659,8 @@ export default function ClaimsPage() {
       </Stack>
     );
   }
-  function next() {
+  async function next() {
+    if (busy || checkingCustomer) return;
     setError("");
     if (step === 0 && !selected.length) {
       setError("보험사를 한 곳 이상 선택해 주세요.");
@@ -673,10 +676,32 @@ export default function ClaimsPage() {
         handledCustomerKey,
       })
     ) {
-      setCustomerRegisterModal("confirm");
+      setCheckingCustomer(true);
+      let lookup;
+      try {
+        lookup = await checkRegisteredCrmCustomer({
+          name: payload.insured_name,
+          phone: payload.insured_phone,
+          rrn: payload.insured_id,
+        });
+      } finally {
+        setCheckingCustomer(false);
+      }
+      if (lookup.status === "registered") {
+        setHandledCustomerKey(
+          claimCustomerKey(payload.insured_name, payload.insured_phone),
+        );
+        setStep((previous) => previous + 1);
+        return;
+      }
+      if (lookup.status === "not_found") {
+        setCustomerRegisterModal("confirm");
+        return;
+      }
+      setStep((previous) => previous + 1);
       return;
     }
-    setStep(step + 1);
+    setStep((previous) => previous + 1);
   }
   function validate(stage) {
     const errors = claimInputErrors(
@@ -2063,7 +2088,7 @@ export default function ClaimsPage() {
               <button
                 type="button"
                 className="claim-footer-previous"
-                data-disabled-reason={busy ? '청구 내용을 처리하고 있습니다.' : '이미 첫 단계입니다.'} disabled={step === 0 || busy}
+                data-disabled-reason={busy || checkingCustomer ? '청구 내용을 처리하고 있습니다.' : '이미 첫 단계입니다.'} disabled={step === 0 || busy || checkingCustomer}
                 onClick={previousStep}
               >
                 <Icon name="arrow-left" />
@@ -2092,7 +2117,7 @@ export default function ClaimsPage() {
             <button
               type="button"
               className="claim-footer-next ns-hero-cta"
-              data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading}
+              data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={busy || loading || checkingCustomer}
               onClick={step === 2 ? generate : next}
             >
               <span>
@@ -2101,7 +2126,9 @@ export default function ClaimsPage() {
                     ? `다음 · 보호자·반려동물 정보 (${selected.length}곳 선택됨)`
                     : `다음 · 인적사항·서명 입력 (${selected.length}곳 선택됨)`
                   : step === 1
-                    ? "다음 · 사고·계좌·첨부 입력"
+                    ? checkingCustomer
+                      ? "고객 등록 여부 확인 중..."
+                      : "다음 · 사고·계좌·첨부 입력"
                     : isPet
                       ? "펫보험 청구서 PDF 생성 및 확인"
                       : `청구서 PDF 생성 및 확인 (${selected.length}곳)`}

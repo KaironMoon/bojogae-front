@@ -83,10 +83,17 @@ import {
   requestOpenInsurerOtpDialog,
 } from "@/services/insurer-automation-service";
 import { crmError, crmGet } from "@/services/crm-service";
+import { checkRegisteredCrmCustomer } from "@/services/crm-customer-lookup";
+import {
+  isLoadedInsurerCrmCustomerMatch,
+  shouldCheckInsurerCrmCustomer,
+} from "@/services/crm-customer-lookup-utils";
+import { claimCustomerKey } from "@/pages/claims/claim-customer-register-utils";
 import { getInsurers } from "@/services/insurer-service";
 import { getPointBalance } from "@/services/proposal-service";
 import { enableBrowserPush, getBrowserPushState } from "@/services/web-push-service";
 import ActiveOtpBanner from "./ActiveOtpBanner";
+import InsurerCrmQuickRegisterDialog from "./InsurerCrmQuickRegisterDialog";
 import InsurerLogoBadge from "./InsurerLogoBadge";
 import MultiInsurerOccupationSelector from "./MultiInsurerOccupationSelector";
 
@@ -565,6 +572,9 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
   const [addressSearchOpen, setAddressSearchOpen] = useState(false);
   const [loadedCrmCustomer, setLoadedCrmCustomer] = useState(null);
+  const [checkingCrmCustomer, setCheckingCrmCustomer] = useState(false);
+  const [crmRegisterModal, setCrmRegisterModal] = useState(null);
+  const [handledCrmCustomerKey, setHandledCrmCustomerKey] = useState("");
   const [prefillingCrmCustomer, setPrefillingCrmCustomer] = useState(false);
   const prefilledCustomerIdRef = useRef("");
   const applyCrmCustomerRef = useRef(null);
@@ -1085,6 +1095,8 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       return next;
     });
     setLoadedCrmCustomer(detail);
+    setHandledCrmCustomerKey("");
+    setCrmRegisterModal(null);
     setCustomerPickerOpen(false);
     if (fromPicker) {
       prefilledCustomerIdRef.current = String(detail?.id || "");
@@ -1222,8 +1234,92 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
   const handleNextApplyStep = () => goToApplyStep(Math.min(3, applyStep + 1));
   const handlePrevApplyStep = () => goToApplyStep(Math.max(0, applyStep - 1));
 
+  const resolveSelectedOccupationName = () => {
+    for (const code of selectedInsurers) {
+      const jobName = String(jobMappingsByInsurer[code]?.insurer_job_name || "").trim();
+      if (jobName) return jobName;
+    }
+    return String(crmOccupationHint || sharedOccupationQuery || "").trim();
+  };
+
+  const executeCreateJobs = async (crmCustomerId, registeredCustomerName = "") => {
+    const rrnDigits = customerForm.rrn.replace(/[-\s]/g, "");
+    setBusy(true);
+    const succeeded = [];
+    const failed = [];
+    try {
+      for (const code of selectedInsurers) {
+        const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
+        const insName = insurers.find((i) => i.code === code)?.name || code;
+        try {
+          await insurerAutomationApi.createJob({
+            insurer_code: code,
+            customer: {
+              name: customerForm.name.trim(),
+              rrn: rrnDigits,
+              phone: normalizeKoreanPhoneDigits(customerForm.phone),
+              postal_code: (customerForm.postal_code || "").trim(),
+              address_base: customerForm.address_base.trim(),
+              address_detail: customerForm.address_detail.trim(),
+              vehicle_type: customerForm.vehicle_type,
+              job_preset: mapping.job_preset || null,
+              insurer_job_code: String(mapping.insurer_job_code || "").trim() || null,
+              insurer_job_name: String(mapping.insurer_job_name || "").trim() || null,
+              insurer_job_search_keyword:
+                String(mapping.insurer_job_search_keyword || "").trim() || null,
+              guardian_name: customerIsMinor ? (customerForm.guardian_name || "").trim() : "",
+              guardian_relationship: customerIsMinor
+                ? (customerForm.guardian_relationship || "친권자").trim()
+                : "",
+            },
+            signature_data_url: signatureDataUrl || null,
+            require_fax_consent: requireFaxConsent,
+            download_coverage_analysis:
+              code === "KB_INSURE" ? downloadKbCoverageAnalysis : false,
+            crm_customer_id: crmCustomerId || null,
+          });
+          succeeded.push(insName);
+        } catch (err) {
+          failed.push(`${insName}: ${extractAutomationError(err)}`);
+        }
+      }
+
+      if (succeeded.length > 0) {
+        notifyInsurerJobsChanged();
+        if (failed.length > 0) {
+          const prefix = registeredCustomerName
+            ? `'${registeredCustomerName}' 고객을 보조개 내 고객으로 등록했습니다. `
+            : "";
+          notify(
+            "warning",
+            `${prefix}${succeeded.length}건 신청 완료, ${failed.length}건 실패 (${failed.join(" / ")})`
+          );
+        } else {
+          const prefix = registeredCustomerName
+            ? `'${registeredCustomerName}' 고객을 보조개 내 고객으로 등록하고 `
+            : "";
+          notify(
+            "success",
+            `${prefix}${succeeded.length}개 보험사 고객등록 자동화가 신청되었습니다. 인증번호 발송 및 팩스 반영이 확인되면 어느 화면에서든 팝업으로 알려드리니 다른 업무를 보셔도 됩니다.`
+          );
+        }
+        setApplyStep(0);
+        navigate("/insurer-registration/history");
+        if (typeof window !== "undefined") {
+          window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+        }
+        await loadAll({ silent: true });
+      } else if (failed.length > 0) {
+        notify("error", failed.join(" / "));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleCreateJob = async (e) => {
     e.preventDefault();
+    if (busy || checkingCrmCustomer) return;
     if (isMobile && applyStep === 2) {
       return;
     }
@@ -1301,71 +1397,44 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       }
     }
 
-    setBusy(true);
-    const succeeded = [];
-    const failed = [];
-    try {
-      for (const code of selectedInsurers) {
-        const mapping = jobMappingsByInsurer[code] || getDefaultOccupation(code);
-        const insName = insurers.find((i) => i.code === code)?.name || code;
-        try {
-          await insurerAutomationApi.createJob({
-            insurer_code: code,
-            customer: {
-              name: customerForm.name.trim(),
-              rrn: rrnDigits,
-              phone: normalizeKoreanPhoneDigits(customerForm.phone),
-              postal_code: (customerForm.postal_code || "").trim(),
-              address_base: customerForm.address_base.trim(),
-              address_detail: customerForm.address_detail.trim(),
-              vehicle_type: customerForm.vehicle_type,
-              job_preset: mapping.job_preset || null,
-              insurer_job_code: String(mapping.insurer_job_code || "").trim() || null,
-              insurer_job_name: String(mapping.insurer_job_name || "").trim() || null,
-              insurer_job_search_keyword:
-                String(mapping.insurer_job_search_keyword || "").trim() || null,
-              guardian_name: customerIsMinor ? (customerForm.guardian_name || "").trim() : "",
-              guardian_relationship: customerIsMinor
-                ? (customerForm.guardian_relationship || "친권자").trim()
-                : "",
-            },
-            signature_data_url: signatureDataUrl || null,
-            require_fax_consent: requireFaxConsent,
-            download_coverage_analysis:
-              code === "KB_INSURE" ? downloadKbCoverageAnalysis : false,
-            crm_customer_id: loadedCrmCustomer?.id || null,
-          });
-          succeeded.push(insName);
-        } catch (err) {
-          failed.push(`${insName}: ${extractAutomationError(err)}`);
-        }
-      }
+    const matchedLoadedId = isLoadedInsurerCrmCustomerMatch(customerForm, loadedCrmCustomer)
+      ? loadedCrmCustomer.id
+      : null;
 
-      if (succeeded.length > 0) {
-        notifyInsurerJobsChanged();
-        if (failed.length > 0) {
-          notify(
-            "warning",
-            `${succeeded.length}건 신청 완료, ${failed.length}건 실패 (${failed.join(" / ")})`
-          );
-        } else {
-          notify(
-            "success",
-            `${succeeded.length}개 보험사 고객등록 자동화가 신청되었습니다. 인증번호 발송 및 팩스 반영이 확인되면 어느 화면에서든 팝업으로 알려드리니 다른 업무를 보셔도 됩니다.`
-          );
-        }
-        setApplyStep(0);
-        navigate("/insurer-registration/history");
-        if (typeof window !== "undefined") {
-          window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-        }
-        await loadAll({ silent: true });
-      } else if (failed.length > 0) {
-        notify("error", failed.join(" / "));
+    if (
+      shouldCheckInsurerCrmCustomer({
+        customerForm,
+        loadedCrmCustomer,
+        handledCustomerKey: handledCrmCustomerKey,
+      })
+    ) {
+      setCheckingCrmCustomer(true);
+      let lookup;
+      try {
+        lookup = await checkRegisteredCrmCustomer({
+          name: customerForm.name,
+          phone: customerForm.phone,
+          rrn: customerForm.rrn,
+        });
+      } finally {
+        setCheckingCrmCustomer(false);
       }
-    } finally {
-      setBusy(false);
+      if (lookup.status === "registered") {
+        setHandledCrmCustomerKey(
+          claimCustomerKey(customerForm.name, customerForm.phone)
+        );
+        await executeCreateJobs(lookup.customer?.id || null);
+        return;
+      }
+      if (lookup.status === "not_found") {
+        setCrmRegisterModal("confirm");
+        return;
+      }
+      await executeCreateJobs(null);
+      return;
     }
+
+    await executeCreateJobs(matchedLoadedId);
   };
 
   async function handleSaveAgentSignature() {
@@ -3038,16 +3107,18 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         variant="contained"
                         size="large"
                         type="submit"
-                        aria-busy={Boolean(busy)} data-disabled-reason="보유 꼬막이 부족합니다."
-                        disabled={busy || insufficientPoints}
+                        aria-busy={Boolean(busy || checkingCrmCustomer)} data-disabled-reason="보유 꼬막이 부족합니다."
+                        disabled={busy || checkingCrmCustomer || insufficientPoints}
                         startIcon={<SmartToyOutlinedIcon />}
                         sx={{ px: 4, fontWeight: 800 }}
                       >
-                        {busy
-                          ? "신청 처리 중..."
-                          : isBetaFree
-                            ? "고객등록 자동화 신청 (베타 무료)"
-                            : `고객등록 자동화 신청 (${totalRegistrationCost}꼬막)`}
+                        {checkingCrmCustomer
+                          ? "고객 등록 여부 확인 중..."
+                          : busy
+                            ? "신청 처리 중..."
+                            : isBetaFree
+                              ? "고객등록 자동화 신청 (베타 무료)"
+                              : `고객등록 자동화 신청 (${totalRegistrationCost}꼬막)`}
                       </Button>
                     </Stack>
                   )}
@@ -3103,16 +3174,18 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                           type="submit"
                           variant="contained"
                           size="large"
-                          aria-busy={Boolean(busy)} data-disabled-reason="보유 꼬막이 부족합니다."
-                          disabled={busy || insufficientPoints}
+                          aria-busy={Boolean(busy || checkingCrmCustomer)} data-disabled-reason="보유 꼬막이 부족합니다."
+                          disabled={busy || checkingCrmCustomer || insufficientPoints}
                           startIcon={<SmartToyOutlinedIcon />}
                           sx={{ flex: 1, fontWeight: 800 }}
                         >
-                          {busy
-                            ? "신청 처리 중..."
-                            : isBetaFree
-                              ? "고객등록 신청 (베타 무료)"
-                              : `고객등록 신청 (${totalRegistrationCost}꼬막)`}
+                          {checkingCrmCustomer
+                            ? "고객 등록 여부 확인 중..."
+                            : busy
+                              ? "신청 처리 중..."
+                              : isBetaFree
+                                ? "고객등록 신청 (베타 무료)"
+                                : `고객등록 신청 (${totalRegistrationCost}꼬막)`}
                         </Button>
                       )}
                     </Stack>
@@ -4626,6 +4699,34 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         </DialogContent>
         <DialogActions><Button onClick={() => setFaxReceipt(null)}>닫기</Button></DialogActions>
       </Dialog>
+      {crmRegisterModal && (
+        <InsurerCrmQuickRegisterDialog
+          open={Boolean(crmRegisterModal)}
+          mode={crmRegisterModal || "confirm"}
+          customerForm={customerForm}
+          occupation={resolveSelectedOccupationName()}
+          onClose={() => setCrmRegisterModal(null)}
+          onSelectRegister={() => setCrmRegisterModal("form")}
+          onSkipAndProceed={async () => {
+            setHandledCrmCustomerKey(
+              claimCustomerKey(customerForm.name, customerForm.phone)
+            );
+            setCrmRegisterModal(null);
+            await executeCreateJobs(null);
+          }}
+          onRegisteredAndProceed={async (created, savedDraft) => {
+            const finalName = String(
+              created?.name || savedDraft?.name || customerForm.name || ""
+            ).trim();
+            setLoadedCrmCustomer(created || null);
+            setHandledCrmCustomerKey(
+              claimCustomerKey(customerForm.name, customerForm.phone)
+            );
+            setCrmRegisterModal(null);
+            await executeCreateJobs(created?.id || null, finalName);
+          }}
+        />
+      )}
       <Snackbar
         open={toast.open}
         autoHideDuration={4500}

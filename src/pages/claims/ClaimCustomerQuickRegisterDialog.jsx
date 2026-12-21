@@ -174,8 +174,9 @@ export default function ClaimCustomerQuickRegisterDialog({
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 0.5 }}>
             <Typography variant="body2" color="text.secondary">
-              고객 불러오기 대신 직접 입력한 고객 정보입니다. 내 고객으로
-              등록해 두면 다음 청구나 계약 관리에서 바로 불러올 수 있습니다.
+              아직 보조개에 등록되지 않은 고객입니다. 내 고객으로 등록해 두면
+              다음 보험금 청구·보험사 고객등록·계약 관리에서 다시 입력하지 않고
+              바로 불러올 수 있습니다.
             </Typography>
             <div className="p-3.5 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs">
