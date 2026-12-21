@@ -105,9 +105,11 @@ export default function CrmGoogleCalendarPage() {
   const [bottomTab, setBottomTab] = useState("links");
   const [linkingTaskId, setLinkingTaskId] = useState(null);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  const loadAll = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
     try {
       const [st, custRes] = await Promise.all([
         getGoogleCalendarStatus(),
@@ -130,9 +132,13 @@ export default function CrmGoogleCalendarPage() {
         setLogs([]);
       }
     } catch (e) {
-      setError(googleCalendarError(e));
+      if (!silent) {
+        setError(googleCalendarError(e));
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -275,7 +281,7 @@ export default function CrmGoogleCalendarPage() {
               )}
             </Stack>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              달력에서 일정을 클릭해 바로 등록·수정·삭제하고, 구글 캘린더와 양방향으로 동기화합니다.
+              달력에서 일정을 클릭해 등록·수정·삭제하거나 드래그해서 이동할 수 있으며, 구글 캘린더와 자동으로 양방향 동기화됩니다.
             </Typography>
           </div>
         </div>
@@ -387,13 +393,14 @@ export default function CrmGoogleCalendarPage() {
               <CrmCalendarBoard
                 customers={customers}
                 calendarStatus={status}
+                calendarLinks={links}
                 calendarConnected={Boolean(status?.connected)}
                 autoSyncEnabled={Boolean(status?.auto_sync_enabled)}
                 defaultDuration={status?.default_event_duration_minutes || 60}
                 refreshTrigger={calendarRevision}
                 onMutated={() => {
                   if (status?.connected) {
-                    loadAll();
+                    loadAll({ silent: true });
                   }
                 }}
               />

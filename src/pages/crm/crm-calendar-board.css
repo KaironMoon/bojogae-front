@@ -8,6 +8,13 @@
   flex-direction: column;
   min-height: calc(100vh - 205px);
 }
+.gcal-board-shell.is-dragging {
+  user-select: none;
+  cursor: grabbing;
+}
+.gcal-board-shell.is-dragging * {
+  cursor: grabbing !important;
+}
 
 .gcal-board-toolbar {
   display: flex;
@@ -208,6 +215,13 @@
   color: #ffffff;
   font-weight: 800;
 }
+.gcal-mini-day.is-drop-target {
+  background: #e8f0fe;
+  color: #1967d2;
+  outline: 2px dashed #1a73e8;
+  outline-offset: -1px;
+  font-weight: 800;
+}
 .gcal-mini-dot {
   position: absolute;
   bottom: 2px;
@@ -316,6 +330,11 @@
 .gcal-month-cell.is-outside {
   background: #fafafa;
 }
+.gcal-month-cell.is-drop-target {
+  background: #e8f0fe;
+  outline: 2px dashed #1a73e8;
+  outline-offset: -2px;
+}
 
 .gcal-month-day-head {
   display: flex;
@@ -354,10 +373,22 @@
   font-size: 11.5px;
   font-weight: 700;
   text-align: left;
-  cursor: pointer;
+  cursor: grab;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  touch-action: manipulation;
+  user-select: none;
+}
+.gcal-event-pill.is-dragging {
+  opacity: 0.35;
+  outline: 1.5px dashed var(--ev-color, #1a73e8);
+  outline-offset: -1px;
+}
+.gcal-event-pill.is-moving {
+  opacity: 0.7;
+  cursor: progress;
+  pointer-events: none;
 }
 .gcal-event-pill.is-allday {
   color: #ffffff;
@@ -479,6 +510,11 @@
 .gcal-allday-cell:last-child {
   border-right: none;
 }
+.gcal-allday-cell.is-drop-target {
+  background: #e8f0fe;
+  outline: 2px dashed #1a73e8;
+  outline-offset: -2px;
+}
 
 .gcal-timegrid-scroll {
   overflow-y: auto;
@@ -509,6 +545,9 @@
 .gcal-day-col:last-child {
   border-right: none;
 }
+.gcal-day-col.is-drop-target {
+  background: rgba(232, 240, 254, 0.45);
+}
 .gcal-hour-slot {
   height: 48px;
   border-bottom: 1px solid #f1f3f4;
@@ -527,14 +566,85 @@
   background: var(--ev-color, #1a73e8);
   font-size: 11.5px;
   overflow: hidden;
-  cursor: pointer;
+  cursor: grab;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.35);
   z-index: 2;
+  touch-action: manipulation;
+  user-select: none;
+}
+.gcal-timed-block.is-dragging {
+  opacity: 0.35;
+  outline: 2px dashed rgba(255, 255, 255, 0.85);
+  outline-offset: -2px;
+}
+.gcal-timed-block.is-moving {
+  opacity: 0.7;
+  cursor: progress;
+  pointer-events: none;
 }
 .gcal-timed-block.is-done {
   opacity: 0.65;
   text-decoration: line-through;
+}
+.gcal-drag-ghost {
+  position: absolute;
+  left: 3px;
+  right: 4px;
+  border-radius: 6px;
+  padding: 3px 6px;
+  border: 2px dashed var(--ev-color, #1a73e8);
+  background: rgba(232, 240, 254, 0.9);
+  background: color-mix(in srgb, var(--ev-color, #1a73e8) 18%, rgba(255, 255, 255, 0.92));
+  color: #174ea6;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(26, 115, 232, 0.2);
+}
+.gcal-drag-ghost-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gcal-drag-ghost-time {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+.gcal-drag-floating {
+  position: fixed;
+  z-index: 1500;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 224px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1.5px solid var(--ev-color, #1a73e8);
+  box-shadow: 0 8px 24px rgba(32, 33, 36, 0.22);
+}
+.gcal-drag-floating-body {
+  min-width: 0;
+}
+.gcal-drag-floating-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #202124;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gcal-drag-floating-dest {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1967d2;
+  white-space: nowrap;
 }
 .gcal-now-line {
   position: absolute;

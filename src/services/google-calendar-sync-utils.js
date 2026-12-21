@@ -20,6 +20,7 @@ export async function syncTaskWithGoogleCalendar({
   taskId,
   action = "UPSERT",
   status = null,
+  previousSyncedAt = null,
   getStatus,
   getLinks,
   executeSync,
@@ -52,13 +53,15 @@ export async function syncTaskWithGoogleCalendar({
       await sleep(delay);
       const linksRes = await getLinks().catch(() => null);
       if (Array.isArray(linksRes?.items)) {
-        const isLinked = linksRes.items.some(
+        const matchedLink = linksRes.items.find(
           (item) => Number(item.task_id) === numericTaskId,
         );
-        if (
-          (action === "UPSERT" && isLinked) ||
-          (action === "DELETE" && !isLinked)
-        ) {
+        const isLinked = Boolean(matchedLink);
+        const isFreshUpsert =
+          action === "UPSERT" &&
+          isLinked &&
+          (!previousSyncedAt || matchedLink.last_synced_at !== previousSyncedAt);
+        if (isFreshUpsert || (action === "DELETE" && !isLinked)) {
           return {
             state: "synced",
             mode: "auto",

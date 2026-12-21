@@ -79,11 +79,13 @@ export async function syncAppointmentTaskWithGoogle({
   taskId,
   action = "UPSERT",
   status = null,
+  previousSyncedAt = null,
 }) {
   return syncTaskWithGoogleCalendar({
     taskId,
     action,
     status,
+    previousSyncedAt,
     getStatus: getGoogleCalendarStatus,
     getLinks: getGoogleCalendarLinks,
     executeSync: executeGoogleCalendarSync,

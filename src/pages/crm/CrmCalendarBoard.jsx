@@ -8,6 +8,7 @@ import {
   Dialog,
   DialogContent,
   IconButton,
+  Snackbar,
   Stack,
   Typography,
   useMediaQuery,
@@ -27,14 +28,23 @@ import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import NotesRoundedIcon from "@mui/icons-material/NotesRounded";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
-import { crmError, crmGet, crmPost } from "@/services/crm-service";
+import { crmError, crmGet, crmPost, crmPut } from "@/services/crm-service";
 import { syncAppointmentTaskWithGoogle } from "@/services/google-calendar-service";
 import { Directions } from "./CrmShared";
 import CrmCalendarEventDialog, {
   CALENDAR_KINDS,
   CALENDAR_KIND_MAP,
 } from "./CrmCalendarEventDialog";
-import { hasNavigableLocation, localDateTime } from "./crm-utils";
+import {
+  buildMovedTaskSchedule,
+  buildTaskMovePayload,
+  extractTaskStartTime,
+  formatCalendarMoveMessage,
+  formatMoveDestinationLabel,
+  minutesToHhmm,
+  snapMinutesFromOffset,
+} from "./crm-calendar-drag-utils";
+import { hasNavigableLocation } from "./crm-utils";
 import "./crm-calendar-board.css";
 
 const DOW_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -96,8 +106,7 @@ function eventColor(task) {
 }
 
 function eventStartTime(task) {
-  if (!task?.due_at) return "";
-  return localDateTime(task.due_at).slice(11, 16);
+  return extractTaskStartTime(task);
 }
 
 function formatTimeRange(task, defaultDuration = 60) {
@@ -109,9 +118,32 @@ function formatTimeRange(task, defaultDuration = 60) {
   return `${start} – ${pad2(Math.floor(endTotal / 60))}:${pad2(endTotal % 60)}`;
 }
 
+function computeDropTarget(clientX, clientY, grabOffsetY) {
+  if (typeof document === "undefined" || !document.elementsFromPoint) return null;
+  const elements = document.elementsFromPoint(clientX, clientY);
+  for (const el of elements) {
+    const dropEl = el?.closest?.("[data-drop-kind][data-drop-date]");
+    if (!dropEl) continue;
+    const kind = dropEl.getAttribute("data-drop-kind");
+    const dateIso = dropEl.getAttribute("data-drop-date");
+    if (!kind || !dateIso) continue;
+    if (kind === "timegrid") {
+      const rect = dropEl.getBoundingClientRect();
+      const startMinutes = snapMinutesFromOffset(
+        clientY - rect.top - grabOffsetY,
+        HOUR_HEIGHT,
+      );
+      return { kind, dateIso, startMinutes };
+    }
+    return { kind, dateIso };
+  }
+  return null;
+}
+
 export default function CrmCalendarBoard({
   customers = [],
   calendarStatus = null,
+  calendarLinks = [],
   calendarConnected = false,
   autoSyncEnabled = false,
   defaultDuration = 60,
@@ -150,7 +182,374 @@ export default function CrmCalendarBoard({
   const [overflowDay, setOverflowDay] = useState(null);
   const [detailBusy, setDetailBusy] = useState(false);
 
+  const [dragState, setDragState] = useState(null);
+  const [movingTaskIds, setMovingTaskIds] = useState(() => new Set());
+  const [moveFeedback, setMoveFeedback] = useState(null);
+
   const timeScrollRef = useRef(null);
+  const pendingDragRef = useRef(null);
+  const dragStateRef = useRef(null);
+  const suppressClickUntilRef = useRef(0);
+  const autoScrollRafRef = useRef(null);
+  const touchTimerRef = useRef(null);
+  const touchPreventRef = useRef(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const movingTaskIdsRef = useRef(movingTaskIds);
+  const handleMoveTaskRef = useRef(null);
+
+  useEffect(() => {
+    movingTaskIdsRef.current = movingTaskIds;
+  }, [movingTaskIds]);
+
+  const isClickSuppressed = useCallback(
+    () => performance.now() < suppressClickUntilRef.current,
+    [],
+  );
+
+  const handleMoveTask = useCallback(
+    async (task, target) => {
+      if (!task?.id || !target?.dateIso) return;
+      if (movingTaskIdsRef.current.has(task.id)) return;
+
+      const moved = buildMovedTaskSchedule(task, target, defaultDuration);
+      if (!moved.changed) return;
+
+      const prevTask = tasks.find((t) => t.id === task.id) || task;
+      const safeTitle = String(task.title || "일정").trim() || "일정";
+      const destLabel = formatMoveDestinationLabel(moved, defaultDuration);
+      const optimisticPatch = {
+        due_date: moved.due_date,
+        due_at: moved.due_at,
+        duration_minutes: moved.duration_minutes,
+      };
+
+      setTasks((prev) =>
+        prev.map((t) => (t.id === task.id ? { ...t, ...optimisticPatch } : t)),
+      );
+      setDetailTask((prev) =>
+        prev && prev.id === task.id ? { ...prev, ...optimisticPatch } : prev,
+      );
+      setMovingTaskIds((prev) => {
+        const next = new Set(prev);
+        next.add(task.id);
+        return next;
+      });
+      setError("");
+      setMoveFeedback({
+        open: true,
+        severity: "info",
+        message: `‘${safeTitle}’ 일정을 ${destLabel}(으)로 이동하는 중…`,
+      });
+
+      try {
+        const saved = await crmPut(
+          `/tasks/${task.id}`,
+          buildTaskMovePayload(prevTask, moved),
+        );
+        setTasks((prev) =>
+          prev.map((t) => (t.id === task.id ? { ...t, ...saved } : t)),
+        );
+        setDetailTask((prev) =>
+          prev && prev.id === task.id ? { ...prev, ...saved } : prev,
+        );
+
+        if (effectiveCalendarStatus?.connected && saved?.id) {
+          const previousSyncedAt =
+            calendarLinks.find(
+              (item) => Number(item.task_id) === Number(saved.id),
+            )?.last_synced_at || null;
+          setMoveFeedback({
+            open: true,
+            severity: "info",
+            message: `‘${safeTitle}’ 일정을 이동했습니다. 구글 캘린더에 자동 동기화 중…`,
+          });
+          const syncResult = await syncAppointmentTaskWithGoogle({
+            taskId: saved.id,
+            action: saved.status === "CANCELLED" ? "DELETE" : "UPSERT",
+            status: effectiveCalendarStatus,
+            previousSyncedAt,
+          });
+          if (syncResult?.state === "synced") {
+            const linked = saved.status !== "CANCELLED";
+            setTasks((prev) =>
+              prev.map((t) =>
+                t.id === task.id ? { ...t, google_calendar_linked: linked } : t,
+              ),
+            );
+            setDetailTask((prev) =>
+              prev && prev.id === task.id
+                ? { ...prev, google_calendar_linked: linked }
+                : prev,
+            );
+          }
+          setMoveFeedback({
+            open: true,
+            severity: syncResult?.state === "failed" ? "warning" : "success",
+            message: formatCalendarMoveMessage({
+              title: saved.title || safeTitle,
+              movedSchedule: moved,
+              defaultDuration,
+              syncResult,
+            }),
+          });
+          onMutated?.();
+        } else {
+          setMoveFeedback({
+            open: true,
+            severity: "success",
+            message: formatCalendarMoveMessage({
+              title: saved?.title || safeTitle,
+              movedSchedule: moved,
+              defaultDuration,
+              syncResult: null,
+            }),
+          });
+          onMutated?.();
+        }
+        setLocalRev((r) => r + 1);
+      } catch (err) {
+        setTasks((prev) =>
+          prev.map((t) => (t.id === task.id ? prevTask : t)),
+        );
+        setDetailTask((prev) =>
+          prev && prev.id === task.id ? prevTask : prev,
+        );
+        setMoveFeedback(null);
+        setError(crmError(err));
+        if (err?.response?.data?.detail === "crm_version_conflict") {
+          setLocalRev((r) => r + 1);
+        }
+      } finally {
+        setMovingTaskIds((prev) => {
+          const next = new Set(prev);
+          next.delete(task.id);
+          return next;
+        });
+      }
+    },
+    [calendarLinks, defaultDuration, effectiveCalendarStatus, onMutated, tasks],
+  );
+
+  useEffect(() => {
+    handleMoveTaskRef.current = handleMoveTask;
+  }, [handleMoveTask]);
+
+  const clearTouchTimer = useCallback(() => {
+    if (touchTimerRef.current != null) {
+      window.clearTimeout(touchTimerRef.current);
+      touchTimerRef.current = null;
+    }
+  }, []);
+
+  const stopAutoScroll = useCallback(() => {
+    if (autoScrollRafRef.current != null) {
+      window.cancelAnimationFrame(autoScrollRafRef.current);
+      autoScrollRafRef.current = null;
+    }
+  }, []);
+
+  const detachTouchPrevent = useCallback(() => {
+    if (touchPreventRef.current) {
+      window.removeEventListener("touchmove", touchPreventRef.current);
+      touchPreventRef.current = null;
+    }
+  }, []);
+
+  const cancelDrag = useCallback(() => {
+    clearTouchTimer();
+    stopAutoScroll();
+    detachTouchPrevent();
+    pendingDragRef.current = null;
+    dragStateRef.current = null;
+    setDragState(null);
+  }, [clearTouchTimer, detachTouchPrevent, stopAutoScroll]);
+
+  const updateDragAt = useCallback((clientX, clientY) => {
+    const current = dragStateRef.current;
+    if (!current) return;
+    const target = computeDropTarget(clientX, clientY, current.grabOffsetY);
+    const next = {
+      ...current,
+      pointerX: clientX,
+      pointerY: clientY,
+      target,
+    };
+    dragStateRef.current = next;
+    setDragState(next);
+  }, []);
+
+  const ensureAutoScroll = useCallback(() => {
+    if (autoScrollRafRef.current != null) return;
+    const tick = () => {
+      autoScrollRafRef.current = null;
+      const current = dragStateRef.current;
+      const scroller = timeScrollRef.current;
+      if (!current || !scroller) return;
+      const rect = scroller.getBoundingClientRect();
+      const edge = 48;
+      const py = pointerRef.current.y;
+      let delta = 0;
+      if (py < rect.top + edge) {
+        const ratio = Math.min(1, (rect.top + edge - py) / edge);
+        delta = -Math.ceil(4 + ratio * 10);
+      } else if (py > rect.bottom - edge) {
+        const ratio = Math.min(1, (py - (rect.bottom - edge)) / edge);
+        delta = Math.ceil(4 + ratio * 10);
+      }
+      if (delta !== 0) {
+        const before = scroller.scrollTop;
+        scroller.scrollTop = before + delta;
+        if (scroller.scrollTop !== before) {
+          updateDragAt(pointerRef.current.x, pointerRef.current.y);
+        }
+        autoScrollRafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+    autoScrollRafRef.current = window.requestAnimationFrame(tick);
+  }, [updateDragAt]);
+
+  const activateDrag = useCallback((pending, clientX, clientY) => {
+    clearTouchTimer();
+    if (pending.pointerType === "touch" && !touchPreventRef.current) {
+      const preventTouch = (ev) => {
+        ev.preventDefault();
+      };
+      touchPreventRef.current = preventTouch;
+      window.addEventListener("touchmove", preventTouch, { passive: false });
+    }
+    pendingDragRef.current = null;
+    pointerRef.current = { x: clientX, y: clientY };
+    const target = computeDropTarget(clientX, clientY, pending.grabOffsetY);
+    const next = {
+      pointerId: pending.pointerId,
+      task: pending.task,
+      originKind: pending.originKind,
+      pointerX: clientX,
+      pointerY: clientY,
+      grabOffsetY: pending.grabOffsetY,
+      target,
+    };
+    dragStateRef.current = next;
+    setDragState(next);
+  }, [clearTouchTimer]);
+
+  const startEventPointerDown = useCallback(
+    (e, ev, originKind) => {
+      if (e.button !== 0) return;
+      if (movingTaskIdsRef.current.has(ev.id)) return;
+      e.stopPropagation();
+
+      let grabOffsetY = 0;
+      if (originKind === "timegrid") {
+        const rect = e.currentTarget.getBoundingClientRect();
+        grabOffsetY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+      }
+
+      const pending = {
+        pointerId: e.pointerId,
+        pointerType: e.pointerType || "mouse",
+        task: ev,
+        originKind,
+        startX: e.clientX,
+        startY: e.clientY,
+        grabOffsetY,
+      };
+      pendingDragRef.current = pending;
+      pointerRef.current = { x: e.clientX, y: e.clientY };
+
+      if (pending.pointerType === "touch") {
+        clearTouchTimer();
+        touchTimerRef.current = window.setTimeout(() => {
+          if (
+            pendingDragRef.current &&
+            pendingDragRef.current.pointerId === pending.pointerId
+          ) {
+            activateDrag(pending, pointerRef.current.x, pointerRef.current.y);
+          }
+        }, 250);
+      }
+    },
+    [activateDrag, clearTouchTimer],
+  );
+
+  useEffect(() => {
+    const onPointerMove = (e) => {
+      const active = dragStateRef.current;
+      const pending = pendingDragRef.current;
+      if (active) {
+        if (active.pointerId !== e.pointerId) return;
+        pointerRef.current = { x: e.clientX, y: e.clientY };
+        updateDragAt(e.clientX, e.clientY);
+        ensureAutoScroll();
+        return;
+      }
+      if (!pending || pending.pointerId !== e.pointerId) return;
+      pointerRef.current = { x: e.clientX, y: e.clientY };
+      const dist = Math.hypot(
+        e.clientX - pending.startX,
+        e.clientY - pending.startY,
+      );
+      if (pending.pointerType === "touch") {
+        if (dist > 10) {
+          cancelDrag();
+        }
+      } else if (dist >= 5) {
+        activateDrag(pending, e.clientX, e.clientY);
+      }
+    };
+
+    const onPointerUp = (e) => {
+      const active = dragStateRef.current;
+      if (active) {
+        if (active.pointerId !== e.pointerId) return;
+        const { task, target } = active;
+        suppressClickUntilRef.current = performance.now() + 300;
+        cancelDrag();
+        if (target) {
+          handleMoveTaskRef.current?.(task, target);
+        }
+        return;
+      }
+      if (pendingDragRef.current?.pointerId === e.pointerId) {
+        cancelDrag();
+      }
+    };
+
+    const onPointerCancel = (e) => {
+      if (
+        dragStateRef.current?.pointerId === e.pointerId ||
+        pendingDragRef.current?.pointerId === e.pointerId
+      ) {
+        cancelDrag();
+      }
+    };
+
+    const onWindowBlur = () => {
+      if (dragStateRef.current || pendingDragRef.current) {
+        cancelDrag();
+      }
+    };
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape" && (dragStateRef.current || pendingDragRef.current)) {
+        cancelDrag();
+      }
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("blur", onWindowBlur);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+      window.removeEventListener("blur", onWindowBlur);
+      window.removeEventListener("keydown", onKeyDown);
+      cancelDrag();
+    };
+  }, [activateDrag, cancelDrag, ensureAutoScroll, updateDragAt]);
 
   const visibleRange = useMemo(() => {
     if (view === "month") {
@@ -325,7 +724,7 @@ export default function CrmCalendarBoard({
   const nowMinutes = seoulNowMinutes();
 
   return (
-    <div className="gcal-board-shell">
+    <div className={`gcal-board-shell${dragState ? " is-dragging" : ""}`}>
       {/* Toolbar */}
       <div className="gcal-board-toolbar">
         <div className="gcal-board-toolbar-left">
@@ -459,8 +858,13 @@ export default function CrmCalendarBoard({
                     <button
                       key={iso}
                       type="button"
-                      className={`gcal-mini-day${isOutside ? " is-outside" : ""}${isSelected ? " is-selected" : ""}${isToday ? " is-today" : ""}`}
-                      onClick={() => setAnchorDate(cell)}
+                      data-drop-kind="mini-day"
+                      data-drop-date={iso}
+                      className={`gcal-mini-day${isOutside ? " is-outside" : ""}${isSelected ? " is-selected" : ""}${isToday ? " is-today" : ""}${dragState?.target?.kind === "mini-day" && dragState.target.dateIso === iso ? " is-drop-target" : ""}`}
+                      onClick={() => {
+                        if (isClickSuppressed()) return;
+                        setAnchorDate(cell);
+                      }}
                     >
                       {cell.getDate()}
                       {hasEv && <span className="gcal-mini-dot" />}
@@ -536,8 +940,13 @@ export default function CrmCalendarBoard({
                   return (
                     <div
                       key={iso}
-                      className={`gcal-month-cell${isOutside ? " is-outside" : ""}`}
-                      onClick={() => openCreate(iso)}
+                      data-drop-kind="month-day"
+                      data-drop-date={iso}
+                      className={`gcal-month-cell${isOutside ? " is-outside" : ""}${dragState?.target?.kind === "month-day" && dragState.target.dateIso === iso ? " is-drop-target" : ""}`}
+                      onClick={() => {
+                        if (isClickSuppressed()) return;
+                        openCreate(iso);
+                      }}
                     >
                       <div className="gcal-month-day-head">
                         <span className={`gcal-month-day-num${isToday ? " is-today" : ""}`}>
@@ -549,15 +958,19 @@ export default function CrmCalendarBoard({
                         const time = eventStartTime(ev);
                         const isAllDay = !time;
                         const color = eventColor(ev);
+                        const isDragging = dragState?.task?.id === ev.id;
+                        const isMoving = movingTaskIds.has(ev.id);
                         return (
                           <button
                             key={ev.id}
                             type="button"
-                            className={`gcal-event-pill${isAllDay ? " is-allday" : " is-timed"}${ev.status === "DONE" ? " is-done" : ""}`}
+                            className={`gcal-event-pill${isAllDay ? " is-allday" : " is-timed"}${ev.status === "DONE" ? " is-done" : ""}${isDragging ? " is-dragging" : ""}${isMoving ? " is-moving" : ""}`}
                             style={{ "--ev-color": color }}
                             title={`${ev.title}${ev.location?.address ? ` · ${ev.location.address}` : ""}`}
+                            onPointerDown={(e) => startEventPointerDown(e, ev, "month-day")}
                             onClick={(e) => {
                               e.stopPropagation();
+                              if (isClickSuppressed() || isMoving) return;
                               setDetailTask(ev);
                             }}
                           >
@@ -579,6 +992,7 @@ export default function CrmCalendarBoard({
                           className="gcal-more-btn"
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (isClickSuppressed()) return;
                             setOverflowDay({ date: iso, events: dayEvents });
                           }}
                         >
@@ -631,23 +1045,34 @@ export default function CrmCalendarBoard({
                   return (
                     <div
                       key={iso}
-                      className="gcal-allday-cell"
-                      onClick={() => openCreate(iso)}
+                      data-drop-kind="allday"
+                      data-drop-date={iso}
+                      className={`gcal-allday-cell${dragState?.target?.kind === "allday" && dragState.target.dateIso === iso ? " is-drop-target" : ""}`}
+                      onClick={() => {
+                        if (isClickSuppressed()) return;
+                        openCreate(iso);
+                      }}
                     >
-                      {allDayEvents.map((ev) => (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          className={`gcal-event-pill is-allday${ev.status === "DONE" ? " is-done" : ""}`}
-                          style={{ "--ev-color": eventColor(ev) }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDetailTask(ev);
-                          }}
-                        >
-                          <span className="gcal-event-title">{ev.title}</span>
-                        </button>
-                      ))}
+                      {allDayEvents.map((ev) => {
+                        const isDragging = dragState?.task?.id === ev.id;
+                        const isMoving = movingTaskIds.has(ev.id);
+                        return (
+                          <button
+                            key={ev.id}
+                            type="button"
+                            className={`gcal-event-pill is-allday${ev.status === "DONE" ? " is-done" : ""}${isDragging ? " is-dragging" : ""}${isMoving ? " is-moving" : ""}`}
+                            style={{ "--ev-color": eventColor(ev) }}
+                            onPointerDown={(e) => startEventPointerDown(e, ev, "allday")}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (isClickSuppressed() || isMoving) return;
+                              setDetailTask(ev);
+                            }}
+                          >
+                            <span className="gcal-event-title">{ev.title}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   );
                 })}
@@ -673,13 +1098,24 @@ export default function CrmCalendarBoard({
                     const isToday = iso === todayIso;
                     const timedEvents = (tasksByDate.get(iso) || []).filter((t) => Boolean(t.due_at));
 
+                    const isTimeDropTarget =
+                      dragState?.target?.kind === "timegrid" &&
+                      dragState.target.dateIso === iso;
                     return (
-                      <div key={iso} className="gcal-day-col">
+                      <div
+                        key={iso}
+                        data-drop-kind="timegrid"
+                        data-drop-date={iso}
+                        className={`gcal-day-col${isTimeDropTarget ? " is-drop-target" : ""}`}
+                      >
                         {HOURS.map((h) => (
                           <div
                             key={h}
                             className="gcal-hour-slot"
-                            onClick={() => openCreate(iso, `${pad2(h)}:00`)}
+                            onClick={() => {
+                              if (isClickSuppressed()) return;
+                              openCreate(iso, `${pad2(h)}:00`);
+                            }}
                           />
                         ))}
 
@@ -690,6 +1126,42 @@ export default function CrmCalendarBoard({
                           />
                         )}
 
+                        {isTimeDropTarget && (() => {
+                          const ghostDur =
+                            Number(dragState.task.duration_minutes) ||
+                            Number(defaultDuration) ||
+                            60;
+                          const ghostStart = dragState.target.startMinutes;
+                          const maxTop = 24 * HOUR_HEIGHT - 22;
+                          const ghostTop = Math.min(
+                            maxTop,
+                            (ghostStart / 60) * HOUR_HEIGHT,
+                          );
+                          const ghostHeight = Math.min(
+                            24 * HOUR_HEIGHT - ghostTop,
+                            Math.max(22, (ghostDur / 60) * HOUR_HEIGHT - 2),
+                          );
+                          const ghostStartStr = minutesToHhmm(ghostStart);
+                          const ghostEndStr = minutesToHhmm(ghostStart + ghostDur);
+                          return (
+                            <div
+                              className="gcal-drag-ghost"
+                              style={{
+                                top: `${ghostTop}px`,
+                                height: `${ghostHeight}px`,
+                                "--ev-color": eventColor(dragState.task),
+                              }}
+                            >
+                              <div className="gcal-drag-ghost-title">
+                                {dragState.task.title}
+                              </div>
+                              <div className="gcal-drag-ghost-time">
+                                {ghostStartStr} – {ghostEndStr}
+                              </div>
+                            </div>
+                          );
+                        })()}
+
                         {timedEvents.map((ev) => {
                           const start = eventStartTime(ev);
                           const [sh, sm] = start.split(":").map(Number);
@@ -697,19 +1169,23 @@ export default function CrmCalendarBoard({
                           const dur = Number(ev.duration_minutes) || Number(defaultDuration) || 60;
                           const top = (startMins / 60) * HOUR_HEIGHT;
                           const height = Math.max(22, (dur / 60) * HOUR_HEIGHT - 2);
+                          const isDragging = dragState?.task?.id === ev.id;
+                          const isMoving = movingTaskIds.has(ev.id);
                           return (
                             <div
                               key={ev.id}
                               role="button"
                               tabIndex={0}
-                              className={`gcal-timed-block${ev.status === "DONE" ? " is-done" : ""}`}
+                              className={`gcal-timed-block${ev.status === "DONE" ? " is-done" : ""}${isDragging ? " is-dragging" : ""}${isMoving ? " is-moving" : ""}`}
                               style={{
                                 top: `${top}px`,
                                 height: `${height}px`,
                                 "--ev-color": eventColor(ev),
                               }}
+                              onPointerDown={(e) => startEventPointerDown(e, ev, "timegrid")}
                               onClick={(e) => {
                                 e.stopPropagation();
+                                if (isClickSuppressed() || isMoving) return;
                                 setDetailTask(ev);
                               }}
                               onKeyDown={(e) => {
@@ -997,6 +1473,68 @@ export default function CrmCalendarBoard({
           onMutated?.();
         }}
       />
+
+      {dragState && dragState.target?.kind !== "timegrid" && (() => {
+        const previewSchedule = buildMovedTaskSchedule(
+          dragState.task,
+          dragState.target || { kind: "month-day", dateIso: dragState.task.due_date },
+          defaultDuration,
+        );
+        const destText = dragState.target
+          ? formatMoveDestinationLabel(previewSchedule, defaultDuration)
+          : "이동할 날짜를 선택하세요";
+        const maxLeft =
+          typeof window !== "undefined" ? Math.max(8, window.innerWidth - 230) : dragState.pointerX + 12;
+        const maxTop =
+          typeof window !== "undefined" ? Math.max(8, window.innerHeight - 64) : dragState.pointerY + 12;
+        return (
+          <div
+            className="gcal-drag-floating"
+            style={{
+              left: `${Math.min(maxLeft, Math.max(8, dragState.pointerX + 12))}px`,
+              top: `${Math.min(maxTop, Math.max(8, dragState.pointerY + 12))}px`,
+              "--ev-color": eventColor(dragState.task),
+            }}
+          >
+            <span className="gcal-event-dot" />
+            <div className="gcal-drag-floating-body">
+              <div className="gcal-drag-floating-title">{dragState.task.title}</div>
+              <div className="gcal-drag-floating-dest">{destText}</div>
+            </div>
+          </div>
+        );
+      })()}
+
+      <Snackbar
+        open={Boolean(moveFeedback?.open)}
+        autoHideDuration={
+          moveFeedback?.severity === "info"
+            ? null
+            : moveFeedback?.severity === "warning"
+              ? 6000
+              : 3500
+        }
+        onClose={(_, reason) => {
+          if (reason === "clickaway" && moveFeedback?.severity === "info") return;
+          setMoveFeedback((prev) => (prev ? { ...prev, open: false } : null));
+        }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        {moveFeedback ? (
+          <Alert
+            severity={moveFeedback.severity}
+            variant="filled"
+            onClose={
+              moveFeedback.severity === "info"
+                ? undefined
+                : () => setMoveFeedback((prev) => (prev ? { ...prev, open: false } : null))
+            }
+            sx={{ fontWeight: 700, alignItems: "center" }}
+          >
+            {moveFeedback.message}
+          </Alert>
+        ) : undefined}
+      </Snackbar>
     </div>
   );
 }

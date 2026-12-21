@@ -335,6 +335,97 @@ describe("syncTaskWithGoogleCalendar", () => {
       message: "err:crm_google_calendar_api_error",
     });
   });
+
+  it("waits for last_synced_at to change when previousSyncedAt is provided for UPSERT", async () => {
+    let linkCalls = 0;
+    let syncCalls = 0;
+    const result = await syncTaskWithGoogleCalendar({
+      taskId: 42,
+      action: "UPSERT",
+      previousSyncedAt: "2026-12-21T00:00:00Z",
+      status: {
+        configured: true,
+        connected: true,
+        auto_sync_enabled: true,
+        sync_direction: "BIDIRECTIONAL",
+        google_email: "agent@example.com",
+      },
+      getStatus: async () => ({ last_error: null }),
+      getLinks: async () => {
+        linkCalls += 1;
+        return {
+          items: [
+            {
+              task_id: 42,
+              last_synced_at:
+                linkCalls >= 2
+                  ? "2026-12-21T00:05:00Z"
+                  : "2026-12-21T00:00:00Z",
+            },
+          ],
+        };
+      },
+      executeSync: async () => {
+        syncCalls += 1;
+        return { summary: { failed_count: 0 } };
+      },
+      errorFormatter: formatErr,
+      sleep: noopSleep,
+      pollDelaysMs: [10, 10, 10],
+    });
+
+    assert.equal(linkCalls, 2);
+    assert.equal(syncCalls, 0);
+    assert.deepEqual(result, {
+      state: "synced",
+      mode: "auto",
+      googleEmail: "agent@example.com",
+    });
+  });
+
+  it("falls back to PUSH_ONLY when previousSyncedAt never advances during polling", async () => {
+    let linkCalls = 0;
+    const syncPayloads = [];
+    const result = await syncTaskWithGoogleCalendar({
+      taskId: 42,
+      action: "UPSERT",
+      previousSyncedAt: "2026-12-21T00:00:00Z",
+      status: {
+        configured: true,
+        connected: true,
+        auto_sync_enabled: true,
+        sync_direction: "BIDIRECTIONAL",
+        google_email: "agent@example.com",
+      },
+      getStatus: async () => ({ last_error: null }),
+      getLinks: async () => {
+        linkCalls += 1;
+        return {
+          items: [
+            {
+              task_id: 42,
+              last_synced_at: "2026-12-21T00:00:00Z",
+            },
+          ],
+        };
+      },
+      executeSync: async (payload) => {
+        syncPayloads.push(payload);
+        return { summary: { failed_count: 0 }, results: [] };
+      },
+      errorFormatter: formatErr,
+      sleep: noopSleep,
+      pollDelaysMs: [10, 10],
+    });
+
+    assert.equal(linkCalls, 2);
+    assert.deepEqual(syncPayloads, [{ direction: "PUSH_ONLY" }]);
+    assert.deepEqual(result, {
+      state: "synced",
+      mode: "manual_push",
+      googleEmail: "agent@example.com",
+    });
+  });
 });
 
 describe("formatAppointmentSyncMessage", () => {
