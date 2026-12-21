@@ -266,7 +266,13 @@ export default function ClaimsPage() {
     isPet ? [] : selectedInsurers.flatMap((item) => item.profile_fields || []),
   );
   function usesPartyDetail(party, key) {
-    if (isPet) return false;
+    if (isPet) {
+      return (
+        party === "insured" &&
+        key === "address" &&
+        Boolean(selectedPetConfig?.has_address_field)
+      );
+    }
     if (payload.beneficiary_same) {
       return (
         party === "insured" &&
@@ -324,10 +330,15 @@ export default function ClaimsPage() {
         ? payload.pet_fax_purpose
         : "MEDICAL";
     const entry = hasPurposes ? purposes[code] : null;
-    const faxNumber = entry ? entry.fax_number : item.default_fax;
-    const petFaxLabel = entry
-      ? `펫보험 ${entry.label} 팩스`
-      : "펫보험 공용팩스";
+    const splitFax =
+      code !== "LIABILITY" &&
+      item.accident_fax_numbers?.[payload.accident_type];
+    const faxNumber = splitFax || (entry ? entry.fax_number : item.default_fax);
+    const petFaxLabel = splitFax
+      ? `펫보험 ${payload.accident_type} 의료용 팩스`
+      : entry
+        ? `펫보험 ${entry.label} 팩스`
+        : "펫보험 공용팩스";
     return {
       ...item,
       fax_numbers: faxNumber ? [faxNumber] : item.fax_numbers,
@@ -411,6 +422,8 @@ export default function ClaimsPage() {
   }
   function loadCustomer(customer) {
     const party = customerTarget;
+    const address = String(customer.address || "").trim().slice(0, 200);
+    const occupation = String(customer.occupation || "").trim().slice(0, 60);
     const values = {
       [`${party}_name`]: customer.name,
       [`${party}_id`]: formatClaimInput(
@@ -423,6 +436,8 @@ export default function ClaimsPage() {
       ...Object.fromEntries(
         PARTY_DETAILS.map(([key]) => [`${party}_${key}`, ""]),
       ),
+      [`${party}_address`]: address,
+      [`${party}_occupation`]: occupation,
       ...Object.fromEntries(
         ["name", "relationship", "phone", "signature"].map((key) => [
           `${party}_guardian_${key}`,
@@ -1022,6 +1037,9 @@ export default function ClaimsPage() {
       }
       if (selectedPetConfig?.has_registration_number) {
         patch.pet_registration_number = "410000215245246";
+      }
+      if (selectedPetConfig?.has_address_field) {
+        patch.insured_address = "서울특별시 강남구 테헤란로 123";
       }
     }
     updateMany(patch);
