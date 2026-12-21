@@ -1,5 +1,10 @@
 /* eslint-disable react/prop-types */
 import { isAndroidWebView } from "@/utils/android-webview";
+import {
+  ANDROID_APP_DOWNLOAD_LABEL,
+  ANDROID_APP_PLAY_STORE_URL,
+} from "@/constants/android-app";
+import GooglePlayIcon from "@/components/GooglePlayIcon";
 import { Box, Button, Chip, Paper, Stack, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
@@ -376,6 +381,87 @@ export default function MobileHomeLauncher({
             />
           )}
         </Stack>
+      )}
+
+      {!isAndroidWebView && (
+        <Paper
+          component="a"
+          href={ANDROID_APP_PLAY_STORE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="outlined"
+          aria-label={ANDROID_APP_DOWNLOAD_LABEL}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1.25,
+            p: 1.5,
+            mb: 2.25,
+            borderRadius: "16px",
+            textDecoration: "none",
+            background: "linear-gradient(135deg, #ECFDF5 0%, #F0F9FF 100%)",
+            borderColor: "#A7F3D0",
+            transition: "border-color 140ms ease, transform 140ms ease",
+            "&:hover": { borderColor: "#03C75A", transform: "translateY(-1px)" },
+          }}
+        >
+          <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: "12px",
+                bgcolor: "#121314",
+                display: "grid",
+                placeItems: "center",
+                flexShrink: 0,
+              }}
+            >
+              <GooglePlayIcon size={20} />
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Stack direction="row" spacing={0.6} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Typography variant="body2" fontWeight={900} color="#0F172A" sx={{ wordBreak: "keep-all" }}>
+                  보조개 Android 앱 다운로드
+                </Typography>
+                <Chip
+                  label="Google Play"
+                  size="small"
+                  sx={{
+                    height: 18,
+                    fontSize: 10,
+                    fontWeight: 850,
+                    bgcolor: "#DCFCE7",
+                    color: "#006E43",
+                    "& .MuiChip-label": { px: 0.7 },
+                  }}
+                />
+              </Stack>
+              <Typography
+                variant="caption"
+                sx={{ display: "block", color: "#334155", mt: 0.25, lineHeight: 1.35, wordBreak: "keep-all" }}
+              >
+                고객등록(OTP·완료)·보고서·팩스 완료 알림을 앱으로 바로 받으세요
+              </Typography>
+            </Box>
+          </Stack>
+          <Stack direction="row" spacing={0.4} alignItems="center" sx={{ flexShrink: 0 }}>
+            <Chip
+              label="설치"
+              size="small"
+              sx={{
+                height: 24,
+                bgcolor: "#121314",
+                color: "#FFFFFF",
+                fontWeight: 900,
+                fontSize: 11,
+                "& .MuiChip-label": { px: 1 },
+              }}
+            />
+            <ArrowForwardRoundedIcon sx={{ fontSize: 16, color: "#006E43" }} />
+          </Stack>
+        </Paper>
       )}
 
       <Typography variant="subtitle2" sx={{ fontWeight: 850, color: "#0F172A", mb: 1.25 }}>

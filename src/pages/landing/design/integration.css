@@ -53,3 +53,102 @@
 @media (max-width: 359px) {
   .landing-design #top > header > div > a > div:last-child { display: none; }
 }
+
+/* Android app download banner & CTA */
+.landing-design .landing-android-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #f8fafc;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.landing-design .landing-android-banner:hover {
+  background: rgba(3, 199, 90, 0.16);
+  border-color: #34d399;
+  transform: translateY(-1px);
+}
+.landing-design .landing-android-banner-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.landing-design .landing-android-banner-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #121314;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.landing-design .landing-android-banner-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.landing-design .landing-android-banner-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  word-break: keep-all;
+}
+.landing-design .landing-android-banner-desc {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  word-break: keep-all;
+}
+.landing-design .landing-android-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: #03c75a;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.landing-design .landing-android-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 24px;
+  border-radius: 16px;
+  background: #0f172a;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.landing-design .landing-android-cta:hover {
+  background: #1e293b;
+  border-color: #34d399;
+  transform: translateY(-1px);
+}
+@media (max-width: 639px) {
+  .landing-design .landing-android-banner {
+    display: flex;
+    width: 100%;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .landing-design .landing-android-cta {
+    width: 100%;
+    font-size: 14px;
+  }
+}

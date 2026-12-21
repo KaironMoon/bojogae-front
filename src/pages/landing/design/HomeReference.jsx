@@ -2,6 +2,11 @@
 import TopupLink from "@/pages/profile/TopupLink";
 // Structure copied from the public-home HTML design reference.
 import { isAndroidWebView } from "@/utils/android-webview";
+import {
+  ANDROID_APP_DOWNLOAD_LABEL,
+  ANDROID_APP_PLAY_STORE_URL,
+} from "@/constants/android-app";
+import GooglePlayIcon from "@/components/GooglePlayIcon";
 import Icon from "./LandingIcon";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 export default function HomeReference({ vm }) {
@@ -221,6 +226,30 @@ export default function HomeReference({ vm }) {
                   <span>제안서 만들기 영상 보기</span>
                 </button>
               </div>
+
+              {!isAndroidWebView && (
+                <a
+                  href={ANDROID_APP_PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="landing-android-banner"
+                >
+                  <span className="landing-android-banner-left">
+                    <span className="landing-android-banner-icon">
+                      <GooglePlayIcon size={20} />
+                    </span>
+                    <span className="landing-android-banner-copy">
+                      <span className="landing-android-banner-title">
+                        {ANDROID_APP_DOWNLOAD_LABEL}
+                      </span>
+                      <span className="landing-android-banner-desc">
+                        Google Play · 고객등록·보고서·팩스 완료 알림
+                      </span>
+                    </span>
+                  </span>
+                  <span className="landing-android-badge">무료 설치 ↗</span>
+                </a>
+              )}
 
               <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-300 pt-1">
                 <span className="flex items-center gap-1.5">
@@ -1866,6 +1895,17 @@ export default function HomeReference({ vm }) {
             >
               단체 도입 문의
             </button>}
+            {!isAndroidWebView && (
+              <a
+                href={ANDROID_APP_PLAY_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="landing-android-cta"
+              >
+                <GooglePlayIcon size={18} />
+                <span>Android 앱 다운로드</span>
+              </a>
+            )}
           </div>
         </div>
       </section>
@@ -1925,6 +1965,16 @@ export default function HomeReference({ vm }) {
               <a href="/privacy" className="hover:text-primary">
                 개인정보처리방침
               </a>
+              {!isAndroidWebView && (
+                <a
+                  href={ANDROID_APP_PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-primary"
+                >
+                  Android 앱 다운로드 (Google Play) ↗
+                </a>
+              )}
               <a
                 href="https://pf.kakao.com/_xjaxjmX/chat"
                 target="_blank"

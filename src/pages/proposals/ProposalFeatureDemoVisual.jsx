@@ -10,6 +10,7 @@ import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import PlanHNoticeVisual from "@/pages/boards/PlanHNoticeVisuals";
 import AutoRecommendNoticeVisual from "@/pages/boards/AutoRecommendNoticeVisuals";
+import AndroidAppNoticeVisual from "@/pages/boards/AndroidAppNoticeVisuals";
 
 const REDUCED_MOTION_SX = {
   "@media (prefers-reduced-motion: reduce)": {
@@ -618,12 +619,15 @@ function ReportSubtitleDemo() {
   );
 }
 
-export default function ProposalFeatureDemoVisual({ demoKey, highlight }) {
+export default function ProposalFeatureDemoVisual({ demoKey, highlight, onNavigate }) {
   if (String(demoKey || "").startsWith("planh-")) {
     return <PlanHNoticeVisual demoKey={demoKey} highlight={highlight} />;
   }
   if (String(demoKey || "").startsWith("auto-recommend-")) {
     return <AutoRecommendNoticeVisual demoKey={demoKey} highlight={highlight} />;
+  }
+  if (String(demoKey || "").startsWith("android-app-")) {
+    return <AndroidAppNoticeVisual demoKey={demoKey} highlight={highlight} onNavigate={onNavigate} />;
   }
   return (
     <Paper

@@ -2,6 +2,11 @@
 import TopupLink from "@/pages/profile/TopupLink";
 // Layout copied from 로그인 홈페이지 개편안.html; values and actions supplied by the server-backed controller.
 import { Link } from "react-router-dom";
+import {
+  ANDROID_APP_DOWNLOAD_LABEL,
+  ANDROID_APP_PLAY_STORE_URL,
+} from "@/constants/android-app";
+import GooglePlayIcon from "@/components/GooglePlayIcon";
 import { formatCompactKrw } from "../home-stats-utils";
 import Icon from "./HomeIcon";
 
@@ -117,6 +122,18 @@ export default function HomeReference({ vm }) {
                 <Icon name="landmark" className="w-3.5 h-3.5 text-purple-300" />
                 <span>보험사 정보·링크</span>
               </Link>
+              {!vm.isAndroidWebView && (
+                <a
+                  href={ANDROID_APP_PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="home-hero-pill is-android"
+                >
+                  <Icon name="smartphone" className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>Android 앱 다운로드</span>
+                  <span className="home-hero-pill-badge">Google Play</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -635,6 +652,37 @@ export default function HomeReference({ vm }) {
             </Link>
           )}
         </div>
+
+        {!vm.isAndroidWebView && (
+          <div className="home-android-app-banner">
+            <div className="home-android-app-info">
+              <span className="home-android-app-icon">
+                <GooglePlayIcon size={20} />
+              </span>
+              <div className="home-android-app-copy">
+                <div className="home-android-app-title-row">
+                  <span className="home-android-app-title">
+                    보조개 Android 앱 출시 · 실시간 알림 받기
+                  </span>
+                  <span className="home-android-app-new">NEW</span>
+                </div>
+                <p className="home-android-app-desc">
+                  앱을 설치하면 보험사 고객등록(OTP·완료), 보고서 완성, 팩스 전송 결과를 휴대폰 알림으로 바로 확인할 수 있습니다.
+                </p>
+              </div>
+            </div>
+            <a
+              href={ANDROID_APP_PLAY_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="home-android-app-cta"
+              aria-label={ANDROID_APP_DOWNLOAD_LABEL}
+            >
+              <GooglePlayIcon size={17} />
+              <span>Google Play에서 다운로드 ↗</span>
+            </a>
+          </div>
+        )}
       </section>
 
       <div className="space-y-5">

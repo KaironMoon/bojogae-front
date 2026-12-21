@@ -21,6 +21,8 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
 import ImageZoomDialog from "@/components/ImageZoomDialog";
+import { isAndroidAppStoreUrl } from "@/constants/android-app";
+import { isAndroidWebView } from "@/utils/android-webview";
 import ProposalFeatureDemoVisual from "./ProposalFeatureDemoVisual";
 
 const DEMO_HIGHLIGHTS = {
@@ -43,6 +45,8 @@ const DEMO_HIGHLIGHTS = {
   "auto-recommend-upload": "보고서 만들기 상단 > [AI 자동 추천 모드] · 파일 첨부 → [AI로 딱 맞는 보고서 추천받기]",
   "auto-recommend-results": "AI 분석 결과 > 추천 보고서 카드(일치도·미리보기) · 문서 속 내 고객 자동 매칭",
   "auto-recommend-hydrate": "선택 완료 > 입력 칸 파일 자동 배치 · 연결할 고객 자동 선택 · [추천 목록 · 파일 변경]",
+  "android-app-overview": "Google Play 설치 → 로그인·알림 허용 → 고객등록·OTP·보고서·팩스 완료 알림",
+  "android-app-notifications": "내 정보 > 알림 설정에서 원하는 알림을 켜고 끌 수 있습니다",
 };
 
 const CATEGORY_META = {
@@ -248,7 +252,7 @@ function BlogArticleBody({ content, onNavigate, onImageClick }) {
           const highlight = demoMatch[2] || DEMO_HIGHLIGHTS[demoKey];
           return (
             <Box key={index} sx={{ my: 0.75 }}>
-              <ProposalFeatureDemoVisual demoKey={demoKey} highlight={highlight} />
+              <ProposalFeatureDemoVisual demoKey={demoKey} highlight={highlight} onNavigate={onNavigate} />
             </Box>
           );
         }
@@ -340,8 +344,13 @@ export default function ProposalPopupNoticeDialog({
   const meta = CATEGORY_META[active.category] || CATEGORY_META.UPDATE;
   const dateLabel = formatDateLabel(active.starts_at || active.created_at);
   const detailUrl = typeof active.detail_url === "string" ? active.detail_url.trim() : "";
-  const isInternalDetail = detailUrl.startsWith("/") && !detailUrl.startsWith("//");
-  const isExternalDetail = /^https?:\/\//i.test(detailUrl);
+  const isAndroidLink = isAndroidAppStoreUrl(detailUrl);
+  const resolvedDetailUrl = isAndroidLink && isAndroidWebView ? "/profile" : detailUrl;
+  const detailLabel = isAndroidLink
+    ? (isAndroidWebView ? "앱 알림 설정하기" : "Android 앱 다운로드")
+    : "자세히 보기";
+  const isInternalDetail = resolvedDetailUrl.startsWith("/") && !resolvedDetailUrl.startsWith("//");
+  const isExternalDetail = /^https?:\/\//i.test(resolvedDetailUrl);
   const hasDetailLink = isInternalDetail || isExternalDetail;
 
   return (
@@ -544,8 +553,8 @@ export default function ProposalPopupNoticeDialog({
               variant="contained"
               endIcon={<ArrowForwardRoundedIcon />}
               component={isInternalDetail ? RouterLink : "a"}
-              to={isInternalDetail ? detailUrl : undefined}
-              href={!isInternalDetail ? detailUrl : undefined}
+              to={isInternalDetail ? resolvedDetailUrl : undefined}
+              href={!isInternalDetail ? resolvedDetailUrl : undefined}
               target={!isInternalDetail ? "_blank" : undefined}
               rel={!isInternalDetail ? "noopener noreferrer" : undefined}
               onClick={onClose}
@@ -558,7 +567,7 @@ export default function ProposalPopupNoticeDialog({
                 "&:hover": { bgcolor: "#00A84B" },
               }}
             >
-              자세히 보기
+              {detailLabel}
             </Button>
           )}
           <Button
