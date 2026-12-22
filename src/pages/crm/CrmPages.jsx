@@ -75,6 +75,7 @@ import {
 import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { canUseInsurerRegistration } from "@/services/user-menu-config";
+import CrmCustomerExportDialog from "./CrmCustomerExportDialog";
 import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
 import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
 import PlanHgaCustomerImportDialog from "./PlanHgaCustomerImportDialog";
@@ -219,6 +220,7 @@ export function CustomersPage() {
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [addingCategory, setAddingCategory] = useState(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const categoryMenuRef = useRef(null);
   const planhgaPromptChecked = useRef(false);
   const { shareImage, previewDialog } = useMobileTalkImage();
@@ -643,6 +645,13 @@ export function CustomersPage() {
           >
             보안 · 동의 관리
           </Button>
+          <Button
+            className="crm-customer-group-button"
+            startIcon={<DownloadRoundedIcon />}
+            onClick={() => setExportDialogOpen(true)}
+          >
+            엑셀 다운로드
+          </Button>
           <Button className="crm-customer-group-button" startIcon={<ContractDesignIcon name="upload" />} onClick={() => setForm("import")}>자료 가져오기</Button>
           <Button className="crm-customer-primary" startIcon={<ContractDesignIcon name="user_plus" />} variant="contained" onClick={() => setForm("register")}>
             고객 등록
@@ -1008,6 +1017,25 @@ export function CustomersPage() {
         status={privacyStatus}
         onClose={() => setPrivacyDashboardOpen(false)}
         onStatusChange={setPrivacyStatus}
+      />
+      <CrmCustomerExportDialog
+        open={exportDialogOpen}
+        filters={{
+          q: search,
+          groupId,
+          sort,
+          stage,
+          categories: selectedCategories,
+          tag,
+          hasContract,
+        }}
+        totalCount={resource.data?.total || 0}
+        selectedCustomers={selected}
+        onClose={() => setExportDialogOpen(false)}
+        onDone={(filename) => {
+          setExportDialogOpen(false);
+          setActionNotice(`암호화된 엑셀 파일(${filename})을 다운로드했습니다. 설정하신 비밀번호로 열어 주세요.`);
+        }}
       />
       {previewDialog}
       <ErrorNoticeDialog message={stageError} onClose={() => setStageError("")} />
