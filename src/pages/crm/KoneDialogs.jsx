@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -260,14 +260,27 @@ export function KoneCustomerRegisterDialog({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [setupOpen, setSetupOpen] = useState(false);
+  const onRegisteredRef = useRef(onRegistered);
+  const customerLinkedRef = useRef(Boolean(customer?.kone_linked));
+  const prepareSeqRef = useRef(0);
+
+  useEffect(() => {
+    onRegisteredRef.current = onRegistered;
+  }, [onRegistered]);
+
+  useEffect(() => {
+    customerLinkedRef.current = Boolean(customer?.kone_linked);
+  }, [customer?.kone_linked]);
 
   const runPrepare = useCallback(async () => {
     if (!customerId) return;
+    const seq = ++prepareSeqRef.current;
     setLoading(true);
     setError("");
     setNotConfigured(false);
     try {
       const res = await prepareKoneCustomer(customerId);
+      if (seq !== prepareSeqRef.current) return;
       setAlreadyRegistered(Boolean(res.already_registered));
       setMatchReason(res.match_reason || null);
       setMatchedCustomer(res.matched_customer || null);
@@ -281,8 +294,9 @@ export function KoneCustomerRegisterDialog({
         setDbSourceOptions(res.db_source_options);
       }
       setForm({ ...EMPTY_FORM, ...(res.draft || {}) });
-      if (res.already_registered) {
-        onRegistered?.({
+      if (res.already_registered && !customerLinkedRef.current) {
+        customerLinkedRef.current = true;
+        onRegisteredRef.current?.({
           already_registered: true,
           kone_customer_id: res.matched_customer?.id || null,
           matched_customer: res.matched_customer || null,
@@ -290,6 +304,7 @@ export function KoneCustomerRegisterDialog({
         });
       }
     } catch (err) {
+      if (seq !== prepareSeqRef.current) return;
       const code = err?.response?.data?.detail;
       if (code === "kone_not_configured") {
         setNotConfigured(true);
@@ -297,12 +312,14 @@ export function KoneCustomerRegisterDialog({
         setError(koneError(err));
       }
     } finally {
-      setLoading(false);
+      if (seq === prepareSeqRef.current) {
+        setLoading(false);
+      }
     }
-  }, [customerId, onRegistered]);
+  }, [customerId]);
 
   useEffect(() => {
-    if (!open || !customerId) return;
+    if (!open || !customerId) return undefined;
     setAlreadyRegistered(false);
     setMatchReason(null);
     setMatchedCustomer(null);
@@ -311,6 +328,9 @@ export function KoneCustomerRegisterDialog({
     setForm(EMPTY_FORM);
     setError("");
     void runPrepare();
+    return () => {
+      prepareSeqRef.current += 1;
+    };
   }, [open, customerId, runPrepare]);
 
   const missingSet = new Set(missingFields);
