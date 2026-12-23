@@ -256,15 +256,6 @@ function CustomerListEntry({
       <Button className="customer-quick-btn customer-quick-btn--consultation" onClick={() => onQuickAction("consultation", c)}><Icon name="message_plus" />상담</Button>
       <Button className="customer-quick-btn customer-quick-btn--design" onClick={() => onQuickAction("design", c)}><Icon name="sparkles" />설계 의뢰</Button>
     </>}
-    {!c.archived && canUseKone && onQuickAction && (
-      <Button
-        className={`customer-quick-btn customer-quick-btn--kone${c.kone_linked ? " is-linked" : ""}`}
-        title={c.kone_linked ? "이미 K-one에 연동된 고객입니다 (클릭 시 확인)" : "이 고객 정보를 K-one에 등록"}
-        onClick={() => onQuickAction("kone_register", c)}
-      >
-        <Icon name={c.kone_linked ? "check" : "user_plus"} />{c.kone_linked ? "K-one 등록됨" : "K-one 등록"}
-      </Button>
-    )}
     {!c.archived && canInsurerRegister && (
       <Button
         className="customer-quick-btn customer-quick-btn--insurer-register"
@@ -285,6 +276,15 @@ function CustomerListEntry({
         title="이 고객 정보로 보험금 청구 작성"
       >
         <Icon name="receipt" />청구
+      </Button>
+    )}
+    {!c.archived && canUseKone && onQuickAction && (
+      <Button
+        className={`customer-quick-btn customer-quick-btn--kone${c.kone_linked ? " is-linked" : ""}`}
+        title={c.kone_linked ? "이미 K-one에 연동된 고객입니다 (클릭 시 확인)" : "이 고객 정보를 K-one에 등록"}
+        onClick={() => onQuickAction("kone_register", c)}
+      >
+        <Icon name={c.kone_linked ? "check" : "user_plus"} />{c.kone_linked ? "K-one 등록됨" : "K-one 등록"}
       </Button>
     )}
     {c.phone && cards && <Button component="a" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />전화</Button>}
