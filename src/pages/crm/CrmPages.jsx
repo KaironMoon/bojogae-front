@@ -74,12 +74,14 @@ import {
 } from "@/services/google-calendar-service";
 import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
+import { ensureKoneSession, getKoneStatus } from "@/services/kone-service";
 import { canUseInsurerRegistration } from "@/services/user-menu-config";
 import CrmCustomerExportDialog from "./CrmCustomerExportDialog";
 import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
 import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
 import PlanHgaCustomerImportDialog from "./PlanHgaCustomerImportDialog";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
+import { KoneCustomerRegisterDialog, KoneSetupDialog } from "./KoneDialogs";
 import { proposalFileUrl } from "@/services/proposal-service";
 import {
   useCrm,
@@ -203,10 +205,14 @@ export function CustomersPage() {
   const [googleModal, setGoogleModal] = useState(null);
   const [googleStatus, setGoogleStatus] = useState(null);
   const canUsePlanHga = Boolean(user?.can_use_planhga);
+  const canUseKone = Boolean(user?.can_use_kone);
   const canUseInsurerAutomation = canUseInsurerRegistration(user);
   const [planhgaStatus, setPlanHgaStatus] = useState(null);
   const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
   const [planhgaImportOpen, setPlanHgaImportOpen] = useState(false);
+  const [koneStatus, setKoneStatus] = useState(null);
+  const [koneSetupOpen, setKoneSetupOpen] = useState(false);
+  const [koneRegisterCustomer, setKoneRegisterCustomer] = useState(null);
   const [giftTalkCustomer, setGiftTalkCustomer] = useState(null);
   const [quickAction, setQuickAction] = useState(null);
   const [quickPlanHgaPush, setQuickPlanHgaPush] = useState(null);
@@ -299,6 +305,27 @@ export function CustomersPage() {
       active = false;
     };
   }, [canUsePlanHga]);
+
+  useEffect(() => {
+    if (!canUseKone) return;
+    let active = true;
+    getKoneStatus()
+      .then((data) => {
+        if (!active) return;
+        setKoneStatus(data);
+        if (data?.configured && !data?.session_active && data?.last_error !== "kone_invalid_credentials") {
+          ensureKoneSession()
+            .then((res) => {
+              if (active && res?.connection) setKoneStatus(res.connection);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [canUseKone]);
 
   useEffect(() => {
     const gcParam = searchParams.get("google_contacts");
@@ -546,6 +573,10 @@ export function CustomersPage() {
       setGiftTalkCustomer(customer);
       return;
     }
+    if (type === "kone_register") {
+      setKoneRegisterCustomer(customer);
+      return;
+    }
     setQuickAction({ type, customer });
   }
   function selectCustomers(ids) {
@@ -637,6 +668,19 @@ export function CustomersPage() {
                 </span>
               </Button>
             </>
+          )}
+          {canUseKone && (
+            <Button
+              className={`crm-google-contacts-btn${koneStatus?.configured && koneStatus?.session_active ? " is-connected" : ""}`}
+              startIcon={<SyncRoundedIcon />}
+              onClick={() => setKoneSetupOpen(true)}
+            >
+              {koneStatus?.configured
+                ? koneStatus?.session_active
+                  ? "K-one · 연동됨"
+                  : "K-one · 재연결"
+                : "K-one 연동"}
+            </Button>
           )}
           <Button
             className="crm-customer-group-button"
@@ -834,6 +878,7 @@ export function CustomersPage() {
             absenceSendingIds={absenceSendingIds}
             canInsurerRegister={canUseInsurerAutomation}
             canUsePlanHga={canUsePlanHga}
+            canUseKone={canUseKone}
             onDetails={setDetail}
             onQuickAction={handleQuickAction}
           />
@@ -903,6 +948,33 @@ export function CustomersPage() {
           showDismissOption
           onClose={() => setPlanHgaSetupOpen(false)}
           onStatusChange={setPlanHgaStatus}
+        />
+      )}
+      {canUseKone && (
+        <KoneSetupDialog
+          open={koneSetupOpen}
+          status={koneStatus}
+          onClose={() => setKoneSetupOpen(false)}
+          onStatusChange={setKoneStatus}
+        />
+      )}
+      {canUseKone && (
+        <KoneCustomerRegisterDialog
+          open={Boolean(koneRegisterCustomer)}
+          customer={koneRegisterCustomer}
+          status={koneStatus}
+          onClose={() => setKoneRegisterCustomer(null)}
+          onStatusChange={setKoneStatus}
+          onRegistered={(res) => {
+            resource.reload();
+            if (!res?.silent && koneRegisterCustomer?.name) {
+              setActionNotice(
+                res?.already_registered
+                  ? `${koneRegisterCustomer.name}님은 이미 K-one에 등록된 고객으로 확인되었습니다.`
+                  : `${koneRegisterCustomer.name}님을 K-one에 등록했습니다.`,
+              );
+            }
+          }}
         />
       )}
       {canUsePlanHga && (
@@ -1296,11 +1368,14 @@ export function CustomerDetailPage() {
   const hasCustomer = Boolean(c);
   const { user } = useAuth();
   const canUsePlanHga = Boolean(user?.can_use_planhga);
+  const canUseKone = Boolean(user?.can_use_kone);
   const [planhgaStatus, setPlanHgaStatus] = useState(null);
   const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
   const [planhgaPullOpen, setPlanHgaPullOpen] = useState(false);
   const [planhgaPushConsultation, setPlanHgaPushConsultation] = useState(null);
   const [planhgaDetailNotice, setPlanHgaDetailNotice] = useState("");
+  const [koneStatus, setKoneStatus] = useState(null);
+  const [koneRegisterOpen, setKoneRegisterOpen] = useState(false);
   const [tab, setTab] = useState(() => targetTab || "summary");
   const [editor, setEditor] = useState("");
   const [talkOpen, setTalkOpen] = useState(false);
@@ -1334,6 +1409,27 @@ export function CustomerDetailPage() {
       active = false;
     };
   }, [canUsePlanHga]);
+
+  useEffect(() => {
+    if (!canUseKone) return;
+    let active = true;
+    getKoneStatus()
+      .then((data) => {
+        if (!active) return;
+        setKoneStatus(data);
+        if (data?.configured && !data?.session_active && data?.last_error !== "kone_invalid_credentials") {
+          ensureKoneSession()
+            .then((res) => {
+              if (active && res?.connection) setKoneStatus(res.connection);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [canUseKone]);
 
   useEffect(() => {
     if (targetTab) {
@@ -1531,6 +1627,16 @@ export function CustomerDetailPage() {
                   onClick={() => setGiftTalkOpen(true)}
                 >
                   사은품톡
+                </Button>
+              )}
+              {canUseKone && !c.archived && (
+                <Button
+                  size="small"
+                  className={`customer-quick-btn--kone${c.kone_linked ? " is-linked" : ""}`}
+                  startIcon={<ContractDesignIcon name={c.kone_linked ? "check" : "user_plus"} />}
+                  onClick={() => setKoneRegisterOpen(true)}
+                >
+                  {c.kone_linked ? "K-one 등록됨" : "K-one 등록"}
                 </Button>
               )}
               <Directions location={c.location} />
@@ -2139,6 +2245,25 @@ export function CustomerDetailPage() {
               status={planhgaStatus}
               onClose={() => setPlanHgaSetupOpen(false)}
               onStatusChange={setPlanHgaStatus}
+            />
+          )}
+          {canUseKone && (
+            <KoneCustomerRegisterDialog
+              open={koneRegisterOpen}
+              customer={c}
+              status={koneStatus}
+              onClose={() => setKoneRegisterOpen(false)}
+              onStatusChange={setKoneStatus}
+              onRegistered={(res) => {
+                resource.reload();
+                if (!res?.silent) {
+                  setPlanHgaDetailNotice(
+                    res?.already_registered
+                      ? `${c.name}님은 이미 K-one에 등록된 고객으로 확인되었습니다.`
+                      : `${c.name}님을 K-one에 등록했습니다.`,
+                  );
+                }
+              }}
             />
           )}
           {canUsePlanHga && (

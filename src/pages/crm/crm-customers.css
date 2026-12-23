@@ -2770,6 +2770,25 @@ button.crm-customer-address-status { cursor:pointer; }
   background-color: #ede9fe !important;
   border-color: #8b5cf6 !important;
 }
+.customer-quick-btn--kone {
+  border-color: #93c5fd !important;
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  font-weight: 900 !important;
+}
+.customer-quick-btn--kone:hover:not(:disabled) {
+  background-color: #dbeafe !important;
+  border-color: #3b82f6 !important;
+}
+.customer-quick-btn--kone.is-linked {
+  border-color: #86efac !important;
+  background-color: #f0fdf4 !important;
+  color: #15803d !important;
+}
+.customer-quick-btn--kone.is-linked:hover:not(:disabled) {
+  background-color: #dcfce7 !important;
+  border-color: #22c55e !important;
+}
 
 /* Google Contacts Bulk Import Panel */
 .crm-google-import-options {

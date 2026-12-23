@@ -21,6 +21,7 @@ import { useAuth } from "@/auth/AuthContext";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
 import PlanHgaGiftTalkDialog from "./PlanHgaGiftTalkDialog";
+import { KoneCustomerRegisterDialog } from "./KoneDialogs";
 import {
   DesignRequestDialog,
   MEDICATION_OPTIONS,
@@ -133,11 +134,14 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [note, setNote] = useState("");
   const { user } = useAuth();
   const canUsePlanHga = Boolean(user?.can_use_planhga);
+  const canUseKone = Boolean(user?.can_use_kone);
   const [planhgaStatus, setPlanHgaStatus] = useState(null);
   const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
   const [planhgaPullOpen, setPlanHgaPullOpen] = useState(false);
   const [planhgaPushConsultation, setPlanHgaPushConsultation] = useState(null);
   const [planhgaNotice, setPlanHgaNotice] = useState("");
+  const [koneOpen, setKoneOpen] = useState(false);
+  const [koneLinked, setKoneLinked] = useState(Boolean(customer?.kone_linked));
   const [designRequestOpen, setDesignRequestOpen] = useState(false);
   const [appointmentOpen, setAppointmentOpen] = useState(false);
   const [visitNotice, setVisitNotice] = useState("");
@@ -181,6 +185,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       if (!active) return;
       setData(Object.fromEntries(Object.entries(customerDefaults).map(([key, fallback]) => [key, c[key] ?? fallback])));
       setSavedAddress(c);
+      setKoneLinked(Boolean(c.kone_linked));
       setVersion(c.version); setHistory(c.consultations || []); setContracts(c.contracts);
       setVisits(sortVisits(c.tasks?.items || []));
     }).catch(e => { if (active) setError(crmError(e)); });
@@ -259,6 +264,18 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
           >
             <Icon name="image" />
             <span>사은품톡</span>
+          </button>
+        )}
+        {canUseKone && !customer.archived && (
+          <button
+            type="button"
+            className={`customer-popup-kone-launcher${koneLinked ? " is-linked" : ""}`}
+            aria-busy={Boolean(busy)}
+            disabled={busy}
+            onClick={() => setKoneOpen(true)}
+          >
+            <Icon name={koneLinked ? "check" : "user_plus"} />
+            <span>{koneLinked ? "K-one 등록됨" : "K-one 등록"}</span>
           </button>
         )}
         <Directions label={<><Icon name="navigation" /><span>방문 길찾기</span></>} location={data?.location || customer.location || {}} />
@@ -546,6 +563,24 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
         } catch {
           /* ignore background refresh error */
         }
+      }}
+    />
+  )}
+  {canUseKone && (
+    <KoneCustomerRegisterDialog
+      open={koneOpen}
+      customer={{ ...customer, ...(data || {}) }}
+      onClose={() => setKoneOpen(false)}
+      onRegistered={(res) => {
+        setKoneLinked(true);
+        if (!res?.silent) {
+          setPlanHgaNotice(
+            res?.already_registered
+              ? "이미 K-one에 등록된 고객으로 확인되어 연동 상태를 업데이트했습니다."
+              : `${data?.name || customer.name}님을 K-one에 등록했습니다.`,
+          );
+        }
+        onSaved?.();
       }}
     />
   )}

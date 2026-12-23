@@ -19,6 +19,7 @@ import ManualConversionDialog from './ManualConversionDialog';
 import PlanSection from "@/pages/profile/PlanSection";
 import SocialConnections from "./SocialConnections";
 import PlanHgaConnectionSection from "./PlanHgaConnectionSection";
+import KoneConnectionSection from "./KoneConnectionSection";
 import ReferralSection from "@/pages/profile/ReferralSection";
 import {
   disableBrowserPush,
@@ -381,7 +382,7 @@ function ProfilePage() {
     pushState,pushBusy,balance,billingRevision,modal,setModal,closeModal,navigate,gaOpen,setGaOpen,gaOptions,gaError,gaIndex,gaKeyDown,selectGa,
     openConversion:()=>setModal('conversion'), openBilling:()=>setModal('billing'), confirmPush:async()=>{await changePushSubscription();},
     saveDisabled:saving,
-    extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}
+    extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}{user?.can_use_kone && <KoneConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}
       <InstalledAppVersion/></>};
   return <><div className="profile-design profile-page"><ProfileReference vm={vm}/></div>
     {modal === 'conversion' && <ManualConversionDialog onClose={closeModal} onChanged={refreshBilling} onContactSaved={contactSaved} />}
