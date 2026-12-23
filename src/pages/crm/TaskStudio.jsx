@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Alert, Dialog, Drawer } from "@mui/material";
+import { useAuth } from "@/auth/AuthContext";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import { crmGet, crmPost, crmPut, crmError } from "@/services/crm-service";
+import { buildKoneScheduleDraftFromTask } from "@/services/kone-service";
+import { KoneScheduleRegisterDialog } from "./KoneDialogs";
 import {
   formatAppointmentSyncMessage,
   getGoogleCalendarStatus,
@@ -43,6 +46,9 @@ const errorMessage = (e) =>
     ? "고객·계약 정보가 변경되었습니다. 화면을 새로 불러와 주세요."
     : crmError(e);
 export default function TaskStudio() {
+  const { user } = useAuth();
+  const canUseKone = Boolean(user?.can_use_kone);
+  const [koneScheduleDraft, setKoneScheduleDraft] = useState(null);
   const customerId = new URLSearchParams(window.location.search).get(
     "customer_id",
   );
@@ -198,6 +204,7 @@ export default function TaskStudio() {
               status: calendarStatus,
             })
           : null;
+      const isNew = !item;
       setForm(null);
       setItem(null);
       setNotice(
@@ -205,11 +212,18 @@ export default function TaskStudio() {
           ? formatAppointmentSyncMessage({
               customerName: saved.customer_name || "",
               kind: saved.kind,
-              action: item ? "UPDATE" : "CREATE",
+              action: isNew ? "CREATE" : "UPDATE",
               syncResult,
             })
           : "일정을 저장했습니다.",
       );
+      if (isNew && canUseKone && saved) {
+        setKoneScheduleDraft(
+          buildKoneScheduleDraftFromTask(saved, {
+            customerName: saved.customer_name || "",
+          }),
+        );
+      }
     });
   };
   const action = (target, command) =>
@@ -492,6 +506,20 @@ export default function TaskStudio() {
         contractId={talkDialog?.contractId || null}
         onSent={() => setNotice("보조개톡으로 문구를 전달했습니다.")}
       />
+      {canUseKone && (
+        <KoneScheduleRegisterDialog
+          open={Boolean(koneScheduleDraft)}
+          initialEvent={koneScheduleDraft}
+          onClose={() => setKoneScheduleDraft(null)}
+          onRegistered={(res) => {
+            setNotice(
+              res?.already_registered
+                ? "이미 K-one 홈에 동일한 일정이 등록되어 있습니다."
+                : "K-one 홈 캘린더에 새 일정을 등록했습니다.",
+            );
+          }}
+        />
+      )}
     </>
   );
 }

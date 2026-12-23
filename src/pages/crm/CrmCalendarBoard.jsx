@@ -28,9 +28,12 @@ import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import NotesRoundedIcon from "@mui/icons-material/NotesRounded";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
+import { useAuth } from "@/auth/AuthContext";
 import { crmError, crmGet, crmPost, crmPut } from "@/services/crm-service";
 import { syncAppointmentTaskWithGoogle } from "@/services/google-calendar-service";
+import { buildKoneScheduleDraftFromTask } from "@/services/kone-service";
 import { Directions } from "./CrmShared";
+import { KoneScheduleRegisterDialog } from "./KoneDialogs";
 import CrmCalendarEventDialog, {
   CALENDAR_KINDS,
   CALENDAR_KIND_MAP,
@@ -150,6 +153,9 @@ export default function CrmCalendarBoard({
   refreshTrigger = 0,
   onMutated,
 }) {
+  const { user } = useAuth();
+  const canUseKone = Boolean(user?.can_use_kone);
+  const [koneScheduleDraft, setKoneScheduleDraft] = useState(null);
   const effectiveCalendarStatus = useMemo(
     () =>
       calendarStatus || {
@@ -1464,9 +1470,19 @@ export default function CrmCalendarBoard({
         calendarConnected={calendarConnected}
         autoSyncEnabled={autoSyncEnabled}
         onClose={() => setEditorState(null)}
-        onSaved={() => {
+        onSaved={(saved, mode) => {
           setLocalRev((r) => r + 1);
           onMutated?.();
+          if (mode === "CREATE" && canUseKone && saved) {
+            const matchedCustomer = customers.find(
+              (item) => String(item.id) === String(saved.customer_id),
+            );
+            setKoneScheduleDraft(
+              buildKoneScheduleDraftFromTask(saved, {
+                customerName: matchedCustomer?.name || saved.customer_name || "",
+              }),
+            );
+          }
         }}
         onDeleted={() => {
           setLocalRev((r) => r + 1);
@@ -1535,6 +1551,22 @@ export default function CrmCalendarBoard({
           </Alert>
         ) : undefined}
       </Snackbar>
+      {canUseKone && (
+        <KoneScheduleRegisterDialog
+          open={Boolean(koneScheduleDraft)}
+          initialEvent={koneScheduleDraft}
+          onClose={() => setKoneScheduleDraft(null)}
+          onRegistered={(res) => {
+            setMoveFeedback({
+              open: true,
+              severity: res?.already_registered ? "info" : "success",
+              message: res?.already_registered
+                ? "이미 K-one 홈에 동일한 일정이 등록되어 있습니다."
+                : "K-one 홈 캘린더에 새 일정을 등록했습니다.",
+            });
+          }}
+        />
+      )}
     </div>
   );
 }

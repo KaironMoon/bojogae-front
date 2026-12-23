@@ -20,16 +20,24 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import PersonAddAltRoundedIcon from "@mui/icons-material/PersonAddAltRounded";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import {
+  KONE_CALENDAR_CATEGORIES,
+  KONE_CALENDAR_DURATIONS,
+  KONE_CALENDAR_REPEAT_RULES,
+  KONE_CALENDAR_VISIBILITIES,
   KONE_DB_SOURCE_OPTIONS,
   KONE_SEX_OPTIONS,
   KONE_STATUS_OPTIONS,
+  addMinutesToHhmm,
+  createKoneCalendarEvent,
   deleteKoneCredentials,
+  diffHhmmMinutes,
   koneError,
   prepareKoneCustomer,
   registerKoneCustomer,
@@ -728,6 +736,287 @@ export function KoneCustomerRegisterDialog({
         onConnected={() => {
           setSetupOpen(false);
           void runPrepare();
+        }}
+      />
+    </>
+  );
+}
+
+const EMPTY_SCHEDULE_FORM = {
+  task_id: null,
+  title: "",
+  event_date: "",
+  start_time: "10:00",
+  end_time: "11:00",
+  category: "AP",
+  visibility: "shared",
+  repeat_rule: "none",
+};
+
+export function KoneScheduleRegisterDialog({
+  open,
+  initialEvent,
+  status = null,
+  onClose,
+  onRegistered,
+  onStatusChange,
+}) {
+  const [form, setForm] = useState(EMPTY_SCHEDULE_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [notConfigured, setNotConfigured] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    setForm({
+      ...EMPTY_SCHEDULE_FORM,
+      ...(initialEvent || {}),
+    });
+    setNotConfigured(false);
+    setError("");
+  }, [open, initialEvent]);
+
+  const setField = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const currentDuration = diffHhmmMinutes(form.start_time, form.end_time);
+  const visibilityMeta =
+    KONE_CALENDAR_VISIBILITIES.find((v) => v.value === form.visibility) || KONE_CALENDAR_VISIBILITIES[0];
+
+  async function handleSubmit(e) {
+    e?.preventDefault();
+    setError("");
+    if (!form.title.trim()) {
+      setError("일정 제목을 입력해 주세요.");
+      return;
+    }
+    if (!form.event_date) {
+      setError("날짜를 선택해 주세요.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await createKoneCalendarEvent({
+        task_id: form.task_id || null,
+        title: form.title.trim(),
+        event_date: form.event_date,
+        start_time: form.start_time || "10:00",
+        end_time: form.end_time || addMinutesToHhmm(form.start_time || "10:00", 60),
+        category: form.category || "AP",
+        visibility: form.visibility || "shared",
+        repeat_rule: form.repeat_rule || "none",
+      });
+      setNotConfigured(false);
+      onRegistered?.(res);
+      onClose?.();
+    } catch (err) {
+      if (err?.response?.data?.detail === "kone_not_configured") {
+        setNotConfigured(true);
+      } else {
+        setError(koneError(err));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <>
+      <Dialog open={open} onClose={submitting ? undefined : onClose} fullWidth maxWidth="xs">
+        <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <CalendarMonthRoundedIcon color="primary" fontSize="small" />
+            <Typography component="span" variant="h6" fontWeight={850}>
+              K-one 홈 새 일정 등록
+            </Typography>
+          </Stack>
+          <IconButton size="small" aria-label="닫기" onClick={onClose} disabled={submitting}>
+            <CloseRoundedIcon />
+          </IconButton>
+        </DialogTitle>
+        <Box component="form" onSubmit={handleSubmit}>
+          <DialogContent dividers>
+            <Stack spacing={2}>
+              {notConfigured && (
+                <Alert
+                  severity="info"
+                  action={
+                    <Button size="small" variant="contained" onClick={() => setSetupOpen(true)}>
+                      K-one 연동하기
+                    </Button>
+                  }
+                >
+                  K-one 계정이 아직 연동되어 있지 않습니다. 연동 후 바로 일정을 등록할 수 있습니다.
+                </Alert>
+              )}
+              <Typography variant="body2" color="text.secondary">
+                방금 추가한 일정을 K-one 홈 캘린더에도 바로 등록할까요?
+              </Typography>
+              <TextField
+                size="small"
+                fullWidth
+                required
+                label="제목"
+                placeholder="예: 홍길동 고객 미팅"
+                value={form.title}
+                disabled={submitting}
+                onChange={(e) => setField("title", e.target.value)}
+              />
+              <TextField
+                select
+                size="small"
+                fullWidth
+                label="일정 종류"
+                value={form.category}
+                disabled={submitting}
+                onChange={(e) => setField("category", e.target.value)}
+              >
+                {KONE_CALENDAR_CATEGORIES.map((cat) => (
+                  <MenuItem key={cat.value} value={cat.value}>
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <Box
+                        component="span"
+                        sx={{
+                          width: 10,
+                          height: 10,
+                          borderRadius: "50%",
+                          bgcolor: cat.color,
+                          display: "inline-block",
+                          flexShrink: 0,
+                        }}
+                      />
+                      <span>{cat.label}</span>
+                    </Stack>
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                size="small"
+                fullWidth
+                type="date"
+                label="날짜"
+                value={form.event_date}
+                disabled={submitting}
+                onChange={(e) => setField("event_date", e.target.value)}
+                InputLabelProps={{ shrink: true }}
+              />
+              <Stack direction="row" spacing={1.25}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  type="time"
+                  label="시작 시간"
+                  value={form.start_time}
+                  disabled={submitting}
+                  onChange={(e) => {
+                    const nextStart = e.target.value;
+                    setForm((prev) => ({
+                      ...prev,
+                      start_time: nextStart,
+                      end_time: nextStart ? addMinutesToHhmm(nextStart, 60) : prev.end_time,
+                    }));
+                  }}
+                  InputLabelProps={{ shrink: true }}
+                />
+                <TextField
+                  size="small"
+                  fullWidth
+                  type="time"
+                  label="종료 시간"
+                  value={form.end_time}
+                  disabled={submitting}
+                  onChange={(e) => setField("end_time", e.target.value)}
+                  InputLabelProps={{ shrink: true }}
+                />
+              </Stack>
+              <Box>
+                <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: "block", mb: 0.75 }}>
+                  소요 시간
+                </Typography>
+                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                  {KONE_CALENDAR_DURATIONS.map((opt) => (
+                    <Chip
+                      key={opt.minutes}
+                      size="small"
+                      label={opt.label}
+                      color={currentDuration === opt.minutes ? "primary" : "default"}
+                      variant={currentDuration === opt.minutes ? "filled" : "outlined"}
+                      onClick={() =>
+                        !submitting && setField("end_time", addMinutesToHhmm(form.start_time || "10:00", opt.minutes))
+                      }
+                    />
+                  ))}
+                </Stack>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: "block", mb: 0.75 }}>
+                  공개 범위
+                </Typography>
+                <Stack direction="row" spacing={1}>
+                  {KONE_CALENDAR_VISIBILITIES.map((opt) => (
+                    <Button
+                      key={opt.value}
+                      type="button"
+                      size="small"
+                      fullWidth
+                      variant={form.visibility === opt.value ? "contained" : "outlined"}
+                      disabled={submitting}
+                      onClick={() => setField("visibility", opt.value)}
+                    >
+                      {opt.label}
+                    </Button>
+                  ))}
+                </Stack>
+                <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+                  {visibilityMeta.hint}
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ display: "block", mb: 0.75 }}>
+                  반복
+                </Typography>
+                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                  {KONE_CALENDAR_REPEAT_RULES.map((opt) => (
+                    <Chip
+                      key={opt.value}
+                      size="small"
+                      label={opt.label}
+                      color={form.repeat_rule === opt.value ? "primary" : "default"}
+                      variant={form.repeat_rule === opt.value ? "filled" : "outlined"}
+                      onClick={() => !submitting && setField("repeat_rule", opt.value)}
+                    />
+                  ))}
+                </Stack>
+              </Box>
+              {error && <Alert severity="error">{error}</Alert>}
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
+            <Button onClick={onClose} disabled={submitting}>
+              건너뛰기
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={submitting}
+              startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : <CalendarMonthRoundedIcon />}
+            >
+              {submitting ? "등록 중..." : "K-one 일정 등록"}
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
+
+      <KoneSetupDialog
+        open={setupOpen}
+        status={status}
+        onClose={() => setSetupOpen(false)}
+        onStatusChange={onStatusChange}
+        onConnected={() => {
+          setSetupOpen(false);
+          setNotConfigured(false);
         }}
       />
     </>

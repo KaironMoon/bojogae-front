@@ -21,7 +21,8 @@ import { useAuth } from "@/auth/AuthContext";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
 import PlanHgaGiftTalkDialog from "./PlanHgaGiftTalkDialog";
-import { KoneCustomerRegisterDialog } from "./KoneDialogs";
+import { buildKoneScheduleDraftFromTask } from "@/services/kone-service";
+import { KoneCustomerRegisterDialog, KoneScheduleRegisterDialog } from "./KoneDialogs";
 import {
   DesignRequestDialog,
   MEDICATION_OPTIONS,
@@ -142,6 +143,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [planhgaNotice, setPlanHgaNotice] = useState("");
   const [koneOpen, setKoneOpen] = useState(false);
   const [koneLinked, setKoneLinked] = useState(Boolean(customer?.kone_linked));
+  const [koneScheduleDraft, setKoneScheduleDraft] = useState(null);
   const [designRequestOpen, setDesignRequestOpen] = useState(false);
   const [appointmentOpen, setAppointmentOpen] = useState(false);
   const [visitNotice, setVisitNotice] = useState("");
@@ -511,9 +513,14 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
           /* ignore background refresh error */
         }
       }}
-      onSaved={async (msg) => {
+      onSaved={async (msg, created) => {
         setAppointmentOpen(false);
         if (msg) setVisitNotice(msg);
+        if (canUseKone && created) {
+          setKoneScheduleDraft(
+            buildKoneScheduleDraftFromTask(created, { customerName: data?.name || customer.name }),
+          );
+        }
         try {
           const refreshed = await crmGet(`/customers/${customer.id}`);
           setVisits(sortVisits(refreshed.tasks?.items || []));
@@ -581,6 +588,20 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
           );
         }
         onSaved?.();
+      }}
+    />
+  )}
+  {canUseKone && (
+    <KoneScheduleRegisterDialog
+      open={Boolean(koneScheduleDraft)}
+      initialEvent={koneScheduleDraft}
+      onClose={() => setKoneScheduleDraft(null)}
+      onRegistered={(res) => {
+        setVisitNotice(
+          res?.already_registered
+            ? "이미 K-one 홈에 동일한 일정이 등록되어 있습니다."
+            : "K-one 홈 캘린더에 새 일정을 등록했습니다.",
+        );
       }}
     />
   )}

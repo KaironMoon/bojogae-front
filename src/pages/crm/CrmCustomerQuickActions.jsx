@@ -328,6 +328,7 @@ export function QuickAppointmentDialog({ customer, onClose, onSaved, onChanged }
           action: "CREATE",
           syncResult,
         }),
+        created,
       );
     } catch (e) {
       setError(crmError(e));

@@ -9,8 +9,11 @@ import {
   Chip,
   Stack,
 } from "@mui/material";
+import { useAuth } from "@/auth/AuthContext";
 import { crmGet, crmPost, crmPut, crmError, crmNearbyEvents } from "@/services/crm-service";
 import { syncAppointmentTaskWithGoogle } from "@/services/google-calendar-service";
+import { buildKoneScheduleDraftFromTask } from "@/services/kone-service";
+import { KoneScheduleRegisterDialog } from "./KoneDialogs";
 import {
   useCrm,
   State,
@@ -167,7 +170,10 @@ export default function CrmMap() {
   const [selected, setSelected] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [pane, setPane] = useState("map");
+  const { user } = useAuth();
+  const canUseKone = Boolean(user?.can_use_kone);
   const [visit, setVisit] = useState(null);
+  const [koneScheduleDraft, setKoneScheduleDraft] = useState(null);
   const [customer, setCustomer] = useState(null);
   const liveEnabled = !!config.data?.address_worker_enabled;
   const [registration, setRegistration] = useState(null);
@@ -356,6 +362,7 @@ export default function CrmMap() {
           location={visit.search_location.accuracy === "EXACT" ? visit.search_location : { address: visit.search_location.address, lat: null, lng: null, accuracy: "NONE" }}
           onClose={() => setVisit(null)}
           onSave={async (data) => {
+            const targetName = visit?.name || "";
             const created = await crmPost("/tasks", data);
             if (created?.id) {
               await syncAppointmentTaskWithGoogle({
@@ -364,7 +371,19 @@ export default function CrmMap() {
               });
             }
             resource.reload();
+            if (canUseKone && created) {
+              setKoneScheduleDraft(
+                buildKoneScheduleDraftFromTask(created, { customerName: targetName }),
+              );
+            }
           }}
+        />
+      )}
+      {canUseKone && (
+        <KoneScheduleRegisterDialog
+          open={Boolean(koneScheduleDraft)}
+          initialEvent={koneScheduleDraft}
+          onClose={() => setKoneScheduleDraft(null)}
         />
       )}
       {customer && (

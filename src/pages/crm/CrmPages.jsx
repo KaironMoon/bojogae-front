@@ -74,14 +74,14 @@ import {
 } from "@/services/google-calendar-service";
 import { getGoogleContactsStatus, googleContactsError } from "@/services/google-contacts-service";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
-import { ensureKoneSession, getKoneStatus } from "@/services/kone-service";
+import { buildKoneScheduleDraftFromTask, ensureKoneSession, getKoneStatus } from "@/services/kone-service";
 import { canUseInsurerRegistration } from "@/services/user-menu-config";
 import CrmCustomerExportDialog from "./CrmCustomerExportDialog";
 import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
 import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
 import PlanHgaCustomerImportDialog from "./PlanHgaCustomerImportDialog";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
-import { KoneCustomerRegisterDialog, KoneSetupDialog } from "./KoneDialogs";
+import { KoneCustomerRegisterDialog, KoneScheduleRegisterDialog, KoneSetupDialog } from "./KoneDialogs";
 import { proposalFileUrl } from "@/services/proposal-service";
 import {
   useCrm,
@@ -213,6 +213,7 @@ export function CustomersPage() {
   const [koneStatus, setKoneStatus] = useState(null);
   const [koneSetupOpen, setKoneSetupOpen] = useState(false);
   const [koneRegisterCustomer, setKoneRegisterCustomer] = useState(null);
+  const [koneScheduleDraft, setKoneScheduleDraft] = useState(null);
   const [giftTalkCustomer, setGiftTalkCustomer] = useState(null);
   const [quickAction, setQuickAction] = useState(null);
   const [quickPlanHgaPush, setQuickPlanHgaPush] = useState(null);
@@ -1005,10 +1006,32 @@ export function CustomersPage() {
             if (msg) setActionNotice(msg);
             resource.reload();
           }}
-          onSaved={(msg) => {
+          onSaved={(msg, created) => {
+            const targetCustomer = quickAction.customer;
             setQuickAction(null);
             setActionNotice(msg);
             resource.reload();
+            if (canUseKone && created) {
+              setKoneScheduleDraft(
+                buildKoneScheduleDraftFromTask(created, { customerName: targetCustomer?.name }),
+              );
+            }
+          }}
+        />
+      )}
+      {canUseKone && (
+        <KoneScheduleRegisterDialog
+          open={Boolean(koneScheduleDraft)}
+          initialEvent={koneScheduleDraft}
+          status={koneStatus}
+          onClose={() => setKoneScheduleDraft(null)}
+          onStatusChange={setKoneStatus}
+          onRegistered={(res) => {
+            setActionNotice(
+              res?.already_registered
+                ? "이미 K-one 홈에 동일한 일정이 등록되어 있습니다."
+                : "K-one 홈 캘린더에 새 일정을 등록했습니다.",
+            );
           }}
         />
       )}
@@ -1376,6 +1399,7 @@ export function CustomerDetailPage() {
   const [planhgaDetailNotice, setPlanHgaDetailNotice] = useState("");
   const [koneStatus, setKoneStatus] = useState(null);
   const [koneRegisterOpen, setKoneRegisterOpen] = useState(false);
+  const [koneDetailScheduleDraft, setKoneDetailScheduleDraft] = useState(null);
   const [tab, setTab] = useState(() => targetTab || "summary");
   const [editor, setEditor] = useState("");
   const [talkOpen, setTalkOpen] = useState(false);
@@ -2195,6 +2219,27 @@ export function CustomerDetailPage() {
                   }),
                 );
                 resource.reload();
+                if (!task && canUseKone && saved) {
+                  setKoneDetailScheduleDraft(
+                    buildKoneScheduleDraftFromTask(saved, { customerName: c?.name }),
+                  );
+                }
+              }}
+            />
+          )}
+          {canUseKone && (
+            <KoneScheduleRegisterDialog
+              open={Boolean(koneDetailScheduleDraft)}
+              initialEvent={koneDetailScheduleDraft}
+              status={koneStatus}
+              onClose={() => setKoneDetailScheduleDraft(null)}
+              onStatusChange={setKoneStatus}
+              onRegistered={(res) => {
+                setTaskActionNotice(
+                  res?.already_registered
+                    ? "이미 K-one 홈에 동일한 일정이 등록되어 있습니다."
+                    : "K-one 홈 캘린더에 새 일정을 등록했습니다.",
+                );
               }}
             />
           )}
