@@ -5,6 +5,7 @@ import {
   hasLocation,
   localDateTime,
   canShowPlanHgaGiftTalkRowAction,
+  canShowPlanHgaGiftRegisterRowAction,
 } from "../src/pages/crm/crm-utils.js";
 import {
   CUSTOMER_SORTS,
@@ -316,5 +317,18 @@ describe("PlanH gift talk row visibility", () => {
       }),
       false,
     );
+  });
+
+  it("matches gift register visibility with gift talk visibility", () => {
+    const samples = [
+      { id: 1, tags: ["PlanHGA", "현대해상"], source: "라이브_현대해상_퍼펙트", planhga_linked: true },
+      { id: 2, tags: ["PlanHGA", "퍼미션"], source: "퍼미션DB(일반)", planhga_linked: true },
+      { id: 3, tags: [], source: "", planhga_linked: true, planhga_campaign_nm: "20261217_해피콜동의" },
+      { id: 4, tags: ["사은품TF"], source: "20260323_라이브방송(삼성화재)", planhga_linked: false },
+      { id: 5, archived: true, tags: ["PlanHGA"], source: "라이브_현대해상", planhga_linked: true },
+    ];
+    for (const s of samples) {
+      assert.equal(canShowPlanHgaGiftRegisterRowAction(s), canShowPlanHgaGiftTalkRowAction(s));
+    }
   });
 });

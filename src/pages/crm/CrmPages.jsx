@@ -16,6 +16,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 /* eslint-disable react/prop-types */
 import { CustomerDesignDrawer, CustomerConsultationTimeline, CustomerContractPreview, PlanHgaConsultationSyncBadge } from "./CrmCustomerDesign";
 import PlanHgaGiftTalkDialog from "./PlanHgaGiftTalkDialog";
+import PlanHgaGiftRegisterDialog from "./PlanHgaGiftRegisterDialog";
 import { UNSET_CATEGORY_TOKEN, categoryTone, mergeCategoryOptions } from "./customer-category-utils";
 import {
   DesignRequestDialog,
@@ -116,6 +117,7 @@ import {
   dateTime,
   formatPhone,
   hasNavigableLocation,
+  canShowPlanHgaGiftRegisterRowAction,
 } from "./crm-utils";
 import CrmMap from "./CrmMap";
 import CrmImport from "./CrmImport";
@@ -215,6 +217,7 @@ export function CustomersPage() {
   const [koneRegisterCustomer, setKoneRegisterCustomer] = useState(null);
   const [koneScheduleDraft, setKoneScheduleDraft] = useState(null);
   const [giftTalkCustomer, setGiftTalkCustomer] = useState(null);
+  const [giftRegisterCustomer, setGiftRegisterCustomer] = useState(null);
   const [quickAction, setQuickAction] = useState(null);
   const [quickPlanHgaPush, setQuickPlanHgaPush] = useState(null);
   const [privacyStatus, setPrivacyStatus] = useState(null);
@@ -572,6 +575,10 @@ export function CustomersPage() {
     }
     if (type === "gift_talk") {
       setGiftTalkCustomer(customer);
+      return;
+    }
+    if (type === "gift_register") {
+      setGiftRegisterCustomer(customer);
       return;
     }
     if (type === "kone_register") {
@@ -1082,6 +1089,26 @@ export function CustomersPage() {
           onConsultationLogged={() => resource.reload()}
         />
       )}
+      {canUsePlanHga && (
+        <PlanHgaGiftRegisterDialog
+          open={Boolean(giftRegisterCustomer)}
+          customer={giftRegisterCustomer}
+          onClose={() => setGiftRegisterCustomer(null)}
+          onOpenSetup={() => {
+            setGiftRegisterCustomer(null);
+            setPlanHgaSetupOpen(true);
+          }}
+          onSaved={(res) => {
+            resource.reload();
+            const targetName = giftRegisterCustomer?.name || "고객";
+            setActionNotice(
+              res?.is_update
+                ? `${targetName}님의 PlanH 사은품 정보를 수정했습니다.${res?.gift_nm ? ` (${res.gift_nm})` : ""}`
+                : `${targetName}님의 PlanH 사은품을 등록했습니다.${res?.gift_nm ? ` (${res.gift_nm})` : ""}`,
+            );
+          }}
+        />
+      )}
       {canUsePlanHga && quickPlanHgaPush && (
         <PlanHgaPushDialog
           open
@@ -1404,6 +1431,7 @@ export function CustomerDetailPage() {
   const [editor, setEditor] = useState("");
   const [talkOpen, setTalkOpen] = useState(false);
   const [giftTalkOpen, setGiftTalkOpen] = useState(false);
+  const [giftRegisterOpen, setGiftRegisterOpen] = useState(false);
   const [giftTalkNotice, setGiftTalkNotice] = useState("");
   const [task, setTask] = useState(null);
   const [taskActingId, setTaskActingId] = useState("");
@@ -1651,6 +1679,16 @@ export function CustomerDetailPage() {
                   onClick={() => setGiftTalkOpen(true)}
                 >
                   사은품톡
+                </Button>
+              )}
+              {canUsePlanHga && canShowPlanHgaGiftRegisterRowAction(c) && (
+                <Button
+                  size="small"
+                  className={`customer-quick-btn--gift-register${c.planhga_gift_registered ? " is-registered" : ""}`}
+                  startIcon={<ContractDesignIcon name={c.planhga_gift_registered ? "check" : "gift"} />}
+                  onClick={() => setGiftRegisterOpen(true)}
+                >
+                  {c.planhga_gift_registered ? "사은품 등록됨" : "사은품 등록"}
                 </Button>
               )}
               {canUseKone && !c.archived && (
@@ -2322,6 +2360,25 @@ export function CustomerDetailPage() {
               }}
               onSent={(msg) => setGiftTalkNotice(msg)}
               onConsultationLogged={() => resource.reload()}
+            />
+          )}
+          {canUsePlanHga && (
+            <PlanHgaGiftRegisterDialog
+              open={giftRegisterOpen}
+              customer={c}
+              onClose={() => setGiftRegisterOpen(false)}
+              onOpenSetup={() => {
+                setGiftRegisterOpen(false);
+                setPlanHgaSetupOpen(true);
+              }}
+              onSaved={(res) => {
+                resource.reload();
+                setPlanHgaDetailNotice(
+                  res?.is_update
+                    ? `${c.name}님의 PlanH 사은품 정보를 수정했습니다.${res?.gift_nm ? ` (${res.gift_nm})` : ""}`
+                    : `${c.name}님의 PlanH 사은품을 등록했습니다.${res?.gift_nm ? ` (${res.gift_nm})` : ""}`,
+                );
+              }}
             />
           )}
           <CrmTalkComposeDialog

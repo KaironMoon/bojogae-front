@@ -53,6 +53,13 @@ export function planhgaError(err) {
     planhga_gift_storage_unavailable: "사은품 이미지 저장소(MinIO)에 연결할 수 없습니다.",
     planhga_gift_image_too_large: "사은품 이미지 용량이 20MB를 초과하여 첨부할 수 없습니다.",
     planhga_gift_invalid_image: "지원하지 않는 이미지 형식입니다.",
+    planhga_gift_visittime_required: "방문시간은 필수입력값입니다. (00:00은 선택할 수 없습니다.)",
+    planhga_gift_required_fields_missing: "필수 입력 항목을 모두 확인해 주세요.",
+    planhga_gift_invalid_zipcd: "우편번호 5자리를 입력하거나 우편번호 검색으로 선택해 주세요.",
+    planhga_gift_save_failed: "PlanHGA에 사은품 정보를 저장하지 못했습니다.",
+    planhga_gift_already_approved: "이미 승인된 사은품은 변경할 수 없습니다.",
+    planhga_customer_not_found: "PlanHGA 분배DB에서 해당 고객을 찾지 못했습니다.",
+    planhga_campaign_not_found: "이 고객의 PlanHGA 방송 캠페인 정보를 찾지 못했습니다.",
   };
   return map[detail] || err?.response?.data?.message || "PlanHGA 연동 처리에 실패했습니다.";
 }
@@ -120,6 +127,26 @@ export async function getCustomerPlanHgaGifts(customerId, { refresh = false } = 
     await apiCaller.get(
       `/api/v1/crm/planhga/customers/${customerId}/gifts`,
       refresh ? { refresh: true } : {},
+      { timeout: 30000 },
+    )
+  ).data;
+}
+
+export async function getCustomerPlanHgaGiftForm(customerId) {
+  return (
+    await apiCaller.get(
+      `/api/v1/crm/planhga/customers/${customerId}/gift-form`,
+      {},
+      { timeout: 30000 },
+    )
+  ).data;
+}
+
+export async function registerCustomerPlanHgaGift(customerId, payload) {
+  return (
+    await apiCaller.post(
+      `/api/v1/crm/planhga/customers/${customerId}/gift-register`,
+      payload,
       { timeout: 30000 },
     )
   ).data;

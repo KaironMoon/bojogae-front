@@ -11,7 +11,7 @@ import CustomerDocuments from "./CustomerDocuments";
 import { ContractForm } from "./CrmForms";
 import { Directions, LocationFields } from "./CrmShared";
 import { customerDefaults } from "./customer-defaults";
-import { STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation } from "./crm-utils";
+import { STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation, canShowPlanHgaGiftRegisterRowAction } from "./crm-utils";
 import { crmGet, crmPut, crmPost, crmError } from "@/services/crm-service";
 import {
   formatAppointmentSyncMessage,
@@ -21,6 +21,7 @@ import { useAuth } from "@/auth/AuthContext";
 import { ensurePlanHgaSession, getPlanHgaStatus } from "@/services/planhga-service";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
 import PlanHgaGiftTalkDialog from "./PlanHgaGiftTalkDialog";
+import PlanHgaGiftRegisterDialog from "./PlanHgaGiftRegisterDialog";
 import { buildKoneScheduleDraftFromTask } from "@/services/kone-service";
 import { KoneCustomerRegisterDialog, KoneScheduleRegisterDialog } from "./KoneDialogs";
 import {
@@ -150,6 +151,8 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [confirmDeleteVisitId, setConfirmDeleteVisitId] = useState(null);
   const [talkOpen, setTalkOpen] = useState(false);
   const [giftTalkOpen, setGiftTalkOpen] = useState(false);
+  const [giftRegisterOpen, setGiftRegisterOpen] = useState(false);
+  const [giftRegistered, setGiftRegistered] = useState(Boolean(customer?.planhga_gift_registered));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -188,6 +191,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       setData(Object.fromEntries(Object.entries(customerDefaults).map(([key, fallback]) => [key, c[key] ?? fallback])));
       setSavedAddress(c);
       setKoneLinked(Boolean(c.kone_linked));
+      setGiftRegistered(Boolean(c.planhga_gift_registered));
       setVersion(c.version); setHistory(c.consultations || []); setContracts(c.contracts);
       setVisits(sortVisits(c.tasks?.items || []));
     }).catch(e => { if (active) setError(crmError(e)); });
@@ -266,6 +270,18 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
           >
             <Icon name="image" />
             <span>사은품톡</span>
+          </button>
+        )}
+        {canUsePlanHga && canShowPlanHgaGiftRegisterRowAction({ ...customer, ...(data || {}) }) && (
+          <button
+            type="button"
+            className={`customer-popup-gift-register-launcher${giftRegistered ? " is-registered" : ""}`}
+            aria-busy={Boolean(busy)}
+            disabled={busy}
+            onClick={() => setGiftRegisterOpen(true)}
+          >
+            <Icon name={giftRegistered ? "check" : "gift"} />
+            <span>{giftRegistered ? "사은품 등록됨" : "사은품 등록"}</span>
           </button>
         )}
         {canUseKone && !customer.archived && (
@@ -570,6 +586,26 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
         } catch {
           /* ignore background refresh error */
         }
+      }}
+    />
+  )}
+  {canUsePlanHga && (
+    <PlanHgaGiftRegisterDialog
+      open={giftRegisterOpen}
+      customer={{ ...customer, ...(data || {}) }}
+      onClose={() => setGiftRegisterOpen(false)}
+      onOpenSetup={() => {
+        setGiftRegisterOpen(false);
+        setPlanHgaSetupOpen(true);
+      }}
+      onSaved={(res) => {
+        setGiftRegistered(true);
+        setPlanHgaNotice(
+          res?.is_update
+            ? `${data?.name || customer.name}님의 PlanH 사은품 정보를 수정했습니다.${res?.gift_nm ? ` (${res.gift_nm})` : ""}`
+            : `${data?.name || customer.name}님의 PlanH 사은품을 등록했습니다.${res?.gift_nm ? ` (${res.gift_nm})` : ""}`,
+        );
+        onSaved?.();
       }}
     />
   )}

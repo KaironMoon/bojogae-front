@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import Icon from "./ContractDesignIcon";
 import { Directions } from "./CrmShared";
 import { customerAddressDisplay } from "./customer-address-display";
-import { METHODS, RESULTS, STAGES, canShowPlanHgaGiftTalkRowAction, formatPhone, hasNavigableLocation, localDateTime } from "./crm-utils";
+import { METHODS, RESULTS, STAGES, canShowPlanHgaGiftRegisterRowAction, canShowPlanHgaGiftTalkRowAction, formatPhone, hasNavigableLocation, localDateTime } from "./crm-utils";
 import { categoryTone, mergeCategoryOptions } from "./customer-category-utils";
 import { customerSortState, nextCustomerSort, residentPrefix } from "./customer-group-options";
 import { hasMedicalInfo } from "./CrmCustomerQuickActions";
@@ -276,6 +276,15 @@ function CustomerListEntry({
         title="이 고객 정보로 보험금 청구 작성"
       >
         <Icon name="receipt" />청구
+      </Button>
+    )}
+    {!c.archived && canUsePlanHga && canShowPlanHgaGiftRegisterRowAction(c) && onQuickAction && (
+      <Button
+        className={`customer-quick-btn customer-quick-btn--gift-register${c.planhga_gift_registered ? " is-registered" : ""}`}
+        title={c.planhga_gift_registered ? `PlanH 사은품 등록됨${c.planhga_gift_nm ? ` (${c.planhga_gift_nm})` : ""} · 클릭 시 확인/수정` : "PlanH 고객리스트의 사은품 등록 진행"}
+        onClick={() => onQuickAction("gift_register", c)}
+      >
+        <Icon name={c.planhga_gift_registered ? "check" : "gift"} />{c.planhga_gift_registered ? "사은품 등록됨" : "사은품 등록"}
       </Button>
     )}
     {!c.archived && canUseKone && onQuickAction && (

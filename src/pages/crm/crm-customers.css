@@ -2770,6 +2770,25 @@ button.crm-customer-address-status { cursor:pointer; }
   background-color: #ede9fe !important;
   border-color: #8b5cf6 !important;
 }
+.customer-quick-btn--gift-register {
+  border-color: #fcd34d !important;
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  font-weight: 900 !important;
+}
+.customer-quick-btn--gift-register:hover:not(:disabled) {
+  background-color: #fef3c7 !important;
+  border-color: #f59e0b !important;
+}
+.customer-quick-btn--gift-register.is-registered {
+  border-color: #86efac !important;
+  background-color: #f0fdf4 !important;
+  color: #15803d !important;
+}
+.customer-quick-btn--gift-register.is-registered:hover:not(:disabled) {
+  background-color: #dcfce7 !important;
+  border-color: #22c55e !important;
+}
 .customer-quick-btn--kone {
   border-color: #93c5fd !important;
   background-color: #eff6ff !important;

@@ -195,3 +195,7 @@ export function isPlanHgaPermissionCustomer(customer) {
 export function canShowPlanHgaGiftTalkRowAction(customer) {
   return Boolean(customer) && !customer.archived && isPlanHgaCustomer(customer) && !isPlanHgaPermissionCustomer(customer);
 }
+
+export function canShowPlanHgaGiftRegisterRowAction(customer) {
+  return canShowPlanHgaGiftTalkRowAction(customer);
+}

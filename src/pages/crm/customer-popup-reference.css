@@ -34,6 +34,10 @@
 .customer-popup-launchers>button.customer-popup-design-launcher:hover { background:#dbeafe; }
 .customer-popup-launchers>button.customer-popup-gift-launcher { background:#f5f3ff; color:#5b21b6; border-color:#ddd6fe; }
 .customer-popup-launchers>button.customer-popup-gift-launcher:not(:disabled):hover { background:#ede9fe; border-color:#a78bfa; }
+.customer-popup-launchers>button.customer-popup-gift-register-launcher { background:#fffbeb; color:#b45309; border-color:#fcd34d; }
+.customer-popup-launchers>button.customer-popup-gift-register-launcher:not(:disabled):hover { background:#fef3c7; border-color:#f59e0b; }
+.customer-popup-launchers>button.customer-popup-gift-register-launcher.is-registered { background:#f0fdf4; color:#15803d; border-color:#86efac; }
+.customer-popup-launchers>button.customer-popup-gift-register-launcher.is-registered:not(:disabled):hover { background:#dcfce7; border-color:#22c55e; }
 .customer-popup-launchers>button.customer-popup-kone-launcher { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
 .customer-popup-launchers>button.customer-popup-kone-launcher:not(:disabled):hover { background:#dbeafe; border-color:#60a5fa; }
 .customer-popup-launchers>button.customer-popup-kone-launcher.is-linked { background:#f0fdf4; color:#15803d; border-color:#86efac; }
