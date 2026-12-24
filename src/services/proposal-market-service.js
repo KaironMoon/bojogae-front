@@ -25,7 +25,7 @@ export async function recommendInsuranceByProfile(payload = {}) {
   return response.data;
 }
 
-export async function diagnoseProposalGeneration(generationId, windowDays = 30) {
+export async function diagnoseProposalGeneration(generationId, windowDays = 90) {
   const response = await apiCaller.get(`/api/v1/proposal-market/diagnose/${generationId}`, {
     window_days: windowDays,
   });

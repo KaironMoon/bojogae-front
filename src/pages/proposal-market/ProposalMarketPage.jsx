@@ -2470,7 +2470,7 @@ export default function ProposalMarketPage() {
   const [recBirthYear, setRecBirthYear] = useState("1965");
   const [recGender, setRecGender] = useState("F");
   const [recCategory, setRecCategory] = useState("CAREGIVER");
-  const [recWindowDays, setRecWindowDays] = useState(30);
+  const [recWindowDays, setRecWindowDays] = useState(90);
   const [recRenewal, setRecRenewal] = useState("NON_RENEWAL");
   const [recMaturity, setRecMaturity] = useState("100Y");
   const [recRefund, setRecRefund] = useState("NO_REFUND");
@@ -2517,7 +2517,7 @@ export default function ProposalMarketPage() {
   };
 
   // Tab 1: Field briefing filters
-  const [windowDays, setWindowDays] = useState(30);
+  const [windowDays, setWindowDays] = useState(90);
   const [ageBand, setAgeBand] = useState("ALL");
   const [gender, setGender] = useState("ALL");
   const [underwritingType, setUnderwritingType] = useState("ALL");
@@ -2529,7 +2529,7 @@ export default function ProposalMarketPage() {
   // Tab 2: Easy rider / caregiver fullset comparison filters
   const [riderCode, setRiderCode] = useState("CAREGIVER_FULLSET");
   const [riderQuickGroup, setRiderQuickGroup] = useState("TOP");
-  const [benchWindowDays, setBenchWindowDays] = useState(30);
+  const [benchWindowDays, setBenchWindowDays] = useState(90);
   const [benchAgeBand, setBenchAgeBand] = useState("ALL");
   const [benchGender, setBenchGender] = useState("ALL");
   const [benchUw, setBenchUw] = useState("ALL");
