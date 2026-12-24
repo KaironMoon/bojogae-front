@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
+import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
@@ -32,6 +34,7 @@ import {
   DialogTitle,
   Divider,
   Drawer,
+  FormControlLabel,
   IconButton,
   InputAdornment,
   ListItemIcon,
@@ -41,6 +44,7 @@ import {
   Paper,
   Snackbar,
   Stack,
+  Switch,
   TextField,
   Tooltip,
   Typography,
@@ -270,6 +274,8 @@ export default function AssistantPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [starterGroup, setStarterGroup] = useState("recommend");
   const [quickChipsOpen, setQuickChipsOpen] = useState(false);
+  const [samplesOpen, setSamplesOpen] = useState(false);
+  const [sampleInNewChat, setSampleInNewChat] = useState(false);
 
   const [quota, setQuota] = useState({
     minute_used: 0,
@@ -438,7 +444,7 @@ export default function AssistantPage() {
     setAttachments(next);
   };
 
-  const handleSend = async (overrideText = null) => {
+  const handleSend = async (overrideText = null, { forceNewConv = false } = {}) => {
     const text = String(overrideText ?? draft).trim();
     if (!text || sending) return;
     if (text.length > MAX_MESSAGE_CHARS) {
@@ -448,7 +454,7 @@ export default function AssistantPage() {
 
     const sendFiles = overrideText === null ? [...attachments] : [];
 
-    let targetConvId = activeConvId;
+    let targetConvId = forceNewConv ? null : activeConvId;
     if (!targetConvId) {
       const created = await handleNewConversation({ focusInput: false });
       if (!created) return;
@@ -517,13 +523,19 @@ export default function AssistantPage() {
     }
   };
 
-  const handleStarterCardClick = (card) => {
+  const handleStarterCardClick = async (card, { fromSheet = false } = {}) => {
+    if (fromSheet) setSamplesOpen(false);
+    const shouldStartNew = fromSheet && sampleInNewChat;
     if (card.behavior === "prefill") {
+      if (shouldStartNew) {
+        await handleNewConversation({ focusInput: false });
+      }
+      setMode("chat");
       setDraft(card.prompt);
       setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
       return;
     }
-    handleSend(card.prompt);
+    handleSend(card.prompt, { forceNewConv: shouldStartNew });
   };
 
   const handleCopyText = async (msgId, text, label = "내용") => {
@@ -663,7 +675,8 @@ export default function AssistantPage() {
 
   const visibleStarterCards = useMemo(() => {
     if (!isCompact) return STARTER_CARDS;
-    return STARTER_CARDS.filter((card) => card.group === starterGroup);
+    const grp = starterGroup === "ALL" ? "recommend" : starterGroup;
+    return STARTER_CARDS.filter((card) => card.group === grp);
   }, [isCompact, starterGroup]);
 
   const lastAssistantMsgId = useMemo(() => {
@@ -858,7 +871,28 @@ export default function AssistantPage() {
             </Stack>
 
             {isCompact && (
-              <Stack direction="row" spacing={0.6} alignItems="center" sx={{ flexShrink: 0 }}>
+              <Stack direction="row" spacing={0.55} alignItems="center" sx={{ flexShrink: 0 }}>
+                {mode === "chat" && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<AutoAwesomeOutlinedIcon sx={{ fontSize: "14px !important" }} />}
+                    onClick={() => setSamplesOpen(true)}
+                    sx={{
+                      minWidth: 0,
+                      px: 0.9,
+                      py: 0.42,
+                      fontSize: 11.8,
+                      fontWeight: 700,
+                      borderRadius: "10px",
+                      borderColor: "#A7F3D0",
+                      color: "#006E43",
+                      bgcolor: "#ECFDF5",
+                    }}
+                  >
+                    예시
+                  </Button>
+                )}
                 {mode === "chat" && messages.length > 0 && (
                   <IconButton
                     size="small"
@@ -875,7 +909,7 @@ export default function AssistantPage() {
                   variant="contained"
                   startIcon={<AddRoundedIcon sx={{ fontSize: "16px !important" }} />}
                   onClick={() => handleNewConversation()}
-                  sx={{ minWidth: 0, px: 1.1, py: 0.45, fontSize: 12, fontWeight: 800, borderRadius: "10px" }}
+                  sx={{ minWidth: 0, px: 1, py: 0.42, fontSize: 11.8, fontWeight: 800, borderRadius: "10px" }}
                 >
                   새 대화
                 </Button>
@@ -914,6 +948,17 @@ export default function AssistantPage() {
             >
               {isCompact ? "안부 · 위클리 카톡" : "오늘의 안부 · 위클리 카톡"}
             </Button>
+            {!isCompact && mode === "chat" && (
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<AutoAwesomeOutlinedIcon />}
+                onClick={() => setSamplesOpen(true)}
+                sx={{ borderColor: "#A7F3D0", color: "#006E43", bgcolor: "#ECFDF5", fontWeight: 700 }}
+              >
+                예시 질문
+              </Button>
+            )}
             {!isCompact && mode === "chat" && messages.length > 0 && (
               <Stack direction="row" spacing={0.5} sx={{ ml: 1 }}>
                 <Tooltip title="전체 대화 PDF 다운로드">
@@ -1559,6 +1604,194 @@ export default function AssistantPage() {
           </>
         )}
       </Box>
+
+      {/* Sample questions sheet (always re-openable, even mid-conversation) */}
+      {isCompact ? (
+        <Drawer
+          anchor="bottom"
+          open={samplesOpen}
+          onClose={() => setSamplesOpen(false)}
+          PaperProps={{
+            sx: {
+              borderRadius: "18px 18px 0 0",
+              maxHeight: "78dvh",
+              display: "flex",
+              flexDirection: "column",
+            },
+          }}
+        >
+          <Box sx={{ px: 2, pt: 1.5, pb: 1, borderBottom: "1px solid #EEF2F6" }}>
+            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.75 }}>
+              <Stack direction="row" alignItems="center" spacing={0.75}>
+                <AutoAwesomeOutlinedIcon sx={{ fontSize: 18, color: "#006E43" }} />
+                <Typography sx={{ fontWeight: 800, fontSize: 15.5, color: "#0F172A" }}>
+                  예시 질문 선택
+                </Typography>
+              </Stack>
+              <Stack direction="row" alignItems="center" spacing={0.5}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      size="small"
+                      checked={sampleInNewChat}
+                      onChange={(e) => setSampleInNewChat(e.target.checked)}
+                    />
+                  }
+                  label={<Typography sx={{ fontSize: 11.5, fontWeight: 700, color: "#475569" }}>새 대화로</Typography>}
+                  sx={{ mr: 0.25 }}
+                />
+                <IconButton size="small" aria-label="예시 질문 닫기" onClick={() => setSamplesOpen(false)}>
+                  <CloseRoundedIcon fontSize="small" />
+                </IconButton>
+              </Stack>
+            </Stack>
+            <Box className="assistant-chip-strip">
+              {STARTER_GROUPS.map((grp) => (
+                <Chip
+                  key={grp.key}
+                  label={grp.label}
+                  size="small"
+                  clickable
+                  color={starterGroup === grp.key ? "primary" : "default"}
+                  variant={starterGroup === grp.key ? "filled" : "outlined"}
+                  onClick={() => setStarterGroup(grp.key)}
+                  sx={{ fontWeight: 700, fontSize: 12 }}
+                />
+              ))}
+            </Box>
+          </Box>
+          <Box sx={{ p: 1.5, overflowY: "auto" }}>
+            <Stack spacing={0.9}>
+              {STARTER_CARDS.filter((card) => card.group === (starterGroup === "ALL" ? "recommend" : starterGroup)).map((card) => (
+                <Paper
+                  key={card.title}
+                  elevation={0}
+                  onClick={() => handleStarterCardClick(card, { fromSheet: true })}
+                  sx={{
+                    p: 1.25,
+                    borderRadius: "12px",
+                    border: "1px solid #E2E8F0",
+                    cursor: "pointer",
+                    "&:active": { bgcolor: "#F0FDF4", borderColor: "#03C75A" },
+                  }}
+                >
+                  <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={0.5} sx={{ mb: 0.5 }}>
+                    <Chip
+                      size="small"
+                      label={card.badge}
+                      sx={{ height: 19, fontSize: 10.5, fontWeight: 700, bgcolor: card.badgeBg, color: card.badgeColor }}
+                    />
+                    <Typography sx={{ fontSize: 10.5, fontWeight: 700, color: card.behavior === "prefill" ? "#0369A1" : "#006E43" }}>
+                      {card.behavior === "prefill" ? "입력 채우기" : "바로 질문"}
+                    </Typography>
+                  </Stack>
+                  <Typography sx={{ fontWeight: 800, fontSize: 13.5, color: "#121314", mb: 0.3 }}>
+                    {card.title}
+                  </Typography>
+                  <Typography sx={{ fontSize: 12, color: "#4E5968", lineHeight: 1.45 }}>
+                    “{card.prompt}”
+                  </Typography>
+                </Paper>
+              ))}
+            </Stack>
+          </Box>
+        </Drawer>
+      ) : (
+        <Dialog open={samplesOpen} onClose={() => setSamplesOpen(false)} maxWidth="md" fullWidth>
+          <DialogTitle sx={{ pb: 1 }}>
+            <Stack direction="row" alignItems="center" justifyContent="space-between">
+              <Stack direction="row" alignItems="center" spacing={0.8}>
+                <AutoAwesomeOutlinedIcon sx={{ color: "#006E43" }} />
+                <Typography sx={{ fontWeight: 800, fontSize: 17 }}>예시 질문 선택</Typography>
+              </Stack>
+              <Stack direction="row" alignItems="center" spacing={1}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      size="small"
+                      checked={sampleInNewChat}
+                      onChange={(e) => setSampleInNewChat(e.target.checked)}
+                    />
+                  }
+                  label={<Typography sx={{ fontSize: 12.5, fontWeight: 700, color: "#475569" }}>새 대화로 시작</Typography>}
+                />
+                <IconButton size="small" aria-label="예시 질문 닫기" onClick={() => setSamplesOpen(false)}>
+                  <CloseRoundedIcon />
+                </IconButton>
+              </Stack>
+            </Stack>
+            <Stack direction="row" spacing={0.75} sx={{ mt: 1.25 }}>
+              <Chip
+                label="전체"
+                size="small"
+                clickable
+                color={starterGroup === "ALL" ? "primary" : "default"}
+                variant={starterGroup === "ALL" ? "filled" : "outlined"}
+                onClick={() => setStarterGroup("ALL")}
+                sx={{ fontWeight: 700 }}
+              />
+              {STARTER_GROUPS.map((grp) => (
+                <Chip
+                  key={grp.key}
+                  label={grp.label}
+                  size="small"
+                  clickable
+                  color={starterGroup === grp.key ? "primary" : "default"}
+                  variant={starterGroup === grp.key ? "filled" : "outlined"}
+                  onClick={() => setStarterGroup(grp.key)}
+                  sx={{ fontWeight: 700 }}
+                />
+              ))}
+            </Stack>
+          </DialogTitle>
+          <DialogContent dividers sx={{ maxHeight: "65vh" }}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                gap: 1.25,
+              }}
+            >
+              {STARTER_CARDS.filter((card) => starterGroup === "ALL" || card.group === starterGroup).map((card) => (
+                <Paper
+                  key={card.title}
+                  elevation={0}
+                  onClick={() => handleStarterCardClick(card, { fromSheet: true })}
+                  sx={{
+                    p: 1.5,
+                    borderRadius: "12px",
+                    border: "1px solid #E2E8F0",
+                    cursor: "pointer",
+                    display: "flex",
+                    flexDirection: "column",
+                    "&:hover": { borderColor: "#03C75A", bgcolor: "#F0FDF4" },
+                  }}
+                >
+                  <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={0.5} sx={{ mb: 0.6 }}>
+                    <Chip
+                      size="small"
+                      label={card.badge}
+                      sx={{ height: 19, fontSize: 10.5, fontWeight: 700, bgcolor: card.badgeBg, color: card.badgeColor }}
+                    />
+                    <Typography sx={{ fontSize: 10.5, fontWeight: 700, color: card.behavior === "prefill" ? "#0369A1" : "#006E43" }}>
+                      {card.behavior === "prefill" ? "입력 채우기" : "바로 질문"}
+                    </Typography>
+                  </Stack>
+                  <Typography sx={{ fontWeight: 800, fontSize: 13.8, color: "#121314", mb: 0.35 }}>
+                    {card.title}
+                  </Typography>
+                  <Typography sx={{ fontSize: 12.2, color: "#4E5968", lineHeight: 1.45, mb: 0.75 }}>
+                    {card.desc}
+                  </Typography>
+                  <Typography sx={{ mt: "auto", fontSize: 12, color: "#006E43", fontWeight: 600 }}>
+                    “{card.prompt}”
+                  </Typography>
+                </Paper>
+              ))}
+            </Box>
+          </DialogContent>
+        </Dialog>
+      )}
 
       {/* Export format menu (mobile header + per-message) */}
       <Menu

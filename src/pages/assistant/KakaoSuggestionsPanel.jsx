@@ -104,6 +104,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
   const [randomSeed, setRandomSeed] = useState(0);
   const [randomMode, setRandomMode] = useState(false);
   const [liveOnly, setLiveOnly] = useState(false);
+  const [showFallbackWhileGenerating, setShowFallbackWhileGenerating] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [generatingYoutube, setGeneratingYoutube] = useState(false);
   const [customWeeklyData, setCustomWeeklyData] = useState(null);
@@ -147,7 +148,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     let cancelled = false;
     let attempts = 0;
     const timer = setInterval(async () => {
-      if (cancelled || attempts >= 8) {
+      if (cancelled || attempts >= 25) {
         clearInterval(timer);
         return;
       }
@@ -166,7 +167,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
       } catch {
         /* Keep curated pool visible even if background refresh fails. */
       }
-    }, 4000);
+    }, 3000);
     return () => {
       cancelled = true;
       clearInterval(timer);
@@ -177,6 +178,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
     const nextRegion = event.target.value;
     setSelectedRegion(nextRegion);
     setCustomWeeklyData(null);
+    setShowFallbackWhileGenerating(false);
     setCategory("ALL");
     try {
       if (nextRegion) {
@@ -200,7 +202,9 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
 
   const displayedItems = useMemo(() => {
     let items = activeData.items || [];
-    if (liveOnly) {
+    if (!customWeeklyData && hasLiveItems) {
+      items = items.filter((item) => item.source === "ai_live" || item.source === "ai" || item.source === "youtube_custom");
+    } else if (liveOnly) {
       items = items.filter((item) => item.source === "ai_live" || item.source === "ai" || item.source === "youtube_custom");
     }
     if (customWeeklyData && category !== "ALL") {
@@ -224,7 +228,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy.slice(0, 5);
-  }, [activeData.items, liveOnly, customWeeklyData, category, debouncedQuery, randomMode, randomSeed]);
+  }, [activeData.items, liveOnly, hasLiveItems, customWeeklyData, category, debouncedQuery, randomMode, randomSeed]);
 
   const handleCopy = async (item) => {
     try {
@@ -394,6 +398,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                 setCategory("ALL");
                 setRandomMode(false);
                 setLiveOnly(false);
+                setShowFallbackWhileGenerating(false);
                 setCustomWeeklyData(null);
               }}
               sx={{ bgcolor: "#FFFFFF", borderRadius: "10px", flexShrink: 0 }}
@@ -497,6 +502,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
                 setCategory("ALL");
                 setRandomMode(false);
                 setLiveOnly(false);
+                setShowFallbackWhileGenerating(false);
                 setCustomWeeklyData(null);
               }}
               sx={{ bgcolor: "#FFFFFF", borderRadius: "10px", maxWidth: "100%" }}
@@ -791,6 +797,35 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         <Box sx={{ py: 6, display: "grid", placeItems: "center" }}>
           <CircularProgress size={28} />
         </Box>
+      ) : activeData.ai_generating && !hasLiveItems && !showFallbackWhileGenerating ? (
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 3, sm: 4 },
+            textAlign: "center",
+            borderRadius: "14px",
+            border: "1px solid #A7F3D0",
+            bgcolor: "#F0FDF4",
+          }}
+        >
+          <CircularProgress size={28} sx={{ mb: 1.5, color: "#006E43" }} />
+          <Typography sx={{ fontWeight: 800, fontSize: 15, color: "#075A3E", mb: 0.6 }}>
+            {period === "weekly"
+              ? "이번 주 건강 유튜브 10편 요약·링크 기반 주간문자 10세트를 생성하고 있습니다…"
+              : "오늘 날짜·지역 날씨와 최신 건강 유튜브 10편 요약·링크를 반영해 10세트를 생성하고 있습니다…"}
+          </Typography>
+          <Typography sx={{ fontSize: 12.8, color: "#065F46", mb: 1.75 }}>
+            보통 15~25초 정도 소요되며 완료되는 대로 자동 표시됩니다.
+          </Typography>
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={() => setShowFallbackWhileGenerating(true)}
+            sx={{ bgcolor: "#FFFFFF", borderColor: "#6EE7B7", color: "#006E43", fontWeight: 700 }}
+          >
+            기다리는 동안 기본 안부 문구 먼저 보기
+          </Button>
+        </Paper>
       ) : displayedItems.length === 0 ? (
         <Paper elevation={0} sx={{ p: 4, textAlign: "center", borderRadius: "14px", border: "1px solid #E6EAEE" }}>
           <Typography color="text.secondary">조건에 맞는 추천 문구가 없습니다.</Typography>
