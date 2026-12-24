@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
@@ -128,6 +128,16 @@ const STARTER_CARDS = [
   },
   {
     group: "policy",
+    behavior: "send",
+    badge: "약관 비교 · 목차",
+    badgeBg: "#ECFEFF",
+    badgeColor: "#0E7490",
+    title: "보험사 2사 약관 · 특약 목차 비교",
+    desc: "2~3개 보험사 약관의 면책·감액·제외 치료를 병렬로 비교하고, 상품별 전체 특약 목차·페이지를 즉시 조회합니다.",
+    prompt: "한화 시그니처 여성 건강보험4.0과 DB손해보험 참좋은 건강보험의 암 주요치료 약관(면책·감액·제외치료) 차이를 표로 비교해줘.",
+  },
+  {
+    group: "policy",
     behavior: "prefill",
     badge: "직업코드 · 전산등록",
     badgeBg: "#ECFEFF",
@@ -165,6 +175,16 @@ const STARTER_CARDS = [
     title: "내 고객 · 계약 · 일정 검색",
     desc: "보조개에 등록된 내 고객, 계약 현황, 이번 주 방문·전화 할 일과 고객 문서함을 바로 찾아 요약합니다.",
     prompt: "이번 주 예정된 할 일·방문 일정과 관련 고객을 알려줘.",
+  },
+  {
+    group: "crm",
+    behavior: "send",
+    badge: "면책 · 상령일 케어",
+    badgeBg: "#EFF6FF",
+    badgeColor: "#1D4ED8",
+    title: "상령일 · 면책 · 감액 도래 고객",
+    desc: "향후 30일 내 90일 면책 종료·1~2년 감액 종료·상령일·생일이 다가오는 고객을 찾아 맞춤 안부 멘트를 제안합니다.",
+    prompt: "앞으로 30일 내 90일 면책 종료·1~2년 감액 종료·상령일·생일이 다가오는 내 고객을 정리하고 안부 카톡 멘트까지 제안해줘.",
   },
   {
     group: "crm",
@@ -230,6 +250,11 @@ const STARTER_CARDS = [
 
 const QUICK_CHIPS = [
   { label: "약관 면책 확인", text: "[보험사] [상품명]의 [특약명] 면책·감액·지급제한 조건을 약관 기준으로 확인해줘." },
+  { label: "약관 2사 비교", text: "[보험사A] [상품A]와 [보험사B] [상품B]의 [특약명] 면책·감액·제외치료를 표로 비교해줘." },
+  { label: "약관 특약 목차", text: "[보험사] [상품명] 약관에 [암/수술/간병/치매] 관련 특약이 어떤 것들이 있는지 목차와 페이지 알려줘." },
+  { label: "상령일·면책 도래", text: "앞으로 30일 내 90일 면책 종료·1~2년 감액 종료·상령일·생일이 다가오는 내 고객 알려줘." },
+  { label: "펫보험 청구 팩스", text: "DB손해보험·KB손해보험·삼성화재 펫보험 청구 팩스번호, 청구 한도, 접수 유의사항을 표로 정리해줘." },
+  { label: "문서함 PDF 점검", text: "[고객명] 고객 문서함 PDF의 보장 공백과 약관 리스크를 점검해줘." },
   { label: "직업코드 조회", text: "[직업명]의 삼성화재·라이나생명 직업코드와 상해급수를 알려줘." },
   { label: "병력 맞춤 추천", text: "00년생 여성/남성, [병력/수술 이력] 있는데 [간병인/암/종합] 보험 어느 회사가 유리할지 추천해줘." },
   { label: "비통치·간병인 시세", text: "요즘 비급여 암 통합치료(비통치) 인기 보험사와 남·여 월보험료 시세 알려줘." },
@@ -269,6 +294,8 @@ export default function AssistantPage() {
   const isCompact = useMediaQuery(theme.breakpoints.down("md"));
   const isMobileShare = isMobileShareEnvironment();
   const navigate = useNavigate();
+  const location = useLocation();
+  const appliedPrefillRef = useRef(false);
 
   const [mode, setMode] = useState("chat");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -380,6 +407,26 @@ export default function AssistantPage() {
   useEffect(() => {
     loadInitial();
   }, [loadInitial]);
+
+  useEffect(() => {
+    if (loadingInit || appliedPrefillRef.current) return;
+    const incomingPrompt = String(location.state?.prefillPrompt || "").trim();
+    if (!incomingPrompt) return;
+    appliedPrefillRef.current = true;
+    const shouldStartNew = Boolean(location.state?.startNewChat);
+    const applyPrefill = async () => {
+      if (shouldStartNew) {
+        await handleNewConversation({ focusInput: false });
+      }
+      setMode("chat");
+      setDraft(incomingPrompt.slice(0, MAX_MESSAGE_CHARS));
+      notify("info", "설계 트렌드에서 분석 내용을 불러왔습니다. 전송 버튼을 눌러 멘트를 생성해 보세요.");
+      setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 80);
+      navigate(location.pathname + location.search, { replace: true, state: null });
+    };
+    applyPrefill();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadingInit, location.state]);
 
   useEffect(() => {
     if (mode !== "chat" || !pendingScrollDownRef.current) return;
