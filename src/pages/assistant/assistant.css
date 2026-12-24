@@ -11,8 +11,8 @@
 
 @media (max-width: 899px) {
   .assistant-shell {
-    min-height: calc(100vh - 125px);
-    min-height: calc(100dvh - 125px);
+    min-height: calc(100vh - 117px - env(safe-area-inset-bottom, 0px));
+    min-height: calc(100dvh - 117px - env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -69,6 +69,12 @@
   opacity: 1;
 }
 
+@media (max-width: 899px) {
+  .assistant-conv-actions {
+    opacity: 1;
+  }
+}
+
 .assistant-main {
   flex: 1;
   min-width: 0;
@@ -114,18 +120,40 @@
   z-index: 10;
 }
 
-@media (max-width: 899px) {
-  .assistant-composer-wrap {
-    bottom: 68px;
-  }
+.assistant-chip-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
 }
 
-@media (max-width: 599px) {
-  .assistant-messages {
-    padding: 14px 12px;
+.assistant-chip-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.assistant-chip-strip > * {
+  flex-shrink: 0;
+}
+
+@media (max-width: 899px) {
+  .assistant-composer-wrap {
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 10px 8px;
   }
 
-  .assistant-composer-wrap {
-    padding: 10px 12px 12px;
+  .assistant-messages {
+    padding: 12px 12px 10px;
+  }
+
+  .assistant-bubble-user {
+    max-width: 90%;
+    padding: 10px 13px;
+  }
+
+  .assistant-bubble-ai {
+    padding: 12px 13px;
   }
 }

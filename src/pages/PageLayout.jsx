@@ -1,6 +1,6 @@
 import { Container, Box, Divider, Drawer, useMediaQuery, Alert, Button, CircularProgress, Stack } from "@mui/material";
 import AppBar from "@mui/material/AppBar";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
 import { useEffect, useState } from "react";
 
@@ -23,6 +23,9 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
   const reminderKey = user?.pending_email ? `${user.id}:${user.pending_email}` : '';
   useEffect(() => { if (!user) setDismissedReminder(''); }, [user]);
   const compactMenu = useMediaQuery(theme.breakpoints.down("lg"));
+  const isMobileViewport = useMediaQuery(theme.breakpoints.down("md"));
+  const location = useLocation();
+  const isAssistantMobile = isMobileViewport && location.pathname.startsWith("/assistant");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (publicAccess && loading) {
@@ -108,9 +111,13 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
           )}
         </Box>
       </Box>
-      <Divider />
-      <PageFooter />
-      <Box sx={{ display: { xs: publicAccess ? "none" : "block", md: "none" }, height: 68 }} aria-hidden="true" />
+      {!isAssistantMobile && (
+        <>
+          <Divider />
+          <PageFooter />
+        </>
+      )}
+      <Box sx={{ display: { xs: publicAccess ? "none" : "block", md: "none" }, height: isAssistantMobile ? "calc(60px + env(safe-area-inset-bottom, 0px))" : 68 }} aria-hidden="true" />
       <MobileBottomNav
         hidden={publicAccess}
         menuOpen={compactMenu && mobileMenuOpen}

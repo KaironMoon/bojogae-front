@@ -29,8 +29,11 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 
+import MobileCollapsibleInfo from "@/components/MobileCollapsibleInfo";
 import { assistantApi, extractAssistantError } from "@/services/assistant-service";
 import {
   createTalkComposeHandoff,
@@ -73,6 +76,8 @@ function readStoredRegion() {
 
 export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWithAi, onNotify }) {
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isCompact = useMediaQuery(theme.breakpoints.down("md"));
   const isMobileShare = isMobileShareEnvironment();
   const [period, setPeriod] = useState("daily");
   const [category, setCategory] = useState("ALL");
@@ -338,11 +343,83 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         overflowX: "clip",
       }}
     >
+      {isCompact && (
+        <Paper
+          elevation={0}
+          sx={{
+            p: 1.25,
+            mb: 1.1,
+            borderRadius: "12px",
+            border: "1px solid #D1FAE5",
+            bgcolor: "#ECFDF5",
+          }}
+        >
+          <Stack direction="row" spacing={0.85} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap>
+            <TextField
+              select
+              size="small"
+              value={selectedRegion}
+              onChange={handleRegionChange}
+              aria-label="날씨 기준 지역"
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start" sx={{ mr: 0.2 }}>
+                    <LocationOnOutlinedIcon sx={{ fontSize: 15, color: "#006E43" }} />
+                  </InputAdornment>
+                ),
+              }}
+              SelectProps={{ displayEmpty: true }}
+              sx={{
+                minWidth: 118,
+                flex: "1 1 118px",
+                bgcolor: "#FFFFFF",
+                borderRadius: "10px",
+                "& .MuiSelect-select": { fontSize: 12.5, fontWeight: 700, py: 0.6 },
+              }}
+            >
+              <MenuItem value="">{autoRegionOptionLabel}</MenuItem>
+              {availableRegions.map((item) => (
+                <MenuItem key={item.code} value={item.code}>
+                  {item.label}
+                </MenuItem>
+              ))}
+            </TextField>
+            <ToggleButtonGroup
+              size="small"
+              exclusive
+              value={period}
+              onChange={(_, next) => {
+                if (!next) return;
+                setPeriod(next);
+                setCategory("ALL");
+                setRandomMode(false);
+                setLiveOnly(false);
+                setCustomWeeklyData(null);
+              }}
+              sx={{ bgcolor: "#FFFFFF", borderRadius: "10px", flexShrink: 0 }}
+            >
+              <ToggleButton value="daily" sx={{ px: 1.15, py: 0.55, fontSize: 12, fontWeight: 700 }}>
+                {`오늘${period === "daily" && activeData.total_pool_size ? ` (${activeData.total_pool_size})` : ""}`}
+              </ToggleButton>
+              <ToggleButton value="weekly" sx={{ px: 1.15, py: 0.55, fontSize: 12, fontWeight: 700 }}>
+                {`주간${period === "weekly" && activeData.total_pool_size ? ` (${activeData.total_pool_size})` : ""}`}
+              </ToggleButton>
+            </ToggleButtonGroup>
+          </Stack>
+        </Paper>
+      )}
+
+      <MobileCollapsibleInfo
+        title="오늘의 추천 기준 · 날씨·뉴스"
+        badge={weather ? regionLabel : liveContext?.season || undefined}
+        defaultOpen={false}
+        sx={{ mb: 1.1 }}
+      >
       <Paper
         elevation={0}
         sx={{
-          p: 2,
-          mb: 2,
+          p: { xs: 1.5, md: 2 },
+          mb: { xs: 0, md: 2 },
           borderRadius: "14px",
           border: "1px solid #D1FAE5",
           bgcolor: "#ECFDF5",
@@ -542,12 +619,18 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
           </Box>
         )}
       </Paper>
+      </MobileCollapsibleInfo>
 
+      <MobileCollapsibleInfo
+        title={period === "weekly" ? "유튜브로 주간문자 만들기" : "유튜브로 오늘의 안부 만들기"}
+        defaultOpen={false}
+        sx={{ mb: 1.25 }}
+      >
       <Paper
         elevation={0}
         sx={{
-          p: 1.75,
-          mb: 1.75,
+          p: { xs: 1.5, md: 1.75 },
+          mb: { xs: 0, md: 1.75 },
           borderRadius: "14px",
           border: "1px solid #E2E8F0",
           bgcolor: "#FFFFFF",
@@ -616,6 +699,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
           </Alert>
         )}
       </Paper>
+      </MobileCollapsibleInfo>
 
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} alignItems={{ sm: "center" }} sx={{ mb: 1.5 }}>
         <TextField
@@ -661,7 +745,13 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
         )}
       </Stack>
 
-      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+      <Box
+        className={isCompact ? "assistant-chip-strip" : undefined}
+        sx={{
+          mb: 1.75,
+          ...(!isCompact ? { display: "flex", flexWrap: "wrap", gap: 0.75 } : {}),
+        }}
+      >
         <Chip
           label="전체"
           size="small"
@@ -681,7 +771,7 @@ export default function KakaoSuggestionsPanel({ isAdmin = false, onCustomizeWith
             onClick={() => setCategory(cat)}
           />
         ))}
-      </Stack>
+      </Box>
 
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>

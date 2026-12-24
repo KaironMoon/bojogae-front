@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
+import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
+import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
@@ -30,6 +34,10 @@ import {
   Drawer,
   IconButton,
   InputAdornment,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
   Paper,
   Snackbar,
   Stack,
@@ -41,7 +49,12 @@ import {
 import { useTheme } from "@mui/material/styles";
 
 import { useAuth } from "@/auth/AuthContext";
-import { ASSISTANT_DISCLAIMER, assistantApi, extractAssistantError } from "@/services/assistant-service";
+import {
+  ASSISTANT_DISCLAIMER,
+  ASSISTANT_DISCLAIMER_SHORT,
+  assistantApi,
+  extractAssistantError,
+} from "@/services/assistant-service";
 import {
   MAX_TALK_COMPOSE_CHARS,
   createTalkComposeHandoff,
@@ -57,9 +70,21 @@ import KakaoSuggestionsPanel from "./KakaoSuggestionsPanel";
 import "./assistant.css";
 
 const MAX_MESSAGE_CHARS = 3000;
+const MAX_ATTACHMENTS = 2;
+const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+const ACCEPTED_FILE_TYPES = ".pdf,image/png,image/jpeg,image/webp";
+
+const STARTER_GROUPS = [
+  { key: "recommend", label: "추천 · 시세" },
+  { key: "policy", label: "약관 · 청구" },
+  { key: "crm", label: "내 업무" },
+  { key: "kakao", label: "카톡 · 소재" },
+];
 
 const STARTER_CARDS = [
   {
+    group: "recommend",
+    behavior: "prefill",
     badge: "인기 · 인수/시세",
     badgeBg: "#ECFDF5",
     badgeColor: "#006E43",
@@ -68,6 +93,8 @@ const STARTER_CARDS = [
     prompt: "58년생 여성이고 3년 전 어깨 수술 이력이 있는데, 간병인 보험은 어떤 회사로 가입하는 게 유리할지 추천해줘.",
   },
   {
+    group: "recommend",
+    behavior: "send",
     badge: "실시간 GA 시세",
     badgeBg: "#ECFDF5",
     badgeColor: "#006E43",
@@ -76,6 +103,8 @@ const STARTER_CARDS = [
     prompt: "요즘 비급여 암 통합치료(비통치)는 어느 보험사가 많이 설계되고 남·여 월보험료가 어느 정도야?",
   },
   {
+    group: "recommend",
+    behavior: "prefill",
     badge: "제안서 도우미",
     badgeBg: "#ECFDF5",
     badgeColor: "#006E43",
@@ -84,54 +113,38 @@ const STARTER_CARDS = [
     prompt: "간병인 일당에 암진단금이 포함된 제안서는 어떤 제안서에 입력하는 게 좋을까?",
   },
   {
-    badge: "고객관리 · 카톡",
-    badgeBg: "#F3EEFF",
-    badgeColor: "#6B38FB",
-    title: "주간문자 10세트 자동 작성",
-    desc: "최신 건강 유튜브·날씨·생활 이슈를 반영해 고객에게 바로 보낼 카톡 안부 문구 10세트를 만들어줍니다.",
-    prompt: "이번 주 월요일 고객에게 보낼 주간문자 10세트 만들어줘.",
+    group: "policy",
+    behavior: "prefill",
+    badge: "약관 · 상품설명서",
+    badgeBg: "#ECFEFF",
+    badgeColor: "#0E7490",
+    title: "보험사 약관 · 면책 조항 확인",
+    desc: "원수사 약관·상품요약서·사전 검증 카드에서 면책·감액·지급제한·별표 기준과 원문 PDF 링크를 확인합니다.",
+    prompt: "한화손해보험 시그니처 여성 건강보험 약관이나 상품요약서에서 암 주요치료·면책 조건 확인해줘.",
   },
   {
-    badge: "내 CRM",
-    badgeBg: "#EFF6FF",
-    badgeColor: "#1D4ED8",
-    title: "내 고객 · 계약 · 일정 검색",
-    desc: "보조개에 등록된 내 고객, 계약 현황, 이번 주 방문·전화 할 일을 바로 찾아 요약합니다.",
-    prompt: "이번 주 예정된 할 일·방문 일정과 관련 고객을 알려줘.",
+    group: "policy",
+    behavior: "prefill",
+    badge: "직업코드 · 전산등록",
+    badgeBg: "#ECFEFF",
+    badgeColor: "#0E7490",
+    title: "보험사 직업코드 · 상해급수",
+    desc: "삼성화재·라이나생명 등 보험사별 공식 직업코드·상해급수와 고객간편등록 현황을 즉시 조회합니다.",
+    prompt: "배달 라이더랑 치위생사 삼성화재·라이나생명 직업코드와 상해급수 알려줘.",
   },
   {
-    badge: "내 제안서 · 상용구",
-    badgeBg: "#EFF6FF",
-    badgeColor: "#1D4ED8",
-    title: "내 제안서 · 카톡 상용구 찾기",
-    desc: "생성한 보고서·제안서 이력과 저장해 둔 카톡 상용구·서명을 즉시 검색합니다.",
-    prompt: "내가 최근에 만든 제안서 5건과 저장한 카톡 상용구를 정리해줘.",
-  },
-  {
+    group: "policy",
+    behavior: "send",
     badge: "내 청구 · 팩스",
     badgeBg: "#EFF6FF",
     badgeColor: "#1D4ED8",
     title: "보험금 청구 · 팩스 발송 확인",
-    desc: "저장된 보험금 청구서 내역과 보험사 팩스 발송 성공·실패 결과를 바로 확인합니다.",
-    prompt: "최근에 보낸 보험금 청구 팩스 발송 결과와 저장된 청구서 내역을 정리해줘.",
+    desc: "저장된 보험금 청구서 내역, 임시저장 청구서, 보험사 팩스 발송 성공·실패 결과를 바로 확인합니다.",
+    prompt: "최근에 보낸 보험금 청구 팩스 발송 결과와 저장된 청구서·임시저장 내역을 정리해줘.",
   },
   {
-    badge: "내 세무 · 장부",
-    badgeBg: "#EFF6FF",
-    badgeColor: "#1D4ED8",
-    title: "설계사 세무 · 사업경비 요약",
-    desc: "보조개 세무 장부에 등록된 올해 수입, 사업경비 합계, 항목별 지출과 미검토 거래를 요약합니다.",
-    prompt: "올해 내 설계사 세무 장부의 수입·사업경비 합계와 미검토 거래를 요약해줘.",
-  },
-  {
-    badge: "건강 이슈 · 소재",
-    badgeBg: "#FFF7ED",
-    badgeColor: "#C2410C",
-    title: "건강 유튜브 · 최신 이슈 찾기",
-    desc: "고객 상담·안부 문자 소재로 쓰기 좋은 최신 건강/보험 유튜브 영상과 핵심 포인트를 찾아줍니다.",
-    prompt: "최근 화제가 된 중장년층 건강·암 예방 관련 유튜브 영상 3개와 고객 카톡 멘트를 추천해줘.",
-  },
-  {
+    group: "policy",
+    behavior: "send",
     badge: "실무 Q&A",
     badgeBg: "#F1F5F9",
     badgeColor: "#334155",
@@ -140,14 +153,38 @@ const STARTER_CARDS = [
     prompt: "4세대 실손보험과 3세대 실손보험의 자기부담금 및 비급여 차이를 고객에게 설명하기 쉽게 표로 정리해줘.",
   },
   {
-    badge: "보험사 전산",
-    badgeBg: "#F1F5F9",
-    badgeColor: "#334155",
-    title: "보험사 전산 · 고객센터 조회",
-    desc: "보험사별 고객센터 전화번호, 전산 링크, 팩스/청구 안내를 즉시 확인합니다.",
-    prompt: "한화생명과 삼성화재 고객센터 전화번호와 청구 링크 알려줘.",
+    group: "crm",
+    behavior: "send",
+    badge: "내 CRM",
+    badgeBg: "#EFF6FF",
+    badgeColor: "#1D4ED8",
+    title: "내 고객 · 계약 · 일정 검색",
+    desc: "보조개에 등록된 내 고객, 계약 현황, 이번 주 방문·전화 할 일과 고객 문서함을 바로 찾아 요약합니다.",
+    prompt: "이번 주 예정된 할 일·방문 일정과 관련 고객을 알려줘.",
   },
   {
+    group: "crm",
+    behavior: "send",
+    badge: "내 제안서 · 상용구",
+    badgeBg: "#EFF6FF",
+    badgeColor: "#1D4ED8",
+    title: "내 제안서 · 카톡 상용구 찾기",
+    desc: "생성한 보고서·제안서 이력과 저장해 둔 카톡 상용구·서명을 즉시 검색합니다.",
+    prompt: "내가 최근에 만든 제안서 5건과 저장한 카톡 상용구를 정리해줘.",
+  },
+  {
+    group: "crm",
+    behavior: "send",
+    badge: "내 세무 · 장부",
+    badgeBg: "#EFF6FF",
+    badgeColor: "#1D4ED8",
+    title: "설계사 세무 · 사업경비 요약",
+    desc: "보조개 세무 장부에 등록된 올해 수입, 사업경비 합계, 항목별 지출과 미검토 거래를 요약합니다.",
+    prompt: "올해 내 설계사 세무 장부의 수입·사업경비 합계와 미검토 거래를 요약해줘.",
+  },
+  {
+    group: "crm",
+    behavior: "send",
     badge: "내 계정 · 정책",
     badgeBg: "#F1F5F9",
     badgeColor: "#334155",
@@ -155,19 +192,49 @@ const STARTER_CARDS = [
     desc: "보유 꼬막(코인) 잔액, 만료 예정 꼬막, 현재 구독 상태와 보조개 요금제·환불 규정을 확인합니다.",
     prompt: "내 꼬막 잔액이랑 만료 예정 꼬막, 현재 구독 상태를 알려주고 환불 규정도 요약해줘.",
   },
+  {
+    group: "kakao",
+    behavior: "send",
+    badge: "고객관리 · 카톡",
+    badgeBg: "#F3EEFF",
+    badgeColor: "#6B38FB",
+    title: "주간문자 10세트 자동 작성",
+    desc: "최신 건강 유튜브·지역 날씨·생활 이슈를 반영해 고객에게 바로 보낼 카톡 안부 문구 10세트를 만들어줍니다.",
+    prompt: "이번 주 월요일 고객에게 보낼 주간문자 10세트 만들어줘.",
+  },
+  {
+    group: "kakao",
+    behavior: "send",
+    badge: "건강 이슈 · 소재",
+    badgeBg: "#FFF7ED",
+    badgeColor: "#C2410C",
+    title: "건강 유튜브 · 최신 이슈 찾기",
+    desc: "고객 상담·안부 문자 소재로 쓰기 좋은 최신 건강/보험 유튜브 영상과 핵심 포인트를 찾아줍니다.",
+    prompt: "최근 화제가 된 중장년층 건강·암 예방 관련 유튜브 영상 3개와 고객 카톡 멘트를 추천해줘.",
+  },
+  {
+    group: "kakao",
+    behavior: "prefill",
+    badge: "보험사 전산",
+    badgeBg: "#F1F5F9",
+    badgeColor: "#334155",
+    title: "보험사 전산 · ARS · 고객센터",
+    desc: "보험사별 고객센터 전화번호, 전산 링크, 자동등록·생보사 ARS 안내를 즉시 확인합니다.",
+    prompt: "한화생명과 AIA생명 고객센터 전화번호, 청구 링크, ARS 안내 알려줘.",
+  },
 ];
 
 const QUICK_CHIPS = [
+  { label: "약관 면책 확인", text: "[보험사] [상품명]의 [특약명] 면책·감액·지급제한 조건을 약관 기준으로 확인해줘." },
+  { label: "직업코드 조회", text: "[직업명]의 삼성화재·라이나생명 직업코드와 상해급수를 알려줘." },
   { label: "병력 맞춤 추천", text: "00년생 여성/남성, [병력/수술 이력] 있는데 [간병인/암/종합] 보험 어느 회사가 유리할지 추천해줘." },
   { label: "비통치·간병인 시세", text: "요즘 비급여 암 통합치료(비통치) 인기 보험사와 남·여 월보험료 시세 알려줘." },
-  { label: "제안서 프롬프트 추천", text: "다음 담보가 포함된 제안서는 어떤 제안서 프롬프트에 입력하는 게 좋을까?: " },
+  { label: "고객 문서함", text: "[고객명] 고객 문서함에 저장된 문서가 있는지 확인해줘." },
+  { label: "내 전산등록 현황", text: "최근 진행한 보험사 고객간편등록 현황과 결과를 요약해줘." },
   { label: "주간문자 10세트", text: "이번 주 월요일 고객에게 보낼 주간문자 10세트 만들어줘." },
   { label: "내 고객 찾기", text: "내 고객 중에서 " },
-  { label: "내 청구·팩스", text: "최근 보험금 청구·팩스 발송 내역을 확인해줘." },
-  { label: "내 세무 요약", text: "올해 내 설계사 세무 장부 수입·경비 합계를 요약해줘." },
+  { label: "내 청구·팩스", text: "최근 보험금 청구·팩스 발송 내역과 임시저장 건수를 확인해줘." },
   { label: "내 꼬막·구독", text: "내 꼬막 잔액과 만료 예정 꼬막, 현재 구독 상태를 알려줘." },
-  { label: "오늘 할 일", text: "오늘 해야 할 방문·전화 일정을 정리해줘." },
-  { label: "카톡 문구 다듬기", text: "아래 카톡 문구를 30대 직장인 고객에게 자연스럽고 정중하게 다듬어줘:\n" },
 ];
 
 function formatShortTime(isoStr) {
@@ -185,6 +252,13 @@ function formatShortTime(isoStr) {
   }
 }
 
+function formatFileSize(bytes) {
+  const num = Number(bytes || 0);
+  if (num < 1024) return `${num}B`;
+  if (num < 1024 * 1024) return `${Math.round(num / 1024)}KB`;
+  return `${(num / (1024 * 1024)).toFixed(1)}MB`;
+}
+
 export default function AssistantPage() {
   const theme = useTheme();
   const { user } = useAuth();
@@ -194,6 +268,8 @@ export default function AssistantPage() {
 
   const [mode, setMode] = useState("chat");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [starterGroup, setStarterGroup] = useState("recommend");
+  const [quickChipsOpen, setQuickChipsOpen] = useState(false);
 
   const [quota, setQuota] = useState({
     minute_used: 0,
@@ -211,22 +287,41 @@ export default function AssistantPage() {
   const [loadingInit, setLoadingInit] = useState(true);
   const [loadingConv, setLoadingConv] = useState(false);
   const [sending, setSending] = useState(false);
+  const [streamStatus, setStreamStatus] = useState("");
   const [exportingKey, setExportingKey] = useState("");
   const [schemaError, setSchemaError] = useState("");
 
   const [draft, setDraft] = useState("");
+  const [attachments, setAttachments] = useState([]);
   const [copiedMsgId, setCopiedMsgId] = useState(null);
   const [sendingTalkMsgId, setSendingTalkMsgId] = useState(null);
   const [renameDialog, setRenameDialog] = useState({ open: false, conv: null, title: "" });
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, conv: null });
+  const [exportMenu, setExportMenu] = useState({ anchorEl: null, messageId: null });
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
+  const [composerHeight, setComposerHeight] = useState(120);
 
   const messagesEndRef = useRef(null);
+  const composerRef = useRef(null);
+  const fileInputRef = useRef(null);
   const pendingScrollDownRef = useRef(false);
   const inputRef = useRef(null);
 
   const notify = useCallback((severity, message) => {
     setToast({ open: true, severity, message });
   }, []);
+
+  useEffect(() => {
+    const el = composerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        setComposerHeight(Math.ceil(entry.contentRect.height));
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mode]);
 
   const selectConversation = useCallback(async (convId) => {
     if (!convId) {
@@ -283,17 +378,13 @@ export default function AssistantPage() {
   useEffect(() => {
     if (mode !== "chat" || !pendingScrollDownRef.current) return;
     const endEl = messagesEndRef.current;
-    if (endEl) {
-      const rect = endEl.getBoundingClientRect();
-      const targetBottom = window.innerHeight - 160;
-      if (rect.bottom > targetBottom + 20) {
-        window.scrollBy({ top: rect.bottom - targetBottom, behavior: "smooth" });
-      }
+    if (endEl && typeof endEl.scrollIntoView === "function") {
+      endEl.scrollIntoView({ behavior: "smooth", block: "end" });
     }
     if (!sending) {
       pendingScrollDownRef.current = false;
     }
-  }, [messages, sending, mode]);
+  }, [messages, sending, streamStatus, mode]);
 
   const handleNewConversation = async ({ focusInput = true } = {}) => {
     try {
@@ -303,6 +394,7 @@ export default function AssistantPage() {
       setActiveConvId(created.id);
       setActiveConv(created);
       setMessages([]);
+      setAttachments([]);
       setMode("chat");
       setSidebarOpen(false);
       if (focusInput) {
@@ -315,6 +407,37 @@ export default function AssistantPage() {
     }
   };
 
+  const handleFilesSelected = (event) => {
+    const picked = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (!picked.length) return;
+
+    const next = [...attachments];
+    for (const file of picked) {
+      if (next.length >= MAX_ATTACHMENTS) {
+        notify("warning", `파일은 최대 ${MAX_ATTACHMENTS}개까지 첨부할 수 있습니다.`);
+        break;
+      }
+      const lower = String(file.name || "").toLowerCase();
+      const isAllowed =
+        file.type === "application/pdf" ||
+        file.type === "image/png" ||
+        file.type === "image/jpeg" ||
+        file.type === "image/webp" ||
+        /\.(pdf|png|jpe?g|webp)$/.test(lower);
+      if (!isAllowed) {
+        notify("warning", `지원하지 않는 형식입니다: ${file.name} (PDF, PNG, JPG, WEBP)`);
+        continue;
+      }
+      if (file.size > MAX_ATTACHMENT_BYTES) {
+        notify("warning", `파일 크기는 최대 15MB까지 가능합니다: ${file.name}`);
+        continue;
+      }
+      next.push(file);
+    }
+    setAttachments(next);
+  };
+
   const handleSend = async (overrideText = null) => {
     const text = String(overrideText ?? draft).trim();
     if (!text || sending) return;
@@ -322,6 +445,8 @@ export default function AssistantPage() {
       notify("warning", `질문은 최대 ${MAX_MESSAGE_CHARS.toLocaleString()}자까지 입력할 수 있습니다.`);
       return;
     }
+
+    const sendFiles = overrideText === null ? [...attachments] : [];
 
     let targetConvId = activeConvId;
     if (!targetConvId) {
@@ -335,18 +460,38 @@ export default function AssistantPage() {
       conversation_id: targetConvId,
       role: "user",
       content: text,
-      metadata: {},
+      metadata: sendFiles.length
+        ? {
+            attachments: sendFiles.map((f) => ({
+              filename: f.name,
+              size_bytes: f.size,
+              kind: f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf") ? "pdf" : "image",
+            })),
+          }
+        : {},
       created_at: new Date().toISOString(),
     };
 
-    if (overrideText === null) setDraft("");
+    if (overrideText === null) {
+      setDraft("");
+      setAttachments([]);
+      setQuickChipsOpen(false);
+    }
     pendingScrollDownRef.current = true;
     setMessages((prev) => [...prev, optimisticUserMsg]);
     setSending(true);
+    setStreamStatus(sendFiles.length ? "첨부 파일을 분석하고 있습니다…" : "질문을 분석하고 있습니다…");
     setMode("chat");
 
     try {
-      const res = await assistantApi.sendMessage(targetConvId, text);
+      const res = sendFiles.length
+        ? await assistantApi.sendMessageWithFiles(targetConvId, text, sendFiles)
+        : await assistantApi.sendMessageStream(targetConvId, text, {
+            onStatus: (ev) => {
+              if (ev?.label) setStreamStatus(ev.label);
+            },
+          });
+
       pendingScrollDownRef.current = true;
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== optimisticUserMsg.id),
@@ -361,11 +506,24 @@ export default function AssistantPage() {
       if (res.quota) setQuota(res.quota);
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m.id !== optimisticUserMsg.id));
-      if (overrideText === null) setDraft(text);
+      if (overrideText === null) {
+        setDraft(text);
+        if (sendFiles.length) setAttachments(sendFiles);
+      }
       notify("error", extractAssistantError(err, "답변 생성 중 오류가 발생했습니다."));
     } finally {
       setSending(false);
+      setStreamStatus("");
     }
+  };
+
+  const handleStarterCardClick = (card) => {
+    if (card.behavior === "prefill") {
+      setDraft(card.prompt);
+      setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
+      return;
+    }
+    handleSend(card.prompt);
   };
 
   const handleCopyText = async (msgId, text, label = "내용") => {
@@ -419,6 +577,7 @@ export default function AssistantPage() {
 
   const handleExport = async (format, messageId = null) => {
     if (!activeConvId) return;
+    setExportMenu({ anchorEl: null, messageId: null });
     const key = `${format}:${messageId || "all"}`;
     setExportingKey(key);
     try {
@@ -453,8 +612,10 @@ export default function AssistantPage() {
     }
   };
 
-  const handleDeleteConv = async (conv) => {
-    if (!window.confirm(`"${conv.title}" 대화를 삭제할까요?`)) return;
+  const handleConfirmDeleteConv = async () => {
+    const conv = deleteDialog.conv;
+    setDeleteDialog({ open: false, conv: null });
+    if (!conv) return;
     try {
       await assistantApi.deleteConversation(conv.id);
       const remaining = conversations.filter((c) => c.id !== conv.id);
@@ -474,6 +635,18 @@ export default function AssistantPage() {
     }
   };
 
+  const handleReferenceClick = (ref) => {
+    const url = String(ref?.url || "");
+    if (!url) return;
+    if (url.startsWith("https://") || url.startsWith("http://")) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (url.startsWith("/")) {
+      navigate(url);
+    }
+  };
+
   const handleCustomizeKakao = (item) => {
     setMode("chat");
     setDraft(
@@ -487,6 +660,18 @@ export default function AssistantPage() {
     if (!q) return conversations;
     return conversations.filter((c) => String(c.title || "").toLowerCase().includes(q));
   }, [conversations, convSearch]);
+
+  const visibleStarterCards = useMemo(() => {
+    if (!isCompact) return STARTER_CARDS;
+    return STARTER_CARDS.filter((card) => card.group === starterGroup);
+  }, [isCompact, starterGroup]);
+
+  const lastAssistantMsgId = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      if (messages[i]?.role === "assistant") return messages[i].id;
+    }
+    return null;
+  }, [messages]);
 
   const renderSidebar = (inDrawer = false) => (
     <Box className={`assistant-sidebar ${inDrawer ? "is-drawer" : ""}`}>
@@ -562,13 +747,19 @@ export default function AssistantPage() {
                       <Tooltip title="제목 변경">
                         <IconButton
                           size="small"
+                          aria-label="제목 변경"
                           onClick={() => setRenameDialog({ open: true, conv, title: conv.title })}
                         >
                           <EditOutlinedIcon sx={{ fontSize: 15 }} />
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="삭제">
-                        <IconButton size="small" color="error" onClick={() => handleDeleteConv(conv)}>
+                        <IconButton
+                          size="small"
+                          color="error"
+                          aria-label="대화 삭제"
+                          onClick={() => setDeleteDialog({ open: true, conv })}
+                        >
                           <DeleteOutlineRoundedIcon sx={{ fontSize: 15 }} />
                         </IconButton>
                       </Tooltip>
@@ -612,80 +803,127 @@ export default function AssistantPage() {
         {/* Top bar */}
         <Box
           sx={{
-            px: { xs: 1.5, md: 2.5 },
-            py: 1.25,
+            px: { xs: 1.25, md: 2.5 },
+            py: { xs: 0.9, md: 1.25 },
             bgcolor: "#FFFFFF",
             borderBottom: "1px solid #E6EAEE",
             display: "flex",
-            alignItems: "center",
+            flexDirection: { xs: "column", md: "row" },
+            alignItems: { xs: "stretch", md: "center" },
             justifyContent: "space-between",
-            gap: 1.5,
-            flexWrap: "wrap",
+            gap: { xs: 0.85, md: 1.5 },
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={1.25} sx={{ minWidth: 0 }}>
-            {isCompact && (
-              <IconButton size="small" onClick={() => setSidebarOpen(true)} aria-label="대화 목록 열기">
-                <HistoryRoundedIcon />
-              </IconButton>
-            )}
-            <Box
-              sx={{
-                width: 34,
-                height: 34,
-                borderRadius: "10px",
-                bgcolor: "#ECFDF5",
-                color: "#006E43",
-                display: "grid",
-                placeItems: "center",
-                flexShrink: 0,
-              }}
-            >
-              <SmartToyOutlinedIcon fontSize="small" />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Stack direction="row" alignItems="center" spacing={0.8}>
-                <Typography sx={{ fontWeight: 800, fontSize: 16, color: "#121314" }}>
-                  보조개 AI
-                </Typography>
-                <Chip
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ minWidth: 0 }}>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+              {isCompact && (
+                <IconButton
                   size="small"
-                  label="BETA"
-                  sx={{ height: 20, fontSize: 10.5, fontWeight: 800, bgcolor: "#F3EEFF", color: "#6B38FB" }}
-                />
+                  onClick={() => setSidebarOpen(true)}
+                  aria-label="대화 목록 열기"
+                  sx={{ bgcolor: "#F8FAFC", border: "1px solid #E2E8F0" }}
+                >
+                  <HistoryRoundedIcon fontSize="small" />
+                </IconButton>
+              )}
+              <Box
+                sx={{
+                  width: { xs: 30, md: 34 },
+                  height: { xs: 30, md: 34 },
+                  borderRadius: "10px",
+                  bgcolor: "#ECFDF5",
+                  color: "#006E43",
+                  display: "grid",
+                  placeItems: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <SmartToyOutlinedIcon fontSize="small" />
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Stack direction="row" alignItems="center" spacing={0.7}>
+                  <Typography sx={{ fontWeight: 800, fontSize: { xs: 15, md: 16 }, color: "#121314" }}>
+                    보조개 AI
+                  </Typography>
+                  <Chip
+                    size="small"
+                    label="BETA"
+                    sx={{ height: 19, fontSize: 10, fontWeight: 800, bgcolor: "#F3EEFF", color: "#6B38FB" }}
+                  />
+                </Stack>
+                <Typography sx={{ display: { xs: "none", md: "block" }, fontSize: 12, color: "#4E5968" }}>
+                  맞춤 보험 추천 · 약관/상품요약서 조회 · 직업코드 · 실시간 GA 시세 · 내 고객/문서함/청구/세무 통합 검색
+                </Typography>
+              </Box>
+            </Stack>
+
+            {isCompact && (
+              <Stack direction="row" spacing={0.6} alignItems="center" sx={{ flexShrink: 0 }}>
+                {mode === "chat" && messages.length > 0 && (
+                  <IconButton
+                    size="small"
+                    aria-label="대화 내보내기"
+                    disabled={Boolean(exportingKey)}
+                    onClick={(e) => setExportMenu({ anchorEl: e.currentTarget, messageId: null })}
+                    sx={{ bgcolor: "#F8FAFC", border: "1px solid #E2E8F0" }}
+                  >
+                    {exportingKey.endsWith(":all") ? <CircularProgress size={16} /> : <DownloadRoundedIcon fontSize="small" />}
+                  </IconButton>
+                )}
+                <Button
+                  size="small"
+                  variant="contained"
+                  startIcon={<AddRoundedIcon sx={{ fontSize: "16px !important" }} />}
+                  onClick={() => handleNewConversation()}
+                  sx={{ minWidth: 0, px: 1.1, py: 0.45, fontSize: 12, fontWeight: 800, borderRadius: "10px" }}
+                >
+                  새 대화
+                </Button>
               </Stack>
-              <Typography sx={{ fontSize: 12, color: "#4E5968" }}>
-                맞춤 보험 추천 · 실시간 GA 시세 · 제안서 프롬프트 추천 · 내 고객/계약/청구/세무/일정 통합 검색
-              </Typography>
-            </Box>
+            )}
           </Stack>
 
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+          <Stack
+            direction="row"
+            spacing={isCompact ? 0.75 : 1}
+            alignItems="center"
+            sx={{ width: { xs: "100%", md: "auto" } }}
+          >
             <Button
               size="small"
+              fullWidth={isCompact}
               variant={mode === "chat" ? "contained" : "outlined"}
-              startIcon={<ForumOutlinedIcon />}
+              startIcon={<ForumOutlinedIcon sx={{ fontSize: "16px !important" }} />}
               onClick={() => setMode("chat")}
+              sx={{ py: isCompact ? 0.55 : undefined, fontSize: isCompact ? 12.5 : undefined, fontWeight: 700 }}
             >
               AI 채팅
             </Button>
             <Button
               size="small"
+              fullWidth={isCompact}
               variant={mode === "kakao" ? "contained" : "outlined"}
-              startIcon={<ChatBubbleOutlineRoundedIcon />}
+              startIcon={<ChatBubbleOutlineRoundedIcon sx={{ fontSize: "16px !important" }} />}
               onClick={() => setMode("kakao")}
+              sx={{
+                py: isCompact ? 0.55 : undefined,
+                fontSize: isCompact ? 12.5 : undefined,
+                fontWeight: 700,
+                whiteSpace: "nowrap",
+              }}
             >
-              오늘의 안부 · 위클리 카톡
+              {isCompact ? "안부 · 위클리 카톡" : "오늘의 안부 · 위클리 카톡"}
             </Button>
-            {mode === "chat" && messages.length > 0 && (
-              <Stack direction="row" spacing={0.5} sx={{ ml: { md: 1 } }}>
+            {!isCompact && mode === "chat" && messages.length > 0 && (
+              <Stack direction="row" spacing={0.5} sx={{ ml: 1 }}>
                 <Tooltip title="전체 대화 PDF 다운로드">
                   <Button
                     size="small"
                     variant="outlined"
                     startIcon={exportingKey === "pdf:all" ? <CircularProgress size={13} /> : <PictureAsPdfOutlinedIcon />}
                     onClick={() => handleExport("pdf")}
-                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요."
+                    disabled={Boolean(exportingKey)}
                   >
                     PDF
                   </Button>
@@ -696,7 +934,8 @@ export default function AssistantPage() {
                     variant="outlined"
                     startIcon={exportingKey === "docx:all" ? <CircularProgress size={13} /> : <DescriptionOutlinedIcon />}
                     onClick={() => handleExport("docx")}
-                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요."
+                    disabled={Boolean(exportingKey)}
                   >
                     Word
                   </Button>
@@ -707,7 +946,8 @@ export default function AssistantPage() {
                     variant="outlined"
                     startIcon={exportingKey === "xlsx:all" ? <CircularProgress size={13} /> : <TableChartOutlinedIcon />}
                     onClick={() => handleExport("xlsx")}
-                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
+                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요."
+                    disabled={Boolean(exportingKey)}
                   >
                     Excel
                   </Button>
@@ -735,26 +975,52 @@ export default function AssistantPage() {
                   <CircularProgress size={30} />
                 </Box>
               ) : messages.length === 0 ? (
-                <Box sx={{ width: "100%", py: { xs: 1.5, md: 2.5 } }}>
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: { xs: 2.25, md: 3 },
-                      borderRadius: "18px",
-                      border: "1px solid #D1FAE5",
-                      bgcolor: "#FFFFFF",
-                      mb: 2.5,
-                    }}
-                  >
-                    <Typography sx={{ fontWeight: 800, fontSize: 19, color: "#075A3E", mb: 0.75 }}>
-                      무엇을 도와드릴까요?
-                    </Typography>
-                    <Typography sx={{ fontSize: 14, color: "#4E5968", lineHeight: 1.6 }}>
-                      <strong>병력·연령 맞춤 보험사 추천</strong>, <strong>실시간 GA 설계 시세(비통치·간병인 풀세트)</strong>,{" "}
-                      <strong>담보별 제안서 프롬프트 추천</strong>부터 <strong>내 고객·계약·할 일·청구 팩스·세무 장부·꼬막/구독</strong> 조회까지 한 번에 물어보세요.
-                      모든 질문·답변은 복사하거나 PDF·Word·Excel로 저장할 수 있습니다.
-                    </Typography>
-                  </Paper>
+                <Box sx={{ width: "100%", py: { xs: 0.5, md: 2 } }}>
+                  {isCompact ? (
+                    <Box sx={{ mb: 1.25 }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: 16.5, color: "#075A3E", mb: 0.25 }}>
+                        무엇을 도와드릴까요?
+                      </Typography>
+                      <Typography sx={{ fontSize: 12.2, color: "#4E5968" }}>
+                        약관·보험 추천·직업코드·내 고객 조회까지 바로 물어보세요.
+                      </Typography>
+                      <Box className="assistant-chip-strip" sx={{ mt: 1.1 }}>
+                        {STARTER_GROUPS.map((grp) => (
+                          <Chip
+                            key={grp.key}
+                            label={grp.label}
+                            size="small"
+                            clickable
+                            color={starterGroup === grp.key ? "primary" : "default"}
+                            variant={starterGroup === grp.key ? "filled" : "outlined"}
+                            onClick={() => setStarterGroup(grp.key)}
+                            sx={{ fontWeight: 700, fontSize: 12 }}
+                          />
+                        ))}
+                      </Box>
+                    </Box>
+                  ) : (
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        p: 2.75,
+                        borderRadius: "18px",
+                        border: "1px solid #D1FAE5",
+                        bgcolor: "#FFFFFF",
+                        mb: 2.25,
+                      }}
+                    >
+                      <Typography sx={{ fontWeight: 800, fontSize: 19, color: "#075A3E", mb: 0.75 }}>
+                        무엇을 도와드릴까요?
+                      </Typography>
+                      <Typography sx={{ fontSize: 14, color: "#4E5968", lineHeight: 1.6 }}>
+                        <strong>병력·연령 맞춤 보험사 추천</strong>, <strong>보험사 약관·상품요약서 조항 확인</strong>,{" "}
+                        <strong>직업코드·상해급수</strong>, <strong>실시간 GA 설계 시세</strong>부터{" "}
+                        <strong>내 고객·문서함·전산등록·청구 팩스·세무 장부</strong> 조회까지 한 번에 물어보세요.
+                        PDF나 이미지 파일을 첨부해 바로 분석할 수도 있습니다.
+                      </Typography>
+                    </Paper>
+                  )}
 
                   <Box
                     sx={{
@@ -765,16 +1031,16 @@ export default function AssistantPage() {
                         lg: "repeat(3, minmax(0, 1fr))",
                         xl: "repeat(4, minmax(0, 1fr))",
                       },
-                      gap: 1.25,
+                      gap: { xs: 0.9, md: 1.25 },
                     }}
                   >
-                    {STARTER_CARDS.map((card) => (
+                    {visibleStarterCards.map((card) => (
                       <Paper
                         key={card.title}
                         elevation={0}
-                        onClick={() => handleSend(card.prompt)}
+                        onClick={() => handleStarterCardClick(card)}
                         sx={{
-                          p: 1.75,
+                          p: { xs: 1.25, md: 1.75 },
                           borderRadius: "14px",
                           border: "1px solid #E6EAEE",
                           bgcolor: "#FFFFFF",
@@ -790,51 +1056,84 @@ export default function AssistantPage() {
                           },
                         }}
                       >
-                        <Chip
-                          size="small"
-                          label={card.badge}
-                          sx={{
-                            height: 20,
-                            fontSize: 10.5,
-                            fontWeight: 700,
-                            bgcolor: card.badgeBg,
-                            color: card.badgeColor,
-                            alignSelf: "flex-start",
-                            mb: 0.9,
-                          }}
-                        />
-                        <Typography sx={{ fontWeight: 800, fontSize: 14.2, color: "#121314", mb: 0.45 }}>
+                        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={0.5} sx={{ mb: 0.65 }}>
+                          <Chip
+                            size="small"
+                            label={card.badge}
+                            sx={{
+                              height: 19,
+                              fontSize: 10.5,
+                              fontWeight: 700,
+                              bgcolor: card.badgeBg,
+                              color: card.badgeColor,
+                            }}
+                          />
+                          <Typography sx={{ fontSize: 10.5, fontWeight: 700, color: card.behavior === "prefill" ? "#0369A1" : "#006E43" }}>
+                            {card.behavior === "prefill" ? "입력 채우기" : "바로 질문"}
+                          </Typography>
+                        </Stack>
+                        <Typography sx={{ fontWeight: 800, fontSize: { xs: 13.6, md: 14.2 }, color: "#121314", mb: 0.35 }}>
                           {card.title}
                         </Typography>
-                        <Typography sx={{ fontSize: 12.4, color: "#4E5968", lineHeight: 1.5, mb: 1.1 }}>
-                          {card.desc}
-                        </Typography>
-                        <Typography sx={{ mt: "auto", fontSize: 12.2, color: "#006E43", fontWeight: 600, lineHeight: 1.45 }}>
-                          “{card.prompt}”
-                        </Typography>
+                        {isCompact ? (
+                          <Typography noWrap sx={{ fontSize: 12, color: "#4E5968" }}>
+                            {card.prompt}
+                          </Typography>
+                        ) : (
+                          <>
+                            <Typography sx={{ fontSize: 12.4, color: "#4E5968", lineHeight: 1.5, mb: 1.1 }}>
+                              {card.desc}
+                            </Typography>
+                            <Typography sx={{ mt: "auto", fontSize: 12.2, color: "#006E43", fontWeight: 600, lineHeight: 1.45 }}>
+                              “{card.prompt}”
+                            </Typography>
+                          </>
+                        )}
                       </Paper>
                     ))}
                   </Box>
                 </Box>
               ) : (
-                <Stack spacing={2.25} sx={{ width: "100%" }}>
+                <Stack spacing={2} sx={{ width: "100%" }}>
                   {messages.map((msg) => {
                     const isUser = msg.role === "user";
                     const copied = copiedMsgId === msg.id;
                     const meta = msg.metadata || {};
                     const toolLabels = meta.tool_labels || [];
                     const refs = meta.references || [];
+                    const followUps = meta.follow_ups || [];
+                    const msgAttachments = meta.attachments || [];
                     const isPersisted = typeof msg.id === "number";
+                    const isLatestAssistant = !isUser && msg.id === lastAssistantMsgId && !sending;
 
                     if (isUser) {
                       return (
                         <Box key={msg.id} sx={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
                           <Box className="assistant-bubble-user">
-                            <Typography sx={{ fontSize: 14.3, lineHeight: 1.65, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                            {msgAttachments.length > 0 && (
+                              <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mb: 0.75 }}>
+                                {msgAttachments.map((att, idx) => (
+                                  <Chip
+                                    key={`${att.filename}-${idx}`}
+                                    size="small"
+                                    icon={<InsertDriveFileOutlinedIcon sx={{ fontSize: "13px !important", color: "#ECFDF5 !important" }} />}
+                                    label={`${att.filename} (${formatFileSize(att.size_bytes)})`}
+                                    sx={{
+                                      height: 22,
+                                      fontSize: 11,
+                                      bgcolor: "rgba(255,255,255,0.18)",
+                                      color: "#FFFFFF",
+                                      maxWidth: 260,
+                                    }}
+                                  />
+                                ))}
+                              </Stack>
+                            )}
+                            <Typography sx={{ fontSize: 14, lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
                               {msg.content}
                             </Typography>
                           </Box>
-                          <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5, px: 0.5 }}>
+                          <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.4, px: 0.5 }}>
                             <Typography sx={{ fontSize: 11, color: "#64748B" }}>
                               {formatShortTime(msg.created_at)}
                             </Typography>
@@ -845,7 +1144,7 @@ export default function AssistantPage() {
                               onClick={() => handleCopyText(msg.id, msg.content, "질문")}
                               sx={{ minWidth: 0, py: 0.2, px: 0.8, fontSize: 11.5, color: "#4E5968" }}
                             >
-                              {copied ? "복사됨" : "질문 복사"}
+                              {copied ? "복사됨" : "복사"}
                             </Button>
                           </Stack>
                         </Box>
@@ -856,13 +1155,13 @@ export default function AssistantPage() {
                       <Box key={msg.id} sx={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" }}>
                         <Box className="assistant-bubble-ai">
                           {toolLabels.length > 0 && (
-                            <Stack direction="row" spacing={0.6} flexWrap="wrap" useFlexGap sx={{ mb: 1.1 }}>
+                            <Stack direction="row" spacing={0.6} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
                               {toolLabels.map((label) => (
                                 <Chip
                                   key={label}
                                   size="small"
                                   label={`조회: ${label}`}
-                                  sx={{ height: 21, fontSize: 11, fontWeight: 700, bgcolor: "#ECFDF5", color: "#006E43" }}
+                                  sx={{ height: 20, fontSize: 10.8, fontWeight: 700, bgcolor: "#ECFDF5", color: "#006E43" }}
                                 />
                               ))}
                             </Stack>
@@ -871,11 +1170,11 @@ export default function AssistantPage() {
                           <AssistantMarkdown content={msg.content} />
 
                           {refs.length > 0 && (
-                            <Box sx={{ mt: 1.5, pt: 1.25, borderTop: "1px dashed #E2E8F0" }}>
-                              <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: "#4E5968", mb: 0.75 }}>
+                            <Box sx={{ mt: 1.35, pt: 1.1, borderTop: "1px dashed #E2E8F0" }}>
+                              <Typography sx={{ fontSize: 11.3, fontWeight: 700, color: "#4E5968", mb: 0.65 }}>
                                 바로가기 · 참고 자료
                               </Typography>
-                              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                              <Stack direction="row" spacing={0.65} flexWrap="wrap" useFlexGap>
                                 {refs.map((ref, idx) => (
                                   <Chip
                                     key={`${ref.url}-${idx}`}
@@ -883,17 +1182,13 @@ export default function AssistantPage() {
                                     clickable
                                     icon={<OpenInNewRoundedIcon sx={{ fontSize: "13px !important" }} />}
                                     label={ref.subtitle ? `${ref.title} · ${ref.subtitle}` : ref.title}
-                                    onClick={() => {
-                                      if (ref.url && ref.url.startsWith("/")) {
-                                        navigate(ref.url);
-                                      }
-                                    }}
+                                    onClick={() => handleReferenceClick(ref)}
                                     variant="outlined"
                                     sx={{
-                                      maxWidth: 320,
-                                      borderColor: "#CBD5E1",
-                                      bgcolor: "#F8FAFC",
-                                      "& .MuiChip-label": { fontSize: 12 },
+                                      maxWidth: { xs: "100%", sm: 340 },
+                                      borderColor: ref.type === "policy_pdf" ? "#7DD3FC" : "#CBD5E1",
+                                      bgcolor: ref.type === "policy_pdf" ? "#F0F9FF" : "#F8FAFC",
+                                      "& .MuiChip-label": { fontSize: 11.8 },
                                     }}
                                   />
                                 ))}
@@ -907,28 +1202,29 @@ export default function AssistantPage() {
                             alignItems="center"
                             flexWrap="wrap"
                             useFlexGap
-                            sx={{ mt: 1.25, pt: 1, borderTop: "1px solid #F1F5F9", gap: 0.75 }}
+                            sx={{ mt: 1.15, pt: 0.9, borderTop: "1px solid #F1F5F9", gap: 0.6 }}
                           >
                             <Typography sx={{ fontSize: 11, color: "#94A3B8" }}>
                               {formatShortTime(msg.created_at)}
-                              {meta?.usage?.total_tokens ? ` · ${meta.usage.total_tokens.toLocaleString()} tok` : ""}
+                              {!isCompact && meta?.usage?.total_tokens ? ` · ${meta.usage.total_tokens.toLocaleString()} tok` : ""}
                             </Typography>
-                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                            <Stack direction="row" spacing={0.4} alignItems="center" flexWrap="wrap" useFlexGap>
                               <Button
                                 size="small"
                                 variant="text"
                                 startIcon={copied ? <CheckRoundedIcon sx={{ fontSize: 14 }} /> : <ContentCopyRoundedIcon sx={{ fontSize: 14 }} />}
                                 onClick={() => handleCopyText(msg.id, msg.content, "답변")}
-                                sx={{ minWidth: 0, py: 0.25, px: 0.9, fontSize: 12, color: "#334155" }}
+                                sx={{ minWidth: 0, py: 0.25, px: 0.75, fontSize: 12, color: "#334155" }}
                               >
-                                {copied ? "복사됨" : "답변 복사"}
+                                {copied ? "복사됨" : isCompact ? "복사" : "답변 복사"}
                               </Button>
                               <BojogaeTalkButton
                                 size="small"
                                 compact
                                 icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 14 }} /> : null}
                                 loading={sendingTalkMsgId === msg.id}
-                                data-disabled-reason="발송 중입니다. 발송이 끝난 후 다시 시도해 주세요." disabled={Boolean(sendingTalkMsgId)}
+                                data-disabled-reason="발송 중입니다. 발송이 끝난 후 다시 시도해 주세요."
+                                disabled={Boolean(sendingTalkMsgId)}
                                 onClick={() => handleSendMessageToTalk(msg.id, msg.content)}
                               >
                                 {sendingTalkMsgId === msg.id
@@ -939,114 +1235,247 @@ export default function AssistantPage() {
                                     ? "카톡 공유"
                                     : "보조개톡 보내기"}
                               </BojogaeTalkButton>
-                              {isPersisted && (
-                                <>
+                              {isPersisted &&
+                                (isCompact ? (
                                   <Button
                                     size="small"
                                     variant="text"
                                     startIcon={
-                                      exportingKey === `pdf:${msg.id}` ? (
+                                      exportingKey.endsWith(`:${msg.id}`) ? (
                                         <CircularProgress size={12} />
                                       ) : (
-                                        <PictureAsPdfOutlinedIcon sx={{ fontSize: 14 }} />
+                                        <DownloadRoundedIcon sx={{ fontSize: 15 }} />
                                       )
                                     }
-                                    onClick={() => handleExport("pdf", msg.id)}
-                                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
-                                    sx={{ minWidth: 0, py: 0.25, px: 0.8, fontSize: 12, color: "#334155" }}
+                                    onClick={(e) => setExportMenu({ anchorEl: e.currentTarget, messageId: msg.id })}
+                                    disabled={Boolean(exportingKey)}
+                                    sx={{ minWidth: 0, py: 0.25, px: 0.75, fontSize: 12, color: "#334155" }}
                                   >
-                                    PDF
+                                    저장
                                   </Button>
-                                  <Button
-                                    size="small"
-                                    variant="text"
-                                    startIcon={
-                                      exportingKey === `docx:${msg.id}` ? (
-                                        <CircularProgress size={12} />
-                                      ) : (
-                                        <DescriptionOutlinedIcon sx={{ fontSize: 14 }} />
-                                      )
-                                    }
-                                    onClick={() => handleExport("docx", msg.id)}
-                                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
-                                    sx={{ minWidth: 0, py: 0.25, px: 0.8, fontSize: 12, color: "#334155" }}
-                                  >
-                                    Word
-                                  </Button>
-                                  <Button
-                                    size="small"
-                                    variant="text"
-                                    startIcon={
-                                      exportingKey === `xlsx:${msg.id}` ? (
-                                        <CircularProgress size={12} />
-                                      ) : (
-                                        <TableChartOutlinedIcon sx={{ fontSize: 14 }} />
-                                      )
-                                    }
-                                    onClick={() => handleExport("xlsx", msg.id)}
-                                    data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요." disabled={Boolean(exportingKey)}
-                                    sx={{ minWidth: 0, py: 0.25, px: 0.8, fontSize: 12, color: "#334155" }}
-                                  >
-                                    Excel
-                                  </Button>
-                                </>
-                              )}
+                                ) : (
+                                  <>
+                                    <Button
+                                      size="small"
+                                      variant="text"
+                                      startIcon={
+                                        exportingKey === `pdf:${msg.id}` ? (
+                                          <CircularProgress size={12} />
+                                        ) : (
+                                          <PictureAsPdfOutlinedIcon sx={{ fontSize: 14 }} />
+                                        )
+                                      }
+                                      onClick={() => handleExport("pdf", msg.id)}
+                                      data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요."
+                                      disabled={Boolean(exportingKey)}
+                                      sx={{ minWidth: 0, py: 0.25, px: 0.8, fontSize: 12, color: "#334155" }}
+                                    >
+                                      PDF
+                                    </Button>
+                                    <Button
+                                      size="small"
+                                      variant="text"
+                                      startIcon={
+                                        exportingKey === `docx:${msg.id}` ? (
+                                          <CircularProgress size={12} />
+                                        ) : (
+                                          <DescriptionOutlinedIcon sx={{ fontSize: 14 }} />
+                                        )
+                                      }
+                                      onClick={() => handleExport("docx", msg.id)}
+                                      data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요."
+                                      disabled={Boolean(exportingKey)}
+                                      sx={{ minWidth: 0, py: 0.25, px: 0.8, fontSize: 12, color: "#334155" }}
+                                    >
+                                      Word
+                                    </Button>
+                                    <Button
+                                      size="small"
+                                      variant="text"
+                                      startIcon={
+                                        exportingKey === `xlsx:${msg.id}` ? (
+                                          <CircularProgress size={12} />
+                                        ) : (
+                                          <TableChartOutlinedIcon sx={{ fontSize: 14 }} />
+                                        )
+                                      }
+                                      onClick={() => handleExport("xlsx", msg.id)}
+                                      data-disabled-reason="파일을 준비하고 있습니다. 완료 후 다시 시도해 주세요."
+                                      disabled={Boolean(exportingKey)}
+                                      sx={{ minWidth: 0, py: 0.25, px: 0.8, fontSize: 12, color: "#334155" }}
+                                    >
+                                      Excel
+                                    </Button>
+                                  </>
+                                ))}
                             </Stack>
                           </Stack>
                         </Box>
+
+                        {isLatestAssistant && followUps.length > 0 && (
+                          <Box className="assistant-chip-strip" sx={{ mt: 0.85, pl: 0.25 }}>
+                            {followUps.map((fq) => (
+                              <Chip
+                                key={fq}
+                                label={fq}
+                                size="small"
+                                clickable
+                                onClick={() => handleSend(fq)}
+                                sx={{
+                                  bgcolor: "#FFFFFF",
+                                  border: "1px solid #A7F3D0",
+                                  color: "#006E43",
+                                  fontWeight: 600,
+                                  fontSize: 11.8,
+                                  "&:hover": { bgcolor: "#ECFDF5" },
+                                }}
+                              />
+                            ))}
+                          </Box>
+                        )}
                       </Box>
                     );
                   })}
 
                   {sending && (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, px: 1 }}>
-                      <CircularProgress size={18} />
-                      <Typography sx={{ fontSize: 13.5, color: "#4E5968" }}>
-                        보조개 AI가 내 데이터와 보험 지식을 확인해 답변을 작성하고 있습니다…
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.1, px: 0.75, py: 0.5 }}>
+                      <CircularProgress size={17} />
+                      <Typography sx={{ fontSize: 13, color: "#4E5968", fontWeight: 600 }}>
+                        {streamStatus || "보조개 AI가 내 데이터와 보험 약관을 확인해 답변을 작성하고 있습니다…"}
                       </Typography>
                     </Box>
                   )}
-                  <Box ref={messagesEndRef} sx={{ height: 1 }} />
+                  <Box
+                    ref={messagesEndRef}
+                    sx={{
+                      height: 1,
+                      scrollMarginBottom: `${composerHeight + (isCompact ? 76 : 24)}px`,
+                    }}
+                  />
                 </Stack>
               )}
             </Box>
 
             {/* Bottom composer */}
-            <Box className="assistant-composer-wrap">
+            <Box ref={composerRef} className="assistant-composer-wrap">
               <Box sx={{ width: "100%" }}>
-                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
-                  {QUICK_CHIPS.map((chip) => (
-                    <Chip
-                      key={chip.label}
-                      label={chip.label}
-                      size="small"
-                      clickable
-                      onClick={() => {
-                        setDraft((prev) => (prev ? `${prev}\n${chip.text}` : chip.text));
-                        inputRef.current?.focus({ preventScroll: true });
-                      }}
-                      sx={{
-                        bgcolor: "#F8FAFC",
-                        border: "1px solid #E2E8F0",
-                        fontSize: 12,
-                        "&:hover": { bgcolor: "#ECFDF5", borderColor: "#A7F3D0" },
-                      }}
-                    />
-                  ))}
-                </Stack>
+                {(!isCompact || quickChipsOpen) && (
+                  <Box
+                    className={isCompact ? "assistant-chip-strip" : undefined}
+                    sx={{
+                      mb: 0.85,
+                      ...(!isCompact
+                        ? { display: "flex", flexWrap: "wrap", gap: 0.75 }
+                        : {}),
+                    }}
+                  >
+                    {QUICK_CHIPS.map((chip) => (
+                      <Chip
+                        key={chip.label}
+                        label={chip.label}
+                        size="small"
+                        clickable
+                        onClick={() => {
+                          setDraft((prev) => (prev ? `${prev}\n${chip.text}` : chip.text));
+                          if (isCompact) setQuickChipsOpen(false);
+                          inputRef.current?.focus({ preventScroll: true });
+                        }}
+                        sx={{
+                          bgcolor: "#F8FAFC",
+                          border: "1px solid #E2E8F0",
+                          fontSize: 11.8,
+                          "&:hover": { bgcolor: "#ECFDF5", borderColor: "#A7F3D0" },
+                        }}
+                      />
+                    ))}
+                  </Box>
+                )}
 
-                <Stack direction="row" spacing={1} alignItems="flex-end">
-                  <TextField data-guide-field="draft"
+                {attachments.length > 0 && (
+                  <Stack direction="row" spacing={0.6} flexWrap="wrap" useFlexGap sx={{ mb: 0.75 }}>
+                    {attachments.map((file, idx) => (
+                      <Chip
+                        key={`${file.name}-${idx}`}
+                        size="small"
+                        icon={<InsertDriveFileOutlinedIcon sx={{ fontSize: "14px !important" }} />}
+                        label={`${file.name} (${formatFileSize(file.size)})`}
+                        onDelete={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
+                        sx={{ bgcolor: "#ECFDF5", border: "1px solid #A7F3D0", maxWidth: "100%" }}
+                      />
+                    ))}
+                  </Stack>
+                )}
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept={ACCEPTED_FILE_TYPES}
+                  multiple
+                  hidden
+                  onChange={handleFilesSelected}
+                />
+
+                <Stack direction="row" spacing={isCompact ? 0.65 : 1} alignItems="flex-end">
+                  {isCompact && (
+                    <Tooltip title="빠른 질문">
+                      <IconButton
+                        size="small"
+                        aria-label="빠른 질문 열기"
+                        onClick={() => setQuickChipsOpen((prev) => !prev)}
+                        sx={{
+                          width: 38,
+                          height: 38,
+                          mb: 0.25,
+                          borderRadius: "10px",
+                          bgcolor: quickChipsOpen ? "#ECFDF5" : "#F8FAFC",
+                          color: quickChipsOpen ? "#006E43" : "#4E5968",
+                          border: "1px solid",
+                          borderColor: quickChipsOpen ? "#6EE7B7" : "#E2E8F0",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <BoltRoundedIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+
+                  <Tooltip title="PDF·이미지 첨부 (최대 2개, 각 15MB)">
+                    <IconButton
+                      size="small"
+                      aria-label="파일 첨부"
+                      disabled={sending || attachments.length >= MAX_ATTACHMENTS}
+                      onClick={() => fileInputRef.current?.click()}
+                      sx={{
+                        width: isCompact ? 38 : 44,
+                        height: isCompact ? 38 : 44,
+                        mb: isCompact ? 0.25 : 0.6,
+                        borderRadius: "10px",
+                        bgcolor: "#F8FAFC",
+                        color: "#4E5968",
+                        border: "1px solid #E2E8F0",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <AttachFileRoundedIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+
+                  <TextField
+                    data-guide-field="draft"
                     inputRef={inputRef}
                     fullWidth
                     multiline
-                    minRows={2}
-                    maxRows={6}
-                    placeholder="병력 맞춤 보험 추천, 실시간 GA 시세, 제안서 프롬프트 추천, 내 고객·계약·청구·세무·꼬막 조회까지 물어보세요. (Enter 전송 · Shift+Enter 줄바꿈)"
+                    minRows={isCompact ? 1 : 2}
+                    maxRows={isCompact ? 4 : 6}
+                    placeholder={
+                      isCompact
+                        ? "약관·보험 추천·내 고객 무엇이든 물어보세요"
+                        : "병력 맞춤 보험 추천, 약관·상품요약서 조항 확인, 직업코드, 내 고객·문서함·청구·세무 조회까지 물어보세요. (Enter 전송 · Shift+Enter 줄바꿈)"
+                    }
                     value={draft}
                     onChange={(e) => setDraft(e.target.value.slice(0, MAX_MESSAGE_CHARS))}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      if (!isCompact && e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                         e.preventDefault();
                         handleSend();
                       }
@@ -1056,40 +1485,74 @@ export default function AssistantPage() {
                       "& .MuiOutlinedInput-root": {
                         borderRadius: "14px",
                         bgcolor: "#F8FAFC",
+                        py: isCompact ? 0.85 : undefined,
+                        fontSize: isCompact ? 14 : undefined,
                       },
                     }}
                   />
-                  <Button
-                    variant="contained"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleSend()}
-                    aria-busy={Boolean(sending)} data-disabled-reason="보낼 메시지를 입력해 주세요." data-focus-field="draft"
-                    disabled={sending || !draft.trim()}
-                    sx={{ height: 54, px: 2.5, borderRadius: "14px", flexShrink: 0 }}
-                    endIcon={sending ? <CircularProgress size={16} color="inherit" /> : <SendRoundedIcon />}
-                  >
-                    전송
-                  </Button>
+
+                  {isCompact ? (
+                    <IconButton
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleSend()}
+                      aria-label="전송"
+                      aria-busy={Boolean(sending)}
+                      disabled={sending || !draft.trim()}
+                      sx={{
+                        width: 40,
+                        height: 40,
+                        mb: 0.15,
+                        borderRadius: "12px",
+                        flexShrink: 0,
+                        bgcolor: sending || !draft.trim() ? "#E2E8F0" : "#006E43",
+                        color: sending || !draft.trim() ? "#94A3B8" : "#FFFFFF",
+                        "&:hover": { bgcolor: "#005A36" },
+                      }}
+                    >
+                      {sending ? <CircularProgress size={16} color="inherit" /> : <SendRoundedIcon fontSize="small" />}
+                    </IconButton>
+                  ) : (
+                    <Button
+                      variant="contained"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleSend()}
+                      aria-busy={Boolean(sending)}
+                      data-disabled-reason="보낼 메시지를 입력해 주세요."
+                      data-focus-field="draft"
+                      disabled={sending || !draft.trim()}
+                      sx={{ height: 54, px: 2.5, borderRadius: "14px", flexShrink: 0 }}
+                      endIcon={sending ? <CircularProgress size={16} color="inherit" /> : <SendRoundedIcon />}
+                    >
+                      전송
+                    </Button>
+                  )}
                 </Stack>
 
                 <Stack
-                  direction={{ xs: "column", sm: "row" }}
+                  direction="row"
                   justifyContent="space-between"
-                  alignItems={{ sm: "center" }}
-                  spacing={0.5}
-                  sx={{ mt: 0.75 }}
+                  alignItems="center"
+                  spacing={1}
+                  sx={{ mt: isCompact ? 0.45 : 0.7 }}
                 >
-                  <Typography sx={{ fontSize: 11.2, color: "#64748B" }}>{ASSISTANT_DISCLAIMER}</Typography>
                   <Typography
-                    sx={{
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      color: draft.length >= MAX_MESSAGE_CHARS ? "#F04452" : "#64748B",
-                      flexShrink: 0,
-                    }}
+                    noWrap={isCompact}
+                    sx={{ fontSize: isCompact ? 10.5 : 11.2, color: "#64748B", minWidth: 0, flex: 1 }}
                   >
-                    {draft.length.toLocaleString()} / {MAX_MESSAGE_CHARS.toLocaleString()}자
+                    {isCompact ? ASSISTANT_DISCLAIMER_SHORT : ASSISTANT_DISCLAIMER}
                   </Typography>
+                  {(!isCompact || draft.length >= 2000) && (
+                    <Typography
+                      sx={{
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: draft.length >= MAX_MESSAGE_CHARS ? "#F04452" : "#64748B",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {draft.length.toLocaleString()} / {MAX_MESSAGE_CHARS.toLocaleString()}자
+                    </Typography>
+                  )}
                 </Stack>
               </Box>
             </Box>
@@ -1097,11 +1560,32 @@ export default function AssistantPage() {
         )}
       </Box>
 
+      {/* Export format menu (mobile header + per-message) */}
+      <Menu
+        anchorEl={exportMenu.anchorEl}
+        open={Boolean(exportMenu.anchorEl)}
+        onClose={() => setExportMenu({ anchorEl: null, messageId: null })}
+      >
+        <MenuItem onClick={() => handleExport("pdf", exportMenu.messageId)}>
+          <ListItemIcon><PictureAsPdfOutlinedIcon fontSize="small" /></ListItemIcon>
+          <ListItemText>PDF 저장</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => handleExport("docx", exportMenu.messageId)}>
+          <ListItemIcon><DescriptionOutlinedIcon fontSize="small" /></ListItemIcon>
+          <ListItemText>Word(.docx) 저장</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => handleExport("xlsx", exportMenu.messageId)}>
+          <ListItemIcon><TableChartOutlinedIcon fontSize="small" /></ListItemIcon>
+          <ListItemText>Excel(.xlsx) 저장</ListItemText>
+        </MenuItem>
+      </Menu>
+
       {/* Rename dialog */}
       <Dialog open={renameDialog.open} onClose={() => setRenameDialog({ open: false, conv: null, title: "" })} maxWidth="xs" fullWidth>
         <DialogTitle>대화 제목 변경</DialogTitle>
         <DialogContent>
-          <TextField data-guide-field="title"
+          <TextField
+            data-guide-field="title"
             autoFocus
             fullWidth
             size="small"
@@ -1115,8 +1599,30 @@ export default function AssistantPage() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setRenameDialog({ open: false, conv: null, title: "" })}>취소</Button>
-          <Button variant="contained" onClick={handleRenameSubmit} data-disabled-reason="대화 제목을 입력해 주세요." data-focus-field="title" disabled={!renameDialog.title.trim()}>
+          <Button
+            variant="contained"
+            onClick={handleRenameSubmit}
+            data-disabled-reason="대화 제목을 입력해 주세요."
+            data-focus-field="title"
+            disabled={!renameDialog.title.trim()}
+          >
             저장
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete confirmation dialog */}
+      <Dialog open={deleteDialog.open} onClose={() => setDeleteDialog({ open: false, conv: null })} maxWidth="xs" fullWidth>
+        <DialogTitle>대화 삭제</DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: 14, color: "#334155" }}>
+            &ldquo;{deleteDialog.conv?.title}&rdquo; 대화를 삭제할까요? 삭제된 대화는 복구할 수 없습니다.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteDialog({ open: false, conv: null })}>취소</Button>
+          <Button variant="contained" color="error" onClick={handleConfirmDeleteConv}>
+            삭제
           </Button>
         </DialogActions>
       </Dialog>
