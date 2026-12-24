@@ -11,7 +11,7 @@ import CustomerDocuments from "./CustomerDocuments";
 import { ContractForm } from "./CrmForms";
 import { Directions, LocationFields } from "./CrmShared";
 import { customerDefaults } from "./customer-defaults";
-import { STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation, canShowPlanHgaGiftRegisterRowAction } from "./crm-utils";
+import { GENDERS, STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation, canShowPlanHgaGiftRegisterRowAction } from "./crm-utils";
 import { crmGet, crmPut, crmPost, crmError } from "@/services/crm-service";
 import {
   formatAppointmentSyncMessage,
@@ -153,6 +153,8 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [giftTalkOpen, setGiftTalkOpen] = useState(false);
   const [giftRegisterOpen, setGiftRegisterOpen] = useState(false);
   const [giftRegistered, setGiftRegistered] = useState(Boolean(customer?.planhga_gift_registered));
+  const [birthPreview, setBirthPreview] = useState(null);
+  const [identityDirty, setIdentityDirty] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -198,7 +200,41 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
     crmGet('/customer-groups').then(async result => Promise.all(result.items.map(g => crmGet(`/customer-groups/${g.id}`)))).then(items => { if (active) setGroups(items); }).catch(e => { if (active) setError(crmError(e)); });
     return () => { active = false; };
   }, [customer.id]);
-  const set = (key, value) => setData(old => ({ ...old, [key]: value, ...(key === "birth_raw" ? { birth_date: null, birth_century: null } : {}) }));
+  const set = (key, value) => {
+    if (key === "gender" || key === "birth_raw") setIdentityDirty(true);
+    if (key === "resident_number_manual" && value) setBirthPreview(null);
+    setData(old => ({ ...old, [key]: value, ...(key === "birth_raw" ? { birth_date: null, birth_century: null } : {}) }));
+  };
+  const birthRaw = data?.birth_raw;
+  const birthDate = data?.birth_date;
+  const birthCalendar = data?.birth_calendar;
+  const birthIsLeapMonth = data?.birth_is_leap_month;
+  const birthCentury = data?.birth_century;
+  const gender = data?.gender;
+  const residentNumberManual = data?.resident_number_manual;
+  useEffect(() => {
+    if (!identityDirty || residentNumberManual || (!birthRaw && !birthDate)) {
+      setBirthPreview(null);
+      return undefined;
+    }
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        const result = await crmPost("/customer-identity/normalize", {
+          birth_raw: birthRaw,
+          birth_date: birthDate,
+          birth_calendar: birthCalendar,
+          birth_is_leap_month: birthIsLeapMonth,
+          birth_century: birthCentury,
+          gender,
+        });
+        if (active) setBirthPreview(result);
+      } catch {
+        /* Keep editing unblocked when preview normalization fails. */
+      }
+    }, 300);
+    return () => { active = false; clearTimeout(timer); };
+  }, [identityDirty, birthRaw, birthDate, birthCalendar, birthIsLeapMonth, birthCentury, gender, residentNumberManual]);
   async function run(action) { setBusy(true); setError(""); try { await action(); } catch (e) { setError(crmError(e)); } finally { setBusy(false); } }
   const save = () => run(async () => { await crmPut(`/customers/${customer.id}`, { ...data, version }); onSaved(); });
   const toggleGroup = group => run(async () => {
@@ -303,8 +339,8 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       {!data ? <p role="status">고객 정보를 불러오는 중입니다.</p> : <>
         <section><div className="customer-popup-section-heading customer-popup-section-heading-lined"><h3><Icon name="user_check" />기본 인적사항 · 연락처 · 상담단계 수정</h3><small>수정 후 하단 [저장] 클릭</small></div><div className="crm-customer-form-grid crm-customer-identity-grid">
           <CustomerField data-guide-field="name" label="고객명" required value={data.name} onChange={v => set('name', v)} /><CustomerField label="카톡대화명 (보조개톡 매칭용)" value={data.alias} inputProps={{ maxLength: 20 }} onChange={v => set('alias', v)} /><CustomerField label="연락처" value={formatPhone(data.phone)} onChange={v => set('phone', v)} /><CustomerField label="상담 단계" options={STAGES} value={data.stage} onChange={v => set('stage', v)} />
-          <CustomerField label="직업 / 상해급수 메모" value={data.occupation} onChange={v => set('occupation', v)} /><CustomerField label="생년월일" placeholder="19850307" value={data.birth_raw} onChange={v => set('birth_raw', v)} />
-          <CustomerField label="주민번호 앞 7자리" placeholder="850307-1" value={data.resident_number} inputProps={{ maxLength: 8 }} onChange={v => { set('resident_number', v); set('resident_number_manual', true); }} /><CustomerCategoryField label="고객 구분" value={data.customer_category} disabled={customer.archived || busy} onChange={v => set('customer_category', v)} />
+          <CustomerField label="성별" options={GENDERS} value={data.gender || "UNKNOWN"} onChange={v => set('gender', v)} /><CustomerField label="생년월일" placeholder="19850307" value={data.birth_raw || data.birth_date || ""} onChange={v => set('birth_raw', v)} />
+          <CustomerField label="주민번호 앞 7자리" placeholder="850307-1" value={data.resident_number_manual ? data.resident_number : (birthPreview ? birthPreview.resident_number : data.resident_number) || ""} inputProps={{ maxLength: 8 }} onChange={v => { set('resident_number', v); set('resident_number_manual', true); }} /><CustomerField label="직업 / 상해급수 메모" value={data.occupation} onChange={v => set('occupation', v)} /><CustomerCategoryField label="고객 구분" value={data.customer_category} disabled={customer.archived || busy} onChange={v => set('customer_category', v)} />
         </div></section>
         <section><div className="customer-popup-section-heading"><h3><Icon name="pin" />방문 주소 및 길찾기 좌표 설정</h3><span className="crm-customer-address-status" data-state={address.state}>{address.label}</span></div><LocationFields customerDesign compact value={data.location} onChange={v => set('location', v)} /><CustomerField inputProps={{ "aria-label": "상세주소", maxLength: 500 }} placeholder="동·호수 등 상세주소 입력" value={data.address_detail} onChange={v => set('address_detail', v)} /></section>
         <section><div className="customer-popup-section-heading customer-popup-section-heading-lined"><h3><Icon name="document" />고객 메모</h3><small>수정 후 하단 [저장] 클릭</small></div><CustomerField multiline minRows={3} inputProps={{ "aria-label": "고객 메모", maxLength: 5000 }} placeholder="가족력, 기왕증(고지사항), 리모델링 희망 담보 등 고객 메모를 자유롭게 기록하세요." value={data.memo} onChange={v => set('memo', v)} /></section>

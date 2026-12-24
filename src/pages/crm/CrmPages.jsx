@@ -104,6 +104,7 @@ import {
   StatusForm,
 } from "./CrmForms";
 import {
+  GENDERS,
   STAGES,
   PROGRESS,
   MAINTENANCE,
@@ -1816,6 +1817,7 @@ export function CustomerDetailPage() {
                   >
                     {[
                       ["카톡대화명", c.alias],
+                      ["성별", c.gender && c.gender !== "UNKNOWN" ? GENDERS[c.gender] : ""],
                       ["생년월일", c.birth_display || c.birth_date || c.birth_raw],
                       ["주민번호 앞 6자리·뒤 첫 1자리", c.resident_number],
                       ["직업", c.occupation],

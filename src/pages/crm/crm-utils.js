@@ -1,3 +1,8 @@
+export const GENDERS = {
+  UNKNOWN: "미확인",
+  FEMALE: "여성",
+  MALE: "남성",
+};
 export const STAGES = {
   UNCONTACTED: "미접촉",
   CONTACTING: "연락 중",

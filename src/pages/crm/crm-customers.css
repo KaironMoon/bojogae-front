@@ -294,7 +294,7 @@ button.crm-customer-address-status { cursor:pointer; }
 .crm-customer-drawer .crm-customer-group-pills .MuiButton-root { gap:5px; }
 .crm-customer-drawer .crm-customer-group-pills [aria-pressed=true] { color:#00b04e; border-color:#03c75a; background:#ecfdf5; }
 .crm-customer-identity-grid>.customer-ref-field:nth-child(n) { grid-column:span 2; }
-.crm-customer-identity-grid>.customer-ref-field:nth-child(1),.crm-customer-identity-grid>.customer-ref-field:nth-child(2) { grid-column:span 3; }
+.crm-customer-identity-grid>.customer-ref-field:nth-child(1),.crm-customer-identity-grid>.customer-ref-field:nth-child(2),.crm-customer-identity-grid>.customer-ref-field:nth-child(3),.crm-customer-identity-grid>.customer-ref-field:nth-child(4),.crm-customer-identity-grid>.customer-ref-field:nth-child(8),.crm-customer-identity-grid>.customer-ref-field:nth-child(9) { grid-column:span 3; }
 .crm-customer-drawer-body section .MuiStack-root:has(>.MuiButton-root)>.MuiButton-root,.crm-customer-form-section .MuiStack-root:has(>.MuiButton-root)>.MuiButton-root { flex-shrink:0; min-width:100px; white-space:nowrap; height:36px; }
 .customer-ref-consultation-options { font-size:12px; color:#8b95a1; }
 .customer-ref-consultation-options summary { cursor:pointer; }
