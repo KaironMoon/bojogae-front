@@ -471,13 +471,37 @@ export function ValueQuadrantChart({
   subtitle = "오른쪽으로 갈수록 저렴하고, 위로 갈수록 보장이 큽니다. 우상단 녹색 영역이 가성비 최적 구간입니다.",
   onSelectInsurer,
   selectedInsurer = "",
+  valueWinnerName = "",
 }) {
   const [hoveredName, setHoveredName] = useState("");
 
   const rawPoints = useMemo(() => _buildQuadrantPoints(items, mode), [items, mode]);
 
+  const isFlatY = useMemo(() => {
+    if (rawPoints.length < 2) return false;
+    const distinctY = new Set(rawPoints.map((p) => Math.round(p.yBenefit)));
+    return distinctY.size === 1;
+  }, [rawPoints]);
+
+  const flatBarData = useMemo(() => {
+    if (!isFlatY) return null;
+    const sorted = [...rawPoints].sort((a, b) => a.xPrice - b.xPrice);
+    const minP = sorted[0]?.xPrice || 0;
+    const maxP = sorted[sorted.length - 1]?.xPrice || 1;
+    const winnerName = valueWinnerName || sorted.find((p) => !p.isDecline)?.name || sorted[0]?.name;
+    return {
+      rows: sorted,
+      minP,
+      maxP,
+      sharedBenefitText: sorted[0]?.benefitText || "-",
+      sharedYLabel: sorted[0]?.yLabel || "보장한도",
+      winnerName,
+      isRateMode: mode === "REFUND_RATE",
+    };
+  }, [isFlatY, rawPoints, valueWinnerName, mode]);
+
   const layout = useMemo(() => {
-    if (rawPoints.length < 2) return null;
+    if (rawPoints.length < 2 || isFlatY) return null;
     const xVals = rawPoints.map((p) => p.xPrice);
     const yVals = rawPoints.map((p) => p.yBenefit);
     const xMinRaw = Math.min(...xVals);
@@ -500,10 +524,10 @@ export function ValueQuadrantChart({
     const medY = sortedY.length % 2 ? sortedY[mid] : (sortedY[mid - 1] + sortedY[mid]) / 2;
 
     const svgW = 680;
-    const svgH = 292;
-    const x0 = 66;
+    const svgH = 296;
+    const x0 = 68;
     const y0 = 26;
-    const plotW = 588;
+    const plotW = 584;
     const plotH = 216;
 
     const toX = (val) => {
@@ -524,40 +548,73 @@ export function ValueQuadrantChart({
       const cx = toX(p.xPrice);
       const cy = toY(p.yBenefit);
       const r = 7.5 + Math.sqrt((p.count || 1) / maxCnt) * 7.5;
-      const inOptimalZone = p.xPrice <= medX && p.yBenefit >= medY && !p.isDecline;
+      const isValueWinner = Boolean(valueWinnerName && p.name === valueWinnerName);
+      const inOptimalZone = isValueWinner || (!valueWinnerName && p.xPrice <= medX && p.yBenefit >= medY && !p.isDecline);
       const fill = p.isDecline
         ? "#DC2626"
-        : inOptimalZone
+        : isValueWinner
           ? "#059669"
-          : p.isPriority
-            ? "#0284C7"
-            : "#2563EB";
+          : p.xPrice <= medX && p.yBenefit >= medY
+            ? "#059669"
+            : p.isPriority
+              ? "#0284C7"
+              : "#2563EB";
       return {
         ...p,
         cx,
         cy,
         r,
         fill,
+        isValueWinner,
         inOptimalZone,
         lx: cx,
         ly: cy - r - 6,
+        anchor: "middle",
       };
     });
 
-    // Simple collision avoidance for text labels
-    placed.sort((a, b) => a.cy - b.cy || a.cx - b.cx);
-    for (let i = 0; i < placed.length; i += 1) {
-      const curr = placed[i];
-      for (let j = 0; j < i; j += 1) {
-        const prev = placed[j];
-        if (Math.abs(curr.lx - prev.lx) < 58 && Math.abs(curr.ly - prev.ly) < 15) {
-          curr.ly = curr.cy + curr.r + 13;
-          if (Math.abs(curr.ly - prev.ly) < 15) {
-            curr.ly = prev.ly + 14;
-          }
+    // Multi-candidate collision avoidance for text labels
+    const occupied = [];
+    placed.sort((a, b) => Number(b.isValueWinner) - Number(a.isValueWinner) || a.cy - b.cy || a.cx - b.cx);
+    for (const curr of placed) {
+      const estW = Math.max(46, curr.name.length * 10.5);
+      const candidates = [
+        { lx: curr.cx, ly: curr.cy - curr.r - 6, anchor: "middle" },
+        { lx: curr.cx, ly: curr.cy + curr.r + 13, anchor: "middle" },
+        { lx: curr.cx + curr.r + 6, ly: curr.cy + 4, anchor: "start" },
+        { lx: curr.cx - curr.r - 6, ly: curr.cy + 4, anchor: "end" },
+        { lx: curr.cx, ly: curr.cy - curr.r - 20, anchor: "middle" },
+        { lx: curr.cx, ly: curr.cy + curr.r + 27, anchor: "middle" },
+      ];
+      let chosen = candidates[0];
+      for (const cand of candidates) {
+        const clampedX = cand.anchor === "middle"
+          ? Math.max(x0 + estW / 2, Math.min(x0 + plotW - estW / 2, cand.lx))
+          : cand.anchor === "start"
+            ? Math.min(x0 + plotW - estW, cand.lx)
+            : Math.max(x0 + estW, cand.lx);
+        const clampedY = Math.max(y0 + 13, Math.min(y0 + plotH - 6, cand.ly));
+        const xLeft = cand.anchor === "middle" ? clampedX - estW / 2 : cand.anchor === "start" ? clampedX : clampedX - estW;
+        const xRight = xLeft + estW;
+        const yTop = clampedY - 12;
+        const yBottom = clampedY + 2;
+        const collides = occupied.some(
+          (box) => xLeft < box.xRight + 4 && xRight > box.xLeft - 4 && yTop < box.yBottom + 2 && yBottom > box.yTop - 2,
+        );
+        if (!collides) {
+          chosen = { lx: clampedX, ly: clampedY, anchor: cand.anchor, xLeft, xRight, yTop, yBottom };
+          break;
         }
       }
-      curr.ly = Math.max(y0 + 12, Math.min(y0 + plotH - 6, curr.ly));
+      curr.lx = chosen.lx;
+      curr.ly = chosen.ly;
+      curr.anchor = chosen.anchor;
+      occupied.push({
+        xLeft: chosen.xLeft ?? (curr.lx - estW / 2),
+        xRight: chosen.xRight ?? (curr.lx + estW / 2),
+        yTop: chosen.yTop ?? (curr.ly - 12),
+        yBottom: chosen.yBottom ?? (curr.ly + 2),
+      });
     }
 
     return {
@@ -579,16 +636,134 @@ export function ValueQuadrantChart({
       isRateMode: mode === "REFUND_RATE",
       points: placed,
     };
-  }, [rawPoints, mode]);
+  }, [rawPoints, isFlatY, mode, valueWinnerName]);
+
+  if (flatBarData) {
+    const activeRow =
+      flatBarData.rows.find((r) => r.name === (hoveredName || selectedInsurer))
+      || flatBarData.rows.find((r) => r.name === flatBarData.winnerName)
+      || flatBarData.rows[0];
+    return (
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 1.5,
+          mb: 1.75,
+          borderRadius: 2.5,
+          bgcolor: "#FAFBFD",
+          borderColor: "divider",
+        }}
+      >
+        <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ sm: "center" }} gap={0.75} sx={{ mb: 1.25 }}>
+          <Box>
+            <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+              <Typography variant="body2" fontWeight={850}>{title}</Typography>
+              <Chip
+                size="small"
+                color="info"
+                variant="outlined"
+                label={`전 보험사 ${flatBarData.sharedYLabel} 동일 (${flatBarData.sharedBenefitText})`}
+                sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }}
+              />
+            </Stack>
+            <Typography variant="caption" color="text.secondary">
+              최대 보장 한도가 모두 같아 한눈에 비교하기 쉬운 보험료 순위 막대 차트로 표시했습니다.
+            </Typography>
+          </Box>
+          {activeRow && (
+            <Chip
+              size="small"
+              icon={activeRow.name === flatBarData.winnerName ? <StarRoundedIcon /> : undefined}
+              color={activeRow.name === flatBarData.winnerName ? "success" : "primary"}
+              variant="outlined"
+              label={`${activeRow.name} · ${activeRow.priceText} (${activeRow.count}건)`}
+              sx={{ fontWeight: 750, alignSelf: { xs: "flex-start", sm: "center" } }}
+            />
+          )}
+        </Stack>
+        <Stack spacing={0.9}>
+          {flatBarData.rows.map((row, idx) => {
+            const widthPct = flatBarData.maxP > 0 ? Math.max(14, Math.round((row.xPrice * 100) / flatBarData.maxP)) : 50;
+            const isWinner = row.name === flatBarData.winnerName;
+            const isSelected = hoveredName === row.name || selectedInsurer === row.name;
+            const diffWon = Math.round(row.xPrice - flatBarData.minP);
+            return (
+              <Box
+                key={row.id}
+                onMouseEnter={() => setHoveredName(row.name)}
+                onMouseLeave={() => setHoveredName("")}
+                onClick={() => onSelectInsurer && onSelectInsurer(row.name)}
+                sx={{
+                  cursor: onSelectInsurer ? "pointer" : "default",
+                  p: 0.75,
+                  borderRadius: 1.5,
+                  bgcolor: isSelected ? "rgba(16, 185, 129, 0.08)" : "#FFFFFF",
+                  border: "1px solid",
+                  borderColor: isSelected ? "success.main" : "divider",
+                }}
+              >
+                <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} sx={{ mb: 0.4 }}>
+                  <Stack direction="row" spacing={0.6} alignItems="center" sx={{ minWidth: 0 }}>
+                    <Chip
+                      size="small"
+                      label={isWinner ? "★ 1위" : `${idx + 1}위`}
+                      color={isWinner ? "success" : "default"}
+                      sx={{ height: 20, fontSize: "0.68rem", fontWeight: 800 }}
+                    />
+                    <Typography variant="body2" fontWeight={isWinner ? 850 : 700} noWrap>
+                      {row.name}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {row.count}건
+                    </Typography>
+                  </Stack>
+                  <Stack direction="row" spacing={0.75} alignItems="baseline" sx={{ flexShrink: 0 }}>
+                    {diffWon > 0 && (
+                      <Typography variant="caption" color="text.secondary">
+                        최저가 대비 +{diffWon.toLocaleString("ko-KR")}원
+                      </Typography>
+                    )}
+                    <Typography variant="body2" fontWeight={850} color={isWinner ? "success.dark" : "text.primary"}>
+                      {row.priceText}
+                    </Typography>
+                  </Stack>
+                </Stack>
+                <Box sx={{ height: 8, borderRadius: 999, bgcolor: "rgba(15, 23, 42, 0.06)", overflow: "hidden" }}>
+                  <Box
+                    sx={{
+                      width: `${widthPct}%`,
+                      height: "100%",
+                      borderRadius: 999,
+                      bgcolor: isWinner ? "#059669" : "#3B82F6",
+                      transition: "width 0.25s ease",
+                    }}
+                  />
+                </Box>
+              </Box>
+            );
+          })}
+        </Stack>
+      </Paper>
+    );
+  }
 
   if (!layout) return null;
 
   const activePoint =
     layout.points.find((p) => p.name === (hoveredName || selectedInsurer))
+    || (valueWinnerName ? layout.points.find((p) => p.name === valueWinnerName) : null)
     || layout.points.find((p) => p.inOptimalZone)
     || layout.points[0];
 
   const fmtY = (val) => (layout.isRateMode ? `${Number(val).toFixed(0)}%` : _fmtShortAxisWon(val));
+  const yMaxLabel = fmtY(layout.yMaxRaw);
+  const yMinLabel = fmtY(layout.yMinRaw);
+  const yMedLabel = fmtY(layout.medY);
+  const showYMed =
+    yMedLabel !== yMaxLabel
+    && yMedLabel !== yMinLabel
+    && Math.abs(layout.cyMed - (layout.y0 + 12)) > 22
+    && Math.abs(layout.cyMed - (layout.y0 + layout.plotH - 2)) > 22;
 
   return (
     <Paper
@@ -694,15 +869,17 @@ export function ValueQuadrantChart({
             실속 저가형
           </text>
 
-          {/* Y axis labels */}
+          {/* Y axis labels (deduplicated) */}
           <text x={layout.x0 - 8} y={layout.y0 + 12} textAnchor="end" fontSize="10" fill="#475569">
-            {fmtY(layout.yMaxRaw)}
+            {yMaxLabel}
           </text>
-          <text x={layout.x0 - 8} y={layout.cyMed + 4} textAnchor="end" fontSize="10" fill="#64748B">
-            {fmtY(layout.medY)}
-          </text>
+          {showYMed && (
+            <text x={layout.x0 - 8} y={layout.cyMed + 4} textAnchor="end" fontSize="10" fill="#64748B">
+              {yMedLabel}
+            </text>
+          )}
           <text x={layout.x0 - 8} y={layout.y0 + layout.plotH - 2} textAnchor="end" fontSize="10" fill="#475569">
-            {fmtY(layout.yMinRaw)}
+            {yMinLabel}
           </text>
           <text
             x={16}
@@ -761,13 +938,13 @@ export function ValueQuadrantChart({
                 <text
                   x={pt.lx}
                   y={pt.ly}
-                  textAnchor="middle"
+                  textAnchor={pt.anchor}
                   fontSize={isHovered ? "11.5" : "10.5"}
                   fontWeight={pt.inOptimalZone || isHovered ? "800" : "600"}
                   fill="#0F172A"
                   paintOrder="stroke"
                   stroke="#FFFFFF"
-                  strokeWidth={3}
+                  strokeWidth={3.5}
                 >
                   {pt.name}
                 </text>
@@ -776,7 +953,47 @@ export function ValueQuadrantChart({
           })}
         </Box>
       </Box>
+      <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.75, px: 0.5 }}>
+        <Stack direction="row" spacing={0.5} alignItems="center">
+          <Box sx={{ width: 9, height: 9, borderRadius: "50%", bgcolor: "#059669" }} />
+          <Typography variant="caption" color="text.secondary">가성비 최적 구간</Typography>
+        </Stack>
+        <Stack direction="row" spacing={0.5} alignItems="center">
+          <Box sx={{ width: 9, height: 9, borderRadius: "50%", bgcolor: "#2563EB" }} />
+          <Typography variant="caption" color="text.secondary">일반 비교군</Typography>
+        </Stack>
+        <Typography variant="caption" color="text.secondary">
+          • 원 크기 = 설계 표본 수 (클수록 많음) · 클릭 시 해당 카드로 이동
+        </Typography>
+      </Stack>
     </Paper>
+  );
+}
+
+export function PriceRangeLegend({ showGenderMarkers = false, sx = {} }) {
+  return (
+    <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap sx={{ ...sx }}>
+      <Stack direction="row" spacing={0.5} alignItems="center">
+        <Box sx={{ width: 16, height: 6, borderRadius: 999, bgcolor: "#1976D2", opacity: 0.35 }} />
+        <Typography variant="caption" color="text.secondary">보통 구간 (25~75%)</Typography>
+      </Stack>
+      <Stack direction="row" spacing={0.5} alignItems="center">
+        <Box sx={{ width: 9, height: 9, borderRadius: "50%", bgcolor: "#1976D2", border: "1.5px solid #FFFFFF", boxShadow: "0 0 0 1px rgba(0,0,0,0.12)" }} />
+        <Typography variant="caption" color="text.secondary">대표 중위</Typography>
+      </Stack>
+      {showGenderMarkers && (
+        <>
+          <Stack direction="row" spacing={0.5} alignItems="center">
+            <Box sx={{ width: 8, height: 8, borderRadius: "2px", bgcolor: "#2563EB" }} />
+            <Typography variant="caption" color="text.secondary">남성 중위</Typography>
+          </Stack>
+          <Stack direction="row" spacing={0.5} alignItems="center">
+            <Box sx={{ width: 8, height: 8, borderRadius: "2px", bgcolor: "#EC4899" }} />
+            <Typography variant="caption" color="text.secondary">여성 중위</Typography>
+          </Stack>
+        </>
+      )}
+    </Stack>
   );
 }
 
@@ -1157,11 +1374,11 @@ export function InsurerThemeHeatmap({ insurerStrengths = [], themeBriefings = []
   }
 
   return (
-    <Box sx={{ overflowX: "auto" }}>
-      <Table size="small" sx={{ minWidth: 680 }}>
+    <Box sx={{ overflowX: "auto", maxHeight: 540 }}>
+      <Table size="small" stickyHeader sx={{ minWidth: 700 }}>
         <TableHead>
           <TableRow>
-            <TableCell sx={{ fontWeight: 800, whiteSpace: "nowrap" }}>보험사</TableCell>
+            <TableCell sx={{ fontWeight: 800, whiteSpace: "nowrap", position: "sticky", left: 0, zIndex: 3, bgcolor: "background.paper" }}>보험사</TableCell>
             {themes.map((b) => (
               <TableCell key={b.theme_code} align="center" sx={{ fontWeight: 750, fontSize: "0.74rem", px: 0.75, whiteSpace: "nowrap" }}>
                 {b.short_label}
@@ -1173,8 +1390,21 @@ export function InsurerThemeHeatmap({ insurerStrengths = [], themeBriefings = []
         <TableBody>
           {insurerStrengths.map((row) => (
             <TableRow key={row.insurer_name} hover>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
+              <TableCell sx={{ whiteSpace: "nowrap", position: "sticky", left: 0, zIndex: 1, bgcolor: "background.paper" }}>
                 <Typography fontWeight={800} variant="body2">{row.insurer_name}</Typography>
+                {row.delta_share_pct != null && Math.abs(row.delta_share_pct) >= 0.5 && (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: "block",
+                      fontSize: "0.64rem",
+                      fontWeight: 750,
+                      color: row.delta_share_pct > 0 ? "success.dark" : "text.secondary",
+                    }}
+                  >
+                    {row.delta_share_pct > 0 ? `▲ +${row.delta_share_pct}%p` : `▼ ${row.delta_share_pct}%p`}
+                  </Typography>
+                )}
               </TableCell>
               {themes.map((b) => {
                 const cell = cellMap.get(`${row.insurer_name}::${b.theme_code}`);
