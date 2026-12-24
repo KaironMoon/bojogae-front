@@ -226,7 +226,17 @@ export default function PlanHgaGiftRegisterDialog({
         fullWidth
         maxWidth="md"
         aria-labelledby="planhga-gift-register-title"
-        slotProps={{ paper: { sx: { borderRadius: 3, overflow: "hidden" } } }}
+        slotProps={{
+          paper: {
+            component: "form",
+            onSubmit: handleSubmit,
+            sx: {
+              borderRadius: 3,
+              overflow: "hidden",
+              maxHeight: "90vh",
+            },
+          },
+        }}
       >
         <DialogTitle
           id="planhga-gift-register-title"
@@ -276,8 +286,7 @@ export default function PlanHgaGiftRegisterDialog({
           </IconButton>
         </DialogTitle>
 
-        <form onSubmit={handleSubmit}>
-          <DialogContent sx={{ p: 2.5, bgcolor: "#F8FAFC" }}>
+        <DialogContent sx={{ p: 2.5, bgcolor: "#F8FAFC", overflowY: "auto" }}>
             <Stack spacing={2}>
               {/* Context bar */}
               <Box
@@ -482,7 +491,7 @@ export default function PlanHgaGiftRegisterDialog({
                             }}
                           >
                             {opt.matched_asset_id && (
-                              <Box sx={{ position: "relative", width: "100%", pt: "68%", bgcolor: "#F1F5F9" }}>
+                              <Box sx={{ position: "relative", width: "100%", pt: "56%", bgcolor: "#F1F5F9" }}>
                                 <Box
                                   component="img"
                                   src={getPlanHgaGiftImageUrl(opt.matched_asset_id)}
@@ -516,7 +525,11 @@ export default function PlanHgaGiftRegisterDialog({
                       label="사은품 목록"
                       required
                       disabled={isApproved || saving}
-                      value={fields.campaign_gift_no}
+                      value={
+                        giftOptions.some((opt) => opt.value === fields.campaign_gift_no)
+                          ? fields.campaign_gift_no
+                          : ""
+                      }
                       onChange={(e) => setField("campaign_gift_no", e.target.value)}
                     >
                       <MenuItem value="">사은품을 선택하세요</MenuItem>
@@ -729,7 +742,6 @@ export default function PlanHgaGiftRegisterDialog({
               {saving ? "등록 중…" : isRegistered ? "PlanH 사은품 정보 수정" : "PlanH 사은품 등록"}
             </Button>
           </DialogActions>
-        </form>
       </Dialog>
 
       <AddressSearchDialog
