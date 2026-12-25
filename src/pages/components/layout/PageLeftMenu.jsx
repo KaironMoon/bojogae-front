@@ -49,7 +49,7 @@ function pathMatches(pathname, targetPath) {
 }
 
 function isGroupRouteActive(pathname, item) {
-  if (item.prefix && pathname.startsWith(item.prefix)) return true;
+  if (item.key !== "boards" && item.prefix && pathname.startsWith(item.prefix)) return true;
   if (item.key === "requests" && pathname.startsWith("/proposals/")) return true;
   if (item.key === "profile" && pathname.startsWith("/my-coins")) return true;
   if (item.path && pathMatches(pathname, item.path)) return true;

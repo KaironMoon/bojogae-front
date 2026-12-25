@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="병원 학원 주유소 태양광 등 특수 사업장 복합 일러스트">
+  <defs>
+    <linearGradient id="sbBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef2ff"/>
+      <stop offset="55%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#fef2f2"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sbBg)"/>
+  <!-- Protective circular halo -->
+  <circle cx="400" cy="235" r="185" fill="#ffffff" opacity="0.72" stroke="#c7d2fe" stroke-width="2" stroke-dasharray="8,6"/>
+  <!-- 2x2 Clean Modular Quadrant Tiles representing 4 special business sectors -->
+  <!-- Q1 Top-Left: Clinic / Hospital -->
+  <g transform="translate(110, 68)">
+    <rect width="260" height="148" rx="16" fill="#ffffff" stroke="#3730a3" stroke-width="2.5"/>
+    <rect x="0" y="0" width="260" height="24" rx="16" fill="#3730a3"/>
+    <rect x="0" y="12" width="260" height="12" fill="#3730a3"/>
+    <rect x="86" y="48" width="88" height="82" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+    <rect x="122" y="60" width="16" height="42" rx="3" fill="#dc2626"/>
+    <rect x="109" y="73" width="42" height="16" rx="3" fill="#dc2626"/>
+    <rect x="116" y="110" width="28" height="20" rx="2" fill="#3730a3"/>
+    <!-- Flanking subtle bars -->
+    <rect x="26" y="68" width="44" height="62" rx="6" fill="#e0e7ff"/>
+    <rect x="190" y="68" width="44" height="62" rx="6" fill="#e0e7ff"/>
+  </g>
+  <!-- Q2 Top-Right: Academy / Kids Playground -->
+  <g transform="translate(430, 68)">
+    <rect width="260" height="148" rx="16" fill="#ffffff" stroke="#0891b2" stroke-width="2.5"/>
+    <rect x="0" y="0" width="260" height="24" rx="16" fill="#0891b2"/>
+    <rect x="0" y="12" width="260" height="12" fill="#0891b2"/>
+    <!-- Book / Graduation cap shape -->
+    <rect x="34" y="56" width="90" height="68" rx="8" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+    <polygon points="79,70 110,84 79,98 48,84" fill="#0e7490"/>
+    <line x1="110" y1="84" x2="110" y2="104" stroke="#f59e0b" stroke-width="3"/>
+    <!-- Playground slide shape -->
+    <rect x="142" y="56" width="84" height="68" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <path d="M158 76 H178 L208 112 H214" fill="none" stroke="#ea580c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="162" y1="76" x2="162" y2="112" stroke="#b45309" stroke-width="4"/>
+  </g>
+  <!-- Q3 Bottom-Left: Gas / Fuel / Chemical -->
+  <g transform="translate(110, 240)">
+    <rect width="260" height="148" rx="16" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
+    <rect x="0" y="0" width="260" height="24" rx="16" fill="#dc2626"/>
+    <rect x="0" y="12" width="260" height="12" fill="#dc2626"/>
+    <!-- Fuel pump -->
+    <rect x="48" y="48" width="66" height="82" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+    <rect x="60" y="62" width="42" height="24" rx="4" fill="#1e293b"/>
+    <path d="M114 68 H126 V108 A8 8 0 0 1 114 108" fill="none" stroke="#dc2626" stroke-width="4"/>
+    <!-- Chemical / Gas cylinder -->
+    <rect x="160" y="54" width="52" height="76" rx="22" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.5"/>
+    <rect x="176" y="42" width="20" height="14" rx="3" fill="#b91c1c"/>
+    <path d="M186 78 C194 90 198 96 198 103 C198 110 193 115 186 115 C179 115 174 110 174 103 C174 96 180 89 186 78 Z" fill="#dc2626"/>
+  </g>
+  <!-- Q4 Bottom-Right: Solar / Farm / Fitness -->
+  <g transform="translate(430, 240)">
+    <rect width="260" height="148" rx="16" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+    <rect x="0" y="0" width="260" height="24" rx="16" fill="#059669"/>
+    <rect x="0" y="12" width="260" height="12" fill="#059669"/>
+    <!-- Solar panel -->
+    <polygon points="40,114 66,64 156,64 130,114" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2.5"/>
+    <line x1="53" y1="89" x2="143" y2="89" stroke="#38bdf8" stroke-width="1.5"/>
+    <line x1="88" y1="64" x2="68" y2="114" stroke="#38bdf8" stroke-width="1.5"/>
+    <line x1="122" y1="64" x2="102" y2="114" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="90" y="114" width="12" height="16" fill="#475569"/>
+    <!-- Sun & eco leaf -->
+    <circle cx="204" cy="70" r="18" fill="#fbbf24"/>
+    <path d="M180 124 Q184 96 218 94 Q216 122 180 124 Z" fill="#10b981"/>
+  </g>
+  <!-- Central Linking Shield -->
+  <g transform="translate(360, 186)">
+    <path d="M40 0 L76 14 V44 C76 68 58 84 40 94 C22 84 4 68 4 44 V14 Z" fill="#ffffff" stroke="#1e1b4b" stroke-width="4"/>
+    <path d="M40 12 L64 22 V42 C64 59 52 72 40 80 C28 72 16 59 16 42 V22 Z" fill="#3730a3"/>
+    <path d="M28 46 L36 55 L54 36" fill="none" stroke="#fde68a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

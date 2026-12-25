@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="약국 자동조제기 및 콜드체인 의약품 냉장고 개념도">
+  <defs>
+    <linearGradient id="phBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="55%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#ecfeff"/>
+    </linearGradient>
+    <linearGradient id="coldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cffafe"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#phBg)"/>
+  <!-- Floor -->
+  <rect x="0" y="366" width="800" height="84" fill="#d1fae5" opacity="0.45"/>
+  <rect x="0" y="366" width="800" height="5" fill="#047857" opacity="0.35"/>
+  <!-- Soft Pharmacy Cross Emblem Top -->
+  <g transform="translate(360, 42)">
+    <circle cx="40" cy="40" r="36" fill="#047857"/>
+    <rect x="31" y="18" width="18" height="44" rx="4" fill="#ffffff"/>
+    <rect x="18" y="31" width="44" height="18" rx="4" fill="#ffffff"/>
+  </g>
+  <!-- Left: Automated Dispensing Machine (ATC) -->
+  <g>
+    <rect x="92" y="168" width="174" height="198" rx="12" fill="#ffffff" stroke="#047857" stroke-width="2.5"/>
+    <rect x="108" y="186" width="142" height="58" rx="7" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+    <!-- Pill grid canisters -->
+    <g fill="#10b981" opacity="0.8">
+      <circle cx="132" cy="204" r="7"/><circle cx="156" cy="204" r="7"/><circle cx="180" cy="204" r="7"/><circle cx="204" cy="204" r="7"/><circle cx="228" cy="204" r="7"/>
+      <circle cx="132" cy="226" r="7"/><circle cx="156" cy="226" r="7"/><circle cx="180" cy="226" r="7"/><circle cx="204" cy="226" r="7"/><circle cx="228" cy="226" r="7"/>
+    </g>
+    <rect x="108" y="262" width="142" height="40" rx="6" fill="#064e3b"/>
+    <rect x="122" y="274" width="60" height="8" rx="4" fill="#6ee7b7"/>
+    <rect x="122" y="287" width="38" height="6" rx="3" fill="#a7f3d0"/>
+    <rect x="206" y="274" width="30" height="16" rx="4" fill="#0891b2"/>
+    <rect x="126" y="318" width="106" height="32" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="150" y="328" width="58" height="12" rx="3" fill="#047857" opacity="0.35"/>
+  </g>
+  <!-- Center: Pharmacy Consultation Counter & Capsules -->
+  <g>
+    <rect x="298" y="256" width="204" height="110" rx="10" fill="#047857"/>
+    <rect x="290" y="246" width="220" height="16" rx="6" fill="#064e3b"/>
+    <rect x="318" y="282" width="164" height="58" rx="6" fill="#ffffff" opacity="0.16"/>
+    <!-- Pill bottles & capsule on counter -->
+    <rect x="330" y="206" width="26" height="40" rx="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+    <rect x="328" y="198" width="30" height="10" rx="3" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <rect x="370" y="216" width="22" height="30" rx="4" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+    <rect x="368" y="208" width="26" height="9" rx="3" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+    <!-- Large stylish tilted capsule -->
+    <g transform="translate(438,218) rotate(-26)">
+      <rect x="-32" y="-13" width="64" height="26" rx="13" fill="#ffffff" stroke="#047857" stroke-width="2.5"/>
+      <path d="M0 -13 H19 A13 13 0 0 1 19 13 H0 Z" fill="#10b981"/>
+    </g>
+  </g>
+  <!-- Right: Cold-Chain Medical Refrigerator -->
+  <g>
+    <rect x="536" y="138" width="172" height="228" rx="14" fill="#ffffff" stroke="#0891b2" stroke-width="3"/>
+    <rect x="552" y="156" width="140" height="174" rx="8" fill="url(#coldGrad)" stroke="#67e8f9" stroke-width="2"/>
+    <!-- Shelves with vials -->
+    <line x1="552" y1="212" x2="692" y2="212" stroke="#0891b2" stroke-width="2"/>
+    <line x1="552" y1="270" x2="692" y2="270" stroke="#0891b2" stroke-width="2"/>
+    <g>
+      <rect x="568" y="182" width="14" height="28" rx="3" fill="#0891b2"/><rect x="590" y="182" width="14" height="28" rx="3" fill="#047857"/>
+      <rect x="612" y="182" width="14" height="28" rx="3" fill="#0284c7"/><rect x="634" y="182" width="14" height="28" rx="3" fill="#0891b2"/>
+      <rect x="656" y="182" width="14" height="28" rx="3" fill="#10b981"/>
+      <rect x="574" y="238" width="18" height="30" rx="3" fill="#0369a1"/><rect x="602" y="238" width="18" height="30" rx="3" fill="#06b6d4"/>
+      <rect x="630" y="238" width="18" height="30" rx="3" fill="#047857"/><rect x="658" y="238" width="18" height="30" rx="3" fill="#0369a1"/>
+      <rect x="576" y="294" width="42" height="30" rx="4" fill="#ffffff" stroke="#0891b2" stroke-width="1.5"/>
+      <rect x="628" y="294" width="44" height="30" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+    </g>
+    <!-- Snowflake emblem floating top-right -->
+    <g transform="translate(684, 114)" stroke="#0891b2" stroke-width="4" stroke-linecap="round">
+      <circle cx="0" cy="0" r="28" fill="#ffffff" stroke="#0891b2" stroke-width="3"/>
+      <line x1="0" y1="-16" x2="0" y2="16"/><line x1="-14" y1="-8" x2="14" y2="8"/><line x1="-14" y1="8" x2="14" y2="-8"/>
+    </g>
+    <!-- Handle -->
+    <rect x="542" y="218" width="6" height="48" rx="3" fill="#0e7490"/>
+  </g>
+</svg>

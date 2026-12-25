@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>달러 연금·달러 종신보험 글로벌 자산배분 리포트 | 보조개 보험지식</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    /* Guide-specific refinements (scoped, additive to guide.css) */
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .toc-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6.5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .toc-item .pg {
+      font-size: 7pt;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .toc-item strong {
+      font-size: 7.9pt;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .toc-item span {
+      font-size: 6.8pt;
+      color: var(--muted);
+      line-height: 1.28;
+    }
+    .alert-banner-fss {
+      background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .alert-banner-fss .fss-kicker {
+      display: inline-block;
+      font-size: 7pt;
+      font-weight: 800;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .alert-banner-fss h3 {
+      font-size: 12.2pt;
+      font-weight: 900;
+      line-height: 1.22;
+      color: #fff;
+    }
+    .alert-banner-fss p {
+      font-size: 7.8pt;
+      opacity: 0.93;
+      margin-top: 2px;
+      line-height: 1.35;
+      color: #fef2f2;
+    }
+    .fss-stamp {
+      flex-shrink: 0;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 2px solid #fca5a5;
+      border-radius: 9px;
+      padding: 7px 11px;
+      text-align: center;
+      min-width: 96px;
+    }
+    .fss-stamp strong {
+      display: block;
+      font-size: 13pt;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .fss-stamp span {
+      display: block;
+      font-size: 6.8pt;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .warn-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 8.2pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .warn-card-5 {
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .warn-card-5.amber {
+      border-color: #fde68a;
+      border-left-color: #d97706;
+      background: #fffbeb;
+    }
+    .warn-card-5 .wc-body h4 {
+      font-size: 9.1pt;
+      font-weight: 850;
+      color: #7f1d1d;
+      margin-bottom: 3px;
+      line-height: 1.25;
+    }
+    .warn-card-5.amber .wc-body h4 {
+      color: #78350f;
+    }
+    .warn-card-5 .wc-body p {
+      font-size: 8pt;
+      line-height: 1.4;
+      color: var(--body);
+    }
+    .warn-card-5 .wc-key {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 7pt;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .warn-card-5.amber .wc-key {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .matrix-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9.6pt;
+      font-weight: 900;
+      padding-bottom: 6px;
+      margin-bottom: 7px;
+      border-bottom: 2px solid currentColor;
+    }
+    .matrix-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5.5px;
+    }
+    .matrix-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 8pt;
+      line-height: 1.38;
+      color: var(--body);
+    }
+    .matrix-list li strong {
+      color: var(--ink);
+    }
+    .dot-ok, .dot-no {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8pt;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .dot-ok { background: #16a34a; }
+    .dot-no { background: #dc2626; }
+    .cover-illu {
+      background: #ffffff;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 8px 12px 6px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .cover-illu img {
+      width: 100%;
+      height: 205px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .cover-illu .illu-caption {
+      font-size: 7.2pt;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .balance-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 7.2pt;
+      font-weight: 800;
+    }
+    .mini-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 7.2pt;
+      color: var(--body);
+      margin-top: 3px;
+    }
+    .mini-legend .lg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+    }
+    .mini-legend .lg-swatch {
+      display: inline-block;
+      width: 11px;
+      height: 3.5px;
+      border-radius: 2px;
+    }
+    .mini-legend .lg-box {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+    }
+    .quote-note {
+      background: #f8fafc;
+      border-left: 3px solid var(--accent-2);
+      border-radius: 0 7px 7px 0;
+      padding: 7px 10px;
+      font-size: 7.7pt;
+      line-height: 1.4;
+      color: var(--body);
+    }
+    .check-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+    }
+  </style>
+</head>
+<body data-theme="dollar">
+
+  <!-- Print Toolbar (Screen only) -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">달러 연금·달러 종신보험 글로벌 자산배분 리포트 (8 Pages · A4)</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a href="../index.html" class="tb-btn">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ======================================================================
+         PAGE 1: COVER HERO & EXECUTIVE OVERVIEW
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE INSURANCE KNOWLEDGE · FLAGSHIP REPORT 05</div>
+          <h1 class="page-title">달러 연금·달러 종신보험 글로벌 자산배분 리포트</h1>
+          <p class="page-subtitle">원/달러 환율·한·미 금리 거시경제 분석 · 가계자산 국제비교 · 금감원 소비자경보 완전판매 가이드</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 최신판</strong>
+          <span>전 8페이지 · 핵심 전략</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Cover Hero -->
+        <div class="cover-hero">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">GLOBAL CURRENCY DIVERSIFICATION · USD</span>
+            <div class="cover-hero-title">원화 자산 100%의 시대에서<br>글로벌 기축통화 분산으로</div>
+            <p class="cover-hero-desc">
+              소득·부동산·예금·연금이 모두 단일 통화(KRW)에 집중된 한국 가계의 구조적 리스크를 점검하고,
+              달러 보험의 <strong>기회 요인</strong>과 <strong>환손실·금리·해지 리스크</strong>를 균형 있게 안내하는 객관적 교육 리포트입니다.
+            </p>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">글로벌 외환보유액 USD</div>
+            <div class="val">약 58%</div>
+            <div class="sub">세계 1위 기축통화 위상<br>(IMF COFER 기준)</div>
+          </div>
+        </div>
+
+        <!-- Cover Illustration -->
+        <div class="cover-illu">
+          <img src="../shared/illustrations/illu_dollar_globe.jpg" alt="글로벌 기축통화 달러와 자산배분 균형 저울 일러스트">
+          <div class="illu-caption">▲ 기축통화(USD) 분산과 원화 자산의 균형 잡힌 배분을 상징하는 핵심 개념도 (장기 리스크 관리 관점)</div>
+        </div>
+
+        <!-- 4 Core KPIs -->
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">2025년 연평균 환율</div>
+            <div class="kpi-val">1,439원</div>
+            <div class="kpi-sub">역대 최고 수준 고환율 국면</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">2026년 환율 범위</div>
+            <div class="kpi-val">1,320~1,350</div>
+            <div class="kpi-sub">원대 변동성 구간 (중심 1,335원)</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">한국 가계 부동산 비중</div>
+            <div class="kpi-val">약 65%</div>
+            <div class="kpi-sub">비금융자산 편중 (미국 32%)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">2025년 달러보험 가입</div>
+            <div class="kpi-val">9만 건+</div>
+            <div class="kpi-sub">2023년 약 1만 건 대비 9배↑</div>
+          </div>
+        </div>
+
+        <!-- Balanced Perspective Highlight -->
+        <div class="sec-title">
+          <span class="sec-num">00</span>
+          <span>균형 시각 안내: 기회와 리스크를 함께 보는 리포트</span>
+          <span class="sec-right">금융소비자 보호 원칙</span>
+        </div>
+
+        <div class="balance-box">
+          <div class="card-accent">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              달러 분산의 핵심 가치 (기회 요인)
+            </div>
+            <ul>
+              <li><strong>통화 리스크 분산:</strong> 원화 자산 100% 집중 완화 및 위기 시 안전자산 헷지 효과</li>
+              <li><strong>글로벌 금리 활용:</strong> 미국 국채 기반 공시·확정이율로 장기 복리 구조 설계 가능</li>
+              <li><strong>달러 실수요 대응:</strong> 자녀 유학·해외체류·은퇴 후 달러 현금흐름·상속 재원 마련</li>
+            </ul>
+          </div>
+          <div class="card-danger">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              반드시 알아야 할 위험 (주의 요인)
+            </div>
+            <ul>
+              <li><strong>양방향 환율 위험:</strong> 환율 하락 시 환손실, 환율 상승 시 월납 원화 부담 급증</li>
+              <li><strong>단기 환테크 불가:</strong> 위험보험료·사업비 공제 구조로 중도 해지 시 원금 손실 가능</li>
+              <li><strong>해외 금리 변동성:</strong> 공시이율형은 해외 시장금리 하락 시 환급금·연금액 축소</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Report Table of Contents -->
+        <div class="sec-title">
+          <span class="sec-num">TOC</span>
+          <span>리포트 핵심 구성 (한눈에 보는 8페이지 로드맵)</span>
+        </div>
+
+        <div class="toc-grid">
+          <div class="toc-item">
+            <span class="pg">PAGE 01</span>
+            <strong>표지 &amp; 핵심 요약</strong>
+            <span>4대 지표·균형 시각 안내</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 02</span>
+            <strong>환율 11년 장기 추이</strong>
+            <span>고환율 뉴노멀·위기 방어</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 03</span>
+            <strong>한·미 금리 격차 &amp; USD</strong>
+            <span>역전 구간·기축통화 위상</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 04</span>
+            <strong>가계자산 편중 국제비교</strong>
+            <span>부동산 65%·가입 급증 추이</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 05</span>
+            <strong>연금 vs 종신 완벽 비교</strong>
+            <span>분할매수·외화수령·비과세</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 06</span>
+            <strong>금감원 경보 완전판매</strong>
+            <span>소비자경보 '주의' 5대 고지</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 07</span>
+            <strong>환율 스트레스 테스트</strong>
+            <span>-15% / 0% / +15% 시뮬레이션</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 08</span>
+            <strong>적합성 판별 &amp; 체크리스트</strong>
+            <span>황금배분·상담 전 8대 점검</span>
+          </div>
+        </div>
+
+        <div class="planner-tip mt-auto">
+          <strong class="tip-hd">📌 이 자료의 올바른 활용법</strong>
+          달러 보험은 <strong>"환율이 오를 때 한몫 버는 투자 상품"이 아니라 "10년 이상 장기 관점에서 자산의 일부(10~20%)를 기축통화로 분산하는 리스크 관리 도구"</strong>입니다. 본 리포트의 6페이지(금감원 경보)와 7페이지(스트레스 테스트)를 반드시 함께 확인하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 달러 연금·종신 글로벌 자산배분 리포트</span>
+        <span class="pnum">1 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 2: KRW/USD 11-YEAR TREND & HIGH-FX NEW NORMAL
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 01 · MACRO FX DYNAMICS</div>
+          <h2 class="page-title">원/달러 환율 11년 장기 추이 &amp; 고환율 뉴노멀</h2>
+          <p class="page-subtitle">2015년 1,131원대에서 2025년 연평균 1,439원, 2026년 1,320~1,350원대로 레벨업된 구조적 배경</p>
+        </div>
+        <div class="badge-pill">
+          <strong>거시경제 분석</strong>
+          <span>2015~2026 추이</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">
+          <span class="sec-num">01</span>
+          <span>원/달러 환율 11년 장기 추이 (2015~2026)</span>
+          <span class="sec-right">단위: 원 / USD</span>
+        </div>
+
+        <!-- SVG Line/Area Chart: 2015-2026 KRW/USD -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>연평균 원/달러 환율 추이 및 주요 변곡점 (2024년 연말 종가 · 2026년 변동 범위 병기)</span>
+            <span class="pill-tag amber">뉴노멀 구간: 1,300원+</span>
+          </div>
+          <svg viewBox="0 0 700 258" role="img" aria-label="2015년부터 2026년까지 원달러 환율 장기 추이 차트">
+            <defs>
+              <linearGradient id="fxAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f766e" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#0f766e" stop-opacity="0.02"/>
+              </linearGradient>
+              <linearGradient id="newNormalBand" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0.35"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Y axis: 1050 to 1550 (range 500 -> height 190, yTop=28, yBottom=218) -->
+            <!-- Formula: y = 218 - ((val - 1050) / 500) * 190 -->
+            <!-- 1550->28, 1450->66, 1350->104, 1300->123, 1250->142, 1150->180, 1050->218 -->
+
+            <!-- High-FX New Normal Band (1,300원 이상) -->
+            <rect x="52" y="28" width="620" height="95" fill="url(#newNormalBand)"/>
+            <text x="64" y="42" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#92400e">고환율 뉴노멀 구간 (1,300원 이상)</text>
+
+            <!-- 2026 Band (1,320~1,350원 -> y=104~115.4) -->
+            <rect x="615" y="104" width="52" height="11.4" rx="3" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="0.9" stroke-dasharray="2,2"/>
+
+            <!-- Horizontal Gridlines -->
+            <g stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,3">
+              <line x1="52" y1="28" x2="672" y2="28"/>
+              <line x1="52" y1="66" x2="672" y2="66"/>
+              <line x1="52" y1="104" x2="672" y2="104"/>
+              <line x1="52" y1="142" x2="672" y2="142"/>
+              <line x1="52" y1="180" x2="672" y2="180"/>
+              <line x1="52" y1="218" x2="672" y2="218"/>
+            </g>
+            <!-- 1,300원 기준 강조 점선 -->
+            <line x1="52" y1="123" x2="672" y2="123" stroke="#d97706" stroke-width="1.2" stroke-dasharray="5,3"/>
+
+            <!-- Y Axis Labels -->
+            <g font-family="Pretendard, sans-serif" font-size="9" font-weight="700" fill="#64748b" text-anchor="end">
+              <text x="45" y="31">1,550</text>
+              <text x="45" y="69">1,450</text>
+              <text x="45" y="107">1,350</text>
+              <text x="45" y="126" fill="#b45309" font-weight="800">1,300</text>
+              <text x="45" y="145">1,250</text>
+              <text x="45" y="183">1,150</text>
+              <text x="45" y="221">1,050</text>
+            </g>
+
+            <!-- X Positions: 12 years (2015..2026), x0=74, step=52 -> 74,126,178,230,282,334,386,438,490,542,594,646 -->
+            <!-- Y Values:
+              2015: 1131 -> 218 - (81/500)*190 = 187.2
+              2016: 1160 -> 218 - (110/500)*190 = 176.2
+              2017: 1131 -> 187.2
+              2018: 1101 -> 218 - (51/500)*190 = 198.6
+              2019: 1166 -> 218 - (116/500)*190 = 173.9
+              2020: 1180 -> 218 - (130/500)*190 = 168.6
+              2021: 1144 -> 218 - (94/500)*190 = 182.3
+              2022: 1292 -> 218 - (242/500)*190 = 126.0
+              2023: 1306 -> 218 - (256/500)*190 = 120.7
+              2024: 1364 -> 218 - (314/500)*190 = 98.7  (연말 1472 -> 57.6)
+              2025: 1439 -> 218 - (389/500)*190 = 70.2
+              2026: 1335 -> 218 - (285/500)*190 = 109.7
+            -->
+
+            <!-- Area Fill -->
+            <path d="M 74,187.2 L 126,176.2 L 178,187.2 L 230,198.6 L 282,173.9 L 334,168.6 L 386,182.3 L 438,126.0 L 490,120.7 L 542,98.7 L 594,70.2 L 646,109.7 L 646,218 L 74,218 Z" fill="url(#fxAreaGrad)"/>
+
+            <!-- Historical avg line (dashed faint) -->
+            <line x1="74" y1="181" x2="386" y2="181" stroke="#64748b" stroke-width="0.9" stroke-dasharray="2,3"/>
+            <text x="152" y="164" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" font-weight="700" text-anchor="middle">2015~21 평균 약 1,145원</text>
+
+            <!-- 2024 Year-end Range Whisker (1,364 -> 1,472) -->
+            <line x1="542" y1="57.6" x2="542" y2="98.7" stroke="#dc2626" stroke-width="2" stroke-dasharray="2,2"/>
+            <circle cx="542" cy="57.6" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.3"/>
+            <text x="536" y="45" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#dc2626" text-anchor="middle">연말 1,472원</text>
+
+            <!-- 2026 Range Whisker (1,320~1,350) -->
+            <line x1="646" y1="104" x2="646" y2="115.4" stroke="#0f766e" stroke-width="2.5"/>
+
+            <!-- Main Line -->
+            <polyline fill="none" stroke="#0f766e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"
+              points="74,187.2 126,176.2 178,187.2 230,198.6 282,173.9 334,168.6 386,182.3 438,126.0 490,120.7 542,98.7 594,70.2 646,109.7"/>
+
+            <!-- Data Points -->
+            <g fill="#fff" stroke="#0f766e" stroke-width="2">
+              <circle cx="74" cy="187.2" r="4"/>
+              <circle cx="126" cy="176.2" r="2.8"/>
+              <circle cx="178" cy="187.2" r="2.8"/>
+              <circle cx="230" cy="198.6" r="4"/>
+              <circle cx="282" cy="173.9" r="2.8"/>
+              <circle cx="334" cy="168.6" r="4"/>
+              <circle cx="386" cy="182.3" r="2.8"/>
+              <circle cx="438" cy="126.0" r="4"/>
+              <circle cx="490" cy="120.7" r="2.8"/>
+              <circle cx="542" cy="98.7" r="4.2"/>
+              <circle cx="594" cy="70.2" r="5" fill="#b45309" stroke="#fff" stroke-width="1.8"/>
+              <circle cx="646" cy="109.7" r="4.6" fill="#0f766e" stroke="#fff" stroke-width="1.8"/>
+            </g>
+
+            <!-- Data Labels -->
+            <g font-family="Pretendard, sans-serif" font-weight="850" text-anchor="middle">
+              <text x="74" y="203" font-size="8.6" fill="#0f172a">1,131</text>
+              <text x="230" y="213" font-size="8.6" fill="#0f172a">~1,101</text>
+              <text x="334" y="159" font-size="8.6" fill="#0f172a">1,180</text>
+              <text x="438" y="116" font-size="8.6" fill="#0f172a">~1,292</text>
+              <text x="542" y="114" font-size="8.4" fill="#115e59">1,364</text>
+              <text x="594" y="59" font-size="9.4" fill="#b45309">1,439</text>
+              <text x="646" y="131" font-size="9" fill="#0f766e">1,335</text>
+              <text x="646" y="142" font-size="7.1" fill="#475569">(1,320~1,350)</text>
+            </g>
+
+            <!-- Event Annotation Callout for 2020 COVID -->
+            <line x1="334" y1="164" x2="334" y2="147" stroke="#94a3b8" stroke-width="0.9"/>
+            <rect x="295" y="130" width="78" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+            <text x="334" y="141.5" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="700" fill="#334155" text-anchor="middle">코로나19 충격</text>
+
+            <!-- Event Annotation Callout for 2022 Rate Hike -->
+            <line x1="438" y1="103" x2="438" y2="90" stroke="#94a3b8" stroke-width="0.9"/>
+            <rect x="396" y="73" width="84" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+            <text x="438" y="84.5" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="700" fill="#334155" text-anchor="middle">美 급격한 금리인상</text>
+
+            <!-- X Axis Labels -->
+            <g font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#334155" text-anchor="middle">
+              <text x="74" y="236">2015</text>
+              <text x="126" y="236">2016</text>
+              <text x="178" y="236">2017</text>
+              <text x="230" y="236">2018</text>
+              <text x="282" y="236">2019</text>
+              <text x="334" y="236">2020</text>
+              <text x="386" y="236">2021</text>
+              <text x="438" y="236">2022</text>
+              <text x="490" y="236">2023</text>
+              <text x="542" y="236">2024</text>
+              <text x="594" y="236">2025</text>
+              <text x="646" y="236" fill="#0f766e" font-weight="900">2026</text>
+            </g>
+            <!-- Baseline -->
+            <line x1="52" y1="218" x2="672" y2="218" stroke="#64748b" stroke-width="1.2"/>
+          </svg>
+          <div class="mini-legend">
+            <span class="lg-item"><span class="lg-swatch" style="background:#0f766e;"></span>연평균 원/달러 환율</span>
+            <span class="lg-item"><span class="lg-box" style="background:#dc2626;border-radius:50%;"></span>2024년 연말 종가 (1,472원)</span>
+            <span class="lg-item"><span class="lg-box" style="background:#b45309;border-radius:50%;"></span>2025년 연평균 고점 (1,439원)</span>
+            <span class="lg-item"><span class="lg-box" style="background:#fef3c7;border:1px solid #d97706;"></span>1,300원+ 뉴노멀 구간</span>
+          </div>
+          <div class="chart-source">출처: 한국은행 경제통계시스템(ECOS)·서울외국환중개 매매기준율 연평균 기준 (2026년은 1,320~1,350원대 중심값 1,335원 참고 표기)</div>
+        </div>
+
+        <!-- Structural Drivers of Strong USD -->
+        <div class="sec-title">
+          <span class="sec-num">02</span>
+          <span>달러 강세를 떠받치는 3대 구조적 요인</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="card-accent">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17v-5M12 17V7M15 17v-3"/></svg>
+              ① 美 AI·혁신 자본 유입
+            </div>
+            <p>AI·반도체·클라우드·빅테크 등 글로벌 혁신산업 이익이 미국 시장에 집중되며 전 세계 기관·개인 자금이 달러 자산으로 상시 유입됩니다.</p>
+          </div>
+          <div class="card-accent2">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              ② 지정학 안전자산 선호
+            </div>
+            <p>전쟁·무역갈등·공급망 충격 등 글로벌 불확실성이 커질 때마다 투자자는 신흥국 통화(원화)를 줄이고 최상위 안전통화인 달러를 선호합니다.</p>
+          </div>
+          <div class="card-soft">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+              ③ 국내 해외투자 달러 수요
+            </div>
+            <p>국내 개인투자자(서학개미)의 미국 주식·ETF 매수와 국민연금·기관의 해외자산 비중 확대가 구조적인 원화→달러 환전 수요를 유발합니다.</p>
+          </div>
+        </div>
+
+        <!-- Crisis FX Spike Hedge Table + Bar -->
+        <div class="sec-title">
+          <span class="sec-num">03</span>
+          <span>역대 글로벌 위기 시 원/달러 환율 급등 패턴 (안전자산 헷지 효과)</span>
+        </div>
+
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:20%;">위기 국면</th>
+              <th style="width:16%;">위기 직전</th>
+              <th style="width:16%;">위기 고점(약)</th>
+              <th style="width:14%;" class="col-hl">상승 폭(약)</th>
+              <th>국내 자산 vs 달러 자산 체감 방어 효과</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">1997 외환위기</td>
+              <td class="c">~850원</td>
+              <td class="c emp">~1,960원</td>
+              <td class="c td-hl neg">+130%↑</td>
+              <td>원화 가치 급락·국내 주식/부동산 침체기, 달러 보유 시 원화 환산 가치 2배 이상 방어</td>
+            </tr>
+            <tr>
+              <td class="row-hd">2008 금융위기</td>
+              <td class="c">~930원</td>
+              <td class="c emp">~1,570원</td>
+              <td class="c td-hl neg">+69%↑</td>
+              <td>코스피 급락과 동시에 환율 급등 → 포트폴리오 전체 낙폭 완화(자연 헷지)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">2020 코로나19</td>
+              <td class="c">~1,150원</td>
+              <td class="c emp">~1,285원</td>
+              <td class="c td-hl neg">+12%↑</td>
+              <td>글로벌 유동성 경색 시 단기 급등 후 美 양적완화·한미 통화스와프로 진정</td>
+            </tr>
+            <tr>
+              <td class="row-hd">2022 고금리·인플레</td>
+              <td class="c">~1,190원</td>
+              <td class="c emp">~1,440원</td>
+              <td class="c td-hl neg">+21%↑</td>
+              <td>美 연준 급격한 금리인상('킹달러')으로 원화 자산 대비 달러 가치 상대 상승</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Visual Mini Bar Comparison -->
+        <div class="card-soft">
+          <div style="font-size:8.1pt; font-weight:800; color:var(--ink); margin-bottom:5px;">위기 국면별 직전 대비 고점 상승폭 시각 비교 (※ 과거 사례이며 미래 동일 패턴을 보장하지 않음)</div>
+          <svg viewBox="0 0 680 76" role="img" aria-label="위기 시 환율 급등폭 비교 막대그래프">
+            <g font-family="Pretendard, sans-serif" font-size="8.2" font-weight="750" fill="#1e293b">
+              <text x="0" y="15">1997 외환위기</text>
+              <rect x="112" y="5" width="460" height="12" rx="4" fill="#0f766e"/>
+              <text x="580" y="14.5" fill="#115e59" font-weight="900">+130%↑ (850→1,960원)</text>
+
+              <text x="0" y="33">2008 금융위기</text>
+              <rect x="112" y="23" width="244" height="12" rx="4" fill="#0d9488"/>
+              <text x="364" y="32.5" fill="#0f766e" font-weight="900">+69%↑ (930→1,570원)</text>
+
+              <text x="0" y="51">2022 고금리</text>
+              <rect x="112" y="41" width="74" height="12" rx="4" fill="#b45309"/>
+              <text x="194" y="50.5" fill="#92400e" font-weight="900">+21%↑ (1,190→1,440원)</text>
+
+              <text x="0" y="69">2020 팬데믹</text>
+              <rect x="112" y="59" width="42" height="12" rx="4" fill="#d97706"/>
+              <text x="162" y="68.5" fill="#92400e" font-weight="900">+12%↑ (1,150→1,285원)</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="callout-box mt-auto">
+          <strong class="hl-accent">💡 객관적 시각 체크:</strong> 2024년 연말 1,472원과 2025년 연평균 1,439원 이후 2026년 1,320~1,350원대 진입은 과거 10년(2015~2021년 약 1,145원) 대비 여전히 높은 수준입니다. 환율은 양방향으로 움직이므로 <strong>위기 시 방어 효과</strong>만 보고 일시에 과도한 금액을 투입하기보다, 분할 납입과 장기 보유 원칙이 중요합니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 달러 연금·종신 글로벌 자산배분 리포트</span>
+        <span class="pnum">2 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 3: KOREA-US RATE GAP & GLOBAL USD RESERVE STATUS
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 02 · INTEREST RATES &amp; RESERVE CURRENCY</div>
+          <h2 class="page-title">한·미 기준금리 격차 추이 &amp; 국제 통화 위상</h2>
+          <p class="page-subtitle">금리 역전 장기화의 의미, 글로벌 외환보유액 USD 58% 위상, 미국 국채 기반 달러보험 이율 원리</p>
+        </div>
+        <div class="badge-pill">
+          <strong>금리·기축통화</strong>
+          <span>한·미 비교 분석</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">
+          <span class="sec-num">01</span>
+          <span>한·미 기준금리 추이 &amp; 금리 역전 구간 (2015~2026 주요 시점)</span>
+          <span class="sec-right">단위: 연 % (미국 상단 기준 표기 병행)</span>
+        </div>
+
+        <!-- SVG Dual Line Chart: Korea vs US Policy Rates -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>한국은행 기준금리 vs 미국 연방준비제도(Fed) 정책금리 비교</span>
+            <span class="pill-tag red">음영: 한·미 금리 역전 구간</span>
+          </div>
+          <svg viewBox="0 0 700 245" role="img" aria-label="한미 기준금리 격차 추이 듀얼 라인 차트">
+            <!-- Y axis: 0% to 5.0% -> height 170 (yTop=30, yBottom=200) -->
+            <!-- Formula: y = 200 - (rate / 5.0) * 170 -->
+            <!-- 5.0->30, 4.0->64, 3.0->98, 2.0->132, 1.0->166, 0.0->200 -->
+
+            <!-- X axis 7 key points: 2015, 2018, 2020, 2022, 2024, 2025, 2026 -->
+            <!-- x = 86, 178, 270, 362, 454, 546, 638 -->
+
+            <!-- Shaded Inversion Zones (US > KR) -->
+            <!-- Zone 1: around 2018 (x 152..210) -->
+            <rect x="148" y="30" width="60" height="170" fill="#fee2e2" fill-opacity="0.55"/>
+            <text x="178" y="42" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="800" fill="#991b1b" text-anchor="middle">1차 역전</text>
+
+            <!-- Zone 2: 2022~2026 (x 330..662) -->
+            <rect x="330" y="30" width="332" height="170" fill="#fee2e2" fill-opacity="0.62"/>
+            <rect x="415" y="148" width="160" height="18" rx="4" fill="#fff" fill-opacity="0.88" stroke="#dc2626" stroke-width="0.9"/>
+            <text x="495" y="160" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="900" fill="#991b1b" text-anchor="middle">장기 금리 역전 구간 (미국 &gt; 한국)</text>
+
+            <!-- Horizontal Gridlines -->
+            <g stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,3">
+              <line x1="56" y1="30" x2="668" y2="30"/>
+              <line x1="56" y1="64" x2="668" y2="64"/>
+              <line x1="56" y1="98" x2="668" y2="98"/>
+              <line x1="56" y1="132" x2="668" y2="132"/>
+              <line x1="56" y1="166" x2="668" y2="166"/>
+            </g>
+            <line x1="56" y1="200" x2="668" y2="200" stroke="#64748b" stroke-width="1.2"/>
+
+            <!-- Y Axis Labels -->
+            <g font-family="Pretendard, sans-serif" font-size="9" font-weight="700" fill="#64748b" text-anchor="end">
+              <text x="49" y="33">5.0%</text>
+              <text x="49" y="67">4.0%</text>
+              <text x="49" y="101">3.0%</text>
+              <text x="49" y="135">2.0%</text>
+              <text x="49" y="169">1.0%</text>
+              <text x="49" y="203">0.0%</text>
+            </g>
+
+            <!-- Korea Rates:
+              2015: 1.50 -> y = 149.0
+              2018: 1.75 -> y = 140.5
+              2020: 0.50 -> y = 183.0
+              2022: 3.25 -> y = 89.5
+              2024: 3.00 -> y = 98.0
+              2025: 2.63 (2.50~2.75) -> y = 110.6
+              2026: 3.25 -> y = 89.5
+            -->
+            <!-- US Rates (midpoint plotted, range labeled):
+              2015: 0.38 (0.25~0.50) -> y = 187.1
+              2018: 2.38 (2.25~2.50) -> y = 119.1
+              2020: 0.13 (0.00~0.25) -> y = 195.6
+              2022: 4.38 (4.25~4.50) -> y = 51.1
+              2024: 4.38 (4.25~4.50) -> y = 51.1
+              2025: 3.63 (3.50~3.75) -> y = 76.6
+              2026: 4.13 (4.00~4.25) -> y = 59.6
+            -->
+
+            <!-- Vertical gap indicators in 2024, 2025, 2026 -->
+            <g stroke="#dc2626" stroke-width="1.2" stroke-dasharray="2,2">
+              <line x1="454" y1="56" x2="454" y2="93"/>
+              <line x1="546" y1="81" x2="546" y2="106"/>
+              <line x1="638" y1="64" x2="638" y2="85"/>
+            </g>
+
+            <!-- Gap Pill Labels (상단 기준) -->
+            <g font-family="Pretendard, sans-serif" font-size="6.8" font-weight="800" fill="#991b1b" text-anchor="middle">
+              <rect x="457" y="65" width="46" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+              <text x="480" y="74" font-size="6.8">역전 1.50%p</text>
+              <rect x="548" y="86" width="58" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+              <text x="577" y="95" font-size="6.5">역전 1.0~1.25%p</text>
+              <rect x="588" y="66" width="46" height="12" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+              <text x="611" y="75" font-size="6.8">역전 1.00%p</text>
+            </g>
+
+            <!-- US Line -->
+            <polyline fill="none" stroke="#b45309" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"
+              points="86,187.1 178,119.1 270,195.6 362,51.1 454,51.1 546,76.6 638,59.6"/>
+
+            <!-- Korea Line -->
+            <polyline fill="none" stroke="#0f766e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"
+              points="86,149.0 178,140.5 270,183.0 362,89.5 454,98.0 546,110.6 638,89.5"/>
+
+            <!-- US Nodes -->
+            <g fill="#b45309" stroke="#fff" stroke-width="1.7">
+              <circle cx="86" cy="187.1" r="4.2"/>
+              <circle cx="178" cy="119.1" r="4.2"/>
+              <circle cx="270" cy="195.6" r="4.2"/>
+              <circle cx="362" cy="51.1" r="4.2"/>
+              <circle cx="454" cy="51.1" r="4.2"/>
+              <circle cx="546" cy="76.6" r="4.2"/>
+              <circle cx="638" cy="59.6" r="4.5"/>
+            </g>
+
+            <!-- Korea Nodes -->
+            <g fill="#0f766e" stroke="#fff" stroke-width="1.7">
+              <circle cx="86" cy="149.0" r="4.2"/>
+              <circle cx="178" cy="140.5" r="4.2"/>
+              <circle cx="270" cy="183.0" r="4.2"/>
+              <circle cx="362" cy="89.5" r="4.2"/>
+              <circle cx="454" cy="98.0" r="4.2"/>
+              <circle cx="546" cy="110.6" r="4.2"/>
+              <circle cx="638" cy="89.5" r="4.5"/>
+            </g>
+
+            <!-- US Labels -->
+            <g font-family="Pretendard, sans-serif" font-size="7.7" font-weight="850" fill="#92400e" text-anchor="middle">
+              <text x="86" y="178">0.25~0.50%</text>
+              <text x="178" y="109">2.25~2.50%</text>
+              <text x="270" y="211" font-size="7.1">0.00~0.25%</text>
+              <text x="362" y="42">4.25~4.50%</text>
+              <text x="454" y="42">4.25~4.50%</text>
+              <text x="546" y="67">3.50~3.75%</text>
+              <text x="638" y="50">4.00~4.25%</text>
+            </g>
+
+            <!-- Korea Labels -->
+            <g font-family="Pretendard, sans-serif" font-size="8" font-weight="850" fill="#115e59" text-anchor="middle">
+              <text x="86" y="139">1.50%</text>
+              <text x="178" y="155">1.75%</text>
+              <text x="270" y="173">0.50%</text>
+              <rect x="344" y="94" width="36" height="13" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+              <text x="362" y="104">3.25%</text>
+              <text x="454" y="112">3.00%</text>
+              <text x="546" y="125">2.50~2.75%</text>
+              <text x="638" y="104">3.25%</text>
+            </g>
+
+            <!-- X Axis Year Labels -->
+            <g font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#334155" text-anchor="middle">
+              <text x="86" y="227">2015</text>
+              <text x="178" y="227">2018</text>
+              <text x="270" y="227">2020</text>
+              <text x="362" y="227">2022</text>
+              <text x="454" y="227">2024</text>
+              <text x="546" y="227">2025</text>
+              <text x="638" y="227" fill="#0f766e">2026</text>
+            </g>
+            <text x="454" y="238" font-family="Pretendard, sans-serif" font-size="6.8" fill="#64748b" text-anchor="middle">※ 연말·대표 기준치 (격차는 미 연준 상단 기준 · 2023년 최대 약 2.00%p 역전)</text>
+          </svg>
+          <div class="mini-legend">
+            <span class="lg-item"><span class="lg-swatch" style="background:#b45309;"></span>미국 연준 정책금리 (범위 중앙값 연결)</span>
+            <span class="lg-item"><span class="lg-swatch" style="background:#0f766e;"></span>한국은행 기준금리</span>
+            <span class="lg-item"><span class="lg-box" style="background:#fee2e2;border:1px solid #f87171;"></span>금리 역전 구간(미국 &gt; 한국)</span>
+          </div>
+          <div class="chart-source">출처: 한국은행, 미국 연방준비제도(Fed) 발표 주요 시점 기준금리 종합 정리</div>
+        </div>
+
+        <!-- 2-Column: USD Reserve Donut + US Treasury Yield Mechanism -->
+        <div class="grid-2">
+          <!-- Donut Chart: Global FX Reserves -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>글로벌 외환보유액 통화별 비중</span>
+              <span class="pill-tag solid">USD 약 58%</span>
+            </div>
+            <svg viewBox="0 0 330 165" role="img" aria-label="글로벌 외환보유액 달러 비중 도넛 차트">
+              <!-- Donut center (88, 82), r=56, stroke-width=24, circumference = 2*pi*56 = 351.86 -->
+              <!-- USD 58% = 204.08 | EUR 20% = 70.37 | JPY 6% = 21.11 | GBP 5% = 17.59 | Other 11% = 38.70 -->
+              <g transform="rotate(-90 88 82)" fill="none" stroke-width="24">
+                <!-- Background circle -->
+                <circle cx="88" cy="82" r="56" stroke="#f1f5f9"/>
+                <!-- USD 58% -->
+                <circle cx="88" cy="82" r="56" stroke="#0f766e" stroke-dasharray="204.08 351.86" stroke-dashoffset="0"/>
+                <!-- EUR 20% -->
+                <circle cx="88" cy="82" r="56" stroke="#b45309" stroke-dasharray="70.37 351.86" stroke-dashoffset="-204.08"/>
+                <!-- JPY 6% -->
+                <circle cx="88" cy="82" r="56" stroke="#0284c7" stroke-dasharray="21.11 351.86" stroke-dashoffset="-274.45"/>
+                <!-- GBP 5% -->
+                <circle cx="88" cy="82" r="56" stroke="#6366f1" stroke-dasharray="17.59 351.86" stroke-dashoffset="-295.56"/>
+                <!-- Other 11% -->
+                <circle cx="88" cy="82" r="56" stroke="#94a3b8" stroke-dasharray="38.70 351.86" stroke-dashoffset="-313.15"/>
+              </g>
+              <!-- Center Text -->
+              <text x="88" y="78" font-family="Pretendard, sans-serif" font-size="18" font-weight="900" fill="#115e59" text-anchor="middle">58%</text>
+              <text x="88" y="93" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#64748b" text-anchor="middle">미국 달러(USD)</text>
+
+              <!-- Right Legend -->
+              <g font-family="Pretendard, sans-serif" font-size="8.6">
+                <rect x="172" y="28" width="11" height="11" rx="2.5" fill="#0f766e"/>
+                <text x="188" y="37" font-weight="800" fill="#0f172a">USD (미국 달러)</text>
+                <text x="316" y="37" font-weight="900" fill="#0f766e" text-anchor="end">약 58%</text>
+
+                <rect x="172" y="54" width="11" height="11" rx="2.5" fill="#b45309"/>
+                <text x="188" y="63" font-weight="700" fill="#334155">EUR (유로화)</text>
+                <text x="316" y="63" font-weight="800" fill="#92400e" text-anchor="end">약 20%</text>
+
+                <rect x="172" y="80" width="11" height="11" rx="2.5" fill="#0284c7"/>
+                <text x="188" y="89" font-weight="700" fill="#334155">JPY (일본 엔화)</text>
+                <text x="316" y="89" font-weight="800" fill="#075985" text-anchor="end">약 6%</text>
+
+                <rect x="172" y="106" width="11" height="11" rx="2.5" fill="#6366f1"/>
+                <text x="188" y="115" font-weight="700" fill="#334155">GBP (영국 파운드)</text>
+                <text x="316" y="115" font-weight="800" fill="#4338ca" text-anchor="end">약 5%</text>
+
+                <rect x="172" y="132" width="11" height="11" rx="2.5" fill="#94a3b8"/>
+                <text x="188" y="141" font-weight="700" fill="#334155">기타 (CNY·CAD·AUD 등)</text>
+                <text x="316" y="141" font-weight="800" fill="#475569" text-anchor="end">약 11%</text>
+              </g>
+            </svg>
+            <div class="chart-source">출처: IMF COFER (공식 외환보유액 통화 구성 통계, 근사치)</div>
+          </div>
+
+          <!-- Right Card: US Treasury Based Rate Mechanism -->
+          <div class="card-accent" style="display:flex; flex-direction:column; gap:6px;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9v8M15 9v8"/></svg>
+              달러보험 이율 경쟁력의 원리 (미국 채권 운용)
+            </div>
+            <svg viewBox="0 0 320 96" role="img" aria-label="미국 국채 금리 기반 달러보험 이율 구조 다이어그램">
+              <!-- Box 1 -->
+              <rect x="4" y="12" width="88" height="72" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.3"/>
+              <text x="48" y="34" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#115e59" text-anchor="middle">STEP 1</text>
+              <text x="48" y="49" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#0f172a" text-anchor="middle">고객 달러 납입</text>
+              <text x="48" y="63" font-family="Pretendard, sans-serif" font-size="7" fill="#64748b" text-anchor="middle">사업비·위험보험료</text>
+              <text x="48" y="73" font-family="Pretendard, sans-serif" font-size="7" fill="#dc2626" font-weight="700" text-anchor="middle">차감 후 적립</text>
+
+              <!-- Arrow 1 -->
+              <path d="M95 48 L111 48 M106 43 L112 48 L106 53" stroke="#0f766e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+              <!-- Box 2 -->
+              <rect x="115" y="12" width="90" height="72" rx="7" fill="#fefce8" stroke="#b45309" stroke-width="1.3"/>
+              <text x="160" y="34" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#92400e" text-anchor="middle">STEP 2</text>
+              <text x="160" y="49" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#0f172a" text-anchor="middle">미국 국채·우량채</text>
+              <text x="160" y="63" font-family="Pretendard, sans-serif" font-size="7" fill="#64748b" text-anchor="middle">장기 달러 채권</text>
+              <text x="160" y="73" font-family="Pretendard, sans-serif" font-size="7" fill="#92400e" font-weight="700" text-anchor="middle">높은 기준금리 반영</text>
+
+              <!-- Arrow 2 -->
+              <path d="M208 48 L224 48 M219 43 L225 48 L219 53" stroke="#0f766e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+              <!-- Box 3 -->
+              <rect x="228" y="12" width="88" height="72" rx="7" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+              <text x="272" y="34" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#115e59" text-anchor="middle">STEP 3</text>
+              <text x="272" y="49" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#0f172a" text-anchor="middle">공시·확정이율</text>
+              <text x="272" y="63" font-family="Pretendard, sans-serif" font-size="7" fill="#64748b" text-anchor="middle">환헤지 비용 없이</text>
+              <text x="272" y="73" font-family="Pretendard, sans-serif" font-size="7" fill="#115e59" font-weight="700" text-anchor="middle">달러 기준 적립</text>
+            </svg>
+            <p style="font-size:7.6pt; line-height:1.38;">
+              국내 보험사가 원화 상품으로 미국 채권에 투자할 때는 <strong>환헤지 비용</strong>이 발생하지만, 달러보험은 달러로 받아 달러 채권에 직접 투자하므로 상대적으로 유리한 금리를 반영하기 쉽습니다.
+              단, <strong>미국 시장금리 하락 시 공시이율형 적립률은 내려갈 수 있으며</strong>(최저보증이율 확인 필수), 상품별 사업비·적용이율은 상이합니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Summary Macro Matrix -->
+        <div class="sec-title">
+          <span class="sec-num">02</span>
+          <span>주요 연도별 한·미 금리 격차 &amp; 환율 환경 요약</span>
+        </div>
+
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>2015년</th>
+              <th>2020년 (팬데믹)</th>
+              <th>2024년</th>
+              <th>2025년</th>
+              <th class="col-hl">2026년</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">한국 기준금리</td>
+              <td class="c">1.50%</td>
+              <td class="c">0.50%</td>
+              <td class="c">3.00%</td>
+              <td class="c">2.50~2.75%</td>
+              <td class="c td-hl">3.25%</td>
+            </tr>
+            <tr>
+              <td class="row-hd">미국 정책금리</td>
+              <td class="c">0.25~0.50%</td>
+              <td class="c">0.00~0.25%</td>
+              <td class="c">4.25~4.50%</td>
+              <td class="c">3.50~3.75%</td>
+              <td class="c td-hl">4.00~4.25%</td>
+            </tr>
+            <tr>
+              <td class="row-hd">금리 상태</td>
+              <td class="c pos">한국 우위</td>
+              <td class="c pos">한국 우위</td>
+              <td class="c neg">미국 우위(역전)</td>
+              <td class="c neg">미국 우위(역전)</td>
+              <td class="c td-hl neg">미국 우위(역전)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">원/달러 환율</td>
+              <td class="c">연평균 1,131원</td>
+              <td class="c">연평균 1,180원</td>
+              <td class="c">1,364원 (연말 1,472원)</td>
+              <td class="c emp">연평균 1,439원</td>
+              <td class="c td-hl emp">1,320~1,350원대</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="quote-note mt-auto">
+          <strong class="hl-gold">⚠️ 기축통화 &amp; 금리 해석 시 유의사항:</strong>
+          달러가 세계 외환보유액의 약 58%를 차지하며 <strong>무역결제·국제채권·원자재 가격의 기준 통화</strong>인 점은 사실이나, 미국 재정적자 확대·연준 금리 인하 전환·한국 수출 호조 시에는 금리 격차가 축소되며 달러 약세(환율 하락)가 나타날 수 있습니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 달러 연금·종신 글로벌 자산배분 리포트</span>
+        <span class="pnum">3 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 4: KOREA HOUSEHOLD REAL ESTATE CONCENTRATION & DOLLAR SURGE
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 03 · HOUSEHOLD PORTFOLIO &amp; MARKET TREND</div>
+          <h2 class="page-title">한국 가계자산 편중 리스크 국제 비교 &amp; 달러보험 급증 추이</h2>
+          <p class="page-subtitle">부동산 65% 편중의 구조적 한계와 2023~2025년 달러보험 신계약 9배 급증 현상 점검</p>
+        </div>
+        <div class="badge-pill">
+          <strong>자산편중 분석</strong>
+          <span>국제비교 · 국내동향</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">
+          <span class="sec-num">01</span>
+          <span>주요국 가계 총자산 중 비금융(부동산) 자산 비중 비교</span>
+          <span class="sec-right">통계청·한국은행·자본시장연구원 기준</span>
+        </div>
+
+        <!-- Horizontal Bar Chart 1: Real Estate Share by Country -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>비금융자산(부동산 등) 비중 vs 금융자산 비중 (총자산 100% 기준)</span>
+            <span class="pill-tag red">한국 부동산 편중 주요국 1위</span>
+          </div>
+          <svg viewBox="0 0 680 185" role="img" aria-label="주요국 가계 총자산 중 비금융자산 부동산 비중 비교 가로 막대그래프">
+            <!-- Grid lines at 0, 25, 50, 75, 100% -> x=92 to x=622 (width=530) -->
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3">
+              <line x1="224.5" y1="16" x2="224.5" y2="148"/>
+              <line x1="357" y1="16" x2="357" y2="148"/>
+              <line x1="489.5" y1="16" x2="489.5" y2="148"/>
+              <line x1="622" y1="16" x2="622" y2="148"/>
+            </g>
+
+            <!-- Bar 1: Korea 65% (344.5) / Financial 35% (185.5) -->
+            <text x="16" y="38" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#0f172a">🇰🇷 한국</text>
+            <rect x="92" y="21" width="344.5" height="24" rx="4" fill="#dc2626"/>
+            <rect x="438.5" y="21" width="183.5" height="24" rx="4" fill="#99f6e4"/>
+            <text x="264" y="37" font-family="Pretendard, sans-serif" font-size="9.6" font-weight="900" fill="#fff" text-anchor="middle">비금융(부동산) 약 65%</text>
+            <text x="530" y="37" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#115e59" text-anchor="middle">금융 약 35%</text>
+
+            <!-- Bar 2: UK 51% (270.3) / Financial 49% (259.7) -->
+            <text x="16" y="72" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#334155">영국</text>
+            <rect x="92" y="55" width="270.3" height="24" rx="4" fill="#d97706"/>
+            <rect x="364.3" y="55" width="257.7" height="24" rx="4" fill="#cbd5e1"/>
+            <text x="227" y="71" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#fff" text-anchor="middle">51%</text>
+            <text x="493" y="71" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="750" fill="#334155" text-anchor="middle">금융 약 49%</text>
+
+            <!-- Bar 3: Japan 36% (190.8) / Financial 64% (339.2) -->
+            <text x="16" y="106" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#334155">일본</text>
+            <rect x="92" y="89" width="190.8" height="24" rx="4" fill="#0d9488"/>
+            <rect x="284.8" y="89" width="337.2" height="24" rx="4" fill="#ccfbf1"/>
+            <text x="187" y="105" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#fff" text-anchor="middle">36%</text>
+            <text x="453" y="105" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#115e59" text-anchor="middle">금융 약 64%</text>
+
+            <!-- Bar 4: USA 32% (169.6) / Financial 68% (360.4) -->
+            <text x="16" y="140" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#334155">미국</text>
+            <rect x="92" y="123" width="169.6" height="24" rx="4" fill="#0f766e"/>
+            <rect x="263.6" y="123" width="358.4" height="24" rx="4" fill="#bbf7d0"/>
+            <text x="177" y="139" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#fff" text-anchor="middle">32%</text>
+            <text x="443" y="139" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#166534" text-anchor="middle">금융 약 68%</text>
+
+            <!-- Axis ticks -->
+            <line x1="92" y1="154" x2="622" y2="154" stroke="#64748b" stroke-width="1"/>
+            <g font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#64748b" text-anchor="middle">
+              <text x="92" y="168">0%</text>
+              <text x="224.5" y="168">25%</text>
+              <text x="357" y="168">50%</text>
+              <text x="489.5" y="168">75%</text>
+              <text x="622" y="168">100%</text>
+            </g>
+            <!-- Gap Annotation -->
+            <text x="628" y="37" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="900" fill="#dc2626">美 대비</text>
+            <text x="628" y="47" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="900" fill="#dc2626">+33%p↑</text>
+          </svg>
+          <div class="chart-source">출처: 통계청·한국은행 국민대차대조표 및 자본시장연구원 주요국 가계자산 비교 자료(반올림 근사치)</div>
+        </div>
+
+        <!-- Horizontal Bar Chart 2: Korea Dollar Insurance New Contracts Surge -->
+        <div class="sec-title">
+          <span class="sec-num">02</span>
+          <span>국내 달러보험 신계약 급증 추이 (2023~2025)</span>
+          <span class="sec-right">2년 새 9배 이상 성장</span>
+        </div>
+
+        <div class="grid-2-uneven">
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>연도별 달러보험 신계약 건수 (추정)</span>
+              <span class="pill-tag amber">불완전판매 점검 강화 배경</span>
+            </div>
+            <svg viewBox="0 0 380 142" role="img" aria-label="국내 달러보험 신계약 급증 추이 가로 막대그래프">
+              <!-- Max 10만 건 -> width 240 (x=76 to x=316) -->
+              <g stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="2,2">
+                <line x1="148" y1="12" x2="148" y2="112"/>
+                <line x1="220" y1="12" x2="220" y2="112"/>
+                <line x1="292" y1="12" x2="292" y2="112"/>
+              </g>
+
+              <!-- 2023: 1만 -> w=24 -->
+              <text x="10" y="34" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#475569">2023년</text>
+              <rect x="76" y="19" width="24" height="22" rx="4" fill="#94a3b8"/>
+              <text x="107" y="34" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="900" fill="#334155">약 1만 건</text>
+
+              <!-- 2024: 4만 -> w=96 -->
+              <text x="10" y="68" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#0f766e">2024년</text>
+              <rect x="76" y="53" width="96" height="22" rx="4" fill="#0d9488"/>
+              <text x="179" y="68" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="900" fill="#0f766e">약 4만 건 <tspan font-size="7.8" fill="#64748b">(4배↑)</tspan></text>
+
+              <!-- 2025: 9만+ -> w=216 -->
+              <text x="10" y="102" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="900" fill="#115e59">2025년</text>
+              <rect x="76" y="87" width="216" height="22" rx="4" fill="#b45309"/>
+              <text x="298" y="102" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#92400e">9만 건+</text>
+              <text x="184" y="101.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#fff" text-anchor="middle">2023년 대비 9배 이상 급증!</text>
+
+              <line x1="76" y1="115" x2="316" y2="115" stroke="#64748b" stroke-width="1"/>
+              <g font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#64748b" text-anchor="middle">
+                <text x="76" y="128">0</text>
+                <text x="148" y="128">3만 건</text>
+                <text x="220" y="128">6만 건</text>
+                <text x="292" y="128">9만 건</text>
+              </g>
+            </svg>
+            <div class="chart-source">출처: 금융권·업계 집계 자료 (최근 3개년 신계약 추세)</div>
+          </div>
+
+          <div class="card-warn" style="display:flex; flex-direction:column; justify-content:center; gap:5px;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              가입 급증의 양면성 읽기
+            </div>
+            <p><strong>① 긍정적 배경:</strong> 고환율·고금리 환경과 글로벌 자산배분 수요 확대가 맞물리며 장기 달러 자산에 대한 관심이 높아졌습니다.</p>
+            <p><strong>② 주의할 배경:</strong> 환율 상승기에 <strong>"지금 안 들면 늦는다", "환차익 대박"</strong> 식의 단기 FOMO 가입이 늘면서 <strong>금융감독원 소비자경보 '주의'</strong>가 발령되었습니다.</p>
+            <span class="pill-tag red" style="align-self:flex-start;">→ 6페이지 완전판매 5대 기준 필독!</span>
+          </div>
+        </div>
+
+        <!-- Structural Macro Risks in Korea -->
+        <div class="sec-title">
+          <span class="sec-num">03</span>
+          <span>한국 가계의 구조적 환경과 통화 분산의 객관적 필요성</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="card-soft">
+            <div class="card-title">① 초고령화·저출산 가속</div>
+            <p>2025년 65세 이상 인구 20%+ 초고령사회 진입. 생산연령인구 감소는 장기 내수 활력과 자산 수요 구조에 부담 요인으로 작용합니다.</p>
+          </div>
+          <div class="card-soft">
+            <div class="card-title">② 잠재성장률 둔화 흐름</div>
+            <p>저성장 기조가 고착화될수록 국내 자산만의 수익 기대치가 낮아지며, 해외 성장시장 및 기축통화 분산의 중요성이 부각됩니다.</p>
+          </div>
+          <div class="card-soft">
+            <div class="card-title">③ 단일 통화·비유동성 집중</div>
+            <p>급여(KRW)·주택(KRW)·예금(KRW)·국민연금(KRW)이 모두 한 바구니에 담겨 있어 환율·경기 충격 시 자산 방어력이 취약합니다.</p>
+          </div>
+        </div>
+
+        <!-- Visual Comparison Diagram: Single Currency vs Diversified -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>포트폴리오 통화 집중 구조 비교 (개념도: 객관적 리스크 분산 관점)</span>
+          </div>
+          <svg viewBox="0 0 680 100" role="img" aria-label="원화 단일 통화 집중 대비 기축통화 분산 포트폴리오 비교 개념도">
+            <!-- Left: KRW 100% -->
+            <rect x="8" y="10" width="298" height="80" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+            <text x="157" y="29" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#991b1b" text-anchor="middle">AS-IS : 원화(KRW) 100% 단일 집중</text>
+            <rect x="26" y="40" width="168" height="22" rx="4" fill="#dc2626"/>
+            <rect x="196" y="40" width="92" height="22" rx="4" fill="#f87171"/>
+            <text x="110" y="54.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">부동산 약 65% (KRW)</text>
+            <text x="242" y="54.5" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#fff" text-anchor="middle">금융 35% (KRW)</text>
+            <text x="157" y="79" font-family="Pretendard, sans-serif" font-size="7.5" fill="#7f1d1d" text-anchor="middle">국내 경기·환율 충격 시 동반 가치 하락 위험 노출</text>
+
+            <!-- Arrow -->
+            <path d="M318 50 L356 50 M348 43 L358 50 L348 57" stroke="#0f766e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <text x="339" y="38" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="900" fill="#0f766e" text-anchor="middle">분산</text>
+
+            <!-- Right: Diversified -->
+            <rect x="372" y="10" width="300" height="80" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.2"/>
+            <text x="522" y="29" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#115e59" text-anchor="middle">TO-BE : 원화 + 기축통화(USD) 균형 분산</text>
+            <rect x="390" y="40" width="136" height="22" rx="4" fill="#64748b"/>
+            <rect x="528" y="40" width="76" height="22" rx="4" fill="#0f766e"/>
+            <rect x="606" y="40" width="48" height="22" rx="4" fill="#b45309"/>
+            <text x="458" y="54.5" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#fff" text-anchor="middle">부동산·실물 (KRW)</text>
+            <text x="566" y="54.5" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="800" fill="#fff" text-anchor="middle">원화 금융</text>
+            <text x="630" y="54.5" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#fff" text-anchor="middle">USD</text>
+            <text x="522" y="79" font-family="Pretendard, sans-serif" font-size="7.5" fill="#115e59" text-anchor="middle">통화·지역 분산으로 글로벌 위기 시 변동성 완화 도모</text>
+          </svg>
+        </div>
+
+        <div class="planner-tip mt-auto">
+          <strong class="tip-hd">🧭 전문가 코멘트: "대체가 아니라 균형 있는 보조 수단"</strong>
+          달러보험은 국내 부동산이나 원화 연금을 무리하게 해지해 갈아타는 상품이 아닙니다. <strong>원화 비상금·국내 보장성 보험·은퇴 기초연금을 우선 확보한 뒤, 장기 여유자금 일부를 달러로 분산</strong>하는 것이 합리적인 리스크 관리 순서입니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 달러 연금·종신 글로벌 자산배분 리포트</span>
+        <span class="pnum">4 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 5: DOLLAR PENSION VS WHOLE LIFE + DCA + TAX RULES
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 04 · PRODUCT COMPARISON &amp; TAX RULES</div>
+          <h2 class="page-title">달러 연금 vs 달러 종신보험 완벽 비교 &amp; 세법 기준</h2>
+          <p class="page-subtitle">월납 분할매수(코스트 에버리징) 효과, 외화통장 수령·분할 환전 전략 및 비과세 요건 체크</p>
+        </div>
+        <div class="badge-pill">
+          <strong>상품·세법 비교</strong>
+          <span>연금 · 종신 구조</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">
+          <span class="sec-num">01</span>
+          <span>달러 연금(월납·일시납) vs 달러 종신(단기납·상속형) 비교</span>
+        </div>
+
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:14%;">비교 항목</th>
+              <th style="width:21%;">달러 연금 (월납형)</th>
+              <th style="width:21%;">달러 연금 (일시납)</th>
+              <th style="width:22%;" class="col-hl">달러 종신 (단기납)</th>
+              <th style="width:22%;">달러 종신 (상속형)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">핵심 목적</td>
+              <td>노후 달러 현금흐름 적립</td>
+              <td>목돈 달러 장기 거치·연금</td>
+              <td class="td-hl">사망보장 + 장기 환급률 활용</td>
+              <td>상속세 재원·유가족 생활비</td>
+            </tr>
+            <tr>
+              <td class="row-hd">납입 방식</td>
+              <td>매월 일정 달러(예: $500) 분할</td>
+              <td>가입 시 달러 목돈 일시 납입</td>
+              <td class="td-hl">5년·7년 등 단기 집중 납입</td>
+              <td>장기 월납 또는 일시납 선택</td>
+            </tr>
+            <tr>
+              <td class="row-hd">환율 리스크</td>
+              <td class="pos">낮음 (평균 매입단가 분산)</td>
+              <td class="neg">높음 (진입 시점 환율 집중)</td>
+              <td class="td-hl">중간 (단기납 기간 내 분산)</td>
+              <td>납입 방식에 따라 상이</td>
+            </tr>
+            <tr>
+              <td class="row-hd">적용 이율</td>
+              <td>공시이율형 / 일부 확정이율</td>
+              <td>공시이율형 / 고정금리형</td>
+              <td class="td-hl">확정이율형 비중 높음(체증형)</td>
+              <td>확정이율형·금리연동형</td>
+            </tr>
+            <tr>
+              <td class="row-hd">수령 구조</td>
+              <td>종신연금·확정기간연금</td>
+              <td>연금개시 또는 거치 후 인출</td>
+              <td class="td-hl">사망보험금 / 해지환급·연금전환</td>
+              <td>달러 사망보험금 정액 지급</td>
+            </tr>
+            <tr>
+              <td class="row-hd">유동성/해지</td>
+              <td>장기 유지 전제(조기 손실)</td>
+              <td>거치 중도해지 시 공제 발생</td>
+              <td class="td-hl">납입완료+거치 시 환급 상승</td>
+              <td>보장성으로 해지 시 손실 큼</td>
+            </tr>
+            <tr>
+              <td class="row-hd">추천 활용</td>
+              <td>직장인 노후·유학비 적립</td>
+              <td>여유 달러 보유 자산가</td>
+              <td class="td-hl">목적자금·연금전환 겸용</td>
+              <td>부동산 편중 자산가 상속 대비</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="font-size:6.8pt; color:var(--muted); text-align:right; margin-top:-4px;">※ 상품 구조·적용이율·해지환급률·연금전환 가능 여부는 보험사 및 개별 약관에 따라 상이합니다.</div>
+
+        <!-- SVG Dollar Cost Averaging Diagram -->
+        <div class="sec-title">
+          <span class="sec-num">02</span>
+          <span>월납 분할매수(코스트 에버리징) 효과 시각화</span>
+          <span class="sec-right">고정 월 $500 × 3회 예시</span>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>환율 변동 시 동일 $500 월납 매입의 평균 매입단가 안정 원리 (가상 예시)</span>
+            <span class="pill-tag green">평균 매입환율 1,350원/$</span>
+          </div>
+          <svg viewBox="0 0 680 156" role="img" aria-label="월납 500달러 분할매수 환율 변동 코스트 에버리징 도해">
+            <!-- Left 3 Bars: Monthly $500 Purchase -->
+            <!-- Scale: 1500->h=92, 1350->h=82, 1200->h=72 -->
+            <rect x="14" y="10" width="388" height="136" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="208" y="27" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="850" fill="#1e293b" text-anchor="middle">환율이 출렁여도 매월 $500씩 분할 납입 시</text>
+
+            <!-- Bar 1: 1200원 -> 60만원 -->
+            <rect x="44" y="64" width="76" height="58" rx="5" fill="#0d9488"/>
+            <text x="82" y="57" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#0f766e" text-anchor="middle">1,200원/$</text>
+            <text x="82" y="90" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="900" fill="#fff" text-anchor="middle">$500</text>
+            <text x="82" y="104" font-family="Pretendard, sans-serif" font-size="7.6" fill="#ccfbf1" text-anchor="middle">60.0만 원</text>
+            <text x="82" y="136" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#475569" text-anchor="middle">1회차 (저환율)</text>
+
+            <!-- Bar 2: 1350원 -> 67.5만원 -->
+            <rect x="170" y="52" width="76" height="70" rx="5" fill="#0f766e"/>
+            <text x="208" y="45" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#115e59" text-anchor="middle">1,350원/$</text>
+            <text x="208" y="84" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="900" fill="#fff" text-anchor="middle">$500</text>
+            <text x="208" y="98" font-family="Pretendard, sans-serif" font-size="7.6" fill="#ccfbf1" text-anchor="middle">67.5만 원</text>
+            <text x="208" y="136" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#475569" text-anchor="middle">2회차 (중립)</text>
+
+            <!-- Bar 3: 1500원 -> 75만원 -->
+            <rect x="296" y="40" width="76" height="82" rx="5" fill="#b45309"/>
+            <text x="334" y="34" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#92400e" text-anchor="middle">1,500원/$</text>
+            <text x="334" y="78" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="900" fill="#fff" text-anchor="middle">$500</text>
+            <text x="334" y="92" font-family="Pretendard, sans-serif" font-size="7.6" fill="#fef3c7" text-anchor="middle">75.0만 원</text>
+            <text x="334" y="136" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#475569" text-anchor="middle">3회차 (고환율)</text>
+
+            <!-- Average Line -->
+            <line x1="30" y1="52" x2="388" y2="52" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3"/>
+
+            <!-- Plus signs -->
+            <text x="145" y="97" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#94a3b8" text-anchor="middle">+</text>
+            <text x="271" y="97" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#94a3b8" text-anchor="middle">+</text>
+
+            <!-- Arrow to Summary -->
+            <path d="M408 78 L428 78 M422 72 L429 78 L422 84" stroke="#0f766e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+            <!-- Right Result Box -->
+            <rect x="434" y="10" width="236" height="136" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.3"/>
+            <text x="552" y="30" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#115e59" text-anchor="middle">분할 매입 결과 요약 (총 $1,500)</text>
+
+            <rect x="448" y="40" width="208" height="32" rx="6" fill="#fff" stroke="#99f6e4"/>
+            <text x="458" y="54" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#475569">총 원화 납입액: 60+67.5+75 =</text>
+            <text x="646" y="55" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="900" fill="#0f766e" text-anchor="end">202.5만 원</text>
+            <text x="458" y="66" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b">→ 평균 매입단가</text>
+            <text x="646" y="67" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#dc2626" text-anchor="end">1,350원/$</text>
+
+            <rect x="448" y="79" width="208" height="27" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+            <text x="458" y="96" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#991b1b">vs 1,500원 고점 일시납: 225.0만 원</text>
+            <text x="646" y="96" font-family="Pretendard, sans-serif" font-size="8" font-weight="900" fill="#15803d" text-anchor="end">-22.5만 원↓</text>
+
+            <text x="552" y="122" font-family="Pretendard, sans-serif" font-size="7" fill="#475569" text-anchor="middle">※ 반대로 1,200원 저점 일시납(180만 원) 대비는 불리할 수 있으며,</text>
+            <text x="552" y="133" font-family="Pretendard, sans-serif" font-size="7" fill="#475569" text-anchor="middle">고정 달러 납입은 환율 상승 시 월 원화 부담이 커집니다.</text>
+          </svg>
+        </div>
+
+        <!-- 2-Column: Foreign Currency Receipt Strategy + Tax & Non-taxable Checklist -->
+        <div class="sec-title">
+          <span class="sec-num">03</span>
+          <span>달러 실수령·활용 전략 &amp; 세법·비과세 필수 기준</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: FX Account Strategy -->
+          <div class="card-accent" style="display:flex; flex-direction:column; gap:6px;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              외화통장 수령 &amp; 분할 환전 전략
+            </div>
+            <div class="flow-row" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+              <div class="flow-step">
+                <span class="step-num">1</span>
+                <strong>달러 그대로 수령</strong>
+                <span>만기·연금·보험금을 본인 외화통장 입금</span>
+              </div>
+              <div class="flow-step">
+                <span class="step-num">2</span>
+                <strong>유리한 시점 대기</strong>
+                <span>저환율 시 강제 환전 없이 거치 가능</span>
+              </div>
+              <div class="flow-step">
+                <span class="step-num">3</span>
+                <strong>분할 환전·사용</strong>
+                <span>환율 우대 확인 후 필요액만 환전</span>
+              </div>
+            </div>
+            <ul style="margin-top:2px;">
+              <li><strong>자녀 유학·어학연수:</strong> 환전 스프레드 절약하며 등록금·체재비 직접 결제</li>
+              <li><strong>해외체류·이주·여행:</strong> 현지 통화 사용으로 환율 급등기 생활비 방어</li>
+              <li><strong>은퇴 후 달러 현금흐름:</strong> 원화 국민연금·주택연금 외 달러 연금 이중 파이프라인</li>
+            </ul>
+            <p style="font-size:7.3pt; color:var(--muted);">※ 외화송금·환전 시 은행별 전신료·환전수수료 및 외화예금 우대율 확인 필수.</p>
+          </div>
+
+          <!-- Right: Tax & Non-taxable Rules -->
+          <div class="card-accent2" style="display:flex; flex-direction:column; gap:5px;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+              세법·비과세 기준 주의 (무조건 비과세 아님!)
+            </div>
+            <ul>
+              <li><strong>이자소득세 비과세 요건:</strong> <em>소득세법 시행령 제25조</em>에 따른 <strong>10년 이상 유지</strong>, 납입기간(5년 이상 월납 등) 및 한도 요건 충족 시 <strong>보험차익</strong> 비과세 가능.</li>
+              <li><strong>원화 환산 비과세 한도 주의:</strong> 월납(월 150만 원 이하)·일시납(1억 원 이하) 등 법정 한도는 <span class="hl-red">납입 시점 원화 환산 기준</span>으로 판단 → 환율 급등 시 한도 초과 위험 점검 필수!</li>
+              <li><strong>일반 외화 환차익 vs 보험차익 구분:</strong> 일반 외화예금·현물 보유의 단순 환차익은 과세 대상이 아니나, 보험계약에서 발생하는 <strong>보험차익(만기/해지환급금 − 납입보험료)</strong>은 별도 비과세 요건 적용 여부에 따라 과세될 수 있습니다.</li>
+              <li><strong>계약자·수익자 상증세 확인:</strong> 계약자≠수익자 구조 시 사망보험금·만기금에 <strong>상속세·증여세</strong>가 부과될 수 있으므로 가입 전 세무 검토 권장.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="planner-tip mt-auto">
+          <strong class="tip-hd">✅ 환율 상승기 '월납 비과세 한도 초과' 실무 체크!</strong>
+          월 1,000달러(환율 1,350원 시 135만 원)는 비과세 한도(150만 원) 이내지만, 환율이 <strong>1,550원으로 오르면 원화 환산 155만 원</strong>이 되어 월납 한도를 초과할 수 있습니다. 여유 있는 금액으로 설계하고 세법 개정 여부를 수시로 점검하세요. (※ 최종 과세 여부는 세무 전문가·국세청 기준 확인)
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 달러 연금·종신 글로벌 자산배분 리포트</span>
+        <span class="pnum">5 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 6: ★ FSS CONSUMER ALERT "CAUTION" & 5 MANDATORY DISCLOSURES
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 05 · FSS CONSUMER PROTECTION ALERT ★</div>
+          <h2 class="page-title">금감원 소비자경보 '주의' 완전판매 5대 필수 안내</h2>
+          <p class="page-subtitle">가입 전 반드시 읽어야 할 불완전판매 예방 체크 &amp; 달러보험 5대 핵심 리스크 고지사항</p>
+        </div>
+        <div class="badge-pill" style="background:#991b1b;">
+          <strong>핵심 신뢰 페이지</strong>
+          <span>소비자경보 '주의'</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Prominent FSS Alert Banner -->
+        <div class="alert-banner-fss">
+          <div>
+            <span class="fss-kicker">FINANCIAL SUPERVISORY SERVICE · 2025~2026 ALERT</span>
+            <h3>금융감독원, 달러보험 판매 급증에 따른 소비자경보 「주의」 발령</h3>
+            <p>
+              2023년 약 1만 건에서 2025년 <strong>9만 건 이상</strong>으로 달러보험 신계약이 급증하며, 환테크 상품 오인·원금보장 착각 등
+              불완전판매 민원이 늘어나 금융당국이 소비자의 각별한 주의를 당부했습니다.
+            </p>
+          </div>
+          <div class="fss-stamp">
+            <strong>주의</strong>
+            <span>소비자경보 등급<br>완전판매 필수</span>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">01</span>
+          <span>청약 전 반드시 설명 듣고 확인해야 할 5대 필수 경고</span>
+          <span class="sec-right">하나라도 미설명 시 청약 보류!</span>
+        </div>
+
+        <!-- 5 Warning Cards -->
+        <div style="display:flex; flex-direction:column; gap:7.5px;">
+          <div class="warn-card-5">
+            <span class="warn-num-badge">1</span>
+            <div class="wc-body">
+              <h4>"환테크·단기 차익 상품이 아닙니다" (사업비·위험보험료 공제 구조)</h4>
+              <p>달러보험은 은행 외화예금이나 달러 현물 매매와 다릅니다. 납입한 보험료에서 <strong>사망 등 보장 위험보험료와 계약 체결·관리 사업비</strong>가 공제된 후 나머지 금액만 적립되므로, 단기 환차익 목적의 가입은 구조적으로 매우 불리합니다.</p>
+              <span class="wc-key">핵심 체크: 외화예금·ETF와 비용 구조 완전 상이</span>
+            </div>
+          </div>
+
+          <div class="warn-card-5 amber">
+            <span class="warn-num-badge" style="background:#d97706;">2</span>
+            <div class="wc-body">
+              <h4>환율 변동 양방향 리스크 (하락 시 환손실 · 상승 시 납입 부담 폭증)</h4>
+              <p>보험금·만기금 수령 시 <strong>환율이 하락하면 원화 환산 수령액이 크게 줄어들어(환손실)</strong> 달러 기준으로 이익이 나도 원화 기준 손실이 날 수 있습니다. 반대로 <strong>납입 기간 중 환율이 급등하면 매월 납입해야 할 원화 부담이 폭증</strong>해 유지 중단·실효 위험이 커집니다.</p>
+              <span class="wc-key">핵심 체크: "오를 때 유리"만큼 "내릴 때 손실" 동시 점검</span>
+            </div>
+          </div>
+
+          <div class="warn-card-5">
+            <span class="warn-num-badge">3</span>
+            <div class="wc-body">
+              <h4>해외 시장금리 변동 위험 (공시이율형 하락 시 환급금·연금액 축소)</h4>
+              <p>금리연동형(공시이율형) 달러보험은 미국 등 해외 국채·회사채 시장금리에 연동됩니다. 향후 <strong>해외 기준금리가 인하되어 공시이율이 떨어지면</strong> 가입설계서에 예시된 예상 해지환급금·연금액보다 실제 수령액이 크게 적어질 수 있습니다.</p>
+              <span class="wc-key">핵심 체크: 예상 수익률 아닌 '최저보증이율' 기준 반드시 확인</span>
+            </div>
+          </div>
+
+          <div class="warn-card-5 amber">
+            <span class="warn-num-badge" style="background:#d97706;">4</span>
+            <div class="wc-body">
+              <h4>중도 해지 시 원금 손실 위험 (10년 이상 장기 유지 전제)</h4>
+              <p>달러 연금·종신보험은 <strong>10년 이상 장기 유지</strong>를 전제로 설계됩니다. 초기·중도 해지 시 해지공제로 인해 환급률이 100%에 미달할 수 있으며, 여기에 <strong>환율 하락까지 겹치면 원화 기준 납입원금 대비 큰 폭의 손실</strong>이 발생할 수 있습니다.</p>
+              <span class="wc-key">핵심 체크: 조기 인출 가능 자금·비상금으로 가입 금지</span>
+            </div>
+          </div>
+
+          <div class="warn-card-5" style="background:#fef2f2;">
+            <span class="warn-num-badge">5</span>
+            <div class="wc-body">
+              <h4>불완전판매 의심 금지 문구 (이런 설명을 들었다면 즉시 확인하세요!)</h4>
+              <p style="margin-bottom:4px;">아래와 같은 표현은 금융소비자보호법상 <strong>부당권유·허위·과장 설명</strong>에 해당할 소지가 있습니다. 서명 전 녹취·상품설명서와 일치하는지 반드시 대조하십시오.</p>
+              <div class="tag-row" style="margin-top:2px;">
+                <span class="pill-tag red">✕ "무조건 환차익 남습니다"</span>
+                <span class="pill-tag red">✕ "은행 예금처럼 원금보장"</span>
+                <span class="pill-tag red">✕ "이율 절대 안 떨어져요"</span>
+                <span class="pill-tag red">✕ "무조건 100% 비과세"</span>
+                <span class="pill-tag red">✕ "언제든 손해 없이 인출"</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Table: Bad Pitch vs Compliant Explanation -->
+        <div class="sec-title">
+          <span class="sec-num">02</span>
+          <span>민원 다발 오인 표현 vs 올바른 완전판매 설명 비교</span>
+        </div>
+
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:17%;">점검 항목</th>
+              <th style="width:39%; background:#991b1b;">✕ 오인 유발 설명 (불완전판매 위험)</th>
+              <th style="width:44%;" class="col-hl">○ 올바른 완전판매 설명 (기준)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">상품 성격</td>
+              <td class="neg">"달러 고금리 적금·환테크 통장이에요."</td>
+              <td>"위험보험료·사업비가 차감되는 <strong>장기 보험계약</strong>입니다."</td>
+            </tr>
+            <tr>
+              <td class="row-hd">수령액 변동</td>
+              <td class="neg">"달러가 강세라 무조건 이익 봅니다."</td>
+              <td>"환율 하락 시 <strong>원화 손실</strong> 가능, 가입 시 환율과 상이합니다."</td>
+            </tr>
+            <tr>
+              <td class="row-hd">예금자보호</td>
+              <td class="neg">"원금과 환손실까지 100% 보호돼요."</td>
+              <td>"법정 보호 한도 내 보호되나, <strong>환율 변동 손실은 비보호</strong>."</td>
+            </tr>
+            <tr>
+              <td class="row-hd">청약철회권</td>
+              <td class="neg">"계약 후에는 취소가 어렵습니다."</td>
+              <td>"증권 수령일로부터 <strong>15일 이내(청약일 30일)</strong> 청약철회 가능."</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout-box mt-auto" style="border-color:#fca5a5; background:#fffafa;">
+          <strong class="hl-red">🛡️ 소비자 보호 권리 안내:</strong> 청약 시 <strong>상품설명서 교부·자필서명·해피콜(완전판매 모니터링)</strong> 과정에서 이해되지 않는 항목이 있으면 즉시 재설명을 요청하세요.
+          환율·사업비·중도해지 손실 등을 설명받지 못한 경우, 계약 성립일로부터 3개월 이내 <strong>품질보증해지</strong> 및 <strong>금융감독원 민원·분쟁조정(국번없이 1332)</strong> 제도를 활용할 수 있습니다. (※ 상품별 세부 규정 상이)
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 달러 연금·종신 글로벌 자산배분 리포트</span>
+        <span class="pnum">6 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 7: FX STRESS TEST SIMULATION (BASE 1,350 KRW)
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 06 · FX STRESS TEST SIMULATION</div>
+          <h2 class="page-title">환율 스트레스 테스트 시뮬레이션</h2>
+          <p class="page-subtitle">가입 기준 환율 1,350원/$ 가정 시 원화 강세(-15%)·보합(0%)·원화 약세(+15%)별 체감 손익 검증</p>
+        </div>
+        <div class="badge-pill" style="background:#b45309;">
+          <strong>스트레스 테스트</strong>
+          <span>기준환율 1,350원</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0;">
+          <div class="sec-title" style="margin:0;">
+            <span class="sec-num">01</span>
+            <span>3대 환율 시나리오 시뮬레이션 (가입 환율 1,350원 기준)</span>
+          </div>
+          <span class="sim-badge">⚠️ 가상 예시 · 수익률 보장 아님</span>
+        </div>
+
+        <!-- Two Side-by-Side SVG Charts -->
+        <div class="grid-2">
+          <!-- Left Chart: $100,000 Payout in KRW -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>가상 $100,000 수령 시 원화 환산액</span>
+              <span class="pill-tag slate">단위: 만 원</span>
+            </div>
+            <svg viewBox="0 0 345 214" role="img" aria-label="환율 시나리오별 가상 10만 달러 수령 원화 환산액 비교 막대그래프">
+              <!-- Y axis: 9000 ~ 17000 (range 8000 -> h=136, yTop=28, yBottom=164) -->
+              <!-- y = 164 - ((val-9000)/8000)*136 -->
+              <!-- 11500->121.5 | 13500->87.5 | 15500->53.5 -->
+              <g stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="3,3">
+                <line x1="48" y1="28" x2="328" y2="28"/>
+                <line x1="48" y1="62" x2="328" y2="62"/>
+                <line x1="48" y1="96" x2="328" y2="96"/>
+                <line x1="48" y1="130" x2="328" y2="130"/>
+              </g>
+              <line x1="48" y1="164" x2="328" y2="164" stroke="#64748b" stroke-width="1.2"/>
+
+              <!-- Y Labels -->
+              <g font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#64748b" text-anchor="end">
+                <text x="43" y="31">1.7억</text>
+                <text x="43" y="65">1.5억</text>
+                <text x="43" y="99">1.3억</text>
+                <text x="43" y="133">1.1억</text>
+                <text x="43" y="167">0.9억</text>
+              </g>
+
+              <!-- Baseline 1.35억 dashed -->
+              <line x1="48" y1="87.5" x2="328" y2="87.5" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+              <!-- Bar A: 1150 -> 1.15억 (h=42.5) -->
+              <rect x="66" y="121.5" width="60" height="42.5" rx="5" fill="#dc2626"/>
+              <text x="96" y="114" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#991b1b" text-anchor="middle">1억 1,500만</text>
+              <!-- Diff Arrow -->
+              <line x1="96" y1="88" x2="96" y2="104" stroke="#dc2626" stroke-width="1.5"/>
+              <text x="96" y="81" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#dc2626" text-anchor="middle">-2,000만</text>
+
+              <!-- Bar B: 1350 -> 1.35억 (h=76.5) -->
+              <rect x="158" y="87.5" width="60" height="76.5" rx="5" fill="#0f766e"/>
+              <text x="188" y="79" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#115e59" text-anchor="middle">1억 3,500만</text>
+              <text x="188" y="67" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="800" fill="#475569" text-anchor="middle">기준 (0원)</text>
+
+              <!-- Bar C: 1550 -> 1.55억 (h=110.5) -->
+              <rect x="250" y="53.5" width="60" height="110.5" rx="5" fill="#b45309"/>
+              <text x="280" y="46" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#92400e" text-anchor="middle">1억 5,500만</text>
+              <text x="280" y="34" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#15803d" text-anchor="middle">+2,000만</text>
+
+              <!-- X Labels -->
+              <g font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" text-anchor="middle">
+                <text x="96" y="180" fill="#991b1b">A: 1,150원</text>
+                <text x="96" y="191" font-size="7.1" fill="#64748b">(원화강세 -15%)</text>
+
+                <text x="188" y="180" fill="#115e59">B: 1,350원</text>
+                <text x="188" y="191" font-size="7.1" fill="#64748b">(보합 0%)</text>
+
+                <text x="280" y="180" fill="#92400e">C: 1,550원</text>
+                <text x="280" y="191" font-size="7.1" fill="#64748b">(원화약세 +15%)</text>
+              </g>
+              <text x="188" y="207" font-family="Pretendard, sans-serif" font-size="6.9" fill="#64748b" text-anchor="middle">※ 수령액 $100,000 동일 가정 시 순수 환율 변동 영향만 표기</text>
+            </svg>
+          </div>
+
+          <!-- Right Chart: Monthly $500 Premium Burden -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>월 $500 납입 시 원화 체감 부담액</span>
+              <span class="pill-tag slate">단위: 만 원/월</span>
+            </div>
+            <svg viewBox="0 0 345 214" role="img" aria-label="환율 시나리오별 월 500달러 원화 납입 부담액 비교 그래프">
+              <!-- Y axis: 40 ~ 90만원 (range 50 -> h=136, yTop=28, yBottom=164) -->
+              <!-- y = 164 - ((val-40)/50)*136 -->
+              <!-- 57.5->116.4 | 67.5->89.2 | 77.5->62.0 -->
+              <g stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="3,3">
+                <line x1="48" y1="28" x2="328" y2="28"/>
+                <line x1="48" y1="55.2" x2="328" y2="55.2"/>
+                <line x1="48" y1="82.4" x2="328" y2="82.4"/>
+                <line x1="48" y1="109.6" x2="328" y2="109.6"/>
+                <line x1="48" y1="136.8" x2="328" y2="136.8"/>
+              </g>
+              <line x1="48" y1="164" x2="328" y2="164" stroke="#64748b" stroke-width="1.2"/>
+
+              <!-- Y Labels -->
+              <g font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#64748b" text-anchor="end">
+                <text x="43" y="31">90만</text>
+                <text x="43" y="58">80만</text>
+                <text x="43" y="85">70만</text>
+                <text x="43" y="112">60만</text>
+                <text x="43" y="140">50만</text>
+                <text x="43" y="167">40만</text>
+              </g>
+
+              <!-- Baseline 67.5만 dashed -->
+              <line x1="48" y1="89.2" x2="328" y2="89.2" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+              <!-- Bar A: 57.5만 -->
+              <rect x="66" y="116.4" width="60" height="47.6" rx="5" fill="#16a34a"/>
+              <text x="96" y="109" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#166534" text-anchor="middle">57.5만 원</text>
+              <text x="96" y="96" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#15803d" text-anchor="middle">월 -10만↓</text>
+
+              <!-- Bar B: 67.5만 -->
+              <rect x="158" y="89.2" width="60" height="74.8" rx="5" fill="#0f766e"/>
+              <text x="188" y="81" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#115e59" text-anchor="middle">67.5만 원</text>
+              <text x="188" y="69" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="800" fill="#475569" text-anchor="middle">기준 (0원)</text>
+
+              <!-- Bar C: 77.5만 -->
+              <rect x="250" y="62.0" width="60" height="102.0" rx="5" fill="#dc2626"/>
+              <text x="280" y="54" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#991b1b" text-anchor="middle">77.5만 원</text>
+              <text x="280" y="42" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#dc2626" text-anchor="middle">월 +10만↑ 부담!</text>
+
+              <!-- X Labels -->
+              <g font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" text-anchor="middle">
+                <text x="96" y="180" fill="#166534">A: 1,150원</text>
+                <text x="96" y="191" font-size="7.1" fill="#64748b">(납입 유리)</text>
+
+                <text x="188" y="180" fill="#115e59">B: 1,350원</text>
+                <text x="188" y="191" font-size="7.1" fill="#64748b">(기준 부담)</text>
+
+                <text x="280" y="180" fill="#991b1b">C: 1,550원</text>
+                <text x="280" y="191" font-size="7.1" fill="#64748b">(실효 위험↑)</text>
+              </g>
+              <text x="188" y="207" font-family="Pretendard, sans-serif" font-size="6.9" fill="#64748b" text-anchor="middle">※ 월납 $500 기준, 연간 +120만 원 납입 편차 발생 가능</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Precision Simulation Table -->
+        <div class="sec-title">
+          <span class="sec-num">02</span>
+          <span>시나리오별 정밀 수치 비교표 (가입 환율 1,350원 대비)</span>
+        </div>
+
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:19%;">시나리오</th>
+              <th style="width:12%;">적용 환율</th>
+              <th style="width:10%;">변동 폭</th>
+              <th style="width:16%;">월 $500 납입액</th>
+              <th style="width:17%;">가상 $100,000 수령</th>
+              <th style="width:15%;" class="col-hl">환율 변동 손익</th>
+              <th style="width:11%;">체감 영향</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">시나리오 A (원화 강세)</td>
+              <td class="c emp">1,150원</td>
+              <td class="c neg">약 -15%</td>
+              <td class="r">575,000원<br><span style="font-size:6.8pt;color:#15803d;">(월 -10.0만)</span></td>
+              <td class="r"><strong>1억 1,500만 원</strong></td>
+              <td class="r td-hl neg">-2,000만 원</td>
+              <td class="c" style="font-size:7.2pt;">납입 유리<br><span class="neg">수령 불리</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">시나리오 B (보합 기준)</td>
+              <td class="c emp">1,350원</td>
+              <td class="c">0%</td>
+              <td class="r">675,000원<br><span style="font-size:6.8pt;color:#64748b;">(기준액)</span></td>
+              <td class="r"><strong>1억 3,500만 원</strong></td>
+              <td class="r td-hl">0원</td>
+              <td class="c" style="font-size:7.2pt;">기준선</td>
+            </tr>
+            <tr>
+              <td class="row-hd">시나리오 C (원화 약세)</td>
+              <td class="c emp">1,550원</td>
+              <td class="c pos">약 +15%</td>
+              <td class="r">775,000원<br><span style="font-size:6.8pt;color:#dc2626;">(월 +10.0만)</span></td>
+              <td class="r"><strong>1억 5,500만 원</strong></td>
+              <td class="r td-hl pos">+2,000만 원</td>
+              <td class="c" style="font-size:7.2pt;"><span class="neg">납입 부담</span><br><span class="pos">수령 유리</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Mandatory Simulation Disclaimer -->
+        <div class="card-warn" style="padding:7.5px 11px;">
+          <p style="font-size:7.6pt; line-height:1.4; color:#78350f;">
+            <strong>※ 시뮬레이션 산출 주의사항:</strong> 위 표와 그래프는 <strong>가입 환율 1,350원/$</strong> 대비 변동 폭(±200원, 약 ±14.8%)이 <strong>순수 환율 요인만으로</strong> 월 납입액과 가상 수령액($100,000)에 미치는 영향을 분리해 보여주는 <strong>가상 예시</strong>입니다.
+            실제 납입원금 대비 환급률 및 수익은 <strong>사업비·위험보험료·적용이율(공시/확정)·납입기간·유지기간·환전 수수료</strong> 등에 따라 크게 달라지며, 원금 손실이 발생할 수 있습니다.
+          </p>
+        </div>
+
+        <!-- Fixed vs Floating Rate Checkpoints -->
+        <div class="sec-title">
+          <span class="sec-num">03</span>
+          <span>금리 시나리오까지 함께 보세요: 공시이율형 vs 확정이율형 체크포인트</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-accent">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              공시이율형 (금리연동형)
+            </div>
+            <ul>
+              <li><strong>작동 원리:</strong> 미국 국채·시장금리에 연동해 매월/분기 적용이율 변동</li>
+              <li><strong>유리한 국면:</strong> 향후 해외 고금리가 길어지거나 재상승할 때</li>
+              <li><strong>주의할 리스크:</strong> 美 기준금리 인하 시 적용이율 하락 → <strong>예상 환급금·연금액 축소</strong></li>
+              <li><strong>필수 확인:</strong> 가입설계서 내 <strong>최저보증이율(예: 1.0~2.0%대 등 약관 기준)</strong> 적용 시 수령액</li>
+            </ul>
+          </div>
+          <div class="card-accent2">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              확정이율형 (금리확정형)
+            </div>
+            <ul>
+              <li><strong>작동 원리:</strong> 가입 시점 확정된 이율이 장기 유지 기간 동안 변동 없음</li>
+              <li><strong>유리한 국면:</strong> 고금리 정점 구간에서 가입 후 향후 금리 하락이 이어질 때</li>
+              <li><strong>주의할 리스크:</strong> 향후 시장금리가 더 크게 오르더라도 추가 이율 상승 없음(기회비용)</li>
+              <li><strong>필수 확인:</strong> 해지환급률 체증 시점(예: 10년 등) 이전 <strong>중도 해지 시 원금 손실 폭</strong> 점검</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="quote-note mt-auto">
+          <strong class="hl-accent">💡 이중 안전장치 설계 팁:</strong>
+          월납 달러보험 가입 전, <strong>"환율이 1,550~1,600원대로 오르더라도 무리 없이 10년 이상 납입 가능한가?"</strong>를 먼저 자문해 보세요. 만약 부담스럽다면 월 납입 규모를 20~30% 낮춰 장기 유지 완주율을 높이는 것이 환율 예측보다 훨씬 중요합니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 달러 연금·종신 글로벌 자산배분 리포트</span>
+        <span class="pnum">7 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 8: SUITABILITY MATRIX, GOLDEN ALLOCATION & FINAL CHECKLIST
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 07 · ACTIONABLE ALLOCATION &amp; CHECKLIST</div>
+          <h2 class="page-title">적합 고객 vs 부적합 고객 &amp; 글로벌 자산배분 체크리스트</h2>
+          <p class="page-subtitle">나의 재무목적에 맞는 가입 여부 판별, 원화 연금·종신과의 균형 배분 예시, 상담 전 8대 확인 항목</p>
+        </div>
+        <div class="badge-pill">
+          <strong>실전 점검</strong>
+          <span>최종 의사결정</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">
+          <span class="sec-num">01</span>
+          <span>나는 달러보험이 적합할까? 2열 판별 매트릭스</span>
+        </div>
+
+        <!-- 2-Column Suitability Matrix -->
+        <div class="grid-2">
+          <div class="card-ok">
+            <div class="matrix-head" style="color:#166534;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              가입을 검토해 볼 수 있는 적합 고객
+            </div>
+            <ul class="matrix-list">
+              <li><span class="dot-ok">✓</span><span><strong>장기 달러 실수요 보유:</strong> 자녀 유학·어학연수·해외이주·해외 은퇴 등 미래 달러 지출 계획이 있는 경우</span></li>
+              <li><span class="dot-ok">✓</span><span><strong>10년 이상 장기 유지 가능:</strong> 상속 재원 마련 또는 은퇴 연금 개시까지 중도 인출 계획이 없는 자금</span></li>
+              <li><span class="dot-ok">✓</span><span><strong>적정 비중(10~20%) 분산:</strong> 전체 금융·투자자산 중 일부만 통화 분산 보조 수단으로 편입하는 경우</span></li>
+              <li><span class="dot-ok">✓</span><span><strong>환율 급등 시 납입 여력:</strong> 환율이 1,550원 이상 올라도 월납을 중단하지 않고 유지할 수 있는 소득·비상금 보유</span></li>
+              <li><span class="dot-ok">✓</span><span><strong>리스크 충분히 인지:</strong> 사업비·위험보험료 공제 및 환손실·금리 변동 가능성을 이해하고 수용하는 고객</span></li>
+            </ul>
+          </div>
+
+          <div class="card-danger">
+            <div class="matrix-head" style="color:#991b1b;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              가입을 피하거나 보류해야 할 부적합 고객
+            </div>
+            <ul class="matrix-list">
+              <li><span class="dot-no">✕</span><span><strong>단기 환차익·환테크 목적:</strong> 1~3년 내 환율 차익을 노리는 투자자 (외화예금·달러 ETF가 적합)</span></li>
+              <li><span class="dot-no">✕</span><span><strong>단기 자금 필요 가능성:</strong> 주택 구입, 결혼, 사업자금 등 3~7년 내 사용해야 할 목적자금</span></li>
+              <li><span class="dot-no">✕</span><span><strong>월납 여력 부족:</strong> 환율 상승 시 원화 납입액이 월 10~20만 원 늘어나면 유지가 어려운 경우</span></li>
+              <li><span class="dot-no">✕</span><span><strong>원금보장·확정수익 오인:</strong> 은행 예금처럼 언제 해지해도 원금과 이자가 보장된다고 기대하는 고객</span></li>
+              <li><span class="dot-no">✕</span><span><strong>기초 자산 미확보:</strong> 국내 비상금, 실손·보장성 보험, 원화 노후 기초자산조차 준비되지 않은 상태</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Golden Allocation Donut + Life-stage Table -->
+        <div class="sec-title">
+          <span class="sec-num">02</span>
+          <span>원화 연금·종신과의 황금 배분 예시 (금융자산 기준 참고안)</span>
+          <span class="sec-right">권장 달러 비중 예시: 10~20%</span>
+        </div>
+
+        <div class="grid-2-uneven">
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>균형 금융자산 포트폴리오 예시 (원화 85% : 달러 15%)</span>
+            </div>
+            <svg viewBox="0 0 360 158" role="img" aria-label="원화 연금 종신과 달러 보험 황금 배분 예시 도넛 차트">
+              <!-- center (82, 79), r=53, circumference = 333.01 -->
+              <!-- 원화 보장·연금·종신 45% = 149.85 | 원화 유동성 20% = 66.60 | 글로벌 ETF/투자 20% = 66.60 | 달러 연금·종신 15% = 49.95 -->
+              <g transform="rotate(-90 82 79)" fill="none" stroke-width="23">
+                <circle cx="82" cy="79" r="53" stroke="#f1f5f9"/>
+                <circle cx="82" cy="79" r="53" stroke="#1e3a8a" stroke-dasharray="149.85 333.01" stroke-dashoffset="0"/>
+                <circle cx="82" cy="79" r="53" stroke="#64748b" stroke-dasharray="66.60 333.01" stroke-dashoffset="-149.85"/>
+                <circle cx="82" cy="79" r="53" stroke="#0284c7" stroke-dasharray="66.60 333.01" stroke-dashoffset="-216.45"/>
+                <circle cx="82" cy="79" r="53" stroke="#0f766e" stroke-dasharray="49.95 333.01" stroke-dashoffset="-283.05"/>
+              </g>
+              <text x="82" y="75" font-family="Pretendard, sans-serif" font-size="14.5" font-weight="900" fill="#115e59" text-anchor="middle">10~20%</text>
+              <text x="82" y="90" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="700" fill="#64748b" text-anchor="middle">달러 분산 권장</text>
+
+              <!-- Legend -->
+              <g font-family="Pretendard, sans-serif" font-size="8.2">
+                <rect x="162" y="26" width="11" height="11" rx="2.5" fill="#1e3a8a"/>
+                <text x="178" y="35" font-weight="800" fill="#0f172a">원화 보장·연금·종신</text>
+                <text x="348" y="35" font-weight="900" fill="#1e3a8a" text-anchor="end">45%</text>
+                <text x="178" y="46" font-size="6.8" fill="#64748b">실손·질병보장·국민/퇴직/개인연금</text>
+
+                <rect x="162" y="60" width="11" height="11" rx="2.5" fill="#64748b"/>
+                <text x="178" y="69" font-weight="800" fill="#0f172a">원화 유동성·비상금</text>
+                <text x="348" y="69" font-weight="900" fill="#334155" text-anchor="end">20%</text>
+                <text x="178" y="80" font-size="6.8" fill="#64748b">예적금·CMA·단기 생활비</text>
+
+                <rect x="162" y="94" width="11" height="11" rx="2.5" fill="#0284c7"/>
+                <text x="178" y="103" font-weight="800" fill="#0f172a">글로벌 투자자산</text>
+                <text x="348" y="103" font-weight="900" fill="#0369a1" text-anchor="end">20%</text>
+                <text x="178" y="114" font-size="6.8" fill="#64748b">국내외 ETF·펀드·주식</text>
+
+                <rect x="162" y="128" width="11" height="11" rx="2.5" fill="#0f766e"/>
+                <text x="178" y="137" font-weight="900" fill="#115e59">달러 연금·종신보험</text>
+                <text x="348" y="137" font-weight="900" fill="#0f766e" text-anchor="end">15%</text>
+                <text x="178" y="148" font-size="6.8" fill="#0f766e">기축통화 장기 분산 (예시값)</text>
+              </g>
+            </svg>
+            <div class="chart-source">※ 개인별 소득·연령·부채·해외지출 계획에 따라 적정 비중은 달라질 수 있습니다.</div>
+          </div>
+
+          <div class="card-soft" style="display:flex; flex-direction:column; gap:5px; justify-content:center;">
+            <div class="card-title">생애주기별 활용 포인트</div>
+            <table class="compare-table compact">
+              <thead>
+                <tr>
+                  <th style="width:26%;">연령·단계</th>
+                  <th class="col-hl">권장 접근 방식</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-hd">30~40대<br><span style="font-size:6.5pt;font-weight:500;">자산형성</span></td>
+                  <td>월납 분할매수로 환율 변동성 완화. 자녀 유학·해외 교육비 겸 장기 연금 적립(소액 시작)</td>
+                </tr>
+                <tr>
+                  <td class="row-hd">50대<br><span style="font-size:6.5pt;font-weight:500;">은퇴준비</span></td>
+                  <td>원화 연금 부족분 보완 및 단기납 달러 종신·연금의 환급·유동성 균형 검토</td>
+                </tr>
+                <tr>
+                  <td class="row-hd">60대+<br><span style="font-size:6.5pt;font-weight:500;">상속·인출</span></td>
+                  <td>부동산 편중 가계의 상속세 재원 확보 및 외화통장 수령·분할 인출 세무 점검</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 8-Point Pre-Consultation Checklist -->
+        <div class="sec-title">
+          <span class="sec-num">03</span>
+          <span>상담 전·청약 시 필수 확인 8항목 체크리스트</span>
+        </div>
+
+        <div class="card" style="padding:10px 13px;">
+          <div class="check-2col">
+            <ul class="checklist">
+              <li><strong>① 환율 시나리오 검증:</strong> 환율 1,150원 하락 시 원화 수령액 및 1,550원 상승 시 월납 원화 부담액을 확인했나요?</li>
+              <li><strong>② 최저보증이율·금리유형:</strong> 공시이율형/확정이율형 여부와 최저보증이율 기준 환급금을 비교했나요?</li>
+              <li><strong>③ 사업비·중도해지 손실:</strong> 1년·3년·5년·10년 시점별 해지환급률(달러 기준)과 원금 회복 시점을 확인했나요?</li>
+              <li><strong>④ 원화 환산 비과세 한도:</strong> 월납(150만 원)·일시납(1억 원) 한도가 환율 상승 시 초과되지 않도록 여유 있게 잡았나요?</li>
+            </ul>
+            <ul class="checklist">
+              <li><strong>⑤ 외화통장 수령·수수료:</strong> 만기·연금·보험금 달러 수령 가능 여부 및 은행 환전·송금 수수료를 점검했나요?</li>
+              <li><strong>⑥ 상증세 계약 구조:</strong> 계약자·피보험자·수익자 지정에 따른 상속세·증여세 및 실질 납부자 증빙을 확인했나요?</li>
+              <li><strong>⑦ 납입 유연성 제도:</strong> 환율 급등·소득 감소 시 납입유예·감액완납·자동대출납입 등 유지 방안을 확인했나요?</li>
+              <li><strong>⑧ 완전판매 절차·철회권:</strong> 상품설명서 수령, 해피콜 직접 확인, 청약철회권(수령 후 15일/청약 30일)을 숙지했나요?</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Final Executive Planner Tip -->
+        <div class="planner-tip">
+          <strong class="tip-hd">🌐 리포트 핵심 결론: "얼마나 버는가보다, 어떤 통화로 지킬 것인가"</strong>
+          달러 연금·달러 종신보험은 원화 100% 자산 구조에 기축통화 안전판을 더하는 <strong>장기 포트폴리오 도구</strong>입니다.
+          단기 환율 예측에 의존하기보다, <strong>적정 비중(10~20%) · 장기 유지(10년+) · 완전판매 5대 고지 확인</strong>이라는 세 가지 원칙 위에서 나만의 글로벌 자산배분을 설계해 보시기 바랍니다.
+        </div>
+
+        <!-- Mandatory Exact Disclaimer Bar -->
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 달러 연금·종신 글로벌 자산배분 리포트</span>
+        <span class="pnum">8 / 8 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { Avatar, Box, Button, Chip, IconButton, InputBase, Stack, Toolbar, Typography } from "@mui/material";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { useTheme } from "@mui/material/styles";
@@ -7,6 +8,7 @@ import { useEffect, useState } from "react";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
+import { openKnowledgeDrawer } from "@/services/knowledge-drawer";
 
 function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
   const theme = useTheme();
@@ -86,6 +88,62 @@ function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
         </IconButton>
       </Box>
       <Stack direction="row" spacing={{ xs: 0.5, sm: 1.5 }} alignItems="center" sx={{ gridColumn: { xs: 2, md: 3 }, gridRow: 1, justifySelf: "end" }}>
+        <Button
+          type="button"
+          variant="outlined"
+          size="small"
+          onClick={() => openKnowledgeDrawer()}
+          startIcon={<MenuBookRoundedIcon sx={{ fontSize: "16px !important" }} />}
+          sx={{
+            display: { xs: "none", sm: "inline-flex" },
+            alignItems: "center",
+            borderRadius: 99,
+            px: 1.4,
+            py: 0.45,
+            minHeight: 32,
+            bgcolor: "#F5F3FF",
+            color: "#5B21B6",
+            borderColor: "#DDD6FE",
+            fontSize: 12.5,
+            fontWeight: 850,
+            whiteSpace: "nowrap",
+            "&:hover": { bgcolor: "#EDE9FE", borderColor: "#C4B5FD" },
+          }}
+        >
+          상담자료
+          <Box
+            component="span"
+            sx={{
+              ml: 0.7,
+              px: 0.65,
+              py: 0.1,
+              borderRadius: 99,
+              bgcolor: "#6B38FB",
+              color: "#FFFFFF",
+              fontSize: 10,
+              fontWeight: 900,
+              lineHeight: 1.35,
+            }}
+          >
+            21
+          </Box>
+        </Button>
+        <IconButton
+          type="button"
+          size="small"
+          aria-label="보험 지식·상담자료 열기"
+          onClick={() => openKnowledgeDrawer()}
+          sx={{
+            display: { xs: "inline-flex", sm: "none" },
+            bgcolor: "#F5F3FF",
+            color: "#5B21B6",
+            border: "1px solid #DDD6FE",
+            borderRadius: "10px",
+            "&:hover": { bgcolor: "#EDE9FE" },
+          }}
+        >
+          <MenuBookRoundedIcon sx={{ fontSize: 19 }} />
+        </IconButton>
         <Stack direction="row" spacing={0.8} alignItems="center">
           <Avatar sx={{ width: 28, height: 28, bgcolor: "#121314", color: "white", fontSize: 10, fontWeight: 850 }}>
             {user?.role === "ADMIN" ? "AD" : "GA"}

@@ -39,3 +39,7 @@ __pycache__/
 *.tmp
 *.bak
 Thumbs.db
+
+# Generated rebuildable A4 PDF/PNG outputs (sources & build script are tracked)
+docs/insurance-knowledge/pdf/
+docs/insurance-knowledge/pages/

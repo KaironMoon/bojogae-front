@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>특수 사업장별 맞춤형 화재·배상·의무보험 총람 (병원·학원·주유소·키즈·가스·위험물)</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    /* Local micro-utilities strictly for 20_special_biz */
+    .sb-hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 62%, #4338ca 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 14px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sb-hero::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      bottom: -55px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+    .sb-hero-left {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+    .sb-hero-kicker {
+      display: inline-block;
+      font-size: 7pt;
+      font-weight: 800;
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      letter-spacing: 0.06em;
+      margin-bottom: 7px;
+      color: #e0e7ff;
+    }
+    .sb-hero-title {
+      font-size: 16.2pt;
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin-bottom: 6px;
+    }
+    .sb-hero-title span {
+      color: #fde68a;
+    }
+    .sb-hero-desc {
+      font-size: 8.3pt;
+      line-height: 1.44;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .sb-hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .sb-chip {
+      font-size: 6.9pt;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .sb-hero-illu {
+      position: relative;
+      z-index: 1;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 5px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .sb-hero-illu img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      display: block;
+      border-radius: 6px;
+    }
+    .sb-hero-illu .cap {
+      font-size: 6.5pt;
+      color: #475569;
+      font-weight: 600;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    /* TOC cards on Page 1 */
+    .toc-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 8px;
+      margin-top: 3px;
+    }
+    .toc-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 7.5px;
+    }
+    .toc-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 7.4pt;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .toc-txt strong {
+      display: block;
+      font-size: 7.9pt;
+      font-weight: 850;
+      color: var(--ink);
+      line-height: 1.18;
+    }
+    .toc-txt span {
+      display: block;
+      font-size: 6.75pt;
+      color: var(--muted);
+      line-height: 1.22;
+    }
+
+    /* Page 2 master table */
+    table.sb-matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.25pt;
+      line-height: 1.3;
+      border: 1.5px solid var(--accent-dark);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    table.sb-matrix th {
+      background: var(--accent-dark);
+      color: #fff;
+      font-weight: 850;
+      padding: 5.5px 5.5px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 7.5pt;
+    }
+    table.sb-matrix th.hl {
+      background: var(--accent);
+    }
+    table.sb-matrix td {
+      padding: 5.2px 6px;
+      border: 1px solid var(--line-strong);
+      color: var(--body);
+      vertical-align: middle;
+    }
+    table.sb-matrix tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    table.sb-matrix td.biz-col {
+      background: #eef2ff !important;
+      color: var(--accent-dark);
+      font-weight: 850;
+      width: 18%;
+      text-align: center;
+      line-height: 1.28;
+    }
+    table.sb-matrix td.biz-col .biz-sub {
+      display: block;
+      font-size: 6.6pt;
+      font-weight: 600;
+      color: #4f46e5;
+      margin-top: 2px;
+    }
+    table.sb-matrix td.mand-col { width: 25%; }
+    table.sb-matrix td.spec-col { width: 32%; }
+    table.sb-matrix td.note-col { width: 25%; }
+
+    /* Compact sector mini cards */
+    .mini-spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mini-spec {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-left: 3px solid var(--accent);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+    .mini-spec.is-red {
+      border-left-color: var(--danger-accent);
+      background: #fffafa;
+    }
+    .mini-spec strong {
+      display: block;
+      font-size: 8.1pt;
+      font-weight: 850;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .mini-spec span {
+      display: block;
+      font-size: 7.35pt;
+      line-height: 1.35;
+      color: var(--body);
+    }
+
+    /* Page 3 dual cards */
+    .edu-box {
+      background: #fff;
+      border: 1.5px solid var(--accent-border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 9px 10.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .edu-box.is-red {
+      border-color: var(--danger-border);
+      border-top-color: var(--danger-accent);
+    }
+    .edu-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .edu-hd h3 {
+      font-size: 9.6pt;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .edu-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .edu-stat {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 6px;
+      padding: 5px 4px;
+      text-align: center;
+    }
+    .edu-box.is-red .edu-stat {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .edu-stat .l {
+      font-size: 6.55pt;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .edu-stat .v {
+      font-size: 8.6pt;
+      font-weight: 900;
+      color: var(--accent-dark);
+      margin-top: 1px;
+    }
+    .edu-box.is-red .edu-stat .v {
+      color: #b91c1c;
+    }
+    .edu-box ul {
+      padding-left: 13px;
+      margin: 0;
+    }
+    .edu-box li {
+      font-size: 7.55pt;
+      line-height: 1.38;
+      color: var(--body);
+      margin-bottom: 2px;
+    }
+
+    /* Page 4 stat bar */
+    .gas-stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .gas-stat {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent-2);
+      border-radius: 7px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .gas-stat.is-indigo {
+      border-top-color: var(--accent);
+    }
+    .gas-stat .lbl {
+      font-size: 6.7pt;
+      font-weight: 750;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+    .gas-stat .val {
+      font-size: 11.2pt;
+      font-weight: 900;
+      color: #b91c1c;
+      margin: 2px 0;
+      line-height: 1.18;
+    }
+    .gas-stat.is-indigo .val {
+      color: var(--accent-dark);
+    }
+    .gas-stat .sub {
+      font-size: 6.55pt;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    /* Penalty escalation pills */
+    .pen-strip {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr 1fr;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .pen-label {
+      background: #1e1b4b;
+      color: #fff;
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 7.4pt;
+      font-weight: 800;
+      line-height: 1.28;
+    }
+    .pen-step {
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-top: 3px solid #ef4444;
+      border-radius: 6px;
+      padding: 5px 6px;
+      text-align: center;
+    }
+    .pen-step.lvl2 { border-top-color: #dc2626; background: #fef2f2; }
+    .pen-step.lvl3 { border-top-color: #991b1b; background: #fee2e2; }
+    .pen-step .st { font-size: 6.6pt; font-weight: 800; color: #7f1d1d; }
+    .pen-step .amt { font-size: 10.6pt; font-weight: 900; color: #991b1b; line-height: 1.18; }
+
+    /* Page 5 sector blocks */
+    .sector-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+    }
+    .sector-card.indigo-top { border-top: 3.5px solid var(--accent); }
+    .sector-card.red-top { border-top: 3.5px solid var(--danger-accent); }
+    .sector-card.green-top { border-top: 3.5px solid #059669; }
+    .sector-card.amber-top { border-top: 3.5px solid #d97706; }
+
+    /* Page 6 Checklist */
+    .chk-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .chk-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      padding: 6.5px 8.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .chk-sq {
+      width: 15px;
+      height: 15px;
+      border: 1.8px solid var(--accent);
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7.4pt;
+      font-weight: 900;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+    .chk-card strong {
+      display: block;
+      font-size: 7.85pt;
+      font-weight: 850;
+      color: var(--ink);
+      line-height: 1.24;
+      margin-bottom: 1.5px;
+    }
+    .chk-card span {
+      display: block;
+      font-size: 7.15pt;
+      color: var(--body);
+      line-height: 1.32;
+    }
+
+    /* Page 6 Memo */
+    .memo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px 10px;
+    }
+    .memo-item {
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 3px;
+    }
+    .memo-item.span-2 { grid-column: span 2; }
+    .memo-lbl {
+      display: block;
+      font-size: 6.55pt;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .memo-val {
+      display: block;
+      font-size: 7.4pt;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .micro-note {
+      font-size: 6.75pt;
+      color: var(--muted);
+      line-height: 1.32;
+    }
+  </style>
+</head>
+<body data-theme="special-biz">
+
+  <!-- Screen Preview Toolbar -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">특수 사업장별 맞춤형 화재·배상·의무보험 총람 · 총 6페이지</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a href="../index.html" class="tb-btn">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ==================== PAGE 1: COVER ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">2026 SPECIAL BUSINESS FIRE &amp; LIABILITY COMPENDIUM</div>
+          <h1 class="page-title">특수 사업장별 맞춤형 화재·배상·의무보험 총람</h1>
+          <p class="page-subtitle">병원·학원·키즈카페·주유소·가스·위험물·체육·반려동물·태양광·축사 법정의무 및 특화담보 총정리</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 최신판</strong>
+          <span>고객 안내용 · 6P</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Cover Hero with Illustration -->
+        <div class="sb-hero">
+          <div class="sb-hero-left">
+            <span class="sb-hero-kicker">2026 SPECIAL BUSINESS FIRE &amp; LIABILITY COMPENDIUM</span>
+            <div class="sb-hero-title">일반 화재보험으로는<br><span>특수 사업장의 리스크</span>를<br>막을 수 없습니다</div>
+            <div class="sb-hero-desc">
+              병·의원 의료분쟁, 학원·놀이터 의무배상, 가스·화학 대형사고,<br>
+              체육·반려동물 수탁물 및 태양광 발전중단 손실까지 —<br>
+              업종·면적·법령에 맞춘 <strong>필수 의무보험과 특수담보</strong>를 한 권으로 점검하세요.
+            </div>
+            <div class="sb-hero-chips">
+              <span class="sb-chip">8대 특수업종 원스톱</span>
+              <span class="sb-chip">법정의무·과태료 기준</span>
+              <span class="sb-chip">현장실사 U/W 서류</span>
+            </div>
+          </div>
+          <div class="sb-hero-illu">
+            <img src="../shared/illustrations/illu_special_biz.svg" alt="병원 학원 주유소 태양광 등 특수 사업장 복합 일러스트">
+            <div class="cap">▲ 의료 · 교육 · 에너지/화학 · 신재생/농축산 4대 특수권역 방어</div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Boxes -->
+        <div class="sec-title"><span class="sec-num">01</span>핵심 기준·한도 요약 (KPI 4종)<span class="sec-right">법령·조례 주요 지표</span></div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">업종별 총람 범위</div>
+            <div class="kpi-val" style="font-size:10.6pt; line-height:1.22;">8대 특수업종<br>총람</div>
+            <div class="kpi-sub">병원·학원·가스·태양광 등</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">가스사고배상(개정 반영)</div>
+            <div class="kpi-val" style="font-size:9.6pt; line-height:1.22;">가스배상<br>대인 1.5억/대물 3억</div>
+            <div class="kpi-sub">사망·후유 1인당 / 사고당*</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">환경책임보험(가·나·다군)</div>
+            <div class="kpi-val" style="font-size:10.6pt; line-height:1.22;">환경책임<br>50억~300억</div>
+            <div class="kpi-sub">시설 등급·기업 규모별 차등</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">어린이놀이시설 미가입</div>
+            <div class="kpi-val" style="font-size:9.8pt; line-height:1.22;">어린이놀이시설<br>과태료 500만</div>
+            <div class="kpi-sub">1차 250만·2차 350만·3차 500만</div>
+          </div>
+        </div>
+
+        <!-- 6-Page TOC & Key Points -->
+        <div class="grid-2-uneven" style="align-items:stretch;">
+          <div class="card-soft">
+            <div class="card-title" style="font-size:9pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              전체 목차 (총 6페이지)
+            </div>
+            <div class="toc-grid-6">
+              <div class="toc-card"><span class="toc-num">1</span><div class="toc-txt"><strong>표지 &amp; 핵심 KPI</strong><span>특수업종 3중 방어 구조</span></div></div>
+              <div class="toc-card"><span class="toc-num">2</span><div class="toc-txt"><strong>8대 업종 마스터 매트릭스</strong><span>의무보험·특수담보·과태료</span></div></div>
+              <div class="toc-card"><span class="toc-num">3</span><div class="toc-txt"><strong>병원 · 학원 · 키즈카페</strong><span>의료배상·놀이시설 기준</span></div></div>
+              <div class="toc-card"><span class="toc-num">4</span><div class="toc-txt"><strong>가스 · 화학 · 환경책임</strong><span>대인1.5억·가나다군 바차트</span></div></div>
+              <div class="toc-card"><span class="toc-num">5</span><div class="toc-txt"><strong>체육 · 펫 · 태양광 · 축사</strong><span>수탁물·기업휴지·정책보험</span></div></div>
+              <div class="toc-card"><span class="toc-num">6</span><div class="toc-txt"><strong>U/W 서류 &amp; 자가진단</strong><span>필수서류 6종·8대 체크</span></div></div>
+            </div>
+          </div>
+          <div class="card-accent">
+            <div class="card-title" style="font-size:9pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+              핵심 포인트 3가지
+            </div>
+            <ul style="padding-left:13px;">
+              <li><strong>면책 공백 사전 차단:</strong> 의료 시술·오진, 타인 소유 수탁물(락커·반려동물), 구내폭발·환경오염은 일반 영업배상·화재보험에서 제외되기 쉽습니다.</li>
+              <li><strong>법령·조례별 한도 상향:</strong> 학원배상(시·도 조례), 가스배상(2025 법령 개정), 환경책임(등급별 한도) 등 기준 미달 가입은 보완이 필요합니다.</li>
+              <li><strong>현장실사·증빙 필수:</strong> 일반 소매점과 달리 건축물대장·소방완비·인허가·가스/배출 내역 확인 후 인수심사(U/W)를 거쳐 설계합니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 3-Layer Risk Shield SVG Diagram -->
+        <div class="sec-title"><span class="sec-num">02</span>특수 사업장 3중 리스크 방어 아키텍처<span class="sec-right">기본에서 특화까지</span></div>
+        <div class="chart-box" style="padding:10px 12px 8px;">
+          <div class="chart-title">
+            <span>일반 사업장 보험 위에 반드시 얹어야 할 3단계 보장 계층</span>
+            <span class="pill-tag solid">설계 표준 프레임</span>
+          </div>
+          <svg viewBox="0 0 700 182" role="img" aria-label="특수 사업장 3중 리스크 방어 계층 도표">
+            <!-- Background panel -->
+            <rect x="0" y="0" width="700" height="182" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <!-- Layer 3 (Top) -->
+            <rect x="24" y="16" width="652" height="44" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+            <rect x="24" y="16" width="128" height="44" rx="8" fill="#dc2626"/>
+            <text x="88" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="800" fill="#fde68a">3층 · 공백 보완</text>
+            <text x="88" y="49" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">휴업 · 오염 · 수탁</text>
+            <text x="170" y="35" font-family="Pretendard, sans-serif" font-size="11" font-weight="800" fill="#991b1b">수익 중단 · 특수 배상 공백 방어</text>
+            <text x="170" y="50" font-family="Pretendard, sans-serif" font-size="9.5" fill="#475569">기업휴지(발전중단·진료중단) · 오염정화비용 · 물품보관/수탁 반려동물 · 누수/방수 손해</text>
+
+            <!-- Connectors between L3 and L2 -->
+            <polygon points="350,62 340,70 360,70" fill="#94a3b8"/>
+
+            <!-- Layer 2 (Middle) -->
+            <rect x="24" y="72" width="652" height="44" rx="8" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.5"/>
+            <rect x="24" y="72" width="128" height="44" rx="8" fill="#3730a3"/>
+            <text x="88" y="90" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="800" fill="#e0e7ff">2층 · 업종 특화</text>
+            <text x="88" y="105" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">특수화재 · 기기</text>
+            <text x="170" y="91" font-family="Pretendard, sans-serif" font-size="11" font-weight="800" fill="#1e1b4b">업종 고유 재산 · 전문 배상 방어</text>
+            <text x="170" y="106" font-family="Pretendard, sans-serif" font-size="9.5" fill="#475569">의료배상 · MRI/CT/레이저 전기위험 · 구내폭발·파열 · 스크린골프/운동기기 · 태양광 재산종합</text>
+
+            <!-- Connectors between L2 and L1 -->
+            <polygon points="350,118 340,126 360,126" fill="#94a3b8"/>
+
+            <!-- Layer 1 (Bottom) -->
+            <rect x="24" y="128" width="652" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <rect x="24" y="128" width="128" height="44" rx="8" fill="#1e1b4b"/>
+            <text x="88" y="146" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="800" fill="#fde68a">1층 · 법정의무</text>
+            <text x="88" y="161" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">과태료 · 제재 예방</text>
+            <text x="170" y="147" font-family="Pretendard, sans-serif" font-size="11" font-weight="800" fill="#0f172a">관계법령 · 조례상 의무가입 배상책임</text>
+            <text x="170" y="162" font-family="Pretendard, sans-serif" font-size="9.5" fill="#475569">특수건물 화재 · 다중이용업소 · 학원배상 · 어린이놀이시설 · 가스사고배상 · 환경책임 · 재난배상</text>
+          </svg>
+          <div class="chart-source">* 개별 사업장의 업종코드·연면적·저장량·지자체 조례에 따라 가입 의무와 보상한도가 달라집니다.</div>
+        </div>
+
+        <div class="planner-tip" style="padding:7.5px 11px;">
+          <strong class="tip-hd">이 총람의 활용법</strong>
+          먼저 <strong>2페이지 매트릭스</strong>에서 해당 업종의 의무보험과 특수담보를 빠르게 찾고, <strong>3~5페이지 업종별 상세 해설</strong>에서 면책 함정과 법령 한도를 확인한 뒤, <strong>6페이지 U/W 필수서류 6종 &amp; 8대 체크리스트</strong>로 현장실사와 견적 비교를 진행하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 특수 사업장별 화재·배상·의무보험 총람</span>
+        <span class="pnum">1 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 2: 8-SECTOR MASTER MATRIX ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 01 · ONE-STOP SECTOR MATRIX</div>
+          <h1 class="page-title">8대 특수 업종 원스톱 의무·화재 매트릭스</h1>
+          <p class="page-subtitle">업종별 법정의무보험, 핵심 특수화재·배상담보, 과태료 및 실무 유의사항 한눈에 비교</p>
+        </div>
+        <div class="badge-pill">
+          <strong>8대 업종</strong>
+          <span>핵심 비교표</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title"><span class="sec-num">01</span>8대 특수 사업장 마스터 비교표<span class="sec-right">인허가·면적·위험도별 체크</span></div>
+
+        <table class="sb-matrix">
+          <thead>
+            <tr>
+              <th>업종 구분</th>
+              <th class="hl">법정의무보험 (해당 시)</th>
+              <th>핵심 특수화재 · 배상담보</th>
+              <th>과태료 · 실무 유의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="biz-col">① 병·의원 / 치과<span class="biz-sub">(한의원 포함)</span></td>
+              <td class="mand-col">연면적 <strong>3,000㎡↑</strong> 시 <strong>특수건물</strong> 화재보험(신체손해배상 포함) · 보유 시 승강기/가스배상</td>
+              <td class="spec-col"><strong>의료배상책임</strong>(시술·오진 분쟁) · 고가 의료기기(MRI·CT·레이저·체어·초음파) <strong>파손·전기위험</strong> · 대기실 시설배상 · <strong>휴업손해</strong></td>
+              <td class="note-col"><span class="hl-red">시술·오진은 일반 영업배상 면책!</span> 건물 규모별 특수건물 해당 여부 및 진료장비 실제 가액 평가 필수</td>
+            </tr>
+            <tr>
+              <td class="biz-col">② 학원 · 독서실<span class="biz-sub">스터디카페</span></td>
+              <td class="mand-col"><strong>학원배상책임보험</strong>(교육청 등록 시설, 시·도 조례 기준) · 해당 시 <strong>다중이용업소 화재배상</strong></td>
+              <td class="spec-col">학원생 상해·치료비 특약 · 통학차량 배상(운행 시) · 시설소유관리자 배상 · 인테리어/PC·키오스크 화재·전기위험</td>
+              <td class="note-col">미가입 시 <span class="hl-red">최대 300만 원 과태료</span>·시정명령. 시·도 조례별 최소 가입한도 상이(가입증명 제출)</td>
+            </tr>
+            <tr>
+              <td class="biz-col">③ 키즈카페<span class="biz-sub">어린이집</span></td>
+              <td class="mand-col"><strong>어린이놀이시설 배상책임</strong>(인도 후 30일 내) · <strong>다중이용업소 화재배상</strong> · 어린이집 안전공제 확인</td>
+              <td class="spec-col">놀이시설 상해·대물(사망 8,000만·부상 1,500만·대물 200만) · 시설배상 · 식중독·급식 배상 · 내부 놀이기구 화재·파손</td>
+              <td class="note-col">놀이시설 미가입 과태료 <span class="hl-red">1차 250만 / 2차 350만 / 3차 500만</span>. 다중이용업소 소방완비증명 확인</td>
+            </tr>
+            <tr>
+              <td class="biz-col">④ 주유소 · LPG<span class="biz-sub">가스사용 업장</span></td>
+              <td class="mand-col"><strong>가스사고배상책임</strong>(고압·LPG·도시가스법) · <strong>재난배상책임</strong>(주유소 등 대상 확인) · 위험물 관리</td>
+              <td class="spec-col"><strong>구내폭발·파열 특약</strong> · <strong>오염정화비용</strong>(누유·토양/수질) · 주유기/충전기 파손·전기위험 · 제3자 화재배상</td>
+              <td class="note-col">2025 개정 반영: 대인 1.5억/대물 3억. 미가입 시 법령에 따라 <span class="hl-red">최대 300만~3,000만 원 이하</span> 벌칙·과태료</td>
+            </tr>
+            <tr>
+              <td class="biz-col">⑤ 화학 · 도장<span class="biz-sub">배출시설</span></td>
+              <td class="mand-col"><strong>환경책임보험</strong>(대기·수질 배출 및 유해화학 취급시설) · 해당 시 재난·특수건물·가스배상</td>
+              <td class="spec-col">환경오염피해 배상(<strong>가군 300억 · 나군 100~150억 · 다군 50~75억</strong>) · 구내폭발·파열 · 잔존물·오염정화비용 · 기업휴지</td>
+              <td class="note-col">자료제출·고지 위반 시 과태료 <span class="hl-red">1차 500만 / 2차 700만 / 3차↑ 1,000만</span>. 취급물질·배출량 정확 고지</td>
+            </tr>
+            <tr>
+              <td class="biz-col">⑥ 체육시설<span class="biz-sub">사우나 · 목욕장</span></td>
+              <td class="mand-col"><strong>체육시설업 배상책임</strong>(등록·신고 대상 확인) · 해당 시 <strong>다중이용업소</strong>·특수건물·가스배상</td>
+              <td class="spec-col">회원 안전사고 시설배상 · <strong>물품보관·수탁물 배상</strong>(락커 도난·분실) · 고액 운동·스크린기기 파손/전기위험 · <strong>누수·방수</strong></td>
+              <td class="note-col">락커 도난·분실은 일반 시설배상에서 제외되기 쉬움. 보일러·히터·샤워실 급배수 누출 특약 점검</td>
+            </tr>
+            <tr>
+              <td class="biz-col">⑦ 반려동물호텔<span class="biz-sub">미용 · 유치원</span></td>
+              <td class="mand-col">동물위탁관리·미용업 등록 확인 · <strong>맹견</strong> 해당 시 별도 법정의무 · 해당 시 다중이용·가스배상</td>
+              <td class="spec-col"><strong>수탁 반려동물(타인 소유) 배상</strong>(사고·탈출·질병 분쟁) · <strong>물림(교상) 배상</strong> · 건조기 등 전기위험 · 소음/화재</td>
+              <td class="note-col">타인 소유 반려동물 손해는 일반 영업배상 <strong>수탁물 면책</strong> 주의! 위탁계약서·보상한도 사전 조율</td>
+            </tr>
+            <tr>
+              <td class="biz-col">⑧ 태양광 · 스마트팜<span class="biz-sub">축사 포함</span></td>
+              <td class="mand-col">정책보험 연계 가능(<strong>풍수해·지진재해보험 / 가축·농작물 재해보험</strong>) · 전기안전법 점검 의무</td>
+              <td class="spec-col"><strong>태양광:</strong> 재산종합(풍수해·화재·태풍) + <strong>발전중단 손실(기업휴지)</strong> + 전기위험/도난<br><strong>스마트팜·축사:</strong> 설비·환기팬·전기위험</td>
+              <td class="note-col">정부·지자체 보험료 지원 요건 및 민간보험과 <strong>중복·자기부담금</strong> 확인. 인버터·적설 피해 면책 유의</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Visual Comparison: Standard vs Special Business Underwriting -->
+        <div class="sec-title"><span class="sec-num">02</span>왜 일반 업종과 다르게 심사(U/W)하는가?<span class="sec-right">인수 프로세스 차이</span></div>
+        <div class="chart-box" style="padding:9px 11px 7px;">
+          <div class="chart-title">
+            <span>일반 소매점·사무실 vs 특수 사업장 언더라이팅(U/W) 비교</span>
+            <span class="pill-tag amber">사전 심사 필수</span>
+          </div>
+          <svg viewBox="0 0 700 144" role="img" aria-label="일반 사업장과 특수 사업장 인수 프로세스 비교 도표">
+            <rect x="0" y="0" width="700" height="144" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <!-- Row 1: General Business -->
+            <rect x="16" y="16" width="112" height="44" rx="7" fill="#64748b"/>
+            <text x="72" y="35" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10" font-weight="800" fill="#ffffff">일반 사업장</text>
+            <text x="72" y="49" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#e2e8f0">(사무실 · 일반 소매)</text>
+
+            <rect x="148" y="18" width="118" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="207" y="35" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#334155">표준 업종요율</text>
+            <text x="207" y="49" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">급수·면적 중심 산출</text>
+
+            <line x1="266" y1="38" x2="284" y2="38" stroke="#94a3b8" stroke-width="2"/>
+            <polygon points="288,38 281,34 281,42" fill="#94a3b8"/>
+
+            <rect x="290" y="18" width="122" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="351" y="35" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#334155">간편 서면 확인</text>
+            <text x="351" y="49" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">사진·사업자등록증 위주</text>
+
+            <line x1="412" y1="38" x2="430" y2="38" stroke="#94a3b8" stroke-width="2"/>
+            <polygon points="434,38 427,34 427,42" fill="#94a3b8"/>
+
+            <rect x="436" y="18" width="118" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="495" y="35" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#334155">기본 화재·시설배상</text>
+            <text x="495" y="49" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">정형 패키지 구성</text>
+
+            <line x1="554" y1="38" x2="572" y2="38" stroke="#94a3b8" stroke-width="2"/>
+            <polygon points="576,38 569,34 569,42" fill="#94a3b8"/>
+
+            <rect x="578" y="18" width="106" height="40" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="631" y="35" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#475569">당일~단기 승인</text>
+            <text x="631" y="49" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">비교적 빠른 인수</text>
+
+            <!-- Divider -->
+            <line x1="16" y1="71" x2="684" y2="71" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+
+            <!-- Row 2: Special Business -->
+            <rect x="16" y="84" width="112" height="44" rx="7" fill="#3730a3"/>
+            <text x="72" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10" font-weight="800" fill="#fde68a">특수 사업장</text>
+            <text x="72" y="117" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#e0e7ff">(8대 고위험·전문업종)</text>
+
+            <rect x="148" y="86" width="118" height="40" rx="6" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="207" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#1e1b4b">개별·구득 요율</text>
+            <text x="207" y="117" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#4338ca">위험물·배출량·사고이력</text>
+
+            <line x1="266" y1="106" x2="284" y2="106" stroke="#3730a3" stroke-width="2"/>
+            <polygon points="288,106 281,102 281,110" fill="#3730a3"/>
+
+            <rect x="290" y="86" width="122" height="40" rx="6" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="351" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#1e1b4b">현장실사 · 서류검증</text>
+            <text x="351" y="117" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#4338ca">소방필증·인허가·전기점검</text>
+
+            <line x1="412" y1="106" x2="430" y2="106" stroke="#3730a3" stroke-width="2"/>
+            <polygon points="434,106 427,102 427,110" fill="#3730a3"/>
+
+            <rect x="436" y="86" width="118" height="40" rx="6" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+            <text x="495" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#991b1b">맞춤 특약·의무 결합</text>
+            <text x="495" y="117" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#b91c1c">폭발·오염·수탁·휴업 설계</text>
+
+            <line x1="554" y1="106" x2="572" y2="106" stroke="#3730a3" stroke-width="2"/>
+            <polygon points="576,106 569,102 569,110" fill="#3730a3"/>
+
+            <rect x="578" y="86" width="106" height="40" rx="6" fill="#3730a3"/>
+            <text x="631" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#ffffff">U/W 승인 · 조건부</text>
+            <text x="631" y="117" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#fde68a">면책·공제액 조정 가능</text>
+          </svg>
+        </div>
+
+        <!-- Bottom Required Guide Bar -->
+        <div class="card-danger" style="padding:10px 13px;">
+          <div class="card-title" style="font-size:9pt;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            특수 사업장 가입 전 필수 안내 — 일반 업종과 전혀 다른 요율·실사·서류 기준
+          </div>
+          <p style="font-size:8pt; line-height:1.45;">
+            특수 사업장은 화재 확산 속도·폭발 위험·인명 밀집도·환경 피해 규모가 커서 <strong>일반 업종과 다른 보험요율(개별·구득요율 등), 현장실사, 소방완비증명서(소방필증), 관할 인허가 서류, 안전점검 결과서</strong> 제출이 필수입니다. 업종·용도·저장량을 축소 고지하거나 실제와 다르게 가입하면 <strong>계약 해지 또는 보험금 지급 거절·감액</strong> 사유가 될 수 있으므로 반드시 실물 기준으로 정확히 설계해야 합니다.
+          </p>
+        </div>
+
+        <div class="mini-spec-grid">
+          <div class="mini-spec">
+            <strong>복합 업종(예: 1층 주유소 + 세차장 + 편의점)</strong>
+            <span>동일 건물·대지에 여러 업종이 섞여 있으면 <strong>가장 높은 위험 요율</strong>이 적용되거나 구획별 분리 심사가 필요합니다.</span>
+          </div>
+          <div class="mini-spec is-red">
+            <strong>임차인(세입자)의 배상·시설 주의</strong>
+            <span>건물주가 화재보험에 가입했더라도 <strong>임차인 과실 화재 시 구상권 청구</strong> 대상이 될 수 있어 임차자 배상·내부 시설 담보를 별도 확인하세요.</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 특수 사업장별 화재·배상·의무보험 총람</span>
+        <span class="pnum">2 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 3: MEDICAL & ACADEMY/KIDS ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 02 · MEDICAL, EDUCATION &amp; KIDS FACILITIES</div>
+          <h1 class="page-title">병·의원·치과·한의원 &amp; 학원·키즈카페·어린이집</h1>
+          <p class="page-subtitle">의료배상 vs 영업배상 면책 경계 · 고가 의료기기 위험 · 학원/어린이놀이시설 법정 의무기준</p>
+        </div>
+        <div class="badge-pill">
+          <strong>대인·전문배상</strong>
+          <span>인명밀집 업종</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- ① 병·의원·치과·한의원 -->
+        <div class="sec-title"><span class="sec-num">01</span>병·의원 · 치과 · 한의원 핵심 담보 구조<span class="sec-right">전문배상 · 고가장비</span></div>
+
+        <!-- SVG: Medical Liability vs General CGL Boundary -->
+        <div class="chart-box" style="padding:8px 11px 7px;">
+          <div class="chart-title">
+            <span>의료사고 분쟁은 ‘일반 영업배상 면책’ — 보장 경계를 정확히 분리해야 합니다</span>
+            <span class="pill-tag red">중요 면책 구분</span>
+          </div>
+          <svg viewBox="0 0 700 132" role="img" aria-label="의료배상책임과 일반 영업배상 보장 경계 비교 도표">
+            <rect x="0" y="0" width="700" height="132" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <!-- Left Box: Medical Malpractice -->
+            <rect x="18" y="14" width="308" height="104" rx="9" fill="#fef2f2" stroke="#f87171" stroke-width="1.8"/>
+            <rect x="18" y="14" width="308" height="27" rx="8" fill="#dc2626"/>
+            <rect x="18" y="30" width="308" height="11" fill="#dc2626"/>
+            <text x="172" y="32" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#ffffff">의료배상책임보험 (별도 가입 필수)</text>
+            <text x="34" y="59" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#991b1b">• 시술 · 수술 · 주사 · 발치 부작용 및 의료과실</text>
+            <text x="34" y="76" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#991b1b">• 오진 · 처방 오류 · 설명의무 위반 분쟁</text>
+            <text x="34" y="93" font-family="Pretendard, sans-serif" font-size="9" fill="#475569">• 한의원 침·뜸·부항·한약 관련 의료분쟁</text>
+            <text x="34" y="108" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#b91c1c">※ 일반 영업배상(시설배상)에서 원칙적으로 면책!</text>
+
+            <!-- Right Box: General CGL / Facility Liability -->
+            <rect x="374" y="14" width="308" height="104" rx="9" fill="#eef2ff" stroke="#818cf8" stroke-width="1.8"/>
+            <rect x="374" y="14" width="308" height="27" rx="8" fill="#3730a3"/>
+            <rect x="374" y="30" width="308" height="11" fill="#3730a3"/>
+            <text x="528" y="32" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#ffffff">일반 시설소유관리자 배상책임 (화재 특약)</text>
+            <text x="390" y="59" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e1b4b">• 환자 대기실 · 복도 물기 미끄러짐·낙상 사고</text>
+            <text x="390" y="76" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e1b4b">• 간판 · 문 · 실내 시설물 탈락·파손 사고</text>
+            <text x="390" y="93" font-family="Pretendard, sans-serif" font-size="9" fill="#475569">• 제3자 신체·재물 피해(비의료적 시설 관리 과실)</text>
+            <text x="390" y="108" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#3730a3">※ 의료행위로 발생한 분쟁은 보상 제외</text>
+
+            <!-- Center VS badge drawn LAST so zero clipping -->
+            <circle cx="350" cy="66" r="19" fill="#1e1b4b" stroke="#ffffff" stroke-width="3"/>
+            <text x="350" y="70" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="900" fill="#fde68a">VS</text>
+          </svg>
+        </div>
+
+        <div class="grid-4">
+          <div class="card-accent" style="padding:8px 9px;">
+            <div class="card-title" style="font-size:8.1pt; margin-bottom:2px;">의료배상책임</div>
+            <p style="font-size:7.35pt; line-height:1.35;">시술·오진·처방 분쟁 방어. 병원 규모·진료과목(성형·피부·치과·한의 등)별 사고당/연간 한도와 소송비용 포함 여부 확인.</p>
+          </div>
+          <div class="card-accent2" style="padding:8px 9px;">
+            <div class="card-title" style="font-size:8.1pt; margin-bottom:2px;">고가 의료기기</div>
+            <p style="font-size:7.35pt; line-height:1.35;"><strong>MRI·CT·레이저·치과체어·초음파</strong>는 수억 원대 자산. 화재 외 <strong>파손·전기위험(단락·과전압)</strong>·기계손해 특약 점검.</p>
+          </div>
+          <div class="card-soft" style="padding:8px 9px;">
+            <div class="card-title" style="font-size:8.1pt; margin-bottom:2px;">특수건물 해당 여부</div>
+            <p style="font-size:7.35pt; line-height:1.35;">병원 등 <strong>연면적 3,000㎡ 이상</strong>은 화재보험법상 특수건물 해당 가능. 신체손해배상·정기점검 의무 여부 확인.</p>
+          </div>
+          <div class="card-soft" style="padding:8px 9px;">
+            <div class="card-title" style="font-size:8.1pt; margin-bottom:2px;">대기실 · 휴업손해</div>
+            <p style="font-size:7.35pt; line-height:1.35;">환자 대기실 시설배상 + 화재·기기사고로 진료 중단 시 임대료·인건비 등 고정비를 방어하는 <strong>휴업손해</strong> 검토.</p>
+          </div>
+        </div>
+
+        <!-- ② 학원·독서실·스터디카페 & 키즈카페·어린이집 -->
+        <div class="sec-title"><span class="sec-num">02</span>학원·독서실·스터디카페 &amp; 키즈카페·어린이집 법정의무 기준<span class="sec-right">시·도 조례 &amp; 행안부 법령</span></div>
+
+        <div class="grid-2" style="align-items:stretch;">
+          <!-- Academy Card -->
+          <div class="edu-box">
+            <div class="edu-hd">
+              <h3>학원배상책임보험</h3>
+              <span class="pill-tag solid">교육청 등록 시설</span>
+            </div>
+            <div class="edu-stat-grid">
+              <div class="edu-stat">
+                <div class="l">대인 (1인당)</div>
+                <div class="v">1억~1.5억</div>
+              </div>
+              <div class="edu-stat">
+                <div class="l">대인 (사고당)</div>
+                <div class="v">5억~10억</div>
+              </div>
+              <div class="edu-stat">
+                <div class="l">치료비 기준</div>
+                <div class="v">3,000만 원↑</div>
+              </div>
+            </div>
+            <ul>
+              <li><strong>기준 근거:</strong> 시·도 교육청 조례 기준 통상 적용 수치이며, 지역별 최소 가입금액이 다르므로 <strong>관할 교육청 등록·조례 확인</strong> 필수.</li>
+              <li><strong>미가입 제재:</strong> <span class="hl-red">최대 300만 원 과태료</span> 및 시정명령·행정처분 대상이 될 수 있음(정기 갱신 증빙 제출).</li>
+              <li><strong>독서실·스터디카페:</strong> 학원 등록 여부와 별도로 영업장 면적·층수에 따라 <strong>다중이용업소 화재배상책임</strong> 대상 확인.</li>
+              <li><strong>추가 체크:</strong> 통학차량 운영 시 유상/자가용 자동차보험·어린이보호차량 요건, 컴퓨터·키오스크 전기위험 특약.</li>
+            </ul>
+          </div>
+
+          <!-- Kids Cafe / Daycare Card -->
+          <div class="edu-box is-red">
+            <div class="edu-hd">
+              <h3>어린이놀이시설 배상책임보험</h3>
+              <span class="pill-tag red">인도 후 30일 내 의무</span>
+            </div>
+            <div class="edu-stat-grid">
+              <div class="edu-stat">
+                <div class="l">사망·후유장해</div>
+                <div class="v">8,000만 원</div>
+              </div>
+              <div class="edu-stat">
+                <div class="l">부상 (1인당)</div>
+                <div class="v">1,500만 원</div>
+              </div>
+              <div class="edu-stat">
+                <div class="l">대물 (사고당)</div>
+                <div class="v">200만 원</div>
+              </div>
+            </div>
+            <ul>
+              <li><strong>가입 대상:</strong> 아파트 놀이터·어린이집·<strong>키즈카페</strong> 등 법정 어린이놀이시설 설치·관리주체(<strong>인도 후 30일 이내</strong> 의무 가입).</li>
+              <li><strong>과태료 기준:</strong> 미가입 시 <span class="hl-red">1차 250만 / 2차 350만 / 3차 500만 원</span> 단계별 과태료 부과.</li>
+              <li><strong>다중이용업소 화재배상:</strong> 키즈카페 등 다중이용업소는 <strong>화재배상책임보험</strong> 의무 대상 여부와 소방완비증명을 함께 점검.</li>
+              <li><strong>어린이집 추가 확인:</strong> 어린이집 안전공제회 가입 내역과 민간 화재·시설배상 간 중복/공백 여부 비교.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- SVG: Penalty Escalation Mini-Chart for Kids Playground & Academy -->
+        <div class="chart-box" style="padding:8px 11px 6px;">
+          <div class="chart-title">
+            <span>어린이놀이시설 배상책임보험 미가입 과태료 단계 (학원배상과 비교)</span>
+            <span class="pill-tag amber">미가입·갱신 누락 주의</span>
+          </div>
+          <svg viewBox="0 0 700 108" role="img" aria-label="어린이놀이시설 배상책임 미가입 과태료 단계별 막대 차트">
+            <rect x="0" y="0" width="700" height="108" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <!-- Baseline / labels -->
+            <text x="20" y="29" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e293b">놀이시설 1차 위반</text>
+            <rect x="150" y="16" width="230" height="19" rx="4" fill="#f59e0b"/>
+            <text x="388" y="29" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#b45309">250만 원</text>
+
+            <text x="20" y="54" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e293b">놀이시설 2차 위반</text>
+            <rect x="150" y="41" width="322" height="19" rx="4" fill="#ea580c"/>
+            <text x="480" y="54" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#c2410c">350만 원</text>
+
+            <text x="20" y="79" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#991b1b">놀이시설 3차 위반</text>
+            <rect x="150" y="66" width="460" height="19" rx="4" fill="#dc2626"/>
+            <text x="618" y="79" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#991b1b">500만 원</text>
+
+            <!-- Scale note -->
+            <line x1="150" y1="90" x2="610" y2="90" stroke="#cbd5e1" stroke-width="1"/>
+            <text x="150" y="101" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b">0원</text>
+            <text x="380" y="101" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b">250만 원</text>
+            <text x="610" y="101" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b">500만 원 (학원배상 미가입: 최대 300만 원·시정명령)</text>
+          </svg>
+        </div>
+
+        <div class="planner-tip" style="padding:7px 10.5px;">
+          <strong class="tip-hd">실무 팁 — 키즈카페·병원은 ‘법정 최소한도’가 충분한지 반드시 재검토하세요</strong>
+          법정 의무 한도(예: 어린이놀이시설 사망 8,000만·부상 1,500만)는 <strong>최소 기준</strong>입니다. 실제 대형 안전사고나 의료분쟁에서는 법정 한도를 넘는 배상액이 발생할 수 있으므로, <strong>상향 특약(초과 배상)</strong>과 <strong>구내 치료비·식중독 특약</strong> 결합 여부를 상담 시 함께 점검하는 것이 안전합니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 특수 사업장별 화재·배상·의무보험 총람</span>
+        <span class="pnum">3 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 4: GAS & ENVIRONMENTAL LIABILITY ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 03 · HIGH-RISK ENERGY, GAS &amp; CHEMICAL</div>
+          <h1 class="page-title">고위험 에너지·화학: 가스사고배상 &amp; 환경책임보험</h1>
+          <p class="page-subtitle">2025 법령 개정 가스사고배상 한도 · 환경책임 가/나/다군 보상한도 · 주유소/도장/위험물 특약 체크</p>
+        </div>
+        <div class="badge-pill">
+          <strong>고위험 의무</strong>
+          <span>최대 300억 한도</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- ① 가스사고배상책임보험 -->
+        <div class="sec-title"><span class="sec-num">01</span>가스사고배상책임보험 (고압가스 / LPG / 도시가스법)<span class="sec-right">2025 법령 개정 반영</span></div>
+
+        <div class="gas-stat-row">
+          <div class="gas-stat">
+            <div class="lbl">대인 사망 · 후유장해</div>
+            <div class="val">1억 5,000만</div>
+            <div class="sub">1인당 기준 (최소 2,000만)</div>
+          </div>
+          <div class="gas-stat">
+            <div class="lbl">대인 부상</div>
+            <div class="val">최대 3,000만</div>
+            <div class="sub">1인당 · 상해급수별 한도</div>
+          </div>
+          <div class="gas-stat is-indigo">
+            <div class="lbl">대물 배상</div>
+            <div class="val">3억 원 이상</div>
+            <div class="sub">사고당 법정 최저한도</div>
+          </div>
+          <div class="gas-stat">
+            <div class="lbl">미가입 과태료 / 벌칙</div>
+            <div class="val" style="font-size:9.8pt;">300만~3,000만</div>
+            <div class="sub">관련 법령별 최대 이하 기준</div>
+          </div>
+        </div>
+
+        <div class="card-soft" style="padding:7px 10.5px;">
+          <p style="font-size:7.6pt; line-height:1.4;">
+            <strong>가입대상 및 갱신 유의:</strong> 고압가스 제조·저장·판매시설, LPG 충전·판매·특정사용시설(대형 음식점·숙박·급식소 등), 도시가스 사용시설 중 법령이 정한 의무가입 대상은 <strong>인허가·가스사용 전 가입 및 공백 없는 갱신</strong>이 필수입니다. 기존 계약이 개정 전 구(舊) 한도로 유지되고 있다면 갱신 시점에 <strong>대인 1.5억(사망·후유)/부상 최대 3,000만·대물 사고당 3억 원 이상</strong>으로 상향 반영 여부를 확인하세요.
+          </p>
+        </div>
+
+        <!-- ② 환경책임보험 -->
+        <div class="sec-title"><span class="sec-num">02</span>환경책임보험 (환경오염피해 구제법)<span class="sec-right">대기·수질 배출 · 유해화학</span></div>
+
+        <!-- ★ 핵심 SVG: 환경책임보험 등급별 보상한도 바차트 -->
+        <div class="chart-box" style="padding:10px 12px 8px;">
+          <div class="chart-title">
+            <span>환경책임보험 시설 등급별(가·나·다군) 보상한도 비교 (단위: 억 원)</span>
+            <span class="pill-tag solid">핵심 법정 한도</span>
+          </div>
+          <svg viewBox="0 0 700 228" role="img" aria-label="환경책임보험 가군 나군 다군 시설 등급 및 기업 규모별 보상한도 막대 차트">
+            <!-- Chart area background -->
+            <rect x="0" y="0" width="700" height="228" rx="9" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+
+            <!-- Y-axis gridlines: plot left=138, right=654 (width=516, scale: 300억 = 468px -> 1.56px/억) -->
+            <line x1="138" y1="30" x2="138" y2="188" stroke="#64748b" stroke-width="1.3"/>
+            <line x1="216" y1="30" x2="216" y2="188" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="294" y1="30" x2="294" y2="188" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="372" y1="30" x2="372" y2="188" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="450" y1="30" x2="450" y2="188" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="528" y1="30" x2="528" y2="188" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="606" y1="30" x2="606" y2="188" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+
+            <!-- X-axis baseline & ticks -->
+            <line x1="138" y1="188" x2="654" y2="188" stroke="#64748b" stroke-width="1.3"/>
+            <text x="138" y="203" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="600" fill="#64748b">0</text>
+            <text x="216" y="203" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="600" fill="#64748b">50억</text>
+            <text x="294" y="203" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="600" fill="#64748b">100억</text>
+            <text x="372" y="203" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="600" fill="#64748b">150억</text>
+            <text x="450" y="203" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="600" fill="#64748b">200억</text>
+            <text x="528" y="203" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="600" fill="#64748b">250억</text>
+            <text x="606" y="203" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="600" fill="#64748b">300억 원</text>
+
+            <!-- Legend top-right -->
+            <rect x="444" y="9" width="11" height="11" rx="2" fill="#dc2626"/>
+            <text x="459" y="18.5" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="700" fill="#334155">가군</text>
+            <rect x="494" y="9" width="11" height="11" rx="2" fill="#3730a3"/>
+            <text x="509" y="18.5" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="700" fill="#334155">소기업 외</text>
+            <rect x="562" y="9" width="11" height="11" rx="2" fill="#6366f1"/>
+            <text x="577" y="18.5" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="700" fill="#334155">소기업</text>
+
+            <!-- 가군 시설: 300억 (width=468) -->
+            <text x="128" y="55" text-anchor="end" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#991b1b">가군 시설</text>
+            <text x="128" y="67" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.3" fill="#64748b">(대규모·고위험)</text>
+            <rect x="138" y="42" width="468" height="26" rx="5" fill="#dc2626"/>
+            <text x="614" y="59" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="900" fill="#991b1b">300억 원</text>
+
+            <!-- 나군 시설: 소기업 외 150억 (234), 소기업 100억 (156) -->
+            <text x="128" y="106" text-anchor="end" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#1e1b4b">나군 시설</text>
+            <text x="128" y="118" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.3" fill="#64748b">(중규모 배출)</text>
+            <rect x="138" y="84" width="234" height="19" rx="4" fill="#3730a3"/>
+            <text x="380" y="97.5" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#1e1b4b">소기업 외 150억 원</text>
+            <rect x="138" y="107" width="156" height="19" rx="4" fill="#6366f1"/>
+            <text x="302" y="120.5" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#4338ca">소기업 100억 원</text>
+
+            <!-- 다군 시설: 소기업 외 75억 (117), 소기업 50억 (78) -->
+            <text x="128" y="159" text-anchor="end" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#1e1b4b">다군 시설</text>
+            <text x="128" y="171" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.3" fill="#64748b">(일반 배출·취급)</text>
+            <rect x="138" y="137" width="117" height="19" rx="4" fill="#3730a3"/>
+            <text x="263" y="150.5" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#1e1b4b">소기업 외 75억 원</text>
+            <rect x="138" y="160" width="78" height="19" rx="4" fill="#6366f1"/>
+            <text x="224" y="173.5" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#4338ca">소기업 50억 원</text>
+
+            <!-- Footnote inside chart -->
+            <text x="350" y="219" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b">※ 「환경오염피해 배상책임 및 구제에 관한 법률」 기준 시설군(가·나·다군) 및 「중소기업기본법」상 소기업 여부 확인</text>
+          </svg>
+        </div>
+
+        <!-- Penalty Escalation Strip for Environmental Insurance -->
+        <div class="pen-strip">
+          <div class="pen-label">
+            <span style="color:#fde68a; font-size:6.8pt;">환경책임보험</span>
+            자료 제출 · 고지 의무<br>위반 과태료
+          </div>
+          <div class="pen-step">
+            <div class="st">1차 위반</div>
+            <div class="amt">500만 원</div>
+          </div>
+          <div class="pen-step lvl2">
+            <div class="st">2차 위반</div>
+            <div class="amt">700만 원</div>
+          </div>
+          <div class="pen-step lvl3">
+            <div class="st">3차 이상 위반</div>
+            <div class="amt">1,000만 원</div>
+          </div>
+        </div>
+
+        <!-- ③ 주유소 · 도장 · 위험물 체크 -->
+        <div class="sec-title"><span class="sec-num">03</span>주유소 · 도장 · 위험물 사업장 추가 필수 특약 3종<span class="sec-right">누락 시 대형 손실</span></div>
+        <div class="grid-3">
+          <div class="card-accent2" style="padding:8.5px 9.5px;">
+            <div class="card-title" style="font-size:8.4pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/></svg>
+              재난배상책임보험
+            </div>
+            <p style="font-size:7.45pt; line-height:1.38;">주유소·대형숙박·지하상가·물류창고 등 법령상 의무 대상 시설은 화재·폭발·붕괴 사고에 대비한 <strong>재난배상책임보험</strong> 가입 여부를 반드시 점검하세요.</p>
+          </div>
+          <div class="card-danger" style="padding:8.5px 9.5px;">
+            <div class="card-title" style="font-size:8.4pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              구내폭발 · 파열 특약
+            </div>
+            <p style="font-size:7.45pt; line-height:1.38;">일반 화재보험 기본 담보는 <strong>화재가 아닌 단순 폭발·파열</strong>(도장부스·압력용기·유증기)을 제외할 수 있어 구내폭발·파열 특약 부보 여부가 핵심입니다.</p>
+          </div>
+          <div class="card-accent" style="padding:8.5px 9.5px;">
+            <div class="card-title" style="font-size:8.4pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              오염정화비용 · 잔존물
+            </div>
+            <p style="font-size:7.45pt; line-height:1.38;">유류 누출·페인트/화학물질 유출 시 <strong>토양·수질 정화비용</strong>과 폐기물 처리비는 일반 재물보상 한도를 초과할 수 있어 별도 담보·한도 체크가 필수입니다.</p>
+          </div>
+        </div>
+
+        <div class="callout-box" style="padding:7px 10.5px; font-size:7.5pt;">
+          <strong>실무 점검 포인트:</strong> 환경책임보험은 동일 사업장 내 복수 배출시설(대기·수질·폐기물·유해화학물질)을 보유한 경우 <strong>가장 높은 군(가→나→다)</strong> 및 시설 수·취급량을 기준으로 심사됩니다. 사업장 증설·공정 변경 시 반드시 보험사에 즉시 통지하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 특수 사업장별 화재·배상·의무보험 총람</span>
+        <span class="pnum">4 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 5: FITNESS, PET, SOLAR, FARM ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 04 · SPORTS, PET &amp; RENEWABLE / AGRI SITES</div>
+          <h1 class="page-title">체육·사우나·반려동물 &amp; 태양광·스마트팜·축사</h1>
+          <p class="page-subtitle">수탁물·교상·누수 등 놓치기 쉬운 배상 공백과 신재생·농축산 정책보험 연계 가이드</p>
+        </div>
+        <div class="badge-pill">
+          <strong>신업종·재해</strong>
+          <span>공백 보완 집중</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- ① 체육시설 · 사우나 · 목욕장 -->
+        <div class="sec-title"><span class="sec-num">01</span>체육시설(헬스·필라테스·스크린골프) · 사우나 · 목욕장<span class="sec-right">수탁물 · 누수 핵심</span></div>
+        <div class="sector-card indigo-top">
+          <div class="grid-4" style="gap:6px;">
+            <div class="card-soft" style="padding:7px 8px;">
+              <strong style="display:block; font-size:7.9pt; color:var(--accent-dark); margin-bottom:2px;">회원 안전사고 시설배상</strong>
+              <span style="font-size:7.2pt; color:var(--body); line-height:1.33;">기구 전도·바닥 미끄럼·시설 하자로 인한 회원 부상. 체육시설업 배상책임 법정 의무 대상 여부 확인.</span>
+            </div>
+            <div class="card-danger" style="padding:7px 8px;">
+              <strong style="display:block; font-size:7.9pt; color:#991b1b; margin-bottom:2px;">물품보관 · 수탁물 배상</strong>
+              <span style="font-size:7.2pt; color:var(--body); line-height:1.33;"><strong>락커 도난·신발장 분실·보관물 파손</strong>은 일반 시설배상 면책! 별도 물품보관·수탁물 특약 필수.</span>
+            </div>
+            <div class="card-soft" style="padding:7px 8px;">
+              <strong style="display:block; font-size:7.9pt; color:var(--accent-dark); margin-bottom:2px;">고액 기기 · 전기위험</strong>
+              <span style="font-size:7.2pt; color:var(--body); line-height:1.33;">스크린골프 프로젝터·센서, 필라테스 리포머, 사우나 보일러·히터의 <strong>파손·전기위험</strong> 부보.</span>
+            </div>
+            <div class="card-accent" style="padding:7px 8px;">
+              <strong style="display:block; font-size:7.9pt; color:var(--accent-dark); margin-bottom:2px;">누수 · 방수 · 배수손해</strong>
+              <span style="font-size:7.2pt; color:var(--body); line-height:1.33;">사우나·목욕장·샤워실은 아래층 침수 위험이 높아 <strong>급배수설비 누출손해</strong>·누수배상 필수 점검.</span>
+            </div>
+          </div>
+          <p class="micro-note" style="margin-top:5px;">※ 회원 개인 부주의나 지병 악화, 기구 사용법 미숙 등은 과실 비율에 따라 보상 여부가 달라지며, PT/강사 지도 과실 특약 포함 여부를 별도 확인하세요.</p>
+        </div>
+
+        <!-- ② 반려동물 호텔 · 미용 · 유치원 -->
+        <div class="sec-title"><span class="sec-num">02</span>반려동물 호텔 · 미용 · 유치원<span class="sec-right">타인 소유 수탁물 주의</span></div>
+        <div class="grid-3">
+          <div class="sector-card red-top" style="padding:8.5px 9.5px;">
+            <div class="card-title" style="font-size:8.35pt; color:#991b1b;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              수탁 반려동물 배상책임
+            </div>
+            <p style="font-size:7.35pt; line-height:1.38;">타인 소유 반려동물은 보험 약관상 <strong>재물(수탁물)</strong>로 취급되어 일반 영업배상에서 면책될 수 있습니다. 위탁 중 <strong>사고·탈출·질병·폐사 분쟁</strong>을 보장하는 전용 담보가 핵심입니다.</p>
+          </div>
+          <div class="sector-card amber-top" style="padding:8.5px 9.5px;">
+            <div class="card-title" style="font-size:8.35pt; color:#92400e;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              물림(교상) 배상
+            </div>
+            <p style="font-size:7.35pt; line-height:1.38;">유치원·호텔 내 <strong>반려동물 간 교상</strong>, 방문 보호자·직원 물림사고에 대비합니다. 법정 <strong>맹견</strong> 위탁·출입 시 별도 맹견배상책임 의무 여부를 반드시 확인하세요.</p>
+          </div>
+          <div class="sector-card indigo-top" style="padding:8.5px 9.5px;">
+            <div class="card-title" style="font-size:8.35pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              소음 · 화재 · 위생 분쟁
+            </div>
+            <p style="font-size:7.35pt; line-height:1.38;">미용 드라이룸·건조기·살균장비 과열로 인한 <strong>전기위험·화재</strong>와 인접 점포 연기·누수 피해, 소음·위생 관련 민원·배상 리스크를 사전 관리해야 합니다.</p>
+          </div>
+        </div>
+
+        <!-- ③ 태양광 발전소 · 스마트팜 · 축사 -->
+        <div class="sec-title"><span class="sec-num">03</span>태양광 발전소 · 스마트팜 · 축사 (신재생 · 농축산 특화)<span class="sec-right">민간 + 정책보험 연계</span></div>
+
+        <div class="grid-2" style="align-items:stretch;">
+          <!-- Solar -->
+          <div class="sector-card indigo-top" style="display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <strong style="font-size:9.3pt; color:var(--accent-dark);">태양광 발전소 (지붕형 · 토지형)</strong>
+              <span class="pill-tag solid">재산종합 + 기업휴지</span>
+            </div>
+            <ul style="padding-left:13px;">
+              <li style="font-size:7.45pt; line-height:1.38;"><strong>재산종합보험:</strong> 화재뿐 아니라 <strong>태풍·풍수해·폭설(적설)·낙뢰</strong> 등 자연재해로 인한 모듈·구조물 손해 폭넓게 방어.</li>
+              <li style="font-size:7.45pt; line-height:1.38;"><strong>발전 중단 손실(기업휴지 특약):</strong> 복구 기간 동안 전력(SMP·REC) 판매를 못 해 생기는 수익 손실 및 고정비 보완.</li>
+              <li style="font-size:7.45pt; line-height:1.38;"><strong>전기위험 · 도난:</strong> 인버터·접속반·변압기 전기적 사고, 외곽 발전소의 구리 케이블·모듈 도난 위험 점검.</li>
+              <li style="font-size:7.45pt; line-height:1.38;"><strong>지붕형 주의:</strong> 임차 지붕 설치 시 건물 화재 확산 배상 및 지붕 방수·하중 안전점검 내역 필수 확인.</li>
+            </ul>
+          </div>
+
+          <!-- Smart Farm / Livestock -->
+          <div class="sector-card green-top" style="display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <strong style="font-size:9.3pt; color:#065f46;">스마트팜 · 축사</strong>
+              <span class="pill-tag green">정책보험 지원 연계</span>
+            </div>
+            <ul style="padding-left:13px;">
+              <li style="font-size:7.45pt; line-height:1.38;"><strong>풍수해·지진재해보험:</strong> 정부·지자체가 보험료 일부를 지원하는 정책보험으로 시설물 자연재해 부담 완화.</li>
+              <li style="font-size:7.45pt; line-height:1.38;"><strong>가축 · 농작물 재해보험:</strong> 축사 화재·질병·폭염 폐사 및 농작물·온실 피해를 정책보험과 연계해 설계.</li>
+              <li style="font-size:7.45pt; line-height:1.38;"><strong>스마트팜 설비 리스크:</strong> 제어기·환기팬·냉난방·양액기 등 고가 ICT 설비의 <strong>전기위험·기계고장</strong> 공백 확인.</li>
+              <li style="font-size:7.45pt; line-height:1.38;"><strong>축사 정전·환기 주의:</strong> 정전·환기팬 중단 사고는 일반 화재 담보로 보상되지 않는 경우가 많아 특약·예비전원 병행 점검.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- SVG: Solar & Smart Farm Risk-Coverage Mapping Diagram -->
+        <div class="chart-box" style="padding:8.5px 11px 7px;">
+          <div class="chart-title">
+            <span>민간 종합보험 vs 정부·지자체 정책보험 연계 구조</span>
+            <span class="pill-tag green">비용 효율 최적화</span>
+          </div>
+          <svg viewBox="0 0 700 132" role="img" aria-label="태양광 스마트팜 축사 민간보험과 정책보험 연계 구조 도표">
+            <rect x="0" y="0" width="700" height="132" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <!-- Left Box: Solar -->
+            <rect x="16" y="14" width="210" height="104" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="1.4"/>
+            <text x="121" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#1e1b4b">태양광 발전소</text>
+            <rect x="30" y="44" width="182" height="20" rx="4" fill="#3730a3"/>
+            <text x="121" y="57.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#ffffff">재산종합 (풍수해·화재·태풍)</text>
+            <rect x="30" y="69" width="182" height="20" rx="4" fill="#4f46e5"/>
+            <text x="121" y="82.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#ffffff">발전중단 손실 (기업휴지)</text>
+            <rect x="30" y="94" width="182" height="16" rx="4" fill="#ffffff" stroke="#a5b4fc" stroke-width="1"/>
+            <text x="121" y="105" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#3730a3">전기위험(인버터) · 도난 특약</text>
+
+            <!-- Center connector -->
+            <rect x="244" y="40" width="212" height="52" rx="9" fill="#1e1b4b"/>
+            <text x="350" y="62" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#fde68a">중복 · 공백 사전 조정</text>
+            <text x="350" y="78" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#e0e7ff">자기부담금 · 보상비율 · 지원대상 확인</text>
+            <line x1="226" y1="66" x2="244" y2="66" stroke="#3730a3" stroke-width="2"/>
+            <line x1="456" y1="66" x2="474" y2="66" stroke="#059669" stroke-width="2"/>
+
+            <!-- Right Box: Smart Farm / Livestock -->
+            <rect x="474" y="14" width="210" height="104" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+            <text x="579" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#064e3b">스마트팜 · 축사</text>
+            <rect x="488" y="44" width="182" height="20" rx="4" fill="#059669"/>
+            <text x="579" y="57.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#ffffff">풍수해 · 지진재해보험</text>
+            <rect x="488" y="69" width="182" height="20" rx="4" fill="#047857"/>
+            <text x="579" y="82.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#ffffff">가축 · 농작물 재해보험</text>
+            <rect x="488" y="94" width="182" height="16" rx="4" fill="#ffffff" stroke="#6ee7b7" stroke-width="1"/>
+            <text x="579" y="105" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#065f46">정부·지자체 지원요건 + 설비 특약</text>
+          </svg>
+          <div class="chart-source">※ 정책보험 가입 자격 및 지자체별 보험료 지원 비율은 매년 공고 기준을 확인해야 합니다.</div>
+        </div>
+
+        <div class="planner-tip" style="padding:7px 10.5px;">
+          <strong class="tip-hd">가입자 체크 — ‘내 물건이 아닌 것’과 ‘멈춘 시간의 손실’을 확인하세요</strong>
+          헬스·사우나의 <strong>회원 보관물(락커)</strong>, 반려동물 호텔의 <strong>타인 소유 반려동물</strong>은 모두 일반 배상책임에서 빠지기 쉬운 ‘수탁물’ 영역입니다. 태양광·스마트팜·병원 역시 직접 복구비보다 <strong>발전·영업·진료 중단 손실</strong>이 더 클 수 있으므로, 재물·배상 외에 휴업·정책보험 연계 여부를 꼭 점검하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 특수 사업장별 화재·배상·의무보험 총람</span>
+        <span class="pnum">5 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 6: SELF-DIAGNOSIS & U/W CHECKLIST ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 05 · SELF-DIAGNOSIS &amp; UNDERWRITING CHECKLIST</div>
+          <h1 class="page-title">업종·면적·층수별 자가진단 &amp; 고위험 인수심사 체크리스트</h1>
+          <p class="page-subtitle">현장실사·U/W 필수 준비물 6종 도해 및 특수 사업장 상담 전 8대 점검표</p>
+        </div>
+        <div class="badge-pill">
+          <strong>실전 점검</strong>
+          <span>서류 6종 · 8대 체크</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- ① U/W 필수 준비물 6종 도해 -->
+        <div class="sec-title"><span class="sec-num">01</span>현장실사 · 언더라이팅(U/W) 필수 준비물 6종<span class="sec-right">정확한 요율·승인 핵심</span></div>
+        <div class="chart-box" style="padding:8px 10px 6px;">
+          <svg viewBox="0 0 700 206" role="img" aria-label="특수 사업장 현장실사 및 언더라이팅 필수 준비서류 6종 도해">
+            <!-- Background canvas -->
+            <rect x="0" y="0" width="700" height="206" rx="9" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+
+            <!-- Connector lines drawn BEFORE badges/hub (touch exact card edges) -->
+            <line x1="118" y1="72" x2="305" y2="88" stroke="#818cf8" stroke-width="2" stroke-dasharray="4,3"/>
+            <line x1="350" y1="72" x2="350" y2="88" stroke="#818cf8" stroke-width="2" stroke-dasharray="4,3"/>
+            <line x1="582" y1="72" x2="395" y2="88" stroke="#818cf8" stroke-width="2" stroke-dasharray="4,3"/>
+            <line x1="118" y1="134" x2="305" y2="118" stroke="#818cf8" stroke-width="2" stroke-dasharray="4,3"/>
+            <line x1="350" y1="134" x2="350" y2="118" stroke="#818cf8" stroke-width="2" stroke-dasharray="4,3"/>
+            <line x1="582" y1="134" x2="395" y2="118" stroke="#818cf8" stroke-width="2" stroke-dasharray="4,3"/>
+
+            <!-- Card 1 (Top-Left): 사업자등록증 -->
+            <rect x="16" y="14" width="204" height="58" rx="8" fill="#ffffff" stroke="#3730a3" stroke-width="1.6"/>
+            <rect x="16" y="14" width="38" height="58" rx="8" fill="#3730a3"/>
+            <text x="35" y="48" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#fde68a">01</text>
+            <text x="64" y="34" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#0f172a">사업자등록증</text>
+            <text x="64" y="49" font-family="Pretendard, sans-serif" font-size="8.1" fill="#475569">업태 · 종목 · 사업장 소재지</text>
+            <text x="64" y="61" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b">복합업종 여부 및 사업자 확인</text>
+
+            <!-- Card 2 (Top-Center): 건축물대장 -->
+            <rect x="248" y="14" width="204" height="58" rx="8" fill="#ffffff" stroke="#3730a3" stroke-width="1.6"/>
+            <rect x="248" y="14" width="38" height="58" rx="8" fill="#3730a3"/>
+            <text x="267" y="48" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#fde68a">02</text>
+            <text x="296" y="34" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#0f172a">건축물대장</text>
+            <text x="296" y="49" font-family="Pretendard, sans-serif" font-size="8.1" fill="#475569">연면적 · 층수 · 주구조 · 용도</text>
+            <text x="296" y="61" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b">3,000㎡↑ 특수건물 판별 기준</text>
+
+            <!-- Card 3 (Top-Right): 소방완비증명서 -->
+            <rect x="480" y="14" width="204" height="58" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+            <rect x="480" y="14" width="38" height="58" rx="8" fill="#dc2626"/>
+            <text x="499" y="48" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#fde68a">03</text>
+            <text x="528" y="34" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#991b1b">소방완비증명서</text>
+            <text x="528" y="49" font-family="Pretendard, sans-serif" font-size="8.1" fill="#475569">다중이용업소 안전시설 확인</text>
+            <text x="528" y="61" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b">스프링클러·감지기·피난구</text>
+
+            <!-- Card 4 (Bottom-Left): 인허가증 -->
+            <rect x="16" y="134" width="204" height="58" rx="8" fill="#ffffff" stroke="#3730a3" stroke-width="1.6"/>
+            <rect x="16" y="134" width="38" height="58" rx="8" fill="#1e1b4b"/>
+            <text x="35" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#fde68a">04</text>
+            <text x="64" y="154" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#0f172a">인허가 · 등록증</text>
+            <text x="64" y="169" font-family="Pretendard, sans-serif" font-size="8.1" fill="#475569">의료 · 학원 · 어린이집 · 체육</text>
+            <text x="64" y="181" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b">법정 의무보험 대상 확정용</text>
+
+            <!-- Card 5 (Bottom-Center): 위험물/가스/배출 내역 -->
+            <rect x="248" y="134" width="204" height="58" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+            <rect x="248" y="134" width="38" height="58" rx="8" fill="#991b1b"/>
+            <text x="267" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#fde68a">05</text>
+            <text x="296" y="154" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#991b1b">위험물·가스·배출 내역</text>
+            <text x="296" y="169" font-family="Pretendard, sans-serif" font-size="8.1" fill="#475569">저장량 · 취급물질 · 가/나/다군</text>
+            <text x="296" y="181" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b">환경책임·가스배상 한도 산정</text>
+
+            <!-- Card 6 (Bottom-Right): 전기안전점검 -->
+            <rect x="480" y="134" width="204" height="58" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+            <rect x="480" y="134" width="38" height="58" rx="8" fill="#059669"/>
+            <text x="499" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#fef08a">06</text>
+            <text x="528" y="154" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#064e3b">전기안전점검 결과서</text>
+            <text x="528" y="169" font-family="Pretendard, sans-serif" font-size="8.1" fill="#475569">분전반 · 노후배선 · 태양광</text>
+            <text x="528" y="181" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b">전기위험 특약·인수 승인 필수</text>
+
+            <!-- Center Hub pill drawn LAST -->
+            <rect x="272" y="88" width="156" height="30" rx="15" fill="#1e1b4b" stroke="#ffffff" stroke-width="3"/>
+            <text x="350" y="107" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#fde68a">U/W 현장실사 · 심사 제출</text>
+          </svg>
+        </div>
+
+        <!-- ② 자가진단 4단계 흐름 -->
+        <div class="sec-title"><span class="sec-num">02</span>업종 · 면적 · 층수별 4단계 간편 자가진단<span class="sec-right">설계 누락 방지</span></div>
+        <div class="flow-row">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <strong>업종 · 인허가</strong>
+            <span>병원·학원·키즈·가스·화학·<br>체육·펫·태양광 등록 확인</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">2</span>
+            <strong>면적 · 층수 · 구조</strong>
+            <span>연면적 <strong>3,000㎡↑</strong> 특수건물,<br>지하/다중이용업소 해당 체크</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <strong>위험물 · 배출 · 설비</strong>
+            <span>가스·유류·화학 취급량과<br>가/나/다군, 고가장비 가액 파악</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">4</span>
+            <strong>면책 · 수익중단</strong>
+            <span>의료·수탁·폭발·오염 분리 및<br>휴업/발전중단 특약 보완</span>
+          </div>
+        </div>
+
+        <!-- ③ 상담 전 8대 체크리스트 -->
+        <div class="sec-title"><span class="sec-num">03</span>특수 사업장 상담 전 8대 체크리스트<span class="sec-right">견적 비교 시 필수 점검</span></div>
+        <div class="chk-2col">
+          <div class="chk-card">
+            <span class="chk-sq">1</span>
+            <div>
+              <strong>법정 의무보험 미가입 · 갱신 공백 여부</strong>
+              <span>학원·놀이시설(30일 내)·가스·환경·재난·다중이용업소 가입기한 및 만기일 확인</span>
+            </div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq">2</span>
+            <div>
+              <strong>시·도 조례 및 개정 법령 최소한도 일치</strong>
+              <span>가스(대인 1.5억/대물 3억), 학원(조례 기준), 환경(가·나·다군) 충족 여부 재점검</span>
+            </div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq">3</span>
+            <div>
+              <strong>일반 영업배상 면책 위험 분리 설계</strong>
+              <span>의료 시술·오진, 락커·반려동물 수탁물, 구내폭발·환경오염을 전용 담보로 보완</span>
+            </div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq">4</span>
+            <div>
+              <strong>건물 · 인테리어 · 고가장비 가입금액 적정성</strong>
+              <span>MRI·CT·레이저·스크린기기·태양광 모듈의 신조달가액·실제 가액과 비례보상 확인</span>
+            </div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq">5</span>
+            <div>
+              <strong>영업 · 진료 · 발전 중단 손실(휴업) 반영</strong>
+              <span>화재·자연재해 복구 기간 동안의 임대료·인건비·전력판매 손실 방어 특약 검토</span>
+            </div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq">6</span>
+            <div>
+              <strong>누수 · 오염정화 · 전기위험 특약 누락 점검</strong>
+              <span>사우나·병원 누수배상, 주유소·공장 오염정화비용, 전기적 사고(단락·과전압) 확인</span>
+            </div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq">7</span>
+            <div>
+              <strong>U/W 서류 6종 · 고지사항 정확성 검증</strong>
+              <span>위험물·배출량·복합업종·층수·소방시설 변동 시 보험사 즉시 통지 의무 준수</span>
+            </div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq">8</span>
+            <div>
+              <strong>자기부담금 · 정책보험 중복·보장 범위 비교</strong>
+              <span>풍수해·지진·가축/농작물 재해보험과 민간보험의 자기부담금 및 중복보상 기준 확인</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consultation Memo -->
+        <div class="card-soft" style="padding:8px 11px;">
+          <div class="memo-grid">
+            <div class="memo-item">
+              <span class="memo-lbl">사업장명 / 업종 구분</span>
+              <span class="memo-val">&nbsp;</span>
+            </div>
+            <div class="memo-item">
+              <span class="memo-lbl">연면적 / 층수 / 소유·임차</span>
+              <span class="memo-val">㎡ / 층 / □ 소유 □ 임차</span>
+            </div>
+            <div class="memo-item">
+              <span class="memo-lbl">점검 일자</span>
+              <span class="memo-val">2026. &nbsp;&nbsp;&nbsp;&nbsp; . &nbsp;&nbsp;&nbsp;&nbsp;</span>
+            </div>
+            <div class="memo-item span-2" style="border-bottom:none; padding-bottom:0;">
+              <span class="memo-lbl">보유 의무보험 / 추가 확인 메모</span>
+              <span class="memo-val">□ 특수건물 &nbsp; □ 다중이용 &nbsp; □ 학원/놀이시설 &nbsp; □ 가스 &nbsp; □ 환경 &nbsp; □ 재난 &nbsp; □ 정책보험</span>
+            </div>
+            <div class="memo-item" style="border-bottom:none; padding-bottom:0; text-align:right;">
+              <span class="memo-lbl">담당 플래너 / 연락처</span>
+              <span class="memo-val">&nbsp; (Tel. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer-bar">
+          본 자료는 특수 사업장 경영자의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·자기부담금·비례보상 및 보험료·정책보험 지원 요건은 반드시 해당 상품설명서·약관·현장실사 결과와 최신 관계법령·시·도 조례를 확인하시기 바랍니다. 세무·법률·인허가 판단은 관할 행정청 및 세무·법률 전문가와 상담하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 특수 사업장별 화재·배상·의무보험 총람</span>
+        <span class="pnum">6 / 6 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

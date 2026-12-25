@@ -7,6 +7,7 @@ import {
   ANDROID_APP_PLAY_STORE_URL,
 } from "@/constants/android-app";
 import GooglePlayIcon from "@/components/GooglePlayIcon";
+import { openKnowledgeDrawer } from "@/services/knowledge-drawer";
 import { formatCompactKrw } from "../home-stats-utils";
 import Icon from "./HomeIcon";
 
@@ -104,6 +105,16 @@ export default function HomeReference({ vm }) {
             </div>
 
             <div className="home-hero-sub-row">
+              <button
+                type="button"
+                className="home-hero-pill"
+                onClick={() => openKnowledgeDrawer()}
+                style={{ cursor: "pointer" }}
+              >
+                <Icon name="book-open" className="w-3.5 h-3.5 text-purple-300" />
+                <span>보험 지식·상담자료</span>
+                <span className="home-hero-pill-badge">21종 PDF</span>
+              </button>
               <Link data-discover="true" className="home-hero-pill" to="/claims/new">
                 <Icon name="receipt" className="w-3.5 h-3.5 text-emerald-400" />
                 <span>보험금 청구</span>
@@ -682,6 +693,63 @@ export default function HomeReference({ vm }) {
             </a>
           </div>
         )}
+      </section>
+
+      <section
+        className="ns-card p-4 sm:p-5 bg-white space-y-3 border-l-4 border-l-[#6b38fb]"
+        aria-label="현장 상담용 A4 보험 지식 자료실"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="w-8 h-8 rounded-xl bg-[#f5f3ff] text-[#6b38fb] flex items-center justify-center shrink-0">
+              <Icon name="book-open" className="w-4 h-4" />
+            </span>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="text-sm sm:text-base font-black text-[#121314]">
+                  현장 상담용 A4 보험 지식 자료실
+                </p>
+                <span className="px-2 py-0.5 rounded-full bg-[#f5f3ff] text-[#5b21b6] border border-[#ddd6fe] text-[11px] font-black">
+                  21종 · 즉시 열람 / PDF 인쇄 / 고객 공유
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-[#64748b]">
+                주제를 누르면 현재 화면을 벗어나지 않고 우측 상담자료 창에서 바로 열립니다.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/boards/insurance-knowledge"
+            className="text-xs font-extrabold text-[#5b21b6] hover:underline whitespace-nowrap shrink-0"
+          >
+            자료실 전체 보기 →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {[
+            { topic: "CORE", label: "실손·항암·연금·종신·달러", sub: "핵심 인쇄물" },
+            { topic: "DISEASE", label: "후유장해·수술·2대·치매", sub: "도표·장해%" },
+            { topic: "LIFE", label: "운전자·태아·치아·펫·청구", sub: "생활·청구" },
+            { topic: "FIRE", label: "화재·공장·영업장·승강기·약국", sub: "화재·배상" },
+            { topic: "CORP", label: "법인·CEO 보험", sub: "상속·퇴직" },
+            { topic: "ALL", label: "전체 21편 바로 검색", sub: "Alt+K 단축키" },
+          ].map((item) => (
+            <button
+              key={item.topic}
+              type="button"
+              onClick={() => openKnowledgeDrawer({ topic: item.topic })}
+              className="p-2.5 rounded-xl bg-[#faf8ff] hover:bg-[#f3eeff] border border-[#e9d5ff] hover:border-[#a78bfa] text-left transition-all cursor-pointer"
+            >
+              <span className="block text-[12px] font-black text-[#3b0764] leading-snug">
+                {item.label}
+              </span>
+              <span className="block text-[10.5px] font-bold text-[#6b38fb] mt-0.5">
+                {item.sub}
+              </span>
+            </button>
+          ))}
+        </div>
       </section>
 
       <div className="space-y-5">

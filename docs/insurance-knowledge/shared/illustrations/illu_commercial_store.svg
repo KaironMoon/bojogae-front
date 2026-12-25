@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="영업장 음식점 카페 숙박 상가 거리 안전 실드">
+  <defs>
+    <linearGradient id="cmBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="65%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#cmBg)"/>
+  <!-- Sun & Soft Halo -->
+  <circle cx="668" cy="96" r="56" fill="#fef3c7"/>
+  <circle cx="668" cy="96" r="34" fill="#f59e0b" opacity="0.8"/>
+  <!-- Street / Sidewalk -->
+  <rect x="0" y="362" width="800" height="88" fill="#e2e8f0"/>
+  <rect x="0" y="362" width="800" height="7" fill="#b45309" opacity="0.35"/>
+  <g stroke="#ffffff" stroke-width="4" stroke-dasharray="22,18" opacity="0.8">
+    <line x1="0" y1="406" x2="800" y2="406"/>
+  </g>
+  <!-- Left Shop: Cafe / Bakery -->
+  <g>
+    <rect x="76" y="218" width="186" height="144" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+    <rect x="68" y="196" width="202" height="28" rx="6" fill="#b45309"/>
+    <!-- Striped awning -->
+    <path d="M68 224 L102 224 L102 244 A17 10 0 0 1 68 244 Z" fill="#0f766e"/>
+    <path d="M102 224 L136 224 L136 244 A17 10 0 0 1 102 244 Z" fill="#fef3c7"/>
+    <path d="M136 224 L170 224 L170 244 A17 10 0 0 1 136 244 Z" fill="#0f766e"/>
+    <path d="M170 224 L204 224 L204 244 A17 10 0 0 1 170 244 Z" fill="#fef3c7"/>
+    <path d="M204 224 L238 224 L238 244 A17 10 0 0 1 204 244 Z" fill="#0f766e"/>
+    <path d="M238 224 L270 224 L270 244 A16 10 0 0 1 238 244 Z" fill="#fef3c7"/>
+    <!-- Big display window & door -->
+    <rect x="96" y="270" width="90" height="58" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+    <rect x="200" y="270" width="44" height="92" rx="4" fill="#0f766e"/>
+    <circle cx="209" cy="318" r="3" fill="#fde68a"/>
+    <!-- Coffee cup icon -->
+    <rect x="128" y="294" width="26" height="22" rx="4" fill="#b45309"/>
+    <path d="M154 299 Q164 299 164 306 Q164 313 154 313" fill="none" stroke="#b45309" stroke-width="3"/>
+  </g>
+  <!-- Center Building: Multi-use Restaurant & Stay -->
+  <g>
+    <rect x="294" y="132" width="212" height="230" rx="10" fill="#0f766e"/>
+    <rect x="284" y="118" width="232" height="18" rx="6" fill="#115e59"/>
+    <!-- Upper floors (multi-use) -->
+    <g fill="#ccfbf1">
+      <rect x="316" y="152" width="44" height="32" rx="4"/><rect x="378" y="152" width="44" height="32" rx="4"/><rect x="440" y="152" width="44" height="32" rx="4"/>
+      <rect x="316" y="202" width="44" height="32" rx="4"/><rect x="378" y="202" width="44" height="32" rx="4"/><rect x="440" y="202" width="44" height="32" rx="4"/>
+    </g>
+    <!-- 1F Restaurant facade -->
+    <rect x="306" y="262" width="188" height="100" rx="6" fill="#ffffff"/>
+    <rect x="302" y="252" width="196" height="16" rx="5" fill="#d97706"/>
+    <rect x="322" y="282" width="84" height="52" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <rect x="424" y="282" width="52" height="80" rx="4" fill="#115e59"/>
+    <!-- Abstract bowl / flame hint -->
+    <path d="M342 316 A22 14 0 0 0 386 316 Z" fill="#b45309"/>
+  </g>
+  <!-- Right Shop: Boutique / Salon -->
+  <g>
+    <rect x="538" y="204" width="186" height="158" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+    <rect x="530" y="184" width="202" height="24" rx="6" fill="#1e293b"/>
+    <rect x="558" y="232" width="146" height="30" rx="4" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+    <rect x="558" y="282" width="84" height="52" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+    <rect x="656" y="282" width="48" height="80" rx="4" fill="#b45309"/>
+  </g>
+  <!-- Floating Safety Check Shield -->
+  <g transform="translate(360, 44)">
+    <path d="M40 0 L76 14 V44 C76 68 58 84 40 94 C22 84 4 68 4 44 V14 Z" fill="#ffffff" stroke="#d97706" stroke-width="4"/>
+    <path d="M40 12 L64 22 V42 C64 59 52 72 40 80 C28 72 16 59 16 42 V22 Z" fill="#d97706"/>
+    <path d="M28 46 L36 55 L54 36" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

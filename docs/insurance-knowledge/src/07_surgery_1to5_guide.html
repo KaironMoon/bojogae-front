@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    /* Local micro-utilities strictly for 07_surgery_1to5_guide */
+    .p1-illu-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 10px 6px;
+      flex-shrink: 0;
+    }
+    .p1-illu-wrap {
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      overflow: hidden;
+    }
+    .p1-illu-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .stage-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+    }
+    .stage-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 4px 6px;
+      text-align: center;
+    }
+    .stage-item strong {
+      display: block;
+      font-size: 7.4pt;
+      color: var(--accent-dark);
+      font-weight: 850;
+    }
+    .stage-item span {
+      display: block;
+      font-size: 6.7pt;
+      color: var(--muted);
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      margin-top: 5px;
+    }
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 7.65pt;
+      color: var(--body);
+      line-height: 1.3;
+    }
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 6.7pt;
+      font-weight: 850;
+      flex-shrink: 0;
+    }
+    .def-banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 8.5px 12px;
+      flex-shrink: 0;
+    }
+    .def-banner .def-quote {
+      font-size: 8.9pt;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.42;
+    }
+    .def-banner .def-quote em {
+      font-style: normal;
+      color: var(--accent-dark);
+      background: rgba(165, 243, 252, 0.45);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+    .ox-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-size: 7.1pt;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .ox-o { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .ox-x { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .ox-t { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      padding: 2px 0;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 7.6pt;
+      font-weight: 900;
+    }
+    .t1 { background: #06b6d4; }
+    .t2 { background: #0891b2; }
+    .t3 { background: #0e7490; }
+    .t4 { background: #1d4ed8; }
+    .t5 { background: #1e3a8a; }
+    .esw-grid {
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .vs-circle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vs-circle span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 8.4pt;
+      font-weight: 900;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+    }
+    .esw-card {
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .esw-card.ok {
+      background: var(--ok-bg);
+      border: 1.5px solid #86efac;
+      border-top: 4px solid var(--ok-accent);
+    }
+    .esw-card.no {
+      background: var(--danger-bg);
+      border: 1.5px solid #fca5a5;
+      border-top: 4px solid var(--danger-accent);
+    }
+    .esw-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .esw-code {
+      font-size: 13.5pt;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .esw-card.ok .esw-code { color: #166534; }
+    .esw-card.no .esw-code { color: #991b1b; }
+    .esw-sub {
+      font-size: 7.7pt;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .esw-list {
+      margin: 0;
+      padding-left: 13px;
+      font-size: 7.75pt;
+      line-height: 1.38;
+      color: var(--body);
+    }
+    .p5-illu {
+      height: 204px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+    }
+    .p5-illu img {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .p5-illu .illu-caption {
+      flex-shrink: 0;
+    }
+    .p7-body {
+      gap: 7px;
+    }
+    .chk-7-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chk-7-row {
+      display: grid;
+      grid-template-columns: 24px 162px 1fr;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 4.8px 9px;
+    }
+    .sys-mini {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 7.5px 8.5px;
+    }
+    .sys-mini strong {
+      display: block;
+      font-size: 7.9pt;
+      color: var(--accent-dark);
+      margin-bottom: 2px;
+    }
+    .sys-mini p {
+      font-size: 7.25pt;
+      color: var(--body);
+      line-height: 1.35;
+    }
+    .chk-box-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 8pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .chk-7-title {
+      font-size: 8.2pt;
+      font-weight: 850;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .chk-7-desc {
+      font-size: 7.8pt;
+      color: var(--body);
+      line-height: 1.34;
+    }
+    .micro-note {
+      font-size: 6.95pt;
+      color: var(--muted);
+      line-height: 1.34;
+    }
+    .p5-top {
+      display: grid;
+      grid-template-columns: 1.02fr 1.08fr;
+      gap: 9px;
+      align-items: stretch;
+    }
+    .p5-illu {
+      height: 178px;
+      padding: 4px;
+    }
+    .p5-illu img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .legend-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 7.2pt;
+      font-weight: 700;
+      color: var(--body);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 3px;
+      vertical-align: -1px;
+    }
+    .tech-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent-2);
+      border-radius: var(--radius-sm);
+      padding: 8.5px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .tech-card h4 {
+      font-size: 8.5pt;
+      font-weight: 850;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .tech-card p {
+      font-size: 7.65pt;
+      color: var(--body);
+      line-height: 1.38;
+    }
+    .role-card {
+      border-radius: var(--radius);
+      padding: 8.5px 10.5px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .role-card h4 {
+      font-size: 8.6pt;
+      font-weight: 850;
+      margin-bottom: 3px;
+      color: var(--ink);
+    }
+    .role-card p {
+      font-size: 7.7pt;
+      color: var(--body);
+      line-height: 1.38;
+    }
+  </style>
+</head>
+<body data-theme="surgery">
+
+  <!-- Screen Preview Toolbar -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서 · 총 7페이지</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a href="../index.html" class="tb-btn">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ================================================================
+         PAGE 1: Cover Hero & 핵심 KPI · 수술비 특약이 중요한 이유
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE · 수술보장 도해 가이드 07</div>
+          <h1 class="page-title">1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</h1>
+          <p class="page-subtitle">약관상 '수술의 정의'부터 종별 보상 피라미드, 중복 수령 시뮬레이션 및 신의료기술 분쟁 포인트까지</p>
+        </div>
+        <div class="badge-pill">
+          <strong>도해 특화</strong>
+          <span>2026 고객안내서</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="cover-hero">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">정액 수술비 핵심 가이드</span>
+            <div class="cover-hero-title">수술비 특약, 약관의 '수술 정의'와<br>'종별 기준'이 핵심입니다</div>
+            <p class="cover-hero-desc">
+              실손의료보험은 실제 병원비 영수증 범위 안에서만 보전하지만, 정액형 수술비 특약은
+              <strong>가입한 모든 특약에서 중복·반복 지급</strong>되어 고액 비급여 치료비와 회복 기간의 간병·소득 공백을 메우는 든든한 보완재가 됩니다.
+            </p>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">생명보험 표준 분류</div>
+            <div class="val">1~5종</div>
+            <div class="sub">난이도별 계단식 정액 보상</div>
+          </div>
+        </div>
+
+        <!-- Illustration Card -->
+        <div class="p1-illu-card">
+          <div class="p1-illu-wrap">
+            <img src="../shared/illustrations/illu_surgery_layers.jpg" alt="내시경부터 심장·뇌 미세수술까지 수술 난이도 단계 도해">
+          </div>
+          <div class="stage-strip">
+            <div class="stage-item">
+              <strong>STAGE 1 · 내시경·경증</strong>
+              <span>용종 절제 · 쇄석술 등<br>비침습·표재성 시술</span>
+            </div>
+            <div class="stage-item">
+              <strong>STAGE 2 · 기본 절개·관혈</strong>
+              <span>골절 관혈 · 절개·배농 등<br>일반 외과적 처치</span>
+            </div>
+            <div class="stage-item">
+              <strong>STAGE 3 · 복강경·척추</strong>
+              <span>주요 장기·관절경 수술<br>중등도~고난도 영역</span>
+            </div>
+            <div class="stage-item">
+              <strong>STAGE 4 · 현미경·심장/뇌</strong>
+              <span>관혈적 심장·뇌·이식<br>생명 직결 초고난도</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 4종 -->
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">생명보험 표준 분류</div>
+            <div class="kpi-val">1~5종</div>
+            <div class="kpi-sub">난이도·침습도별 차등</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">다수 특약 수령 방식</div>
+            <div class="kpi-val">중복 지급</div>
+            <div class="kpi-sub">실손과 별도 정액 보상</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">5세대 실손 축소 대비</div>
+            <div class="kpi-val">필수 보완재</div>
+            <div class="kpi-sub">비중증 비급여 한도 대응</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">로봇·내시경·신기술</div>
+            <div class="kpi-val">약관 확인</div>
+            <div class="kpi-sub">관혈/비관혈·열거 기준</div>
+          </div>
+        </div>
+
+        <!-- Why Surgery Insurance Matters -->
+        <div class="sec-title"><span class="sec-num">01</span> 2026년, 정액 수술비 특약이 더욱 중요해진 3가지 이유</div>
+        <div class="grid-3">
+          <div class="card-accent">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
+              고령화 · 반복 수술 증가
+            </div>
+            <p>초고령사회 진입으로 <strong>백내장·담석·대장용종·척추/관절·요로결석</strong> 등 평생 1회 이상, 혹은 반복적으로 겪는 수술 빈도가 높아지고 있습니다. 진단비는 1회 소멸되지만 수술비는 약관에 따라 반복 수령이 가능합니다.</p>
+          </div>
+          <div class="card-accent2">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+              신의료기술 · 비급여 부담
+            </div>
+            <p>다빈치 로봇수술, 하이푸(HIFU), 내시경 점막하 박리술(ESD) 등 회복은 빠르지만 <strong>수백만~1,000만 원대 비급여 비용</strong>이 발생하는 신기술 수술이 늘고 있어, 정액 현금 재원의 역할이 커졌습니다.</p>
+          </div>
+          <div class="card-soft">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+              5세대 실손 · 간접비 보완
+            </div>
+            <p>2026년 5세대 실손 개편으로 비중증 비급여 보장 한도가 축소되는 흐름 속에서, 정액 수술비는 병원비 본인부담금은 물론 <strong>수술 후 간병비·통원 교통비·휴직 소득 공백</strong>까지 자유롭게 보완합니다.</p>
+          </div>
+        </div>
+
+        <!-- Guide Structure / TOC -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:2px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            이 안내서의 구성 한눈에 보기 (총 7페이지)
+          </div>
+          <div class="toc-grid">
+            <div class="toc-item"><span class="toc-num">P1</span> 표지 · 수술비 특약의 역할과 핵심 KPI 4종</div>
+            <div class="toc-item"><span class="toc-num">P5</span> 신의료기술(로봇·하이푸·맘모톰) &amp; ESWL vs ESWT</div>
+            <div class="toc-item"><span class="toc-num">P2</span> 약관상 '수술의 정의' 인정 vs 면책 경계선 · O/X 8선</div>
+            <div class="toc-item"><span class="toc-num">P6</span> 다빈도 수술 5선 중복 지급 시뮬레이션 차트</div>
+            <div class="toc-item"><span class="toc-num">P3</span> ★생명보험 1~5종 수술분류표 피라미드 &amp; 매핑 표</div>
+            <div class="toc-item"><span class="toc-num">P7</span> 5세대 실손 시대 리모델링 전략 &amp; 7대 체크리스트</div>
+            <div class="toc-item"><span class="toc-num">P4</span> 생보·손보 1~5종 vs 질병수술비 vs N대 수술비 비교</div>
+            <div class="toc-item"><span class="toc-num">유의</span> 상품·약관별 정의·면책·감액·지급 한도 상이</div>
+          </div>
+        </div>
+
+        <div class="planner-tip">
+          <strong class="tip-hd">상담 핵심 한 줄 요약</strong>
+          수술비 청구의 90%는 <strong>① 약관상 수술 정의 충족 여부</strong>와 <strong>② 내 특약의 종별·연간 지급 조건</strong>에서 갈립니다. 이 자료를 통해 가입 중인 증권의 보장 사각지대를 쉽고 정확하게 점검해 보세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE · 1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</span>
+        <span class="pnum">1 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 2: 약관상 '수술의 정의' 시각 경계선 & O/X 8선
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PART 01 · 약관상 수술의 법적·실무적 경계</div>
+          <h1 class="page-title">약관상 '수술의 정의' 시각 경계선</h1>
+          <p class="page-subtitle">병원에서 "시술·수술"이라고 안내받아도 약관의 정의와 열거 조항에 따라 지급 여부가 달라집니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 판정</strong>
+          <span>인정 vs 면책</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="def-banner">
+          <div class="def-quote">
+            “<em>의사</em>가 직접적인 <em>치료 목적</em>으로 의료기구를 사용하여 생체에 <em>절단(切斷), 절제(切除) 등의 조작</em>을 가하는 것”
+          </div>
+          <div class="tag-row">
+            <span class="pill-tag solid">요건 ① 의사·치과의사 직접 시술</span>
+            <span class="pill-tag solid">요건 ② 질병·상해 치료 목적</span>
+            <span class="pill-tag solid">요건 ③ 생체 절단·절제 등 조작</span>
+            <span class="pill-tag amber">※ 판매시기·상품별 약관 문구 상이</span>
+          </div>
+        </div>
+
+        <!-- SVG 2열 판정 보드 -->
+        <div class="chart-box" style="padding: 9px 10px 7px;">
+          <div class="chart-title">
+            <span>약관상 수술 인정 vs 원칙적 면책·제외 판정 보드</span>
+            <span class="micro-note">표준약관 일반 원칙 기준</span>
+          </div>
+          <svg viewBox="0 0 760 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="인정되는 수술과 원칙적 면책 제외 항목 비교 보드">
+            <defs>
+              <linearGradient id="okGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f0fdf4"/>
+                <stop offset="100%" stop-color="#dcfce7"/>
+              </linearGradient>
+              <linearGradient id="noGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef2f2"/>
+                <stop offset="100%" stop-color="#fee2e2"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Left Panel: Recognized Surgery -->
+            <rect x="6" y="8" width="352" height="236" rx="11" fill="url(#okGrad)" stroke="#4ade80" stroke-width="1.6"/>
+            <rect x="6" y="8" width="352" height="36" rx="11" fill="#16a34a"/>
+            <rect x="6" y="28" width="352" height="16" fill="#16a34a"/>
+            <circle cx="28" cy="26" r="10" fill="#ffffff"/>
+            <path d="M23 26.2l3.4 3.4 6.6-6.8" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="46" y="31" font-family="Pretendard, sans-serif" font-size="13.5" font-weight="800" fill="#ffffff">원칙적 인정되는 수술</text>
+            <text x="344" y="30" text-anchor="end" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="700" fill="#dcfce7">정의 충족 · 약관 열거</text>
+
+            <!-- Left Cards -->
+            <rect x="18" y="54" width="328" height="40" rx="7" fill="#ffffff" stroke="#bbf7d0"/>
+            <circle cx="34" cy="74" r="6" fill="#16a34a"/>
+            <text x="47" y="70" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="800" fill="#14532d">절단 · 절제 · 적제 등 표준 조작</text>
+            <text x="47" y="85" font-family="Pretendard, sans-serif" font-size="9.6" fill="#334155">메스·가위 등 기구로 생체 조직을 잘라내거나 제거</text>
+
+            <rect x="18" y="100" width="328" height="40" rx="7" fill="#ffffff" stroke="#bbf7d0"/>
+            <circle cx="34" cy="120" r="6" fill="#16a34a"/>
+            <text x="47" y="116" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="800" fill="#14532d">내시경 · 복강경 · 카테터 시술 (약관 열거)</text>
+            <text x="47" y="131" font-family="Pretendard, sans-serif" font-size="9.6" fill="#334155">용종 절제술 · 스텐트 삽입 · 복강경 담낭절제 등</text>
+
+            <rect x="18" y="146" width="328" height="40" rx="7" fill="#ffffff" stroke="#bbf7d0"/>
+            <circle cx="34" cy="166" r="6" fill="#16a34a"/>
+            <text x="47" y="162" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="800" fill="#14532d">체외충격파쇄석술 (ESWL)</text>
+            <text x="47" y="177" font-family="Pretendard, sans-serif" font-size="9.6" fill="#334155">요로결석·신장결석 파쇄 목적 (표준약관 명시 인정)</text>
+
+            <rect x="18" y="192" width="328" height="40" rx="7" fill="#ffffff" stroke="#bbf7d0"/>
+            <circle cx="34" cy="212" r="6" fill="#16a34a"/>
+            <text x="47" y="208" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="800" fill="#14532d">로봇수술 · 레이저수술 일부</text>
+            <text x="47" y="223" font-family="Pretendard, sans-serif" font-size="9.6" fill="#334155">절제 수반 시 인정 (단, 관혈/비관혈·특약별 확인)</text>
+
+            <!-- Center Divider -->
+            <line x1="380" y1="10" x2="380" y2="244" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4"/>
+            <rect x="359" y="102" width="42" height="50" rx="8" fill="#0f172a"/>
+            <text x="380" y="123" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.6" font-weight="800" fill="#ffffff">약관</text>
+            <text x="380" y="137" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.6" font-weight="800" fill="#fde68a">경계</text>
+
+            <!-- Right Panel: Excluded / Denied -->
+            <rect x="402" y="8" width="352" height="236" rx="11" fill="url(#noGrad)" stroke="#f87171" stroke-width="1.6"/>
+            <rect x="402" y="8" width="352" height="36" rx="11" fill="#dc2626"/>
+            <rect x="402" y="28" width="352" height="16" fill="#dc2626"/>
+            <circle cx="424" cy="26" r="10" fill="#ffffff"/>
+            <path d="M420 22l8 8M428 22l-8 8" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>
+            <text x="442" y="31" font-family="Pretendard, sans-serif" font-size="13.5" font-weight="800" fill="#ffffff">원칙적 면책 / 수술 제외</text>
+            <text x="740" y="30" text-anchor="end" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="700" fill="#fee2e2">비수술 · 면책 열거</text>
+
+            <!-- Right Cards -->
+            <rect x="414" y="54" width="328" height="40" rx="7" fill="#ffffff" stroke="#fecaca"/>
+            <circle cx="430" cy="74" r="6" fill="#dc2626"/>
+            <text x="443" y="70" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="800" fill="#7f1d1d">흡인(吸引) · 천자(穿刺) · 주사 · 약물투여</text>
+            <text x="443" y="85" font-family="Pretendard, sans-serif" font-size="9.6" fill="#334155">바늘로 체액·고름 배액(무릎 물 빼기·복수 천자 등)</text>
+
+            <rect x="414" y="100" width="328" height="40" rx="7" fill="#ffffff" stroke="#fecaca"/>
+            <circle cx="430" cy="120" r="6" fill="#dc2626"/>
+            <text x="443" y="116" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="800" fill="#7f1d1d">신경차단술 · 단순 검사 목적 생검(Biopsy)</text>
+            <text x="443" y="131" font-family="Pretendard, sans-serif" font-size="9.6" fill="#334155">통증 주사 차단, 병변 확인용 조직 일부 채취 제외</text>
+
+            <rect x="414" y="146" width="328" height="40" rx="7" fill="#ffffff" stroke="#fecaca"/>
+            <circle cx="430" cy="166" r="6" fill="#dc2626"/>
+            <text x="443" y="162" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="800" fill="#7f1d1d">미용 · 성형 · 치핵 일부 · 단순 봉합</text>
+            <text x="443" y="177" font-family="Pretendard, sans-serif" font-size="9.6" fill="#334155">시력교정·쌍꺼풀·단순 상처 봉합 등 (약관별 예외 확인)</text>
+
+            <rect x="414" y="192" width="328" height="40" rx="7" fill="#ffffff" stroke="#fecaca"/>
+            <circle cx="430" cy="212" r="6" fill="#dc2626"/>
+            <text x="443" y="208" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="800" fill="#7f1d1d">근골격계 체외충격파 물리치료 (ESWT)</text>
+            <text x="443" y="223" font-family="Pretendard, sans-serif" font-size="9.6" fill="#334155">오십견·족저근막염 통증 완화 목적 = 물리치료 면책!</text>
+
+            <!-- Bottom Key Alert Bar -->
+            <rect x="6" y="253" width="748" height="27" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2"/>
+            <text x="380" y="270.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#92400e">
+              핵심 주의: 요로결석 ESWL(체외충격파쇄석술) = 수술 인정 ○   |   근골격계 ESWT(체외충격파 물리치료) = 면책 ✕  (영문 한 글자 차이!)
+            </text>
+          </svg>
+        </div>
+
+        <!-- O/X 8선 표 -->
+        <div class="sec-title"><span class="sec-num">02</span> 자주 헷갈리는 수술비 O / X 판정 사례 8선</div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:29%;">진료 · 시술 사례</th>
+              <th style="width:9%;">판정</th>
+              <th style="width:26%;">약관상 판단 근거</th>
+              <th style="width:36%;">청구 · 확인 실무 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:9px;">1. 대장 내시경 중 용종 절제술</td>
+              <td class="c"><span class="ox-badge ox-o">O 인정</span></td>
+              <td>내시경 기구 이용 직접 절제</td>
+              <td>생보·손보 1종 및 질병수술비 대표 청구 항목 (단, 60일 재수술 기준 확인)</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:9px;">2. 검사 목적 단순 조직 생검(Biopsy)</td>
+              <td class="c"><span class="ox-badge ox-x">X 제외</span></td>
+              <td>치료가 아닌 진단·검사 목적</td>
+              <td>동일 내시경에서 용종을 <strong>절제</strong>했는지, <strong>생검만</strong> 했는지 기록지 확인 필수</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:9px;">3. 요로결석 체외충격파쇄석술(ESWL)</td>
+              <td class="c"><span class="ox-badge ox-o">O 인정</span></td>
+              <td>수술분류표 열거 명시 항목</td>
+              <td>다수 약관에서 <strong>동일 질병 연 1회 한</strong> 제한 적용 (재시술 전 약관 확인)</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:9px;">4. 근골격계 체외충격파(ESWT)</td>
+              <td class="c"><span class="ox-badge ox-x">X 제외</span></td>
+              <td>비수술 물리치료·통증 완화</td>
+              <td>수술비 특약은 면책! 실손보험 통원·비급여 물리치료 한도로만 청구 검토</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:9px;">5. 척추·관절 신경차단술(신경주사)</td>
+              <td class="c"><span class="ox-badge ox-x">X 제외</span></td>
+              <td>주사·약물 투여 및 신경차단</td>
+              <td>병원 안내문상 '비수술 시술'로 표기되며 표준 수술비 면책 대표 사례</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:9px;">6. 무릎 물 빼기·흉수/복수 천자·흡인</td>
+              <td class="c"><span class="ox-badge ox-x">X 제외</span></td>
+              <td>약관상 흡인·천자 행위 제외</td>
+              <td>단순 주사기 배액은 제외(단, 절개 후 배액관 삽입 등 일부 별도 인정 검토)</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:9px;">7. 라식·라섹·미용 목적 성형수술</td>
+              <td class="c"><span class="ox-badge ox-x">X 제외</span></td>
+              <td>외모 개선·시력 교정 목적</td>
+              <td>치료 목적(예: 안검하수 시야장애·재건성형 등) 입증 시 예외 가능성 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:9px;">8. 찢어진 피부 단순 봉합술(창상봉합)</td>
+              <td class="c"><span class="ox-badge ox-t">△ 상이</span></td>
+              <td>절단·절제 없는 단순 봉합</td>
+              <td>일반 수술비 다수 면책! 단, 손보 <strong>‘창상봉합술(급여)’ 별도 특약</strong> 가입 시 보장</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2">
+          <div class="card-warn">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              '신경성형술'과 '내시경 시술'의 분쟁 주의
+            </div>
+            <p>디스크 통증에 많이 시행되는 <strong>경피적 신경성형술(PEN)·풍선확장술</strong> 등은 카테터 사용에도 불구하고 약관상 절단·절제 여부 및 열거 기준 해석에 따라 면책 분쟁이 잦습니다. 시술 전 증권·약관 확인이 안전합니다.</p>
+          </div>
+          <div class="card-accent">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+              심사의 출발점은 'EDI 처치·수술 코드'
+            </div>
+            <p>구두 설명이 아닌 진료비 세부내역서의 <strong>건강보험 EDI 코드</strong>와 수술확인서상의 정확한 시술 명칭(예: 생검 vs 용종절제, 절개 vs 천자)으로 지급 여부가 판정되므로 발급 서류를 먼저 확인하세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE · 1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</span>
+        <span class="pnum">2 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 3: ★핵심 도해: 생명보험 1~5종 수술분류표 피라미드 & 매핑 표
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PART 02 · 생명보험 표준 1~5종 수술분류표</div>
+          <h1 class="page-title">생명보험 1~5종 수술분류표 피라미드</h1>
+          <p class="page-subtitle">수술의 난이도·신체 침습도·위험도에 따라 1종(경증)부터 5종(초고난도)까지 계단식으로 차등 보상합니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 도해</strong>
+          <span>1종 ~ 5종</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- ★SVG 피라미드 & 난이도·보상 계단 -->
+        <div class="chart-box" style="padding: 9px 10px 7px;">
+          <div class="chart-title">
+            <span>★ 1~5종 수술 난이도 피라미드 &amp; 가입금액 대비 보상 계단 (예시)</span>
+            <span class="micro-note">가입금액 1,000만 원 기준 예시 · 상품/약관별 비율 상이</span>
+          </div>
+          <svg viewBox="0 0 760 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="생명보험 1~5종 수술분류표 피라미드 및 보상 계단 차트">
+            <defs>
+              <linearGradient id="bgGrid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="100%" stop-color="#ffffff"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Left area label -->
+            <text x="195" y="20" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="800" fill="#0f172a">수술 난이도 · 신체 침습도 피라미드</text>
+            <!-- Right area label -->
+            <text x="570" y="20" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="800" fill="#0f172a">예시 정액 보상금 계단 (단위: 만 원)</text>
+
+            <!-- Vertical guide lines on right bar chart (x=420 to x=675, scale 0..1000 = 255px) -->
+            <rect x="415" y="30" width="335" height="254" rx="8" fill="url(#bgGrid)" stroke="#e2e8f0"/>
+            <line x1="425" y1="36" x2="425" y2="262" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="488" y1="36" x2="488" y2="262" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="551" y1="36" x2="551" y2="262" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="614" y1="36" x2="614" y2="262" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="677" y1="36" x2="677" y2="262" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+
+            <!-- X axis ticks -->
+            <text x="425" y="276" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" fill="#64748b">0</text>
+            <text x="488" y="276" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" fill="#64748b">250</text>
+            <text x="551" y="276" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" fill="#64748b">500</text>
+            <text x="614" y="276" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" fill="#64748b">750</text>
+            <text x="677" y="276" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" fill="#64748b">1,000만+</text>
+
+            <!-- Connectors (dashed) -->
+            <line x1="258" y1="59" x2="425" y2="59" stroke="#1e3a8a" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>
+            <line x1="286" y1="106" x2="425" y2="106" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>
+            <line x1="316" y1="153" x2="425" y2="153" stroke="#0e7490" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>
+            <line x1="346" y1="200" x2="425" y2="200" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>
+            <line x1="376" y1="247" x2="425" y2="247" stroke="#06b6d4" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>
+
+            <!-- PYRAMID TIERS (Top 5종 -> Bottom 1종) center x=195 -->
+            <!-- Tier 5 (Apex) -->
+            <polygon points="195,34 256,82 134,82" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.8"/>
+            <text x="195" y="64" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#fde68a">5종</text>
+            <text x="195" y="77" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#ffffff">초고난도</text>
+            <!-- Left tag -->
+            <text x="122" y="62" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="700" fill="#1e3a8a">관혈 심장·뇌 · 장기이식</text>
+
+            <!-- Tier 4 -->
+            <polygon points="131,84 259,84 286,128 104,128" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.8"/>
+            <text x="195" y="106" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="12" font-weight="900" fill="#ffffff">4종 · 중증 고난도</text>
+            <text x="195" y="121" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" fill="#dbeafe">주요 암 근치 · 개흉/개복 장기 절제</text>
+
+            <!-- Tier 3 -->
+            <polygon points="101,130 289,130 317,175 73,175" fill="#0e7490" stroke="#ffffff" stroke-width="1.8"/>
+            <text x="195" y="152" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="12" font-weight="900" fill="#ffffff">3종 · 고난도</text>
+            <text x="195" y="167" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" fill="#cffafe">유방절단 · 두개골/척추 관혈 · 사지재접합</text>
+
+            <!-- Tier 2 -->
+            <polygon points="70,177 320,177 348,222 42,222" fill="#0891b2" stroke="#ffffff" stroke-width="1.8"/>
+            <text x="195" y="199" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="12" font-weight="900" fill="#ffffff">2종 · 중등도</text>
+            <text x="195" y="214" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" fill="#ecfeff">사지골·쇄골/늑골 관혈 · 골이식 · 백내장 일부</text>
+
+            <!-- Tier 1 (Base) -->
+            <polygon points="39,224 351,224 379,269 11,269" fill="#06b6d4" stroke="#ffffff" stroke-width="1.8"/>
+            <text x="195" y="246" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="12" font-weight="900" fill="#083344">1종 · 경증 (발생빈도 최고)</text>
+            <text x="195" y="261" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" font-weight="600" fill="#083344">축농증 근본 · 편도/아데노이드 · 피부이식 · 용종절제</text>
+
+            <!-- Left upward difficulty arrow -->
+            <line x1="22" y1="205" x2="22" y2="52" stroke="#0e7490" stroke-width="2"/>
+            <polygon points="22,42 16,55 28,55" fill="#0e7490"/>
+            <text x="18" y="135" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="800" fill="#155e75" transform="rotate(-90 18 135)">난이도 · 보상액 상승 ↑</text>
+
+            <!-- RIGHT STAIRCASE BARS (max 252px = 1,000만 원) -->
+            <!-- 5종: 1,000만 (range 500~1,000+) -->
+            <rect x="425" y="44" width="252" height="29" rx="5" fill="#1e3a8a"/>
+            <text x="683" y="57" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#1e3a8a">1,000만</text>
+            <text x="683" y="70" font-family="Pretendard, sans-serif" font-size="8.1" fill="#64748b">(예 500~1천+)</text>
+            <text x="435" y="63" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#fde68a">5종 · 100%</text>
+
+            <!-- 4종: 300만 (76px) -->
+            <rect x="425" y="91" width="76" height="29" rx="5" fill="#1d4ed8"/>
+            <text x="509" y="104" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#1d4ed8">300만 원</text>
+            <text x="509" y="117" font-family="Pretendard, sans-serif" font-size="8.1" fill="#64748b">(예 200~500만)</text>
+            <text x="433" y="110" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#ffffff">4종 · 30%</text>
+
+            <!-- 3종: 150만 (38px) -->
+            <rect x="425" y="138" width="38" height="29" rx="5" fill="#0e7490"/>
+            <text x="471" y="151" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#0e7490">150만 원</text>
+            <text x="471" y="164" font-family="Pretendard, sans-serif" font-size="8.1" fill="#64748b">(예 100~300만)</text>
+
+            <!-- 2종: 50만 (16px visible min) -->
+            <rect x="425" y="185" width="16" height="29" rx="4" fill="#0891b2"/>
+            <text x="449" y="198" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#0891b2">50만 원</text>
+            <text x="449" y="211" font-family="Pretendard, sans-serif" font-size="8.1" fill="#64748b">(예 50~100만)</text>
+
+            <!-- 1종: 20만 (9px visible min) -->
+            <rect x="425" y="232" width="10" height="29" rx="3" fill="#06b6d4"/>
+            <text x="443" y="245" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#0891b2">20만 원</text>
+            <text x="443" y="258" font-family="Pretendard, sans-serif" font-size="8.1" fill="#64748b">(예 20~30만)</text>
+
+            <!-- Bottom caption inside SVG -->
+            <text x="195" y="295" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="600" fill="#64748b">▼ 아래로 갈수록 다빈도 · 생활형 수술</text>
+            <text x="582" y="295" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="600" fill="#64748b">※ 지급률(예: 2%/5%/15%/30%/100%)은 회사·상품별 상이</text>
+          </svg>
+        </div>
+
+        <!-- 1~5종 대표 수술 매핑 표 -->
+        <div class="sec-title"><span class="sec-num">03</span> 생명보험 1~5종 대표 수술 매핑 한눈에 보기</div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:9%;">종별</th>
+              <th style="width:16%;">난이도 · 특징</th>
+              <th style="width:45%;">대표 수술 항목 (약관 표준 예시 3~4개)</th>
+              <th style="width:30%;">실무 확인 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="c"><span class="tier-badge t1">1종</span></td>
+              <td class="c"><strong>경증 · 표재성</strong><br><span class="micro-note">내시경 · 다빈도</span></td>
+              <td>축농증(부비동염) 근본수술 · 편도/아데노이드 절제술 · 피부이식(25㎠ 미만) · <strong>내시경 용종절제술</strong></td>
+              <td>동일 부위/질병 60일 내 재수술 시 1회 지급 제한 여부 확인</td>
+            </tr>
+            <tr>
+              <td class="c"><span class="tier-badge t2">2종</span></td>
+              <td class="c"><strong>중등도</strong><br><span class="micro-note">골·관절 · 안과 일부</span></td>
+              <td>사지골·관절 관혈수술 · 쇄골/늑골 관혈수술 · 골이식술 · <strong>백내장 일부</strong> (약관별 1~2종 상이)</td>
+              <td>백내장·요로결석 등은 구약관/신약관 및 회사별 종수 편차 큰 편</td>
+            </tr>
+            <tr>
+              <td class="c"><span class="tier-badge t3">3종</span></td>
+              <td class="c"><strong>고난도</strong><br><span class="micro-note">척추 · 두개골 · 절단</span></td>
+              <td>유방절단술 · 두개골 관혈수술 · <strong>척추/추간판(디스크) 관혈수술</strong> · 사지절단/재접합술</td>
+              <td>내시경 디스크 등 <strong>비관혈 시술</strong>은 1~2종으로 하향 분류될 수 있음</td>
+            </tr>
+            <tr>
+              <td class="c"><span class="tier-badge t4">4종</span></td>
+              <td class="c"><strong>중증 · 주요장기</strong><br><span class="micro-note">암 근치 · 개복/개흉</span></td>
+              <td><strong>주요 암 근치수술</strong>(위·대장·간·폐 등) · 개흉/개복 주요장기 절제 · 골수이식술 일부</td>
+              <td>절개(관혈) vs 복강경·다빈치 로봇수술의 종별 인정 여부 확인</td>
+            </tr>
+            <tr>
+              <td class="c"><span class="tier-badge t5">5종</span></td>
+              <td class="c"><strong>초고난도</strong><br><span class="micro-note">생명 직결 · 이식</span></td>
+              <td><strong>관혈적 심장수술</strong> · <strong>관혈적 뇌수술</strong> · 주요 장기이식(심·폐·간·신장) · 대동맥 관혈수술</td>
+              <td>스텐트·코일 색전술 등 <strong>카테터 비관혈</strong>은 통상 2~3종으로 분류</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 2-col Key Rule Notes -->
+        <div class="grid-2">
+          <div class="card-soft">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              구약관(1~3종) vs 신약관(1~5종) 차이
+            </div>
+            <p>2000년대 초반 판매된 생보 <strong>구약관(1~3종)</strong>은 중증 수술 배수는 작지만 치핵·제왕절개·백내장 등 다빈도 항목을 넓게 보장하는 경우가 있습니다. 반면 <strong>신약관(1~5종)</strong>은 암·심장·뇌 등 고난도 4~5종 보장을 크게 세분화·강화한 구조이므로 무조건 해지하지 말고 비교 후 유지 여부를 결정하세요.</p>
+          </div>
+          <div class="card-accent">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+              같은 날 2가지 이상 수술 시 지급 원칙
+            </div>
+            <p>동일한 날 하나의 수술 과정에서 2가지 이상 처치를 동시에 받은 경우, 통상 <strong>가장 높은 종별 1회만 지급</strong>합니다. 단, <strong>질병·재해가 다르고 의학적으로 독립된 별개 부위</strong> 수술이거나 날짜를 달리해 시행한 경우 특약에 따라 각각 지급될 수 있으므로 개별 약관의 동시수술 조항을 확인하세요.</p>
+          </div>
+        </div>
+
+        <!-- 계통별 종수 변동 주의 박스 -->
+        <div class="sec-title"><span class="sec-num">04</span> 진료 계통별 종별 분류 주의 포인트</div>
+        <div class="grid-4">
+          <div class="sys-mini" style="border-top-color:#06b6d4;">
+            <strong>안과 · 이비인후과</strong>
+            <p>백내장·녹내장·축농증·편도 수술은 통상 1~2종 구간. 구약관·신약관에 따라 백내장 제외/감액 여부 편차 큼.</p>
+          </div>
+          <div class="sys-mini" style="border-top-color:#0891b2;">
+            <strong>소화기 · 비뇨기계</strong>
+            <p>용종절제·ESWL·담낭절제는 1~2종 중심. 동일 부위 60일 재수술 및 연간 1회 한도 제한 여부 필수 확인.</p>
+          </div>
+          <div class="sys-mini" style="border-top-color:#0e7490;">
+            <strong>척추 · 근골격계</strong>
+            <p>관혈적 디스크·골절은 2~3종, 비관혈 내시경 시술은 하위 종 하향 가능. 신경차단술·ESWT는 면책.</p>
+          </div>
+          <div class="sys-mini" style="border-top-color:#1e3a8a;">
+            <strong>심장 · 뇌 · 주요암</strong>
+            <p>개흉·개두·장기이식은 4~5종 최고 구간. 스텐트·코일·로봇수술은 약관 열거 기준에 따라 종별 차이 발생.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE · 1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</span>
+        <span class="pnum">3 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 4: 생보 1~5종 vs 손보 1~5종 vs 질병·상해수술비 vs N대 질병수술비
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PART 03 · 4대 수술비 특약 구조 완벽 비교</div>
+          <h1 class="page-title">생보·손보 1~5종 vs 질병수술비 vs N대 수술비</h1>
+          <p class="page-subtitle">같은 수술도 특약의 분류 방식에 따라 보장 여부·보상 금액·연간 지급 횟수가 크게 달라집니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>비교 매트릭스</strong>
+          <span>4대 특약</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title"><span class="sec-num">05</span> 4대 수술비 특약 핵심 비교 매트릭스</div>
+        <!-- 4-way Comparison Table -->
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:16%;">비교 항목</th>
+              <th class="col-hl" style="width:21%;">생보 1~5종 수술비</th>
+              <th style="width:21%;">손보 1~5종 수술비<br><span style="font-weight:500;font-size:6.8pt;">(일부 1~8종)</span></th>
+              <th style="width:20%;">질병 · 상해<br>기본수술비</th>
+              <th style="width:22%;">N대 질병수술비<br><span style="font-weight:500;font-size:6.8pt;">(112대·120대 등)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">분류 체계</td>
+              <td class="td-hl c">표준 1~5종<br>수술분류표 열거</td>
+              <td class="c">회사별 1~5종<br>(또는 1~8종 세분화)</td>
+              <td class="c">약관상 '수술 정의'<br>충족 시 폭넓게 보장</td>
+              <td class="c">특정 질병군 코드<br>(KCD) 열거 방식</td>
+            </tr>
+            <tr>
+              <td class="row-hd">보상 구조</td>
+              <td class="c">종별 차등 정액<br>(예 20만~1,000만+)</td>
+              <td class="c">종별 차등 정액<br>(회사별 비율 상이)</td>
+              <td class="c">단일 정액 지급<br>(예 30만~50만 원)</td>
+              <td class="c">질병군별 차등 정액<br>(예 10만~500만 원)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">지급 횟수</td>
+              <td class="c"><span class="pos">회당 지급</span><br>(60일 기준 등 확인)</td>
+              <td class="c">회당 지급<br>(일부 연1회 제한)</td>
+              <td class="c"><span class="pos">수술 1회당 지급</span><br>(상품별 연1회 확인)</td>
+              <td class="c"><span class="neg">연간 1회 한 다수</span><br>(일부 회당 특약)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">대장 용종절제</td>
+              <td class="c"><span class="pos">통상 1종 인정</span><br>(약관별 면책 확인)</td>
+              <td class="c"><span class="pos">통상 1종 인정</span><br>(약관별 면책 확인)</td>
+              <td class="c"><span class="pos">대부분 인정</span><br>(다빈도 핵심 청구)</td>
+              <td class="c">포함 여부 확인<br>(대장용종 특약 별도)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">백내장 수술</td>
+              <td class="c">약관별 <strong>1~2종</strong><br>(일부 신약관 제외)</td>
+              <td class="c">1종 또는 감액·제외<br>(판매시기별 상이)</td>
+              <td class="c"><span class="pos">대부분 인정</span><br>(양안/연1회 조건 체크)</td>
+              <td class="c">120대 등 <strong>다빈도 군</strong><br>포함 여부 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd">요로결석<br>(ESWL)</td>
+              <td class="c">통상 1~2종 인정<br><span class="micro-note">(연 1회 제한 다수)</span></td>
+              <td class="c">통상 1종 인정<br><span class="micro-note">(동일 질환 연 1회 다수)</span></td>
+              <td class="c">열거 시 인정<br><span class="micro-note">(회당 vs 연 1회 확인)</span></td>
+              <td class="c">결석·비뇨기군 포함<br>시 지급 (약관 확인)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">치핵 (치질)</td>
+              <td class="c">구약관 일부 보장<br>신약관 제외 다수</td>
+              <td class="c"><span class="neg">면책 다수</span><br>(급여 예외 특약)</td>
+              <td class="c"><span class="neg">면책 다수</span><br>(급여 치핵 예외 확인)</td>
+              <td class="c">일부 급여 치핵 포함<br>(N대별 상이)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">제왕절개</td>
+              <td class="c">원칙적 면책 다수<br>(여성특약 별도)</td>
+              <td class="c">원칙적 면책 다수<br>(임신·출산 제외)</td>
+              <td class="c">원칙적 면책<br>(여성전용 특약 확인)</td>
+              <td class="c">원칙적 면책<br>(별도 특약 확인)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">신기술 · 시술<br>보장 강점</td>
+              <td class="td-hl c">표준 분류 안정성<br>관혈·카테터·일부 로봇</td>
+              <td class="c"><strong>시술·비관혈</strong> 세분화<br>급여 창상봉합 등 강점</td>
+              <td class="c">정의 충족 시<br>코드 누락 없이 방어</td>
+              <td class="c"><strong>5대·10대·3대 주요질환</strong><br>고액 집중 보강 유리</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="micro-note" style="margin-top:-4px; text-align:right;">※ 위 표는 업계 일반 경향 요약이며, 보험사·상품·판매시기별 약관상 면책·감액·연간 한도 조건은 상이할 수 있습니다.</div>
+
+        <!-- Multi-layer Architecture SVG -->
+        <div class="chart-box" style="padding: 9px 11px 7px;">
+          <div class="chart-title">
+            <span>사각지대를 줄이는 ‘3단 레이어’ 다중 특약 설계 원리</span>
+            <span class="micro-note">서로 다른 분류 체계를 겹쳐 보완성 극대화</span>
+          </div>
+          <svg viewBox="0 0 760 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="질병상해 기본수술비, 1~5종 수술분류표, N대 질병수술비 3단 레이어 설계 도해">
+            <!-- Base Layer 1 -->
+            <rect x="20" y="122" width="520" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <rect x="20" y="122" width="118" height="44" rx="8" fill="#2563eb"/>
+            <rect x="122" y="122" width="16" height="44" fill="#2563eb"/>
+            <text x="79" y="142" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#dbeafe">1층 · 바닥 방어</text>
+            <text x="79" y="156" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#ffffff">질병·상해 수술비</text>
+            <text x="154" y="141" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="800" fill="#1e3a8a">질병·상해 정의만 충족하면 폭넓게 기본 수령</text>
+            <text x="154" y="156" font-family="Pretendard, sans-serif" font-size="9" fill="#334155">코드 목록에 없는 희귀·신규 수술까지 누락 없이 기본 방어 (예: 30~50만 원)</text>
+
+            <!-- Mid Layer 2 -->
+            <rect x="46" y="68" width="468" height="44" rx="8" fill="#ecfeff" stroke="#0e7490" stroke-width="1.6"/>
+            <rect x="46" y="68" width="118" height="44" rx="8" fill="#0e7490"/>
+            <rect x="148" y="68" width="16" height="44" fill="#0e7490"/>
+            <text x="105" y="88" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#cffafe">2층 · 핵심 중추</text>
+            <text x="105" y="102" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#ffffff">1~5종 수술분류표</text>
+            <text x="180" y="87" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="800" fill="#155e75">수술 난이도에 비례한 계단식 고액 · 반복 보상</text>
+            <text x="180" y="102" font-family="Pretendard, sans-serif" font-size="9" fill="#334155">암·척추·심장·뇌 등 큰 수술일수록 지급액 급증 (예: 20만 ~ 1,000만 원+)</text>
+
+            <!-- Top Layer 3 -->
+            <rect x="76" y="14" width="408" height="44" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <rect x="76" y="14" width="118" height="44" rx="8" fill="#d97706"/>
+            <rect x="178" y="14" width="16" height="44" fill="#d97706"/>
+            <text x="135" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#fef3c7">3층 · 집중 보강</text>
+            <text x="135" y="48" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#ffffff">N대 · 주요치료 특약</text>
+            <text x="210" y="33" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="800" fill="#92400e">다빈도 질환 &amp; 로봇·순환계 고액 비급여 보강</text>
+            <text x="210" y="48" font-family="Pretendard, sans-serif" font-size="9" fill="#334155">112·120대 질병, 로봇암수술, 암·순환계 주요치료비 결합</text>
+
+            <!-- Right Bracket & Summary -->
+            <path d="M556 20 L570 20 L570 160 L556 160" fill="none" stroke="#0f172a" stroke-width="2"/>
+            <line x1="570" y1="90" x2="584" y2="90" stroke="#0f172a" stroke-width="2"/>
+            <rect x="586" y="36" width="160" height="108" rx="9" fill="#0f172a"/>
+            <text x="666" y="61" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#fde68a">중복 설계 효과</text>
+            <line x1="606" y1="70" x2="726" y2="70" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <text x="666" y="90" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="700" fill="#ffffff">✓ 경증·다빈도 누수 차단</text>
+            <text x="666" y="109" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="700" fill="#ffffff">✓ 중증 비급여 재원 확보</text>
+            <text x="666" y="128" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="700" fill="#a5f3fc">✓ 실손과 별도 중복 수령</text>
+          </svg>
+        </div>
+
+        <!-- Caution & Key Insight Cards -->
+        <div class="grid-2">
+          <div class="card-warn">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              '회당 지급' vs '연간 1회 한' 반드시 확인!
+            </div>
+            <p>요로결석(ESWL), 양안 백내장, 대장용종 추적 절제처럼 한 해에 2번 이상 받기 쉬운 수술은 약관의 <strong>‘동일 질병 연 1회 한 지급’</strong> 문구 유무에 따라 실제 수령액이 절반 이하로 줄어들 수 있습니다. 증권의 특약명 옆 세부 약관을 꼭 확인하세요.</p>
+          </div>
+          <div class="card-accent">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12h16M12 4v16"/></svg>
+              생보 vs 손보, 상호 보완으로 완성하는 이유
+            </div>
+            <p><strong>생명보험</strong>은 표준화된 1~5종 분류표의 일관성과 종신·장기 유지력이 강점이고, <strong>손해보험</strong>은 112·120대 질병·창상봉합술·항암/순환계 치료비 등 세밀한 생활형·신기술 특약 구성이 강점입니다. 예산에 맞춰 두 축을 균형 있게 조합하는 것이 유리합니다.</p>
+          </div>
+        </div>
+
+        <!-- Summary Rule Box -->
+        <div class="planner-tip">
+          <strong class="tip-hd">설계 체크 포인트: "한 특약에 몰빵하지 말고 역할을 나누세요"</strong>
+          동일한 1~5종을 과도하게 중복 가입해 보험료 부담을 키우기보다, <strong>질병·상해 기본수술비(넓은 보장망) + 1~5종(난이도 비례) + N대·로봇/주요치료비(고액 집중)</strong> 조합으로 보험료 효율과 보장 밀도를 동시에 높이는 것이 핵심입니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE · 1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</span>
+        <span class="pnum">4 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 5: 신의료기술 & 단골 분쟁 수술 실전 가이드
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PART 04 · 신의료기술 &amp; 단골 분쟁 포인트</div>
+          <h1 class="page-title">신의료기술 &amp; 단골 분쟁 수술 실전 가이드</h1>
+          <p class="page-subtitle">로봇·초음파·진공보조 시술의 약관 인정 기준과 자주 오인하는 ESWL vs ESWT 비교</p>
+        </div>
+        <div class="badge-pill">
+          <strong>분쟁 예방</strong>
+          <span>약관 체크</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Top Robot Surgery Section -->
+        <div class="p5-top">
+          <div class="illu-frame p5-illu">
+            <img src="../shared/illustrations/illu_davinci_robot.svg" alt="다빈치 로봇수술 시스템이 설치된 수술실 예시">
+            <div class="illu-caption">다빈치 로봇수술실 예시 (정밀 절제·최소 침습, 고액 비급여 부담 주의)</div>
+          </div>
+          <div class="card-accent" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-title" style="font-size:9.8pt;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M7 21h10M12 17v4"/></svg>
+                다빈치(da Vinci) 로봇수술 체크 포인트
+              </div>
+              <p style="margin-bottom:5px;">전립선암·갑상선암·위암·부인과 수술 등에서 정밀 시야와 회복 편의로 선택이 늘고 있습니다. 다만 건강보험 <strong>비급여 항목</strong>으로 수백만~1,000만 원+ 본인부담금이 발생할 수 있습니다.</p>
+              <ul style="padding-left:14px; font-size:7.9pt; line-height:1.42; color:var(--body);">
+                <li><strong>관혈 vs 비관혈 인정 여부:</strong> 약관이 로봇수술을 일반 개복(관혈)과 동일 종으로 보는지, 비관혈·내시경 종으로 하향하는지 확인!</li>
+                <li><strong>별도 로봇특약 유무:</strong> 최근 출시된 ‘다빈치·로봇 암수술비’ 등 정액 특약 유무에 따라 수백만 원의 수령액 격차가 발생합니다.</li>
+                <li><strong>전립선암·갑상선암 집중 점검:</strong> 2026년 남성 암 발생 최상위 전립선암 등에서 로봇수술 선택 비중이 특히 높습니다.</li>
+              </ul>
+            </div>
+            <div class="tag-row" style="margin-top:4px;">
+              <span class="pill-tag solid">비급여 고액 주의</span>
+              <span class="pill-tag">관혈·비관혈 구분</span>
+              <span class="pill-tag amber">로봇암 특약 확인</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-col New Medical Tech Cards -->
+        <div class="sec-title"><span class="sec-num">06</span> 보험금 분쟁 단골 신의료기술 · 시술 3선</div>
+        <div class="grid-3">
+          <div class="tech-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pill-tag amber">분쟁 빈발</span>
+              <span class="micro-note">자궁근종 · 선근증</span>
+            </div>
+            <h4>하이푸(HIFU) 시술</h4>
+            <p>고강도 집속초음파로 종양에 열을 가해 괴사시키는 비침습 시술입니다. 피부를 자르는 절단·절제가 없어 <strong>일부 구약관 수술비에서 면책 분쟁</strong>이 잦습니다.</p>
+            <p class="micro-note" style="color:var(--accent-dark); font-weight:700; margin-top:auto; padding-top:3px; border-top:1px dashed var(--line);">→ 약관 내 ‘초음파·열치료 열거 인정’ 조항 확인</p>
+          </div>
+          <div class="tech-card" style="border-top-color: var(--accent);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pill-tag">목적 확인</span>
+              <span class="micro-note">유방 양성종양</span>
+            </div>
+            <h4>맘모톰 (진공보조절제)</h4>
+            <p>국소마취 후 바늘을 넣어 진공흡입으로 유방 종양을 제거합니다. <strong>단순 조직검사(생검) 목적이면 면책</strong>, 치료 목적 <strong>완전 절제술</strong> 기록 시 인정 가능성이 높습니다.</p>
+            <p class="micro-note" style="color:var(--accent-dark); font-weight:700; margin-top:auto; padding-top:3px; border-top:1px dashed var(--line);">→ 수술기록지 ‘치료 목적 완전절제’ 명시 확인</p>
+          </div>
+          <div class="tech-card" style="border-top-color: #1e3a8a;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pill-tag green">종별 체크</span>
+              <span class="micro-note">조기 위·대장암/선종</span>
+            </div>
+            <h4>내시경 점막하 박리술(ESD)</h4>
+            <p>조기 암이나 큰 선종을 내시경으로 넓게 박리해 통째로 제거하는 고난도 시술입니다. 병변 크기에 따라 일반 용종절제술보다 상위 종수나 <strong>암수술비</strong> 적용 여부가 달라집니다.</p>
+            <p class="micro-note" style="color:var(--accent-dark); font-weight:700; margin-top:auto; padding-top:3px; border-top:1px dashed var(--line);">→ 병리검사 결과지(악성/제자리암/양성) 확정</p>
+          </div>
+        </div>
+
+        <!-- ★ ESWL vs ESWT Comparison Card -->
+        <div class="sec-title"><span class="sec-num">07</span> 이름만 비슷한 충격파, 결과는 정반대! ESWL vs ESWT</div>
+        <div class="esw-grid">
+          <div class="esw-card ok">
+            <div class="esw-head">
+              <div>
+                <div class="esw-code">ESWL</div>
+                <div class="esw-sub">체외충격파 <strong>쇄석술</strong> (결석 파쇄)</div>
+              </div>
+              <span class="ox-badge ox-o" style="font-size:8pt; padding:3px 9px;">수술 인정 ○</span>
+            </div>
+            <ul class="esw-list">
+              <li><strong>주요 대상:</strong> 요로결석 · 신장결석 · 요관결석 등</li>
+              <li><strong>시술 원리:</strong> 체외에서 충격파를 모아 체내 결석을 잘게 부수어 자연 배출</li>
+              <li><strong>약관 처리:</strong> 표준 수술분류표 <strong>명시적 열거 인정</strong> (통상 1~2종, 질병수술비 포함)</li>
+              <li><strong>주의 사항:</strong> 다수 상품이 <strong>동일 질병 연 1회 한</strong> 지급 제한 → 연내 재시술 시 한도 확인</li>
+            </ul>
+          </div>
+
+          <div class="vs-circle"><span>VS</span></div>
+
+          <div class="esw-card no">
+            <div class="esw-head">
+              <div>
+                <div class="esw-code">ESWT</div>
+                <div class="esw-sub">체외충격파 <strong>치료</strong> (근골격계 물리치료)</div>
+              </div>
+              <span class="ox-badge ox-x" style="font-size:8pt; padding:3px 9px;">물리치료 면책 ✕</span>
+            </div>
+            <ul class="esw-list">
+              <li><strong>주요 대상:</strong> 오십견 · 테니스엘보 · 족저근막염 · 석회성건염 등</li>
+              <li><strong>시술 원리:</strong> 근골격계 혈류·조직 자극으로 염증·통증 완화 (절단/파쇄 없음)</li>
+              <li><strong>약관 처리:</strong> 수술이 아닌 <strong>단순 물리치료</strong>로 원칙적 <strong>수술비 면책</strong></li>
+              <li><strong>청구 대안:</strong> 수술비 특약이 아닌 <strong>실손의료보험</strong> 비급여 물리치료(도수 등) 한도 확인</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 4-step Medical Records Checklist -->
+        <div class="sec-title"><span class="sec-num">08</span> 신의료기술 · 분쟁 예방 필수 의무기록 4단계</div>
+        <div class="flow-row">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <strong>수술확인서 · 세부내역</strong>
+            <span>정확한 수술명 · KCD 질병코드 · 건강보험 EDI 처치코드 확인</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">2</span>
+            <strong>수술기록지</strong>
+            <span>절단·절제·박리 조작 여부와 사용 기구(로봇·내시경 등) 기재 확인</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <strong>병리검사 결과지</strong>
+            <span>양성 종양 vs 경계성/제자리암 vs 악성암 확정으로 암수술 연동</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">4</span>
+            <strong>가입 당시 약관 대조</strong>
+            <span>신기술 열거 조항, 면책 특약 및 관혈/비관혈 분류표 최종 대조</span>
+          </div>
+        </div>
+
+        <div class="callout-box">
+          <strong>※ 안내:</strong> 위 내용은 표준약관 및 일반적인 심사 실무 경향을 기준으로 작성되었으며, 동일 명칭의 시술이라도 의료기관의 실제 처치 방법(진단 vs 치료 목적), 청구 코드, 가입 상품의 판매시기별 약관 문구에 따라 지급 여부가 달라질 수 있습니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE · 1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</span>
+        <span class="pnum">5 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 6: 실전 중복 지급 시뮬레이션 차트 SVG
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PART 05 · 정액 수술비 중복 수령 시뮬레이션</div>
+          <h1 class="page-title">실전 중복 지급 시뮬레이션</h1>
+          <p class="page-subtitle">생보 1~5종 + 손보 질병수술비 + N대·로봇암 특약을 함께 가입한 경우의 합산 수령 가정 예시</p>
+        </div>
+        <div class="badge-pill">
+          <strong>시뮬레이션</strong>
+          <span>가정 예시</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="callout-box" style="background: var(--accent-soft); border-style:solid; border-color: var(--accent-border);">
+          <strong style="color:var(--accent-dark);">가정 가입 조건 (이해를 돕기 위한 예시):</strong>
+          ① <strong>생보 1~5종 수술비</strong>(가입 1,000만 원 기준 예시: 1종 20만 / 2종 50만 / 3종 150만 / 4종 300만 / 5종 1,000만)
+          + ② <strong>손보 질병수술비</strong>(30만 원)
+          + ③ <strong>N대 질병수술비 · 로봇암 특약</strong>(가정 예시).
+          <br><span class="micro-note">※ 실제 상품·보험사·가입시기·약관별 보장 여부와 지급금액(감액기간, 연간 1회 제한, 로봇 인정 종별 등)은 크게 상이합니다.</span>
+        </div>
+
+        <!-- ★SVG Stacked Bar Chart -->
+        <div class="chart-box" style="padding: 10px 12px 8px;">
+          <div class="chart-title">
+            <span>다빈도 · 주요 수술 5선 합산 수령 시뮬레이션 (단위: 만 원)</span>
+            <span class="legend-inline">
+              <span><span class="legend-dot" style="background:#0e7490;"></span>생보 1~5종</span>
+              <span><span class="legend-dot" style="background:#2563eb;"></span>손보 질병수술비</span>
+              <span><span class="legend-dot" style="background:#d97706;"></span>N대·로봇암 특약</span>
+            </span>
+          </div>
+          <svg viewBox="0 0 760 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5가지 수술별 정액 수술비 중복 수령 누적 막대그래프">
+            <!-- Chart plot area: x=62..736, y=38..244 (height=206px for 0..700만 -> 0.2943 px/만) -->
+            <!-- Horizontal gridlines: 0, 150, 300, 450, 600, 700 -->
+            <line x1="62" y1="244" x2="736" y2="244" stroke="#64748b" stroke-width="1.4"/>
+            <line x1="62" y1="200" x2="736" y2="200" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+            <line x1="62" y1="156" x2="736" y2="156" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+            <line x1="62" y1="112" x2="736" y2="112" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+            <line x1="62" y1="67" x2="736" y2="67" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+            <line x1="62" y1="38" x2="736" y2="38" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+
+            <!-- Y-axis labels -->
+            <text x="53" y="247" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.4" fill="#64748b">0</text>
+            <text x="53" y="203" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.4" fill="#64748b">150</text>
+            <text x="53" y="159" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.4" fill="#64748b">300</text>
+            <text x="53" y="115" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.4" fill="#64748b">450</text>
+            <text x="53" y="70" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.4" fill="#64748b">600</text>
+            <text x="53" y="42" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.4" fill="#64748b">700만</text>
+
+            <!-- Bar 1: ① 대장 내시경 용종 (center 130, width 76) -> 20 + 30 + 20 = 70만 (h=21px; scaled visibly min slices -> 20=10, 30=12, 20=10? Better keep true proportional scale: 0.2943 px/man, wait 20man=6px is too thin to label inside, so use 3-segment clean bar with total pill above) -->
+            <!-- True scale: y = 244 - val*0.2943 -->
+            <!-- Bar 1: 20(6) + 30(9) + 20(6) = 70(21) -->
+            <rect x="92" y="238" width="76" height="6" fill="#0e7490"/>
+            <rect x="92" y="229" width="76" height="9" fill="#2563eb"/>
+            <rect x="92" y="223" width="76" height="6" rx="2" fill="#d97706"/>
+            <text x="130" y="214" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#0f172a">70만</text>
+            <text x="130" y="201" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#64748b">(20+30+20)</text>
+            <text x="130" y="262" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#0f172a">① 대장 내시경</text>
+            <text x="130" y="275" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="700" fill="#334155">용종 절제</text>
+
+            <!-- Bar 2: ② 백내장(단안, 2종 예시 50) + 30 + 30 = 110만 (h=32px) -> 50(15)+30(9)+30(9)=33 -->
+            <rect x="226" y="229" width="76" height="15" fill="#0e7490"/>
+            <rect x="226" y="220" width="76" height="9" fill="#2563eb"/>
+            <rect x="226" y="211" width="76" height="9" rx="2" fill="#d97706"/>
+            <text x="264" y="202" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#0f172a">110만</text>
+            <text x="264" y="189" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#64748b">(50+30+30)*</text>
+            <text x="264" y="262" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#0f172a">② 백내장</text>
+            <text x="264" y="275" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="700" fill="#334155">(단안·2종 예시)</text>
+
+            <!-- Bar 3: ③ 담석증 복강경 50(15) + 30(9) + 100(29) = 180만 (h=53px) -->
+            <rect x="360" y="229" width="76" height="15" fill="#0e7490"/>
+            <rect x="360" y="220" width="76" height="9" fill="#2563eb"/>
+            <rect x="360" y="191" width="76" height="29" rx="2" fill="#d97706"/>
+            <text x="398" y="210" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#ffffff">100</text>
+            <text x="398" y="182" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#0f172a">180만</text>
+            <text x="398" y="169" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#64748b">(50+30+100)</text>
+            <text x="398" y="262" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#0f172a">③ 담석증</text>
+            <text x="398" y="275" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="700" fill="#334155">복강경 절제</text>
+
+            <!-- Bar 4: ④ 척추 디스크 관혈 150(44) + 30(9) + 150(44) = 330만 (h=97px) -->
+            <rect x="494" y="200" width="76" height="44" fill="#0e7490"/>
+            <rect x="494" y="191" width="76" height="9" fill="#2563eb"/>
+            <rect x="494" y="147" width="76" height="44" rx="2" fill="#d97706"/>
+            <text x="532" y="226" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">150</text>
+            <text x="532" y="173" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">150</text>
+            <text x="532" y="138" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.8" font-weight="900" fill="#0f172a">330만</text>
+            <text x="532" y="125" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#64748b">(150+30+150)</text>
+            <text x="532" y="262" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#0f172a">④ 척추 디스크</text>
+            <text x="532" y="275" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="700" fill="#334155">관혈 수술</text>
+
+            <!-- Bar 5: ⑤ 다빈치 로봇 암수술 300(88) + 30(9) + 300(88) = 630만 (h=185px) -->
+            <rect x="628" y="156" width="76" height="88" fill="#0e7490"/>
+            <rect x="628" y="147" width="76" height="9" fill="#2563eb"/>
+            <rect x="628" y="59" width="76" height="88" rx="3" fill="#d97706"/>
+            <text x="666" y="204" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#ffffff">300</text>
+            <text x="666" y="106" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#ffffff">300</text>
+            <rect x="626" y="22" width="80" height="32" rx="4" fill="#ffffff" opacity="0.92"/>
+            <text x="666" y="49" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="12.2" font-weight="900" fill="#155e75">630만 원</text>
+            <text x="666" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#64748b">(300+30+300)</text>
+            <text x="666" y="262" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#0f172a">⑤ 다빈치 로봇</text>
+            <text x="666" y="275" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="700" fill="#334155">암수술(예시)</text>
+
+            <!-- 5종 reference pill -->
+            <rect x="86" y="24" width="380" height="24" rx="5" fill="#1e3a8a"/>
+            <text x="276" y="39.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#fde68a">참고 · 관혈적 심장/뇌수술(5종) 해당 시 생보 1~5종만 1,000만 원(예시)</text>
+          </svg>
+          <div class="chart-source">*백내장이 약관상 1종으로 분류되는 상품은 생보 20만 원 기준(합계 80만 원) 적용 · 모든 수치는 단순 이해용 가정 예시</div>
+        </div>
+
+        <!-- Detailed Breakdown Table -->
+        <div class="sec-title"><span class="sec-num">09</span> 시뮬레이션 상세 내역표 (항목별 합산 &amp; 실무 유의사항)</div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:20%;">수술 사례</th>
+              <th style="width:14%;">생보 1~5종</th>
+              <th style="width:12%;">손보 질병수술</th>
+              <th style="width:15%;">N대 · 로봇 특약</th>
+              <th class="col-hl" style="width:11%;">합산 예시</th>
+              <th style="width:28%;">실무 확인 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:8px;">① 대장 내시경 용종</td>
+              <td class="r">20만 <span class="micro-note">(1종)</span></td>
+              <td class="r">30만</td>
+              <td class="r">20만 <span class="micro-note">(용종/N대)</span></td>
+              <td class="td-hl r emp">70만 원</td>
+              <td>단순 조직생검 제외 · 60일 재수술 기준 체크</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:8px;">② 백내장 (단안 기준)</td>
+              <td class="r">50만 <span class="micro-note">(2종 예시)</span></td>
+              <td class="r">30만</td>
+              <td class="r">30만 <span class="micro-note">(120대 등)</span></td>
+              <td class="td-hl r emp">110만 원</td>
+              <td>1종 분류 시 80만 · 양안 시 연1회/단안 조건 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:8px;">③ 담석증 복강경 절제</td>
+              <td class="r">50만 <span class="micro-note">(2종)</span></td>
+              <td class="r">30만</td>
+              <td class="r">100만 <span class="micro-note">(담석·간담)</span></td>
+              <td class="td-hl r emp">180만 원</td>
+              <td>개복 vs 복강경 종별 차이 · 약관 열거 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:8px;">④ 척추 디스크 관혈</td>
+              <td class="r">150만 <span class="micro-note">(3종)</span></td>
+              <td class="r">30만</td>
+              <td class="r">150만 <span class="micro-note">(척추·관혈)</span></td>
+              <td class="td-hl r emp">330만 원</td>
+              <td>내시경 비관혈 시술은 하위 종 분류 가능</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left; padding-left:8px;">⑤ 다빈치 로봇 암수술</td>
+              <td class="r">300만 <span class="micro-note">(4종 가정)</span></td>
+              <td class="r">30만</td>
+              <td class="r">300만 <span class="micro-note">(로봇암 특약)</span></td>
+              <td class="td-hl r emp">630만 원</td>
+              <td>암진단비/주요치료비 별도 · 로봇 인정 약관 필수</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Key Value Cards -->
+        <div class="grid-2">
+          <div class="card-ok">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              실손의료보험(실비)과 별도 중복 수령!
+            </div>
+            <p>위 시뮬레이션의 정액 수술비 합계(예: 70만~630만 원)는 실제 병원비 영수증에서 <strong>실손의료보험으로 돌려받은 금액과 무관하게 중복 수령</strong>됩니다. 고액 비급여 로봇수술비 본인부담금과 회복기 생활비를 동시에 방어합니다.</p>
+          </div>
+          <div class="card-warn">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              과도한 중첩 가입·갱신 보험료 경계
+            </div>
+            <p>시뮬레이션은 이상적 조합 예시입니다. 무조건 많은 특약을 겹치면 <strong>매월 고정 보험료 부담</strong>이 커져 장기 유지가 어려워질 수 있습니다. 연령·가족력·기존 실손 세대를 감안해 현실적 예산 안에서 균형을 잡아야 합니다.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="sys-mini" style="border-top-color:#0e7490;">
+            <strong>① 약관상 감액기간 체크</strong>
+            <p>질병 가입 후 초기 1년 이내 수술 시 50% 감액되는 특약이 많아, 예시 금액보다 절반만 지급될 수 있습니다.</p>
+          </div>
+          <div class="sys-mini" style="border-top-color:#2563eb;">
+            <strong>② 비관혈 · 로봇 기준 차이</strong>
+            <p>복강경·내시경·로봇수술을 관혈(개복)과 달리 하위 종수로 분류하면 생보 1~5종 지급액이 달라집니다.</p>
+          </div>
+          <div class="sys-mini" style="border-top-color:#d97706;">
+            <strong>③ 반복 시술 연간 한도</strong>
+            <p>용종·결석·양안 백내장은 '연 1회 한' 조건 유무에 따라 같은 해 두 번째 수술 지급 여부가 결정됩니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE · 1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</span>
+        <span class="pnum">6 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 7: 5세대 실손 시대 리모델링 전략 & 7대 체크리스트
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PART 06 · 5세대 실손 연계 리모델링 전략</div>
+          <h1 class="page-title">정액 수술비 리모델링 전략 &amp; 7대 체크리스트</h1>
+          <p class="page-subtitle">실손의료보험의 축소 영역을 정액 수술비로 메우는 2026년 표준 역할 분담 및 최종 약관 점검표</p>
+        </div>
+        <div class="badge-pill">
+          <strong>최종 점검</strong>
+          <span>7대 체크</span>
+        </div>
+      </header>
+
+      <div class="page-body p7-body">
+        <div class="chart-box" style="padding: 8px 11px 6px;">
+          <div class="chart-title">
+            <span>2026년 5세대 실손의료보험 vs 정액 수술비 역할 분담</span>
+            <span class="micro-note">서로 대체 관계가 아닌 상호 보완 관계</span>
+          </div>
+          <svg viewBox="0 0 760 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5세대 실손의료보험과 정액 수술비 역할 분담 도해">
+            <!-- Top track: Medical & Indirect Cost -->
+            <rect x="16" y="10" width="248" height="32" rx="6" fill="#1d4ed8"/>
+            <text x="140" y="30" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10" font-weight="800" fill="#ffffff">급여 · 중증 비급여 의료비</text>
+
+            <rect x="270" y="10" width="234" height="32" rx="6" fill="#0e7490"/>
+            <text x="387" y="30" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10" font-weight="800" fill="#ffffff">비중증 비급여 · 로봇 등 본인부담</text>
+
+            <rect x="510" y="10" width="234" height="32" rx="6" fill="#d97706"/>
+            <text x="627" y="30" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10" font-weight="800" fill="#ffffff">간병비 · 통원 · 휴직 소득 공백</text>
+
+            <!-- Connectors down -->
+            <path d="M140 44 L140 60" stroke="#1d4ed8" stroke-width="2"/>
+            <polygon points="140,66 135,58 145,58" fill="#1d4ed8"/>
+
+            <path d="M387 44 L387 60" stroke="#0e7490" stroke-width="2"/>
+            <polygon points="387,66 382,58 392,58" fill="#0e7490"/>
+
+            <path d="M627 44 L627 60" stroke="#d97706" stroke-width="2"/>
+            <polygon points="627,66 622,58 632,58" fill="#d97706"/>
+
+            <!-- Bottom coverage bars -->
+            <rect x="16" y="68" width="290" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="161" y="87" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#1e3a8a">5세대 실손의료보험 (실손 보상)</text>
+            <text x="161" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.7" fill="#334155">실제 지출 보전 · 비중증 비급여 한도 축소</text>
+
+            <rect x="316" y="68" width="428" height="44" rx="8" fill="#ecfeff" stroke="#0e7490" stroke-width="1.8"/>
+            <text x="530" y="87" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#155e75">정액 수술비 특약 (1~5종 · 질병수술 · N대 · 로봇특약)</text>
+            <text x="530" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.7" fill="#334155">영수증 무관 반복·중복 수령 · 비급여 재원 및 생활·간병비 자유 활용</text>
+          </svg>
+        </div>
+
+        <!-- Comparison micro table -->
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:18%;">구분</th>
+              <th style="width:41%;">5세대 실손의료보험</th>
+              <th class="col-hl" style="width:41%;">정액 수술비 특약 (1~5종 · 질병 · N대)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">보상 방식 / 중복</td>
+              <td>실제 본인부담금 비례 보상 (다수 가입 시 <strong>비례보상</strong>)</td>
+              <td class="td-hl">약정 금액 정액 지급 (특약·회사 간 <strong>중복 수령</strong>)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">비중증 비급여</td>
+              <td>연간 보장 한도 축소 · 본인부담률 상향 기조</td>
+              <td class="td-hl">약관 충족 시 비급여 여부 무관하게 정액 수령</td>
+            </tr>
+            <tr>
+              <td class="row-hd">갱신 · 만기</td>
+              <td>갱신형 · 주기별 재가입 (보험료 변동 가능)</td>
+              <td class="td-hl">비갱신형 선택 가능 (만기까지 보험료 고정 설계)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">자금 활용처</td>
+              <td>병원비 영수증 항목으로 한정 (간병·소득 보전 불가)</td>
+              <td class="td-hl">비급여·로봇·간병비·재활·휴직 생활비 자유 활용</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Age-based Strategy -->
+        <div class="sec-title"><span class="sec-num">10</span> 연령 · 상황별 수술비 리모델링 우선순위</div>
+        <div class="grid-3">
+          <div class="role-card" style="border-top: 3px solid #06b6d4;">
+            <h4>20~30대 · 사회초년생</h4>
+            <p>장기 유지 부담을 낮춘 <strong>비갱신형 기본수술비 + 1~5종</strong> 중심 축부터 확보하세요. 보험료가 낮을 때 비갱신으로 마련하면 중장년기 갱신 리스크를 크게 줄일 수 있습니다.</p>
+          </div>
+          <div class="role-card" style="border-top: 3px solid #0e7490;">
+            <h4>40~50대 · 핵심 보강기</h4>
+            <p>암·심혈관·뇌혈관 발병이 늘어나는 시기입니다. 기존 구약관을 유지한 채 <strong>N대 주요질병수술비 · 로봇암 · 순환계 치료비</strong> 등 고액 비급여 층만 선별 보강하세요.</p>
+          </div>
+          <div class="role-card" style="border-top: 3px solid #1e3a8a;">
+            <h4>60대+ · 유병력자</h4>
+            <p>백내장·척추·관절 등 다빈도 질환 비중이 높습니다. <strong>간편심사(3.2.5 / 3.5.5 등)</strong> 활용 시 감액·면책기간과 보험료 대비 실제 수령 기대액을 꼼꼼히 비교하세요.</p>
+          </div>
+        </div>
+
+        <!-- 7-item Checklist -->
+        <div class="sec-title"><span class="sec-num">11</span> 가입 · 리모델링 전 수술비 약관 확인 7대 체크리스트</div>
+        <div class="chk-7-grid">
+          <div class="chk-7-row">
+            <span class="chk-box-num">1</span>
+            <span class="chk-7-title">면책기간 · 감액기간</span>
+            <span class="chk-7-desc">가입 직후 질병수술비 <strong>90일 면책 또는 1년 50% 감액</strong> 등 제한 기간이 있는지 확인합니다.</span>
+          </div>
+          <div class="chk-7-row">
+            <span class="chk-box-num">2</span>
+            <span class="chk-7-title">연 1회 vs 회당 지급</span>
+            <span class="chk-7-desc">요로결석(ESWL)·용종·백내장 등 다빈도 반복 수술의 <strong>‘동일 질병 연 1회’</strong> 제한 여부를 대조합니다.</span>
+          </div>
+          <div class="chk-7-row">
+            <span class="chk-box-num">3</span>
+            <span class="chk-7-title">60일 재수술 · 동시수술</span>
+            <span class="chk-7-desc">같은 질병으로 60일 이내 재수술하거나 동일일 복수 수술 시 <strong>1회(상위 종) 제한</strong> 조항을 확인합니다.</span>
+          </div>
+          <div class="chk-7-row">
+            <span class="chk-box-num">4</span>
+            <span class="chk-7-title">제왕절개 · 치핵 · 요실금</span>
+            <span class="chk-7-desc">여성·항문·비뇨기 다빈도 수술의 면책 여부와 <strong>급여 인정 예외 특약</strong> 포함 여부를 점검합니다.</span>
+          </div>
+          <div class="chk-7-row">
+            <span class="chk-box-num">5</span>
+            <span class="chk-7-title">다빈치 로봇 · 하이푸(HIFU)</span>
+            <span class="chk-7-desc">로봇수술의 종별 분류, <strong>별도 로봇암 특약 유무</strong>, 하이푸 등 초음파 시술 인정 문구를 확인합니다.</span>
+          </div>
+          <div class="chk-7-row">
+            <span class="chk-box-num">6</span>
+            <span class="chk-7-title">관혈 vs 비관혈(내시경·카테터)</span>
+            <span class="chk-7-desc">심장·뇌·척추·암 수술 시 절개 대신 스텐트·복강경·내시경 시행 시 <strong>종수 하향 폭</strong>을 확인합니다.</span>
+          </div>
+          <div class="chk-7-row">
+            <span class="chk-box-num">7</span>
+            <span class="chk-7-title">갱신형 vs 비갱신형 · 만기</span>
+            <span class="chk-7-desc">80·90·100세 장기 유지 가능 여부와 <strong>50~60대 이후 갱신 보험료 인상 부담</strong>을 사전 점검합니다.</span>
+          </div>
+        </div>
+
+        <div class="planner-tip">
+          <strong class="tip-hd">리모델링 원칙: "좋은 구약관은 지키고, 비어 있는 층만 채우세요"</strong>
+          1~3종 구약관이나 치핵·백내장·제왕절개가 포함된 기존 특약은 <strong>새 약관으로 교체 시 다시 넣을 수 없는 유리한 조항</strong>이 숨어 있을 수 있습니다. 증권의 약관 분석 후 부족한 신기술·N대·고액 종별 층만 보완 설계하는 것이 바람직합니다.
+        </div>
+
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE · 1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</span>
+        <span class="pnum">7 / 7 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

@@ -271,6 +271,46 @@ export default function BoardPostPage({ admin = false, embedded = false }) { // 
                 </span>
               )}
             </div>
+            {resolvedType === "insurance-knowledge" && !admin && (
+              <div className="board-detail-quick-actions">
+                {post.files?.map((file) => (
+                  <Button
+                    key={file.id}
+                    component="a"
+                    href={boardAttachmentUrl(post.id, file.id)}
+                    variant="contained"
+                    size="small"
+                    startIcon={<DownloadRoundedIcon />}
+                    sx={{
+                      bgcolor: "#6B38FB",
+                      color: "#ffffff",
+                      fontWeight: 850,
+                      borderRadius: "10px",
+                      "&:hover": { bgcolor: "#5b21b6" },
+                    }}
+                  >
+                    A4 PDF 다운로드
+                    {file.size_bytes != null ? ` (${formatFileSize(file.size_bytes)})` : ""}
+                  </Button>
+                ))}
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={copyLink}
+                  startIcon={<ContentCopyRoundedIcon />}
+                  sx={{
+                    borderRadius: "10px",
+                    fontWeight: 800,
+                    borderColor: "#c4b5fd",
+                    color: "#5b21b6",
+                    bgcolor: "#ffffff",
+                    "&:hover": { borderColor: "#6B38FB", bgcolor: "#f5f3ff" },
+                  }}
+                >
+                  고객 공유 링크 복사
+                </Button>
+              </div>
+            )}
           </header>
 
           <div className="board-detail-body">

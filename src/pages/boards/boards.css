@@ -1252,3 +1252,51 @@
     padding: 30px;
   }
 }
+
+/* Quick Keyword Chips & Top Action Bar for Insurance Knowledge */
+.board-quick-keywords {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.board-quick-keyword-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #e9d5ff;
+  background: #faf8ff;
+  color: #5b21b6;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.board-quick-keyword-chip:hover {
+  border-color: #a78bfa;
+  background: #f3eeff;
+}
+
+.board-quick-keyword-chip[aria-pressed="true"] {
+  background: #6b38fb;
+  border-color: #6b38fb;
+  color: #ffffff;
+  box-shadow: 0 3px 10px -3px rgba(107, 56, 251, 0.45);
+}
+
+.board-detail-quick-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #faf8ff;
+  border: 1px solid #e9d5ff;
+}

@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>반려동물 펫보험 진료비·질병별 대비 가이드 | 보조개 보험지식</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    /* Page-local micro refinements (strictly scoped to pet guide) */
+    .pet-disease-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6.5px;
+      margin-top: 6px;
+    }
+    .pet-disease-item {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6.5px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .pet-disease-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 8.6pt;
+      font-weight: 850;
+      color: var(--ink);
+    }
+    .pet-disease-item p {
+      font-size: 7.75pt !important;
+      line-height: 1.36 !important;
+      color: var(--body);
+    }
+    .pet-illu-card {
+      height: 174px;
+      padding: 4px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pet-illu-card img {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      object-fit: cover;
+      object-position: center 44%;
+      border-radius: 7px;
+    }
+    .pet-mini-flow {
+      display: grid;
+      grid-template-columns: 1fr 14px 1fr 14px 1fr;
+      align-items: center;
+      gap: 2px;
+      margin: 6px 0 7px;
+    }
+    .pet-mini-step {
+      background: #fff;
+      border: 1px solid var(--ok-border);
+      border-radius: 7px;
+      padding: 5.5px 4px;
+      text-align: center;
+    }
+    .pet-mini-step strong {
+      display: block;
+      font-size: 7.6pt;
+      color: var(--ok-ink);
+    }
+    .pet-mini-step span {
+      display: block;
+      font-size: 6.6pt;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .pet-mini-arrow {
+      text-align: center;
+      color: var(--ok-accent);
+      font-weight: 900;
+      font-size: 10pt;
+    }
+    .pet-discount-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 8px 9.5px;
+    }
+    .pet-discount-card.is-amber {
+      border-top-color: var(--accent-2);
+      background: var(--accent-2-soft);
+    }
+    .pet-discount-card .dc-badge {
+      display: inline-block;
+      font-size: 7pt;
+      font-weight: 800;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+    .pet-discount-card.is-amber .dc-badge {
+      color: var(--warn-ink);
+      background: #fef3c7;
+      border-color: #fde68a;
+    }
+    .pet-discount-card strong {
+      display: block;
+      font-size: 8.8pt;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .pet-discount-card p {
+      font-size: 7.5pt;
+      line-height: 1.36;
+      color: var(--body);
+    }
+    .check-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px;
+    }
+    .check-grid-2 .checklist {
+      gap: 5px;
+    }
+    .check-grid-2 .checklist li {
+      font-size: 7.95pt;
+      line-height: 1.36;
+    }
+    .trap-card {
+      padding: 8.5px 10.5px;
+    }
+    .trap-card .trap-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 7.5pt;
+      font-weight: 900;
+      color: #fff;
+      background: var(--danger-accent);
+      flex-shrink: 0;
+    }
+    .trap-card.card-warn .trap-num {
+      background: var(--warn-accent);
+    }
+    .trap-card ul {
+      margin-top: 3px;
+      padding-left: 13px;
+    }
+    .trap-card li {
+      font-size: 7.75pt;
+      line-height: 1.36;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body data-theme="pet">
+
+  <!-- Print Toolbar (Screen Only) -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">반려동물 펫보험 진료비·질병별 대비 가이드 (총 5페이지)</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a class="tb-btn" href="../index.html">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ================================================================
+         PAGE 1: COVER HERO & PET MEDICAL COST OVERVIEW
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE INSURANCE KNOWLEDGE · GUIDE 13</div>
+          <h1 class="page-title">반려동물 펫보험 진료비·질병별 대비 가이드</h1>
+          <p class="page-subtitle">건강보험 없는 반려동물 의료비, 다빈도 질환 비용부터 약관 함정·선택 전략까지</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 기준</strong>
+          <span>총 5페이지 · 교육용</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Cover Hero -->
+        <div class="cover-hero">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">반려인 필수 의료비 설계 가이드</span>
+            <h2 class="cover-hero-title">건강보험 없는 반려동물 의료비,<br>펫보험으로 든든하게</h2>
+            <p class="cover-hero-desc">
+              동물병원 진료비는 전액 비급여로 보호자가 부담하며 병원·지역별 편차도 큽니다.
+              예고 없이 찾아오는 수술·입원비와 노령기 장기 치료비를 실제 구조에 맞춰 대비하세요.
+            </p>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">반려동물 진료비 부담</div>
+            <div class="val">100%</div>
+            <div class="sub">국민건강보험 미적용</div>
+          </div>
+        </div>
+
+        <!-- Illustration + Key Intro -->
+        <div class="grid-2-uneven">
+          <div class="pet-illu-card">
+            <img src="../shared/illustrations/illu_pet_care.jpg" alt="수의사와 강아지, 고양이 진료 일러스트">
+            <div class="illu-caption">건강한 시기의 선제적 대비가 반려동물의 평생 의료비 변동 위험을 낮춰줍니다</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:7px; min-width:0;">
+            <div class="card-accent" style="padding:8px 10.5px;">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                왜 펫보험이 필요할까요?
+              </div>
+              <p style="font-size:7.9pt; line-height:1.38;">
+                반려동물 평균 수명이 <strong>15~20세</strong>까지 늘면서 중년·노령기 만성 질환과 수술 빈도가 높아지고 있습니다.
+                <strong>수술·검사비 100~300만 원대 목돈</strong> 지출로 치료 시기를 놓치지 않도록 미리 안전망을 마련하는 것이 핵심입니다.
+              </p>
+            </div>
+            <div class="card-soft" style="padding:8px 10.5px; flex:1;">
+              <div class="card-title" style="font-size:8.9pt;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                이 가이드의 핵심 구성
+              </div>
+              <ul style="font-size:7.7pt; line-height:1.4; padding-left:13px; color:var(--body);">
+                <li><strong>P2.</strong> 강아지 vs 고양이 생애주기별 다빈도 질환 비교</li>
+                <li><strong>P3.</strong> 보상 계산 구조·확대 한도·원스톱 청구</li>
+                <li><strong>P4.</strong> 면책기간 타임라인·약관 4대 함정·배상책임</li>
+                <li><strong>P5.</strong> 할인 제도·품종별 체크포인트 8항목</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 4종 -->
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">슬개골 탈구 1~2기 평균</div>
+            <div class="kpi-val">~115만 원</div>
+            <div class="kpi-sub">초기 수술·진단 참고치</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">슬개골 탈구 3~4기 평균</div>
+            <div class="kpi-val">~200만 원+</div>
+            <div class="kpi-sub">심화 수술·입원 포함 참고치</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">슬개골 등 특정 면책기간</div>
+            <div class="kpi-val">통상 1년</div>
+            <div class="kpi-sub">일반 질병 30일(상품별 상이)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">선택 가능 보장비율</div>
+            <div class="kpi-val">70~90%</div>
+            <div class="kpi-sub">자기부담금 차감 후 지급</div>
+          </div>
+        </div>
+
+        <!-- Horizontal Bar Chart SVG -->
+        <h3 class="sec-title">
+          <span class="sec-num">00</span> 다빈도 질환별 평균 진료비 비교 (예시 참고치)
+          <span class="sec-right">단위: 만 원 / 비급여 기준</span>
+        </h3>
+        <div class="chart-box">
+          <svg viewBox="0 0 660 228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="다빈도 질환별 평균 진료비 가로 막대 그래프">
+            <defs>
+              <style>
+                .p1-lbl { font-family: "Pretendard", sans-serif; font-size: 11px; font-weight: 700; fill: #1e293b; }
+                .p1-sub { font-family: "Pretendard", sans-serif; font-size: 9px; font-weight: 500; fill: #64748b; }
+                .p1-axis { font-family: "Pretendard", sans-serif; font-size: 9.5px; font-weight: 600; fill: #64748b; }
+                .p1-val { font-family: "Pretendard", sans-serif; font-size: 10.5px; font-weight: 800; }
+              </style>
+            </defs>
+
+            <!-- Gridlines (x: 165 to 575 => width 410 for 0..300 => 1.3667px per 만 원) -->
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="165" y1="16" x2="165" y2="196" stroke="#cbd5e1" stroke-dasharray="none"/>
+              <line x1="233.3" y1="16" x2="233.3" y2="196"/>
+              <line x1="301.7" y1="16" x2="301.7" y2="196"/>
+              <line x1="370" y1="16" x2="370" y2="196"/>
+              <line x1="438.3" y1="16" x2="438.3" y2="196"/>
+              <line x1="506.7" y1="16" x2="506.7" y2="196"/>
+              <line x1="575" y1="16" x2="575" y2="196"/>
+            </g>
+
+            <!-- Axis labels -->
+            <text x="165" y="213" text-anchor="middle" class="p1-axis">0</text>
+            <text x="233.3" y="213" text-anchor="middle" class="p1-axis">50</text>
+            <text x="301.7" y="213" text-anchor="middle" class="p1-axis">100</text>
+            <text x="370" y="213" text-anchor="middle" class="p1-axis">150</text>
+            <text x="438.3" y="213" text-anchor="middle" class="p1-axis">200</text>
+            <text x="506.7" y="213" text-anchor="middle" class="p1-axis">250</text>
+            <text x="575" y="213" text-anchor="middle" class="p1-axis">300만</text>
+
+            <!-- Row 1: 종양 / 항암 (~250만 원+) -->
+            <text x="155" y="34" text-anchor="end" class="p1-lbl">종양 제거 · 항암 치료</text>
+            <text x="155" y="45" text-anchor="end" class="p1-sub">검사·수술·통원 누적</text>
+            <rect x="165" y="23" width="341.7" height="20" rx="5" fill="#991b1b"/>
+            <text x="515" y="37" class="p1-val" fill="#991b1b">약 250만 원+</text>
+
+            <!-- Row 2: 슬개골 탈구 3~4기 (~215만 원) -->
+            <text x="155" y="64" text-anchor="end" class="p1-lbl">슬개골 탈구 (3~4기)</text>
+            <text x="155" y="75" text-anchor="end" class="p1-sub">심화 수술·입원 포함</text>
+            <rect x="165" y="53" width="293.8" height="20" rx="5" fill="#dc2626"/>
+            <text x="467" y="67" class="p1-val" fill="#b91c1c">약 200만 원+</text>
+
+            <!-- Row 3: 이물 섭취 / 장폐색 (~160만 원) -->
+            <text x="155" y="94" text-anchor="end" class="p1-lbl">이물 섭취 · 장폐색</text>
+            <text x="155" y="105" text-anchor="end" class="p1-sub">내시경·개복 응급수술</text>
+            <rect x="165" y="83" width="218.7" height="20" rx="5" fill="#d97706"/>
+            <text x="392" y="97" class="p1-val" fill="#b45309">약 130~200만 원</text>
+
+            <!-- Row 4: 슬개골 탈구 1~2기 (~115만 원) -->
+            <text x="155" y="124" text-anchor="end" class="p1-lbl">슬개골 탈구 (1~2기)</text>
+            <text x="155" y="135" text-anchor="end" class="p1-sub">보존·교정 수술 평균</text>
+            <rect x="165" y="113" width="157.2" height="20" rx="5" fill="#15803d"/>
+            <text x="330" y="127" class="p1-val" fill="#14532d">약 115만 원</text>
+
+            <!-- Row 5: 만성신부전 / 비뇨기 (~95만 원/연) -->
+            <text x="155" y="154" text-anchor="end" class="p1-lbl">만성신부전 · 비뇨기</text>
+            <text x="155" y="165" text-anchor="end" class="p1-sub">연간 정기검사·수액 관리</text>
+            <rect x="165" y="143" width="129.8" height="20" rx="5" fill="#0d9488"/>
+            <text x="303" y="157" class="p1-val" fill="#0f766e">약 60~130만 원/연</text>
+
+            <!-- Row 6: 피부병 / 외이염 · 구강 (~35만 원/회) -->
+            <text x="155" y="184" text-anchor="end" class="p1-lbl">피부병 · 외이염 · 구강</text>
+            <text x="155" y="195" text-anchor="end" class="p1-sub">다빈도 통원·반복 치료</text>
+            <rect x="165" y="173" width="47.8" height="20" rx="5" fill="#64748b"/>
+            <text x="221" y="187" class="p1-val" fill="#334155">약 20~50만 원/회</text>
+          </svg>
+          <div class="chart-source">※ 실제 진료비는 병원 규모(1차/2차), 지역, 반려동물 체중, 검사 범위(CT·MRI 여부), 중증도에 따라 크게 달라질 수 있습니다.</div>
+        </div>
+
+        <!-- 3-Column Market Reality Cards -->
+        <div class="grid-3">
+          <div class="card-soft" style="padding:7.5px 9.5px;">
+            <div class="card-title" style="font-size:8.4pt; color:var(--accent-dark);">진료비 편차 확인</div>
+            <p style="font-size:7.45pt; line-height:1.35;">동일 질환이라도 병원별·검사 항목별 비용 차이가 2~3배까지 벌어질 수 있어 사전 비교가 중요합니다.</p>
+          </div>
+          <div class="card-soft" style="padding:7.5px 9.5px;">
+            <div class="card-title" style="font-size:8.4pt; color:var(--accent-dark);">고액·장기 치료 중심</div>
+            <p style="font-size:7.45pt; line-height:1.35;">단순 통원보다 <strong>수술·응급 입원·만성 질환 장기 통원</strong>의 총 누적 비용이 가계 부담을 크게 키웁니다.</p>
+          </div>
+          <div class="card-soft" style="padding:7.5px 9.5px;">
+            <div class="card-title" style="font-size:8.4pt; color:var(--accent-dark);">보험 상품 선택 원칙</div>
+            <p style="font-size:7.45pt; line-height:1.35;">보장 항목·면책기간·갱신 보험료 인상 가능성을 함께 점검해 장기 유지 가능한 수준으로 설계합니다.</p>
+          </div>
+        </div>
+
+        <!-- Bottom Tip -->
+        <div class="planner-tip">
+          <strong class="tip-hd">보조개 핵심 가이드 포인트</strong>
+          펫보험은 모든 생활 의료비를 돌려받는 저축 상품이 아니라, <strong>예상치 못한 100만~300만 원+ 목돈 지출 위험을 분산</strong>하는 보장성 보험입니다. 상품별 보상 한도와 면책기간(특히 슬개골·피부·구강)을 반드시 함께 비교하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 반려동물 펫보험 가이드</span>
+        <span class="pnum">1 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 2: DOG VS CAT LIFECYCLE DISEASES & MEDICAL COST CURVE
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 01 · DISEASE BY SPECIES &amp; LIFECYCLE</div>
+          <h1 class="page-title">강아지 vs 고양이 생애주기별 다빈도 질환 비교</h1>
+          <p class="page-subtitle">반려견과 반려묘는 취약 질환과 의료비 급증 시기가 다르므로 맞춤 보장 설계가 필요합니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>견종 · 묘종 비교</strong>
+          <span>생애주기 0~20세</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <h3 class="sec-title">
+          <span class="sec-num">01</span> 강아지 vs 고양이 대표 다빈도 질환 4선
+          <span class="sec-right">주요 통원·수술 원인</span>
+        </h3>
+
+        <!-- 2-Column Species Cards -->
+        <div class="grid-2">
+          <!-- Dog Card -->
+          <div class="card-accent" style="padding:9px 11px;">
+            <div class="card-title" style="color:var(--accent-dark); font-size:9.8pt;">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px; height:16px; color:var(--accent);"><circle cx="7" cy="9" r="2.1"/><circle cx="11" cy="6.2" r="2"/><circle cx="15" cy="6.6" r="2"/><circle cx="18.2" cy="9.8" r="1.9"/><path d="M12.2 11.2c-2.6 0-4.8 2.2-5 4.6-.1 1.6 1 2.9 2.6 2.9.9 0 1.6-.4 2.4-.4s1.5.4 2.4.4c1.6 0 2.7-1.3 2.6-2.9-.2-2.4-2.4-4.6-5-4.6z"/></svg>
+              강아지 (반려견) 대표 4대 질환
+            </div>
+            <div class="pet-disease-list">
+              <div class="pet-disease-item">
+                <div class="pet-disease-head">
+                  <span>1. 슬개골 탈구</span>
+                  <span class="pill-tag red">소형견 최다</span>
+                </div>
+                <p>말티즈·포메라니안·푸들·치와와 등에 빈발. 미끄러운 실내 바닥과 잦은 점프가 주원인이며 3~4기 수술 시 <strong>200만 원 이상</strong> 소요 가능.</p>
+              </div>
+              <div class="pet-disease-item">
+                <div class="pet-disease-head">
+                  <span>2. 피부염 · 외이염</span>
+                  <span class="pill-tag amber">만성 · 재발</span>
+                </div>
+                <p>알레르기·아토피·습한 귀 구조 등이 원인. 1회 비용은 낮으나 연 수회 이상 반복 통원·약물 처치로 누적 비용 부담이 커짐.</p>
+              </div>
+              <div class="pet-disease-item">
+                <div class="pet-disease-head">
+                  <span>3. 이첨판 폐쇄부전 · 심장 질환</span>
+                  <span class="pill-tag green">7세+ 증가</span>
+                </div>
+                <p>노령 소형견 대표 만성 질환. 기침·호흡 곤란으로 발견되며 정기 심장 초음파·혈액검사 및 평생 약물 복용 비용이 발생.</p>
+              </div>
+              <div class="pet-disease-item">
+                <div class="pet-disease-head">
+                  <span>4. 백내장 · 안과 질환</span>
+                  <span class="pill-tag slate">노령기 주의</span>
+                </div>
+                <p>노화·당뇨 등으로 수정체가 혼탁해지며 진행 시 녹내장·실명 위험. 각막궤양이나 백내장 수술 시 고액 진료비 발생.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cat Card -->
+          <div class="card-accent2" style="padding:9px 11px;">
+            <div class="card-title" style="color:var(--warn-ink); font-size:9.8pt;">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px; height:16px; color:var(--accent-2);"><path d="M5 4l4.2 3.2A7.8 7.8 0 0 1 12 6.7c1 0 2 .2 2.8.5L19 4v6.3c0 4.8-3.1 8.7-7 8.7s-7-3.9-7-8.7V4z"/><circle cx="9.6" cy="12" r="1.1" fill="#fff"/><circle cx="14.4" cy="12" r="1.1" fill="#fff"/><path d="M12 13.7l-1 .9h2l-1-.9z" fill="#fff"/></svg>
+              고양이 (반려묘) 대표 4대 질환
+            </div>
+            <div class="pet-disease-list">
+              <div class="pet-disease-item">
+                <div class="pet-disease-head">
+                  <span>1. 하부요로기 질환 (FLUTD)</span>
+                  <span class="pill-tag red">응급 위험</span>
+                </div>
+                <p>음수량 부족·스트레스가 주요 원인. 방광염·결석·요도폐색 발생 시 소변 불가로 <strong>응급 도뇨·입원 처치</strong>가 시급히 필요.</p>
+              </div>
+              <div class="pet-disease-item">
+                <div class="pet-disease-head">
+                  <span>2. 만성신부전 (CKD)</span>
+                  <span class="pill-tag amber">노령묘 대표</span>
+                </div>
+                <p>초기 증상이 뚜렷하지 않아 발견 시 손상이 진행된 경우 다수. 수액 처치·혈액/영상 정기검사가 장기간 이어져 누적 비용 상승.</p>
+              </div>
+              <div class="pet-disease-item">
+                <div class="pet-disease-head">
+                  <span>3. 구내염 · 치주 질환</span>
+                  <span class="pill-tag green">만성 통증</span>
+                </div>
+                <p>면역 반응·치석 누적으로 식욕 저하·침 흘림 유발. 약물 치료로 조절이 어려우면 부분·전발치 수술까지 진행되기도 함.</p>
+              </div>
+              <div class="pet-disease-item">
+                <div class="pet-disease-head">
+                  <span>4. 이물 섭취 · 장폐색</span>
+                  <span class="pill-tag slate">전 연령 주의</span>
+                </div>
+                <p>끈·머리끈·비닐·장난감·독성 식물 등을 삼키는 사고. 구토 지속 시 X-ray·초음파 후 내시경 또는 개복 수술로 목돈 발생.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lifecycle Curve Chart -->
+        <h3 class="sec-title">
+          <span class="sec-num">02</span> 생애주기(유아기~노년기 10~20세) 연간 의료비 상승 곡선
+          <span class="sec-right">연령별 추정 추이 예시</span>
+        </h3>
+        <div class="chart-box">
+          <svg viewBox="0 0 660 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="강아지와 고양이 생애주기별 연간 의료비 증가 곡선 그래프">
+            <defs>
+              <linearGradient id="dogFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#15803d" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#15803d" stop-opacity="0.02"/>
+              </linearGradient>
+              <linearGradient id="catFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d97706" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#d97706" stop-opacity="0.02"/>
+              </linearGradient>
+              <style>
+                .p2-axis { font-family: "Pretendard", sans-serif; font-size: 9.5px; font-weight: 600; fill: #64748b; }
+                .p2-x { font-family: "Pretendard", sans-serif; font-size: 9.5px; font-weight: 700; fill: #334155; }
+                .p2-val { font-family: "Pretendard", sans-serif; font-size: 9.3px; font-weight: 800; }
+                .p2-note { font-family: "Pretendard", sans-serif; font-size: 9px; font-weight: 700; }
+              </style>
+            </defs>
+
+            <!-- Highlight band for senior age (8~20세) -->
+            <rect x="380" y="24" width="248" height="162" fill="#fef2f2" opacity="0.55" rx="4"/>
+            <text x="504" y="18" text-anchor="middle" class="p2-note" fill="#b91c1c">중·노령기 의료비 급증 구간 (8~20세)</text>
+
+            <!-- Horizontal gridlines (y: 186 for 0, 26 for 250 => 0.64px per 만 원) -->
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="60" y1="186" x2="628" y2="186" stroke="#cbd5e1" stroke-dasharray="none"/>
+              <line x1="60" y1="154" x2="628" y2="154"/>
+              <line x1="60" y1="122" x2="628" y2="122"/>
+              <line x1="60" y1="90" x2="628" y2="90"/>
+              <line x1="60" y1="58" x2="628" y2="58"/>
+              <line x1="60" y1="26" x2="628" y2="26"/>
+            </g>
+
+            <!-- Y axis labels -->
+            <text x="52" y="189" text-anchor="end" class="p2-axis">0</text>
+            <text x="52" y="157" text-anchor="end" class="p2-axis">50</text>
+            <text x="52" y="125" text-anchor="end" class="p2-axis">100</text>
+            <text x="52" y="93" text-anchor="end" class="p2-axis">150</text>
+            <text x="52" y="61" text-anchor="end" class="p2-axis">200</text>
+            <text x="52" y="29" text-anchor="end" class="p2-axis">250만</text>
+
+            <!-- Legend top-left -->
+            <g transform="translate(70, 12)">
+              <line x1="0" y1="4" x2="18" y2="4" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="9" cy="4" r="3" fill="#15803d"/>
+              <text x="24" y="8" class="p2-note" fill="#14532d">강아지 (반려견)</text>
+              <line x1="120" y1="4" x2="138" y2="4" stroke="#d97706" stroke-width="2.6" stroke-dasharray="5 3" stroke-linecap="round"/>
+              <circle cx="129" cy="4" r="3" fill="#d97706"/>
+              <text x="144" y="8" class="p2-note" fill="#92400e">고양이 (반려묘)</text>
+            </g>
+
+            <!-- Points x: 96, 198, 300, 402, 504, 606 -->
+            <!-- Dog values: 45(157.2), 40(160.4), 65(144.4), 125(106), 195(61.2), 235(35.6) -->
+            <!-- Cat values: 35(163.6), 32(165.5), 55(150.8), 105(118.8), 168(78.5), 215(48.4) -->
+
+            <!-- Dog area & curve -->
+            <path d="M 96 157.2 C 130 158, 164 162, 198 160.4 C 232 158.8, 266 152, 300 144.4 C 334 136.8, 368 122, 402 106 C 436 90, 470 72, 504 61.2 C 538 50.4, 572 42, 606 35.6 L 606 186 L 96 186 Z" fill="url(#dogFill)"/>
+            <path d="M 96 157.2 C 130 158, 164 162, 198 160.4 C 232 158.8, 266 152, 300 144.4 C 334 136.8, 368 122, 402 106 C 436 90, 470 72, 504 61.2 C 538 50.4, 572 42, 606 35.6" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Cat area & curve -->
+            <path d="M 96 163.6 C 130 164.5, 164 166.5, 198 165.5 C 232 164.5, 266 158, 300 150.8 C 334 143.6, 368 132, 402 118.8 C 436 105.6, 470 88, 504 78.5 C 538 69, 572 56, 606 48.4 L 606 186 L 96 186 Z" fill="url(#catFill)"/>
+            <path d="M 96 163.6 C 130 164.5, 164 166.5, 198 165.5 C 232 164.5, 266 158, 300 150.8 C 334 143.6, 368 132, 402 118.8 C 436 105.6, 470 88, 504 78.5 C 538 69, 572 56, 606 48.4" fill="none" stroke="#d97706" stroke-width="2.6" stroke-dasharray="6 3.5" stroke-linecap="round"/>
+
+            <!-- Dog dots & labels -->
+            <g fill="#15803d" stroke="#fff" stroke-width="1.8">
+              <circle cx="96" cy="157.2" r="4.2"/>
+              <circle cx="198" cy="160.4" r="4.2"/>
+              <circle cx="300" cy="144.4" r="4.2"/>
+              <circle cx="402" cy="106" r="4.2"/>
+              <circle cx="504" cy="61.2" r="4.2"/>
+              <circle cx="606" cy="35.6" r="4.2"/>
+            </g>
+            <text x="96" y="148" text-anchor="middle" class="p2-val" fill="#14532d">45만</text>
+            <text x="198" y="151" text-anchor="middle" class="p2-val" fill="#14532d">40만</text>
+            <text x="300" y="135" text-anchor="middle" class="p2-val" fill="#14532d">65만</text>
+            <text x="402" y="96" text-anchor="middle" class="p2-val" fill="#14532d">125만</text>
+            <text x="504" y="52" text-anchor="middle" class="p2-val" fill="#14532d">195만</text>
+            <text x="606" y="27" text-anchor="middle" class="p2-val" fill="#14532d">235만+</text>
+
+            <!-- Cat dots & labels -->
+            <g fill="#d97706" stroke="#fff" stroke-width="1.8">
+              <circle cx="96" cy="163.6" r="4"/>
+              <circle cx="198" cy="165.5" r="4"/>
+              <circle cx="300" cy="150.8" r="4"/>
+              <circle cx="402" cy="118.8" r="4"/>
+              <circle cx="504" cy="78.5" r="4"/>
+              <circle cx="606" cy="48.4" r="4"/>
+            </g>
+            <text x="96" y="177" text-anchor="middle" class="p2-val" fill="#92400e">35만</text>
+            <text x="198" y="179" text-anchor="middle" class="p2-val" fill="#92400e">32만</text>
+            <text x="300" y="165" text-anchor="middle" class="p2-val" fill="#92400e">55만</text>
+            <text x="402" y="133" text-anchor="middle" class="p2-val" fill="#92400e">105만</text>
+            <text x="504" y="93" text-anchor="middle" class="p2-val" fill="#92400e">168만</text>
+            <text x="606" y="63" text-anchor="middle" class="p2-val" fill="#92400e">215만+</text>
+
+            <!-- X axis labels -->
+            <text x="96" y="203" text-anchor="middle" class="p2-x">0~1세</text>
+            <text x="96" y="215" text-anchor="middle" class="p2-axis">(유아기)</text>
+            <text x="198" y="203" text-anchor="middle" class="p2-x">2~4세</text>
+            <text x="198" y="215" text-anchor="middle" class="p2-axis">(청년기)</text>
+            <text x="300" y="203" text-anchor="middle" class="p2-x">5~7세</text>
+            <text x="300" y="215" text-anchor="middle" class="p2-axis">(성숙기)</text>
+            <text x="402" y="203" text-anchor="middle" class="p2-x">8~10세</text>
+            <text x="402" y="215" text-anchor="middle" class="p2-axis">(중년기)</text>
+            <text x="504" y="203" text-anchor="middle" class="p2-x">11~14세</text>
+            <text x="504" y="215" text-anchor="middle" class="p2-axis">(노년기)</text>
+            <text x="606" y="203" text-anchor="middle" class="p2-x">15~20세</text>
+            <text x="606" y="215" text-anchor="middle" class="p2-axis">(초고령기)</text>
+          </svg>
+          <div class="chart-source">※ 이해를 돕기 위한 연령 구간별 평균 의료비 추정 예시이며, 건강 상태·품종·진료 빈도에 따라 실제 비용은 상이합니다.</div>
+        </div>
+
+        <!-- Lifecycle Table -->
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:14%;">생애 단계</th>
+              <th style="width:11%;">연령 구간</th>
+              <th style="width:24%;">강아지 주요 의료 이슈</th>
+              <th style="width:24%;">고양이 주요 의료 이슈</th>
+              <th style="width:27%;" class="col-hl">권장 대비 · 보험 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">유아·성장기</td>
+              <td class="c">0~1세</td>
+              <td>예방접종, 장염, 이물·골절 상해, 슬개골 초기</td>
+              <td>예방접종, 허피스/호흡기, 이물 섭취</td>
+              <td class="td-hl">기왕증 없는 시기에 <strong>선제 가입</strong> 유리</td>
+            </tr>
+            <tr>
+              <td class="row-hd">성견·성묘기</td>
+              <td class="c">2~6세</td>
+              <td>피부염·외이염, 슬개골 악화, 치석·교상</td>
+              <td>하부요로기(FLUTD), 구내염 초기, 이물</td>
+              <td>면책 1년 통과 후 <strong>실전 보장 활용</strong> 구간</td>
+            </tr>
+            <tr>
+              <td class="row-hd">중년 전환기</td>
+              <td class="c">7~10세</td>
+              <td>이첨판 폐쇄부전, 관절염, 백내장, 종양</td>
+              <td>만성신부전 초기, 갑상선, 치주 질환</td>
+              <td>신규 가입 마감 임박, <strong>영상진단 한도</strong> 점검</td>
+            </tr>
+            <tr>
+              <td class="row-hd">노년·고령기</td>
+              <td class="c">11~20세</td>
+              <td>심부전, 종양·항암, 신장, 인지기능 저하</td>
+              <td>만성신부전 진행, 구내염, 종양, 심장</td>
+              <td class="td-hl"><strong>만기 연장(만 20세 등)</strong>·갱신료 여력 확인</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Bottom Comparison Insights -->
+        <div class="grid-2">
+          <div class="card-soft" style="padding:8px 10px;">
+            <div class="card-title" style="font-size:8.6pt; color:var(--accent-dark);">반려견 설계 시 우선 체크</div>
+            <p style="font-size:7.65pt; line-height:1.38;">소형견은 <strong>슬개골 탈구 특약 유무와 연간 수술 한도</strong>, 피부·외이염 잦은 통원 대비를 우선 확인하세요. 산책·야외활동이 많아 <strong>이물·골절·배상책임</strong> 특약 효용도 높습니다.</p>
+          </div>
+          <div class="card-soft" style="padding:8px 10px;">
+            <div class="card-title" style="font-size:8.6pt; color:var(--warn-ink);">반려묘 설계 시 우선 체크</div>
+            <p style="font-size:7.65pt; line-height:1.38;">아픈 티를 잘 안 내어 진단 시 이미 만성화된 경우가 많습니다. <strong>비뇨기·신부전 장기 통원 한도와 구강 질환 특약</strong>, 정기 혈액·초음파 검사비 보장 여부를 꼼꼼히 확인하세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 반려동물 펫보험 가이드</span>
+        <span class="pnum">2 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 3: COVERAGE STRUCTURE, LIMITS, ONESTOP CLAIM & RENEWAL
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 02 · COVERAGE MECHANICS &amp; CLAIM</div>
+          <h1 class="page-title">펫보험 보상 구조 한눈에 보기</h1>
+          <p class="page-subtitle">실제 지급 보험금 산식, 확대 한도 비교, 동물병원 원스톱 청구와 갱신주기 체크포인트</p>
+        </div>
+        <div class="badge-pill">
+          <strong>보상 계산 원리</strong>
+          <span>70 · 80 · 90% 선택</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <h3 class="sec-title">
+          <span class="sec-num">01</span> 실제 보험금 계산 다이어그램
+          <span class="sec-right">자기부담금 선차감 예시</span>
+        </h3>
+
+        <!-- SVG Calculation Flow Diagram -->
+        <div class="chart-box" style="padding:8px 10px;">
+          <svg viewBox="0 0 660 184" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="펫보험 보상금 계산 흐름도">
+            <defs>
+              <style>
+                .p3-hd { font-family: "Pretendard", sans-serif; font-size: 10px; font-weight: 800; }
+                .p3-big { font-family: "Pretendard", sans-serif; font-size: 14px; font-weight: 900; }
+                .p3-sub { font-family: "Pretendard", sans-serif; font-size: 8.6px; font-weight: 600; fill: #64748b; }
+                .p3-op { font-family: "Pretendard", sans-serif; font-size: 16px; font-weight: 900; fill: #15803d; }
+                .p3-ex { font-family: "Pretendard", sans-serif; font-size: 9px; font-weight: 700; fill: #334155; }
+              </style>
+            </defs>
+
+            <!-- Step 1 -->
+            <rect x="8" y="14" width="136" height="84" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <rect x="8" y="14" width="136" height="22" rx="10" fill="#334155"/>
+            <rect x="8" y="26" width="136" height="10" fill="#334155"/>
+            <text x="76" y="29" text-anchor="middle" class="p3-hd" fill="#fff">1. 총 진료비</text>
+            <text x="76" y="59" text-anchor="middle" class="p3-big" fill="#0f172a">100만 원</text>
+            <text x="76" y="77" text-anchor="middle" class="p3-sub">보장 대상 항목 합계</text>
+            <text x="76" y="90" text-anchor="middle" class="p3-sub">(비보장 항목 제외)</text>
+
+            <!-- Minus operator -->
+            <circle cx="163" cy="56" r="11" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+            <text x="163" y="61" text-anchor="middle" class="p3-op" fill="#b45309">−</text>
+
+            <!-- Step 2 -->
+            <rect x="182" y="14" width="136" height="84" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+            <rect x="182" y="14" width="136" height="22" rx="10" fill="#d97706"/>
+            <rect x="182" y="26" width="136" height="10" fill="#d97706"/>
+            <text x="250" y="29" text-anchor="middle" class="p3-hd" fill="#fff">2. 자기부담금 차감</text>
+            <text x="250" y="59" text-anchor="middle" class="p3-big" fill="#b45309">1~3만 원</text>
+            <text x="250" y="77" text-anchor="middle" class="p3-sub">예시: 3만 원 공제 시</text>
+            <text x="250" y="90" text-anchor="middle" class="p3-sub">기준액 → 97만 원</text>
+
+            <!-- Multiply operator -->
+            <circle cx="337" cy="56" r="11" fill="#f0fdf4" stroke="#15803d" stroke-width="1.3"/>
+            <text x="337" y="61.5" text-anchor="middle" class="p3-op">×</text>
+
+            <!-- Step 3 -->
+            <rect x="356" y="14" width="136" height="84" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+            <rect x="356" y="14" width="136" height="22" rx="10" fill="#15803d"/>
+            <rect x="356" y="26" width="136" height="10" fill="#15803d"/>
+            <text x="424" y="29" text-anchor="middle" class="p3-hd" fill="#fff">3. 보장비율 적용</text>
+            <text x="424" y="59" text-anchor="middle" class="p3-big" fill="#14532d">70 / 80 / 90%</text>
+            <text x="424" y="77" text-anchor="middle" class="p3-sub">예시: 80%형 선택 시</text>
+            <text x="424" y="90" text-anchor="middle" class="p3-sub">97만 × 80% = 77.6만</text>
+
+            <!-- Equals arrow -->
+            <circle cx="511" cy="56" r="11" fill="#14532d"/>
+            <text x="511" y="61" text-anchor="middle" class="p3-op" fill="#fff">=</text>
+
+            <!-- Step 4 -->
+            <rect x="530" y="10" width="122" height="92" rx="10" fill="#14532d"/>
+            <text x="591" y="30" text-anchor="middle" class="p3-hd" fill="#bbf7d0">4. 최종 지급액</text>
+            <text x="591" y="58" text-anchor="middle" style="font-family:'Pretendard',sans-serif; font-size:17px; font-weight:900; fill:#fde68a;">77.6만 원</text>
+            <line x1="544" y1="68" x2="638" y2="68" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+            <text x="591" y="82" text-anchor="middle" style="font-family:'Pretendard',sans-serif; font-size:8.4px; font-weight:600; fill:#dcfce7;">1일·연간 한도 내 지급</text>
+            <text x="591" y="94" text-anchor="middle" style="font-family:'Pretendard',sans-serif; font-size:8px; fill:#cbd5e1;">(본인부담 22.4만 원)</text>
+
+            <!-- Scenario Comparison Strip -->
+            <rect x="8" y="114" width="318" height="58" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="20" y="131" class="p3-hd" fill="#15803d">예시 A. 소액 통원 (총 10만 원 / 1만 원 공제 / 80%)</text>
+            <text x="20" y="148" class="p3-ex">(10만 − 1만) × 80% = <tspan fill="#14532d" font-weight="900">7.2만 원 지급</tspan>  |  보호자 부담 2.8만 원</text>
+            <text x="20" y="162" class="p3-sub">※ 1일 통원 한도(예: 15~30만 원) 이내이므로 전액 산정</text>
+
+            <rect x="334" y="114" width="318" height="58" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="346" y="131" class="p3-hd" fill="#b45309">예시 B. 고액 수술 (총 200만 원 / 3만 원 공제 / 80%)</text>
+            <text x="346" y="148" class="p3-ex">(200만 − 3만) × 80% = <tspan fill="#b45309" font-weight="900">157.6만 원 지급</tspan> | 부담 42.4만 원</text>
+            <text x="346" y="162" class="p3-sub">※ 수술 확대 한도(예: 200~250만 원) 가입 여부가 핵심</text>
+          </svg>
+          <div class="chart-source">※ 상품·보험사 약관에 따라 자기부담금을 먼저 차감하거나, 보장비율 적용 후 자기부담금을 차감하는 방식이 다를 수 있습니다.</div>
+        </div>
+
+        <!-- Limits Comparison Table -->
+        <h3 class="sec-title">
+          <span class="sec-num">02</span> 통원 · 입원 · 수술 확대 한도 유형 비교
+          <span class="sec-right">상품별 예시 범위</span>
+        </h3>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:19%;">보장 항목</th>
+              <th style="width:24%;">기본형 (실속 플랜)</th>
+              <th style="width:26%;" class="col-hl">확대형 (표준 · 고급 플랜)</th>
+              <th style="width:31%;">설계 시 꼭 확인할 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">1일 통원 한도</td>
+              <td class="c">10만~15만 원</td>
+              <td class="c td-hl">20만~30만 원+ (특약 확대)</td>
+              <td>혈액검사·초음파 포함 시 하루 30만 원 초과 빈번</td>
+            </tr>
+            <tr>
+              <td class="row-hd">1일 입원 한도</td>
+              <td class="c">10만~15만 원</td>
+              <td class="c td-hl">20만~30만 원+ (특약 확대)</td>
+              <td>중증 응급 입원·집중 수액치료 시 일수 제한 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd">수술비 한도</td>
+              <td class="c">회당 100만~150만 원</td>
+              <td class="c td-hl">회당 200만~250만 원+</td>
+              <td>슬개골·종양·이물 수술 등 연간 횟수/총액 체크</td>
+            </tr>
+            <tr>
+              <td class="row-hd">연간 총 보상 한도</td>
+              <td class="c">500만~1,000만 원</td>
+              <td class="c td-hl">1,500만~2,000만 원+</td>
+              <td>노령기 복합 만성 질환·반복 통원 누적 대비</td>
+            </tr>
+            <tr>
+              <td class="row-hd">MRI · CT · 내시경</td>
+              <td class="c neg">일부 제외 또는 저한도</td>
+              <td class="c td-hl">특약 포함 · 연 1~2회 확대</td>
+              <td>디스크·종양 정밀검사는 회당 50~150만 원대</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Onestop Claim + Coverage Ratio Choice -->
+        <h3 class="sec-title">
+          <span class="sec-num">03</span> 동물병원 원스톱 청구 &amp; 보장비율 선택 팁
+        </h3>
+        <div class="grid-2">
+          <div class="card-ok" style="padding:8.5px 10.5px;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+              동물병원 원스톱(현장 자동) 청구 확산
+            </div>
+            <div class="pet-mini-flow">
+              <div class="pet-mini-step"><strong>① 진료 결제</strong><span>제휴 동물병원</span></div>
+              <div class="pet-mini-arrow">›</div>
+              <div class="pet-mini-step"><strong>② 자동 전송</strong><span>서류 촬영 생략</span></div>
+              <div class="pet-mini-arrow">›</div>
+              <div class="pet-mini-step"><strong>③ 심사·수령</strong><span>계좌 입금 완료</span></div>
+            </div>
+            <ul style="font-size:7.65pt; line-height:1.38; padding-left:13px;">
+              <li><strong>제휴 병원:</strong> 진료 후 별도 영수증·차트 발급 없이 현장 자동 청구되는 서비스가 빠르게 확산 중입니다.</li>
+              <li><strong>비제휴 병원:</strong> <strong>진료비 세부내역서·진단명 기재 서류·영수증</strong>을 사진 촬영해 앱으로 간편 청구합니다.</li>
+            </ul>
+          </div>
+
+          <div class="card-accent" style="padding:8.5px 10.5px;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              보장비율(70 / 80 / 90%) 선택 가이드
+            </div>
+            <ul style="font-size:7.7pt; line-height:1.42; padding-left:13px; margin-top:4px;">
+              <li><strong>70%형 (가성비):</strong> 월 보험료 부담을 낮추며 큰 수술·입원 사고 방어에 집중하려는 보호자에게 적합.</li>
+              <li><strong>80%형 (균형형):</strong> 보험료와 보상 효율의 균형이 좋아 가장 폭넓게 선택되는 표준 구간.</li>
+              <li><strong>90%형 (안심형):</strong> 잦은 통원·만성 질환 대비에 유리하나, <strong>갱신 시 보험료 인상 폭</strong>을 함께 고려.</li>
+            </ul>
+            <p style="font-size:7.2pt; color:var(--muted); margin-top:4px;">※ 동일 비율이라도 자기부담금(1/2/3만 원)에 따라 보험료가 달라집니다.</p>
+          </div>
+        </div>
+
+        <!-- Renewal Cycle Table -->
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:17%;">갱신 유형</th>
+              <th style="width:15%;">보험료 변동</th>
+              <th style="width:17%;">최대 보장 만기</th>
+              <th style="width:24%;">장점</th>
+              <th style="width:27%;">유의사항 (필수 확인)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">1년 갱신형</td>
+              <td class="c">매년 갱신</td>
+              <td class="c">만 15~20세 수준</td>
+              <td>초기 보험료가 상대적으로 저렴</td>
+              <td class="neg">매년 인상·보험사 재가입 심사 조건 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd">3년 · 5년 갱신형</td>
+              <td class="c td-hl">3년 / 5년마다</td>
+              <td class="c td-hl">만 20세 등 장기</td>
+              <td>단기 보험료 예측 가능·균형 유지</td>
+              <td>갱신 시점 연령 상승·손해율 반영 인상</td>
+            </tr>
+            <tr>
+              <td class="row-hd">장기형 (만 20세)</td>
+              <td class="c">주기별 재산정</td>
+              <td class="c td-hl">최장 만 20세</td>
+              <td>재가입 거절 부담 낮고 장기 보장</td>
+              <td>중도 해지 시 환급금 없음/소액(순수보장)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Bottom Tip -->
+        <div class="planner-tip">
+          <strong class="tip-hd">한도 설계 체크포인트</strong>
+          <strong>1일 통원 한도 15만 원</strong> 상품은 검사일에 45만 원이 나와도 15만 원까지만 보상 계산 대상이 됩니다. 정밀검사가 잦은 중·노령기까지 바라본다면 <strong>1일 한도 확대 및 수술일 한도 상향</strong> 여부를 먼저 확인하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 반려동물 펫보험 가이드</span>
+        <span class="pnum">3 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 4: WAITING PERIOD TIMELINE, 4 EXCLUSIONS & LIABILITY
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 03 · WAITING PERIOD &amp; EXCLUSIONS</div>
+          <h1 class="page-title">면책기간 &amp; 약관 주의사항 완벽 정리</h1>
+          <p class="page-subtitle">가입 직후 보상 거절을 피하기 위해 꼭 알아야 할 대기기간, 면책 4대 함정, 배상책임 특약</p>
+        </div>
+        <div class="badge-pill">
+          <strong>약관 주의 필수</strong>
+          <span>면책기간 · 기왕증</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <h3 class="sec-title">
+          <span class="sec-num">01</span> 담보별 면책기간(보장 개시) 타임라인
+          <span class="sec-right">상품·회사별 상이</span>
+        </h3>
+
+        <!-- SVG Waiting Period Timeline -->
+        <div class="chart-box" style="padding:8px 10px;">
+          <svg viewBox="0 0 660 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="펫보험 담보별 면책기간 타임라인">
+            <defs>
+              <style>
+                .p4-row { font-family: "Pretendard", sans-serif; font-size: 9.8px; font-weight: 800; fill: #1e293b; }
+                .p4-sub { font-family: "Pretendard", sans-serif; font-size: 8.2px; font-weight: 500; fill: #64748b; }
+                .p4-bar { font-family: "Pretendard", sans-serif; font-size: 9.2px; font-weight: 800; fill: #fff; }
+                .p4-ax { font-family: "Pretendard", sans-serif; font-size: 9px; font-weight: 700; fill: #475569; }
+              </style>
+            </defs>
+
+            <!-- Time axis vertical markers (x: 175 = D+0, 245 = 30일, 320 = 90일, 445 = 1년, 642 = 만기) -->
+            <g stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="175" y1="22" x2="175" y2="128" stroke="#64748b" stroke-dasharray="none" stroke-width="1.3"/>
+              <line x1="245" y1="22" x2="245" y2="128"/>
+              <line x1="320" y1="22" x2="320" y2="128"/>
+              <line x1="445" y1="22" x2="445" y2="128" stroke="#dc2626" stroke-width="1.2"/>
+            </g>
+
+            <!-- Top axis labels -->
+            <text x="175" y="15" text-anchor="middle" class="p4-ax">가입일(D+0)</text>
+            <text x="245" y="15" text-anchor="middle" class="p4-ax">30일</text>
+            <text x="320" y="15" text-anchor="middle" class="p4-ax">90일</text>
+            <text x="445" y="15" text-anchor="middle" class="p4-ax" fill="#b91c1c">1년 (365일)</text>
+            <text x="615" y="15" text-anchor="middle" class="p4-ax">만기까지 보장</text>
+
+            <!-- Row 1: 상해 사고 -->
+            <text x="165" y="42" text-anchor="end" class="p4-row">상해 사고</text>
+            <text x="165" y="53" text-anchor="end" class="p4-sub">골절 · 화상 · 교상 등</text>
+            <rect x="175" y="30" width="467" height="24" rx="5" fill="#15803d"/>
+            <text x="408" y="45.5" text-anchor="middle" class="p4-bar">가입 즉시 보장 개시 (약관상 책임개시일 기준)</text>
+
+            <!-- Row 2: 일반 질병 -->
+            <text x="165" y="76" text-anchor="end" class="p4-row">일반 질병</text>
+            <text x="165" y="87" text-anchor="end" class="p4-sub">소화기 · 호흡기 · 비뇨기</text>
+            <rect x="175" y="64" width="70" height="24" rx="5" fill="#d97706"/>
+            <text x="210" y="79.5" text-anchor="middle" class="p4-bar" style="font-size:8.6px;">30일 면책</text>
+            <rect x="247" y="64" width="395" height="24" rx="5" fill="#15803d"/>
+            <text x="444" y="79.5" text-anchor="middle" class="p4-bar">D+31부터 보장 개시</text>
+
+            <!-- Row 3: 슬개골·고관절·피부·구강 -->
+            <text x="165" y="110" text-anchor="end" class="p4-row" fill="#991b1b">특정·다빈도 질환</text>
+            <text x="165" y="121" text-anchor="end" class="p4-sub">슬개골 · 고관절 · 피부 · 구강</text>
+            <rect x="175" y="98" width="270" height="24" rx="5" fill="#dc2626"/>
+            <text x="310" y="113.5" text-anchor="middle" class="p4-bar">통상 1년 면책기간 (보상 제외)</text>
+            <rect x="447" y="98" width="195" height="24" rx="5" fill="#15803d"/>
+            <text x="544" y="113.5" text-anchor="middle" class="p4-bar">1년 경과 후 보장</text>
+
+            <!-- Callout bar -->
+            <rect x="10" y="135" width="640" height="26" rx="6" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+            <text x="330" y="151.5" text-anchor="middle" style="font-family:'Pretendard',sans-serif; font-size:8.9px; font-weight:700; fill:#991b1b;">
+              ※ 면책기간 중 진단·치료된 해당 질환은 이후에도 기왕증으로 보아 보상 제외될 수 있습니다. (상품별 기간 30일~1년 상이 — 약관 필독)
+            </text>
+          </svg>
+        </div>
+
+        <!-- 4 Exclusion Traps Grid -->
+        <h3 class="sec-title">
+          <span class="sec-num">02</span> 가장 많이 오해하는 면책 4대 함정
+          <span class="sec-right">청구 거절 다빈도 유형</span>
+        </h3>
+        <div class="grid-2">
+          <div class="card-danger trap-card">
+            <div class="card-title"><span class="trap-num">1</span>가입 전 기왕증 (진단 · 의심 소견)</div>
+            <ul>
+              <li>가입 이전 이미 진단·치료받았거나 차트에 <strong>의심 소견이 기록된 질환</strong> 및 관련 합병증은 원칙적으로 보장 제외.</li>
+              <li>최근 3개월~1년 이내 진료 이력 미고지 시 <strong>고지의무 위반</strong>으로 계약 해지 및 부지급 위험이 발생합니다.</li>
+            </ul>
+          </div>
+          <div class="card-warn trap-card">
+            <div class="card-title"><span class="trap-num">2</span>예방접종 · 건강검진 · 중성화 수술</div>
+            <ul>
+              <li>질병 치료 목적이 아닌 종합백신·광견병·심장사상충 예방, 정기 건강검진, 임신·출산, 중성화 수술은 제외됩니다.</li>
+              <li>단, 중성화 수술 중 예기치 않은 합병증 치료 등 일부 예외 인정 여부는 개별 약관 기준을 확인해야 합니다.</li>
+            </ul>
+          </div>
+          <div class="card-warn trap-card">
+            <div class="card-title"><span class="trap-num">3</span>단순 예방 스케일링 · 미용 시술</div>
+            <ul>
+              <li>치석 제거 목적의 단순 스케일링, 발톱 정리, 미용, 단미·단이 등 외모 개선 시술은 보상 대상이 아닙니다.</li>
+              <li><strong>치주염·치아 파절·구내염 등 치료 목적 발치·수술</strong>은 구강 특약 가입 및 면책기간 경과 시 보장 가능.</li>
+            </ul>
+          </div>
+          <div class="card-danger trap-card">
+            <div class="card-title"><span class="trap-num">4</span>처방사료 · 영양제 · 보조식품</div>
+            <ul>
+              <li>수의사가 권장하더라도 신부전/알레르기 처방사료, 유산균·관절 영양제, 단순 위생용 샴푸 등은 대부분 제외.</li>
+              <li>반드시 질병 치료 목적으로 처방된 <strong>전문 의약품·주사·처치 비용</strong>만 보상 대상에 포함되는 것이 원칙입니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Liability Rider vs Family Daily Liability -->
+        <h3 class="sec-title">
+          <span class="sec-num">03</span> 반려견 배상책임 특약 — 물림 사고 대비 &amp; 일배책 비교
+          <span class="sec-right">중복 보상 유의</span>
+        </h3>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:17%;">비교 항목</th>
+              <th style="width:41%;" class="col-hl">펫보험 배상책임 특약</th>
+              <th style="width:42%;">일상생활배상책임 (일배책)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">보상 대상</td>
+              <td class="td-hl">반려견의 물림·돌발 행동으로 인한 <strong>타인의 신체 상해·재물·타 반려견 피해</strong></td>
+              <td>일상생활 중 타인에게 입힌 신체·재물 손해 (<strong>반려동물 포함 여부 약관 확인</strong>)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">보상 한도</td>
+              <td class="c">통상 500만~1,000만 원 수준 (상품별 상이)</td>
+              <td class="c">통상 1억 원 한도 (세대 기준 · 비례보상)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">자기부담금</td>
+              <td class="c">통상 3만~10만 원 (대인·대물 상이)</td>
+              <td class="c">대물 20만~50만 원 (가입 시기별 상이)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">가입 · 적용 조건</td>
+              <td>펫보험 가입 시 특약 추가 (동물등록 필수/우대)</td>
+              <td>운전자·주택화재·종합보험 내 특약 보유 여부 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd">주요 면책 주의</td>
+              <td class="neg">고의 사고, 법정 맹견, 가족 피해 등 약관 면책 확인</td>
+              <td class="neg">가입 시기에 따라 반려견 사고 자체가 면책인 경우 다수</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Bottom Practical Callout -->
+        <div class="callout-box" style="background:var(--accent-soft); border:1px solid var(--accent-border); border-left:4px solid var(--accent);">
+          <strong style="color:var(--accent-dark); display:inline-flex; align-items:center; gap:4px; vertical-align:middle;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="width:12px; height:12px; flex-shrink:0; display:inline;"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>가입 전 중복 점검 팁 (일배책 확인):</strong>
+          배상책임 담보는 여러 보험에 가입해도 실제 손해액 범위 내에서만 <strong>비례보상</strong>됩니다.
+          이미 보유한 <strong>일배책 특약 약관에 반려견 배상 포함 여부</strong>를 먼저 확인한 뒤 부족한 경우에만 펫보험 특약을 추가하세요.
+          <span style="display:block; margin-top:2px; font-size:7.6pt; color:var(--muted);">※ 도사견·핏불테리어 등 동물보호법상 지정 <strong>맹견</strong>은 별도의 <strong>맹견 배상책임보험 의무가입</strong> 대상입니다.</span>
+        </div>
+
+        <div class="card-soft" style="padding:7.5px 10.5px;">
+          <div class="card-title" style="font-size:8.4pt; color:var(--ink);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            진료 기록 투명성 &amp; 청구 시 필수 확인사항
+          </div>
+          <p style="font-size:7.65pt; line-height:1.38;">
+            건강검진 시 수의사가 구두로 언급한 <em>“슬개골이 살짝 느슨합니다”</em> 같은 소견도 의무기록에 기재되면 이후 기왕증 판단 근거가 될 수 있습니다. 펫보험 가입 전에는 병원 진료기록을 확인하고, 가입 후 면책기간 내에 비응급 정밀검사를 진행할 때는 약관상 보장 개시일을 먼저 점검하세요.
+          </p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 반려동물 펫보험 가이드</span>
+        <span class="pnum">4 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 5: CHECKLIST, DISCOUNTS, TIMING & BREED STRATEGY
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 04 · SELECTION STRATEGY &amp; CHECKLIST</div>
+          <h1 class="page-title">펫보험 가입 전 체크리스트 &amp; 현명한 선택 전략</h1>
+          <p class="page-subtitle">가입 시점별 유불리, 보험료 할인 혜택, 품종별 맞춤 확인사항과 최종 8항목 점검표</p>
+        </div>
+        <div class="badge-pill">
+          <strong>최종 점검표</strong>
+          <span>8항목 체크리스트</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Timing Comparison -->
+        <h3 class="sec-title">
+          <span class="sec-num">01</span> 가입 시점별 유불리 — 건강한 어린 시기의 선제 가입
+        </h3>
+        <div class="grid-2">
+          <div class="card-ok" style="padding:8.5px 10.5px;">
+            <div class="card-title" style="font-size:9pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              어린 시기 선제 가입 (생후 2~6개월~2세)
+            </div>
+            <ul style="font-size:7.75pt; line-height:1.42; padding-left:13px;">
+              <li>병원 진단 이력(기왕증)이 적어 <strong>인수 거절·부담보 위험 최소화</strong></li>
+              <li>슬개골·피부·구강 <strong>1년 면책기간을 건강한 시기에 선제 통과</strong></li>
+              <li>초기 월 보험료가 상대적으로 낮아 예산 관리에 유리</li>
+              <li>예상치 못한 유아기 이물 섭취·골절 사고까지 조기 방어</li>
+            </ul>
+          </div>
+          <div class="card-warn" style="padding:8.5px 10.5px;">
+            <div class="card-title" style="font-size:9pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              늦은 시기 가입 (7세 이상 중·노령기)
+            </div>
+            <ul style="font-size:7.75pt; line-height:1.42; padding-left:13px;">
+              <li>과거 진료 이력으로 <strong>특정 부위 제외(부담보)</strong> 또는 거절 가능</li>
+              <li>신규 가입 연령 제한(보통 만 8~10세 마감, 시니어형 별도)</li>
+              <li>초기 보험료 부담이 크고 갱신 시 인상 폭이 가파르게 상승 가능</li>
+              <li>이미 증상 의심 소견이 있다면 보장 범위가 크게 제한될 수 있음</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Discount Benefits -->
+        <h3 class="sec-title">
+          <span class="sec-num">02</span> 놓치기 쉬운 펫보험 할인 제도 3가지
+          <span class="sec-right">회사별 조건·중복 상이</span>
+        </h3>
+        <div class="grid-3">
+          <div class="pet-discount-card">
+            <span class="dc-badge">통상 2~5% 할인</span>
+            <strong>동물등록 할인</strong>
+            <p>내장형 마이크로칩 또는 외장형 등록번호를 제출하면 보험료 할인이 적용되는 경우가 많습니다.</p>
+          </div>
+          <div class="pet-discount-card is-amber">
+            <span class="dc-badge">통상 2~5% 할인</span>
+            <strong>다견 · 다묘 할인</strong>
+            <p>동일 계약자 또는 가족 명의로 2마리 이상 동시·추가 가입 시 각 계약에 다수 반려 할인 혜택을 제공합니다.</p>
+          </div>
+          <div class="pet-discount-card">
+            <span class="dc-badge">상품별 별도 적용</span>
+            <strong>유기동물 · 건강우대</strong>
+            <p>유기동물 입양 확인서 제출 할인, 무사고·건강검진 우대 등 회사별 특화 할인 제도를 함께 확인하세요.</p>
+          </div>
+        </div>
+
+        <!-- Breed-Specific Checkpoints Table -->
+        <h3 class="sec-title">
+          <span class="sec-num">03</span> 대표 품종별 가입 전 핵심 체크포인트
+        </h3>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:24%;">대표 품종군</th>
+              <th style="width:36%;">우선 주의 질환</th>
+              <th style="width:40%;" class="col-hl">필수 확인 특약 · 약관 항목</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">소형견<br><span style="font-weight:500; font-size:6.8pt; color:var(--muted);">말티즈·포메·푸들·치와와</span></td>
+              <td>슬개골 탈구, 기관허탈, 이첨판 폐쇄부전(심장), 피부·눈물</td>
+              <td class="td-hl"><strong>슬개골 특약 한도 및 면책(1년)</strong>, 1일 통원 확대</td>
+            </tr>
+            <tr>
+              <td class="row-hd">중·대형견<br><span style="font-weight:500; font-size:6.8pt; color:var(--muted);">리트리버·웰시코기·불독</span></td>
+              <td>고관절 이형성증, 척추 디스크, 피부·호흡기, 종양</td>
+              <td class="td-hl"><strong>고관절·디스크 보장</strong>, 수술비 연간 확대 한도</td>
+            </tr>
+            <tr>
+              <td class="row-hd">단모·인기묘<br><span style="font-weight:500; font-size:6.8pt; color:var(--muted);">코숏·러시안블루·브리티시</span></td>
+              <td>하부요로기(FLUTD), 만성신부전, 구내염, 이물 섭취</td>
+              <td class="td-hl"><strong>비뇨기·구강 특약</strong>, 장기 통원 연간 보상 횟수</td>
+            </tr>
+            <tr>
+              <td class="row-hd">특수·장모묘<br><span style="font-weight:500; font-size:6.8pt; color:var(--muted);">스코티시폴드·페르시안·메인쿤</span></td>
+              <td>유전성 골연골이형성증, 다낭신, 심근비대(HCM)</td>
+              <td class="td-hl"><strong>유전질환 면책 약관</strong> 확인, 초음파·CT 한도</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Final 8-Point Checklist -->
+        <h3 class="sec-title">
+          <span class="sec-num">04</span> 펫보험 최종 가입 체크리스트 (8항목)
+          <span class="sec-right">서명 전 필수 확인</span>
+        </h3>
+        <div class="card" style="padding:10px 12px;">
+          <div class="check-grid-2">
+            <ul class="checklist checked">
+              <li><strong>보장비율·자기부담금:</strong> 70/80/90% 선택과 자기부담금(1~3만 원) 차감 방식이 명확한가?</li>
+              <li><strong>1일·연간 한도:</strong> 통원·입원 1일 한도와 수술·연간 총한도가 고액 치료에 충분한가?</li>
+              <li><strong>고가 영상진단:</strong> MRI · CT · 초음파 · 내시경 검사비 포함 여부를 확인했는가?</li>
+              <li><strong>면책기간 점검:</strong> 슬개골·고관절·피부·구강 면책(통상 1년)과 보장 한도를 이해했는가?</li>
+            </ul>
+            <ul class="checklist checked">
+              <li><strong>갱신·만기 구조:</strong> 갱신주기(1/3/5년·장기형)와 최대 만기(만 20세 등), 인상 가능성을 확인했는가?</li>
+              <li><strong>기왕증 고지:</strong> 가입 전 병원 진료 이력·의심 소견을 빠짐없이 투명하게 고지했는가?</li>
+              <li><strong>할인·청구 편의:</strong> 동물등록·다견/다묘 할인 및 제휴 병원 원스톱 청구 가능 여부를 확인했는가?</li>
+              <li><strong>배상책임 중복:</strong> 기존 일배책의 반려견 포함 여부를 확인해 특약 중복을 점검했는가?</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Quick Decision Matrix Strip -->
+        <div class="flow-row">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <strong>질환 리스크 파악</strong>
+            <span>견종·묘종·연령별<br>취약 질환 점검</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">2</span>
+            <strong>한도·특약 비교</strong>
+            <span>슬개골·영상검사·<br>1일 통원 한도 확인</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <strong>할인·일배책 확인</strong>
+            <span>동물등록·다견할인<br>배상책임 중복 제거</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">4</span>
+            <strong>유지 여력 점검</strong>
+            <span>갱신 인상 감안해<br>적정 보험료 설정</span>
+          </div>
+        </div>
+
+        <!-- Planner Tip -->
+        <div class="planner-tip">
+          <strong class="tip-hd">보조개 설계 전략 한 줄 요약</strong>
+          사소한 병원비를 모두 돌려받는 데 집중하기보다, <strong>100만~300만 원대 수술·응급입원·만성질환 장기 관리 리스크</strong>를 감당 가능한 월 보험료로 꾸준히 방어하는 것이 반려동물의 노령기까지 오래 유지할 수 있는 가장 현명한 펫보험 설계입니다.
+          <span style="display:block; margin-top:2px; font-size:7.3pt; color:var(--muted);">※ 펫보험은 대부분 순수보장형 갱신 상품으로 중도 해지 시 환급금이 없거나 적으며, 갱신 시 연령·손해율에 따라 보험료가 인상될 수 있습니다.</span>
+        </div>
+
+        <!-- Mandatory Disclaimer Bar -->
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 반려동물 펫보험 가이드</span>
+        <span class="pnum">5 / 5 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

@@ -1,0 +1,1799 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>최첨단 비급여 항암 치료 분석 리포트 (2026 최신 개정판) | BOJOGAE 보험지식</title>
+  <link rel="stylesheet" href="../shared/guide.css" />
+  <style>
+    /* Guide-specific micro layout helpers (strictly scoped) */
+    .cancer-gold-pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-size: 6.9pt;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .cancer-slate-pill {
+      display: inline-block;
+      background: #1e293b;
+      color: #fff;
+      font-size: 6.9pt;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .toc-item {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 5px;
+      background: var(--accent-dark);
+      color: #fde68a;
+      font-size: 7.2pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .toc-txt {
+      min-width: 0;
+      line-height: 1.24;
+    }
+    .toc-txt strong {
+      display: block;
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toc-txt span {
+      display: block;
+      font-size: 6.6pt;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ngs-card-bar {
+      background: #fff;
+      border: 1px solid #fcd34d;
+      border-radius: 7px;
+      padding: 6px 8px;
+      margin-top: 6px;
+    }
+    .ngs-bar-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 78px;
+      align-items: center;
+      gap: 6px;
+      font-size: 7.2pt;
+      margin-bottom: 4px;
+    }
+    .ngs-bar-row:last-child { margin-bottom: 0; }
+    .ngs-track {
+      height: 11px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ngs-fill-50 {
+      width: 50%;
+      height: 100%;
+      background: #0f766e;
+      border-radius: 999px;
+    }
+    .ngs-fill-80 {
+      width: 80%;
+      height: 100%;
+      background: #d97706;
+      border-radius: 999px;
+    }
+    .gen-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gen-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .gen-item.is-g2 { border-left-color: #0284c7; background: #f0f9ff; }
+    .gen-item.is-g3 { border-left-color: #d97706; background: #fffbeb; }
+    .gen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .gen-head strong {
+      font-size: 8.5pt;
+      font-weight: 850;
+      color: var(--ink);
+    }
+    .gen-item p {
+      font-size: 7.8pt;
+      line-height: 1.36;
+      color: var(--body);
+    }
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .qa-item {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .qa-q {
+      font-size: 8.3pt;
+      font-weight: 850;
+      color: var(--ink);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .qa-q .qb {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      background: var(--accent-dark);
+      color: #fde68a;
+      font-size: 7.2pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .qa-a {
+      font-size: 7.85pt;
+      line-height: 1.38;
+      color: var(--body);
+      padding-left: 22px;
+    }
+    .mini-kpi-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .mini-kpi {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-top: 2.5px solid var(--accent-2);
+      border-radius: 7px;
+      padding: 5.5px 7px;
+      text-align: center;
+    }
+    .mini-kpi .l { font-size: 6.9pt; color: var(--muted); font-weight: 700; }
+    .mini-kpi .v { font-size: 11pt; color: var(--accent-dark); font-weight: 900; line-height: 1.2; margin-top: 1px; }
+    .spec-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 5.5px;
+      height: 100%;
+      justify-content: space-between;
+    }
+    .spec-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px dashed var(--line-strong);
+      padding-bottom: 4px;
+      font-size: 8pt;
+    }
+    .spec-line:last-child { border-bottom: none; padding-bottom: 0; }
+    .spec-line span { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .spec-line strong { color: var(--ink); font-weight: 850; text-align: right; }
+    .illu-frame img.illu-box-p3 { height: 232px; object-position: center; }
+    .illu-frame img.illu-box-p4 { height: 204px; object-position: center; }
+    .illu-frame img.illu-box-p8 { height: 224px; object-position: center; }
+    /* Give Page 1~8 body comfortable visual breathing room */
+    .page-body { gap: 9.5px; }
+    .card-4-pad { padding: 10px 12px; display: flex; flex-direction: column; }
+    .card-4-pad ul { margin-top: 4px; }
+    .card-4-pad li { font-size: 8pt; line-height: 1.4; margin-bottom: 3px; }
+  </style>
+</head>
+<body data-theme="cancer">
+
+  <!-- Print Toolbar (hidden on print) -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE 보험지식</span>
+      <span class="print-toolbar-title">최첨단 비급여 항암 치료 분석 리포트 (2026 최신 개정판)</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a href="../index.html" class="tb-btn">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ======================================================================
+         PAGE 1: Cover + Latest National Cancer Registry Statistics (2023)
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE 보험지식 · REFERENCE 02</div>
+          <h1 class="page-title">최첨단 비급여 항암 치료 분석 리포트</h1>
+          <p class="page-subtitle">국가암등록통계·NGS·중입자·표적/ADC/면역·병용요법·다빈치 로봇수술 심층 가이드 (2026 최신 개정판)</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 개정판</strong>
+          <span>총 8페이지</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Cover Hero -->
+        <div class="cover-hero">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">2026 SPECIAL REPORT · PRECISION ONCOLOGY</span>
+            <h2 class="cover-hero-title">이제 암은 '죽는 병'이 아닌<br />'비용과 선택권이 좌우하는 만성질환'입니다</h2>
+            <p class="cover-hero-desc">
+              2023년 기준 신규 암환자는 <strong>28만 8,613명</strong>, 5년 상대생존율은 <strong>73.7%</strong>까지 상승했습니다.
+              생존율을 끌어올린 핵심은 표적·면역 신약과 정밀의료이지만, 건강보험 급여 밖의 <strong>비급여 치료비 격차</strong>가 새로운 리스크로 떠오르고 있습니다.
+            </p>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">5년 상대생존율</div>
+            <div class="val">73.7%</div>
+            <div class="sub">암 유병자 약 270만 명<br />(국민 19~20명 중 1명)</div>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">신규 암환자 (2023년)</div>
+            <div class="kpi-val">288,613명</div>
+            <div class="kpi-sub">남 151,126 · 여 137,487명</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">평생 암 발생 확률</div>
+            <div class="kpi-val">44.6% · 38.2%</div>
+            <div class="kpi-sub">남성(기대수명) · 여성 기준</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">남성 암 발생 1위</div>
+            <div class="kpi-val">전립선암</div>
+            <div class="kpi-sub">1999년 집계 이후 사상 최초</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">국내 암 유병자</div>
+            <div class="kpi-val">약 270만 명</div>
+            <div class="kpi-sub">전 국민의 약 5.1%</div>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">01</span> 최신 국가암등록통계로 본 암의 현재
+          <span class="sec-right">보건복지부·중앙암등록본부</span>
+        </div>
+
+        <!-- Charts Row 1: Top 6 Ranking + Stage Donut -->
+        <div class="grid-2-uneven">
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>주요 암종 신규 발생 순위 TOP 6 (전체)</span>
+              <span class="cancer-gold-pill">단위: 명</span>
+            </div>
+            <svg viewBox="0 0 385 186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2023년 주요 암종 발생 순위">
+              <!-- Gridlines -->
+              <line x1="78" y1="16" x2="78" y2="160" stroke="#cbd5e1" stroke-width="1" />
+              <line x1="143" y1="16" x2="143" y2="160" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="208" y1="16" x2="208" y2="160" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="273" y1="16" x2="273" y2="160" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="338" y1="16" x2="338" y2="160" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+
+              <!-- Scale: 0 at x=78, 40000 at x=338 (width=260, factor=0.0065) -->
+              <!-- 1. 갑상선암: 35,440 -> w=230.4 -->
+              <text x="72" y="31" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#1e293b" text-anchor="end">1. 갑상선암</text>
+              <rect x="78" y="20" width="230.4" height="15" rx="4" fill="#1e293b" />
+              <text x="313" y="31" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#0f172a">35,440</text>
+
+              <!-- 2. 폐암: 32,953 -> w=214.2 -->
+              <text x="72" y="55" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#1e293b" text-anchor="end">2. 폐암</text>
+              <rect x="78" y="44" width="214.2" height="15" rx="4" fill="#334155" />
+              <text x="297" y="55" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#0f172a">32,953</text>
+
+              <!-- 3. 대장암: 32,610 -> w=212.0 -->
+              <text x="72" y="79" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#1e293b" text-anchor="end">3. 대장암</text>
+              <rect x="78" y="68" width="212.0" height="15" rx="4" fill="#475569" />
+              <text x="295" y="79" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#0f172a">32,610</text>
+
+              <!-- 4. 유방암: 29,871 -> w=194.2 -->
+              <text x="72" y="103" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#1e293b" text-anchor="end">4. 유방암</text>
+              <rect x="78" y="92" width="194.2" height="15" rx="4" fill="#64748b" />
+              <text x="277" y="103" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#0f172a">29,871</text>
+
+              <!-- 5. 위암: 28,943 -> w=188.1 -->
+              <text x="72" y="127" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#1e293b" text-anchor="end">5. 위암</text>
+              <rect x="78" y="116" width="188.1" height="15" rx="4" fill="#64748b" />
+              <text x="271" y="127" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#0f172a">28,943</text>
+
+              <!-- 6. 전립선암 (남성 1위): 22,640 -> w=147.2 -->
+              <text x="72" y="151" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#b45309" text-anchor="end">6. 전립선암</text>
+              <rect x="78" y="140" width="147.2" height="15" rx="4" fill="#d97706" />
+              <text x="230" y="151" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#92400e">22,640</text>
+              <rect x="272" y="140" width="60" height="15" rx="7.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.9" />
+              <text x="302" y="150.5" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="800" fill="#92400e" text-anchor="middle">남성 암 1위!</text>
+
+              <!-- X axis labels -->
+              <text x="78" y="174" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="middle">0</text>
+              <text x="143" y="174" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="middle">1만</text>
+              <text x="208" y="174" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="middle">2만</text>
+              <text x="273" y="174" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="middle">3만</text>
+              <text x="338" y="174" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="middle">4만 명</text>
+            </svg>
+            <div class="chart-source">출처: 보건복지부·중앙암등록본부, 2023년 국가암등록통계 (여성 1위 유방암 · 남성 1위 전립선암)</div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>요약 병기별 발견 비중</span>
+              <span class="cancer-slate-pill">SEER 기준</span>
+            </div>
+            <svg viewBox="0 0 265 186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="병기별 암 발견 비중">
+              <!-- Donut center (100, 92), r=52, circum=326.73 -->
+              <!-- 국한 48.3% = 157.81, 국소 33.9% = 110.76, 원격 17.8% = 58.16 -->
+              <g transform="rotate(-90 88 94)">
+                <circle cx="88" cy="94" r="52" fill="none" stroke="#1e293b" stroke-width="26" stroke-dasharray="157.81 326.73" stroke-dashoffset="0" />
+                <circle cx="88" cy="94" r="52" fill="none" stroke="#d97706" stroke-width="26" stroke-dasharray="110.76 326.73" stroke-dashoffset="-157.81" />
+                <circle cx="88" cy="94" r="52" fill="none" stroke="#dc2626" stroke-width="26" stroke-dasharray="58.16 326.73" stroke-dashoffset="-268.57" />
+              </g>
+              <circle cx="88" cy="94" r="39" fill="#ffffff" />
+              <text x="88" y="89" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#64748b" text-anchor="middle">비조기 발견</text>
+              <text x="88" y="106" font-family="Pretendard, sans-serif" font-size="14.5" font-weight="900" fill="#b45309" text-anchor="middle">51.7%</text>
+
+              <!-- Legend on right -->
+              <rect x="160" y="38" width="10" height="10" rx="2.5" fill="#1e293b" />
+              <text x="175" y="47" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#0f172a">국한 (조기)</text>
+              <text x="175" y="60" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#1e293b">48.3%</text>
+
+              <rect x="160" y="80" width="10" height="10" rx="2.5" fill="#d97706" />
+              <text x="175" y="89" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#0f172a">국소 진행</text>
+              <text x="175" y="102" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#b45309">33.9%</text>
+
+              <rect x="160" y="122" width="10" height="10" rx="2.5" fill="#dc2626" />
+              <text x="175" y="131" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#0f172a">원격 전이</text>
+              <text x="175" y="144" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#dc2626">17.8%</text>
+
+              <text x="132" y="175" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="middle">※ 병기 미상 제외 구성비 · 국소+원격 = 51.7%</text>
+            </svg>
+            <div class="chart-source">절반 이상이 주변 조직 침범(국소) 또는 원격전이 단계 발견</div>
+          </div>
+        </div>
+
+        <!-- Charts Row 2: 20-Year Survival Trend + Recurrence Cost 3.2x -->
+        <div class="grid-2-uneven">
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>암 5년 상대생존율 20년 추이</span>
+              <span class="cancer-gold-pill">+19.6%p 상승</span>
+            </div>
+            <svg viewBox="0 0 385 162" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="암 5년 상대생존율 20년 추이">
+              <defs>
+                <linearGradient id="survArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#d97706" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#d97706" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              <!-- Y grid: 40% to 85% (y=130 down to y=22, height=108 -> 2.4px per 1%) -->
+              <line x1="42" y1="22" x2="365" y2="22" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="42" y1="46" x2="365" y2="46" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="42" y1="70" x2="365" y2="70" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="42" y1="94" x2="365" y2="94" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="42" y1="118" x2="365" y2="118" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="42" y1="130" x2="365" y2="130" stroke="#94a3b8" stroke-width="1" />
+
+              <text x="36" y="25" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b" text-anchor="end">85%</text>
+              <text x="36" y="49" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b" text-anchor="end">75%</text>
+              <text x="36" y="73" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b" text-anchor="end">65%</text>
+              <text x="36" y="97" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b" text-anchor="end">55%</text>
+              <text x="36" y="121" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b" text-anchor="end">45%</text>
+
+              <!-- Points:
+                54.1%: y = 130 - (14.1*2.4) = 96.16 -> x=82
+                65.5%: y = 130 - (25.5*2.4) = 68.80 -> x=168
+                70.7%: y = 130 - (30.7*2.4) = 56.32 -> x=254
+                73.7%: y = 130 - (33.7*2.4) = 49.12 -> x=338
+              -->
+              <polygon points="82,96.2 168,68.8 254,56.3 338,49.1 338,130 82,130" fill="url(#survArea)" />
+              <polyline points="82,96.2 168,68.8 254,56.3 338,49.1" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Data Dots & Labels -->
+              <circle cx="82" cy="96.2" r="5" fill="#fff" stroke="#1e293b" stroke-width="2.5" />
+              <text x="82" y="85" font-family="Pretendard, sans-serif" font-size="10" font-weight="900" fill="#1e293b" text-anchor="middle">54.1%</text>
+              <text x="82" y="146" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#475569" text-anchor="middle">2001~2005</text>
+
+              <circle cx="168" cy="68.8" r="5" fill="#fff" stroke="#1e293b" stroke-width="2.5" />
+              <text x="168" y="57" font-family="Pretendard, sans-serif" font-size="10" font-weight="900" fill="#1e293b" text-anchor="middle">65.5%</text>
+              <text x="168" y="146" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#475569" text-anchor="middle">2006~2010</text>
+
+              <circle cx="254" cy="56.3" r="5" fill="#fff" stroke="#1e293b" stroke-width="2.5" />
+              <text x="254" y="45" font-family="Pretendard, sans-serif" font-size="10" font-weight="900" fill="#1e293b" text-anchor="middle">70.7%</text>
+              <text x="254" y="146" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#475569" text-anchor="middle">2011~2015</text>
+
+              <circle cx="338" cy="49.1" r="6" fill="#d97706" stroke="#fff" stroke-width="2" />
+              <rect x="313" y="23" width="50" height="17" rx="8.5" fill="#d97706" />
+              <text x="338" y="34.8" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle">73.7%</text>
+              <text x="338" y="146" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#92400e" text-anchor="middle">최신 통계</text>
+            </svg>
+            <div class="chart-source">출처: 보건복지부·중앙암등록본부 국가암등록통계 (조기검진·표적/면역 신약 기여)</div>
+          </div>
+
+          <div class="card-warn" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                재발·전이 시 치료비 약 3.2배 급증
+              </div>
+              <p style="font-size:7.9pt; margin-bottom:6px;">
+                암 환자의 생존율이 높아졌지만, <strong>국한(초기)</strong> 이후 재발·원격전이로 진행되면 <strong>장기 표적·면역·병용요법</strong>이 동원되어 총 의료비가 급증합니다.
+              </p>
+            </div>
+            <svg viewBox="0 0 245 76" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1차 치료 대비 재발 시 치료비 3.2배">
+              <text x="2" y="21" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="700" fill="#475569">1차·초기 치료</text>
+              <rect x="82" y="9" width="44" height="17" rx="4" fill="#64748b" />
+              <text x="132" y="21" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#334155">1.0배 기준</text>
+
+              <text x="2" y="51" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#991b1b">재발·전이 치료</text>
+              <rect x="82" y="39" width="140.8" height="17" rx="4" fill="#dc2626" />
+              <text x="152" y="51" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle">약 3.2배↑</text>
+
+              <text x="2" y="71" font-family="Pretendard, sans-serif" font-size="7.3" fill="#92400e">※ 병기·암종·비급여 신약 사용 여부에 따라 개인차 존재</text>
+            </svg>
+            <p style="font-size:7.6pt; color:#78350f; margin-top:4px; line-height:1.34;">
+              <strong>핵심 메시지:</strong> "높은 생존율 = 치료비 감소"가 아닙니다. 이제는 <strong>오래 버틸 수 있는 치료비 체력</strong>이 핵심입니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Report Index -->
+        <div class="card-soft" style="margin-top:auto;">
+          <div style="font-size:8pt; font-weight:850; color:var(--accent-dark); margin-bottom:5px;">리포트 구성 한눈에 보기</div>
+          <div class="toc-grid">
+            <div class="toc-item"><span class="toc-num">01</span><div class="toc-txt"><strong>국가암등록통계</strong><span>생존율·남성 1위</span></div></div>
+            <div class="toc-item"><span class="toc-num">02</span><div class="toc-txt"><strong>4대 치료 · NGS</strong><span>선택률 78%·부담률</span></div></div>
+            <div class="toc-item"><span class="toc-num">03</span><div class="toc-txt"><strong>중입자치료</strong><span>브래그 피크·도입</span></div></div>
+            <div class="toc-item"><span class="toc-num">04</span><div class="toc-txt"><strong>표적·ADC·면역</strong><span>엔허투·급여 현황</span></div></div>
+            <div class="toc-item"><span class="toc-num">05</span><div class="toc-txt"><strong>초기 보조요법</strong><span>1~2기 재발 차단</span></div></div>
+            <div class="toc-item"><span class="toc-num">06</span><div class="toc-txt"><strong>실전 처방 가이드</strong><span>4단계·체크리스트</span></div></div>
+            <div class="toc-item"><span class="toc-num">07</span><div class="toc-txt"><strong>병용 · 부분급여</strong><span>생존 2배·비용구조</span></div></div>
+            <div class="toc-item"><span class="toc-num">08</span><div class="toc-txt"><strong>로봇수술 · 설계</strong><span>다빈치·종합 비교</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 최첨단 비급여 항암 치료 분석 리포트</span>
+        <span class="pnum">1 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 2: Selection Rate Trend + 4 Major Modalities (NGS bug completely fixed!)
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 02 · TREATMENT TREND &amp; NGS</div>
+          <h2 class="page-title">최첨단 항암 선택률 추이 &amp; 4대 핵심 치료법</h2>
+          <p class="page-subtitle">표준치료를 넘어 정밀의료·비급여 신약이 보편화된 이유와 NGS 본인부담률 최신 기준</p>
+        </div>
+        <div class="badge-pill">
+          <strong>선택률 78%</strong>
+          <span>NGS 80% / 50%</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">
+          <span class="sec-num">02</span> 최첨단·정밀 항암 치료 선택률 추이 (2018 → 최신)
+          <span class="sec-right">4배 가까이 급증</span>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>주요 상급종합병원 정밀·비급여 첨단 항암 선택 비중 추이 (%)</span>
+            <span class="cancer-gold-pill">+58%p 상승</span>
+          </div>
+          <svg viewBox="0 0 660 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="최첨단 항암 선택률 추이">
+            <defs>
+              <linearGradient id="barTrend" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e293b" />
+                <stop offset="100%" stop-color="#475569" />
+              </linearGradient>
+              <linearGradient id="barTrendPeak" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d97706" />
+                <stop offset="100%" stop-color="#b45309" />
+              </linearGradient>
+            </defs>
+            <!-- Y grid: 0% at y=144, 100% at y=24 (height=120 -> 1.2px per %) -->
+            <line x1="56" y1="24" x2="635" y2="24" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="56" y1="48" x2="635" y2="48" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="56" y1="72" x2="635" y2="72" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="56" y1="96" x2="635" y2="96" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="56" y1="120" x2="635" y2="120" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="56" y1="144" x2="635" y2="144" stroke="#64748b" stroke-width="1.2" />
+
+            <text x="48" y="27" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">100%</text>
+            <text x="48" y="51" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">80%</text>
+            <text x="48" y="75" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">60%</text>
+            <text x="48" y="99" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">40%</text>
+            <text x="48" y="123" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">20%</text>
+            <text x="48" y="147" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">0%</text>
+
+            <!-- 2018: 20% (h=24, y=120) cx=135 -->
+            <rect x="103" y="120" width="64" height="24" rx="5" fill="url(#barTrend)" />
+            <text x="135" y="112" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#1e293b" text-anchor="middle">20%</text>
+            <text x="135" y="160" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#0f172a" text-anchor="middle">2018년</text>
+            <text x="135" y="173" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b" text-anchor="middle">화학항암 중심기</text>
+
+            <!-- 2020: 38% (h=45.6, y=98.4) cx=278 -->
+            <rect x="246" y="98.4" width="64" height="45.6" rx="5" fill="url(#barTrend)" />
+            <text x="278" y="90" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#1e293b" text-anchor="middle">38%</text>
+            <text x="278" y="160" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#0f172a" text-anchor="middle">2020년</text>
+            <text x="278" y="173" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b" text-anchor="middle">면역항암제 확산</text>
+
+            <!-- 2022: 56% (h=67.2, y=76.8) cx=421 -->
+            <rect x="389" y="76.8" width="64" height="67.2" rx="5" fill="url(#barTrend)" />
+            <text x="421" y="69" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#1e293b" text-anchor="middle">56%</text>
+            <text x="421" y="160" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#0f172a" text-anchor="middle">2022년</text>
+            <text x="421" y="173" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b" text-anchor="middle">NGS 정밀의료 보편화</text>
+
+            <!-- 최신: 78% (h=93.6, y=50.4) cx=564 -->
+            <rect x="532" y="50.4" width="64" height="93.6" rx="5" fill="url(#barTrendPeak)" />
+            <rect x="532" y="25" width="64" height="19" rx="9.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" />
+            <text x="564" y="38.2" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#92400e" text-anchor="middle">78%</text>
+            <text x="564" y="160" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#92400e" text-anchor="middle">최신 (2025~26)</text>
+            <text x="564" y="173" font-family="Pretendard, sans-serif" font-size="7.4" fill="#92400e" text-anchor="middle">ADC·병용·중입자 확대</text>
+
+            <!-- Trend connector line -->
+            <polyline points="135,114 278,92 421,70 564,44" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3" />
+          </svg>
+          <div class="chart-source">※ 국내 정밀·첨단 비급여 항암 치료 확산 추세를 이해하기 위한 참고 지표(교육용 시각화, 병원·암종별 실제 비율 상이)</div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">03</span> 4대 최첨단 치료법별 타겟 대상자 &amp; 비용 구조
+          <span class="sec-right">2×2 핵심 요약</span>
+        </div>
+
+        <!-- 2x2 Grid with generous padding & crisp wrapping (Fixes legacy NGS overflow bug!) -->
+        <div class="grid-2" style="gap: 10px;">
+          <!-- 1. 표적·면역항암제 -->
+          <div class="card-accent card-4-pad">
+            <div class="card-title" style="justify-content:space-between; margin-bottom:5px;">
+              <span>① 표적 · ADC · 면역항암제</span>
+              <span class="pill-tag slate">약물치료</span>
+            </div>
+            <p style="font-size:7.9pt; color:var(--accent-dark); font-weight:750; margin-bottom:3px;">
+              타겟: 유전자 변이(EGFR·ALK·HER2) · PD-L1 발현 환자
+            </p>
+            <ul>
+              <li>정상 세포 손상을 줄이며 암세포만 정밀 타격하거나 체내 면역(T세포)을 활성화합니다.</li>
+              <li>전이·재발암뿐 아니라 <strong>1~2기 수술 후 보조요법</strong>까지 활용 영역이 확대되었습니다.</li>
+              <li><strong>비용 포인트:</strong> 급여 기준 외 적응증·병용 신약 사용 시 <strong class="hl-red">월 300~1,000만 원+</strong> 부담 가능</li>
+            </ul>
+          </div>
+
+          <!-- 2. 중입자치료 -->
+          <div class="card-accent card-4-pad">
+            <div class="card-title" style="justify-content:space-between; margin-bottom:5px;">
+              <span>② 중입자치료 (탄소이온)</span>
+              <span class="pill-tag amber">비급여 고액</span>
+            </div>
+            <p style="font-size:7.9pt; color:var(--accent-dark); font-weight:750; margin-bottom:3px;">
+              타겟: 전립선·췌장·간·폐·두경부 등 고형암 환자
+            </p>
+            <ul>
+              <li>무거운 탄소이온의 <strong>브래그 피크</strong>로 암 종양 부위에서만 에너지를 집중 방출합니다.</li>
+              <li>수술이 어렵거나 기존 방사선 내성이 있는 국소 고형암에서 통증·입원 부담을 낮춥니다.</li>
+              <li><strong>비용 포인트:</strong> 전액 비급여로 <strong class="hl-red">평균 5,000만 원+</strong> (암종·치료 횟수별 상이)</li>
+            </ul>
+          </div>
+
+          <!-- 3. 다빈치 로봇수술 -->
+          <div class="card-accent card-4-pad">
+            <div class="card-title" style="justify-content:space-between; margin-bottom:5px;">
+              <span>③ 다빈치 로봇수술</span>
+              <span class="pill-tag slate">최소침습</span>
+            </div>
+            <p style="font-size:7.9pt; color:var(--accent-dark); font-weight:750; margin-bottom:3px;">
+              타겟: 전립선·갑상선·부인과·대장·신장암 환자
+            </p>
+            <ul>
+              <li><strong>최대 10배 확대 3D 시야</strong>와 손떨림 보정 기능으로 좁은 부위의 신경·혈관을 보존합니다.</li>
+              <li>빅5 상급병원 전립선암 수술의 <strong>90% 이상</strong>이 로봇수술로 시행됩니다.</li>
+              <li><strong>비용 포인트:</strong> 건강보험 비급여로 <strong class="hl-red">약 1,500~2,500만 원</strong> (병원·장비별 상이)</li>
+            </ul>
+          </div>
+
+          <!-- 4. NGS 정밀 유전자 검사 (Amber Highlight, ample room, ZERO clipping) -->
+          <div class="card-accent2 card-4-pad">
+            <div class="card-title" style="justify-content:space-between; margin-bottom:5px;">
+              <span>④ NGS 정밀 유전자 검사</span>
+              <span class="pill-tag amber">선별급여 개편</span>
+            </div>
+            <p style="font-size:7.9pt; color:#92400e; font-weight:750; margin-bottom:3px;">
+              타겟: 진행·전이·재발성 고형암, 표적치료 탐색 환자
+            </p>
+            <ul>
+              <li>암 조직·혈액 1회 채취로 수백 개 유전자 변이를 동시 분석합니다 (결과 <strong>2~3주 소요</strong>).</li>
+              <li><strong>본인부담률 80% 상향</strong>(타 암종) / <strong>비소세포폐암은 50% 유지</strong></li>
+            </ul>
+            <!-- Clean inner bar block guaranteed zero overflow -->
+            <div class="ngs-card-bar">
+              <div class="ngs-bar-row">
+                <strong style="color:#0f766e;">비소세포폐암</strong>
+                <div class="ngs-track"><div class="ngs-fill-50"></div></div>
+                <strong style="color:#0f766e; text-align:right;">50% · 70~90만</strong>
+              </div>
+              <div class="ngs-bar-row">
+                <strong style="color:#92400e;">그 외 암종</strong>
+                <div class="ngs-track"><div class="ngs-fill-80"></div></div>
+                <strong style="color:#92400e; text-align:right;">80% · 120~150만</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">04</span> 왜 '급여 표준치료만으로는 부족한 시대'가 되었을까?
+        </div>
+
+        <div class="grid-3">
+          <div class="card-soft">
+            <div class="card-title" style="font-size:8.6pt;">1) 생존율·삶의 질 우선</div>
+            <p style="font-size:7.8pt;">환자와 가족은 비용보다 <strong>검증된 반응률과 부작용 최소화</strong>를 우선 고려하며 신약 처방을 적극 문의합니다.</p>
+          </div>
+          <div class="card-soft">
+            <div class="card-title" style="font-size:8.6pt;">2) 유전자별 맞춤 처방</div>
+            <p style="font-size:7.8pt;">같은 폐암·유방암이라도 <strong>유전자 변이(바이오마커)</strong>에 따라 효과가 큰 항암제가 완전히 달라집니다.</p>
+          </div>
+          <div class="card-soft">
+            <div class="card-title" style="font-size:8.6pt;">3) 급여 등재의 시차</div>
+            <p style="font-size:7.8pt;">신약 식약처 허가 후 건강보험 급여 적용까지 <strong>수년의 시차</strong>가 발생해, 초기 환자는 비급여 장벽에 직면합니다.</p>
+          </div>
+        </div>
+
+        <div class="planner-tip" style="margin-top:auto;">
+          <strong class="tip-hd">소비자 체크포인트 · NGS 검사 본인부담률 주의</strong>
+          건강보험 고시 기준에 따라 <strong>진행성·전이성·재발성 비소세포폐암은 50%(약 70~90만 원)</strong>, <strong>그 외 고형암·혈액암은 80%(약 120~150만 원)</strong> 수준의 선별급여 본인부담이 발생합니다. 검사 기관·패널 종류·재검사 여부에 따라 실제 비용은 달라질 수 있으며, 치료 전략 수립 전 주치의와 검사 시점을 먼저 상의하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 최첨단 비급여 항암 치료 분석 리포트</span>
+        <span class="pnum">2 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 3: Heavy Ion Therapy (illu_heavy_ion.svg + Bragg Peak SVG)
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 03 · HEAVY ION THERAPY</div>
+          <h2 class="page-title">꿈의 암 치료기, 중입자치료 완벽 해부</h2>
+          <p class="page-subtitle">브래그 피크(Bragg Peak)의 과학적 원리, 국내 도입 현황 및 난치암 치료 비용</p>
+        </div>
+        <div class="badge-pill">
+          <strong>전액 비급여</strong>
+          <span>평균 5,000만 원+</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="grid-2-uneven">
+          <div class="illu-frame">
+            <img src="../shared/illustrations/illu_heavy_ion.svg" alt="중입자치료 가속기 및 정밀 빔 조사 개념도" class="illu-box-p3" />
+            <div class="illu-caption">탄소이온 빔을 종양 깊이에 맞춰 정밀 조사하는 중입자치료 개념도</div>
+          </div>
+
+          <div class="card-accent" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-title">중입자치료(탄소이온) 핵심 스펙</div>
+              <p style="font-size:7.8pt; margin-bottom:7px;">
+                탄소 원자를 빛의 속도의 약 70%까지 가속해 암세포 DNA의 이중나선을 직접 파괴하는 차세대 입자 방사선 치료입니다.
+              </p>
+            </div>
+            <div class="spec-strip">
+              <div class="spec-line"><span>조사 입자</span><strong>탄소이온 (양성자 대비 ~12배 질량)</strong></div>
+              <div class="spec-line"><span>1회 소요시간</span><strong>약 15~25분 (실제 조사 1~2분)</strong></div>
+              <div class="spec-line"><span>치료 횟수</span><strong>암종별 약 1~16회 (단기 집중)</strong></div>
+              <div class="spec-line"><span>건강보험 여부</span><strong class="hl-red">전액 비급여 (산정특례 미적용)</strong></div>
+              <div class="spec-line"><span>예상 치료비</span><strong class="hl-red">평균 5,000만 원+ (부위별 상이)</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">05</span> 핵심 원리: 브래그 피크(Bragg Peak) vs 일반 방사선(X선)
+          <span class="sec-right">정상 조직 피폭 최소화</span>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>신체 침투 깊이별 방사선 에너지 전달 곡선 비교</span>
+            <div style="display:flex; gap:10px; font-size:7.4pt; font-weight:700;">
+              <span style="color:#dc2626;">● ── 일반 X선 방사선</span>
+              <span style="color:#0f766e;">● ━ 중입자 탄소이온</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 660 206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="브래그 피크 vs 일반 방사선 에너지 곡선">
+            <!-- Plot area: x=62 to 628 (width=566), y=24 to 166 (height=142) -->
+            <!-- Target Tumor Zone: depth 11~14cm -> x=362 to 448 -->
+            <rect x="362" y="24" width="86" height="142" fill="#fef3c7" opacity="0.65" />
+            <line x1="362" y1="24" x2="362" y2="166" stroke="#d97706" stroke-width="1" stroke-dasharray="4,3" />
+            <line x1="448" y1="24" x2="448" y2="166" stroke="#d97706" stroke-width="1" stroke-dasharray="4,3" />
+            <rect x="357" y="10" width="96" height="17" rx="8.5" fill="#d97706" />
+            <text x="405" y="21.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#fff" text-anchor="middle">암 종양 타겟 구간</text>
+
+            <!-- Horizontal gridlines -->
+            <line x1="62" y1="24" x2="628" y2="24" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="62" y1="59.5" x2="628" y2="59.5" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="62" y1="95" x2="628" y2="95" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="62" y1="130.5" x2="628" y2="130.5" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="62" y1="166" x2="628" y2="166" stroke="#475569" stroke-width="1.2" />
+            <line x1="62" y1="24" x2="62" y2="166" stroke="#475569" stroke-width="1.2" />
+
+            <!-- Y axis labels -->
+            <text x="54" y="27" font-family="Pretendard, sans-serif" font-size="8.2" fill="#64748b" text-anchor="end">100%</text>
+            <text x="54" y="62.5" font-family="Pretendard, sans-serif" font-size="8.2" fill="#64748b" text-anchor="end">75%</text>
+            <text x="54" y="98" font-family="Pretendard, sans-serif" font-size="8.2" fill="#64748b" text-anchor="end">50%</text>
+            <text x="54" y="133.5" font-family="Pretendard, sans-serif" font-size="8.2" fill="#64748b" text-anchor="end">25%</text>
+            <text x="54" y="169" font-family="Pretendard, sans-serif" font-size="8.2" fill="#64748b" text-anchor="end">0%</text>
+
+            <!-- Normal X-ray curve: peaks near skin (x=105, y=30), gradually decays through tumor (y=90) and keeps damaging past tumor (y=128) -->
+            <path d="M 62,102 Q 82,22 118,34 C 195,58 310,82 405,101 C 495,119 565,131 628,139" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="6,4" />
+            <circle cx="118" cy="34" r="4.5" fill="#dc2626" />
+            <rect x="128" y="32" width="136" height="17" rx="4" fill="#ffffff" fill-opacity="0.94" />
+            <text x="196" y="44" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#991b1b" text-anchor="middle">일반 X선: 피부·앞쪽 정상조직 피폭↑</text>
+            <rect x="488" y="109" width="104" height="16" rx="4" fill="#ffffff" fill-opacity="0.94" />
+            <text x="540" y="120" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#991b1b" text-anchor="middle">뒷쪽 정상 장기 잔여 피폭</text>
+
+            <!-- Heavy Ion Bragg Peak curve: low entry (y=130), stays low until tumor, spikes to 100% (y=28) across tumor, drops sharply to ~0 (y=163) -->
+            <path d="M 62,132 C 145,128 280,124 345,110 C 370,104 388,36 405,29 C 421,36 435,146 462,162 L 628,164" fill="none" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="405" cy="29" r="5" fill="#0f766e" stroke="#fff" stroke-width="1.5" />
+
+            <!-- Annotations -->
+            <text x="200" y="143" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#0f766e" text-anchor="middle">중입자: 정상조직 통과 시 저선량(~25%)</text>
+            <line x1="452" y1="54" x2="412" y2="33" stroke="#0f766e" stroke-width="1.2" />
+            <text x="457" y="54" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="900" fill="#0f766e">브래그 피크 (Bragg Peak)</text>
+            <text x="457" y="66" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#115e59">암세포 지점에서 에너지 폭발 방출</text>
+            <text x="542" y="156" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#0f766e" text-anchor="middle">종양 직후 에너지 0에 수렴</text>
+
+            <!-- X axis labels -->
+            <text x="62" y="182" font-family="Pretendard, sans-serif" font-size="8" fill="#475569" text-anchor="middle">0cm</text>
+            <text x="205" y="182" font-family="Pretendard, sans-serif" font-size="8" fill="#475569" text-anchor="middle">5cm (정상조직)</text>
+            <text x="405" y="182" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#92400e" text-anchor="middle">11~14cm (암 종양)</text>
+            <text x="590" y="182" font-family="Pretendard, sans-serif" font-size="8" fill="#475569" text-anchor="middle">20cm (뒷장기)</text>
+            <text x="345" y="198" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#334155" text-anchor="middle">신체 침투 깊이 (Depth)</text>
+          </svg>
+        </div>
+
+        <div class="grid-2">
+          <!-- Domestic centers table -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:6px;">국내 중입자치료 센터 현황 (2026 기준)</div>
+            <table class="compare-table compact">
+              <thead>
+                <tr>
+                  <th style="width:31%;">의료기관</th>
+                  <th style="width:17%;">상태</th>
+                  <th>주요 특징 · 확장 계획</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-hd">연세암병원<br /><span style="font-weight:500; font-size:6.8pt; color:#64748b;">(서울 신촌)</span></td>
+                  <td class="c"><span class="pill-tag green">가동 중</span></td>
+                  <td>고정형 1기 + <strong>회전형(갠트리) 2기 가동 확대</strong>. 전립선·췌장·간·폐·두경부 등 적응증 확장</td>
+                </tr>
+                <tr>
+                  <td class="row-hd">서울대병원<br /><span style="font-weight:500; font-size:6.8pt; color:#64748b;">(부산 기장)</span></td>
+                  <td class="c"><span class="pill-tag amber">건립 중</span></td>
+                  <td><strong>2027년 개원 목표</strong>. 동남권 핵심 치료 거점 확보로 지방 환자 접근성 개선 기대</td>
+                </tr>
+                <tr>
+                  <td class="row-hd">기타 권역<br /><span style="font-weight:500; font-size:6.8pt; color:#64748b;">(추가 검토)</span></td>
+                  <td class="c"><span class="pill-tag slate">추진 검토</span></td>
+                  <td>수도권·영남권 외 지자체·대형병원 중심 추가 도입 논의 (일정 변동 가능)</td>
+                </tr>
+              </tbody>
+            </table>
+            <p style="font-size:7.3pt; color:#64748b; margin-top:6px; line-height:1.35;">
+              ※ 중입자 장비는 초기 구축비만 수천억 원대여서 치료 대기 기간과 전액 비급여 비용이 발생합니다.
+            </p>
+          </div>
+
+          <!-- Clinical outcomes chart (Japan QST / Yonsei Cancer Center) -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>주요 적응 암종별 중입자 임상 지표</span>
+              <span class="cancer-gold-pill">QST·연세 참고</span>
+            </div>
+            <svg viewBox="0 0 325 162" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="일본 QST 및 연세암병원 주요 암종별 중입자치료 국소제어율 및 생존율 지표">
+              <!-- Y grid: 0% at y=122, 100% at y=22 (height=100 -> 1px per %) -->
+              <line x1="36" y1="22" x2="310" y2="22" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="36" y1="47" x2="310" y2="47" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="36" y1="72" x2="310" y2="72" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="36" y1="97" x2="310" y2="97" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="36" y1="122" x2="310" y2="122" stroke="#64748b" stroke-width="1" />
+
+              <text x="31" y="25" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">100%</text>
+              <text x="31" y="50" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">75%</text>
+              <text x="31" y="75" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">50%</text>
+              <text x="31" y="100" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">25%</text>
+              <text x="31" y="125" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">0%</text>
+
+              <!-- 1. 전립선암 (5년 생존율 95%+) -->
+              <rect x="52" y="27" width="44" height="95" rx="4" fill="#0f766e" />
+              <text x="74" y="21" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#0f766e" text-anchor="middle">95%+</text>
+              <text x="74" y="135" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">전립선암</text>
+              <text x="74" y="145" font-family="Pretendard, sans-serif" font-size="6.8" fill="#475569" text-anchor="middle">(5년 생존율)</text>
+
+              <!-- 2. 국소 간암 (5년 국소제어율 81%) -->
+              <rect x="132" y="41" width="44" height="81" rx="4" fill="#0284c7" />
+              <text x="154" y="35" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#0369a1" text-anchor="middle">81%</text>
+              <text x="154" y="135" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">국소 간암</text>
+              <text x="154" y="145" font-family="Pretendard, sans-serif" font-size="6.8" fill="#475569" text-anchor="middle">(5년 국소제어)</text>
+
+              <!-- 3. 국소진행 췌장암 (2년 국소제어 80% / 2년 생존 56%) -->
+              <rect x="216" y="42" width="32" height="80" rx="4" fill="#d97706" />
+              <text x="232" y="36" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#b45309" text-anchor="middle">80%</text>
+              <rect x="254" y="66" width="32" height="56" rx="4" fill="#64748b" />
+              <text x="270" y="60" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#334155" text-anchor="middle">56%</text>
+              <text x="251" y="135" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">국소진행 췌장암</text>
+              <text x="251" y="145" font-family="Pretendard, sans-serif" font-size="6.8" fill="#475569" text-anchor="middle">(2년 제어 / 2년 생존)</text>
+
+              <!-- Subtle Legend -->
+              <text x="172" y="158" font-family="Pretendard, sans-serif" font-size="6.7" fill="#64748b" text-anchor="middle">※ 국소 암 기준 · 일반 췌장암 5년 생존율(~10%대) 대비 유의미한 임상 성과</text>
+            </svg>
+            <div class="chart-source">※ 일본 QST(NIRS)·연세암병원 공개 임상 지표 참고(전이암 단독 적용 불가 · 병기·병용별 상이)</div>
+          </div>
+        </div>
+
+        <div class="card-danger" style="margin-top:auto;">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            소비자 유의사항 · 중입자치료는 '모든 암의 만능 해결책'이 아닙니다
+          </div>
+          <p style="font-size:7.9pt; line-height:1.4;">
+            중입자치료는 <strong>국소 고형암</strong>을 정밀 타격하는 데 강점이 있으나, 이미 전신에 퍼진 <strong>다발성 원격전이암</strong>이나 혈액암에는 단독 적용이 어렵습니다. 또한 종양이 정상 장기(위·장 등)에 밀착해 있거나 과거 동일 부위에 방사선을 받은 경우 부적합 판정을 받을 수 있으므로 반드시 <strong>전문의 다학제 진료</strong>를 거쳐야 합니다.
+          </p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 최첨단 비급여 항암 치료 분석 리포트</span>
+        <span class="pnum">3 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 4: Evolution (Chemo -> Targeted/ADC -> Immuno) + illu_targeted_immuno.jpg
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 04 · ANTICANCER EVOLUTION</div>
+          <h2 class="page-title">항암제의 진화: 화학 · 표적/ADC · 면역항암제</h2>
+          <p class="page-subtitle">엔허투·타그리소·렉라자·키트루다 등 핵심 약제 급여/비급여 현황과 만성질환화 전망</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 급여 반영</strong>
+          <span>신약 핵심 정리</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="grid-2-uneven">
+          <div class="illu-frame">
+            <img src="../shared/illustrations/illu_targeted_immuno.jpg" alt="표적항암제·ADC·면역항암제 작용 기전" class="illu-box-p4" />
+            <div class="illu-caption">표적·ADC의 정밀 공격과 면역항암제의 T세포 활성화 개념도</div>
+          </div>
+
+          <div class="gen-stack">
+            <div class="gen-item">
+              <div class="gen-head">
+                <strong>1세대 · 세포독성 화학항암제</strong>
+                <span class="pill-tag slate">무차별 공격</span>
+              </div>
+              <p>빠르게 분열하는 세포 전체를 공격. 암세포 외 정상 모근·골수·점막까지 손상돼 탈모·구토·백혈구 감소 부작용이 큼.</p>
+            </div>
+            <div class="gen-item is-g2">
+              <div class="gen-head">
+                <strong>2세대 · 표적항암제 &amp; ADC(유도미사일)</strong>
+                <span class="pill-tag solid" style="background:#0284c7; border-color:#0284c7;">정밀 타격</span>
+              </div>
+              <p>특정 변이(EGFR·ALK·HER2 등)만 선택 공격. <strong>ADC(항체약물접합체)</strong>는 항체에 강력한 항암 약물을 결합해 표적 세포에 직접 전달.</p>
+            </div>
+            <div class="gen-item is-g3">
+              <div class="gen-head">
+                <strong>3세대 · 면역항암제 (면역관문억제제)</strong>
+                <span class="pill-tag amber">면역 재가동</span>
+              </div>
+              <p>암세포의 위장 신호(PD-L1)를 차단해 <strong>내 몸의 T세포</strong>가 암을 인식·공격하도록 유도. 반응 시 장기 생존 지속 효과 기대.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">06</span> 2026 핵심 항암 신약 급여 · 비급여 최신 현황표
+          <span class="sec-right">급여 경계 주의</span>
+        </div>
+
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:17%;">대표 약제 (계열)</th>
+              <th style="width:19%;">주요 암종·타겟</th>
+              <th style="width:29%;">급여 적용 현황 (5% 산정특례)</th>
+              <th>비급여 · 전액 본인부담 주의 구간</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">엔허투<br /><span class="cancer-gold-pill" style="margin-top:2px;">ADC 신약</span></td>
+              <td class="c">HER2 양성·저발현<br />유방암 · 위암 · 폐암</td>
+              <td class="td-hl"><span class="pos">HER2 양성 유방암·위암 급여 적용 완료</span> (조건 충족 시 5%)</td>
+              <td><strong>HER2 저발현 유방암·폐암 등 비급여</strong>.<br />특히 <strong class="hl-red">엔허투+퍼투주맙 1차 병용 허가</strong>(급여 등재 전 전액 부담)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">타그리소<br /><span style="font-weight:500; font-size:6.8pt; color:#64748b;">표적항암제</span></td>
+              <td class="c">EGFR 변이<br />비소세포폐암</td>
+              <td><span class="pos">1차 치료 급여 확대 적용 완료</span> (2차 포함 기준 충족 시)</td>
+              <td>수술 후 보조요법·일부 병용요법·타 변이 조건 시 비급여 부담</td>
+            </tr>
+            <tr>
+              <td class="row-hd">렉라자<br /><span style="font-weight:500; font-size:6.8pt; color:#64748b;">표적항암제</span></td>
+              <td class="c">EGFR 변이<br />비소세포폐암</td>
+              <td><span class="pos">1차 치료 급여 확대 적용 완료</span> (국내 대표 국산 표적 신약)</td>
+              <td>병용 신약(리브리반트 등) 조합 및 급여 기준 외 사용 시 고액 부담</td>
+            </tr>
+            <tr>
+              <td class="row-hd">키트루다<br /><span style="font-weight:500; font-size:6.8pt; color:#64748b;">면역항암제</span></td>
+              <td class="c">폐암·유방암·위암·<br />흑색종 등 다수 암종</td>
+              <td>일부 승인 암종(예: 비소세포폐암 1차 등) 급여 적용</td>
+              <td><strong class="hl-red">적응증 외·다수 병용·초기 보조요법 전액 본인부담</strong> (연 수천만~억 대)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">옵디보<br /><span style="font-weight:500; font-size:6.8pt; color:#64748b;">면역항암제</span></td>
+              <td class="c">위암·폐암·간암·<br />신장암·흑색종 등</td>
+              <td>위암·폐암 등 일부 적응증 건강보험 급여 적용</td>
+              <td><strong class="hl-red">적응증 외 사용</strong> 및 면역 병용(옵디보+여보이 등 일부) 고액 부담</td>
+            </tr>
+            <tr>
+              <td class="row-hd">티쎈트릭<br /><span style="font-weight:500; font-size:6.8pt; color:#64748b;">면역항암제</span></td>
+              <td class="c">간암·폐암·<br />요로상피암 등</td>
+              <td>간세포암 1차(아바스틴 병용) 등 일부 급여 적용</td>
+              <td>허가초과·타 암종·급여 기간 종료 후 유지 투약 시 전액 본인부담</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="font-size:6.9pt; color:#64748b; text-align:right; margin-top:-4px;">
+          ※ 약제별 급여 기준·투여 차수·본인부담 조건은 심평원 공고 및 최신 고시에 따라 수시 변동될 수 있습니다.
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">07</span> 병기별 항암제 필요성 비교 &amp; 암의 '만성질환화'
+        </div>
+
+        <div class="grid-2-uneven">
+          <table class="compare-table compact">
+            <thead>
+              <tr>
+                <th style="width:20%;">병기 구분</th>
+                <th style="width:36%;">표준 중심 치료</th>
+                <th>표적·ADC·면역 신약 역할</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-hd">1~2기<br /><span style="font-size:6.6pt; color:#64748b;">(국한)</span></td>
+                <td>수술 · 국소 방사선 중심</td>
+                <td>고위험·바이오마커 확인 시 <strong>수술 후 보조요법</strong>으로 재발 방지 (비급여 다수)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">3기<br /><span style="font-size:6.6pt; color:#64748b;">(국소진행)</span></td>
+                <td>수술 + 항암방사선 동시요법</td>
+                <td><strong>선행·보조·유지요법</strong> 확대 (1~2년 장기 투약 구간 증가)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">4기<br /><span style="font-size:6.6pt; color:#64748b;">(원격전이)</span></td>
+                <td>전신 항암 약물치료 중심</td>
+                <td><strong>표적·ADC·면역·병용 핵심 구간</strong> (생존 기간 연장 및 삶의 질 유지)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="card-accent" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="card-title">장기 투약 시대, '기간 리스크'의 등장</div>
+            <p style="font-size:7.8pt; line-height:1.4;">
+              과거 화학항암은 부작용 때문에 6개월 내외로 끝나는 경우가 많았지만,
+              표적·면역·ADC 신약은 <strong>2~3년 이상 꾸준히 투약</strong>하며 암을 관리하는 <strong>만성질환화</strong>가 진행 중입니다.
+            </p>
+            <div style="margin-top:6px; background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:5px 8px; font-size:7.6pt; color:#0f172a;">
+              예시: 비급여 신약 월 500만 원 × 24개월 = <strong class="hl-red">누적 1억 2,000만 원</strong><br />
+              <span style="font-size:6.9pt; color:#64748b;">(약제·용량·지원프로그램·급여 여부에 따라 크게 상이)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="planner-tip" style="margin-top:auto;">
+          <strong class="tip-hd">핵심 인사이트 · 같은 약제라도 '환자 조건'에 따라 5% vs 100%가 갈립니다</strong>
+          뉴스에 "엔허투·타그리소·렉라자 급여화"가 보도되어도, <strong>내 암종·발현 등급(HER2 양성 vs 저발현)·투여 차수(1차 vs 2차)·병용 조합</strong>이 급여 기준과 맞지 않으면 여전히 <strong>전액 본인부담</strong>입니다. "급여 신약이 늘었으니 괜찮다"고 단정하기 전에 반드시 경계 구간을 확인하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 최첨단 비급여 항암 치료 분석 리포트</span>
+        <span class="pnum">4 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 5: Early Stage (1~2기) Adjuvant Therapy Trend
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 05 · EARLY STAGE ADJUVANT</div>
+          <h2 class="page-title">1~2기 초기 암 환자, 수술 후 보조요법의 부상</h2>
+          <p class="page-subtitle">'4기 연명 치료'에서 '초기 재발 원천 차단'으로 — 최첨단 항암제의 패러다임 전환</p>
+        </div>
+        <div class="badge-pill">
+          <strong>패러다임 전환</strong>
+          <span>재발 위험 ~70%↓</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="hero-banner" style="background:linear-gradient(90deg,#fffbeb 0%,#ffffff 100%); border-color:#fcd34d;">
+          <div>
+            <div class="big" style="font-size:12.6pt; color:#92400e;">"1~2기 초기 암이라도 바이오마커가 확인되면 비급여 처방이 제안됩니다"</div>
+            <div class="sub">
+              수술로 암 덩어리를 깔끔히 제거했더라도 미세잔존암이 남아 재발할 수 있기 때문에, 최신 글로벌 진료 지침은 <strong>수술 후 표적·면역 보조요법(Adjuvant)</strong>을 적극 권고하고 있습니다.
+            </div>
+          </div>
+          <span class="cancer-gold-pill" style="font-size:7.6pt; padding:4px 9px;">초기=안전? NO</span>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">08</span> 글로벌 임상으로 본 초기 재발 방지 &amp; 폐암 생존율 개선
+          <span class="sec-right">신약 효과 비교</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Chart 1: Adjuvant recurrence risk reduction ~70% -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>초기 암 수술 후 재발 위험도 비교</span>
+              <span class="cancer-gold-pill">위험 약 70%↓</span>
+            </div>
+            <svg viewBox="0 0 325 186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="초기 암 수술 후 보조요법 재발 위험 감소">
+              <!-- Baseline 100 at y=40, 0 at y=144 (height=104) -->
+              <line x1="42" y1="40" x2="298" y2="40" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="42" y1="66" x2="298" y2="66" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="42" y1="92" x2="298" y2="92" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="42" y1="118" x2="298" y2="118" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="42" y1="144" x2="298" y2="144" stroke="#64748b" stroke-width="1.2" />
+
+              <text x="36" y="43" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">100</text>
+              <text x="36" y="69" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">75</text>
+              <text x="36" y="95" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">50</text>
+              <text x="36" y="121" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">25</text>
+              <text x="36" y="147" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">0</text>
+
+              <!-- Surgery alone: 100 -->
+              <rect x="74" y="40" width="58" height="104" rx="5" fill="#64748b" />
+              <text x="103" y="32" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="900" fill="#334155" text-anchor="middle">100 (기준)</text>
+              <text x="103" y="160" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="800" fill="#0f172a" text-anchor="middle">수술 단독</text>
+              <text x="103" y="172" font-family="Pretendard, sans-serif" font-size="7" fill="#64748b" text-anchor="middle">(기존 대조군)</text>
+
+              <!-- Arrow drop indicator -->
+              <line x1="142" y1="44" x2="188" y2="105" stroke="#d97706" stroke-width="2.2" stroke-dasharray="4,2" />
+              <polygon points="188,105 180,103 185,96" fill="#d97706" />
+              <rect x="148" y="61" width="54" height="18" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1" />
+              <text x="175" y="73" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#92400e" text-anchor="middle">~70% ↓</text>
+
+              <!-- Adjuvant targeted/immuno: 30 -->
+              <rect x="196" y="112.8" width="58" height="31.2" rx="5" fill="#0f766e" />
+              <text x="225" y="105" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="900" fill="#0f766e" text-anchor="middle">약 30</text>
+              <text x="225" y="160" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="800" fill="#0f766e" text-anchor="middle">보조요법 병행</text>
+              <text x="225" y="172" font-family="Pretendard, sans-serif" font-size="7" fill="#0f766e" text-anchor="middle">(표적·면역 신약)</text>
+            </svg>
+            <div class="chart-source">※ EGFR 변이 초기 폐암 등 주요 보조요법 3상 임상 상대위험 참고 추세</div>
+          </div>
+
+          <!-- Chart 2: Lung cancer stage 3 & 4 survival improvement -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>폐암 3기 · 4기 신약 도입 전후 생존율 개선</span>
+              <span class="cancer-slate-pill">+27~28%p</span>
+            </div>
+            <svg viewBox="0 0 325 186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="폐암 3기 4기 생존율 개선">
+              <!-- Scale: 0% at y=144, 50% at y=34 (height=110 -> 2.2px per %) -->
+              <line x1="38" y1="34" x2="306" y2="34" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="56" x2="306" y2="56" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="78" x2="306" y2="78" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="100" x2="306" y2="100" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="122" x2="306" y2="122" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="144" x2="306" y2="144" stroke="#64748b" stroke-width="1.2" />
+
+              <text x="33" y="37" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">50%</text>
+              <text x="33" y="59" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">40%</text>
+              <text x="33" y="81" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">30%</text>
+              <text x="33" y="103" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">20%</text>
+              <text x="33" y="125" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">10%</text>
+              <text x="33" y="147" font-family="Pretendard, sans-serif" font-size="7.8" fill="#64748b" text-anchor="end">0%</text>
+
+              <!-- 폐암 3기: 15% (h=33, y=111) -> 43% (h=94.6, y=49.4) -->
+              <rect x="64" y="111" width="34" height="33" rx="4" fill="#94a3b8" />
+              <text x="81" y="105" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#475569" text-anchor="middle">15%</text>
+              <rect x="104" y="49.4" width="34" height="94.6" rx="4" fill="#1e293b" />
+              <text x="121" y="42" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#1e293b" text-anchor="middle">43%</text>
+              <text x="101" y="160" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#0f172a" text-anchor="middle">폐암 3기</text>
+              <text x="101" y="172" font-family="Pretendard, sans-serif" font-size="7" font-weight="700" fill="#0f766e" text-anchor="middle">+28%p 개선</text>
+
+              <!-- 폐암 4기: 5% (h=11, y=133) -> 32% (h=70.4, y=73.6) -->
+              <rect x="196" y="133" width="34" height="11" rx="3" fill="#94a3b8" />
+              <text x="213" y="127" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#475569" text-anchor="middle">5%</text>
+              <rect x="236" y="73.6" width="34" height="70.4" rx="4" fill="#d97706" />
+              <text x="253" y="66" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#b45309" text-anchor="middle">32%</text>
+              <text x="233" y="160" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#0f172a" text-anchor="middle">폐암 4기</text>
+              <text x="233" y="172" font-family="Pretendard, sans-serif" font-size="7" font-weight="700" fill="#b45309" text-anchor="middle">약 6.4배↑</text>
+
+              <!-- Legend -->
+              <rect x="92" y="10" width="9" height="9" rx="2" fill="#94a3b8" />
+              <text x="105" y="17.5" font-family="Pretendard, sans-serif" font-size="7.5" fill="#475569">기존 치료 시대</text>
+              <rect x="172" y="10" width="9" height="9" rx="2" fill="#1e293b" />
+              <rect x="183" y="10" width="9" height="9" rx="2" fill="#d97706" />
+              <text x="196" y="17.5" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="700" fill="#0f172a">표적·면역 신약 시대</text>
+            </svg>
+            <div class="chart-source">※ 글로벌 주요 임상·장기 추적 참고 추세치 (개인별 변이·건강 상태에 따라 상이)</div>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">09</span> 진료실의 현실적 딜레마: 경제적 선택권의 차이
+        </div>
+
+        <div class="grid-2">
+          <div class="card-danger">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              재원 미비 시: 표준치료만 선택할 수밖에 없는 현실
+            </div>
+            <ul>
+              <li>당장 수천만 원 비급여 신약 지출은 피할 수 있으나, <strong>재발 불안감</strong>을 안고 추적검사 반복</li>
+              <li>실제 재발·원격전이 발생 시 <strong>더 긴 치료 기간과 약 3.2배 높은 비용</strong>을 감당해야 할 위험</li>
+              <li>환자와 보호자 모두 "그때 그 약을 써봤더라면..." 하는 <strong>심리적 후회</strong> 가능성</li>
+              <li>중도 비용 고갈로 권장 투약 기간(1~3년)을 <strong>임의 중단</strong>하는 사례 발생</li>
+            </ul>
+          </div>
+
+          <div class="card-ok">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              재원 확보 시: 최선의 의학적 선택권 유지
+            </div>
+            <ul>
+              <li>수술 후 <strong>바이오마커 확인 결과</strong>에 따라 최신 표적·면역 보조요법 즉시 검토 가능</li>
+              <li>건강보험 급여 등재 전 구간에서도 <strong>중단 없이 권장 기간(1~3년) 완주</strong> 가능</li>
+              <li>재발 위험 감소로 <strong>일상생활·직장 복귀</strong>가 빨라져 가계 소득 단절 기간 축소</li>
+              <li>가족이 치료비를 걱정하지 않고 <strong>환자 회복과 간병에만 집중</strong>할 수 있는 환경 조성</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">10</span> 초기·중기 암 주요 수술 후 보조요법 시나리오 (예시)
+        </div>
+
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:24%;">암종 · 병기 (예시)</th>
+              <th style="width:22%;">검사 / 바이오마커</th>
+              <th style="width:27%;">권고되는 보조요법</th>
+              <th>비급여 비용 유의 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">비소세포폐암 (1B~3A기)</td>
+              <td class="c">EGFR 변이 확인</td>
+              <td>경구 표적항암제 (최대 3년)</td>
+              <td>급여 조건 외 초기 병기·기간 초과 시 고액 부담</td>
+            </tr>
+            <tr>
+              <td class="row-hd">삼중음성 유방암 (2~3기)</td>
+              <td class="c">고위험 병리 소견</td>
+              <td>면역항암제 선행·보조요법</td>
+              <td>비급여 구간 수천만 원+ 소요 가능</td>
+            </tr>
+            <tr>
+              <td class="row-hd">흑색종 · 신장암 (2~3기)</td>
+              <td class="c">재발 고위험군</td>
+              <td>면역관문억제제 (1년 내외)</td>
+              <td>적응증·급여 여부 및 투약 횟수 사전 확인 필수</td>
+            </tr>
+            <tr>
+              <td class="row-hd">HER2 양성 유방암 (초기)</td>
+              <td class="c">HER2 과발현</td>
+              <td>표적·ADC 보조요법 검토</td>
+              <td>재발·잔존암 여부에 따라 급여/비급여 경계 상이</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="planner-tip" style="margin-top:auto;">
+          <strong class="tip-hd">설계 인사이트 · "초기 암은 싸게 끝난다"는 옛 공식이 깨졌습니다</strong>
+          1~2기부터 <strong>다빈치 로봇수술(1,500~2,500만 원)</strong>과 <strong>수술 후 비급여 표적·면역 보조요법</strong>이 동시에 활용될 수 있습니다. 암 보험 점검 시 '4기·말기'뿐 아니라 <strong>초기 암 비급여 치료비</strong>와 <strong>재발·전이 시 반복 지급 구조</strong>를 반드시 함께 살펴보세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 최첨단 비급여 항암 치료 분석 리포트</span>
+        <span class="pnum">5 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 6: Practical Prescription Guide (4-step SVG + Checklist + Q&A)
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 06 · PRESCRIPTION GUIDE</div>
+          <h2 class="page-title">실전 처방 가이드: 확진부터 맞춤형 항암까지</h2>
+          <p class="page-subtitle">NGS 4단계 프로세스, 의사의 처방 근거(오프라벨 포함) 및 환자·보호자 준비물 체크리스트</p>
+        </div>
+        <div class="badge-pill">
+          <strong>실무 로드맵</strong>
+          <span>4단계 프로세스</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">
+          <span class="sec-num">11</span> 암 확진 → 맞춤형 항암제 처방 4단계 프로세스
+          <span class="sec-right">NGS 결과 2~3주 소요</span>
+        </div>
+
+        <div class="chart-box">
+          <svg viewBox="0 0 660 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="맞춤형 항암제 처방 4단계 프로세스">
+            <!-- Step 1 -->
+            <rect x="8" y="16" width="142" height="106" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+            <rect x="8" y="16" width="142" height="24" rx="10" fill="#1e293b" />
+            <rect x="8" y="28" width="142" height="12" fill="#1e293b" />
+            <text x="79" y="32" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#fde68a" text-anchor="middle">STEP 1 · 확진</text>
+            <text x="79" y="61" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#0f172a" text-anchor="middle">암 확진 · 조직확보</text>
+            <text x="79" y="80" font-family="Pretendard, sans-serif" font-size="8" fill="#475569" text-anchor="middle">생검 또는 수술 검체 채취</text>
+            <text x="79" y="93" font-family="Pretendard, sans-serif" font-size="8" fill="#475569" text-anchor="middle">1차 병리·병기 판정</text>
+            <text x="79" y="110" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#64748b" text-anchor="middle">산정특례 등록 진행</text>
+
+            <!-- Arrow 1->2 -->
+            <polygon points="154,69 167,62 167,66 173,66 173,72 167,72 167,76" fill="#d97706" transform="rotate(180 163.5 69)" />
+
+            <!-- Step 2 (Highlighted NGS) -->
+            <rect x="176" y="16" width="144" height="106" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+            <rect x="176" y="16" width="144" height="24" rx="10" fill="#d97706" />
+            <rect x="176" y="28" width="144" height="12" fill="#d97706" />
+            <text x="248" y="32" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">STEP 2 · 정밀검사</text>
+            <text x="248" y="61" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#92400e" text-anchor="middle">NGS 유전자 분석</text>
+            <text x="248" y="80" font-family="Pretendard, sans-serif" font-size="8" fill="#78350f" text-anchor="middle">수백 개 변이 동시 해독</text>
+            <text x="248" y="93" font-family="Pretendard, sans-serif" font-size="8" fill="#78350f" text-anchor="middle">폐암 50% · 타 암종 80%</text>
+            <rect x="200" y="101" width="96" height="16" rx="8" fill="#fef3c7" stroke="#f59e0b" />
+            <text x="248" y="112" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="900" fill="#92400e" text-anchor="middle">약 2~3주 소요</text>
+
+            <!-- Arrow 2->3 -->
+            <polygon points="324,69 337,62 337,66 343,66 343,72 337,72 337,76" fill="#d97706" transform="rotate(180 333.5 69)" />
+
+            <!-- Step 3 -->
+            <rect x="346" y="16" width="142" height="106" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" />
+            <rect x="346" y="16" width="142" height="24" rx="10" fill="#0284c7" />
+            <rect x="346" y="28" width="142" height="12" fill="#0284c7" />
+            <text x="417" y="32" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">STEP 3 · 판독</text>
+            <text x="417" y="61" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#075985" text-anchor="middle">바이오마커 확인</text>
+            <text x="417" y="80" font-family="Pretendard, sans-serif" font-size="8" fill="#0c4a6e" text-anchor="middle">EGFR · ALK · HER2</text>
+            <text x="417" y="93" font-family="Pretendard, sans-serif" font-size="8" fill="#0c4a6e" text-anchor="middle">PD-L1 발현율 수치 확인</text>
+            <text x="417" y="110" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#0284c7" text-anchor="middle">표적·면역 적합성 판정</text>
+
+            <!-- Arrow 3->4 -->
+            <polygon points="492,69 505,62 505,66 511,66 511,72 505,72 505,76" fill="#d97706" transform="rotate(180 501.5 69)" />
+
+            <!-- Step 4 -->
+            <rect x="514" y="16" width="138" height="106" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" />
+            <rect x="514" y="16" width="138" height="24" rx="10" fill="#15803d" />
+            <rect x="514" y="28" width="138" height="12" fill="#15803d" />
+            <text x="583" y="32" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">STEP 4 · 처방</text>
+            <text x="583" y="61" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#166534" text-anchor="middle">맞춤형 항암 처방</text>
+            <text x="583" y="80" font-family="Pretendard, sans-serif" font-size="8" fill="#14532d" text-anchor="middle">급여 · 비급여 · 병용 결정</text>
+            <text x="583" y="93" font-family="Pretendard, sans-serif" font-size="8" fill="#14532d" text-anchor="middle">투여 주기·모니터링 확정</text>
+            <text x="583" y="110" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#15803d" text-anchor="middle">비용·보험 약관 사전 대조</text>
+
+            <!-- Bottom timeline bar -->
+            <rect x="8" y="132" width="644" height="18" rx="9" fill="#f1f5f9" />
+            <text x="330" y="144" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="700" fill="#334155" text-anchor="middle">
+              확진 후 첫 맞춤형 항암제 투여까지 보통 3~5주 소요 · 조직이 부족하면 혈액 기반 액체생검(ctDNA) 병행 검토
+            </text>
+          </svg>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">12</span> 의사의 처방 근거 vs 환자·보호자 준비물 체크리스트
+        </div>
+
+        <div class="grid-2">
+          <div class="card-accent" style="padding:10px 12px;">
+            <div class="card-title" style="margin-bottom:6px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              주치의가 신약을 제안·처방하는 4대 근거
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:7.9pt; line-height:1.38;">
+              <div style="background:#fff; border:1px solid var(--line); border-radius:6px; padding:6px 8px;">
+                <strong style="color:#0f172a;">① EGFR · ALK · ROS1 변이 양성</strong><br />
+                특정 드라이버 변이 확인 시 해당 표적항암제가 기존 화학항암제 대비 반응률·무진행 생존기간에서 압도적 우위.
+              </div>
+              <div style="background:#fff; border:1px solid var(--line); border-radius:6px; padding:6px 8px;">
+                <strong style="color:#0f172a;">② PD-L1 발현율 (TPS / CPS 점수)</strong><br />
+                면역항암제 단독·병용 투여 효과와 건강보험 급여 인정 여부를 가르는 핵심 생물학적 지표.
+              </div>
+              <div style="background:#fff; border:1px solid var(--line); border-radius:6px; padding:6px 8px;">
+                <strong style="color:#0f172a;">③ HER2 발현 등급 (양성 · 저발현)</strong><br />
+                유방암·위암 등에서 엔허투 같은 차세대 ADC 약제 적용 및 급여/비급여 구간을 판정.
+              </div>
+              <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:6px; padding:6px 8px;">
+                <strong style="color:#92400e;">④ 허가초과(오프라벨) 항암요법 승인</strong><br />
+                표준·대체 치료가 없을 때 다학제 협의·심평원 사전승인 절차로 비급여 처방 검토. <span style="color:#991b1b; font-weight:700;">(보험 약관 지급 요건 사전 확인 필수!)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-ok" style="padding:10px 12px;">
+            <div class="card-title" style="margin-bottom:6px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              환자·보호자 필수 준비물 체크리스트
+            </div>
+            <ul class="checklist checked" style="gap:6px;">
+              <li><strong>조직검사·병리결과지 및 NGS 리포트 사본</strong> 확보 (타 병원 협진·청구 대비)</li>
+              <li><strong>진단서·소견서 확인:</strong> 질병코드(C코드), 병기, 처방 약제명, 직접 치료 목적 기재 여부</li>
+              <li><strong>진료비 세부내역서·영수증:</strong> 급여·비급여 항목 및 항암 약제 성분명·용량 명시</li>
+              <li><strong>가입 보험증권 약관 대조:</strong> 비급여 항암/주요치료비의 <strong>식약처 허가 범위·오프라벨 제한</strong>, 연간 한도, 감액기간 확인</li>
+              <li><strong>산정특례 등록 여부 점검:</strong> 등록 완료 시 급여 항목 본인부담 5% 적용 확인</li>
+              <li><strong>허가초과 사용 시:</strong> 병원 내 <strong>심평원 사전승인 접수 확인서</strong> 요청</li>
+              <li><strong>2차 소견(세컨드 오피니언) 준비:</strong> 영상 CD·병리 슬라이드·기존 투약 이력 정리</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">13</span> 진료실·청구 실무에서 자주 묻는 핵심 Q&amp;A
+        </div>
+
+        <div class="qa-list">
+          <div class="qa-item">
+            <div class="qa-q"><span class="qb">Q1</span> NGS 검사 결과를 기다리는 2~3주 동안 암이 악화되지는 않나요?</div>
+            <div class="qa-a">통상 2~3주는 정밀 전략을 세우기 위해 감수하는 기간이지만, 증상이 급박하거나 진행이 빠른 경우에는 <strong>1차 표준치료를 먼저 시작</strong>하거나 결과가 빠른 단일 유전자 검사·<strong>액체생검(혈액 ctDNA)</strong>을 병행할 수 있으니 반드시 주치의와 상의하세요.</div>
+          </div>
+          <div class="qa-item">
+            <div class="qa-q"><span class="qb">Q2</span> 비급여 항암제를 맞으면 가입한 암 보험에서 무조건 보장되나요?</div>
+            <div class="qa-a">아닙니다. <strong>상품·가입 시기별 약관</strong>에 따라 ① 식약처 허가 범위 내(또는 심평원 승인 허가초과) 요건, ② 암의 직접 치료 목적 여부, ③ 최초 1회 vs 매년/매회 지급, ④ 갱신·연간 한도·90일 면책/감액 조건이 다르므로 <strong>투약 전 약관 점검</strong>이 안전합니다.</div>
+          </div>
+          <div class="qa-item">
+            <div class="qa-q"><span class="qb">Q3</span> 다른 상급병원으로 전원하면 NGS 검사를 다시 받아야 하나요?</div>
+            <div class="qa-a">기존 병원에서 발급받은 <strong>NGS 결과 리포트 사본과 병리 슬라이드</strong>를 지참하면 중복 검사를 줄일 수 있습니다. 다만 치료 중 <strong>내성 변이가 의심되거나 재발</strong>했을 때는 재검사가 권고될 수 있습니다(재검사 급여 조건은 별도 확인 필요).</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 최첨단 비급여 항암 치료 분석 리포트</span>
+        <span class="pnum">6 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 7: Combination Therapy & Partial Coverage System Reform
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 07 · COMBINATION &amp; PARTIAL COVERAGE</div>
+          <h2 class="page-title">병용요법의 효과와 '부분급여' 제도 분석</h2>
+          <p class="page-subtitle">생존기간 최대 2배 시너지(KEYNOTE-189 · IMbrave150)와 급여·비급여 혼합 비용 구조</p>
+        </div>
+        <div class="badge-pill">
+          <strong>생존 최대 2배</strong>
+          <span>부분급여 구조</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">
+          <span class="sec-num">14</span> 글로벌 핵심 병용요법 임상 생존기간(OS) 비교
+          <span class="sec-right">중앙 생존기간 기준</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- KEYNOTE-189 -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>KEYNOTE-189 · 비소세포폐암 1차</span>
+              <span class="cancer-gold-pill">약 2.0배 연장</span>
+            </div>
+            <svg viewBox="0 0 325 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KEYNOTE-189 생존기간 비교">
+              <!-- Scale: 0 at y=132, 25mo at y=28 (height=104 -> 4.16px per month) -->
+              <line x1="38" y1="28" x2="306" y2="28" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="48.8" x2="306" y2="48.8" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="69.6" x2="306" y2="69.6" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="90.4" x2="306" y2="90.4" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="111.2" x2="306" y2="111.2" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="132" x2="306" y2="132" stroke="#64748b" stroke-width="1.2" />
+
+              <text x="33" y="31" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">25</text>
+              <text x="33" y="51.8" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">20</text>
+              <text x="33" y="72.6" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">15</text>
+              <text x="33" y="93.4" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">10</text>
+              <text x="33" y="114.2" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">5</text>
+              <text x="33" y="135" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">0</text>
+
+              <!-- 화학 단독 11개월: h=45.8, y=86.2 -->
+              <rect x="70" y="86.2" width="58" height="45.8" rx="5" fill="#94a3b8" />
+              <text x="99" y="79" font-family="Pretendard, sans-serif" font-size="10" font-weight="800" fill="#475569" text-anchor="middle">11개월</text>
+              <text x="99" y="148" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#334155" text-anchor="middle">화학항암 단독</text>
+
+              <!-- 키트루다+화학 22개월: h=91.5, y=40.5 -->
+              <rect x="192" y="40.5" width="58" height="91.5" rx="5" fill="#d97706" />
+              <text x="221" y="33" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#92400e" text-anchor="middle">22개월</text>
+              <text x="221" y="148" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#92400e" text-anchor="middle">키트루다 + 화학</text>
+
+              <!-- Badge -->
+              <line x1="132" y1="84" x2="188" y2="54" stroke="#b45309" stroke-width="1.6" stroke-dasharray="3,2" />
+              <rect x="136" y="55" width="46" height="17" rx="8.5" fill="#fef3c7" stroke="#d97706" />
+              <text x="159" y="66.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="900" fill="#92400e" text-anchor="middle">2배 ↑</text>
+              <text x="160" y="164" font-family="Pretendard, sans-serif" font-size="7" fill="#64748b" text-anchor="middle">(단위: 중앙 전체생존기간 개월, 글로벌 3상 참고)</text>
+            </svg>
+          </div>
+
+          <!-- IMbrave150 -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>IMbrave150 · 절제불능 간세포암 1차</span>
+              <span class="cancer-slate-pill">+6개월 연장</span>
+            </div>
+            <svg viewBox="0 0 325 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IMbrave150 생존기간 비교">
+              <line x1="38" y1="28" x2="306" y2="28" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="48.8" x2="306" y2="48.8" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="69.6" x2="306" y2="69.6" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="90.4" x2="306" y2="90.4" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="111.2" x2="306" y2="111.2" stroke="#e2e8f0" stroke-dasharray="3,3" />
+              <line x1="38" y1="132" x2="306" y2="132" stroke="#64748b" stroke-width="1.2" />
+
+              <text x="33" y="31" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">25</text>
+              <text x="33" y="51.8" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">20</text>
+              <text x="33" y="72.6" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">15</text>
+              <text x="33" y="93.4" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">10</text>
+              <text x="33" y="114.2" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">5</text>
+              <text x="33" y="135" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="end">0</text>
+
+              <!-- 소라페닙 단독 13개월: h=54.1, y=77.9 -->
+              <rect x="70" y="77.9" width="58" height="54.1" rx="5" fill="#94a3b8" />
+              <text x="99" y="71" font-family="Pretendard, sans-serif" font-size="10" font-weight="800" fill="#475569" text-anchor="middle">13개월</text>
+              <text x="99" y="148" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#334155" text-anchor="middle">소라페닙 단독</text>
+
+              <!-- 티쎈트릭+아바스틴 19개월: h=79.0, y=53.0 -->
+              <rect x="192" y="53.0" width="58" height="79.0" rx="5" fill="#1e293b" />
+              <text x="221" y="45" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#0f172a" text-anchor="middle">19개월</text>
+              <text x="221" y="148" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#0f172a" text-anchor="middle">티쎈트릭+아바스틴</text>
+
+              <line x1="132" y1="78" x2="188" y2="62" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="3,2" />
+              <rect x="134" y="54" width="50" height="17" rx="8.5" fill="#f1f5f9" stroke="#1e293b" />
+              <text x="159" y="65.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="900" fill="#0f172a" text-anchor="middle">+46% ↑</text>
+              <text x="160" y="164" font-family="Pretendard, sans-serif" font-size="7" fill="#64748b" text-anchor="middle">(단위: 중앙 전체생존기간 개월, 글로벌 3상 참고)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">15</span> 대표 항암 병용요법 5선 (주요 처방 조합)
+        </div>
+
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:24%;">병용 조합</th>
+              <th style="width:21%;">주요 적용 암종</th>
+              <th style="width:22%;">기전 시너지</th>
+              <th>비용 · 급여 체크포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">키트루다 + 화학항암</td>
+              <td class="c">폐암 · 위암 · 두경부 등</td>
+              <td>면역 활성화 + 직접 사멸</td>
+              <td>일부 1차 급여 외 비급여 조합 다수</td>
+            </tr>
+            <tr>
+              <td class="row-hd">옵디보 + 여보이</td>
+              <td class="c">신장암 · 폐암 · 흑색종</td>
+              <td>이중 면역관문 억제</td>
+              <td>장기 반응 우수, 비급여 시 월 고액 부담</td>
+            </tr>
+            <tr>
+              <td class="row-hd">티쎈트릭 + 아바스틴</td>
+              <td class="c">절제불능 간암 1차</td>
+              <td>면역 + 혈관신생 억제</td>
+              <td>기준 충족 시 급여 적용, 기준 외 비급여</td>
+            </tr>
+            <tr>
+              <td class="row-hd">렌비마 + 키트루다</td>
+              <td class="c">신장암 · 자궁내막암</td>
+              <td>경구 표적 + 주사 면역</td>
+              <td>두 약제 합산 비용 큼 (급여 경계 확인)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">엔허투 + 퍼투주맙</td>
+              <td class="c">HER2 양성 유방암 1차</td>
+              <td>ADC + 표적 항체 병용</td>
+              <td class="td-hl"><strong class="hl-red">1차 병용 허가 완료</strong>, 급여 전 전액 부담</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">
+          <span class="sec-num">16</span> 제도 개선 핵심: '병용요법 부분급여' 비용 구조 시각화
+          <span class="sec-right">급여 5% + 신약 100%</span>
+        </div>
+
+        <div class="chart-box">
+          <svg viewBox="0 0 660 166" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="병용요법 부분급여 제도 개선 전후 비교">
+            <!-- Left Box: BEFORE -->
+            <rect x="8" y="10" width="290" height="124" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" />
+            <rect x="8" y="10" width="290" height="25" rx="10" fill="#dc2626" />
+            <rect x="8" y="23" width="290" height="12" fill="#dc2626" />
+            <text x="153" y="26.5" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#fff" text-anchor="middle">개선 전 · 기존 급여 약제까지 전액 비급여</text>
+
+            <rect x="24" y="48" width="118" height="44" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2" />
+            <text x="83" y="67" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#7f1d1d" text-anchor="middle">기존 급여 항암제</text>
+            <text x="83" y="83" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#dc2626" text-anchor="middle">본인부담 100%</text>
+
+            <text x="153" y="75" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#dc2626" text-anchor="middle">+</text>
+
+            <rect x="164" y="48" width="118" height="44" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2" />
+            <text x="223" y="67" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#7f1d1d" text-anchor="middle">비급여 신약</text>
+            <text x="223" y="83" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#dc2626" text-anchor="middle">본인부담 100%</text>
+
+            <text x="153" y="114" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="800" fill="#991b1b" text-anchor="middle">→ 두 약제 모두 환자 전액 부담 (급여 혜택 상실)</text>
+
+            <!-- Center Arrow -->
+            <polygon points="310,72 328,58 328,66 346,66 346,78 328,78 328,86" fill="#0f766e" transform="rotate(180 328 72)" />
+            <text x="328" y="102" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="900" fill="#0f766e" text-anchor="middle">제도 개선</text>
+
+            <!-- Right Box: AFTER -->
+            <rect x="358" y="10" width="294" height="124" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" />
+            <rect x="358" y="10" width="294" height="25" rx="10" fill="#15803d" />
+            <rect x="358" y="23" width="294" height="12" fill="#15803d" />
+            <text x="505" y="26.5" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#fff" text-anchor="middle">개선 후 · 부분급여 적용 (급여 혜택 분리 유지)</text>
+
+            <rect x="374" y="48" width="120" height="44" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" />
+            <text x="434" y="67" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#14532d" text-anchor="middle">기존 급여 항암제</text>
+            <text x="434" y="83" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#15803d" text-anchor="middle">산정특례 5%만</text>
+
+            <text x="505" y="75" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#15803d" text-anchor="middle">+</text>
+
+            <rect x="516" y="48" width="120" height="44" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" />
+            <text x="576" y="67" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#92400e" text-anchor="middle">비급여 신약</text>
+            <text x="576" y="83" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#b45309" text-anchor="middle">여전히 100% 부담</text>
+
+            <text x="505" y="114" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="800" fill="#166534" text-anchor="middle">→ 기존 급여 약제만 5% 경감, 신약 부담은 잔존</text>
+
+            <!-- Bottom caption bar -->
+            <rect x="8" y="142" width="644" height="19" rx="9" fill="#f1f5f9" />
+            <text x="330" y="154.5" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="700" fill="#334155" text-anchor="middle">
+              ※ 부분급여 적용 가능 여부는 암질환심의위원회·심평원 공고 대상 조합별 기준을 따르며 모든 병용에 일괄 적용되지 않습니다.
+            </text>
+          </svg>
+        </div>
+
+        <div class="card-accent" style="margin-top:auto;">
+          <div class="card-title">부분급여 시대, 왜 '비급여 신약' 재원 대비가 여전히 핵심일까?</div>
+          <p style="font-size:8pt; line-height:1.42;">
+            부분급여 제도 개선으로 기존 급여 항암제의 <strong>5% 산정특례 혜택</strong>은 지킬 수 있게 되었지만, 정작 전체 비용의 대부분을 차지하는 <strong>최신 비급여 신약(월 수백만~1,000만 원+)</strong>은 여전히 환자 전액 부담입니다.
+            또한 병용요법은 단독요법보다 생존기간이 늘어나므로 <strong>투약 총기간이 길어져 누적 비용 부담</strong>이 커지는 역설적 구조에 대비해야 합니다.
+          </p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 최첨단 비급여 항암 치료 분석 리포트</span>
+        <span class="pnum">7 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 8: da Vinci Robot Surgery + Overall Comparison + Design Checkpoints
+         ====================================================================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 08 · ROBOTIC SURGERY &amp; SUMMARY</div>
+          <h2 class="page-title">다빈치 로봇수술의 가치 &amp; 항암 설계 체크포인트</h2>
+          <p class="page-subtitle">표준치료(급여) vs 최첨단 치료(비급여) 종합 비교와 실전 보장 점검 6계명</p>
+        </div>
+        <div class="badge-pill">
+          <strong>최종 요약</strong>
+          <span>설계 체크리스트</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="grid-2-uneven">
+          <div class="illu-frame">
+            <img src="../shared/illustrations/illu_davinci_robot.svg" alt="다빈치 로봇수술 정밀 시스템 개념도" class="illu-box-p8" />
+            <div class="illu-caption">최대 10배 확대 3D 시야와 다관절 로봇팔로 정밀 보존 수술을 돕는 다빈치 개념도</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="mini-kpi-2x2">
+              <div class="mini-kpi">
+                <div class="l">빅5 전립선암 비중</div>
+                <div class="v">90%+</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="l">비급여 평균 비용</div>
+                <div class="v" style="color:#b45309; font-size:9.8pt;">1,500~2,500만</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="l">3D 고해상도 시야</div>
+                <div class="v">최대 10배</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="l">정밀 제어 핵심</div>
+                <div class="v" style="font-size:9.8pt;">손떨림 보정</div>
+              </div>
+            </div>
+            <div class="card-soft" style="flex:1;">
+              <div class="card-title" style="font-size:8.6pt;">다빈치 로봇수술이 선택되는 이유</div>
+              <ul style="font-size:7.75pt; line-height:1.38;">
+                <li>좁은 골반·깊은 장기에서 <strong>신경·혈관을 정밀 보존</strong>(전립선암 요실금·성기능 저하 최소화)</li>
+                <li>최소 절개로 출혈·통증·흉터를 줄여 <strong>입원 기간 단축 및 빠른 일상 복귀</strong></li>
+                <li>건강보험 비급여 항목으로 병원·장비 세대(Xi / SP 등)에 따라 비용 편차 존재</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span class="sec-num">17</span> 표준치료(급여) vs 최첨단 치료(비급여) 종합 비교
+          <span class="sec-right">한눈에 보기</span>
+        </div>
+
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:18%;">비교 항목</th>
+              <th style="width:39%;">표준치료 (건강보험 급여 중심)</th>
+              <th class="col-hl">최첨단 치료 (비급여 · 신약 중심)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">대표 수단</td>
+              <td>개복·복강경 수술, 일반 X선 방사선, 세포독성 화학항암</td>
+              <td class="td-hl"><strong>다빈치 로봇, 중입자, 표적·ADC·면역, 병용신약, NGS</strong></td>
+            </tr>
+            <tr>
+              <td class="row-hd">정밀도·부작용</td>
+              <td>정상 조직 일부 손상·탈모·구토·기능 저하 가능</td>
+              <td class="td-hl">유전자 맞춤·브래그 피크·10배 시야로 <strong>정밀 타격 및 기능 보존</strong></td>
+            </tr>
+            <tr>
+              <td class="row-hd">본인부담 구조</td>
+              <td>산정특례 적용 (급여 항목 <strong>본인부담 5%</strong>)</td>
+              <td class="td-hl"><strong class="hl-red">전액 비급여(100%) 또는 선별급여(50~80%)</strong></td>
+            </tr>
+            <tr>
+              <td class="row-hd">예상 누적 비용</td>
+              <td>약 300만 ~ 1,000만 원 내외</td>
+              <td class="td-hl"><strong class="hl-red">약 1,500만 ~ 1억 원+</strong> (중복·장기 투약 시 급증)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">보험 청구 유의</td>
+              <td>급여 위주 실손·일반 암 수술비 보상 용이</td>
+              <td class="td-hl"><strong>약관별 비급여·연간한도·허가범위·면책·감액</strong> 사전 확인 필수</td>
+            </tr>
+            <tr>
+              <td class="row-hd">핵심 가치</td>
+              <td>보편적 의료 접근성 및 비용 안정성</td>
+              <td class="td-hl">생존율·재발 방지·삶의 질·<strong>의학적 선택권 확보</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">
+          <span class="sec-num">18</span> 비급여 암 주요·통합치료비 설계 6대 체크포인트
+        </div>
+
+        <div class="grid-2">
+          <div class="card-accent" style="padding:9px 11px;">
+            <div class="card-title" style="font-size:8.6pt; margin-bottom:5px;">보장 구조 &amp; 범위 체크</div>
+            <ul class="checklist checked" style="gap:5px;">
+              <li><span><strong>연간 반복 지급 여부:</strong> 최초 1회 소멸형 진단비 외에 <strong>매년·반복 지급되는 주요/통합치료비</strong> 확인</span></li>
+              <li><span><strong>비급여 핵심 항목 포함:</strong> 중입자·로봇수술·표적/면역/ADC·<strong>NGS 유전자 검사</strong> 각 항목 보장 여부</span></li>
+              <li><span><strong>초기~재발·전이 연속성:</strong> 1~2기 보조요법 및 <strong>재발·전이 장기 투약</strong> 시 공백 여부 점검</span></li>
+            </ul>
+          </div>
+
+          <div class="card-accent2" style="padding:9px 11px;">
+            <div class="card-title" style="font-size:8.6pt; margin-bottom:5px;">약관 &amp; 유지 가능성 체크</div>
+            <ul class="checklist checked" style="gap:5px;">
+              <li><span><strong>병원 등급 · 급여 경계:</strong> 상급종합병원 제한, 산정특례 적용 조건, 급여/비급여 별도 한도 확인</span></li>
+              <li><span><strong>허가 범위 · 면책 · 감액:</strong> 식약처 허가 범위·<strong>오프라벨 제한</strong>, 90일 면책·1년 50% 감액 기간 확인</span></li>
+              <li><span><strong>갱신 vs 비갱신 균형:</strong> 암 발병 집중기(60~80대)까지 <strong>보험료 납입·유지 가능성</strong> 검토</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="planner-tip">
+          <strong class="tip-hd">마무리 조언 · 진단비는 '생활비', 주요·통합치료비는 '최첨단 치료비'</strong>
+          과거처럼 암 진단비 하나에 의존하면 <strong>치료가 길어질수록(만성질환화) 또는 재발할수록(3.2배)</strong> 생활비와 치료비가 뒤엉킵니다.
+          <span class="hl-mark">진단비(소득 대체·간병)</span>와 <span class="hl-mark">비급여 암 주요·통합치료비(중입자·신약·로봇수술)</span>의 역할을 나눠 점검해 보세요.
+        </div>
+
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 최첨단 비급여 항암 치료 분석 리포트</span>
+        <span class="pnum">8 / 8 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

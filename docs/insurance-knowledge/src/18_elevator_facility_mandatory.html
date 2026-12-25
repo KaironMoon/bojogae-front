@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>승강기 사고배상 &amp; 건물·시설물 법정의무보험 총정리 가이드</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    /* Local micro-utilities strictly for 18_elevator_facility_mandatory */
+    .p1-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 1fr;
+      gap: 9px;
+      align-items: stretch;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 4px 0 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3px;
+    }
+    .toc-list li {
+      font-size: 7.55pt;
+      color: var(--body);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .toc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 6.8pt;
+      font-weight: 850;
+      flex-shrink: 0;
+    }
+    .toc-page-txt {
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Warning Hero Alert */
+    .alert-strip {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-left: 5px solid #dc2626;
+      border-radius: var(--radius);
+      padding: 8.5px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .alert-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #dc2626;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .alert-ico svg { width: 20px; height: 20px; }
+    .alert-body strong {
+      display: block;
+      font-size: 9pt;
+      font-weight: 900;
+      color: #991b1b;
+      margin-bottom: 1.5px;
+      line-height: 1.25;
+    }
+    .alert-body p {
+      font-size: 7.75pt;
+      line-height: 1.38;
+      color: #7f1d1d;
+    }
+
+    /* Page 2 info cards */
+    .law-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 8px 9.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .law-card.is-slate { border-top-color: var(--accent-2); }
+    .law-card-kicker {
+      font-size: 6.8pt;
+      font-weight: 850;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .law-card.is-slate .law-card-kicker { color: var(--accent-2); }
+    .law-card-title {
+      font-size: 8.9pt;
+      font-weight: 850;
+      color: var(--ink);
+      line-height: 1.22;
+    }
+    .law-card p {
+      font-size: 7.55pt;
+      line-height: 1.37;
+      color: var(--body);
+    }
+
+    /* Page 4 bonus cards */
+    .bonus-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 7.5px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .bonus-card.is-slate { border-top-color: var(--accent-2); }
+    .bonus-card.is-teal { border-top-color: #0d9488; }
+    .bonus-card h4 {
+      font-size: 8.5pt;
+      font-weight: 850;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.22;
+    }
+    .bonus-card p {
+      font-size: 7.4pt;
+      line-height: 1.36;
+      color: var(--body);
+    }
+
+    /* Page 5 stakeholder cards */
+    .holder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7.5px;
+    }
+    .holder-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 8.5px 10.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .holder-card.is-slate { border-left-color: var(--accent-2); }
+    .holder-card.is-warn {
+      border-left-color: #d97706;
+      background: #fffdf5;
+      border-color: #fde68a;
+    }
+    .holder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .holder-title {
+      font-size: 9pt;
+      font-weight: 850;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .holder-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 7.2pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .holder-card.is-slate .holder-num { background: var(--accent-2); }
+    .holder-card.is-warn .holder-num { background: #d97706; }
+    .holder-card ul {
+      padding-left: 13px;
+      margin: 1px 0 0;
+    }
+    .holder-card li {
+      font-size: 7.45pt;
+      line-height: 1.37;
+      color: var(--body);
+      margin-bottom: 1.5px;
+    }
+
+    /* Checklist Panels */
+    .chk-panel {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 7.5px 10px;
+    }
+    .chk-panel-hd {
+      font-size: 8.3pt;
+      font-weight: 850;
+      color: var(--accent-dark);
+      padding-bottom: 3.5px;
+      margin-bottom: 4.5px;
+      border-bottom: 2px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chk-panel.is-slate .chk-panel-hd {
+      color: var(--accent-2);
+      border-bottom-color: var(--line-strong);
+    }
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 7.35pt;
+      line-height: 1.35;
+      color: var(--body);
+      padding: 3.2px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .chk-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .chk-box {
+      width: 11px;
+      height: 11px;
+      border: 1.5px solid var(--accent);
+      border-radius: 2.5px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: #fff;
+    }
+    .chk-panel.is-slate .chk-box { border-color: var(--accent-2); }
+    .chk-item strong { color: var(--ink); }
+
+    /* Memo row */
+    .memo-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr;
+      gap: 5px 10px;
+    }
+    .memo-field {
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 2.5px;
+      min-height: 24px;
+    }
+    .memo-lbl {
+      display: block;
+      font-size: 6.55pt;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 1.5px;
+    }
+    .memo-line {
+      display: block;
+      font-size: 7.25pt;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .sub-note {
+      font-size: 6.9pt;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body data-theme="elevator">
+
+  <!-- Screen Preview Toolbar -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">승강기 사고배상 &amp; 건물·시설물 법정의무보험 총정리 가이드 · 총 5페이지</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a href="../index.html" class="tb-btn">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ==================== PAGE 1: COVER ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">2026 ELEVATOR &amp; FACILITY MANDATORY INSURANCE</div>
+          <h1 class="page-title">승강기 사고배상 &amp; 건물·시설물 법정의무보험</h1>
+          <p class="page-subtitle">엘리베이터·에스컬레이터 의무가입 기준 · 중대사고 초과손해 방어 · 5대 의무보험 매트릭스 · 관리주체 실무</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 최신판</strong>
+          <span>관리주체 필독 · 5P</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap:6px;">
+        <!-- Cover Hero -->
+        <div class="cover-hero" style="padding:11px 16px;">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">「승강기 안전관리법」 · 건물·시설물 법정의무보험 총정리</span>
+            <div class="cover-hero-title">승강기 1대라도 보유한 건물,<br>만기 공백 단 1일도 과태료 부과 대상</div>
+            <div class="cover-hero-desc">
+              검사 대상 <strong>엘리베이터·에스컬레이터·휠체어리프트</strong>의 관리주체는 반드시 별도 의무보험에 가입해야 합니다.<br>
+              법정 최소 한도의 <strong>사각지대(초과손해) 방어</strong>부터 건물 내 <strong>5대 의무보험 통합 점검</strong>까지 한 권으로 정리했습니다.
+            </div>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">미가입 법정 과태료</div>
+            <div class="val" style="font-size:17.5pt;">상한 500만</div>
+            <div class="sub">1차 100 · 2차 200 · 3차 400만</div>
+          </div>
+        </div>
+
+        <!-- Illustration + TOC -->
+        <div class="p1-grid">
+          <div class="illu-frame contain" style="height: 162px;">
+            <img src="../shared/illustrations/illu_elevator_safety.svg" style="height: 134px; width: 100%; object-fit: contain;" alt="현대적 빌딩 승강기 엘리베이터 안전 단면도 일러스트">
+            <div class="illu-caption">▲ 엘리베이터·에스컬레이터 등 승강기 설비와 건물 안전 방패 단면도</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div class="card-accent">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                관리주체가 반드시 알아야 할 3원칙
+              </div>
+              <ul style="padding-left:13px;">
+                <li><strong>별도 의무증권 필수:</strong> 일반 영업배상 승강기 특약만으로는 법적 의무가 충족되지 않습니다.</li>
+                <li><strong>한도 초과손해 대비:</strong> 법정 사망 8,000만 원은 최소 기준이며 중대 사고 시 초과 배상 위험이 큽니다.</li>
+                <li><strong>건물 단위 통합 점검:</strong> 승강기 외 놀이시설·특수건물·재난·기계식 주차장 의무를 함께 관리하세요.</li>
+              </ul>
+            </div>
+            <div class="card-soft" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+              <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                가이드 목차 (총 5페이지 구성)
+              </div>
+              <ul class="toc-list">
+                <li><span class="toc-badge">1</span><span class="toc-page-txt">핵심 요약 &amp; 경고</span> — 법정 KPI · 3층 방어 체계</li>
+                <li><span class="toc-badge">2</span><span class="toc-page-txt">승강기 의무보험 기준</span> — 보상한도 · 과태료 도해</li>
+                <li><span class="toc-badge">3</span><span class="toc-page-txt">초과손해 방어 전략</span> — 4억 사고 스택 바차트</li>
+                <li><span class="toc-badge">4</span><span class="toc-page-txt">건물 의무보험 5종</span> — 통합 매트릭스 · 특약 3종</li>
+                <li><span class="toc-badge">5</span><span class="toc-page-txt">관리주체 실무·점검</span> — 계약·정산 · 8대 체크리스트</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Boxes -->
+        <div class="sec-title"><span class="sec-num">01</span>승강기사고배상책임보험 핵심 기준 (KPI)<span class="sec-right">「승강기 안전관리법」 법정 기준</span></div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">사망 · 후유장해</div>
+            <div class="kpi-val" style="font-size:12.6pt;">8,000만 원</div>
+            <div class="kpi-sub">사망 최소 2,000만 보장</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">대인 부상</div>
+            <div class="kpi-val" style="font-size:12.6pt;">최대 1,500만</div>
+            <div class="kpi-sub">상해 등급별 차등 지급</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">대물 배상</div>
+            <div class="kpi-val" style="font-size:12.2pt;">사고당 1,000만</div>
+            <div class="kpi-sub">사고 1건당 보상한도</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">미가입 과태료</div>
+            <div class="kpi-val" style="font-size:11.8pt;">100/200/400만</div>
+            <div class="kpi-sub">1·2·3차 이상(상한 500만)</div>
+          </div>
+        </div>
+
+        <!-- Core Warning Banner -->
+        <div class="alert-strip" style="padding:7px 11px;">
+          <div class="alert-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          </div>
+          <div class="alert-body">
+            <strong>핵심 경고: 일반 영업배상책임의 승강기 특약만으로는 법적 의무 미충족!</strong>
+            <p>건물 종합보험이나 일반 영업배상책임보험에 포함된 <strong>‘승강기 소유자·관리자 특약’</strong>은 임의 보험일 뿐 「승강기 안전관리법」상 법정의무보험 가입으로 인정되지 않습니다. 반드시 <strong>별도의 「승강기사고배상책임보험」 증권</strong>으로 가입하고 국가승강기정보센터 연동 등록 여부를 확인해야 합니다.</p>
+          </div>
+        </div>
+
+        <!-- 3-Tier Safety Net SVG Diagram -->
+        <div class="sec-title"><span class="sec-num">02</span>건물·승강기 배상책임 3층 방어 체계<span class="sec-right">의무 충족 → 초과 방어 → 통합 관리</span></div>
+        <div class="chart-box" style="padding: 6px 9px 5px;">
+          <div class="chart-title" style="margin-bottom:3px;">
+            <span>법정의무보험은 ‘바닥 안전망’입니다 — 3층 구조로 중대 사고 공백을 제거하세요</span>
+            <span class="pill-tag solid">권장 설계 모델</span>
+          </div>
+          <svg viewBox="0 0 660 156" style="max-height:132px; width:100%;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="건물 및 승강기 배상책임 3층 방어 체계 도해">
+            <!-- Base Card 1 -->
+            <rect x="6" y="12" width="194" height="114" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.8"/>
+            <rect x="6" y="12" width="194" height="30" rx="10" fill="#0369a1"/>
+            <rect x="6" y="30" width="194" height="12" fill="#0369a1"/>
+            <text x="103" y="31" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">1층 · 법정의무 기본방어</text>
+            <text x="103" y="61" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="800" fill="#0c4a6e">승강기사고배상책임보험</text>
+            <text x="103" y="79" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="600" fill="#334155">사망·후유 8,000만 / 부상 1,500만</text>
+            <text x="103" y="93" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="600" fill="#334155">대물 1,000만 · 과태료 예방</text>
+            <rect x="28" y="102" width="150" height="17" rx="8.5" fill="#bae6fd"/>
+            <text x="103" y="113.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="800" fill="#0c4a6e">국가승강기정보센터 연동 필수</text>
+
+            <!-- Base Card 2 -->
+            <rect x="233" y="12" width="194" height="114" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+            <rect x="233" y="12" width="194" height="30" rx="10" fill="#334155"/>
+            <rect x="233" y="30" width="194" height="12" fill="#334155"/>
+            <text x="330" y="31" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">2층 · 초과손해 확장방어</text>
+            <text x="330" y="61" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="800" fill="#0f172a">시설소유관리자 배상(초과)</text>
+            <text x="330" y="79" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="600" fill="#334155">대인 사고당 5억~10억 원↑ 설계</text>
+            <text x="330" y="93" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="600" fill="#334155">대물 초과 · 소송·방어비용 보완</text>
+            <rect x="255" y="102" width="150" height="17" rx="8.5" fill="#e2e8f0"/>
+            <text x="330" y="113.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="800" fill="#1e293b">중대 사고 미보상 공백 차단</text>
+
+            <!-- Base Card 3 -->
+            <rect x="460" y="12" width="194" height="114" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.8"/>
+            <rect x="460" y="12" width="194" height="30" rx="10" fill="#0f766e"/>
+            <rect x="460" y="30" width="194" height="12" fill="#0f766e"/>
+            <text x="557" y="31" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">3층 · 건물·시설 통합관리</text>
+            <text x="557" y="61" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="800" fill="#134e4a">5대 의무보험 + 핵심 특약</text>
+            <text x="557" y="79" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="600" fill="#334155">놀이시설 · 특수건물 · 재난/다중</text>
+            <text x="557" y="93" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="600" fill="#334155">기계식주차 · 정전/급배수 누출</text>
+            <rect x="482" y="102" width="150" height="17" rx="8.5" fill="#ccfbf1"/>
+            <text x="557" y="113.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="800" fill="#115e59">만기·피보험자 일원화 관리</text>
+
+            <!-- Connectors drawn AFTER cards -->
+            <line x1="201" y1="69" x2="229" y2="69" stroke="#0369a1" stroke-width="2.4"/>
+            <polygon points="225,64 233,69 225,74" fill="#0369a1"/>
+            <line x1="428" y1="69" x2="456" y2="69" stroke="#334155" stroke-width="2.4"/>
+            <polygon points="452,64 460,69 452,74" fill="#334155"/>
+
+            <!-- Floating plus badges drawn LAST -->
+            <circle cx="216.5" cy="69" r="9.5" fill="#ffffff" stroke="#0369a1" stroke-width="1.6"/>
+            <text x="216.5" y="72.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#0369a1">+</text>
+            <circle cx="443.5" cy="69" r="9.5" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+            <text x="443.5" y="72.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#334155">+</text>
+
+            <!-- Bottom Summary Ribbon -->
+            <rect x="6" y="134" width="648" height="20" rx="5" fill="#0f172a"/>
+            <text x="330" y="147.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#ffffff">
+              적용 대상 예시: 단독 소유 빌딩 · 집합건물(상가/오피스텔) 관리단 · 공동주택 입주자대표회의 · 위탁관리회사 운영 건축물
+            </text>
+          </svg>
+          <div class="chart-source">※ 개별 건물의 구조·연면적·용도·승강기 대수 및 약관 조건에 따라 가입 요건과 보장 범위가 달라질 수 있습니다.</div>
+        </div>
+
+        <!-- Bottom subtle tip -->
+        <div class="grid-2" style="gap:6px;">
+          <div class="card-soft" style="padding:5.5px 9px;">
+            <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg>
+              국가승강기정보센터 연동 확인 필수
+            </div>
+            <p style="font-size:7.4pt; line-height:1.36;">승강기 보험 가입 후에는 고유번호 기준으로 국가승강기정보센터에 가입 정보가 정상 전송·반영되었는지 반드시 확인해야 과태료 행정처분 오인을 방지할 수 있습니다.</p>
+          </div>
+          <div class="card-soft" style="padding:7.5px 10px;">
+            <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              갱신·명의변경 골든타임
+            </div>
+            <p style="font-size:7.4pt; line-height:1.36;">매매·상속·위탁사 교체 등 관리주체 변동 시 또는 만기 도래 시 <strong>최소 30일 전</strong>부터 갱신 절차를 진행해 공백 기간이 단 하루도 발생하지 않도록 관리하세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 승강기·건물·시설물 법정의무보험 가이드</span>
+        <span class="pnum">1 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 2: STATUTORY STANDARDS & DIAGRAMS ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 02 · STATUTORY STANDARDS &amp; COVERAGE LIMITS</div>
+          <h1 class="page-title">승강기사고배상책임보험 핵심 기준 &amp; 보상한도 도해</h1>
+          <p class="page-subtitle">「승강기 안전관리법」상 의무가입 대상 · 법정 최소 보상한도 · 미가입 과태료 단계 · 영업배상 특약과의 차이</p>
+        </div>
+        <div class="badge-pill">
+          <strong>법정 기준 도해</strong>
+          <span>한도 · 과태료</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Section 01: Legal Basis & Target -->
+        <div class="sec-title"><span class="sec-num">01</span>근거법령 및 의무가입 대상<span class="sec-right">국가승강기정보센터 정보 연동 확인</span></div>
+        <div class="grid-3">
+          <div class="law-card">
+            <div class="law-card-kicker">LEGAL BASIS</div>
+            <div class="law-card-title">「승강기 안전관리법」</div>
+            <p>설치·정기·수시·정밀안전검사를 받은 모든 승강기에 대해 생명·신체·재산 손해 배상을 위한 책임보험 가입을 법적으로 의무화하고 있습니다.</p>
+          </div>
+          <div class="law-card is-slate">
+            <div class="law-card-kicker">TARGET EQUIPMENT</div>
+            <div class="law-card-title">적용 승강기 설비 범위</div>
+            <p><strong>엘리베이터</strong>(승객·화물·비상·전망용 등), <strong>에스컬레이터</strong>(무빙워크 포함), <strong>휠체어리프트</strong> 등 법정 검사 대상 설비 전부가 포함됩니다.</p>
+          </div>
+          <div class="law-card">
+            <div class="law-card-kicker">WHO MUST ENROLL</div>
+            <div class="law-card-title">관리주체 의무가입</div>
+            <p><strong>건물주 · 집합건물 관리단 · 입주자대표회의</strong> 등 승강기를 소유·관리하는 관리주체가 의무가입 대상이며, <strong>국가승강기정보센터</strong>와 가입 정보가 연동됩니다.</p>
+          </div>
+        </div>
+
+        <!-- Section 02: Core SVG Limits + Fine Diagram -->
+        <div class="sec-title"><span class="sec-num">02</span>법정 최소 보상한도 &amp; 미가입 과태료 다이어그램<span class="sec-right">핵심 도해</span></div>
+        <div class="chart-box" style="padding: 9px 11px 8px;">
+          <div class="chart-title">
+            <span>승강기사고배상책임보험 법정 보상한도 4종 vs 미가입 횟수별 과태료</span>
+            <span class="pill-tag red">과태료 법정 상한 500만 원</span>
+          </div>
+          <svg viewBox="0 0 660 282" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="승강기사고배상책임보험 보상한도 4종 및 미가입 과태료 단계 다이어그램">
+            <!-- Left Background Panel: Coverage Limits -->
+            <rect x="6" y="8" width="406" height="266" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+            <rect x="6" y="8" width="406" height="32" rx="11" fill="#0c4a6e"/>
+            <rect x="6" y="28" width="406" height="12" fill="#0c4a6e"/>
+            <text x="209" y="28" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">법정 최소 보상한도 4종 (피해자 보호 기준)</text>
+
+            <!-- Limit Row 1: 사망 -->
+            <rect x="20" y="52" width="378" height="46" rx="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.3"/>
+            <rect x="20" y="52" width="76" height="46" rx="8" fill="#0369a1"/>
+            <rect x="86" y="52" width="10" height="46" fill="#0369a1"/>
+            <text x="58" y="73" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#ffffff">대인 사망</text>
+            <text x="58" y="86" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="600" fill="#e0f2fe">1인당 한도</text>
+            <text x="110" y="71" font-family="Pretendard, sans-serif" font-size="13.5" font-weight="900" fill="#0c4a6e">8,000만 원</text>
+            <!-- Mini bar -->
+            <rect x="110" y="78" width="272" height="10" rx="5" fill="#e2e8f0"/>
+            <rect x="110" y="78" width="272" height="10" rx="5" fill="#0369a1"/>
+            <rect x="110" y="78" width="68" height="10" rx="5" fill="#38bdf8"/>
+            <text x="382" y="70" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#0369a1">실손해 2,000만 미만 시 최소 2,000만 보장</text>
+
+            <!-- Limit Row 2: 후유장해 -->
+            <rect x="20" y="106" width="378" height="46" rx="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.3"/>
+            <rect x="20" y="106" width="76" height="46" rx="8" fill="#0284c7"/>
+            <rect x="86" y="106" width="10" height="46" fill="#0284c7"/>
+            <text x="58" y="127" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.6" font-weight="900" fill="#ffffff">대인 후유장해</text>
+            <text x="58" y="140" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="600" fill="#e0f2fe">등급별 한도</text>
+            <text x="110" y="125" font-family="Pretendard, sans-serif" font-size="13.5" font-weight="900" fill="#0c4a6e">최대 8,000만 원</text>
+            <rect x="110" y="132" width="272" height="10" rx="5" fill="#e2e8f0"/>
+            <rect x="110" y="132" width="272" height="10" rx="5" fill="#0284c7"/>
+            <text x="382" y="124" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#475569">시행령 장해 등급표 기준 차등</text>
+
+            <!-- Limit Row 3: 부상 -->
+            <rect x="20" y="160" width="378" height="46" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+            <rect x="20" y="160" width="76" height="46" rx="8" fill="#334155"/>
+            <rect x="86" y="160" width="10" height="46" fill="#334155"/>
+            <text x="58" y="181" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#ffffff">대인 부상</text>
+            <text x="58" y="194" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="600" fill="#cbd5e1">등급별 한도</text>
+            <text x="110" y="179" font-family="Pretendard, sans-serif" font-size="13.5" font-weight="900" fill="#1e293b">최대 1,500만 원</text>
+            <rect x="110" y="186" width="272" height="10" rx="5" fill="#e2e8f0"/>
+            <rect x="110" y="186" width="51" height="10" rx="5" fill="#334155"/>
+            <text x="382" y="178" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#475569">시행령 상해 등급표 기준 차등</text>
+
+            <!-- Limit Row 4: 대물 -->
+            <rect x="20" y="214" width="378" height="46" rx="8" fill="#ffffff" stroke="#fde68a" stroke-width="1.4"/>
+            <rect x="20" y="214" width="76" height="46" rx="8" fill="#b45309"/>
+            <rect x="86" y="214" width="10" height="46" fill="#b45309"/>
+            <text x="58" y="235" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#ffffff">대물 배상</text>
+            <text x="58" y="248" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="600" fill="#fef3c7">사고 1건당</text>
+            <text x="110" y="233" font-family="Pretendard, sans-serif" font-size="13.5" font-weight="900" fill="#78350f">1,000만 원</text>
+            <rect x="110" y="240" width="272" height="10" rx="5" fill="#e2e8f0"/>
+            <rect x="110" y="240" width="34" height="10" rx="5" fill="#d97706"/>
+            <text x="382" y="232" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#92400e">고가 화물·장비 파손 시 부족 주의</text>
+
+            <!-- Right Background Panel: Fine Ladder -->
+            <rect x="424" y="8" width="230" height="266" rx="11" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+            <rect x="424" y="8" width="230" height="32" rx="11" fill="#991b1b"/>
+            <rect x="424" y="28" width="230" height="12" fill="#991b1b"/>
+            <text x="539" y="28" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#ffffff">미가입 과태료 (위반 횟수별)</text>
+
+            <!-- Axis baseline -->
+            <line x1="442" y1="224" x2="638" y2="224" stroke="#991b1b" stroke-width="1.6"/>
+            <!-- Subtle horizontal grid lines (100=30px height -> 500=150px, y=224-150=74) -->
+            <line x1="442" y1="194" x2="638" y2="194" stroke="#fecaca" stroke-width="0.9" stroke-dasharray="3 3"/>
+            <line x1="442" y1="164" x2="638" y2="164" stroke="#fecaca" stroke-width="0.9" stroke-dasharray="3 3"/>
+            <line x1="442" y1="104" x2="638" y2="104" stroke="#fecaca" stroke-width="0.9" stroke-dasharray="3 3"/>
+
+            <!-- Bar 1: 1차 100만 -->
+            <rect x="454" y="194" width="44" height="30" rx="5" fill="#fb923c"/>
+            <text x="476" y="187" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#9a3412">100만</text>
+            <text x="476" y="239" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#7f1d1d">1차 위반</text>
+
+            <!-- Bar 2: 2차 200만 -->
+            <rect x="517" y="164" width="44" height="60" rx="5" fill="#ef4444"/>
+            <text x="539" y="157" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#991b1b">200만</text>
+            <text x="539" y="239" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#7f1d1d">2차 위반</text>
+
+            <!-- Bar 3: 3차 이상 400만 -->
+            <rect x="580" y="104" width="44" height="120" rx="5" fill="#991b1b"/>
+            <text x="602" y="97" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#7f1d1d">400만</text>
+            <text x="602" y="239" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#7f1d1d">3차 이상</text>
+
+            <!-- Legal ceiling line drawn AFTER bars -->
+            <line x1="440" y1="74" x2="640" y2="74" stroke="#7f1d1d" stroke-width="1.8" stroke-dasharray="5 3"/>
+            <rect x="466" y="54" width="146" height="19" rx="9.5" fill="#7f1d1d"/>
+            <text x="539" y="66.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#fde68a">법정 상한 500만 원 규정</text>
+
+            <!-- Bottom caption box inside right panel -->
+            <rect x="438" y="248" width="202" height="18" rx="4" fill="#fee2e2"/>
+            <text x="539" y="260" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="750" fill="#991b1b">※ 만기 공백 단 1일 발생 시에도 과태료 대상</text>
+          </svg>
+          <div class="chart-source">※ 출처: 「승강기 안전관리법」 및 같은 법 시행령·시행규칙 기준 (상세 과태료 부과기준·감경·가중 요건은 관할 지자체 확인).</div>
+        </div>
+
+        <!-- Section 03: Crucial Trap Warning Card -->
+        <div class="card-danger" style="padding: 9px 12px;">
+          <div class="card-title" style="font-size:9.3pt;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+            중요 함정 경고: 일반 영업배상책임보험의 ‘승강기 특약’ 가입 ≠ 의무보험 충족!
+          </div>
+          <p style="font-size:7.9pt; line-height:1.4;">
+            현장에서 가장 빈번하게 적발되는 과태료 사례가 <strong>‘화재보험·영업배상책임보험에 승강기 특약만 넣어두고 의무보험에 가입한 것으로 착각’</strong>하는 경우입니다.
+            「승강기 안전관리법」상 법정의무보험은 반드시 <strong>별도의 「승강기사고배상책임보험」 증권</strong>으로 가입해야 하며, 가입 정보는 보험사를 통해 국가승강기정보센터로 전송·연동되어야 합니다.
+          </p>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="sec-title"><span class="sec-num">03</span>의무 승강기사고배상 vs 일반 영업배상(승강기 특약) 비교<span class="sec-right">혼동 금지</span></div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:19%;">구분 항목</th>
+              <th class="col-hl" style="width:41%;">승강기사고배상책임보험 (별도 의무증권)</th>
+              <th style="width:40%;">일반 영업배상책임 내 ‘승강기 특약’ (임의보험)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">법적 성격</td>
+              <td class="td-hl c"><span class="pos">법정의무보험 충족 ○</span></td>
+              <td class="c"><span class="neg">법정의무보험 미충족 ×</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">증권 발급 형태</td>
+              <td class="c">승강기 고유번호 연동 <strong>별도 전용 증권</strong> 발급</td>
+              <td class="c">일반 영업배상·화재종합보험 내 부속 특약</td>
+            </tr>
+            <tr>
+              <td class="row-hd">정보 연동 여부</td>
+              <td class="c"><strong>국가승강기정보센터</strong> 가입정보 자동 연동</td>
+              <td class="c">정보센터 의무가입 연동 불가 (미가입 처리)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">권장 활용 역할</td>
+              <td class="c"><strong>1차 기본 법정의무</strong> 충족 (과태료 방지)</td>
+              <td class="c">의무한도 초과손해를 막는 <strong>2차 초과담보</strong>로 활용</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Bottom Practical Notes -->
+        <div class="grid-2" style="gap:7px;">
+          <div class="card-accent" style="padding:7.5px 10px;">
+            <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              다수 호기 보유 건물 주의사항
+            </div>
+            <p style="font-size:7.4pt; line-height:1.36;">승강기가 2대 이상인 건물은 증권상 <strong>개별 고유번호가 단 1대도 누락되지 않았는지</strong> 대조해야 합니다. 증설·교체 공사 후 신규 고유번호가 발급되면 즉시 추가 가입·배서하세요.</p>
+          </div>
+          <div class="card-soft" style="padding:7.5px 10px;">
+            <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/></svg>
+              면책·보상 제외 사항 확인
+            </div>
+            <p style="font-size:7.4pt; line-height:1.36;">고의 사고, 전쟁·천재지변, 이용자 본인의 중과실·위법 행위, 계약자 관리 책임 외 사고 등 약관상 면책 조항과 대물 자기부담금 조건을 가입 전 반드시 확인하세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 승강기·건물·시설물 법정의무보험 가이드</span>
+        <span class="pnum">2 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 3: EXCESS LOSS PROTECTION ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 03 · EXCESS LOSS PROTECTION STRATEGY</div>
+          <h1 class="page-title">의무한도 사각지대! 중대 사고 초과손해 방어 전략</h1>
+          <p class="page-subtitle">사망·후유 8,000만 원 · 대물 1,000만 원 한도 초과 시 발생하는 대형 손해배상 리스크와 연동 설계 해법</p>
+        </div>
+        <div class="badge-pill">
+          <strong>초과손해 방어</strong>
+          <span>연동 설계 전략</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="hero-banner" style="padding: 8.5px 13px;">
+          <div>
+            <div class="big" style="font-size:11.6pt;">법정 의무한도 8,000만 원은 ‘최소 기준’이지 ‘충분한 방어선’이 아닙니다</div>
+            <div class="sub" style="font-size:7.75pt;">추락·끼임·에스컬레이터 역주행 등 중대 사고 시 손해배상액이 의무한도를 수배 이상 초과해 <strong>건물주·관리주체 자산 압류·파산 위험</strong>으로 이어질 수 있습니다.</div>
+          </div>
+          <span class="pill-tag red" style="font-size:7.2pt; padding:3px 9px;">초과액 자부담 경고</span>
+        </div>
+
+        <!-- Section 01: ★핵심 SVG 스택 바차트 -->
+        <div class="sec-title"><span class="sec-num">01</span>중대 승강기 사고 초과손해 시뮬레이션 (가정 예시)<span class="sec-right">총 손해배상 4억 원 발생 가정</span></div>
+        <div class="chart-box" style="padding: 9px 11px 7px;">
+          <div class="chart-title">
+            <span>의무보험 단독 가입 vs 초과담보 연동 설계 시 보상 구조 비교</span>
+            <span class="pill-tag amber">시나리오 분석 (예시)</span>
+          </div>
+          <svg viewBox="0 0 660 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="총 손해배상 4억 원 발생 시 의무보험 보상한도 8,000만 원과 미보상 초과액 3억 2,000만 원 스택 바차트">
+            <!-- Background chart area -->
+            <rect x="8" y="8" width="644" height="196" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+
+            <!-- Scale grid lines: x=142 (0원) to x=622 (4억 원) => width = 480px => 1억 = 120px, 8천만 = 96px -->
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="262" y1="30" x2="262" y2="168"/>
+              <line x1="382" y1="30" x2="382" y2="168"/>
+              <line x1="502" y1="30" x2="502" y2="168"/>
+            </g>
+            <line x1="142" y1="30" x2="142" y2="168" stroke="#64748b" stroke-width="1.4"/>
+            <line x1="622" y1="30" x2="622" y2="168" stroke="#0f172a" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+            <!-- X-axis ticks -->
+            <text x="142" y="182" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#475569">0원</text>
+            <text x="238" y="182" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#0369a1">8,000만</text>
+            <text x="262" y="194" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="600" fill="#94a3b8">(1억)</text>
+            <text x="382" y="182" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#475569">2억 원</text>
+            <text x="502" y="182" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#475569">3억 원</text>
+            <text x="622" y="182" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#0f172a">4억 원</text>
+
+            <!-- Bar 1 Label -->
+            <text x="130" y="64" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#991b1b">의무보험 단독</text>
+            <text x="130" y="77" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="600" fill="#64748b">법정 최소만 가입</text>
+
+            <!-- Bar 1 Stacked Rects (total width 480px) -->
+            <rect x="142" y="45" width="96" height="44" rx="4" fill="#0369a1"/>
+            <rect x="238" y="45" width="384" height="44" rx="4" fill="#dc2626"/>
+            <!-- Subtle hatch lines on uncovered loss -->
+            <g stroke="#ef4444" stroke-width="1" opacity="0.55">
+              <line x1="252" y1="45" x2="240" y2="89"/>
+              <line x1="274" y1="45" x2="262" y2="89"/>
+              <line x1="598" y1="45" x2="586" y2="89"/>
+              <line x1="620" y1="45" x2="608" y2="89"/>
+            </g>
+            <text x="190" y="64" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="900" fill="#ffffff">의무 8,000만</text>
+            <text x="190" y="76" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="600" fill="#e0f2fe">(20%)</text>
+            <text x="430" y="64" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">미보상 초과액 3억 2,000만 원 발생!! (80%)</text>
+            <text x="430" y="78" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="700" fill="#fecaca">→ 건물주·관리단·입주자대표회의 자체 자금·자산으로 배상 위험</text>
+
+            <!-- Bar 2 Label -->
+            <text x="130" y="132" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#0f766e">초과담보 연동</text>
+            <text x="130" y="145" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="600" fill="#64748b">시설배상 5~10억↑</text>
+
+            <!-- Bar 2 Stacked Rects -->
+            <rect x="142" y="113" width="96" height="44" rx="4" fill="#0369a1"/>
+            <rect x="238" y="113" width="384" height="44" rx="4" fill="#0f766e"/>
+            <text x="190" y="132" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="900" fill="#ffffff">1차 8,000만</text>
+            <text x="190" y="144" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="600" fill="#e0f2fe">의무보험</text>
+            <text x="430" y="132" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">2차 초과담보 보상 3억 2,000만 원</text>
+            <text x="430" y="146" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="700" fill="#ccfbf1">→ 시설소유관리자 배상책임(초과담보/승강기 특약) 연동 방어</text>
+
+            <!-- Vertical marker at 8,000만 drawn AFTER bars -->
+            <line x1="238" y1="30" x2="238" y2="168" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+            <!-- Floating top callout badges drawn LAST -->
+            <rect x="166" y="17" width="144" height="19" rx="9.5" fill="#0369a1"/>
+            <text x="238" y="29.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#ffffff">법정 의무한도선 8,000만 원</text>
+            <rect x="528" y="17" width="114" height="19" rx="9.5" fill="#0f172a"/>
+            <text x="585" y="29.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#fde68a">가정 손해액 4억 원</text>
+
+            <!-- Legend Strip -->
+            <rect x="16" y="209" width="11" height="11" rx="2.5" fill="#0369a1"/>
+            <text x="32" y="218" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#334155">승강기사고배상(의무)</text>
+            <rect x="148" y="209" width="11" height="11" rx="2.5" fill="#dc2626"/>
+            <text x="164" y="218" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#991b1b">미보상 초과손해 (자부담 위험)</text>
+            <rect x="314" y="209" width="11" height="11" rx="2.5" fill="#0f766e"/>
+            <text x="330" y="218" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#115e59">시설소유관리자 배상(초과담보/특약)</text>
+            <text x="646" y="218" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="700" fill="#64748b">※ 자기부담금·약관 별도</text>
+          </svg>
+          <div class="chart-source">※ 가정 예시(추락·끼임·에스컬레이터 역주행 등으로 총 손해배상 4억 원 발생 시)이며, 실제 배상액은 피해자 연령·소득·과실비율·판결에 따라 달라집니다.</div>
+        </div>
+
+        <!-- Section 02: Solution 2 Cards -->
+        <div class="sec-title"><span class="sec-num">02</span>초과손해 완벽 방어 2대 핵심 해법<span class="sec-right">대인 · 대물 · 비용 통합 점검</span></div>
+        <div class="grid-2">
+          <div class="card-accent" style="padding: 7px 10px; font-size:7.6pt; line-height:1.34;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+              해법 ① 대인 초과담보 연동 (5억~10억 원 이상)
+            </div>
+            <ul>
+              <li>기존 승강기 의무보험은 유지한 채, <strong>시설소유관리자 배상책임보험(초과담보/승강기 특약 추가)</strong>을 연동합니다.</li>
+              <li>대인 배상한도를 <strong>사고 1건당 5억~10억 원 이상</strong>으로 확장하면 중대 인명·다수 피해 사고의 초과손해를 체계적으로 방어할 수 있습니다.</li>
+              <li>1인당 한도뿐 아니라 <strong>1사고당 총 한도</strong> 및 <strong>연간 총보상한도(Aggregate)</strong> 조건을 함께 확인하세요.</li>
+            </ul>
+          </div>
+          <div class="card-accent2" style="padding: 7px 10px; font-size:7.6pt; line-height:1.34;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
+              해법 ② 대물 한도 초과 &amp; 방어·소송비용 체크
+            </div>
+            <ul>
+              <li>법정 대물 한도(<strong>1,000만 원</strong>)는 고가 의료·전산 장비 운반, 상가 화물·인테리어 파손 시 턱없이 부족할 수 있어 대물 초과 확장이 필수입니다.</li>
+              <li>민사 분쟁 장기화 시 발생하는 <strong>방어비용 · 소송비용(변호사·인지대) · 손해경감비용</strong> 보상 여부를 반드시 점검하세요.</li>
+              <li>해당 비용이 보상한도 내 포함(Included)인지 별도 지급인지에 따라 실질 보장 폭이 달라집니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Section 03: Risk Matrix Table -->
+        <div class="sec-title"><span class="sec-num">03</span>중대 승강기 사고 유형별 사각지대 및 보완 체크표<span class="sec-right">실무 점검 포인트</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:22%;">사고 시나리오</th>
+              <th style="width:23%;">의무보험 기본한도</th>
+              <th style="width:23%;">주요 사각지대(위험)</th>
+              <th class="col-hl" style="width:32%;">권장 보완 설계 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">추락 · 끼임 · 급정지<br><span style="font-weight:500; font-size:6.8pt; color:var(--muted);">(중대 인명 사고)</span></td>
+              <td class="c">사망·후유 1인당<br><strong>8,000만 원</strong></td>
+              <td class="c"><span class="neg">위자료·일실수입 합산 시<br>수억 원 초과 발생</span></td>
+              <td class="td-hl">시설소유관리자 배상책임 <strong>대인 초과담보 5억~10억 원↑</strong> 연동</td>
+            </tr>
+            <tr>
+              <td class="row-hd">에스컬레이터 역주행<br><span style="font-weight:500; font-size:6.8pt; color:var(--muted);">(다수 동시 피해)</span></td>
+              <td class="c">부상 등급별<br><strong>최대 1,500만 원</strong></td>
+              <td class="c">다수 부상자 동시 발생 시<br>합의·치료비·소송 폭증</td>
+              <td class="td-hl">1인당 한도 외 <strong>사고당 총액 한도</strong> 및 다중이용 규모 반영 설계</td>
+            </tr>
+            <tr>
+              <td class="row-hd">고가 장비 · 화물 파손<br><span style="font-weight:500; font-size:6.8pt; color:var(--muted);">(물적 초과 사고)</span></td>
+              <td class="c">대물 사고 1건당<br><strong>1,000만 원</strong></td>
+              <td class="c"><span class="neg">반도체·의료·방송 장비 등<br>초과 수리비 자부담</span></td>
+              <td class="td-hl">건물 입점 업종 특성 반영, <strong>대물 초과 한도(5,000만~1억↑)</strong> 검토</td>
+            </tr>
+            <tr>
+              <td class="row-hd">책임 분쟁 · 장기 소송<br><span style="font-weight:500; font-size:6.8pt; color:var(--muted);">(법률·경감 비용)</span></td>
+              <td class="c">약관상 한도 내<br>비용 기준 적용</td>
+              <td class="c">감정·변호사·응급조치 등<br>부대비용 급증</td>
+              <td class="td-hl"><strong>방어 · 소송 · 손해경감비용</strong> 보상 범위 및 지급 기준 사전 확인</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Planner Tip -->
+        <div class="planner-tip" style="padding: 6.5px 10px; font-size:7.5pt; line-height:1.32;">
+          <strong class="tip-hd">실무 설계 팁 — ‘중복 보상’보다 ‘초과 연동(Excess)’ 구조가 유리합니다</strong>
+          배상책임보험은 실손 비례보상이 원칙이라 단순히 같은 담보를 여러 건 가입하면 보험료만 중복될 수 있습니다. <strong>승강기사고배상책임보험</strong>으로 법정의무를 충족한 뒤, 이를 초과하는 손해를 보장하는 <strong>시설소유관리자 배상책임(초과담보/승강기 특약)</strong>으로 계층화해 중복 비용 없이 방어선을 넓히세요. (세부 조건·자기부담금은 보험사별 약관 확인 필수)
+        </div>
+
+        <!-- Quick Check Mini Box -->
+        <div class="card-soft" style="padding: 6px 9.5px;">
+          <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            증권 점검 시 바로 물어볼 3가지 질문
+          </div>
+          <p style="font-size:7.45pt; line-height:1.4; color:var(--body);">
+            <strong>Q1.</strong> 현재 가입된 증권의 대인 사고당 총 한도와 대물 한도는 얼마인가요? &nbsp;|&nbsp;
+            <strong>Q2.</strong> 승강기 유지보수업체 과실과 건물주 관리책임이 경합할 때 구상·분담 구조는 어떻게 되나요? &nbsp;|&nbsp;
+            <strong>Q3.</strong> 소송·방어·손해경감비용은 가입금액 외 별도 보상인가요, 한도 내 포함인가요?
+          </p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 승강기·건물·시설물 법정의무보험 가이드</span>
+        <span class="pnum">3 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 4: 5 MANDATORY FACILITY INSURANCES ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 04 · 5 MANDATORY FACILITY INSURANCES MATRIX</div>
+          <h1 class="page-title">건물·시설물 법정의무보험 5종 통합 매트릭스</h1>
+          <p class="page-subtitle">빌딩 소유자·관리주체가 한 번에 대조하는 5대 법정의무보험 기준과 비의무 핵심 특약 통합 구조</p>
+        </div>
+        <div class="badge-pill">
+          <strong>5종 통합 비교</strong>
+          <span>건물주 · 관리단</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Section 01: 5-Insurance Matrix Table -->
+        <div class="sec-title"><span class="sec-num">01</span>빌딩·시설물 5대 법정의무보험 통합 비교표<span class="sec-right">근거법령·한도·과태료 한눈에</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th class="col-hl" style="width:18%;">의무보험 종류</th>
+              <th style="width:15%;">근거법령</th>
+              <th style="width:14%;">사망·후유장해</th>
+              <th style="width:11%;">부상 한도</th>
+              <th style="width:11%;">대물 한도</th>
+              <th style="width:31%;">미가입 과태료 · 핵심 특징</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-hl" style="font-size:7.6pt;"><strong>① 승강기사고<br>배상책임보험</strong></td>
+              <td class="c">승강기<br>안전관리법</td>
+              <td class="c"><strong>8,000만 원</strong><br><span style="font-size:6.6pt; color:var(--muted);">(최소 2,000만)</span></td>
+              <td class="c"><strong>1,500만 원</strong></td>
+              <td class="c"><strong>1,000만 원</strong></td>
+              <td>1차 <strong>100만</strong> / 2차 <strong>200만</strong> / 3차 <strong>400만</strong><br><span style="font-size:6.6pt; color:var(--muted);">법정 상한 500만 · 정보센터 연동 필수</span></td>
+            </tr>
+            <tr>
+              <td class="td-hl" style="font-size:7.6pt;"><strong>② 어린이놀이시설<br>배상책임보험</strong></td>
+              <td class="c">어린이놀이시설<br>안전관리법</td>
+              <td class="c"><strong>8,000만 원</strong></td>
+              <td class="c"><strong>1,500만 원</strong></td>
+              <td class="c"><strong>200만 원</strong></td>
+              <td>인도 후 <strong>30일 내</strong> 미가입 시 과태료<br><span class="neg">1차 250만 / 2차 350만 / 3차 500만</span></td>
+            </tr>
+            <tr>
+              <td class="td-hl" style="font-size:7.6pt;"><strong>③ 특수건물 신체<br>손해배상특약부 화재</strong></td>
+              <td class="c">화재보험법</td>
+              <td class="c"><strong>1억 5,000만</strong></td>
+              <td class="c"><strong>3,000만 원</strong></td>
+              <td class="c"><strong>10억 원</strong></td>
+              <td>일정 면적·용도 특수건물 대상<br><strong>무과실 책임</strong> 적용 (과실 무관 배상)</td>
+            </tr>
+            <tr>
+              <td class="td-hl" style="font-size:7.6pt;"><strong>④ 재난배상책임 /<br>다중이용업소 화재배상</strong></td>
+              <td class="c">재난안전법 /<br>다중이용업소법</td>
+              <td class="c"><strong>1억 5,000만</strong></td>
+              <td class="c"><strong>3,000만 원</strong></td>
+              <td class="c"><strong>10억 원</strong></td>
+              <td>재난취약시설·다중이용업소 대상<br><span class="neg">미가입 과태료 최대 300만 원</span></td>
+            </tr>
+            <tr>
+              <td class="td-hl" style="font-size:7.6pt;"><strong>⑤ 기계식 주차장<br>배상책임보험</strong></td>
+              <td class="c">주차장법 등<br>관련 법령</td>
+              <td class="c" colspan="3" style="font-size:7.1pt; color:var(--muted);">설비 규모·용도별 세부 한도 상이<br><strong style="color:var(--ink);">관할 지자체 · 법령 기준 확인</strong></td>
+              <td>기계식 주차장치 관리주체 점검 대상<br><span style="font-size:6.6pt; color:var(--muted);">가입요건·세부 한도는 설비 규모 확인 필수</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="sub-note" style="margin-top:-3px;">
+          ※ 위 한도·과태료는 각 법률 및 시행령의 주요 기준 요약이며, 적용 면적·업종·감경/가중 기준 및 기계식 주차장 배상 세부 요건은 최신 법령과 관할 지자체 기준을 반드시 확인하시기 바랍니다.
+        </div>
+
+        <!-- Section 02: ★핵심 SVG Building Cutaway Integrated Architecture -->
+        <div class="sec-title"><span class="sec-num">02</span>건물 내 위치별 의무보험 &amp; 종합 배상책임 통합 구조도<span class="sec-right">사각지대 제로 아키텍처</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>하나의 건물 안에 여러 의무보험과 임의 특약이 입체적으로 맞물려 작동합니다</span>
+            <span class="pill-tag slate">통합 방패 구조</span>
+          </div>
+          <svg viewBox="0 0 660 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="건물 위치별 법정의무보험 5종 및 통합 특약 아키텍처 도해">
+            <!-- Outer Protective Shield Aura (Background Layer 1) -->
+            <rect x="6" y="6" width="648" height="224" rx="14" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.6" stroke-dasharray="6 4"/>
+            <rect x="190" y="12" width="280" height="19" rx="9.5" fill="#0c4a6e"/>
+            <text x="330" y="24.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#fde68a">외곽 통합 방패: 시설소유관리자 배상 + 주차장 + 정전·누출</text>
+
+            <!-- Center Building Cutaway (Layer 2) -->
+            <rect x="242" y="42" width="176" height="172" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
+            <!-- Floors -->
+            <line x1="242" y1="84" x2="418" y2="84" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="242" y1="126" x2="418" y2="126" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="242" y1="168" x2="418" y2="168" stroke="#cbd5e1" stroke-width="1.5"/>
+            <!-- Roof cap -->
+            <rect x="260" y="34" width="140" height="10" rx="3" fill="#0f172a"/>
+            <!-- Elevator Shaft inside building -->
+            <rect x="310" y="44" width="40" height="124" fill="#0c4a6e"/>
+            <rect x="316" y="66" width="28" height="28" rx="3" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.4"/>
+            <text x="330" y="83" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7" font-weight="900" fill="#0c4a6e">EV</text>
+            <!-- Left rooms -->
+            <rect x="254" y="54" width="44" height="22" rx="3" fill="#e0f2fe"/>
+            <rect x="254" y="96" width="44" height="22" rx="3" fill="#fef3c7"/>
+            <rect x="254" y="138" width="44" height="22" rx="3" fill="#dcfce7"/>
+            <!-- Right rooms -->
+            <rect x="362" y="54" width="44" height="22" rx="3" fill="#fee2e2"/>
+            <rect x="362" y="96" width="44" height="22" rx="3" fill="#fee2e2"/>
+            <rect x="362" y="138" width="44" height="22" rx="3" fill="#f1f5f9"/>
+            <!-- Room mini labels -->
+            <text x="276" y="68" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#0369a1">사무실</text>
+            <text x="276" y="110" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#92400e">학원·상가</text>
+            <text x="276" y="152" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#166534">놀이터</text>
+            <text x="384" y="68" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#991b1b">전층 공용</text>
+            <text x="384" y="110" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#991b1b">음식·숙박</text>
+            <text x="384" y="152" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#334155">기계·배관</text>
+            <!-- Basement parking -->
+            <rect x="242" y="169" width="176" height="44" rx="0" fill="#334155"/>
+            <rect x="242" y="205" width="176" height="8" rx="4" fill="#334155"/>
+            <rect x="260" y="177" width="60" height="27" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="340" y="177" width="60" height="27" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+            <text x="330" y="194" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#e2e8f0">지하 · 기계식 주차장</text>
+
+            <!-- Callout Cards Left Column (Layer 2) -->
+            <rect x="18" y="44" width="194" height="48" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="1.6"/>
+            <text x="29" y="61" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#0c4a6e">① 승강기사고배상책임</text>
+            <text x="29" y="75" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="600" fill="#334155">엘리베이터·에스컬레이터·리프트</text>
+            <text x="29" y="86" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="700" fill="#0369a1">사망 8,000만 / 대물 1,000만 (+초과)</text>
+
+            <rect x="18" y="106" width="194" height="48" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+            <text x="29" y="123" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#166534">② 어린이놀이시설 배상</text>
+            <text x="29" y="137" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="600" fill="#334155">단지·상가·학원 내 놀이시설</text>
+            <text x="29" y="148" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="700" fill="#15803d">인도 후 30일 내 · 최대 500만 과태료</text>
+
+            <rect x="18" y="168" width="194" height="46" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="29" y="185" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#115e59">+ 정전 · 급배수 누출 특약</text>
+            <text x="29" y="199" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="600" fill="#334155">배관 파열·누수·정전 재산손해 대비</text>
+
+            <!-- Callout Cards Right Column (Layer 2) -->
+            <rect x="448" y="44" width="194" height="48" rx="8" fill="#ffffff" stroke="#991b1b" stroke-width="1.6"/>
+            <text x="459" y="61" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#7f1d1d">③ 특수건물 화재(신체배상)</text>
+            <text x="459" y="75" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="600" fill="#334155">무과실 책임 · 대인 1.5억 / 대물 10억</text>
+            <text x="459" y="86" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="700" fill="#991b1b">일정 규모 이상 특수건물 의무가입</text>
+
+            <rect x="448" y="106" width="194" height="48" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+            <text x="459" y="123" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#92400e">④ 재난배상 / 다중이용업소</text>
+            <text x="459" y="137" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="600" fill="#334155">숙박·음식·취약시설 화재배상</text>
+            <text x="459" y="148" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="700" fill="#b45309">대인 1.5억 / 대물 10억 · 과태료 300만</text>
+
+            <rect x="448" y="168" width="194" height="46" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+            <text x="459" y="185" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#0f172a">⑤ 기계식 주차장 배상책임</text>
+            <text x="459" y="199" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="600" fill="#334155">+ 일반 주차장 배상특약 통합 검토</text>
+
+            <!-- Connectors drawn AFTER cards (Layer 3) - routed cleanly around room labels -->
+            <g fill="none" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M212 68 L228 68 L228 49 L310 49" stroke="#0369a1" stroke-dasharray="3 2"/>
+              <path d="M212 130 L232 130 L232 149 L254 149" stroke="#16a34a" stroke-dasharray="3 2"/>
+              <path d="M212 191 L226 191 L226 164 L242 164" stroke="#0d9488" stroke-dasharray="3 2"/>
+              <path d="M448 68 L406 68" stroke="#991b1b" stroke-dasharray="3 2"/>
+              <path d="M448 130 L428 130 L428 107 L406 107" stroke="#d97706" stroke-dasharray="3 2"/>
+              <path d="M448 191 L418 191" stroke="#334155" stroke-dasharray="3 2"/>
+            </g>
+            <!-- Endpoint dots drawn LAST (Layer 4) -->
+            <circle cx="310" cy="49" r="3.6" fill="#0369a1" stroke="#fff" stroke-width="1"/>
+            <circle cx="254" cy="149" r="3.6" fill="#16a34a" stroke="#fff" stroke-width="1"/>
+            <circle cx="242" cy="164" r="3.6" fill="#0d9488" stroke="#fff" stroke-width="1"/>
+            <circle cx="406" cy="68" r="3.6" fill="#991b1b" stroke="#fff" stroke-width="1"/>
+            <circle cx="406" cy="107" r="3.6" fill="#d97706" stroke="#fff" stroke-width="1"/>
+            <circle cx="418" cy="191" r="3.6" fill="#334155" stroke="#fff" stroke-width="1"/>
+          </svg>
+        </div>
+
+        <!-- Section 03: Bonus Non-Mandatory Core Riders -->
+        <div class="sec-title"><span class="sec-num">03</span>덤으로 챙기는 건물 종합 배상 3대 핵심 특약<span class="sec-right">의무보험 외 공백 보완</span></div>
+        <div class="grid-3">
+          <div class="bonus-card">
+            <h4>
+              <span class="pill-tag solid" style="font-size:6.6pt; padding:1px 5px;">핵심 1</span>
+              시설소유관리자 배상책임
+            </h4>
+            <p>계단·로비 미끄러짐, 외벽·간판 낙하물, 자동문 끼임 등 <strong>공용부 제3자 사고</strong>와 <strong>승강기 초과손해</strong>를 폭넓게 묶어 방어합니다.</p>
+          </div>
+          <div class="bonus-card is-slate">
+            <h4>
+              <span class="pill-tag slate" style="font-size:6.6pt; padding:1px 5px;">핵심 2</span>
+              주차장 배상책임 특약
+            </h4>
+            <p>자주식·지하주차장 내 차량 접촉·시설물 파손·차단기 사고 등 관리주체의 <strong>관리상 과실</strong>로 인한 배상책임에 대비합니다.</p>
+          </div>
+          <div class="bonus-card is-teal">
+            <h4>
+              <span class="pill-tag green" style="font-size:6.6pt; padding:1px 5px;">핵심 3</span>
+              정전 · 급배수 누출 특약
+            </h4>
+            <p>노후 배관 파열·급배수 누출, 수변전 설비 정전으로 발생하는 임차인·방문객의 <strong>재산 손해 및 영업중단</strong> 리스크를 검토하세요.</p>
+          </div>
+        </div>
+
+        <!-- Section 04: Important Non-substitution Warning -->
+        <div class="card-warn" style="padding: 8.5px 11.5px;">
+          <div class="card-title" style="font-size:8.8pt;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            중요: 한 가지 의무보험이 다른 의무보험을 대체하지 않습니다!
+          </div>
+          <p style="font-size:7.65pt; line-height:1.39;">
+            예를 들어 <strong>특수건물 신체손해배상특약부 화재보험(대인 1.5억/대물 10억)</strong>에 가입되어 있더라도, 건물 내 승강기·어린이놀이시설·기계식 주차장·다중이용업소의 개별 법정의무보험을 대체할 수 없습니다. <strong>설비·업종별 적용 대상 여부를 각각 전수 조사</strong>하여 독립 증권(또는 적법한 의무보험 상품)으로 빠짐없이 충족해야 합니다.
+          </p>
+        </div>
+
+        <!-- Bottom mini tip -->
+        <div class="callout-box" style="padding: 7px 11px; font-size:7.6pt;">
+          <strong>임차인 vs 건물주 책임 구분 팁:</strong> 상가·오피스텔에서는 공용부(승강기·주차장·외벽·기계실)는 <strong>건물주/관리단</strong>이, 전유부 다중이용업소(음식점·노래연습장·학원 등) 화재배상책임은 주로 <strong>해당 임차 사업주</strong>가 가입 의무자입니다. 임대차 계약 시 의무보험 가입증명서 제출을 특약으로 명시하면 분쟁을 줄일 수 있습니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 승강기·건물·시설물 법정의무보험 가이드</span>
+        <span class="pnum">4 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 5: OPERATIONS & CHECKLIST ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 05 · STAKEHOLDER OPERATIONS &amp; RENEWAL CHECKLIST</div>
+          <h1 class="page-title">관리주체별 계약·정산 실무 &amp; 갱신 체크리스트</h1>
+          <p class="page-subtitle">단독·집합건물·공동주택·위탁관리 실무 유의사항과 만기 공백 제로(0) 8대 핵심 점검표</p>
+        </div>
+        <div class="badge-pill">
+          <strong>실무 점검표</strong>
+          <span>계약 · 정산 · 갱신</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Section 01: 4 Stakeholder Cards -->
+        <div class="sec-title"><span class="sec-num">01</span>4대 관리주체별 계약·정산 실무 가이드<span class="sec-right">계약자·피보험자 일치 원칙</span></div>
+        <div class="holder-grid">
+          <div class="holder-card">
+            <div class="holder-top">
+              <div class="holder-title"><span class="holder-num">1</span>단독 소유 개인·법인 빌딩</div>
+              <span class="pill-tag">소유자 명의</span>
+            </div>
+            <ul>
+              <li><strong>계약자·피보험자:</strong> 등기부상 건물 소유자(개인·법인)와 일치시켜 가입합니다.</li>
+              <li><strong>정산·세무:</strong> 소멸성 보험료는 원칙적으로 법인 <strong>손금산입</strong> / 개인사업자 <strong>필요경비</strong>로 처리합니다.</li>
+              <li>매매·법인전환 시 승계 여부를 즉시 확인하고 배서·재가입하세요.</li>
+            </ul>
+          </div>
+
+          <div class="holder-card is-slate">
+            <div class="holder-top">
+              <div class="holder-title"><span class="holder-num">2</span>집합건물 관리단</div>
+              <span class="pill-tag slate">관리비 부과</span>
+            </div>
+            <ul>
+              <li><strong>계약 명의:</strong> 상가·오피스텔 등 구분소유 건물에서는 <strong>관리단 명의</strong>로 일괄 계약합니다.</li>
+              <li><strong>비용 정산:</strong> 관리규약 근거에 따라 각 구분소유자에게 <strong>관리비(지분·면적 기준)로 안분 부과</strong>합니다.</li>
+              <li>임원 교체 시에도 보험 증권·만기 알림 수신처를 반드시 인수인계하세요.</li>
+            </ul>
+          </div>
+
+          <div class="holder-card">
+            <div class="holder-top">
+              <div class="holder-title"><span class="holder-num">3</span>공동주택 입주자대표회의</div>
+              <span class="pill-tag">규약 집행</span>
+            </div>
+            <ul>
+              <li><strong>계약 명의:</strong> 아파트·주상복합 등 공동주택은 <strong>입주자대표회의</strong> 명의로 가입·갱신합니다.</li>
+              <li><strong>비용 집행:</strong> 관련 법령·관리규약에 따라 <strong>관리비(또는 허용된 장기수선·적립금 등)</strong>로 투명하게 집행·공개합니다.</li>
+              <li>단지 내 <strong>어린이놀이시설·기계식 주차장</strong> 만기일도 함께 통합 관리하세요.</li>
+            </ul>
+          </div>
+
+          <div class="holder-card is-warn">
+            <div class="holder-top">
+              <div class="holder-title"><span class="holder-num">4</span>위탁관리회사</div>
+              <span class="pill-tag amber">피보험자 누락 주의</span>
+            </div>
+            <ul>
+              <li><strong>최대 분쟁 포인트:</strong> 위탁사 명의로만 가입하고 실제 건물주·관리단을 <strong>피보험자에서 누락</strong>하면 사고 시 보상·과태료 분쟁이 발생합니다.</li>
+              <li>위탁관리 계약서상 <strong>보험 가입 의무·비용 부담 주체</strong>를 명확히 기재하세요.</li>
+              <li>계약 종료·업체 교체 시 보험 공백이 생기지 않게 인수인계 일정을 고정하세요.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Section 02: Corporate Special Notes + Timeline SVG -->
+        <div class="sec-title"><span class="sec-num">02</span>법인 건물·관리법인 특이사항 &amp; 만기 공백 제로(0) 프로세스<span class="sec-right">단 1일 공백도 과태료 대상</span></div>
+        <div class="grid-3">
+          <div class="card-soft" style="padding:7.5px 9.5px;">
+            <div class="card-title" style="font-size:8pt; margin-bottom:2px;">공동명의·위탁 피보험자</div>
+            <p style="font-size:7.25pt; line-height:1.35;">공동소유 빌딩이나 위탁관리 구조에서는 <strong>전원 피보험자 등재(공동 피보험자)</strong> 여부를 반드시 확인해 보상 누락을 차단하세요.</p>
+          </div>
+          <div class="card-soft" style="padding:7.5px 9.5px;">
+            <div class="card-title" style="font-size:8pt; margin-bottom:2px;">고유번호별 등록 확인</div>
+            <p style="font-size:7.25pt; line-height:1.35;">증설·리모델링 시 신규 발급된 <strong>승강기 고유번호</strong>를 증권과 국가승강기정보센터에서 1:1로 교차 대조해야 합니다.</p>
+          </div>
+          <div class="card-soft" style="padding:7.5px 9.5px;">
+            <div class="card-title" style="font-size:8pt; margin-bottom:2px;">세무 처리(손금/필요경비)</div>
+            <p style="font-size:7.25pt; line-height:1.35;">소멸성 보험료는 원칙적으로 <strong>손금산입·필요경비</strong> 처리 대상이나, 기간 귀속·안분 방식은 반드시 담당 세무사와 확인하세요.</p>
+          </div>
+        </div>
+
+        <!-- Mini Timeline SVG -->
+        <div class="chart-box" style="padding: 7px 10px 6px;">
+          <svg viewBox="0 0 660 88" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="만기 공백 제로 갱신 관리 4단계 타임라인">
+            <!-- Base track line FIRST -->
+            <line x1="80" y1="32" x2="580" y2="32" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+            <line x1="415" y1="32" x2="580" y2="32" stroke="#0369a1" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Step 1 -->
+            <circle cx="84" cy="32" r="14" fill="#0c4a6e"/>
+            <text x="84" y="35.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#ffffff">D-60</text>
+            <text x="84" y="59" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="850" fill="#0f172a">보유 설비·증권 대조</text>
+            <text x="84" y="72" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.1" font-weight="600" fill="#64748b">고유번호·5대 의무보험 전수</text>
+
+            <!-- Step 2 -->
+            <circle cx="248" cy="32" r="14" fill="#0369a1"/>
+            <text x="248" y="35.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#ffffff">D-30</text>
+            <text x="248" y="59" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="850" fill="#0f172a">견적 · 초과담보 비교</text>
+            <text x="248" y="72" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.1" font-weight="600" fill="#64748b">시설배상 5~10억 연동 검토</text>
+
+            <!-- Step 3 -->
+            <circle cx="412" cy="32" r="14" fill="#0f766e"/>
+            <text x="412" y="35.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#ffffff">D-7</text>
+            <text x="412" y="59" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="850" fill="#0f172a">갱신 확정 · 자동알림</text>
+            <text x="412" y="72" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.1" font-weight="600" fill="#64748b">피보험자·결제·자동갱신 설정</text>
+
+            <!-- Step 4 -->
+            <circle cx="576" cy="32" r="14" fill="#dc2626"/>
+            <text x="576" y="35.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#ffffff">D-0</text>
+            <text x="576" y="59" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="850" fill="#991b1b">정보센터 연동 확인</text>
+            <text x="576" y="72" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.1" font-weight="700" fill="#b91c1c">단 1일 공백도 과태료 대상!</text>
+          </svg>
+        </div>
+
+        <!-- Section 03: 8-Item Checklist -->
+        <div class="sec-title"><span class="sec-num">03</span>승강기·시설물 의무보험 8대 핵심 체크리스트<span class="sec-right">연 1회 이상 정기 점검</span></div>
+        <div class="grid-2">
+          <div class="chk-panel">
+            <div class="chk-panel-hd">
+              <span>의무가입 · 대상 · 증권 점검 (1~4)</span>
+              <span class="pill-tag">법적 충족</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>1. 별도 전용 증권 가입:</strong> 영업배상 승강기 특약이 아닌 정식 「승강기사고배상책임보험」 증권을 보유하고 있는가?</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>2. 고유번호 전수 등록:</strong> 엘리베이터·에스컬레이터·리프트 모든 호기의 고유번호가 누락 없이 등록·연동되었는가?</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>3. 피보험자 정확 기재:</strong> 단독·공동명의·관리단·입주자대표회의·위탁관리회사 등 실제 책임 주체가 누락 없이 기재되었는가?</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>4. 5대 의무보험 교차 확인:</strong> 놀이시설(인도 후 30일)·특수건물·재난/다중이용업소·기계식 주차장 의무 누락이 없는가?</span>
+            </div>
+          </div>
+
+          <div class="chk-panel is-slate">
+            <div class="chk-panel-hd">
+              <span>한도 · 갱신 · 비용 · 정산 점검 (5~8)</span>
+              <span class="pill-tag slate">리스크 방어</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>5. 초과손해 연동 한도:</strong> 법정 한도(사망 8,000만) 외 시설소유관리자 배상책임 등으로 대인 5~10억 원↑ 연동했는가?</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>6. 대물 초과 · 부대비용:</strong> 대물 1,000만 원 초과 대비 및 방어·소송·손해경감비용 보상 범위를 확인했는가?</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>7. 만기 공백 제로(0) 알림:</strong> 만기 30~60일 전 알림·자동갱신 체계를 갖춰 단 1일의 공백도 발생하지 않도록 했는가?</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>8. 관리비 정산 · 세무 증빙:</strong> 증권·영수증·관리규약 근거 보관 및 소멸성 보험료 손금/필요경비 처리를 확인했는가?</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consultation Memo Box -->
+        <div class="card-soft" style="padding: 7.5px 11px;">
+          <div class="memo-grid">
+            <div class="memo-field">
+              <span class="memo-lbl">건물명 / 관리주체 구분</span>
+              <span class="memo-line">□ 단독 &nbsp;□ 관리단 &nbsp;□ 입대의 &nbsp;□ 위탁</span>
+            </div>
+            <div class="memo-field">
+              <span class="memo-lbl">승강기 호기 수 / 차기 만기일</span>
+              <span class="memo-line">[ &nbsp;&nbsp; ]대 / 2026. &nbsp;&nbsp; . &nbsp;&nbsp;</span>
+            </div>
+            <div class="memo-field">
+              <span class="memo-lbl">정보센터 연동 · 초과담보 여부</span>
+              <span class="memo-line">□ 연동완료 &nbsp;□ 초과담보( &nbsp;&nbsp;억)</span>
+            </div>
+          </div>
+          <div style="margin-top:4px; font-size:7pt; color:var(--muted); display:flex; justify-content:space-between;">
+            <span>담당 컨설턴트 / 연락처: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (Tel. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span>
+            <span style="font-weight:700; color:var(--accent-dark);">5대 의무보험 점검일: 2026. &nbsp;&nbsp; . &nbsp;&nbsp;</span>
+          </div>
+        </div>
+
+        <!-- Final Consumer Protection Disclaimer -->
+        <div class="disclaimer-bar">
+          본 자료는 관리주체 및 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·자기부담금·법정의무 적용 여부·과태료 및 세무 처리(손금산입·필요경비) 등은 반드시 해당 상품설명서·약관, 최신 관련 법령, 관할 지자체 안내 및 세무·법률 전문가 자문을 통해 확인하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 승강기·건물·시설물 법정의무보험 가이드</span>
+        <span class="pnum">5 / 5 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

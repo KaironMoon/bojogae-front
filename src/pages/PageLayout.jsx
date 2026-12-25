@@ -14,6 +14,7 @@ import PagePopupNoticeHost from "@/pages/components/layout/PagePopupNoticeHost";
 import GlobalBrowserPushPromptHost from "@/components/GlobalBrowserPushPromptHost";
 import GlobalClaimFaxHost from "@/pages/claims/GlobalClaimFaxHost";
 import GlobalInsurerOtpHost from "@/pages/insurer-automation/GlobalInsurerOtpHost";
+import KnowledgeQuickDrawer from "@/components/KnowledgeQuickDrawer";
 import MobileBottomNav from "@/pages/components/layout/MobileBottomNav";
 
 function PageLayout({ publicAccess = false }) { // eslint-disable-line react/prop-types
@@ -96,6 +97,7 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
           <Outlet />
           <PagePopupNoticeHost />
           <ManualConversionNotice />
+          {!publicAccess && <KnowledgeQuickDrawer />}
           {!publicAccess && <GlobalBrowserPushPromptHost />}
           {!publicAccess && (
             <Stack

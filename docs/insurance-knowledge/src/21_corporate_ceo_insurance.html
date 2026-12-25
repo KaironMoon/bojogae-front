@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>법인 보험 특이사항 &amp; 법인 대표자(CEO) 종신·연금·절세 전략 리포트 | BOJOGAE 보험지식</title>
+  <link rel="stylesheet" href="../shared/guide.css" />
+  <style>
+    /* Guide 21 specific refined accents (Corporate Executive: Deep Navy & Antique Gold) */
+    .ceo-gold-band {
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 52%, #fffbeb 100%);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #b45309;
+      border-radius: 10px;
+      padding: 8.5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .ceo-gold-band strong { color: #78350f; }
+
+    .ceo-cover-hero {
+      background: linear-gradient(135deg, #020617 0%, #0f172a 58%, #1e293b 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 14px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #334155;
+      flex-shrink: 0;
+    }
+    .ceo-cover-hero::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,158,11,0.18) 0%, rgba(245,158,11,0) 70%);
+      pointer-events: none;
+    }
+    .ceo-hero-eyebrow {
+      display: inline-block;
+      font-size: 6.9pt;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      color: #fde68a;
+      background: rgba(180, 83, 9, 0.25);
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      border-radius: 999px;
+      padding: 2.5px 9px;
+      margin-bottom: 8px;
+    }
+    .ceo-hero-title {
+      font-size: 18.2pt;
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+      color: #fff;
+    }
+    .ceo-hero-desc {
+      font-size: 8.3pt;
+      line-height: 1.44;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 8px;
+    }
+    .ceo-hero-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .ceo-hero-chip {
+      font-size: 6.9pt;
+      font-weight: 700;
+      padding: 2.5px 7.5px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+    }
+    .ceo-hero-art {
+      background: #0f172a;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .ceo-hero-art img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .toc-item {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7.5px 8.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+    .toc-item.is-hl {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+    .toc-item .pg {
+      font-size: 6.7pt;
+      font-weight: 800;
+      color: #b45309;
+      letter-spacing: 0.04em;
+    }
+    .toc-item strong {
+      font-size: 8pt;
+      color: var(--ink);
+      line-height: 1.24;
+    }
+    .toc-item span {
+      font-size: 6.9pt;
+      color: var(--muted);
+      line-height: 1.26;
+    }
+
+    .reg-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .reg-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3.5px solid #0f172a;
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .reg-card.is-danger {
+      border-top-color: #dc2626;
+      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 38%);
+    }
+    .reg-card.is-gold {
+      border-top-color: #b45309;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 38%);
+    }
+    .reg-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: #0f172a;
+      color: #fde68a;
+      font-size: 9pt;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .reg-card.is-danger .reg-num { background: #dc2626; color: #fff; }
+    .reg-card.is-gold .reg-num { background: #b45309; color: #fffbeb; }
+    .reg-card h4 {
+      font-size: 9pt;
+      font-weight: 850;
+      color: var(--ink);
+      margin-bottom: 3px;
+      line-height: 1.25;
+    }
+    .reg-card p {
+      font-size: 7.9pt;
+      line-height: 1.38;
+      color: var(--body);
+    }
+
+    .doc-card {
+      background: #f8fafc;
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid #0f172a;
+      border-radius: 9px;
+      padding: 8.5px 9px;
+      text-align: left;
+    }
+    .doc-card.is-gold { border-top-color: #b45309; background: #fffdf5; }
+    .doc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0f172a;
+      color: #fde68a;
+      font-size: 7.6pt;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .doc-card.is-gold .doc-badge { background: #b45309; color: #fff; }
+    .doc-card strong {
+      display: block;
+      font-size: 8.4pt;
+      font-weight: 850;
+      color: var(--ink);
+      margin-bottom: 2px;
+      line-height: 1.25;
+    }
+    .doc-card span {
+      display: block;
+      font-size: 7.2pt;
+      color: var(--muted);
+      line-height: 1.32;
+    }
+
+    .corp-badge {
+      display: inline-block;
+      font-size: 6.7pt;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .corp-badge.ban { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .corp-badge.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .corp-badge.gold { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .corp-badge.navy { background: #0f172a; color: #fde68a; border: 1px solid #0f172a; }
+    .corp-badge.slate { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
+
+    .mini-kv {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3.2px 0;
+      border-bottom: 1px dotted var(--line-strong);
+      font-size: 7.6pt;
+    }
+    .mini-kv:last-child { border-bottom: none; }
+    .mini-kv .k { color: var(--muted); font-weight: 600; }
+    .mini-kv .v { color: var(--ink); font-weight: 800; text-align: right; }
+
+    .ref-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 9px;
+      padding: 7.5px 12px;
+      font-size: 7.6pt;
+      flex-shrink: 0;
+    }
+    .ref-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .ref-chip {
+      background: rgba(253, 230, 138, 0.16);
+      border: 1px solid rgba(253, 230, 138, 0.5);
+      color: #fde68a;
+      font-size: 7pt;
+      font-weight: 800;
+      padding: 2px 7.5px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .risk-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid #0f172a;
+      border-radius: 10px;
+      padding: 12px 13px;
+    }
+    .risk-card.is-gold { border-left-color: #b45309; background: linear-gradient(90deg, #fffdf5 0%, #ffffff 30%); }
+    .risk-card.is-teal { border-left-color: #0f766e; background: linear-gradient(90deg, #f0fdfa 0%, #ffffff 30%); }
+    .risk-card.is-blue { border-left-color: #1d4ed8; background: linear-gradient(90deg, #eff6ff 0%, #ffffff 30%); }
+    .risk-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .risk-head strong { font-size: 9.2pt; font-weight: 850; color: var(--ink); }
+    .risk-card p, .risk-card li { font-size: 8pt; line-height: 1.44; color: var(--body); }
+
+    .chk-box-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 12px 13px;
+    }
+    .chk-box-card .card-title {
+      font-size: 8.9pt;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+    }
+    .chk-box-card .checklist { gap: 8.5px; }
+    .chk-box-card .checklist li { font-size: 8.05pt; line-height: 1.44; }
+
+    .chk-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: #0f172a;
+      color: #fde68a;
+      font-size: 6.5pt;
+      font-weight: 800;
+      margin-right: 3px;
+      vertical-align: 1px;
+    }
+
+    .exec-note-box {
+      background: #f8fafc;
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid #0f172a;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 7.8pt;
+      line-height: 1.4;
+      color: var(--body);
+    }
+    .exec-note-box strong { color: var(--ink); }
+  </style>
+</head>
+<body data-theme="corporate-ceo">
+
+  <!-- Print Toolbar (Screen Only) -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">법인 보험 특이사항 &amp; 법인 대표자(CEO) 종신·연금·절세 전략 리포트 (8P)</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a class="tb-btn" href="../index.html">← 목록으로</a>
+      <button class="tb-btn tb-btn-primary" type="button" onclick="window.print()">🖨 A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ================================================================
+         PAGE 1: COVER HERO & EXECUTIVE OVERVIEW
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE CORPORATE &amp; CEO ADVISORY · GUIDE 21</div>
+          <h1 class="page-title">법인 보험 특이사항 &amp; 법인 대표자(CEO) 종신·연금·절세 전략 리포트</h1>
+          <p class="page-subtitle">금감원 경영인정기 규제 · 법인세 이연 원리 · 임원 퇴직금 2배수 · 가업승계 · 기업 필수 리스크 총정리</p>
+        </div>
+        <div class="badge-pill" style="background:#0f172a; border:1px solid #b45309;">
+          <strong style="color:#fde68a;">CEO 전략 리포트</strong>
+          <span>2026 최신판 · 8P</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 10px;">
+        <!-- Dark-Navy / Gold Executive Cover Hero with SVG Illustration -->
+        <div class="ceo-cover-hero">
+          <div style="position: relative; z-index: 1;">
+            <div class="ceo-hero-eyebrow">2026 CORPORATE &amp; CEO INSURANCE REPORT</div>
+            <div class="ceo-hero-title">
+              법인 보험의 본질,<br />
+              <span style="color:#fde68a;">‘절세 환상’</span>을 넘어<br />
+              재무·승계 설계로
+            </div>
+            <p class="ceo-hero-desc">
+              2025~2026년 금융감독원의 경영인정기보험 규제 강화 이후,
+              법인보험은 단순 세테크가 아닌 <strong>CEO 유고 방어 · 퇴직금 재원 · 가업승계 · 기업 리스크 통제</strong>의
+              정교한 경영 도구로 재편되고 있습니다.
+            </p>
+            <div class="ceo-hero-meta">
+              <span class="ceo-hero-chip">경영인정기 규제 반영</span>
+              <span class="ceo-hero-chip">법인세법 · 소득세법 대조</span>
+              <span class="ceo-hero-chip">금소법 완전판매 기준</span>
+            </div>
+          </div>
+          <div class="ceo-hero-art">
+            <img src="../shared/illustrations/illu_corporate_ceo.svg" alt="법인 사옥 성장 그래프 및 대표이사 자산 승계 방패 일러스트" />
+          </div>
+        </div>
+
+        <!-- 4 Required KPI Boxes -->
+        <div class="kpi-row">
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">금감원 감독행정 핵심</div>
+            <div class="kpi-val" style="font-size:12.4pt;">환급률 100%↓</div>
+            <div class="kpi-sub">경영인정기 전 기간 제한<br />유지보너스·페이백 금지</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">경영인정기 가입 자격</div>
+            <div class="kpi-val" style="font-size:12pt;">개인사업자 금지</div>
+            <div class="kpi-sub">계약자 = <strong>법인</strong>으로 한정<br />개인·개인사업자 가입 불가</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">2020년 이후 근무분</div>
+            <div class="kpi-val" style="font-size:12.4pt;">임원퇴직 2배수</div>
+            <div class="kpi-sub">소득세법 퇴직소득 한도<br />초과분은 근로소득(상여)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">30년 이상 계속경영</div>
+            <div class="kpi-val" style="font-size:12.2pt;">최대 600억</div>
+            <div class="kpi-sub">가업상속공제 최고 한도<br />사후관리 요건 엄격 준수</div>
+          </div>
+        </div>
+
+        <!-- Core Declaration Gold Band -->
+        <div class="ceo-gold-band">
+          <div style="flex:1; font-size:8.45pt; line-height:1.46; color:#78350f;">
+            <strong style="font-size:8.8pt;">■ 본 리포트의 핵심 선언</strong><br />
+            법인보험은 <strong>“무조건 100% 절세 상품”이 아니라</strong>
+            <strong style="color:#0f172a;">“유고 방어 · 퇴직재원 · 승계 · 세금 이연”</strong>의 정교한 재무 도구입니다.
+            납입 시점의 손금 효과만 강조하거나 해지 시 익금산입·퇴직소득 한도를 누락하는 설명은
+            심각한 세무 추징 및 불완전판매 위험으로 이어집니다.
+          </div>
+          <div style="background:#0f172a; color:#fde68a; border:1px solid #b45309; border-radius:8px; padding:7px 11px; text-align:center; white-space:nowrap; flex-shrink:0;">
+            <div style="font-size:6.8pt; color:rgba(255,255,255,0.8);">원칙 중심 설계</div>
+            <div style="font-size:8.6pt; font-weight:900; margin-top:1px;">Key-man · 출구전략</div>
+          </div>
+        </div>
+
+        <!-- 8-Page TOC -->
+        <div class="sec-title">리포트 전체 구성 한눈에 보기 <span class="sec-right">전 8페이지 컨설팅 에디션</span></div>
+        <div class="toc-grid">
+          <div class="toc-item">
+            <span class="pg">PAGE 01 · 개요</span>
+            <strong>핵심 지표 &amp; 리포트 선언</strong>
+            <span>2026 법인보험 패러다임 전환 및 핵심 4대 키워드</span>
+          </div>
+          <div class="toc-item is-hl">
+            <span class="pg">PAGE 02 · ★ 핵심 원리</span>
+            <strong>개인 vs 법인 6대 차이</strong>
+            <span>손금·자산계상·익금산입 및 ‘법인세 이연’ 구조</span>
+          </div>
+          <div class="toc-item is-hl">
+            <span class="pg">PAGE 03 · 규제 총정리</span>
+            <strong>경영인정기 4대 규제</strong>
+            <span>2025~2026 금감원 감독행정 &amp; 금지 vs 정석 화법</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 04 · 포트폴리오</span>
+            <strong>CEO 4대 보험·연금 맵</strong>
+            <span>법인 자금 vs 개인 자금 분리 설계 &amp; 달러 주의</span>
+          </div>
+          <div class="toc-item is-hl">
+            <span class="pg">PAGE 05 · ★ 핵심 세법</span>
+            <strong>임원 퇴직금 2배수</strong>
+            <span>법인세법 vs 소득세법 한도 &amp; 계약자 변경 과세</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 06 · 승계·재무</span>
+            <strong>가업상속 600억 &amp; 리스크</strong>
+            <span>미처분이익잉여금·가지급금 2대 재무 폭탄 해법</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 07 · 기업 리스크</span>
+            <strong>법인 필수 4대 보험</strong>
+            <span>재물/BI · D&amp;O · 단체보험(70만 원) · 근재/사이버</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 08 · 실행·점검</span>
+            <strong>필수 문서 &amp; 8대 체크</strong>
+            <span>정관·규정·의사록·세무검토 및 금소법 유의사항</span>
+          </div>
+        </div>
+
+        <!-- Cover Summary: 3 Pillars of Corporate Insurance Architecture -->
+        <div class="grid-3" style="gap: 8px; margin-top: 1px;">
+          <div class="card-soft" style="border-top:3px solid #0f172a; padding:9px 10.5px;">
+            <div class="card-title" style="font-size:8.6pt;">01. 법인 생존·신용 방어</div>
+            <p style="font-size:7.65pt; line-height:1.38;">
+              대표이사(Key-man) 유고 시 대출 일시상환 요구, 거래처 이탈,
+              운전자금 경색에 대비해 법인 현금 유동성을 즉시 확보하는 것이 제1목적입니다.
+            </p>
+          </div>
+          <div class="card-soft" style="border-top:3px solid #b45309; padding:9px 10.5px;">
+            <div class="card-title" style="font-size:8.6pt;">02. 출구전략·세법 정합성</div>
+            <p style="font-size:7.65pt; line-height:1.38;">
+              가입보다 중요한 것은 <strong>해지·퇴직·승계 시점</strong>입니다.
+              익금산입과 임원 퇴직금 손금 상계, 소득세법 2배수 한도를 함께 설계해야 합니다.
+            </p>
+          </div>
+          <div class="card-soft" style="border-top:3px solid #334155; padding:9px 10.5px;">
+            <div class="card-title" style="font-size:8.6pt;">03. 법인·개인 자산 분리</div>
+            <p style="font-size:7.65pt; line-height:1.38;">
+              법인은 대표 개인과 별개의 법인격입니다. 법인 자금과 개인·가족 자금을
+              명확히 분리해야 가지급금·상증세·부당행위계산 부인 리스크를 예방합니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Subtle Executive Reader Guide Bar -->
+        <div class="card" style="background:#f1f5f9; border:1px solid #cbd5e1; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div style="font-size:7.7pt; color:#334155; line-height:1.38;">
+            <strong style="color:#0f172a;">대상 독자 및 활용 가이드</strong> · 법인 대표이사(CEO), 재무담당 임원(CFO), 가업승계 예정 중소기업 오너, 그리고 완전판매 원칙을 준수하는 법인 컨설팅 담당자를 위한 교육·점검 자료입니다.
+          </div>
+          <span class="corp-badge navy">세무 전문가 협업 권장</span>
+        </div>
+
+        <!-- Cover Illustration Caption & Scope -->
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:7pt; color:#64748b; padding:0 2px; margin-top:auto;">
+          <span>※ 본 리포트는 2024년 말~2026년 시행 금융감독원 경영인정기보험 감독행정 및 현행 법인세법·소득세법·상증세법 기준을 바탕으로 작성되었습니다.</span>
+          <span style="font-weight:700; color:#475569;">개별 세무 판단은 세무사·회계사 확인 필수</span>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 법인 보험 &amp; 대표자(CEO) 전략 리포트</span>
+        <span class="pnum">1 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 2: PERSONAL VS CORPORATE 6 DIFFERENCES & TAX DEFERRAL SVG
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 02 · STRUCTURAL DIFFERENCE &amp; TAX DEFERRAL</div>
+          <h1 class="page-title">개인 vs 법인 보험 6대 차이 &amp; ‘법인세 이연’ 원리</h1>
+          <p class="page-subtitle">“법인에 넣으면 무조건 100% 절세?” — 회계처리·익금산입·상계 구조를 정확히 이해해야 합니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 원리</strong>
+          <span>법인세 이연 메커니즘</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 9px;">
+        <div class="sec-title"><span class="sec-num">01</span> 개인 vs 개인사업자 vs 법인 보험 6대 구조 비교표</div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:15%;">비교 항목</th>
+              <th style="width:24%;">개인 (근로자·가계)</th>
+              <th style="width:26%;">개인사업자 (개인기업)</th>
+              <th class="col-hl" style="width:35%;">법인 (주식회사 등)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">① 계약자·피보험자<br />수익자 구조</td>
+              <td>계약자·피보험자·수익자를<br />본인·가족 중심으로 자유 지정</td>
+              <td>계약자 = 사업자 본인(자연인)<br />사업체와 개인의 법인격 미분리</td>
+              <td class="td-hl">계약자 = <strong>법인</strong> · 피보험자 = 대표/임원<br />수익자 = <strong>법인</strong> (유고·만기 자금 법인 귀속)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">② 보험료<br />회계처리</td>
+              <td>회계장부 없음<br /><span style="color:#64748b; font-size:7.3pt;">(보장성 연 100만 원 세액공제 등)</span></td>
+              <td>사업 관련성 인정 시 필요경비<br /><span style="color:#dc2626; font-size:7.3pt;">※ 대표 본인 보장 보험은 경비 부인 주의</span></td>
+              <td class="td-hl"><strong>보장성 소멸분</strong> → <strong>손금산입</strong> (비용)<br /><strong>적립·만기환급금</strong> → <strong>자산계상</strong> (장기선급비용 등)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">③ 해지·만기 시<br />과세 처리</td>
+              <td>차익에 대해 이자소득세 과세<br /><span style="color:#64748b; font-size:7.3pt;">(요건 충족 시 비과세 가능)</span></td>
+              <td>자산처리분 차액·이자소득 등<br />개인 소득세 체계로 과세</td>
+              <td class="td-hl"><span class="neg">해약환급금 전액(장부가액 차감) 법인 <strong>익금산입!</strong></span><br /><span style="font-size:7.3pt;">해당 사업연도 법인세 과세표준에 합산</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">④ 대출·담보<br />활용</td>
+              <td>본인 명의 약관대출 가능<br /><span style="color:#64748b; font-size:7.3pt;">(가계 유동성 용도)</span></td>
+              <td>본인 명의 약관대출 가능<br /><span style="color:#64748b; font-size:7.3pt;">(사업·개인 자금 혼재 위험)</span></td>
+              <td class="td-hl"><strong>법인 명의 약관대출</strong>로 긴급자금 조달<br /><span style="font-size:7.3pt;">(대표 개인 유용 시 가지급금·횡령 리스크)</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">⑤ 퇴직·승계<br />처리 방식</td>
+              <td>퇴직 개념 없음<br />증여·상속으로 명의 승계 검토</td>
+              <td>폐업·사업 양수도 시 정산<br />(법인 전환 시 계약 이전 검토)</td>
+              <td class="td-hl">임원 퇴직 시 <strong>계약자 변경(명의변경)</strong><br />해약환급금 평가 → <strong>퇴직금 정산·과세</strong></td>
+            </tr>
+            <tr>
+              <td class="row-hd">⑥ 금융당국<br />규제 적용</td>
+              <td>일반 보험업법·금소법 적용<br /><span style="color:#dc2626; font-size:7.3pt;">※ 경영인정기 가입 금지</span></td>
+              <td>일반 보험업법·금소법 적용<br /><span style="color:#dc2626; font-size:7.3pt;">※ 경영인정기 가입 전면 금지</span></td>
+              <td class="td-hl"><strong>경영인정기 법인 한정</strong> · 환급률 100%↓<br />유지보너스 금지 · 만기 제한(예: 90세) 적용</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- ★ Core SVG: Tax Deferral Mechanism -->
+        <div class="sec-title"><span class="sec-num">02</span> ★ 핵심 원리: “100% 절세”가 아닌 ‘법인세 이연(Tax Deferral)’ 메커니즘 <span class="sec-right">세금의 소멸 ✕ → 시점 이동 ○</span></div>
+        <div class="chart-box" style="padding: 10px 12px 9px; border-color:#cbd5e1;">
+          <div class="chart-title">
+            <span>법인보험 납입 → 해지·만기 → 적법 손금 상계의 3단계 세무 흐름</span>
+            <span class="corp-badge gold">익금·손금 상계 필수</span>
+          </div>
+          <svg viewBox="0 0 680 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법인세 이연 메커니즘 3단계 흐름도">
+            <defs>
+              <marker id="arrDark" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#0f172a"/>
+              </marker>
+              <marker id="arrGold" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#b45309"/>
+              </marker>
+            </defs>
+
+            <!-- LAYER 1: Background panels & stage cards -->
+            <rect x="6" y="6" width="668" height="162" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+
+            <!-- Stage 1 -->
+            <rect x="20" y="26" width="192" height="126" rx="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+            <rect x="20" y="26" width="192" height="28" rx="8" fill="#0f172a"/>
+            <rect x="20" y="42" width="192" height="12" fill="#0f172a"/>
+
+            <!-- Stage 2 -->
+            <rect x="244" y="26" width="192" height="126" rx="9" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+            <rect x="244" y="26" width="192" height="28" rx="8" fill="#dc2626"/>
+            <rect x="244" y="42" width="192" height="12" fill="#dc2626"/>
+
+            <!-- Stage 3 -->
+            <rect x="468" y="26" width="192" height="126" rx="9" fill="#fffdf5" stroke="#b45309" stroke-width="1.8"/>
+            <rect x="468" y="26" width="192" height="28" rx="8" fill="#b45309"/>
+            <rect x="468" y="42" width="192" height="12" fill="#b45309"/>
+
+            <!-- Lower Comparison Strip -->
+            <rect x="6" y="180" width="326" height="76" rx="9" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+            <rect x="348" y="180" width="326" height="76" rx="9" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+
+            <!-- Inner visual pills inside cards -->
+            <rect x="34" y="114" width="164" height="26" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+            <rect x="258" y="114" width="164" height="26" rx="6" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+            <rect x="482" y="114" width="164" height="26" rx="6" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+
+            <!-- LAYER 2: Connectors & Arrows -->
+            <line x1="212" y1="89" x2="241" y2="89" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arrDark)"/>
+            <line x1="436" y1="89" x2="465" y2="89" stroke="#b45309" stroke-width="2.2" marker-end="url(#arrGold)"/>
+
+            <!-- Small downward bracket arrows to outcome strip -->
+            <path d="M340 152 L340 166 L169 166 L169 178" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <path d="M564 152 L564 166 L511 166 L511 178" fill="none" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+            <!-- LAYER 3: Text & Badges (always LAST) -->
+            <!-- Stage 1 Text -->
+            <text x="116" y="44.5" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#fde68a" text-anchor="middle">STEP 1 · 보험료 납입 시점</text>
+            <text x="116" y="71" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#0f172a" text-anchor="middle">소멸성 보험료 손금산입</text>
+            <text x="116" y="88" font-family="Pretendard, sans-serif" font-size="7.8" fill="#475569" text-anchor="middle">보장성 소멸분 → 당기 비용 인정</text>
+            <text x="116" y="101" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b" text-anchor="middle">※ 적립·환급분은 자산계상(비용 ✕)</text>
+            <text x="116" y="131" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#1e3a8a" text-anchor="middle">당기 법인세 절감 효과 (이연 시작)</text>
+
+            <!-- Stage 2 Text -->
+            <text x="340" y="44.5" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">STEP 2 · 해지·만기 시점</text>
+            <text x="340" y="71" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#991b1b" text-anchor="middle">해약환급금 법인 익금산입</text>
+            <text x="340" y="88" font-family="Pretendard, sans-serif" font-size="7.8" fill="#475569" text-anchor="middle">유입된 환급금 → 법인 수익 합산</text>
+            <text x="340" y="101" font-family="Pretendard, sans-serif" font-size="7.6" fill="#991b1b" text-anchor="middle">미뤘던 법인세가 그 해에 일시 과세!</text>
+            <text x="340" y="131" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#991b1b" text-anchor="middle">⚠ 출구전략 없으면 세금 폭탄</text>
+
+            <!-- Stage 3 Text -->
+            <text x="564" y="44.5" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#fffbeb" text-anchor="middle">STEP 3 · 동일 연도 상계 전략</text>
+            <text x="564" y="71" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#78350f" text-anchor="middle">적법한 손금과 동시 상계</text>
+            <text x="564" y="88" font-family="Pretendard, sans-serif" font-size="7.8" fill="#475569" text-anchor="middle">같은 사업연도에 임원 퇴직금 등</text>
+            <text x="564" y="101" font-family="Pretendard, sans-serif" font-size="7.6" fill="#78350f" text-anchor="middle">적법한 법인 손금(비용)과 상쇄</text>
+            <text x="564" y="131" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#78350f" text-anchor="middle">✓ 실질 세부담 최적화 완성</text>
+
+            <!-- Center badge labels on connectors -->
+            <rect x="215" y="64" width="24" height="14" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+            <text x="227" y="73.5" font-family="Pretendard, sans-serif" font-size="6.4" font-weight="800" fill="#0f172a" text-anchor="middle">시간</text>
+            <rect x="439" y="64" width="24" height="14" rx="4" fill="#ffffff" stroke="#fcd34d" stroke-width="0.9"/>
+            <text x="451" y="73.5" font-family="Pretendard, sans-serif" font-size="6.4" font-weight="800" fill="#b45309" text-anchor="middle">상계</text>
+
+            <!-- Lower Left: Bad Outcome -->
+            <text x="22" y="200" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#991b1b">✕ 출구전략 없는 단순 해지 (이연 종료)</text>
+            <text x="22" y="216" font-family="Pretendard, sans-serif" font-size="7.6" fill="#7f1d1d">• 해지 연도 익금만 급증 → 법인세 과표 구간 상승 위험</text>
+            <text x="22" y="230" font-family="Pretendard, sans-serif" font-size="7.6" fill="#7f1d1d">• “비용처리로 끝난다”는 오해로 인한 자금계획 차질</text>
+            <text x="22" y="244" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#991b1b">→ 결국 법인세를 ‘안 낸 것’이 아니라 ‘나중으로 미룬 것’</text>
+
+            <!-- Lower Right: Good Outcome -->
+            <text x="364" y="200" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#166534">○ 적법 손금(퇴직금 등) 동시 상계 설계</text>
+            <text x="364" y="216" font-family="Pretendard, sans-serif" font-size="7.6" fill="#14532d">• 해약환급금 익금(+) ↔ 임원 퇴직금 손금(−) 시점 일치</text>
+            <text x="364" y="230" font-family="Pretendard, sans-serif" font-size="7.6" fill="#14532d">• 법인세 부담 완화 + 대표 개인 퇴직소득(분류과세) 전환</text>
+            <text x="364" y="244" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#166534">→ 정관·퇴직급여지급규정 및 한도(2배수) 사전 정비 필수</text>
+          </svg>
+          <div class="chart-source">※ 보장성 소멸분·자산계상 비율 및 익금·손금 귀속 시기는 상품 구조·약관·법인세법 기준에 따라 상이하므로 담당 세무사·회계사 확인 필수</div>
+        </div>
+
+        <!-- Supporting 2-Column Practical Insights -->
+        <div class="grid-2" style="gap: 8px;">
+          <div class="card-accent" style="padding: 9px 11px;">
+            <div class="card-title" style="font-size:8.6pt;">📘 실무 회계처리 핵심: 비용 vs 자산 구분</div>
+            <ul style="font-size:7.8pt; line-height:1.42; color:var(--body); padding-left:13px;">
+              <li><strong>순수보장·소멸성 보험료</strong>: 위험보장 대가로 소멸되므로 납입 기간에 맞춰 법인 <strong>손금(보험료)</strong>으로 처리합니다.</li>
+              <li><strong>적립·만기환급금 부분</strong>: 미래에 돌려받을 권리가 있으므로 <strong>자산(장기선급비용·보험적립금 등)</strong>으로 계상합니다.</li>
+              <li><strong>해지 시점 장부가액 차감</strong>: 환급금 전액에서 기존 자산계상액(장부가)을 뺀 차액이 해당 연도 <strong>익금(또는 손금)</strong>이 됩니다.</li>
+            </ul>
+          </div>
+          <div class="card-warn" style="padding: 9px 11px;">
+            <div class="card-title" style="font-size:8.6pt;">⚠ 법인보험 3대 흔한 오해 바로잡기</div>
+            <ul style="font-size:7.8pt; line-height:1.42; color:#78350f; padding-left:13px;">
+              <li><strong>오해 1</strong> “법인보험료는 100% 영구 절세다” → 해지·만기 시 익금산입되므로 <strong>법인세 이연</strong>이 정확한 표현입니다.</li>
+              <li><strong>오해 2</strong> “법인 돈도 결국 내 돈이다” → 대표 개인 유용 시 <strong>가지급금·상여처분·법적 분쟁</strong> 대상이 됩니다.</li>
+              <li><strong>오해 3</strong> “개인사업자도 같은 혜택이 있다” → 경영인정기는 <strong>법인 한정</strong>이며 개인사업자 가입이 금지되어 있습니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bottom Tip -->
+        <div class="planner-tip" style="padding:8px 11px; margin-top:auto;">
+          <strong class="tip-hd">💡 CEO 체크포인트 — “가입 설계서에 ‘해지 연도 익금산입’ 시뮬레이션이 있습니까?”</strong>
+          정상적인 법인 컨설팅이라면 납입 기간의 손금 효과뿐만 아니라 <strong>해지·승계 시점의 법인세 영향, 퇴직금 한도 상계 가능액, 중도해지 손실 구간</strong>을 함께 제시합니다.
+          특정 절세 수익률을 단정하거나 수익 확정처럼 안내하는 제안서는 반드시 재검토해야 합니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 법인 보험 &amp; 대표자(CEO) 전략 리포트</span>
+        <span class="pnum">2 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 3: 2025~2026 FSS REGULATIONS ON KEY-MAN INSURANCE
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 03 · 2025~2026 FSS REGULATION &amp; COMPLIANCE</div>
+          <h1 class="page-title">2025~2026 금감원 경영인정기보험 규제 총정리 &amp; 정석 활용</h1>
+          <p class="page-subtitle">과열 차익거래·불완전판매 차단 감독행정 — 저축성 변질을 막고 순수 Key-man 보장으로 환원</p>
+        </div>
+        <div class="badge-pill" style="background:#991b1b;">
+          <strong>감독행정 반영</strong>
+          <span>2024년 말~2026년</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 9px;">
+        <div class="sec-title"><span class="sec-num">01</span> 금감원 감독행정 4대 핵심 규제 보드 <span class="sec-right">2024년 말~2025·2026 시행</span></div>
+        <div class="reg-board">
+          <div class="reg-card is-danger">
+            <div class="reg-num">1</div>
+            <div>
+              <h4>개인 및 개인사업자 가입 전면 금지</h4>
+              <p>경영인정기보험의 <strong>계약자를 ‘법인’으로만 제한</strong>합니다. CEO 유고 시 법인 경영 리스크 방어라는 본래 취지와 무관한 개인·개인사업자 판매가 전면 차단되었습니다.</p>
+            </div>
+          </div>
+          <div class="reg-card is-danger">
+            <div class="reg-num">2</div>
+            <div>
+              <h4>전 기간 해약환급률 100% 이내 제한</h4>
+              <p>일정 시점 이후 환급률이 100%를 초과해 <strong>차익거래·환급률 경쟁</strong>을 유발하던 구조를 제한했습니다. 납입보험료 대비 수익 상품으로 오인 판매할 유인을 제거했습니다.</p>
+            </div>
+          </div>
+          <div class="reg-card is-gold">
+            <div class="reg-num">3</div>
+            <div>
+              <h4>유지보너스·과도한 페이백 지급 금지</h4>
+              <p>특정 기간 유지 시 지급하던 <strong>유지보너스</strong> 및 모집 과정에서 제공되던 <strong>과도한 수수료·페이백(특별이익)</strong>을 엄격히 금지하여 모집질서 문란을 차단합니다.</p>
+            </div>
+          </div>
+          <div class="reg-card">
+            <div class="reg-num">4</div>
+            <div>
+              <h4>만기 제한 (예: 90세 만기 등)</h4>
+              <p>초장기 만기 설정으로 사실상 종신·저축성처럼 변질되던 구조를 제한하고, 대표이사 <strong>재직·경영 활동 기간 중심의 순수 보장성</strong> 보험 본연으로 환원했습니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Regulatory Shift Timeline SVG -->
+        <div class="chart-box" style="padding: 9px 12px 7px; border-color:#cbd5e1;">
+          <div class="chart-title">
+            <span>경영인정기보험 시장 구조 전환 타임라인 (규제 전 vs 감독행정 후)</span>
+            <span class="corp-badge ban">차익거래 차단</span>
+          </div>
+          <svg viewBox="0 0 680 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="경영인정기보험 규제 전후 구조 전환 타임라인">
+            <defs>
+              <marker id="arrSlate" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0.8 L6,3.5 L0,6.2 Z" fill="#475569"/>
+              </marker>
+            </defs>
+
+            <!-- Layer 1: Cards -->
+            <rect x="8" y="14" width="204" height="94" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.3"/>
+            <rect x="8" y="14" width="204" height="23" rx="7" fill="#dc2626"/>
+            <rect x="8" y="28" width="204" height="9" fill="#dc2626"/>
+
+            <rect x="238" y="14" width="204" height="94" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.3"/>
+            <rect x="238" y="14" width="204" height="23" rx="7" fill="#b45309"/>
+            <rect x="238" y="28" width="204" height="9" fill="#b45309"/>
+
+            <rect x="468" y="14" width="204" height="94" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3"/>
+            <rect x="468" y="14" width="204" height="23" rx="7" fill="#166534"/>
+            <rect x="468" y="28" width="204" height="9" fill="#166534"/>
+
+            <!-- Layer 2: Arrows -->
+            <line x1="212" y1="61" x2="235" y2="61" stroke="#475569" stroke-width="2" marker-end="url(#arrSlate)"/>
+            <line x1="442" y1="61" x2="465" y2="61" stroke="#475569" stroke-width="2" marker-end="url(#arrSlate)"/>
+
+            <!-- Layer 3: Text -->
+            <text x="110" y="29.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#ffffff" text-anchor="middle">과거 과열 구조 (~2024년)</text>
+            <text x="22" y="53" font-family="Pretendard, sans-serif" font-size="7.5" fill="#7f1d1d">• 개인사업자까지 무분별 판매 확대</text>
+            <text x="22" y="69" font-family="Pretendard, sans-serif" font-size="7.5" fill="#7f1d1d">• 높은 해약환급률·유지보너스 경쟁</text>
+            <text x="22" y="85" font-family="Pretendard, sans-serif" font-size="7.5" fill="#7f1d1d">• “100% 절세·고수익” 화법 남발</text>
+            <text x="22" y="100" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="800" fill="#991b1b">→ 차익거래·불완전판매 민원 급증</text>
+
+            <text x="340" y="29.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#fffbeb" text-anchor="middle">감독행정 시행 (2024 말~2025·26)</text>
+            <text x="252" y="53" font-family="Pretendard, sans-serif" font-size="7.5" fill="#78350f">• 금감원 상품설계 개선 권고·조치</text>
+            <text x="252" y="69" font-family="Pretendard, sans-serif" font-size="7.5" fill="#78350f">• 법인 외 가입 금지 · 100% 이내 제한</text>
+            <text x="252" y="85" font-family="Pretendard, sans-serif" font-size="7.5" fill="#78350f">• 유지보너스·리베이트 집중 단속</text>
+            <text x="252" y="100" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="800" fill="#92400e">→ 영업관행·상품구조 전면 정상화</text>
+
+            <text x="570" y="29.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#ffffff" text-anchor="middle">정석 활용 방향 (2026년 이후)</text>
+            <text x="482" y="53" font-family="Pretendard, sans-serif" font-size="7.5" fill="#14532d">• 법인 한정 순수 Key-man 보장</text>
+            <text x="482" y="69" font-family="Pretendard, sans-serif" font-size="7.5" fill="#14532d">• CEO 유고 시 차입금·운영자금 방어</text>
+            <text x="482" y="85" font-family="Pretendard, sans-serif" font-size="7.5" fill="#14532d">• 해지 익금·퇴직금 상계 투명 고지</text>
+            <text x="482" y="100" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="800" fill="#166534">→ 완전판매·세무 정합성 중심 설계</text>
+          </svg>
+        </div>
+
+        <!-- Prohibited vs Compliant Sales Script 2-Column Comparison Table -->
+        <div class="sec-title"><span class="sec-num">02</span> 금지된 과장 화법 vs 올바른 완전판매 화법 비교</div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:15%;">안내 항목</th>
+              <th style="width:41%; background:#991b1b;">✕ 금지된 과장 화법 (단속·민원 대상)</th>
+              <th style="width:44%; background:#166534;">○ 올바른 완전판매 화법 (정석 안내)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">절세·비용처리</td>
+              <td style="background:#fef2f2 !important; color:#7f1d1d;">
+                <strong>“100% 비용처리 되고, 비과세 차익으로 법인 돈 챙기세요!”</strong><br />
+                <span style="font-size:7.2pt;">→ 단속 대상! 익금산입·퇴직소득 한도 누락 허위·과장 설명</span>
+              </td>
+              <td style="background:#f0fdf4 !important; color:#14532d;">
+                <strong>“보장성 소멸분 손금산입과 해지 시 익금산입 구조를 안내합니다.”</strong><br />
+                <span style="font-size:7.2pt;">→ 법인세 이연 원리 및 적법 손금(퇴직금 등) 상계 필요성 동시 설명</span>
+              </td>
+            </tr>
+            <tr>
+              <td class="row-hd">상품 본질·목적</td>
+              <td style="background:#fef2f2 !important; color:#7f1d1d;">
+                “은행 예금보다 이자 잘 나오는 고수익 법인 저축 상품입니다.”
+              </td>
+              <td style="background:#f0fdf4 !important; color:#14532d;">
+                <strong>“CEO 유고 시 긴급경영자금·차입금 상환·신용도 방어(Key-man) 보장 목적”</strong>의 순수 보장성 보험임을 명확히 고지합니다.
+              </td>
+            </tr>
+            <tr>
+              <td class="row-hd">환급률·보너스</td>
+              <td style="background:#fef2f2 !important; color:#7f1d1d;">
+                “몇 년 뒤 120% 환급되고 유지보너스·리베이트까지 드립니다.”
+              </td>
+              <td style="background:#f0fdf4 !important; color:#14532d;">
+                전 기간 해약환급률 <strong>100% 이내</strong> 제한 및 중도해지 원금손실 구간을 상품설명서 기준으로 안내합니다. (특별이익 제공 불법)
+              </td>
+            </tr>
+            <tr>
+              <td class="row-hd">가입 대상 자격</td>
+              <td style="background:#fef2f2 !important; color:#7f1d1d;">
+                “개인사업자도 똑같이 경영인정기 넣어서 경비처리 하시면 됩니다.”
+              </td>
+              <td style="background:#f0fdf4 !important; color:#14532d;">
+                경영인정기는 <strong>법인 계약자 전용</strong>임을 확인하고, 개인사업자는 사업자 실정에 맞는 별도 보장·연금 대안을 검토합니다.
+              </td>
+            </tr>
+            <tr>
+              <td class="row-hd">퇴직·승계 처리</td>
+              <td style="background:#fef2f2 !important; color:#7f1d1d;">
+                “나중에 대표님께 공짜로 명의만 넘기면 세금 한 푼 안 냅니다.”
+              </td>
+              <td style="background:#f0fdf4 !important; color:#14532d;">
+                계약자 변경 시 <strong>승계 시점 해약환급금</strong> 기준 법인 익금산입 및 임원 퇴직소득 한도(2020년 이후 2배수) 과세 절차를 사전 고지합니다.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Regulatory Enforcement & Consumer Protection Grid -->
+        <div class="grid-2" style="gap: 8px; margin-top:auto;">
+          <div class="card-danger" style="padding: 8.5px 11px;">
+            <div class="card-title" style="font-size:8.4pt;">🚨 불법 리베이트·과장 설명 적발 시 리스크</div>
+            <p style="font-size:7.65pt; line-height:1.4;">
+              특별이익 제공(페이백·수수료 대납 등)은 보험업법 위반으로 제공자뿐 아니라 수수자까지 법적 제재 대상이 될 수 있으며,
+              금소법상 설명의무 위반·부당권유 시 <strong>위법계약해지권 행사 및 과태료·영업정지</strong> 위험이 발생합니다.
+            </p>
+          </div>
+          <div class="card-ok" style="padding: 8.5px 11px;">
+            <div class="card-title" style="font-size:8.4pt;">✓ 경영인정기보험의 ‘정석 Key-man 활용 3가지’</div>
+            <p style="font-size:7.65pt; line-height:1.4;">
+              <strong>① 긴급경영자금 확보</strong>(거래처·매출 공백 대응) ·
+              <strong>② 법인 차입금 상환</strong>(대표 연대보증·금융권 회수 방어) ·
+              <strong>③ 핵심인력 대체비용·법인 신용도 유지</strong>.
+              보장금액은 법인의 순차입금·연간 고정비·예상 공백 기간을 근거로 산정합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 법인 보험 &amp; 대표자(CEO) 전략 리포트</span>
+        <span class="pnum">3 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 4: CEO 4-PILLAR INSURANCE & PENSION PORTFOLIO MAP
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 04 · CEO 4-PILLAR PORTFOLIO ARCHITECTURE</div>
+          <h1 class="page-title">법인 대표자(CEO) 4대 보험·연금 포트폴리오</h1>
+          <p class="page-subtitle">법인 자금과 개인 자금을 명확히 분리하여 유고 방어·상속 재원·노후 현금흐름·통화 분산을 균형 배치합니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>포트폴리오 맵</strong>
+          <span>법인·개인 자금 분리</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 11px;">
+        <!-- ★ Core SVG: 2x2 CEO Portfolio Map -->
+        <div class="sec-title"><span class="sec-num">01</span> ★ 법인 대표자(CEO) 2×2 보험·연금 포트폴리오 맵 <span class="sec-right">좌: 법인 자금 · 우: 개인/혼합 자금</span></div>
+        <div class="chart-box" style="padding: 12px 13px 10px; border-color:#cbd5e1;">
+          <svg viewBox="0 0 680 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법인 대표자 4대 보험 및 연금 포트폴리오 2x2 맵">
+            <!-- Layer 1: Top Zone Headers -->
+            <rect x="34" y="6" width="308" height="24" rx="6" fill="#0f172a"/>
+            <rect x="358" y="6" width="314" height="24" rx="6" fill="#b45309"/>
+
+            <!-- Left Vertical Row Labels -->
+            <rect x="4" y="38" width="22" height="132" rx="5" fill="#1e293b"/>
+            <rect x="4" y="180" width="22" height="132" rx="5" fill="#475569"/>
+
+            <!-- Quadrant 1 (Top-Left): 법인 명의 경영인정기·법인종신 -->
+            <rect x="34" y="38" width="308" height="132" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+            <rect x="34" y="38" width="308" height="28" rx="9" fill="#0f172a"/>
+            <rect x="34" y="54" width="308" height="12" fill="#0f172a"/>
+            <rect x="46" y="138" width="284" height="22" rx="5" fill="#e2e8f0"/>
+
+            <!-- Quadrant 2 (Top-Right): 대표 개인 명의 종신보험 -->
+            <rect x="358" y="38" width="314" height="132" rx="10" fill="#fffdf5" stroke="#b45309" stroke-width="1.6"/>
+            <rect x="358" y="38" width="314" height="28" rx="9" fill="#b45309"/>
+            <rect x="358" y="54" width="314" height="12" fill="#b45309"/>
+            <rect x="370" y="138" width="290" height="22" rx="5" fill="#fef3c7"/>
+
+            <!-- Quadrant 3 (Bottom-Left): 퇴직연금(DB/DC) + 개인 연금저축·IRP -->
+            <rect x="34" y="180" width="308" height="132" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+            <rect x="34" y="180" width="308" height="28" rx="9" fill="#15803d"/>
+            <rect x="34" y="196" width="308" height="12" fill="#15803d"/>
+            <rect x="46" y="280" width="284" height="22" rx="5" fill="#dcfce7"/>
+
+            <!-- Quadrant 4 (Bottom-Right): 법인·개인 달러 종신/연금 -->
+            <rect x="358" y="180" width="314" height="132" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+            <rect x="358" y="180" width="314" height="28" rx="9" fill="#0f766e"/>
+            <rect x="358" y="196" width="314" height="12" fill="#0f766e"/>
+            <rect x="370" y="280" width="290" height="22" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="0.9"/>
+
+            <!-- Layer 2: Central Crosshair Divider -->
+            <line x1="350" y1="6" x2="350" y2="312" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+            <!-- Layer 3: Text & Labels (drawn last) -->
+            <!-- Top Zone Header Text -->
+            <text x="188" y="21.5" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#fde68a" text-anchor="middle">법인 자금 영역 (계약자 = 법인 · 손금/자산계상)</text>
+            <text x="515" y="21.5" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#fffbeb" text-anchor="middle">개인 자금 · 글로벌 자산배분 영역 (자력납부 분리)</text>
+
+            <!-- Vertical Axis Text -->
+            <text x="15" y="104" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#ffffff" text-anchor="middle" transform="rotate(-90 15 104)">유고 · 승계 방어</text>
+            <text x="15" y="246" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#ffffff" text-anchor="middle" transform="rotate(-90 15 246)">은퇴 · 자산 분산</text>
+
+            <!-- Q1 Text -->
+            <text x="48" y="56.5" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#fde68a">① 법인 명의 경영인정기 · 법인종신</text>
+            <text x="48" y="83" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="800" fill="#0f172a">계약자 = 법인 / 피보험자 = CEO / 수익자 = 법인</text>
+            <text x="48" y="99" font-family="Pretendard, sans-serif" font-size="7.7" fill="#334155">• 대표 유고 시 법인 대출 상환 · 거래처 신용 방어</text>
+            <text x="48" y="113" font-family="Pretendard, sans-serif" font-size="7.7" fill="#334155">• 장기적으로 법인 임원 퇴직금 지급 재원 마련</text>
+            <text x="48" y="127" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b">• 해지·만기 시 법인 익금산입(상계 출구전략 필수)</text>
+            <text x="188" y="152.5" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="800" fill="#0f172a" text-anchor="middle">핵심: Key-man 보장 + 퇴직재원 (환급률 100%↓ 규제 준수)</text>
+
+            <!-- Q2 Text -->
+            <text x="372" y="56.5" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#fffbeb">② 대표 개인 명의 종신보험</text>
+            <text x="372" y="83" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="800" fill="#78350f">계약자·수익자 = 배우자/자녀 (★자력납부 증빙)</text>
+            <text x="372" y="99" font-family="Pretendard, sans-serif" font-size="7.7" fill="#334155">• 상속세 · 비상장주식 승계 시 현금 납부 재원</text>
+            <text x="372" y="113" font-family="Pretendard, sans-serif" font-size="7.7" fill="#334155">• 실질납부자 입증 시 상속재산 합산 회피 검토</text>
+            <text x="372" y="127" font-family="Pretendard, sans-serif" font-size="7.6" fill="#64748b">• 상증세법 제8조 요건(소득·증여신고·통장분리) 확인</text>
+            <text x="515" y="152.5" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="800" fill="#78350f" text-anchor="middle">핵심: 개인 상속재산 유동성 · 가업승계 세원 확보</text>
+
+            <!-- Q3 Text -->
+            <text x="48" y="198.5" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#ffffff">③ 퇴직연금(DB/DC) + 연금저축 · IRP</text>
+            <text x="48" y="225" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="800" fill="#166534">법인 납입분(DB/DC) + 대표 본인 추가 세액공제</text>
+            <text x="48" y="241" font-family="Pretendard, sans-serif" font-size="7.7" fill="#334155">• 연금저축 + IRP 합산 연 최대 900만 원 세액공제</text>
+            <text x="48" y="255" font-family="Pretendard, sans-serif" font-size="7.7" fill="#334155">• 대표 노후 현금흐름 분산 (과세이연 + 연금소득세)</text>
+            <text x="48" y="269" font-family="Pretendard, sans-serif" font-size="7.6" fill="#475569">• 세액공제 없는 비과세 연금보험과 병행 비교 권장</text>
+            <text x="188" y="294.5" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="800" fill="#166534" text-anchor="middle">핵심: 은퇴 파이프라인 구축 (※ 1인 법인 등 가입요건 확인)</text>
+
+            <!-- Q4 Text -->
+            <text x="372" y="198.5" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#ffffff">④ 법인 · 개인 달러 종신 / 연금</text>
+            <text x="372" y="225" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="800" fill="#115e59">USD 통화 분산 · 장기 글로벌 자산배분 목적</text>
+            <text x="372" y="241" font-family="Pretendard, sans-serif" font-size="7.7" fill="#334155">• 원화 자산 편중 완화 · 해외 자녀 교육/체류 대비</text>
+            <text x="372" y="255" font-family="Pretendard, sans-serif" font-size="7.7" fill="#334155">• 달러 표시 자산과 금리·만기 구조 장기 분산</text>
+            <text x="372" y="269" font-family="Pretendard, sans-serif" font-size="7.6" fill="#991b1b">• 법인 보유 시 기말 환산·자산계상·환차익 과세 검토</text>
+            <text x="515" y="294.5" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="800" fill="#991b1b" text-anchor="middle">⚠ 환리스크 · 자산계상 · 금감원 주의 경보 필수 고지!</text>
+          </svg>
+        </div>
+
+        <!-- Summary Matrix Table -->
+        <div class="sec-title"><span class="sec-num">02</span> 4대 포트폴리오 자금 출처 · 세무 핵심 요약</div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:20%;">구분</th>
+              <th style="width:15%;">계약 주체</th>
+              <th style="width:16%;">자금 출처</th>
+              <th style="width:24%;">주요 재무 목적</th>
+              <th class="col-hl" style="width:25%;">세무·규제 주의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">① 경영인정기·법인종신</td>
+              <td class="c">법인</td>
+              <td class="c">법인 자금</td>
+              <td>CEO 유고 방어·차입금 상환·퇴직재원</td>
+              <td class="td-hl">환급률 100%↓ · 해지 시 익금산입</td>
+            </tr>
+            <tr>
+              <td class="row-hd">② 개인 명의 종신보험</td>
+              <td class="c">배우자·자녀</td>
+              <td class="c">가족 고유소득</td>
+              <td>상속세·비상장주식 승계 현금 재원</td>
+              <td class="td-hl">법인 대납 ✕ · 자력납부 증빙 필수</td>
+            </tr>
+            <tr>
+              <td class="row-hd">③ 퇴직연금·IRP·연금저축</td>
+              <td class="c">법인 / 대표</td>
+              <td class="c">법인·개인 분리</td>
+              <td>노후 현금흐름 분산·세액공제 활용</td>
+              <td class="td-hl">연 900만 원 한도(본인 납입 합산)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">④ 달러 종신·연금</td>
+              <td class="c">법인 / 개인</td>
+              <td class="c">목적별 분리</td>
+              <td>통화 분산·장기 글로벌 자산배분</td>
+              <td class="td-hl">환차손·자산계상·원금손실 고지</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Warning Box for Dollar Insurance & Tax Separation -->
+        <div class="grid-2" style="gap: 8px;">
+          <div class="card-danger" style="padding: 8.5px 10.5px;">
+            <div class="card-title" style="font-size:8.35pt;">⚠ 달러 종신·연금 가입 전 금감원 주의 경보</div>
+            <p style="font-size:7.65pt; line-height:1.4;">
+              외화(달러) 보험은 <strong>환율 변동에 따라 납입보험료 부담과 해약환급금·사망보험금의 원화 가치가 크게 변동</strong>할 수 있습니다.
+              금감원이 환차익 기대·단기 저축 오인 판매에 대해 소비자경보를 발령해 온 영역이므로,
+              장기 보장·통화 분산 목적이 분명한 경우에만 선택해야 하며 <strong>환헤지 미적용·중도해지 손실 위험</strong>을 반드시 확인하세요.
+            </p>
+          </div>
+          <div class="card-accent2" style="padding: 8.5px 10.5px;">
+            <div class="card-title" style="font-size:8.35pt;">💡 자력납부 원칙 &amp; 퇴직연금 유의점</div>
+            <p style="font-size:7.65pt; line-height:1.4;">
+              <strong>개인 명의 종신보험</strong> 보험료를 법인이 대신 내면 상여처분 또는 상속·증여세 과세 문제가 발생합니다.
+              또한 <strong>퇴직연금(DB/DC)</strong>의 법인 부담금 손금산입 요건과 대표이사 개인의 연금저축·IRP 합산 <strong>연 최대 900만 원 세액공제</strong>(총급여 구간별 공제율 차등)는 별도로 구분해 관리해야 합니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Cross-Reference Strip to Related Guides -->
+        <div class="ref-strip" style="margin-top:auto;">
+          <div>
+            <strong style="color:#fde68a;">연계 리포트 안내</strong>
+            <span style="margin-left:6px; color:rgba(255,255,255,0.88);">연금·종신·달러의 세부 세법과 상품 비교는 아래 리포트와 함께 확인하세요.</span>
+          </div>
+          <div class="ref-chips">
+            <span class="ref-chip">03_연금보험</span>
+            <span class="ref-chip">04_종신보험</span>
+            <span class="ref-chip">05_달러</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 법인 보험 &amp; 대표자(CEO) 전략 리포트</span>
+        <span class="pnum">4 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 5: EXECUTIVE SEVERANCE TAX & POLICYHOLDER TRANSFER
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 05 · EXECUTIVE SEVERANCE TAX &amp; CONTRACT TRANSFER</div>
+          <h1 class="page-title">★ 임원 퇴직금 세법: 손금 한도 vs 2배수 &amp; 계약자 변경</h1>
+          <p class="page-subtitle">법인세법상 비용 인정과 소득세법상 퇴직소득 한도는 별개입니다 — 초과분 상여처분(최고 49.5%) 주의</p>
+        </div>
+        <div class="badge-pill" style="background:#b45309;">
+          <strong>★ 핵심 세법</strong>
+          <span>2020년 이후 2배수</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 11px;">
+        <!-- ★ Core SVG 1: Corporate Tax Act vs Income Tax Act 2-Column Comparison -->
+        <div class="sec-title"><span class="sec-num">01</span> ★ 법인세법 (법인 비용 한도) vs 소득세법 (임원 퇴직소득 한도) 2단 비교</div>
+        <div class="chart-box" style="padding: 12px 13px 10px; border-color:#cbd5e1;">
+          <svg viewBox="0 0 680 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="임원 퇴직금 법인세법 손금 한도 vs 소득세법 2배수 한도 비교 도해">
+            <!-- LAYER 1: Left & Right Main Cards -->
+            <rect x="8" y="8" width="318" height="194" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+            <rect x="8" y="8" width="318" height="30" rx="9" fill="#0f172a"/>
+            <rect x="8" y="25" width="318" height="13" fill="#0f172a"/>
+
+            <rect x="354" y="8" width="318" height="194" rx="10" fill="#fffdf5" stroke="#b45309" stroke-width="1.6"/>
+            <rect x="354" y="8" width="318" height="30" rx="9" fill="#b45309"/>
+            <rect x="354" y="25" width="318" height="13" fill="#b45309"/>
+
+            <!-- Inner boxes Left -->
+            <rect x="22" y="50" width="290" height="58" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+            <rect x="22" y="116" width="290" height="58" rx="7" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.1"/>
+
+            <!-- Inner boxes Right (3 Timeline Steps + Excess Warning) -->
+            <rect x="368" y="50" width="90" height="56" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+            <rect x="468" y="50" width="90" height="56" rx="6" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+            <rect x="568" y="50" width="90" height="56" rx="6" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>
+            <rect x="368" y="116" width="290" height="58" rx="7" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.3"/>
+
+            <!-- LAYER 2: Center divider line -->
+            <line x1="340" y1="18" x2="340" y2="194" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+            <!-- LAYER 3: Text & Center VS Badge (LAST) -->
+            <!-- Left Header & Text -->
+            <text x="167" y="27" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="900" fill="#fde68a" text-anchor="middle">① 법인세법 · 법인 비용(손금) 한도</text>
+
+            <text x="34" y="68" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#0f172a">정관·임원 퇴직급여지급규정이 있는 경우</text>
+            <text x="34" y="84" font-family="Pretendard, sans-serif" font-size="8" fill="#334155">→ 규정상 산정된 <tspan font-weight="900" fill="#0f172a">규정액</tspan> 전액 손금 인정 검토</text>
+            <text x="34" y="99" font-family="Pretendard, sans-serif" font-size="7.1" fill="#64748b">※ 단, 전체 임원 공통 적용 등 합리성·적법 절차 필수</text>
+
+            <text x="34" y="134" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#1e3a8a">정관·지급규정이 없는 경우 (법정 기본)</text>
+            <text x="34" y="151" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#0f172a">총급여 × 1/10 × 근속연수 <tspan fill="#1d4ed8">(1배수)</tspan></text>
+            <text x="34" y="166" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569">→ 한도 초과 지급액은 법인 손금불산입(상여처분 등)</text>
+
+            <text x="167" y="191" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="700" fill="#475569" text-anchor="middle">법인 비용 인정 기준 (법인세 계산 시 적용)</text>
+
+            <!-- Right Header & Text -->
+            <text x="513" y="27" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="900" fill="#fffbeb" text-anchor="middle">② 소득세법 · 임원 개인 퇴직소득 한도</text>
+
+            <!-- Period 1 -->
+            <text x="413" y="67" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#475569" text-anchor="middle">2011.12.31 이전</text>
+            <text x="413" y="83" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="900" fill="#0f172a" text-anchor="middle">정관 규정액</text>
+            <text x="413" y="97" font-family="Pretendard, sans-serif" font-size="6.7" fill="#64748b" text-anchor="middle">기득권 인정 구간</text>
+
+            <!-- Period 2 -->
+            <text x="513" y="67" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#92400e" text-anchor="middle">2012~2019 근무분</text>
+            <text x="513" y="84" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#92400e" text-anchor="middle">3배수</text>
+            <text x="513" y="97" font-family="Pretendard, sans-serif" font-size="6.7" fill="#78350f" text-anchor="middle">기간 안분 계산</text>
+
+            <!-- Period 3 (2020+) -->
+            <text x="613" y="67" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#fde68a" text-anchor="middle">2020년 이후 근무분</text>
+            <text x="613" y="85" font-family="Pretendard, sans-serif" font-size="12.5" font-weight="900" fill="#ffffff" text-anchor="middle">2배수!</text>
+            <text x="613" y="97" font-family="Pretendard, sans-serif" font-size="6.7" fill="#fef3c7" text-anchor="middle">현행 축소 한도</text>
+
+            <!-- Excess Warning Box -->
+            <text x="380" y="134" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#991b1b">⚠ 한도 초과 지급분 → 근로소득(상여) 처리!</text>
+            <text x="380" y="150" font-family="Pretendard, sans-serif" font-size="7.7" fill="#7f1d1d">분류과세(퇴직소득) 혜택이 사라지고 종합소득에 합산됩니다.</text>
+            <text x="380" y="165" font-family="Pretendard, sans-serif" font-size="8" font-weight="900" fill="#dc2626">최고세율 지방소득세 포함 49.5% 누진세율 주의!!</text>
+
+            <text x="513" y="191" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="700" fill="#78350f" text-anchor="middle">임원 개인 세금 계산 기준 (퇴직 전 3년 평균 총급여 × 1/10 × 근속연수 × 배수)</text>
+
+            <!-- Center VS Circle Badge (LAST for clean Z-order) -->
+            <circle cx="340" cy="105" r="16" fill="#0f172a" stroke="#fde68a" stroke-width="2.2"/>
+            <text x="340" y="109" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#fde68a" text-anchor="middle">VS</text>
+          </svg>
+        </div>
+
+        <!-- Compact Multiplier Reference Table -->
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:22%;">근무기간 구간</th>
+              <th style="width:18%;">소득세법 한도 배수</th>
+              <th style="width:26%;">한도 초과분 과세</th>
+              <th class="col-hl" style="width:34%;">설계 시 핵심 체크포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">2011.12.31 이전</td>
+              <td class="c emp">정관 규정액</td>
+              <td class="c">초과 시 근로소득</td>
+              <td>당시 유효했던 정관·지급규정 증빙 보관</td>
+            </tr>
+            <tr>
+              <td class="row-hd">2012.01.01 ~ 2019.12.31</td>
+              <td class="c emp">3배수</td>
+              <td class="c neg">근로소득(상여) 처리</td>
+              <td>2019년 말 기준 가상퇴직금·정관 이력 점검</td>
+            </tr>
+            <tr>
+              <td class="row-hd">2020.01.01 이후</td>
+              <td class="c"><span class="corp-badge gold" style="font-size:7.6pt;">2배수 (현행)</span></td>
+              <td class="c neg">근로소득(최고 49.5%)</td>
+              <td class="td-hl">퇴직 시점 전 3년 평균 총급여 안분 관리</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- ★ Core SVG 2: Policyholder Transfer (법인 → 대표 계약자 변경) Flow -->
+        <div class="sec-title"><span class="sec-num">02</span> ★ 법인 → 대표 ‘계약자 변경(명의변경)’ 과세 흐름도 <span class="sec-right">퇴직금 현물 지급 구조</span></div>
+        <div class="chart-box" style="padding: 9px 11px 8px; border-color:#cbd5e1;">
+          <svg viewBox="0 0 680 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법인에서 대표로 보험 계약자 변경 시 과세 흐름도">
+            <defs>
+              <marker id="arrStep" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0.8 L6,3.5 L0,6.2 Z" fill="#0f172a"/>
+              </marker>
+            </defs>
+
+            <!-- Layer 1: 4 Step Cards -->
+            <rect x="8" y="14" width="148" height="114" rx="9" fill="#f8fafc" stroke="#475569" stroke-width="1.3"/>
+            <rect x="8" y="14" width="148" height="24" rx="8" fill="#334155"/>
+            <rect x="8" y="28" width="148" height="10" fill="#334155"/>
+
+            <rect x="180" y="14" width="148" height="114" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+            <rect x="180" y="14" width="148" height="24" rx="8" fill="#b45309"/>
+            <rect x="180" y="28" width="148" height="10" fill="#b45309"/>
+
+            <rect x="352" y="14" width="148" height="114" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+            <rect x="352" y="14" width="148" height="24" rx="8" fill="#dc2626"/>
+            <rect x="352" y="28" width="148" height="10" fill="#dc2626"/>
+
+            <rect x="524" y="14" width="148" height="114" rx="9" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+            <rect x="524" y="14" width="148" height="24" rx="8" fill="#15803d"/>
+            <rect x="524" y="28" width="148" height="10" fill="#15803d"/>
+
+            <!-- Bottom Footnote Strip -->
+            <rect x="8" y="135" width="664" height="17" rx="4" fill="#f1f5f9"/>
+
+            <!-- Layer 2: Arrows -->
+            <line x1="156" y1="71" x2="177" y2="71" stroke="#0f172a" stroke-width="1.9" marker-end="url(#arrStep)"/>
+            <line x1="328" y1="71" x2="349" y2="71" stroke="#0f172a" stroke-width="1.9" marker-end="url(#arrStep)"/>
+            <line x1="500" y1="71" x2="521" y2="71" stroke="#0f172a" stroke-width="1.9" marker-end="url(#arrStep)"/>
+
+            <!-- Layer 3: Text -->
+            <!-- Step 1 -->
+            <text x="82" y="29.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">1 · 퇴직 전 보유</text>
+            <text x="82" y="55" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#0f172a" text-anchor="middle">법인 보유 보험 계약</text>
+            <text x="82" y="73" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">계약자 = 법인</text>
+            <text x="82" y="86" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">수익자 = 법인</text>
+            <text x="82" y="108" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#334155" text-anchor="middle">적립분 자산계상 상태</text>
+
+            <!-- Step 2 -->
+            <text x="254" y="29.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#fffbeb" text-anchor="middle">2 · 대표 승계(평가)</text>
+            <text x="254" y="55" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#78350f" text-anchor="middle">대표에게 명의변경</text>
+            <text x="254" y="73" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="800" fill="#92400e" text-anchor="middle">★ 평가 기준 =</text>
+            <text x="254" y="86" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#78350f" text-anchor="middle">승계 시점 ‘해약환급금’</text>
+            <text x="254" y="108" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#92400e" text-anchor="middle">납입원금 ✕ → 환급금 ○</text>
+
+            <!-- Step 3 -->
+            <text x="426" y="29.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">3 · 세무 동시 반영</text>
+            <text x="426" y="55" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#991b1b" text-anchor="middle">법인·개인 양쪽 과세</text>
+            <text x="426" y="73" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="800" fill="#7f1d1d" text-anchor="middle">① 법인 익금산입</text>
+            <text x="426" y="86" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="800" fill="#7f1d1d" text-anchor="middle">② 임원 퇴직소득 과세</text>
+            <text x="426" y="108" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#991b1b" text-anchor="middle">한도 내 분류과세 (초과=상여)</text>
+
+            <!-- Step 4 -->
+            <text x="598" y="29.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">4 · 이후 개인 보유·해지</text>
+            <text x="598" y="55" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#166534" text-anchor="middle">개인 해지 시 점검</text>
+            <text x="598" y="73" font-family="Pretendard, sans-serif" font-size="7.3" fill="#14532d" text-anchor="middle">승계 이후 발생한</text>
+            <text x="598" y="86" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="700" fill="#14532d" text-anchor="middle">해약환급금 차액 점검</text>
+            <text x="598" y="108" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#166534" text-anchor="middle">추가 과세·이자소득 확인</text>
+
+            <!-- Footnote text -->
+            <text x="340" y="146.5" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#475569" text-anchor="middle">※ 계약자 변경 시 법인은 퇴직급여 손금산입과 해약환급금 익금산입(장부가 차감)을 동시에 회계처리하며, 반드시 주주총회·이사회 의사록을 구비해야 합니다.</text>
+          </svg>
+        </div>
+
+        <!-- Bottom Practical Warnings -->
+        <div class="grid-2" style="gap: 8px; margin-top:auto;">
+          <div class="card-warn" style="padding: 8.5px 11px;">
+            <div class="card-title" style="font-size:8.35pt;">⚠ 정관·규정 미비 및 특정 임원 편중 주의</div>
+            <p style="font-size:7.6pt; line-height:1.4;">
+              특정 대표이사 퇴직 직전에 급하게 정관·퇴직급여지급규정을 개정해 지급배수를 높이거나
+              동일 직급 임원 간 합리적 사유 없이 차별 지급하면 <strong>법인세법상 부당행위계산 부인·상여처분</strong> 리스크가 커집니다.
+            </p>
+          </div>
+          <div class="card-accent" style="padding: 8.5px 11px;">
+            <div class="card-title" style="font-size:8.35pt;">📌 현실적 퇴직 vs 중간정산 불가 원칙</div>
+            <p style="font-size:7.6pt; line-height:1.4;">
+              임원 퇴직금은 원칙적으로 <strong>현실적 퇴직(사임·해임 등)</strong> 시점에만 인정됩니다.
+              단순 명목상 퇴임 후 즉시 복귀하는 형태나 요건을 갖추지 못한 임원 중간정산은 <strong>가지급금(업무무관 대여금)</strong>으로 간주될 수 있으니 주의하세요.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 법인 보험 &amp; 대표자(CEO) 전략 리포트</span>
+        <span class="pnum">5 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 6: BUSINESS SUCCESSION & CORPORATE FINANCIAL RISKS
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 06 · BUSINESS SUCCESSION &amp; FINANCIAL RISKS</div>
+          <h1 class="page-title">가업승계 &amp; 법인 재무 리스크: 가업상속공제 600억 · 미처분이익잉여금</h1>
+          <p class="page-subtitle">성공한 중소기업일수록 누적되는 주식가치 급등과 가지급금 — 사전 균형 전략이 승계 성패를 좌우합니다</p>
+        </div>
+        <div class="badge-pill" style="background:#0f172a; border:1px solid #b45309;">
+          <strong style="color:#fde68a;">최대 600억 공제</strong>
+          <span>계속경영 기간별</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 8.5px;">
+        <!-- ★ Core SVG: Stepped Bar Chart for Business Succession Deduction -->
+        <div class="sec-title"><span class="sec-num">01</span> 가업상속공제 계속경영 기간별 공제 한도 <span class="sec-right">사후관리 요건 엄격</span></div>
+        <div class="chart-box" style="padding: 9px 12px 7px; border-color:#cbd5e1;">
+          <div class="chart-title">
+            <span>피상속인 계속경영 기간에 따른 가업상속공제 최대 한도 (단위: 억 원)</span>
+            <span class="corp-badge gold">최대 600억 원</span>
+          </div>
+          <svg viewBox="0 0 680 198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="가업상속공제 계속경영 기간별 한도 계단형 바차트">
+            <!-- Layer 1: Plot background & horizontal gridlines -->
+            <rect x="64" y="18" width="420" height="142" fill="#f8fafc" rx="4"/>
+            <g stroke="#e2e8f0" stroke-width="1">
+              <line x1="64" y1="160" x2="484" y2="160"/>
+              <line x1="64" y1="117" x2="484" y2="117" stroke-dasharray="3 3"/>
+              <line x1="64" y1="74" x2="484" y2="74" stroke-dasharray="3 3"/>
+              <line x1="64" y1="31" x2="484" y2="31" stroke-dasharray="3 3"/>
+            </g>
+
+            <!-- Stepped Bars (scale: 0=160, 600=31 => height = val/600 * 129) -->
+            <!-- 300억: h=64.5, y=95.5 -->
+            <rect x="104" y="95.5" width="84" height="64.5" rx="6" fill="#475569"/>
+            <!-- 400억: h=86, y=74 -->
+            <rect x="232" y="74" width="84" height="86" rx="6" fill="#1e293b"/>
+            <!-- 600억: h=129, y=31 -->
+            <rect x="360" y="31" width="84" height="129" rx="6" fill="#b45309"/>
+
+            <!-- Right-side Callout Panel (strictly inside SVG) -->
+            <rect x="500" y="18" width="172" height="142" rx="9" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.3"/>
+            <rect x="500" y="18" width="172" height="24" rx="8" fill="#b45309"/>
+            <rect x="500" y="32" width="172" height="10" fill="#b45309"/>
+
+            <!-- Layer 2: Stepped connector line -->
+            <path d="M188 95.5 L232 95.5 L232 74 M316 74 L360 74 L360 31" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+            <!-- Layer 3: Axis labels, value pills, and right panel text (LAST) -->
+            <text x="56" y="163" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b" text-anchor="end">0</text>
+            <text x="56" y="120" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b" text-anchor="end">200억</text>
+            <text x="56" y="77" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b" text-anchor="end">400억</text>
+            <text x="56" y="34" font-family="Pretendard, sans-serif" font-size="7.4" fill="#64748b" text-anchor="end">600억</text>
+
+            <!-- Value Pills above bars -->
+            <rect x="111" y="74" width="70" height="17" rx="8.5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.9"/>
+            <text x="146" y="85.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#0f172a" text-anchor="middle">300억 원</text>
+
+            <rect x="239" y="52.5" width="70" height="17" rx="8.5" fill="#0f172a"/>
+            <text x="274" y="64" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#ffffff" text-anchor="middle">400억 원</text>
+
+            <rect x="364" y="9" width="76" height="18" rx="9" fill="#78350f"/>
+            <text x="402" y="21" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#fde68a" text-anchor="middle">최대 600억 원</text>
+
+            <!-- X-axis labels -->
+            <text x="146" y="175" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#334155" text-anchor="middle">10년 이상 ~ 20년 미만</text>
+            <text x="146" y="187" font-family="Pretendard, sans-serif" font-size="6.9" fill="#64748b" text-anchor="middle">계속경영</text>
+
+            <text x="274" y="175" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">20년 이상 ~ 30년 미만</text>
+            <text x="274" y="187" font-family="Pretendard, sans-serif" font-size="6.9" fill="#64748b" text-anchor="middle">계속경영</text>
+
+            <text x="402" y="175" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#78350f" text-anchor="middle">30년 이상 계속경영</text>
+            <text x="402" y="187" font-family="Pretendard, sans-serif" font-size="6.9" fill="#b45309" font-weight="700" text-anchor="middle">최고 한도 구간</text>
+
+            <!-- Right Panel Text -->
+            <text x="586" y="33.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#fffbeb" text-anchor="middle">사후관리 요건 엄격 주의!</text>
+            <text x="512" y="59" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="800" fill="#78350f">• 업종 유지 의무</text>
+            <text x="512" y="72" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569">주된 업종 변경 범위 제한</text>
+            <text x="512" y="89" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="800" fill="#78350f">• 고용 유지 의무</text>
+            <text x="512" y="102" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569">정규직 근로자·총급여 기준</text>
+            <text x="512" y="119" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="800" fill="#78350f">• 지분·자산 처분 제한</text>
+            <text x="512" y="132" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569">위반 시 공제액 추징 위험</text>
+            <text x="586" y="150" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="800" fill="#991b1b" text-anchor="middle">→ 세무 전문가 사전 검토 필수!</text>
+          </svg>
+          <div class="chart-source">※ 가업상속공제는 대상 중소·중견기업 요건, 최대주주 지분 요건, 상속인 종사 요건 및 사후관리 요건을 모두 충족해야 적용 가능합니다(상증세법 기준).</div>
+        </div>
+
+        <!-- 2 Big Corporate Financial Time Bombs -->
+        <div class="sec-title"><span class="sec-num">02</span> 중소기업 CEO 2대 재무 폭탄</div>
+        <div class="grid-2" style="gap: 8px;">
+          <div class="card-danger" style="padding: 9px 11px;">
+            <div class="card-title" style="font-size:8.9pt;">💣 ① 미처분이익잉여금 누적</div>
+            <p style="font-size:7.8pt; line-height:1.4; margin-bottom:4px;">
+              배당·급여·퇴직금 등으로 적시에 사외 유출하지 않고 법인 내부에 이익이 장기간 쌓이면:
+            </p>
+            <div class="mini-kv"><span class="k">직접 영향</span><span class="v" style="color:#991b1b;">비상장주식 순자산·순손익 평가액 급등</span></div>
+            <div class="mini-kv"><span class="k">청산 시 위험</span><span class="v" style="color:#991b1b;">의제배당·배당소득세 부담 확대</span></div>
+            <div class="mini-kv"><span class="k">승계 시 결과</span><span class="v" style="color:#dc2626;">예상 밖의 상속세 폭탄!</span></div>
+          </div>
+          <div class="card-warn" style="padding: 9px 11px;">
+            <div class="card-title" style="font-size:8.9pt;">💣 ② 가지급금 누적 (업무무관 대여금)</div>
+            <p style="font-size:7.8pt; line-height:1.4; margin-bottom:4px;">
+              증빙 없는 지출이나 대표 개인 자금 인출이 장부에 미결산·대여금으로 쌓이면:
+            </p>
+            <div class="mini-kv"><span class="k">매년 누적 부담</span><span class="v" style="color:#92400e;">인정이자 익금산입 · 법인세 증가</span></div>
+            <div class="mini-kv"><span class="k">미회수 시 위험</span><span class="v" style="color:#92400e;">인정이자 상여처분 · 소득세 폭탄</span></div>
+            <div class="mini-kv"><span class="k">경영·금융 타격</span><span class="v" style="color:#92400e;">신용등급 하락 · 지급이자 손금불산입</span></div>
+          </div>
+        </div>
+
+        <!-- Balanced Solutions Diagram SVG -->
+        <div class="sec-title"><span class="sec-num">03</span> 2대 재무 폭탄 → 5대 균형 출구·승계 전략</div>
+        <div class="chart-box" style="padding: 8px 10px 6px; border-color:#cbd5e1;">
+          <svg viewBox="0 0 680 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="미처분이익잉여금과 가지급금을 해소하는 5대 균형 전략">
+            <!-- Layer 1: 5 Pillar Cards -->
+            <rect x="6" y="10" width="126" height="76" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+            <rect x="141" y="10" width="126" height="76" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+            <rect x="276" y="10" width="126" height="76" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+            <rect x="411" y="10" width="126" height="76" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.3"/>
+            <rect x="546" y="10" width="128" height="76" rx="8" fill="#0f172a" stroke="#b45309" stroke-width="1.4"/>
+
+            <!-- Layer 3: Text -->
+            <text x="69" y="29" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#0f172a" text-anchor="middle">① 배당 전략</text>
+            <text x="69" y="47" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569" text-anchor="middle">정기·중간·차등배당 검토</text>
+            <text x="69" y="60" font-family="Pretendard, sans-serif" font-size="7" fill="#64748b" text-anchor="middle">금융소득종합과세 2,000만</text>
+            <text x="69" y="73" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#0f172a" text-anchor="middle">기준 초과분 관리 필수</text>
+
+            <text x="204" y="29" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#0f172a" text-anchor="middle">② 적정 급여·상여</text>
+            <text x="204" y="47" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569" text-anchor="middle">연차별 소득 구간 분산</text>
+            <text x="204" y="60" font-family="Pretendard, sans-serif" font-size="7" fill="#64748b" text-anchor="middle">가지급금 상계 재원 확보</text>
+            <text x="204" y="73" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#0f172a" text-anchor="middle">정관·이사회 한도 준수</text>
+
+            <text x="339" y="29" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#78350f" text-anchor="middle">③ 적법 퇴직금</text>
+            <text x="339" y="47" font-family="Pretendard, sans-serif" font-size="7.1" fill="#78350f" text-anchor="middle">정관·지급규정 기반 정산</text>
+            <text x="339" y="60" font-family="Pretendard, sans-serif" font-size="7" fill="#92400e" text-anchor="middle">퇴직소득 한도(2배수) 내</text>
+            <text x="339" y="73" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#b45309" text-anchor="middle">법인 손금·익금 상계</text>
+
+            <text x="474" y="29" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#166534" text-anchor="middle">④ 가업승계 증여특례</text>
+            <text x="474" y="47" font-family="Pretendard, sans-serif" font-size="7.1" fill="#14532d" text-anchor="middle">생전 주식 분산·이전 검토</text>
+            <text x="474" y="60" font-family="Pretendard, sans-serif" font-size="7" fill="#166534" text-anchor="middle">기업가치 상승 전 타이밍</text>
+            <text x="474" y="73" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#15803d" text-anchor="middle">요건·사후관리 사전 검증</text>
+
+            <text x="610" y="29" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#fde68a" text-anchor="middle">⑤ 종신보험 유동성</text>
+            <text x="610" y="47" font-family="Pretendard, sans-serif" font-size="7.1" fill="#f8fafc" text-anchor="middle">개인 명의 자력납부 설계</text>
+            <text x="610" y="60" font-family="Pretendard, sans-serif" font-size="7" fill="#cbd5e1" text-anchor="middle">상속세 6개월 현금 납부</text>
+            <text x="610" y="73" font-family="Pretendard, sans-serif" font-size="6.9" font-weight="700" fill="#fde68a" text-anchor="middle">비상장주식 급매 방지</text>
+          </svg>
+        </div>
+
+        <!-- Comparison Table for Balanced Exit Tools -->
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:18%;">대응 도구</th>
+              <th style="width:28%;">미처분이익잉여금 효과</th>
+              <th style="width:24%;">가지급금 정리 활용</th>
+              <th class="col-hl" style="width:30%;">주의할 세무 리스크</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">정기·중간 배당</td>
+              <td>잉여금 사외 유출 → 순자산 상승 완화</td>
+              <td>개인 수령액으로 상계 가능</td>
+              <td class="td-hl">금융소득종합과세·건보료 상승</td>
+            </tr>
+            <tr>
+              <td class="row-hd">임원 급여·상여</td>
+              <td>매년 법인 비용 반영 → 순손익 관리</td>
+              <td>월별 상계 계획 수립 가능</td>
+              <td class="td-hl">근로소득 누진세율·4대보험 증가</td>
+            </tr>
+            <tr>
+              <td class="row-hd">적법 임원 퇴직금</td>
+              <td>현실적 퇴직 시 일시 대규모 유출</td>
+              <td>퇴직금과 가지급금 정산 검토</td>
+              <td class="td-hl">2020년 이후 2배수 초과=상여</td>
+            </tr>
+            <tr>
+              <td class="row-hd">가업승계·종신보험</td>
+              <td>상속 대상 주식가치 대비 현금 방패</td>
+              <td>직접 상계 도구 아님(분리)</td>
+              <td class="td-hl">사후관리 위반 추징·자력납부 입증</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Executive Bottom Note -->
+        <div class="exec-note-box" style="margin-top:auto;">
+          <strong>■ 핵심 인사이트: “보험 하나로 가지급금·잉여금을 해결할 수 없습니다”</strong><br />
+          단일 금융상품이나 편법 거래로 누적된 잉여금·가지급금을 단번에 지우려 하면 세무조사 및 부인 위험만 커집니다.
+          <strong>5~10년 단위 중장기 재무 로드맵</strong> 속에서 배당·급여·적법 퇴직금·가업승계 증여세 특례·종신보험 유동성을 조화롭게 배치하고, 매년 결산 전 담당 세무사와 재점검하는 것이 정석입니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 법인 보험 &amp; 대표자(CEO) 전략 리포트</span>
+        <span class="pnum">6 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 7: 4 ESSENTIAL CORPORATE RISK INSURANCES
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 07 · CORPORATE RISK MANAGEMENT</div>
+          <h1 class="page-title">법인 필수 4대 기업 리스크 보험: 재물·D&amp;O·단체보험·근재</h1>
+          <p class="page-subtitle">CEO 개인 보장만으로는 회사를 지킬 수 없습니다 — 자산·경영진·임직원·사이버 4대 방패를 구축하세요</p>
+        </div>
+        <div class="badge-pill">
+          <strong>기업 방어망</strong>
+          <span>4대 필수 리스크</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 12px;">
+        <!-- Compact Risk Shield Architecture SVG -->
+        <div class="chart-box" style="padding: 12px 12px 10px; border-color:#cbd5e1;">
+          <svg viewBox="0 0 680 108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법인 지속경영을 지키는 4대 기업 리스크 보험 구조도">
+            <!-- Layer 1: 4 Wing Cards -->
+            <rect x="8" y="14" width="136" height="80" rx="8" fill="#fef2f2" stroke="#991b1b" stroke-width="1.3"/>
+            <rect x="156" y="14" width="124" height="80" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+            <rect x="400" y="14" width="124" height="80" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+            <rect x="536" y="14" width="136" height="80" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.3"/>
+
+            <!-- Layer 2: Horizontal Connector Bar -->
+            <line x1="144" y1="54" x2="156" y2="54" stroke="#cbd5e1" stroke-width="2"/>
+            <line x1="280" y1="54" x2="300" y2="54" stroke="#0f172a" stroke-width="2"/>
+            <line x1="380" y1="54" x2="400" y2="54" stroke="#0f172a" stroke-width="2"/>
+            <line x1="524" y1="54" x2="536" y2="54" stroke="#cbd5e1" stroke-width="2"/>
+
+            <!-- Central Hub Circle (drawn after connectors) -->
+            <circle cx="340" cy="54" r="42" fill="#0f172a" stroke="#b45309" stroke-width="2.5"/>
+
+            <!-- Layer 3: Text -->
+            <text x="76" y="36" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#991b1b" text-anchor="middle">① 자산 · 영업</text>
+            <text x="76" y="54" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#334155" text-anchor="middle">화재 · 재산종합</text>
+            <text x="76" y="68" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#334155" text-anchor="middle">기업휴지(BI)</text>
+            <text x="76" y="83" font-family="Pretendard, sans-serif" font-size="6.7" fill="#991b1b" text-anchor="middle">복구비 + 고정비·영업이익</text>
+
+            <text x="218" y="36" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#92400e" text-anchor="middle">② 경영진</text>
+            <text x="218" y="54" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#334155" text-anchor="middle">임원배상책임</text>
+            <text x="218" y="68" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#334155" text-anchor="middle">(D&amp;O)</text>
+            <text x="218" y="83" font-family="Pretendard, sans-serif" font-size="6.7" fill="#92400e" text-anchor="middle">주주대표소송·방어비용</text>
+
+            <text x="340" y="50" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#fde68a" text-anchor="middle">법인</text>
+            <text x="340" y="64" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="800" fill="#ffffff" text-anchor="middle">지속경영</text>
+
+            <text x="462" y="36" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#0f766e" text-anchor="middle">③ 임직원</text>
+            <text x="462" y="54" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#334155" text-anchor="middle">단체순수보장성</text>
+            <text x="462" y="68" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#334155" text-anchor="middle">보험</text>
+            <text x="462" y="83" font-family="Pretendard, sans-serif" font-size="6.7" font-weight="800" fill="#0f766e" text-anchor="middle">연 70만 원↓ 비과세 복리</text>
+
+            <text x="604" y="36" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#1e3a8a" text-anchor="middle">④ 법적 · 보안</text>
+            <text x="604" y="54" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#334155" text-anchor="middle">근재보험 ·</text>
+            <text x="604" y="68" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#334155" text-anchor="middle">사이버배상책임</text>
+            <text x="604" y="83" font-family="Pretendard, sans-serif" font-size="6.7" fill="#1e3a8a" text-anchor="middle">초과민사·유출대응비용</text>
+          </svg>
+        </div>
+
+        <!-- 2x2 Detailed Cards -->
+        <div class="sec-title"><span class="sec-num">01</span> 법인 필수 4대 기업 리스크 보험 상세 분석</div>
+        <div class="grid-2" style="gap: 8px;">
+          <div class="risk-card" style="border-left-color:#991b1b; background:linear-gradient(90deg, #fef2f2 0%, #ffffff 28%);">
+            <div class="risk-head">
+              <strong>① 법인 화재 · 재산종합 · 기업휴지(BI)</strong>
+              <span class="corp-badge ban">물적·영업</span>
+            </div>
+            <ul>
+              <li><strong>재산 복구비:</strong> 공장·사옥·창고·기계설비·재고자산의 화재·폭발·자연재해 등 손해 보상(재조달가액 vs 시가 확인).</li>
+              <li><strong>기업휴지(BI, Business Interruption):</strong> 사고 후 복구 기간 동안 <strong>가동중단으로 발생하는 고정비(인건비·임차료) 및 상실 영업이익</strong>을 보전합니다.</li>
+              <li><strong>핵심 체크:</strong> 비례보상(일부보험) 방지를 위한 적정 가입금액 산정, 면책기간 및 특수건물 의무가입 여부 확인.</li>
+            </ul>
+          </div>
+
+          <div class="risk-card is-gold">
+            <div class="risk-head">
+              <strong>② 임원배상책임보험 (D&amp;O)</strong>
+              <span class="corp-badge gold">경영진 보호</span>
+            </div>
+            <ul>
+              <li><strong>보상 대상:</strong> 이사·감사 등 임원이 경영 판단·직무 수행 중 발생한 과실로 인해 제기된 <strong>주주대표소송·손해배상청구 및 법률 방어비용</strong>.</li>
+              <li><strong>핵심 면책:</strong> 임원의 <strong>고의·사기·범죄·부당이득 취득</strong> 등 악의적 행위는 면책됩니다.</li>
+              <li><strong>핵심 체크:</strong> 소급담보일자(Retroactive Date), 퇴직 임원 보장(ERP), 사외이사 및 신규 사업 리스크 포함 여부 점검.</li>
+            </ul>
+          </div>
+
+          <div class="risk-card is-teal">
+            <div class="risk-head">
+              <strong>③ 임직원 단체순수보장성보험</strong>
+              <span class="corp-badge ok">연 70만 원↓</span>
+            </div>
+            <ul>
+              <li><strong>세무 혜택 핵심:</strong> 피보험자가 임직원이고 만기 환급이 없는 순수보장형 기준, <strong>연 70만 원 이하/인 한도 내 법인 손금산입 + 임직원 비과세 복리후생!</strong></li>
+              <li><strong>한도 초과 시:</strong> 연 70만 원을 초과하는 금액은 해당 임직원의 <strong>근로소득으로 과세</strong>됩니다.</li>
+              <li><strong>핵심 체크:</strong> 직급별 차등 없이 합리적 단체 기준 설정, 퇴사자 자동 제외 및 입사자 승계·배서 관리 필수.</li>
+            </ul>
+          </div>
+
+          <div class="risk-card is-blue">
+            <div class="risk-head">
+              <strong>④ 근재보험 &amp; 개인정보 · 사이버 배상책임</strong>
+              <span class="corp-badge navy">법적·보안</span>
+            </div>
+            <ul>
+              <li><strong>근재보험(근로자재해보장):</strong> 산재보험 급여를 초과하여 사업주가 부담하는 <strong>민사상 손해배상 책임</strong>(위자료·일실수익 등)을 방어합니다.</li>
+              <li><strong>개인정보 · 사이버 배상책임:</strong> 해킹·랜섬웨어·개인정보 유출에 따른 <strong>제3자 배상책임, 과징금(약관상 담보 여부 확인), 포렌식·통지 등 사고대응비용</strong> 보상.</li>
+              <li><strong>핵심 체크:</strong> 법정 의무가입 대상 여부(매출·정보 보유 규모 등) 및 하청·일용직 포함 범위 확인.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Summary Table -->
+        <div class="sec-title"><span class="sec-num">02</span> 4대 기업 리스크 보험 한눈에 비교</div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:20%;">보험 구분</th>
+              <th style="width:27%;">핵심 보장 범위</th>
+              <th style="width:26%;">법인 세무·회계 처리</th>
+              <th class="col-hl" style="width:27%;">필수 면책·유의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">화재·재산종합·BI</td>
+              <td>사옥·공장·재고 + 휴지 고정비/이익</td>
+              <td>순수보장 보험료 손금산입</td>
+              <td class="td-hl">일부보험 감액 · 면책기간 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd">임원배상책임(D&amp;O)</td>
+              <td>주주대표소송·손해배상·방어비용</td>
+              <td>업무 관련 보험료 손금 검토</td>
+              <td class="td-hl">고의 · 부당이득 · 범죄행위 면책</td>
+            </tr>
+            <tr>
+              <td class="row-hd">단체순수보장성</td>
+              <td>임직원 상해·질병·사망 복리 보장</td>
+              <td><strong>연 70만 원 이하/인</strong> 손금·비과세</td>
+              <td class="td-hl">초과분 근로소득 · 환급형 불가</td>
+            </tr>
+            <tr>
+              <td class="row-hd">근재 · 사이버배상</td>
+              <td>산재 초과 민사배상 · 해킹/유출 대응</td>
+              <td>소멸성 보험료 손금산입</td>
+              <td class="td-hl">고의·약관상 제외 사고 확인</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Bottom Tip -->
+        <div class="planner-tip" style="margin-top:auto;">
+          <strong class="tip-hd">💡 CEO 리스크 분리 원칙 — ‘개인 보험’과 ‘기업 리스크 보험’을 함께 점검하세요</strong>
+          실무에서는 대표자(CEO) 종신·경영인정기만 점검하고 공장·사옥 화재나 임원배상책임(D&amp;O), 개인정보 유출 대비는 공백으로 두는 사례가 많습니다.
+          <strong>물적·영업·인적·사이버 4대 위험</strong>의 연 1회 일괄 점검으로 법인 현금흐름을 흔드는 대형 돌발 손실을 차단하세요.
+          <span style="display:block; margin-top:2px; font-size:7.3pt; color:#475569;">※ 건물·공장·상가 등 세부 재물·배상 기준은 BOJOGAE 보험지식 <strong>16~20편(기업·영업배상 가이드)</strong>을 참고하세요.</span>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 법인 보험 &amp; 대표자(CEO) 전략 리포트</span>
+        <span class="pnum">7 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 8: REQUIRED DOCUMENTS & 8-POINT CHECKLIST
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 08 · GOVERNANCE, CHECKLIST &amp; COMPLIANCE</div>
+          <h1 class="page-title">완전판매 &amp; 세무 리스크 방지 8대 체크리스트</h1>
+          <p class="page-subtitle">법인 보험은 서류 정비와 사전 세무 검증이 곧 방어력입니다 — 계약 체결 전 4종 문서와 8대 항목을 확인하세요</p>
+        </div>
+        <div class="badge-pill" style="background:#0f172a; border:1px solid #b45309;">
+          <strong style="color:#fde68a;">최종 점검표</strong>
+          <span>서류 4종 · 체크 8항목</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 12px;">
+        <!-- 4 Mandatory Corporate Governance Documents -->
+        <div class="sec-title"><span class="sec-num">01</span> 법인 보험 실행 전 필수 정비 문서 4종</div>
+        <div class="grid-4" style="gap: 8px;">
+          <div class="doc-card">
+            <div class="doc-badge">①</div>
+            <strong>법인 정관</strong>
+            <span>임원 보수·퇴직급여 지급의 근본 위임 근거. 목적사업·지급규정 위임 조항과 최신 변경 등기 여부를 확인합니다.</span>
+          </div>
+          <div class="doc-card is-gold">
+            <div class="doc-badge">②</div>
+            <strong>임원 퇴직급여지급규정</strong>
+            <span>직급별 지급배수·산정 기준·지급 요건을 구체화. 전체 임원에게 일관되게 적용되며 2020년 이후 <strong>2배수 한도</strong>와 비교 필수.</span>
+          </div>
+          <div class="doc-card">
+            <div class="doc-badge">③</div>
+            <strong>주주총회 / 이사회 의사록</strong>
+            <span>보험 가입 목적(Key-man 방어 등), 납입 한도, 계약자 변경 및 규정 제·개정에 대한 적법 결의 증빙으로 보관합니다.</span>
+          </div>
+          <div class="doc-card is-gold">
+            <div class="doc-badge">④</div>
+            <strong>세무사·회계사 사전 의견서</strong>
+            <span>손금·자산계상 구분, 해지 시 익금산입 영향, 퇴직소득 한도, 상증세·가업승계 연계성을 사전 서면 검토받습니다.</span>
+          </div>
+        </div>
+
+        <!-- 8-Point Complete Sale & Tax Risk Checklist (unchecked ☐ checkboxes) -->
+        <div class="sec-title"><span class="sec-num">02</span> 법인·CEO 보험 8대 핵심 점검 체크리스트 <span class="sec-right">☐ 계약 전 직접 체크</span></div>
+        <div class="grid-2" style="gap: 8px;">
+          <div class="chk-box-card">
+            <div class="card-title">📌 규제 · 회계 · 완전판매 점검 (1~4)</div>
+            <ul class="checklist">
+              <li><span><span class="chk-num">1</span><strong>가입 자격·계약구조 적합성:</strong> 경영인정기보험의 계약자가 <strong>법인</strong>인지 확인했는가? (개인·개인사업자 가입 전면 금지 준수)</span></li>
+              <li><span><span class="chk-num">2</span><strong>최신 금감원 규제 부합 여부:</strong> 전 기간 <strong>해약환급률 100% 이내</strong>, 유지보너스·페이백 없음, 만기 제한(예: 90세 등) 기준을 확인했는가?</span></li>
+              <li><span><span class="chk-num">3</span><strong>회계처리 &amp; 법인세 이연 이해:</strong> 보장성 소멸분 손금산입 vs 적립·만기환급금 자산계상, <strong>해지·만기 시 법인 익금산입</strong> 구조를 설명 들었는가?</span></li>
+              <li><span><span class="chk-num">4</span><strong>과장 화법 배제 확인:</strong> “무조건 100% 절세·비과세 차익”이 아닌 <strong>CEO 유고 시 긴급경영자금·차입금 상환·신용 방어</strong> 목적임을 인지했는가?</span></li>
+            </ul>
+          </div>
+
+          <div class="chk-box-card">
+            <div class="card-title">📌 문서 · 세법 · 리스크 점검 (5~8)</div>
+            <ul class="checklist">
+              <li><span><span class="chk-num">5</span><strong>정관·규정·의사록 정비:</strong> 법인 정관, <strong>임원 퇴직급여지급규정</strong>, 주총/이사회 의사록 구비 및 <strong>2020년 이후 2배수</strong> 한도·초과분 상여(49.5%) 리스크를 확인했는가?</span></li>
+              <li><span><span class="chk-num">6</span><strong>계약자 변경 과세 사전 검토:</strong> 퇴직 시 법인→대표 명의변경은 <strong>승계 시점 해약환급금</strong> 기준 법인 익금산입 + 퇴직소득 과세가 동시 적용됨을 이해했는가?</span></li>
+              <li><span><span class="chk-num">7</span><strong>상품·변동성·유지력 점검:</strong> 중도해지 원금손실, 달러·금리연동형 선택 시 <strong>환율·금리 변동 손실 및 자산계상</strong> 위험을 충분히 확인했는가?</span></li>
+              <li><span><span class="chk-num">8</span><strong>승계·기업 리스크 통합 확인:</strong> 가업상속공제 사후관리 요건, 단체보험 <strong>연 70만 원 한도</strong>, D&amp;O 고의·부당이득 면책 등 관련 조항을 전문가와 점검했는가?</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 5-Step Execution Roadmap SVG -->
+        <div class="sec-title"><span class="sec-num">03</span> 법인·CEO 보험 정석 실행 5단계 로드맵</div>
+        <div class="chart-box" style="padding: 8px 10px 6px; border-color:#cbd5e1;">
+          <svg viewBox="0 0 680 98" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법인 CEO 보험 정석 실행 5단계 로드맵">
+            <defs>
+              <marker id="arrRoad" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0.6 L5,3 L0,5.4 Z" fill="#b45309"/>
+              </marker>
+            </defs>
+
+            <!-- Layer 1: 5 Step Cards -->
+            <rect x="6" y="8" width="118" height="82" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <rect x="6" y="8" width="118" height="22" rx="7" fill="#334155"/>
+            <rect x="6" y="21" width="118" height="9" fill="#334155"/>
+
+            <rect x="142" y="8" width="118" height="82" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <rect x="142" y="8" width="118" height="22" rx="7" fill="#1e293b"/>
+            <rect x="142" y="21" width="118" height="9" fill="#1e293b"/>
+
+            <rect x="278" y="8" width="118" height="82" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.3"/>
+            <rect x="278" y="8" width="118" height="22" rx="7" fill="#b45309"/>
+            <rect x="278" y="21" width="118" height="9" fill="#b45309"/>
+
+            <rect x="414" y="8" width="118" height="82" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.3"/>
+            <rect x="414" y="8" width="118" height="22" rx="7" fill="#0f172a"/>
+            <rect x="414" y="21" width="118" height="9" fill="#0f172a"/>
+
+            <rect x="550" y="8" width="124" height="82" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3"/>
+            <rect x="550" y="8" width="124" height="22" rx="7" fill="#166534"/>
+            <rect x="550" y="21" width="124" height="9" fill="#166534"/>
+
+            <!-- Layer 2: Arrows -->
+            <line x1="124" y1="49" x2="139" y2="49" stroke="#b45309" stroke-width="1.8" marker-end="url(#arrRoad)"/>
+            <line x1="260" y1="49" x2="275" y2="49" stroke="#b45309" stroke-width="1.8" marker-end="url(#arrRoad)"/>
+            <line x1="396" y1="49" x2="411" y2="49" stroke="#b45309" stroke-width="1.8" marker-end="url(#arrRoad)"/>
+            <line x1="532" y1="49" x2="547" y2="49" stroke="#b45309" stroke-width="1.8" marker-end="url(#arrRoad)"/>
+
+            <!-- Layer 3: Text -->
+            <text x="65" y="22.5" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="800" fill="#fff" text-anchor="middle">STEP 1 · 재무 진단</text>
+            <text x="65" y="45" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="900" fill="#0f172a" text-anchor="middle">재무·리스크 현황</text>
+            <text x="65" y="59" font-family="Pretendard, sans-serif" font-size="6.9" fill="#475569" text-anchor="middle">잉여금·가지급금·차입금</text>
+            <text x="65" y="72" font-family="Pretendard, sans-serif" font-size="6.9" fill="#475569" text-anchor="middle">비상장주식 평가 확인</text>
+
+            <text x="201" y="22.5" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="800" fill="#fff" text-anchor="middle">STEP 2 · 문서 정비</text>
+            <text x="201" y="45" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="900" fill="#0f172a" text-anchor="middle">정관·규정·의사록</text>
+            <text x="201" y="59" font-family="Pretendard, sans-serif" font-size="6.9" fill="#475569" text-anchor="middle">퇴직급여지급규정 점검</text>
+            <text x="201" y="72" font-family="Pretendard, sans-serif" font-size="6.9" fill="#475569" text-anchor="middle">합법 결의 절차 확보</text>
+
+            <text x="337" y="22.5" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="800" fill="#fffbeb" text-anchor="middle">STEP 3 · 세무 검토</text>
+            <text x="337" y="45" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="900" fill="#78350f" text-anchor="middle">전문가 사전 의견</text>
+            <text x="337" y="59" font-family="Pretendard, sans-serif" font-size="6.9" fill="#78350f" text-anchor="middle">익금·손금·2배수 한도</text>
+            <text x="337" y="72" font-family="Pretendard, sans-serif" font-size="6.9" fill="#92400e" text-anchor="middle">출구전략 시나리오 검증</text>
+
+            <text x="473" y="22.5" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="800" fill="#fde68a" text-anchor="middle">STEP 4 · 목적별 배치</text>
+            <text x="473" y="45" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="900" fill="#0f172a" text-anchor="middle">법인·개인 분리 가입</text>
+            <text x="473" y="59" font-family="Pretendard, sans-serif" font-size="6.9" fill="#475569" text-anchor="middle">Key-man·기업리스크·연금</text>
+            <text x="473" y="72" font-family="Pretendard, sans-serif" font-size="6.9" fill="#475569" text-anchor="middle">개인 상속재원 자력납부</text>
+
+            <text x="612" y="22.5" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="800" fill="#fff" text-anchor="middle">STEP 5 · 사후 관리</text>
+            <text x="612" y="45" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="900" fill="#166534" text-anchor="middle">연 1회 정기 점검</text>
+            <text x="612" y="59" font-family="Pretendard, sans-serif" font-size="6.9" fill="#14532d" text-anchor="middle">세법·감독행정 개정 반영</text>
+            <text x="612" y="72" font-family="Pretendard, sans-serif" font-size="6.9" fill="#166534" text-anchor="middle">임직원 변동·한도 리밸런싱</text>
+          </svg>
+        </div>
+
+        <!-- Consumer Protection & Anti-Exaggeration Box -->
+        <div class="callout-box" style="border:1.2px solid #94a3b8; background:#f8fafc; padding:8px 11px; font-size:7.45pt; line-height:1.42;">
+          <strong style="color:#0f172a;">[금융소비자보호법 준수 · 과장 설명 금지 및 세무 유의사항]</strong><br />
+          ① 본 리포트는 법인 보험의 일반적 구조와 관련 법령·감독행정 방향을 안내하는 교육 자료이며, <strong>특정 상품의 절세·수익률·비과세를 보장하거나 확정 안내하지 않습니다.</strong><br />
+          ② “무조건 100% 비용처리”, “비과세 차익 보장”, “리베이트·페이백 제공” 등 과장·불법 모집 화법은 금융감독원 단속 및 법적 제재 대상입니다.<br />
+          ③ 세법 개정, 국세청 유권해석 변경, 개별 법인의 정관·재무 상태, 보험계약별 특약·면책·감액·환율·금리 조건에 따라 실제 세무·보장 결과는 달라질 수 있으므로, <strong>계약 체결 전 반드시 상품설명서·약관 확인 및 세무사·회계사 등 전문가 상담</strong>을 진행하시기 바랍니다.
+        </div>
+
+        <!-- Mandatory Final Disclaimer Bar -->
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령·감독규정을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 법인 보험 &amp; 대표자(CEO) 전략 리포트</span>
+        <span class="pnum">8 / 8 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

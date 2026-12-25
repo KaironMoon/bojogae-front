@@ -47,6 +47,11 @@ const BOARD_ICONS = {
   "insurance-knowledge": SchoolOutlinedIcon,
 };
 
+const KNOWLEDGE_QUICK_KEYWORDS = [
+  "5세대 실손", "항암", "연금", "종신", "달러", "후유장해", "수술", "뇌혈관",
+  "치매", "운전자", "태아", "치아", "펫", "화재", "공장", "승강기", "약국", "법인",
+];
+
 function BoardThumbnail({ src, alt = "", className = "", fallbackClassName = "" }) {
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(src) && !failed;
@@ -508,6 +513,30 @@ export default function BoardListPage({ admin = false }) {
             검색
           </Button>
         </form>
+
+        {boardType === "insurance-knowledge" && (
+          <div className="board-quick-keywords" role="group" aria-label="주제별 빠른 검색">
+            {KNOWLEDGE_QUICK_KEYWORDS.map((kw) => {
+              const active = query === kw;
+              return (
+                <button
+                  key={kw}
+                  type="button"
+                  className="board-quick-keyword-chip"
+                  aria-pressed={active}
+                  onClick={() => {
+                    const next = active ? "" : kw;
+                    setDraftQuery(next);
+                    setQuery(next);
+                    setPage(1);
+                  }}
+                >
+                  #{kw}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {error && <Alert severity="error" sx={{ mb: 2.5 }}>{error}</Alert>}

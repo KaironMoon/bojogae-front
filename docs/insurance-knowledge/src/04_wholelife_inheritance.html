@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>종신보험 &amp; 상속·증여 절세 전략 리포트 | BOJOGAE 보험지식</title>
+  <link rel="stylesheet" href="../shared/guide.css" />
+  <style>
+    /* Guide-specific refined accents (wholelife flagship: Deep Navy & Antique Gold) */
+    .wf-gold-band {
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 50%, #fffbeb 100%);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #b45309;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .wf-gold-band strong { color: #78350f; }
+    .wf-navy-banner {
+      background: linear-gradient(135deg, #0b1636 0%, #172554 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .wf-navy-banner .nb-lbl {
+      font-size: 7.2pt;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fde68a;
+      text-transform: uppercase;
+    }
+    .wf-navy-banner .nb-main {
+      font-size: 11.4pt;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+    .wf-navy-banner .nb-sub {
+      font-size: 7.7pt;
+      color: rgba(255,255,255,0.86);
+      margin-top: 2px;
+    }
+    .wf-navy-pill {
+      background: rgba(253, 230, 138, 0.16);
+      border: 1px solid rgba(253, 230, 138, 0.55);
+      color: #fde68a;
+      font-size: 7.6pt;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-align: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tier-card {
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .tier-card.tier-mid {
+      border-top-color: #b45309;
+      background: linear-gradient(180deg, #fffdf5 0%, #ffffff 42%);
+    }
+    .tier-card.tier-high {
+      border-top-color: #0b1636;
+      background: linear-gradient(180deg, #f1f5f9 0%, #ffffff 42%);
+    }
+    .tier-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--line-strong);
+      padding-bottom: 5px;
+    }
+    .tier-range {
+      font-size: 11.2pt;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .tier-badge {
+      font-size: 6.9pt;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+    }
+    .tier-card.tier-mid .tier-badge {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .tier-card.tier-high .tier-badge {
+      background: #0b1636;
+      color: #fde68a;
+      border-color: #0b1636;
+    }
+    .tier-kpi {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 7.4pt;
+      line-height: 1.32;
+      color: var(--ink-2);
+    }
+    .tier-kpi strong { color: var(--accent-dark); font-size: 8.2pt; }
+    .tier-list {
+      padding-left: 13px;
+      font-size: 7.75pt;
+      line-height: 1.38;
+      color: var(--body);
+    }
+    .tier-list li { margin-bottom: 3px; }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .toc-item {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 8.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .toc-item .pg {
+      font-size: 6.8pt;
+      font-weight: 800;
+      color: #b45309;
+      letter-spacing: 0.04em;
+    }
+    .toc-item strong {
+      font-size: 8.1pt;
+      color: var(--ink);
+      line-height: 1.24;
+    }
+    .toc-item span {
+      font-size: 7pt;
+      color: var(--muted);
+      line-height: 1.26;
+    }
+    .matrix-tbl td.case-no {
+      font-weight: 900;
+      color: #0b1636;
+      background: #f1f5f9 !important;
+      text-align: center;
+      width: 30px;
+    }
+    .tax-chip {
+      display: inline-block;
+      font-size: 7pt;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .tax-chip.free { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .tax-chip.inherit { background: #dbeafe; color: #1e3a8a; border: 1px solid #93c5fd; }
+    .tax-chip.danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .tax-chip.gift { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .tax-chip.corp { background: #e2e8f0; color: #1e293b; border: 1px solid #94a3b8; }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #172554;
+      color: #fde68a;
+      font-size: 7.2pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .mini-kv {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px dotted var(--line-strong);
+      font-size: 7.8pt;
+    }
+    .mini-kv:last-child { border-bottom: none; }
+    .mini-kv .k { color: var(--muted); font-weight: 600; }
+    .mini-kv .v { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body data-theme="wholelife">
+
+  <!-- Print Toolbar (Screen Only) -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">종신보험 &amp; 상속·증여 절세 전략 리포트 (상증세법 완벽 가이드 · 8P)</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a class="tb-btn" href="../index.html">← 목록으로</a>
+      <button class="tb-btn tb-btn-primary" type="button" onclick="window.print()">🖨 A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ================================================================
+         PAGE 1: COVER HERO & EXECUTIVE OVERVIEW
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE WEALTH &amp; TAX ADVISORY · GUIDE 04</div>
+          <h1 class="page-title">종신보험 &amp; 상속·증여 절세 전략 리포트</h1>
+          <p class="page-subtitle">2026년 최신 국세청 통계·상증세법 제8조·혼인·출산 공제·종신보험 유동성 설계 완벽 가이드</p>
+        </div>
+        <div class="badge-pill">
+          <strong>상증세법 가이드</strong>
+          <span>2026 최신판 · 8P</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Flagship Cover Hero -->
+        <div class="cover-hero" style="padding: 18px 20px;">
+          <div class="cover-hero-text">
+            <div class="cover-hero-kicker">2026 FLAGSHIP TAX &amp; LIQUIDITY REPORT</div>
+            <div class="cover-hero-title" style="font-size: 18.8pt; line-height: 1.24;">
+              상속세, 이제는<br />
+              <span style="color: #fde68a;">중산층의 현실</span>입니다
+            </div>
+            <p class="cover-hero-desc" style="font-size: 8.9pt; margin-top: 7px;">
+              서울 아파트 한 채와 퇴직금만 있어도 10억 공제 문턱을 넘어서는 시대.<br />
+              상속개시 후 <strong>‘6개월 내 현금 일시납’</strong> 위기에서 가족의 자산을 지키는 핵심 열쇠는<br />
+              정확한 세무 구조 설계와 <strong>종신보험의 즉각적 현금 유동성</strong>입니다.
+            </p>
+          </div>
+          <div class="cover-hero-stat" style="min-width: 146px; padding: 12px 14px;">
+            <div class="lbl">2025년 기준 과세 피상속인</div>
+            <div class="val" style="font-size: 20.5pt;">22,524명</div>
+            <div class="sub">2022년 대비 <strong style="color:#fff;">+42.9%</strong> 급증<br />총결정세액 약 8.9조 원</div>
+          </div>
+        </div>
+
+        <!-- Cover Illustration -->
+        <div class="illu-frame contain" style="height: 238px; border-color: #cbd5e1; padding: 6px 10px 8px; background: #ffffff;">
+          <img src="../shared/illustrations/illu_inheritance_bridge.jpg" style="height: 196px; flex-shrink: 0;" alt="부동산 자산에서 상속세 납부 유동성으로 연결되는 가교와 보호 방패 일러스트" />
+          <div class="illu-caption">▲ 부동산 편중 자산을 급매 손실 없이 다음 세대로 온전히 이전하는 ‘현금 유동성 가교(Liquidity Bridge)’ 개념도</div>
+        </div>
+
+        <!-- 4 Core KPI Boxes -->
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">2025년 과세 피상속인</div>
+            <div class="kpi-val">22,524명</div>
+            <div class="kpi-sub">역대 최고 수준 · 매년 상승</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">총결정세액 (2025년)</div>
+            <div class="kpi-val">약 8.9조 원</div>
+            <div class="kpi-sub">과표 10억 이하 76%+ 집중</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">상속세 납부기한</div>
+            <div class="kpi-val">6개월</div>
+            <div class="kpi-sub">속하는 달 말일 기준 · 현금 납부</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">상속·증여 최고세율</div>
+            <div class="kpi-val">50%</div>
+            <div class="kpi-sub">과표 30억 초과 구간 누진</div>
+          </div>
+        </div>
+
+        <!-- Executive Summary Gold Band -->
+        <div class="wf-gold-band">
+          <div style="flex:1; font-size: 8.2pt; line-height: 1.4; color: #78350f;">
+            <strong>왜 이 리포트를 지금 읽어야 할까요?</strong><br />
+            상속세는 ‘얼마나 아끼느냐(절세)’만큼 <strong>‘기한 내 현금으로 낼 수 있느냐(유동성)’</strong>가 성패를 가릅니다.
+            명의만 바꾼 잘못된 보험 계약은 추징 리스크가 크며, 실질 납부자 증빙과 사전증여·공제 조합이 합법적 자산 이전의 핵심입니다.
+          </div>
+          <div style="background:#78350f; color:#fffbeb; border-radius:7px; padding:6px 10px; font-size:7.4pt; font-weight:800; text-align:center; white-space:nowrap;">
+            실질납부자 원칙<br /><span style="color:#fde68a; font-size:8.4pt;">상증세법 제8조</span>
+          </div>
+        </div>
+
+        <!-- Report Contents (8-Page Roadmap) -->
+        <div class="sec-title">리포트 구성 한눈에 보기 <span class="sec-right">전 8페이지 컨설팅 에디션</span></div>
+        <div class="toc-grid">
+          <div class="toc-item">
+            <span class="pg">PAGE 02 · 현황·공제</span>
+            <strong>과세대상 급증 통계 &amp; 공제</strong>
+            <span>2022~2025년 추이 및 주요 상속공제 4종</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 03 · 세율·시뮬레이션</span>
+            <strong>1차 vs 2차 세금폭탄 비교</strong>
+            <span>5단계 누진세율표 · 순자산 15~50억 시산</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 04 · 유동성 해법</span>
+            <strong>6개월 현금납부 위기 대응</strong>
+            <span>급매 손실 vs 종신보험 사망보험금 플로우</span>
+          </div>
+          <div class="toc-item" style="border-color:#b45309; background:#fffbeb;">
+            <span class="pg">PAGE 05 · ★ 핵심 세무</span>
+            <strong>상증세법 제8조 6가지 매트릭스</strong>
+            <span>계약자·피보험자·수익자 과세 구조 &amp; 증빙</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 06 · 사전증여</span>
+            <strong>10년 주기 &amp; 혼인·출산 공제</strong>
+            <span>단독 1.5억 · 부부 3억 무세금 증여 타임라인</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 07 · 상품 트렌드</span>
+            <strong>2025~2026 종신보험 비교</strong>
+            <span>단기납·체증형·건강종신·CEO플랜 주의</span>
+          </div>
+          <div class="toc-item">
+            <span class="pg">PAGE 08 · 실행 로드맵</span>
+            <strong>자산 구간별 맞춤 플랜</strong>
+            <span>10~20억/20~35억/35억+ &amp; 완전판매 체크</span>
+          </div>
+          <div class="toc-item" style="background:#eff6ff; border-color:#c7d2fe;">
+            <span class="pg">ADVISORY STANDARD</span>
+            <strong>세무·법률·설계 통합 점검</strong>
+            <span>최신 세법 기준·개별 사안 세무사 협업</span>
+          </div>
+        </div>
+
+        <!-- Bottom Advisory Note -->
+        <div class="grid-3" style="margin-top: auto;">
+          <div class="card-soft" style="padding: 7px 9px;">
+            <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;">① 대상 독자</div>
+            <p style="font-size:7.4pt; line-height:1.34;">서울·수도권 1주택 이상 보유 가계, 50~70대 자산 이전 준비 세대, 법인 CEO 및 자녀 세대</p>
+          </div>
+          <div class="card-soft" style="padding: 7px 9px;">
+            <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;">② 작성 기준</div>
+            <p style="font-size:7.4pt; line-height:1.34;">국세청 국세통계포털(상속세 과세현황) 및 현행 「상속세 및 증여세법」 주요 조항 반영</p>
+          </div>
+          <div class="card-soft" style="padding: 7px 9px;">
+            <div class="card-title" style="font-size:8.2pt; margin-bottom:2px;">③ 유의 사항</div>
+            <p style="font-size:7.4pt; line-height:1.34;">리포트의 세액은 이해를 돕기 위한 단순 시산이며, 실제 과세는 세법 개정·개별 공제에 따라 상이</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 종신보험 &amp; 상속·증여 절세 전략</span>
+        <span class="pnum">1 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 2: NTS STATISTICS & CORE DEDUCTIONS
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 01 · INHERITANCE TAX REALITY</div>
+          <h1 class="page-title">국세청 상속세 과세대상 급증 통계 &amp; 서울 아파트 현실</h1>
+          <p class="page-subtitle">자산 가격 상승과 1997년 이후 동결된 공제 한도 구조가 ‘중산층 상속세 시대’를 열었습니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>현황 분석</strong>
+          <span>국세청 통계 기반</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 6.5px;">
+        <div class="sec-title"><span class="sec-num">01</span> 최근 4개년 상속세 과세 피상속인 및 총결정세액 추이 <span class="sec-right">2022~2025년 기준</span></div>
+
+        <!-- Combined Bar/Line Chart + Donut Share -->
+        <div class="grid-2-uneven" style="grid-template-columns: 1.55fr 0.85fr;">
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>연도별 과세 피상속인 수(막대) &amp; 전년 대비 증가율(선)</span>
+              <span style="font-size:7pt; color:#64748b; font-weight:600;">단위: 명, %</span>
+            </div>
+            <svg viewBox="0 0 460 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2022년부터 2025년까지 상속세 과세 피상속인 증가 추이">
+              <!-- Plot area: x 46..414, y 34..176 -->
+              <!-- Gridlines -->
+              <line x1="46" y1="176" x2="414" y2="176" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="46" y1="140" x2="414" y2="140" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+              <line x1="46" y1="104" x2="414" y2="104" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+              <line x1="46" y1="68" x2="414" y2="68" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+              <line x1="46" y1="34" x2="414" y2="34" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+
+              <!-- Y-axis left labels (0 to 26,000) -->
+              <text x="40" y="179" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">0</text>
+              <text x="40" y="143" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">6.5천</text>
+              <text x="40" y="107" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">1.3만</text>
+              <text x="40" y="71" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">1.95만</text>
+              <text x="40" y="37" font-family="Pretendard, sans-serif" font-size="8.5" fill="#64748b" text-anchor="end">2.6만</text>
+
+              <!-- Bars: max=26000 -> height 142px (y=176 down to 34) -->
+              <!-- 2022: 15,760 -> h=86.1, y=89.9 -->
+              <rect x="74" y="90" width="48" height="86" rx="5" fill="#94a3b8"/>
+              <text x="98" y="83" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#334155" text-anchor="middle">15,760명</text>
+
+              <!-- 2023: 19,944 -> h=108.9, y=67.1 -->
+              <rect x="164" y="67" width="48" height="109" rx="5" fill="#3b82f6"/>
+              <text x="188" y="60" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">19,944명</text>
+
+              <!-- 2024: 21,193 -> h=115.7, y=60.3 -->
+              <rect x="254" y="60" width="48" height="116" rx="5" fill="#1e3a8a"/>
+              <text x="278" y="53" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e3a8a" text-anchor="middle">21,193명</text>
+
+              <!-- 2025: 22,524 -> h=123.0, y=53.0 -->
+              <rect x="344" y="53" width="48" height="123" rx="5" fill="#172554"/>
+              <rect x="344" y="53" width="48" height="6" rx="2" fill="#d97706"/>
+              <text x="368" y="45" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#0b1636" text-anchor="middle">22,524명</text>
+
+              <!-- Trend Line Overlay (indexed growth vs 2022=100, mapped nicely) -->
+              <polyline points="98,128 188,82 278,68 368,54" fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="0" opacity="0.92"/>
+              <circle cx="98" cy="128" r="4" fill="#fff" stroke="#d97706" stroke-width="2.2"/>
+              <circle cx="188" cy="82" r="4" fill="#fff" stroke="#d97706" stroke-width="2.2"/>
+              <circle cx="278" cy="68" r="4" fill="#fff" stroke="#d97706" stroke-width="2.2"/>
+              <circle cx="368" cy="54" r="4.5" fill="#d97706" stroke="#fff" stroke-width="1.5"/>
+
+              <!-- Growth Badges inside/near points -->
+              <rect x="78" y="135" width="40" height="14" rx="3" fill="#fffbeb" stroke="#fcd34d" stroke-width="0.8"/>
+              <text x="98" y="145" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="800" fill="#92400e" text-anchor="middle">기준(100)</text>
+
+              <rect x="166" y="90" width="44" height="14" rx="3" fill="#fffbeb" stroke="#fcd34d" stroke-width="0.8"/>
+              <text x="188" y="100" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="800" fill="#92400e" text-anchor="middle">+26.5%</text>
+
+              <rect x="257" y="76" width="42" height="14" rx="3" fill="#fffbeb" stroke="#fcd34d" stroke-width="0.8"/>
+              <text x="278" y="86" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="800" fill="#92400e" text-anchor="middle">+6.3%</text>
+
+              <rect x="347" y="65" width="42" height="14" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="0.9"/>
+              <text x="368" y="75" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="900" fill="#78350f" text-anchor="middle">+6.3%</text>
+
+              <!-- X-axis labels -->
+              <text x="98" y="191" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e293b" text-anchor="middle">2022년</text>
+              <text x="188" y="191" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e293b" text-anchor="middle">2023년</text>
+              <text x="278" y="191" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e293b" text-anchor="middle">2024년</text>
+              <text x="368" y="191" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#0b1636" text-anchor="middle">2025년</text>
+
+              <!-- Legend -->
+              <rect x="86" y="201" width="10" height="8" rx="2" fill="#172554"/>
+              <text x="100" y="208" font-family="Pretendard, sans-serif" font-size="8" fill="#334155">과세 피상속인 수(명)</text>
+              <line x1="205" y1="205" x2="223" y2="205" stroke="#d97706" stroke-width="2.2"/>
+              <circle cx="214" cy="205" r="3" fill="#d97706"/>
+              <text x="228" y="208" font-family="Pretendard, sans-serif" font-size="8" fill="#334155">전년 대비 증가율(%)</text>
+              <text x="330" y="208" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#b45309">3년 누적 +42.9%</text>
+            </svg>
+            <div class="chart-source">※ 출처: 국세청 상속세 과세현황(피상속인 기준). 2025년 총결정세액 약 8.9조 원 수준.</div>
+          </div>
+
+          <!-- Donut Chart: Tax Base <= 10억 Share -->
+          <div class="chart-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="chart-title">
+              <span>과세표준 10억 이하 비중</span>
+              <span class="pill-tag amber" style="font-size:6.5pt;">중산층 집중</span>
+            </div>
+            <svg viewBox="0 0 210 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="과세표준 10억 이하 피상속인 비중 76% 이상">
+              <!-- Donut center (105, 76), r=52, circumference=326.73 -->
+              <circle cx="105" cy="76" r="50" fill="none" stroke="#e2e8f0" stroke-width="20"/>
+              <!-- 76% arc = 238.76 of 314.16 (r=50) -->
+              <circle cx="105" cy="76" r="50" fill="none" stroke="#172554" stroke-width="20"
+                      stroke-dasharray="239 315" stroke-dashoffset="0"
+                      transform="rotate(-90 105 76)"/>
+              <!-- 24% accent arc -->
+              <circle cx="105" cy="76" r="50" fill="none" stroke="#d97706" stroke-width="20"
+                      stroke-dasharray="73 315" stroke-dashoffset="-241"
+                      transform="rotate(-90 105 76)"/>
+              <text x="105" y="70" font-family="Pretendard, sans-serif" font-size="20" font-weight="900" fill="#0b1636" text-anchor="middle">76%+</text>
+              <text x="105" y="86" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#475569" text-anchor="middle">과표 10억 이하</text>
+              <text x="105" y="97" font-family="Pretendard, sans-serif" font-size="7" fill="#64748b" text-anchor="middle">대다수 일반 가계</text>
+
+              <!-- Bottom legend -->
+              <rect x="20" y="139" width="9" height="9" rx="2" fill="#172554"/>
+              <text x="33" y="147" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#1e293b">10억 이하 (76%+)</text>
+              <rect x="115" y="139" width="9" height="9" rx="2" fill="#d97706"/>
+              <text x="128" y="147" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#1e293b">10억 초과 (~24%)</text>
+            </svg>
+            <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:5px 7px; font-size:7.2pt; line-height:1.34; color:#78350f;">
+              <strong>핵심 시사점:</strong> 상속세 납부자 4명 중 3명 이상이 과표 10억 이하 구간으로, 초고액 자산가만의 세금이 아님을 보여줍니다.
+            </div>
+          </div>
+        </div>
+
+        <!-- Seoul Apartment Reality -->
+        <div class="sec-title"><span class="sec-num">02</span> 왜 서울 아파트 1채 보유 가계도 상속세 대상이 되는가?</div>
+        <div class="grid-3">
+          <div class="card-accent" style="padding:8.5px 10px;">
+            <div class="card-title" style="font-size:8.6pt;">① 28년째 묶인 일괄공제</div>
+            <p style="font-size:7.8pt; line-height:1.38;">
+              일괄공제 <strong>5억 원</strong>과 배우자 최소공제 <strong>5억 원</strong>은 1997년 개정 이후 큰 변화가 없습니다. 물가와 집값이 수배 오르며 실질 면세 문턱이 낮아졌습니다.
+            </p>
+          </div>
+          <div class="card-accent2" style="padding:8.5px 10px;">
+            <div class="card-title" style="font-size:8.6pt;">② 시가(매매사례가) 평가 원칙</div>
+            <p style="font-size:7.8pt; line-height:1.38;">
+              아파트는 공시가격이 아닌 <strong>유사 매매사례가(시가)</strong>로 평가됩니다. 서울 주요 단지 국민평형(84㎡) 시세가 13~20억 원을 상회하면 1차 상속부터 과세됩니다.
+            </p>
+          </div>
+          <div class="card-danger" style="padding:8.5px 10px;">
+            <div class="card-title" style="font-size:8.6pt;">③ 배우자 부재 시 급증</div>
+            <p style="font-size:7.8pt; line-height:1.38;">
+              2차 상속(한쪽 부모 사망 후 자녀 단독 상속)에서는 배우자공제가 사라져 <strong>5억 원만 공제</strong>됩니다. 시세 15억 아파트만 있어도 세금이 2.4억 원에 달합니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Key Numbers Strip -->
+        <div class="hero-banner" style="padding: 8.5px 13px;">
+          <div>
+            <div class="big" style="font-size: 11.4pt;">상속재산 평가액 구조: 순자산 = 총상속재산가액 − 채무·장례비·공과금 + 사전증여(10년/5년)</div>
+            <div class="sub" style="font-size: 7.7pt;">※ 피상속인 사망 전 10년 이내 상속인(자녀·배우자)에게, 5년 이내 상속인 외의 자(며느리·사위·손주)에게 증여한 재산은 상속재산에 합산됩니다.</div>
+          </div>
+          <span class="pill-tag solid" style="font-size:7.3pt;">과세표준 산정 공식</span>
+        </div>
+
+        <!-- Core Inheritance Deductions Table -->
+        <div class="sec-title"><span class="sec-num">03</span> 반드시 챙겨야 할 주요 상속공제 4종 요약 <span class="sec-right">상증세법 제19~23조의2</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:17%;">공제 항목</th>
+              <th style="width:19%;">공제 한도 / 금액</th>
+              <th style="width:31%;">핵심 적용 요건</th>
+              <th style="width:33%;">실무 유의사항 및 절세 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">일괄공제<br /><span style="font-size:6.8pt; color:#64748b; font-weight:600;">(기초+인적공제 택1)</span></td>
+              <td class="c emp">5억 원 정액</td>
+              <td>거주자의 사망으로 상속 개시 시<br />(기초공제 2억+인적공제와 선택 적용)</td>
+              <td>대부분의 가계는 일괄공제 5억 원이 유리합니다. <strong>배우자 단독 상속 시</strong>에는 일괄공제 적용 불가(기초2억+인적공제만 적용).</td>
+            </tr>
+            <tr>
+              <td class="row-hd">배우자<br />상속공제</td>
+              <td class="c emp">최소 5억 원<br />~ 최대 30억 원</td>
+              <td>실제 배우자가 상속받은 금액<br />(법정상속분 한도 내 인정)</td>
+              <td>상속재산이 없거나 5억 미만 상속받아도 <strong>최소 5억 원 보장</strong>. 단, 배우자 상속분은 향후 2차 상속 과세표준에 다시 합산됨에 주의.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">금융재산<br />상속공제</td>
+              <td class="c emp">순금융재산의 20%<br />(최대 2억 원)</td>
+              <td>예금·적금·주식·채권 등 순금융재산<br />(금융재산 − 금융채무 기준)</td>
+              <td>2천만 원 이하 전액, 2천만~1억 원은 2천만 원, 1억 원 초과는 20%(<strong>최대 2억 원</strong>). 피상속인 부담 간주상속재산 사망보험금도 <span class="hl-accent">공제 대상에 포함</span>(상증세법 §22). 단, 자녀 자력납부 비과세 보험금은 상속재산 자체가 아니므로 제외.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">동거주택<br />상속공제</td>
+              <td class="c emp">최대 6억 원<br />(주택가액 100%)</td>
+              <td>피상속인과 직계비속이 <strong>10년 이상 계속 동거</strong> + 1세대 1주택 요건 충족</td>
+              <td>상속개시일 현재 <strong>무주택자</strong>(또는 공동상속 1주택)인 자녀가 해당 주택을 상속받아야 인정. 주민등록·실거주·주택 보유 이력 철저 확인.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Bottom Comparison Visual: Real Estate vs Financial Asset Ratio -->
+        <div class="card-soft" style="padding: 9px 12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+            <strong style="font-size:8.6pt; color:#0b1636;">한국 가계자산의 구조적 취약점: 부동산(비유동성) 편중 비중</strong>
+            <span style="font-size:7.1pt; color:#64748b;">통계청 가계금융복지조사(가구 자산 기준) 참고 · 국민대차대조표 국제비교(약 65%)는 달러 편 참조</span>
+          </div>
+          <svg viewBox="0 0 640 50" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="가계자산 중 부동산 약 75% 대비 금융자산 약 25% 비율 바">
+            <rect x="0" y="6" width="480" height="24" rx="5" fill="#172554"/>
+            <rect x="484" y="6" width="156" height="24" rx="5" fill="#d97706"/>
+            <text x="240" y="22" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">부동산 등 실물자산 약 75% (상속세 현금 납부 불가 · 급매 리스크)</text>
+            <text x="562" y="22" font-family="Pretendard, sans-serif" font-size="10" font-weight="800" fill="#ffffff" text-anchor="middle">금융자산 약 25%</text>
+            <text x="0" y="45" font-family="Pretendard, sans-serif" font-size="8" fill="#475569">▶ 자산의 4분의 3이 부동산에 묶여 있어 상속개시 시 현금성 납부 재원(종신보험 사망보험금·예금 등)의 사전 확보가 필수적입니다.</text>
+          </svg>
+        </div>
+
+        <div class="planner-tip">
+          <strong class="tip-hd">ADVISORY TIP · 1주택 가계의 공제 조합 체크</strong>
+          장기 동거 자녀가 있는 1주택 가계는 <strong>일괄공제(5억) + 배우자공제(최소 5억) + 동거주택 상속공제(최대 6억)</strong>를 결합해 최대 16억 원 수준까지 공제를 검토할 수 있습니다.
+          단, 동거주택 상속공제는 배우자가 아닌 ‘직계비속(자녀)’이 상속받는 주택 지분에 한해 인정되므로 사전 지분 설계가 중요합니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 종신보험 &amp; 상속·증여 절세 전략</span>
+        <span class="pnum">2 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 3: 5-TIER TAX RATES & 1ST VS 2ND INHERITANCE SIMULATION
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 02 · TAX RATE &amp; SIMULATION</div>
+          <h1 class="page-title">상속·증여세 5단계 누진세율표 &amp; 1차 vs 2차 세금폭탄 시뮬레이션</h1>
+          <p class="page-subtitle">배우자 유무에 따른 공제 격차가 2차 상속에서 최대 2.67배의 세금 증가로 이어집니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>세액 시산</strong>
+          <span>단순 시뮬레이션</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Section 1: 5-Tier Tax Rate Table -->
+        <div class="sec-title"><span class="sec-num">01</span> 현행 상속·증여세 5단계 초과누진세율표 <span class="sec-right">상증세법 제26조 · 제56조</span></div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:27%;">과세표준 구간</th>
+              <th style="width:12%;">세율</th>
+              <th style="width:18%;">누진공제액</th>
+              <th style="width:43%;">산출세액 계산식 및 구간 경계 예시</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">1억 원 이하</td>
+              <td class="c emp">10%</td>
+              <td class="c">-</td>
+              <td>과세표준 × 10% <span style="color:#64748b;">(과표 1억 원 → 1,000만 원)</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">1억 원 초과 ~ 5억 원 이하</td>
+              <td class="c emp">20%</td>
+              <td class="r">1,000만 원</td>
+              <td>과세표준 × 20% − 1,000만 원 <span style="color:#64748b;">(과표 5억 원 → 9,000만 원)</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">5억 원 초과 ~ 10억 원 이하</td>
+              <td class="c emp">30%</td>
+              <td class="r">6,000만 원</td>
+              <td>과세표준 × 30% − 6,000만 원 <span style="color:#64748b;">(과표 10억 원 → 2억 4,000만 원)</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">10억 원 초과 ~ 30억 원 이하</td>
+              <td class="c emp" style="color:#b45309;">40%</td>
+              <td class="r">1억 6,000만 원</td>
+              <td>과세표준 × 40% − 1억 6,000만 원 <span style="color:#64748b;">(과표 30억 원 → 10억 4,000만 원)</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="color:#991b1b;">30억 원 초과</td>
+              <td class="c neg">50%</td>
+              <td class="r">4억 6,000만 원</td>
+              <td>과세표준 × 50% − 4억 6,000만 원 <span style="color:#64748b;">(과표 40억 원 → 15억 4,000만 원)</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Section 2: Grouped Bar Chart -->
+        <div class="sec-title"><span class="sec-num">02</span> 순자산 구간별 1차 상속 vs 2차 상속 예상 상속세 비교 <span class="sec-right">신고세액공제(3%) 반영 전 단순 시산</span></div>
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>순자산 15억 · 20억 · 30억 · 50억 원 구간별 예상 산출세액 비교</span>
+            <span style="font-size:7pt; color:#64748b; font-weight:600;">단위: 억 원 (기한 내 신고 시 3% 추가 공제)</span>
+          </div>
+          <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="순자산 15억, 20억, 30억, 50억의 1차 상속 대 2차 상속 예상 상속세 그룹 막대그래프">
+            <!-- Plot Area: x 58..612, y 34..198 (height = 164px, max = 20억) -->
+            <!-- Gridlines every 5억: 0=198, 5=157, 10=116, 15=75, 20=34 -->
+            <line x1="58" y1="198" x2="612" y2="198" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="58" y1="157" x2="612" y2="157" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="58" y1="116" x2="612" y2="116" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="58" y1="75" x2="612" y2="75" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="58" y1="34" x2="612" y2="34" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+
+            <!-- Y-axis labels -->
+            <text x="50" y="201" font-family="Pretendard, sans-serif" font-size="8.8" fill="#64748b" text-anchor="end">0</text>
+            <text x="50" y="160" font-family="Pretendard, sans-serif" font-size="8.8" fill="#64748b" text-anchor="end">5억</text>
+            <text x="50" y="119" font-family="Pretendard, sans-serif" font-size="8.8" fill="#64748b" text-anchor="end">10억</text>
+            <text x="50" y="78" font-family="Pretendard, sans-serif" font-size="8.8" fill="#64748b" text-anchor="end">15억</text>
+            <text x="50" y="37" font-family="Pretendard, sans-serif" font-size="8.8" fill="#64748b" text-anchor="end">20억</text>
+
+            <!-- Scale: 8.2px per 1억 -->
+            <!-- Group 1: 15억 (center 130) | 1차=0.9억 (h=7.4, y=190.6), 2차=2.4억 (h=19.7, y=178.3) -->
+            <rect x="86" y="190.6" width="40" height="7.4" rx="2" fill="#172554"/>
+            <rect x="132" y="178.3" width="40" height="19.7" rx="3" fill="#b45309"/>
+            <text x="106" y="185" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#172554" text-anchor="middle">0.9억</text>
+            <text x="152" y="172" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#92400e" text-anchor="middle">2.4억</text>
+            <rect x="101" y="147" width="56" height="16" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="0.9"/>
+            <text x="129" y="158" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#991b1b" text-anchor="middle">+1.5억 (2.7배)</text>
+
+            <!-- Group 2: 20억 (center 268) | 1차=2.4억 (h=19.7, y=178.3), 2차=4.4억 (h=36.1, y=161.9) -->
+            <rect x="224" y="178.3" width="40" height="19.7" rx="3" fill="#172554"/>
+            <rect x="270" y="161.9" width="40" height="36.1" rx="3" fill="#b45309"/>
+            <text x="244" y="172" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#172554" text-anchor="middle">2.4억</text>
+            <text x="290" y="156" font-family="Pretendard, sans-serif" font-size="9" font-weight="900" fill="#92400e" text-anchor="middle">4.4억</text>
+            <rect x="239" y="131" width="56" height="16" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="0.9"/>
+            <text x="267" y="142" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#991b1b" text-anchor="middle">+2.0억 (1.8배)</text>
+
+            <!-- Group 3: 30억 (center 406) | 1차=6.4억 (h=52.5, y=145.5), 2차=8.4억 (h=68.9, y=129.1) -->
+            <rect x="362" y="145.5" width="40" height="52.5" rx="3" fill="#172554"/>
+            <rect x="408" y="129.1" width="40" height="68.9" rx="3" fill="#b45309"/>
+            <text x="382" y="139" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#172554" text-anchor="middle">6.4억</text>
+            <text x="428" y="123" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#92400e" text-anchor="middle">8.4억</text>
+            <rect x="377" y="98" width="56" height="16" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="0.9"/>
+            <text x="405" y="109" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#991b1b" text-anchor="middle">+2.0억 (1.3배)</text>
+
+            <!-- Group 4: 50억 (center 544) | 1차=15.4억 (h=126.3, y=71.7), 2차=17.9억 (h=146.8, y=51.2) -->
+            <rect x="500" y="71.7" width="40" height="126.3" rx="3" fill="#172554"/>
+            <rect x="546" y="51.2" width="40" height="146.8" rx="3" fill="#b45309"/>
+            <text x="520" y="65" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#172554" text-anchor="middle">15.4억</text>
+            <text x="566" y="45" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="900" fill="#92400e" text-anchor="middle">17.9억</text>
+            <rect x="513" y="19" width="60" height="16" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="0.9"/>
+            <text x="543" y="30" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#991b1b" text-anchor="middle">+2.5억 (최고50%)</text>
+
+            <!-- X-axis Labels -->
+            <text x="129" y="214" font-family="Pretendard, sans-serif" font-size="10" font-weight="900" fill="#0f172a" text-anchor="middle">순자산 15억 원</text>
+            <text x="267" y="214" font-family="Pretendard, sans-serif" font-size="10" font-weight="900" fill="#0f172a" text-anchor="middle">순자산 20억 원</text>
+            <text x="405" y="214" font-family="Pretendard, sans-serif" font-size="10" font-weight="900" fill="#0f172a" text-anchor="middle">순자산 30억 원</text>
+            <text x="543" y="214" font-family="Pretendard, sans-serif" font-size="10" font-weight="900" fill="#0f172a" text-anchor="middle">순자산 50억 원</text>
+
+            <!-- Legend -->
+            <rect x="130" y="229" width="12" height="9" rx="2" fill="#172554"/>
+            <text x="147" y="237" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#1e293b">1차 상속 (배우자+자녀: 공제 10억 가정)</text>
+            <rect x="352" y="229" width="12" height="9" rx="2" fill="#b45309"/>
+            <text x="369" y="237" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#1e293b">2차 상속 (배우자 부재: 일괄 5억 가정)</text>
+          </svg>
+          <div class="chart-source">※ 가정: 사전증여·채무·금융재산상속공제·동거주택상속공제 및 기한 내 신고세액공제(3%) 미반영 단순 시산액 기준.</div>
+        </div>
+
+        <!-- Section 3: Detailed Calculation Table -->
+        <div class="sec-title"><span class="sec-num">03</span> 구간별 과세표준·산출세액·실효세율 정밀 검산표</div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th rowspan="2" style="width:12%;">순자산 규모</th>
+              <th colspan="3" style="background:#172554;">1차 상속 (배우자+자녀 · 공제 10억 원)</th>
+              <th colspan="3" style="background:#92400e;">2차 상속 (배우자 부재 · 공제 5억 원)</th>
+              <th rowspan="2" style="width:13%; background:#7f1d1d;">2차 세액 증가분</th>
+            </tr>
+            <tr>
+              <th style="width:11%; background:#1e3a8a;">과세표준</th>
+              <th style="width:14%; background:#1e3a8a;">예상 산출세액</th>
+              <th style="width:10%; background:#1e3a8a;">실효세율</th>
+              <th style="width:11%; background:#b45309;">과세표준</th>
+              <th style="width:14%; background:#b45309;">예상 산출세액</th>
+              <th style="width:10%; background:#b45309;">실효세율</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">15억 원</td>
+              <td class="c">5억 원</td>
+              <td class="r emp">9,000만 원</td>
+              <td class="c">6.0%</td>
+              <td class="c">10억 원</td>
+              <td class="r neg">2억 4,000만 원</td>
+              <td class="c">16.0%</td>
+              <td class="r neg">+1억 5,000만 원</td>
+            </tr>
+            <tr>
+              <td class="row-hd">20억 원</td>
+              <td class="c">10억 원</td>
+              <td class="r emp">2억 4,000만 원</td>
+              <td class="c">12.0%</td>
+              <td class="c">15억 원</td>
+              <td class="r neg">4억 4,000만 원</td>
+              <td class="c">22.0%</td>
+              <td class="r neg">+2억 0,000만 원</td>
+            </tr>
+            <tr>
+              <td class="row-hd">30억 원</td>
+              <td class="c">20억 원</td>
+              <td class="r emp">6억 4,000만 원</td>
+              <td class="c">21.3%</td>
+              <td class="c">25억 원</td>
+              <td class="r neg">8억 4,000만 원</td>
+              <td class="c">28.0%</td>
+              <td class="r neg">+2억 0,000만 원</td>
+            </tr>
+            <tr>
+              <td class="row-hd">50억 원</td>
+              <td class="c">40억 원</td>
+              <td class="r emp">15억 4,000만 원</td>
+              <td class="c">30.8%</td>
+              <td class="c">45억 원</td>
+              <td class="r neg">17억 9,000만 원</td>
+              <td class="c">35.8%</td>
+              <td class="r neg">+2억 5,000만 원</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Advisory Nuance Cards -->
+        <div class="grid-2">
+          <div class="card-warn" style="padding:8.5px 10.5px;">
+            <div class="card-title" style="font-size:8.4pt;">⚠ 1차 배우자공제 ‘최대화’의 숨은 함정</div>
+            <p style="font-size:7.65pt; line-height:1.38;">
+              1차 상속에서 배우자가 법정상속분(최대 30억)을 많이 상속받으면 당장 세금은 크게 줄지만,
+              그 자산이 배우자 고유 자산과 합쳐져 <strong>2차 상속 시 더 높은 누진구간(40~50%)</strong>을 맞을 수 있습니다.
+              1·2차 상속을 묶은 <strong>‘합산 총세액 최적화’</strong> 시뮬레이션이 필수입니다.
+            </p>
+          </div>
+          <div class="card-accent" style="padding:8.5px 10.5px;">
+            <div class="card-title" style="font-size:8.4pt;">✔ 단기재상속 세액공제 &amp; 신고세액공제 3%</div>
+            <p style="font-size:7.65pt; line-height:1.38;">
+              • <strong>단기재상속 세액공제:</strong> 1차 상속 후 10년 이내 동일 재산이 재상속되면 기간별 10%~100% 공제 적용.<br />
+              • <strong>신고세액공제:</strong> 상속세 신고기한(6개월) 내 자진 신고 시 산출세액의 <strong>3%</strong> 공제.<br />
+              <span style="color:#64748b; font-size:7.1pt;">(예: 산출세액 4.4억 원 → 3% 공제 시 실납부액 4억 2,680만 원)</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="callout-box" style="font-size:7.5pt; padding:6.5px 10px;">
+          <strong>※ 검산 기준 안내:</strong> 15억 1차(5억×20%−0.1억=0.9억) / 2차(10억×30%−0.6억=2.4억) · 20억 1차(10억×30%−0.6억=2.4억) / 2차(15억×40%−1.6억=4.4억) ·
+          30억 1차(20억×40%−1.6억=6.4억) / 2차(25억×40%−1.6억=8.4억) · 50억 1차(40억×50%−4.6억=15.4억) / 2차(45억×50%−4.6억=17.9억).
+          <strong>실제 세액은 자산 평가 방식, 배우자 실제 상속 지분, 사전증여 합산 여부, 최신 세법 개정에 따라 달라집니다.</strong>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 종신보험 &amp; 상속·증여 절세 전략</span>
+        <span class="pnum">3 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 4: 6-MONTH CASH PAYMENT CRISIS & LIQUIDITY BRIDGE
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 03 · LIQUIDITY CRISIS &amp; SOLUTION</div>
+          <h1 class="page-title">부동산 편중 가계의 ‘6개월 현금 납부 위기’와 종신보험의 역할</h1>
+          <p class="page-subtitle">자산이 많아도 당장 쓸 현금이 없으면 아파트를 20~30% 할인 급매하는 손실이 발생합니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>현금 유동성</strong>
+          <span>자산 보존 전략</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Key Legal Principle Banner -->
+        <div class="wf-navy-banner">
+          <div>
+            <div class="nb-lbl">TAX PAYMENT PRINCIPLE · 상속세 납부 대원칙</div>
+            <div class="nb-main">상속개시일이 속하는 달의 말일부터 <span style="color:#fde68a;">6개월 이내 ‘현금 일시납’</span></div>
+            <div class="nb-sub">피상속인이 국외 주소를 둔 경우 9개월 · 기한 내 미납 시 납부지연가산세(1일 0.022%, 연 약 8.03%) 부과</div>
+          </div>
+          <div class="wf-navy-pill">D-180<br />골든타임</div>
+        </div>
+
+        <!-- Comparison Flow Diagram (SVG) -->
+        <div class="sec-title"><span class="sec-num">01</span> 위기 vs 해법: 아파트 급매 손실 vs 종신보험 유동성 확보 플로우</div>
+        <div class="chart-box" style="padding: 10px 12px;">
+          <svg viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="미준비 시 부동산 급매 손실 흐름과 종신보험 준비 시 자산 보존 흐름 비교 다이어그램">
+            <defs>
+              <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+              </marker>
+              <marker id="arrNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#172554"/>
+              </marker>
+            </defs>
+
+            <!-- TRACK A: Unprepared (Top) -->
+            <rect x="6" y="8" width="628" height="106" rx="10" fill="#fef2f2" stroke="#fecaca" stroke-width="1.2"/>
+            <rect x="16" y="18" width="120" height="20" rx="4" fill="#dc2626"/>
+            <text x="76" y="31.5" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#ffffff" text-anchor="middle">CASE A · 미준비 가계</text>
+            <text x="148" y="31.5" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="800" fill="#991b1b">부동산(20억 아파트)만 보유 · 현금 재원 부족 시</text>
+
+            <!-- Step A1 -->
+            <rect x="18" y="48" width="124" height="54" rx="7" fill="#ffffff" stroke="#fca5a5" stroke-width="1.2"/>
+            <text x="80" y="66" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#991b1b" text-anchor="middle">① 상속 개시</text>
+            <text x="80" y="80" font-family="Pretendard, sans-serif" font-size="7.6" fill="#475569" text-anchor="middle">예상 세금 약 4.4억 원</text>
+            <text x="80" y="92" font-family="Pretendard, sans-serif" font-size="7.3" fill="#dc2626" font-weight="700" text-anchor="middle">(2차 상속 단순시산)</text>
+
+            <line x1="142" y1="75" x2="170" y2="75" stroke="#dc2626" stroke-width="2" marker-end="url(#arrRed)"/>
+
+            <!-- Step A2 -->
+            <rect x="174" y="48" width="134" height="54" rx="7" fill="#ffffff" stroke="#fca5a5" stroke-width="1.2"/>
+            <text x="241" y="66" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#991b1b" text-anchor="middle">② 6개월 현금 부족</text>
+            <text x="241" y="80" font-family="Pretendard, sans-serif" font-size="7.6" fill="#475569" text-anchor="middle">고금리 대출·담보 한계</text>
+            <text x="241" y="92" font-family="Pretendard, sans-serif" font-size="7.3" fill="#475569" text-anchor="middle">연부연납 담보 부담</text>
+
+            <line x1="308" y1="75" x2="336" y2="75" stroke="#dc2626" stroke-width="2" marker-end="url(#arrRed)"/>
+
+            <!-- Step A3 -->
+            <rect x="340" y="48" width="134" height="54" rx="7" fill="#ffffff" stroke="#fca5a5" stroke-width="1.2"/>
+            <text x="407" y="66" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#991b1b" text-anchor="middle">③ 아파트 20~30% 급매</text>
+            <text x="407" y="80" font-family="Pretendard, sans-serif" font-size="7.6" fill="#dc2626" font-weight="800" text-anchor="middle">시세 20억 → 16억 매각</text>
+            <text x="407" y="92" font-family="Pretendard, sans-serif" font-size="7.3" fill="#475569" text-anchor="middle">중개·취득·양도 비용 발생</text>
+
+            <line x1="474" y1="75" x2="502" y2="75" stroke="#dc2626" stroke-width="2" marker-end="url(#arrRed)"/>
+
+            <!-- Step A4 -->
+            <rect x="506" y="48" width="116" height="54" rx="7" fill="#991b1b"/>
+            <text x="564" y="67" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#fde68a" text-anchor="middle">④ 막대한 자산 손실</text>
+            <text x="564" y="81" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#ffffff" text-anchor="middle">−4억 원 이상</text>
+            <text x="564" y="93" font-family="Pretendard, sans-serif" font-size="7" fill="#fecaca" text-anchor="middle">핵심 부동산까지 상실</text>
+
+            <!-- TRACK B: Prepared with Whole Life (Bottom) -->
+            <rect x="6" y="130" width="628" height="108" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+            <rect x="16" y="140" width="136" height="20" rx="4" fill="#172554"/>
+            <text x="84" y="153.5" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#fde68a" text-anchor="middle">CASE B · 종신보험 준비</text>
+            <text x="164" y="153.5" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="800" fill="#1e3a8a">사전 사망보험금(납부 재원) 매칭 · 실질 납부자 증빙 완료 시</text>
+
+            <!-- Step B1 -->
+            <rect x="18" y="170" width="124" height="56" rx="7" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+            <text x="80" y="188" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#172554" text-anchor="middle">① 상속 개시</text>
+            <text x="80" y="202" font-family="Pretendard, sans-serif" font-size="7.6" fill="#475569" text-anchor="middle">동일 자산 20억 아파트</text>
+            <text x="80" y="214" font-family="Pretendard, sans-serif" font-size="7.3" fill="#1d4ed8" font-weight="700" text-anchor="middle">사망보험금 청구 진행</text>
+
+            <line x1="142" y1="198" x2="170" y2="198" stroke="#172554" stroke-width="2" marker-end="url(#arrNavy)"/>
+
+            <!-- Step B2 -->
+            <rect x="174" y="170" width="134" height="56" rx="7" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+            <text x="241" y="188" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#172554" text-anchor="middle">② 신속 현금 수령</text>
+            <text x="241" y="202" font-family="Pretendard, sans-serif" font-size="7.6" fill="#1d4ed8" font-weight="800" text-anchor="middle">수익자 고유재산 수령</text>
+            <text x="241" y="214" font-family="Pretendard, sans-serif" font-size="7.3" fill="#475569" text-anchor="middle">(통상 서류 접수 후 수일 내)</text>
+
+            <line x1="308" y1="198" x2="336" y2="198" stroke="#172554" stroke-width="2" marker-end="url(#arrNavy)"/>
+
+            <!-- Step B3 -->
+            <rect x="340" y="170" width="134" height="56" rx="7" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+            <text x="407" y="188" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#172554" text-anchor="middle">③ 상속세 기한 내 완납</text>
+            <text x="407" y="202" font-family="Pretendard, sans-serif" font-size="7.6" fill="#15803d" font-weight="800" text-anchor="middle">신고세액공제 3% 확보</text>
+            <text x="407" y="214" font-family="Pretendard, sans-serif" font-size="7.3" fill="#475569" text-anchor="middle">가산세·이자 부담 제로</text>
+
+            <line x1="474" y1="198" x2="502" y2="198" stroke="#172554" stroke-width="2" marker-end="url(#arrNavy)"/>
+
+            <!-- Step B4 -->
+            <rect x="506" y="170" width="116" height="56" rx="7" fill="#172554"/>
+            <text x="564" y="188" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#fde68a" text-anchor="middle">④ 핵심 자산 온전 보존</text>
+            <text x="564" y="203" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#ffffff" text-anchor="middle">부동산 100% 유지</text>
+            <text x="564" y="215" font-family="Pretendard, sans-serif" font-size="7" fill="#bfdbfe" text-anchor="middle">적정 시점 매각 선택권</text>
+          </svg>
+        </div>
+
+        <!-- Installment / In-Kind Tax Payment Comparison -->
+        <div class="sec-title"><span class="sec-num">02</span> 현금 부족 시 법정 납부 유예 제도(연부연납·물납)의 까다로운 현실</div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:16%;">납부 방법</th>
+              <th style="width:27%;">핵심 요건</th>
+              <th style="width:25%;">절차·비용 부담</th>
+              <th style="width:32%;">현실적 한계 및 유의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">연부연납<br /><span style="font-size:6.7pt; color:#64748b;">(분할 납부)</span></td>
+              <td>상속세 <strong>2,000만 원 초과</strong> + 세액 상당의 <strong>납세담보 제공</strong> 필수 (세무서 허가)</td>
+              <td>최대 <strong>10년</strong>(가업상속 최대 20년) 분할 · <strong>연부연납 가산금</strong>(국세환급가산금 이자율 적용) 부과</td>
+              <td>매년 원금+이자를 현금으로 마련해야 하며, 담보 설정 부동산의 매매·임대차 제약 발생.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">물납<br /><span style="font-size:6.7pt; color:#64748b;">(부동산 등 대신 납부)</span></td>
+              <td>① 상속재산 중 부동산·유가증권 비중 <strong>50% 초과</strong> ② 세액 <strong>2,000만 원 초과</strong> ③ 금융재산으로 납부 불가</td>
+              <td>세무서장 허가 필수 · 관리·처분 부적당 부동산 거절 가능 · 평가액 산정 까다로움</td>
+              <td><strong>요건이 매우 엄격해 실무 승인율 극히 낮음.</strong> 상가·토지 지분 쪼개기 처분 손실 발생 우려.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">금융재산·대출</td>
+              <td>고인 예금은 사망 시 <strong>계좌 지급정지</strong> → 상속인 전원 동의 서류 필요</td>
+              <td>부동산 담보대출·신용대출 이용 시 원리금 상환 부담 및 DSR 규제 적용</td>
+              <td>상속재산 협의가 지연되면 예금 인출도 막혀 납부기한(6개월)을 놓칠 위험 존재.</td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="background:#eff6ff !important; color:#172554;">종신보험<br /><span style="font-size:6.7pt; color:#1d4ed8;">(사전 준비)</span></td>
+              <td>사전 가입 및 납입 유지 · <strong>수익자 지정</strong>으로 협의 지연 무관 신속 지급</td>
+              <td>납입원금보다 큰 사망보험금(레버리지 효과)으로 현금 재원 선확보</td>
+              <td><strong>※ 주의:</strong> 피상속인 납부 시 상속재산 합산(과세). 단, 합산되더라도 <strong>즉각적 현금 유동성 역할</strong> 수행.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Financial Asset Deduction & Unique Asset Benefit -->
+        <div class="grid-2">
+          <div class="card-accent" style="padding:9px 11px;">
+            <div class="card-title" style="font-size:8.6pt;">✔ 금융재산 상속공제(최대 2억) 연계 전략</div>
+            <p style="font-size:7.6pt; line-height:1.38;">
+              피상속인이 보험료를 부담해 상속재산(간주상속재산)에 합산되는 사망보험금은 상증세법 제22조·시행령 제19조제1항에 따라 <strong>금융재산 상속공제 대상에 포함</strong>(순금융재산의 20%, 최대 2억 원)됩니다.
+              반면 <strong>자녀 자력납부 비과세 보험금</strong>은 상속재산 자체가 아니므로 공제 대상이 아니며, <strong>① 기존 순금융재산으로 최대 2억 원 공제</strong>를 챙기고 <strong>② 추가 납부 재원은 자녀 실질납부 종신보험으로 분리 마련</strong>하는 투트랙 전략이 유리합니다.
+            </p>
+          </div>
+          <div class="card-ok" style="padding:9px 11px;">
+            <div class="card-title" style="font-size:8.6pt;">✔ 종신보험이 상속 재원으로 탁월한 3가지 이유</div>
+            <ul style="font-size:7.75pt; line-height:1.4;">
+              <li><strong>확정적 지급:</strong> 주가·부동산 경기 하락과 무관하게 약정 사망보험금 지급(회사별 약관 기준).</li>
+              <li><strong>유류분·협의 지연 분리:</strong> 지정수익자의 고유재산으로 지급되어 예금 동결과 달리 신속 확보 가능.</li>
+              <li><strong>레버리지 &amp; 형평성:</strong> 특정 자녀에게 부동산을 물려줄 때, 다른 자녀에게는 현금(보험금)으로 공평한 분배 가능.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bottom Quantitative Example -->
+        <div class="wf-gold-band" style="padding:8px 12px;">
+          <div style="flex:1; font-size:7.9pt; line-height:1.38; color:#78350f;">
+            <strong>[시산 예시] 20억 원 서울 아파트 2차 상속 시나리오</strong><br />
+            급매(20% 할인) 선택 시 매각 손실 <strong>4억 원</strong> + 상속세 4.4억 원 → <strong>실질 잔존 현금 약 11.6억 원(−8.4억 감소)</strong>.<br />
+            반면 종신보험으로 세금 재원을 사전 준비하면 <strong>20억 원 아파트를 온전히 보존</strong>하고 향후 부동산 가치 상승분까지 가족이 누릴 수 있습니다.
+          </div>
+          <div style="background:#ffffff; border:1px solid #f59e0b; border-radius:7px; padding:5px 10px; text-align:center; font-size:7.3pt; color:#92400e; white-space:nowrap;">
+            급매 손실 방어<br /><strong style="font-size:10.5pt; color:#b45309;">약 4억 원+</strong>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 종신보험 &amp; 상속·증여 절세 전략</span>
+        <span class="pnum">4 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 5: FLAGSHIP — ART. 8 BENEFIT TAXATION MATRIX (6 CASES)
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 04 · CORE TAX MATRIX (MOST IMPORTANT)</div>
+          <h1 class="page-title">상증세법 제8조 보험금 과세 구조 6가지 핵심 매트릭스</h1>
+          <p class="page-subtitle">사망보험금 세금의 성패는 계약서상 ‘명의’가 아니라 세무당국이 보는 ‘실질 보험료 납부자’에 달려 있습니다</p>
+        </div>
+        <div class="badge-pill" style="background:#991b1b;">
+          <strong>★ 핵심 세무</strong>
+          <span>상증세법 제8조</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Core Legal Rule Banner -->
+        <div class="wf-navy-banner" style="padding: 10px 14px; border-left: 5px solid #f59e0b;">
+          <div>
+            <div class="nb-lbl">SUBSTANCE-OVER-FORM PRINCIPLE · 실질과세 원칙</div>
+            <div class="nb-main" style="font-size: 12.2pt;">“증권에 적힌 명의가 아닌 <span style="color:#fde68a; text-decoration:underline;">실질 보험료 납부자</span>가 기준입니다.”</div>
+            <div class="nb-sub">국세청은 금융거래 내역(계좌이체·소득금액·증여신고)을 추적하여 실제 보험료를 부담한 사람을 기준으로 상속세·증여세를 결정합니다.</div>
+          </div>
+          <div class="wf-navy-pill" style="background:rgba(245,158,11,0.2); border-color:#fcd34d;">추징 1순위<br />점검 항목</div>
+        </div>
+
+        <!-- 6-Case Complete Matrix Table -->
+        <div class="sec-title"><span class="sec-num">01</span> 계약자 · 피보험자 · 수익자 조합별 6가지 과세 구조 완벽 정리</div>
+        <table class="compare-table compact matrix-tbl" style="font-size: 7.45pt; line-height: 1.32;">
+          <thead>
+            <tr>
+              <th style="width:4%;">No</th>
+              <th style="width:8%;">계약자</th>
+              <th style="width:9%;">피보험자</th>
+              <th style="width:8%;">수익자</th>
+              <th style="width:15%;">실질 보험료 납부자</th>
+              <th style="width:17%;">적용 세목 / 결과</th>
+              <th style="width:39%;">실무 해설 및 주의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="case-no">1</td>
+              <td class="c"><strong>부모</strong></td>
+              <td class="c"><strong>부모</strong></td>
+              <td class="c">자녀</td>
+              <td class="c">부모 납부</td>
+              <td class="c"><span class="tax-chip inherit">상속세 과세</span><br /><span style="font-size:6.6pt; color:#1e3a8a;">(간주상속재산)</span></td>
+              <td>피상속인이 부담한 보험료 비율만큼 상속재산으로 간주. <strong>단, 세금은 나오지만 즉시 현금 납부 재원 역할</strong>은 완벽 수행.</td>
+            </tr>
+            <tr style="background:#f0fdf4 !important;">
+              <td class="case-no" style="background:#dcfce7 !important; color:#166534;">2</td>
+              <td class="c" style="background:#f0fdf4 !important;"><strong>자녀</strong></td>
+              <td class="c" style="background:#f0fdf4 !important;"><strong>부모</strong></td>
+              <td class="c" style="background:#f0fdf4 !important;"><strong>자녀</strong></td>
+              <td class="c" style="background:#f0fdf4 !important;"><strong style="color:#166534;">자녀 본인 소득·자력<br />납부 증빙 완료</strong></td>
+              <td class="c" style="background:#f0fdf4 !important;"><span class="tax-chip free">상속·증여 비과세</span><br /><span style="font-size:6.6pt; color:#166534; font-weight:800;">★ 최적 절세 구조</span></td>
+              <td style="background:#f0fdf4 !important;">계약자=수익자=실질납부자 모두 자녀 일치 시 <strong>사망보험금 전액 상속세·증여세 모두 비과세!</strong> (단, 자금출처·소득 증빙 필수)</td>
+            </tr>
+            <tr style="background:#fef2f2 !important;">
+              <td class="case-no" style="background:#fee2e2 !important; color:#991b1b;">3</td>
+              <td class="c" style="background:#fef2f2 !important;">자녀</td>
+              <td class="c" style="background:#fef2f2 !important;">부모</td>
+              <td class="c" style="background:#fef2f2 !important;">자녀</td>
+              <td class="c" style="background:#fef2f2 !important;"><strong style="color:#dc2626;">실질 부모 납부</strong><br /><span style="font-size:6.5pt; color:#991b1b;">(대납·현금지원)</span></td>
+              <td class="c" style="background:#fef2f2 !important;"><span class="tax-chip danger">⚠ 상속세 추징 위험</span><br /><span style="font-size:6.6pt; color:#991b1b; font-weight:800;">가산세 부과 우려</span></td>
+              <td style="background:#fef2f2 !important;"><strong>가장 흔한 오해·적발 사례!</strong> 증권 명의만 자녀이고 부모 계좌에서 출금·현금 대납 시 세무조사에서 부모 부담분으로 보아 <strong>상속세+가산세 추징</strong>.</td>
+            </tr>
+            <tr>
+              <td class="case-no">4</td>
+              <td class="c"><strong>부모</strong></td>
+              <td class="c"><strong>배우자</strong></td>
+              <td class="c">자녀</td>
+              <td class="c">부모 납부</td>
+              <td class="c"><span class="tax-chip gift">증여세 과세</span><br /><span style="font-size:6.6pt; color:#92400e;">(상증세법 제34조)</span></td>
+              <td>계약자(납부자)≠수익자인 타익보험 구조. 배우자 사망 시 자녀가 받는 보험금은 <strong>부모로부터 자녀가 증여받은 것</strong>으로 보아 증여세 과세.</td>
+            </tr>
+            <tr>
+              <td class="case-no">5</td>
+              <td class="c">부모</td>
+              <td class="c">자녀</td>
+              <td class="c">부모</td>
+              <td class="c">부모 납부</td>
+              <td class="c"><span class="tax-chip free">비과세 (사고 시)</span><br /><span style="font-size:6.6pt; color:#475569;">(계약자=수익자 일치)</span></td>
+              <td>계약자=수익자=납부자 일치. <strong>단, 추후 자녀 생존·만기 시 수익자/계약자를 자녀로 변경하면</strong> 해지환급금 상당액 증여세 과세 주의.</td>
+            </tr>
+            <tr>
+              <td class="case-no">6</td>
+              <td class="c"><strong>법인</strong></td>
+              <td class="c"><strong>CEO</strong></td>
+              <td class="c">법인</td>
+              <td class="c">법인 자금 납부</td>
+              <td class="c"><span class="tax-chip corp">법인세 검토</span><br /><span style="font-size:6.6pt; color:#334155;">(법인 익금산입 등)</span></td>
+              <td>CEO 유고 시 보험금은 <strong>법인 익금</strong>으로 산입. 임원 퇴직금·유족보상금 재원 매칭 시 손금산입 요건(정관 규정·한도)과 최신 과세동향 검토 필수.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Visual Comparison SVG: Case 2 vs Case 3 -->
+        <div class="chart-box" style="padding: 8px 12px;">
+          <div class="chart-title">
+            <span>한눈에 보는 ‘계약자=자녀’ 설계의 명암 (Case 2 합법 비과세 vs Case 3 추징 리스크)</span>
+            <span style="font-size:7pt; color:#64748b;">사망보험금 5억 원 예시</span>
+          </div>
+          <svg viewBox="0 0 640 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="실질납부자 증빙 여부에 따른 세금 차이 도해">
+            <!-- Left: Case 2 GOOD -->
+            <rect x="4" y="6" width="308" height="88" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+            <text x="158" y="24" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#166534" text-anchor="middle">✔ CASE 2: 자녀 본인 소득·자력 납부 증빙 시</text>
+            <rect x="18" y="34" width="84" height="36" rx="6" fill="#ffffff" stroke="#86efac"/>
+            <text x="60" y="50" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#166534" text-anchor="middle">자녀 급여·사업</text>
+            <text x="60" y="62" font-family="Pretendard, sans-serif" font-size="7.2" fill="#475569" text-anchor="middle">또는 증여신고 자금</text>
+            <text x="114" y="56" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#16a34a" text-anchor="middle">→</text>
+            <rect x="126" y="34" width="76" height="36" rx="6" fill="#ffffff" stroke="#86efac"/>
+            <text x="164" y="50" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#166534" text-anchor="middle">자녀 계좌</text>
+            <text x="164" y="62" font-family="Pretendard, sans-serif" font-size="7.2" fill="#475569" text-anchor="middle">직접 자동이체</text>
+            <text x="214" y="56" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#16a34a" text-anchor="middle">→</text>
+            <rect x="226" y="34" width="72" height="36" rx="6" fill="#166534"/>
+            <text x="262" y="50" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#ffffff" text-anchor="middle">5억 수령</text>
+            <text x="262" y="62" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="700" fill="#bbf7d0" text-anchor="middle">세금 0원</text>
+            <text x="158" y="85" font-family="Pretendard, sans-serif" font-size="7.2" fill="#15803d" text-anchor="middle">※ 단, 계약 체결 당시 자녀의 충분한 납부 능력 입증 필수</text>
+
+            <!-- Right: Case 3 BAD -->
+            <rect x="328" y="6" width="308" height="88" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+            <text x="482" y="24" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#991b1b" text-anchor="middle">✖ CASE 3: 명의만 자녀 · 실질 부모 대납 시</text>
+            <rect x="342" y="34" width="84" height="36" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+            <text x="384" y="50" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#991b1b" text-anchor="middle">부모 계좌 이체</text>
+            <text x="384" y="62" font-family="Pretendard, sans-serif" font-size="7.2" fill="#475569" text-anchor="middle">또는 무신고 현금송금</text>
+            <text x="438" y="56" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#dc2626" text-anchor="middle">→</text>
+            <rect x="450" y="34" width="76" height="36" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+            <text x="488" y="50" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#991b1b" text-anchor="middle">세무조사</text>
+            <text x="488" y="62" font-family="Pretendard, sans-serif" font-size="7.2" fill="#475569" text-anchor="middle">자금출처 부인</text>
+            <text x="538" y="56" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#dc2626" text-anchor="middle">→</text>
+            <rect x="550" y="34" width="72" height="36" rx="6" fill="#991b1b"/>
+            <text x="586" y="50" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#fde68a" text-anchor="middle">상속세 추징</text>
+            <text x="586" y="62" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="700" fill="#fecaca" text-anchor="middle">+가산세 부과</text>
+            <text x="482" y="85" font-family="Pretendard, sans-serif" font-size="7.2" fill="#991b1b" text-anchor="middle">※ 미성년·소득 없는 자녀의 고액 보험료 납부는 중점 검증 대상</text>
+          </svg>
+        </div>
+
+        <!-- 4-Step Proof Checklist -->
+        <div class="sec-title"><span class="sec-num">02</span> 자녀 계약자(실질납부) 자금출처 입증 4단계 체크리스트</div>
+        <div class="flow-row">
+          <div class="flow-step" style="text-align:left; border-top-color:#172554; padding:8px 9px;">
+            <div style="display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+              <span class="step-badge">1</span>
+              <strong style="margin:0; font-size:8pt;">소득·재산 증빙 확보</strong>
+            </div>
+            <span style="font-size:7.2pt; line-height:1.34;">근로소득원천징수영수증, 소득금액증명원, 임대소득 신고서 등 <strong>과세된 본인 소득</strong>으로 월 보험료 감당 가능 여부 확인.</span>
+          </div>
+          <div class="flow-step" style="text-align:left; border-top-color:#172554; padding:8px 9px;">
+            <div style="display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+              <span class="step-badge">2</span>
+              <strong style="margin:0; font-size:8pt;">사전증여 시 신고 필수</strong>
+            </div>
+            <span style="font-size:7.2pt; line-height:1.34;">자녀 소득이 부족하다면 합법적 <strong>증여재산공제 한도 내</strong> 현금 증여 후 <strong>3개월 이내 홈택스 증여세 신고</strong>(신고증 보관).</span>
+          </div>
+          <div class="flow-step" style="text-align:left; border-top-color:#b45309; padding:8px 9px;">
+            <div style="display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+              <span class="step-badge" style="background:#b45309;">3</span>
+              <strong style="margin:0; font-size:8pt;">전용 계좌·자동이체</strong>
+            </div>
+            <span style="font-size:7.2pt; line-height:1.34;">자녀 본인 명의 통장에서 <strong>매월 직접 자동이체</strong>. 부모의 생활비·현금 송금과 자금이 섞이지 않도록 전용 계좌 분리 관리.</span>
+          </div>
+          <div class="flow-step" style="text-align:left; border-top-color:#166534; padding:8px 9px;">
+            <div style="display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+              <span class="step-badge" style="background:#166534;">4</span>
+              <strong style="margin:0; font-size:8pt;">납입 증빙 영구 보관</strong>
+            </div>
+            <span style="font-size:7.2pt; line-height:1.34;">통장 거래내역(입출금 사유 명확), 증여세 신고서·접수증, <strong>보험료 납입증명서</strong>를 폴더화하여 상속 시까지 장기 보관.</span>
+          </div>
+        </div>
+
+        <!-- Critical Caveat Card -->
+        <div class="card-danger" style="padding:8px 11px;">
+          <div class="card-title" style="font-size:8.2pt;">⚠ 반드시 유의하세요! ‘정기금 평가’ 및 ‘소득 혼합’ 이슈</div>
+          <p style="font-size:7.5pt; line-height:1.38;">
+            • 부모가 자녀에게 <strong>‘보험료 납부 목적’으로 매월 약정 송금</strong>하면 국세청이 최초 시점의 <strong>정기금 증여</strong>로 보거나, 사망 시 부모가 실질 부담한 것으로 판단할 수 있습니다.
+            <strong>일시 증여(공제 한도 내 신고) 후 자녀가 독립적으로 운용·납입</strong>하는 것이 실무상 안전하며, 고액 계약은 반드시 <strong>세무사 사전 검토</strong>를 거쳐야 합니다.
+            (계약자와 수익자가 다르거나 중도 계약자 변경 시에도 증여세가 발생할 수 있습니다.)
+          </p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 종신보험 &amp; 상속·증여 절세 전략</span>
+        <span class="pnum">5 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 6: 10-YEAR PRE-GIFTING & MARRIAGE/CHILDBIRTH DEDUCTION
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 05 · PRE-INHERITANCE GIFTING STRATEGY</div>
+          <h1 class="page-title">10년 주기 사전증여 플랜 &amp; 혼인·출산 증여재산공제</h1>
+          <p class="page-subtitle">상증세법 제53조의2 신설로 자녀 단독 최대 1.5억 원, 신혼부부 양가 합산 최대 3억 원까지 세금 없이 이전할 수 있습니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>사전증여</strong>
+          <span>상증세법 제53조의2</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Gift Tax Deduction Table -->
+        <div class="sec-title"><span class="sec-num">01</span> 증여재산공제 한도 요약 (10년 합산 기준) <span class="sec-right">상증세법 제53조 · 제53조의2</span></div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:20%;">증여자 → 수증자 관계</th>
+              <th style="width:16%;">10년 기본 공제</th>
+              <th style="width:20%;">추가 공제 (혼인·출산)</th>
+              <th style="width:44%;">실무 적용 포인트 및 주의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">배우자 간 증여</td>
+              <td class="c emp">6억 원</td>
+              <td class="c">-</td>
+              <td>상속세 1·2차 분산에 유리. 단, <strong>증여 후 10년 내 사망 시</strong> 상속재산 합산(재산 가치 상승분은 절세 효과).</td>
+            </tr>
+            <tr>
+              <td class="row-hd">직계존속 → 성년자녀</td>
+              <td class="c emp">5,000만 원</td>
+              <td class="c" style="color:#b45309; font-weight:900;">+1억 원 (통합)</td>
+              <td>부모·조부모 등 <strong>직계존속 전체 합산 10년 5천만 원</strong> (각자 아님!). 혼인·출산 요건 충족 시 <strong>최대 1.5억 원</strong>.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">직계존속 → 미성년자녀</td>
+              <td class="c emp">2,000만 원</td>
+              <td class="c">-</td>
+              <td>만 19세 미만 기준. 출생 직후(0세) 2천만 원 → 10세 2천만 원 → 20세 5천만 원 → 30세 5천만 원 (<strong>총 1.4억</strong>).</td>
+            </tr>
+            <tr>
+              <td class="row-hd">기타친족 (사위·며느리 등)</td>
+              <td class="c emp">1,000만 원</td>
+              <td class="c">-</td>
+              <td>6촌 이내 혈족·4촌 이내 인척. 상속인 외의 자이므로 <strong>증여 후 5년만 경과</strong>하면 상속재산 합산에서 제외!</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- SVG Timeline: Marriage & Childbirth Extra Deduction -->
+        <div class="sec-title"><span class="sec-num">02</span> 혼인·출산 증여재산공제(상증세법 제53조의2) 타임라인 &amp; 양가 합산 효과</div>
+        <div class="chart-box" style="padding: 10px 12px;">
+          <div class="chart-title">
+            <span>혼인신고일 전후 각 2년(총 4년) 또는 자녀 출생일로부터 2년 이내 · 통합 한도 1억 원!</span>
+            <span class="pill-tag amber" style="font-size:6.6pt;">중복 적용 불가 (합산 1억)</span>
+          </div>
+          <svg viewBox="0 0 640 186" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="혼인신고 전후 2년 총 4년과 출생일 후 2년 1억 추가 공제 타임라인">
+            <!-- Marriage Timeline Track -->
+            <text x="12" y="20" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#172554">① 혼인 증여재산공제 적용 기간 (총 4년)</text>
+            <rect x="30" y="34" width="260" height="22" rx="11" fill="#dbeafe" stroke="#3b82f6" stroke-width="1"/>
+            <line x1="160" y1="26" x2="160" y2="66" stroke="#172554" stroke-width="2.2"/>
+            <circle cx="160" cy="45" r="5.5" fill="#172554"/>
+            <text x="95" y="48.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#1e3a8a" text-anchor="middle">← 혼인 전 2년</text>
+            <text x="225" y="48.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#1e3a8a" text-anchor="middle">혼인 후 2년 →</text>
+            <rect x="124" y="64" width="72" height="16" rx="4" fill="#172554"/>
+            <text x="160" y="75" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="800" fill="#fde68a" text-anchor="middle">혼인신고일 기준</text>
+
+            <!-- Childbirth Timeline Track -->
+            <text x="342" y="20" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#92400e">② 출산 증여재산공제 적용 기간 (2년)</text>
+            <rect x="360" y="34" width="248" height="22" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+            <line x1="392" y1="26" x2="392" y2="66" stroke="#b45309" stroke-width="2.2"/>
+            <circle cx="392" cy="45" r="5.5" fill="#b45309"/>
+            <text x="500" y="48.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#92400e" text-anchor="middle">출생일(입양신고일)로부터 2년 이내 →</text>
+            <rect x="356" y="64" width="72" height="16" rx="4" fill="#b45309"/>
+            <text x="392" y="75" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="800" fill="#fffbeb" text-anchor="middle">출생일 기준</text>
+            <text x="515" y="75" font-family="Pretendard, sans-serif" font-size="7.1" font-weight="700" fill="#78350f" text-anchor="middle">※ ①+② 통합 1억 원 한도</text>
+
+            <!-- Divider -->
+            <line x1="12" y1="92" x2="628" y2="92" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+
+            <!-- Bottom Max Tax-Free Summary Boxes -->
+            <!-- Box 1: Single Child -->
+            <rect x="14" y="103" width="290" height="74" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="159" y="120" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#1e293b" text-anchor="middle">성년 자녀 단독 최대 무세금 증여 한도</text>
+            <rect x="32" y="129" width="96" height="32" rx="6" fill="#172554"/>
+            <text x="80" y="143" font-family="Pretendard, sans-serif" font-size="7.2" fill="#bfdbfe" text-anchor="middle">일반 기본공제</text>
+            <text x="80" y="155" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle">5,000만 원</text>
+            <text x="139" y="149" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#b45309" text-anchor="middle">+</text>
+            <rect x="150" y="129" width="76" height="32" rx="6" fill="#b45309"/>
+            <text x="188" y="143" font-family="Pretendard, sans-serif" font-size="7.2" fill="#fef3c7" text-anchor="middle">혼인·출산 추가</text>
+            <text x="188" y="155" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle">1억 원</text>
+            <text x="236" y="149" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">=</text>
+            <text x="272" y="151" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#172554" text-anchor="middle">1.5억</text>
+
+            <!-- Box 2: Newlywed Couple -->
+            <rect x="322" y="103" width="304" height="74" rx="9" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+            <text x="474" y="120" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#78350f" text-anchor="middle">★ 신혼부부 양가 합산 최대 무세금 증여 한도</text>
+            <rect x="338" y="129" width="88" height="32" rx="6" fill="#1e3a8a"/>
+            <text x="382" y="143" font-family="Pretendard, sans-serif" font-size="7.2" fill="#bfdbfe" text-anchor="middle">신랑 측 부모→신랑</text>
+            <text x="382" y="155" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle">1.5억 원</text>
+            <text x="436" y="149" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#b45309" text-anchor="middle">+</text>
+            <rect x="446" y="129" width="88" height="32" rx="6" fill="#92400e"/>
+            <text x="490" y="143" font-family="Pretendard, sans-serif" font-size="7.2" fill="#fef3c7" text-anchor="middle">신부 측 부모→신부</text>
+            <text x="490" y="155" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle">1.5억 원</text>
+            <text x="544" y="149" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#78350f" text-anchor="middle">=</text>
+            <text x="585" y="151" font-family="Pretendard, sans-serif" font-size="14.5" font-weight="900" fill="#b45309" text-anchor="middle">3억 원</text>
+          </svg>
+          <div class="chart-source">※ 사위·며느리에게 각각 1,000만 원씩 추가 증여 시 양가 합산 최대 3.2억 원까지 가능(단, 최근 10년 내 기존 증여분 차감 확인 필수).</div>
+        </div>
+
+        <!-- 10-Year Cycle Visual -->
+        <div class="sec-title"><span class="sec-num">03</span> 10년 주기 사전증여 + 자녀 종신보험 연계 실무 로드맵</div>
+        <div class="card-soft" style="padding: 9px 11px;">
+          <svg viewBox="0 0 640 82" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="0세부터 30세까지 10년 주기 사전증여 누적 플로우">
+            <!-- Base line -->
+            <line x1="36" y1="36" x2="604" y2="36" stroke="#cbd5e1" stroke-width="3"/>
+            <!-- Node 1: 0세 -->
+            <circle cx="64" cy="36" r="10" fill="#64748b"/>
+            <text x="64" y="39.5" font-family="Pretendard, sans-serif" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">0세</text>
+            <text x="64" y="18" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#334155" text-anchor="middle">출생 시</text>
+            <text x="64" y="59" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">2,000만 원</text>
+            <text x="64" y="71" font-family="Pretendard, sans-serif" font-size="6.9" fill="#64748b" text-anchor="middle">미성년 공제</text>
+
+            <!-- Node 2: 10세 -->
+            <circle cx="192" cy="36" r="10" fill="#475569"/>
+            <text x="192" y="39.5" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">10세</text>
+            <text x="192" y="18" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#334155" text-anchor="middle">+10년 경과</text>
+            <text x="192" y="59" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">2,000만 원</text>
+            <text x="192" y="71" font-family="Pretendard, sans-serif" font-size="6.9" fill="#64748b" text-anchor="middle">누적 4,000만</text>
+
+            <!-- Node 3: 20세 -->
+            <circle cx="320" cy="36" r="10" fill="#1e3a8a"/>
+            <text x="320" y="39.5" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">20세</text>
+            <text x="320" y="18" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#1e3a8a" text-anchor="middle">성년 진입</text>
+            <text x="320" y="59" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#1e3a8a" text-anchor="middle">5,000만 원</text>
+            <text x="320" y="71" font-family="Pretendard, sans-serif" font-size="6.9" fill="#64748b" text-anchor="middle">누적 9,000만</text>
+
+            <!-- Node 4: 30세 + 혼인·출산 -->
+            <circle cx="468" cy="36" r="12" fill="#b45309"/>
+            <text x="468" y="39.5" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">30세</text>
+            <text x="468" y="18" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#92400e" text-anchor="middle">혼인·출산 결합</text>
+            <text x="468" y="59" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#92400e" text-anchor="middle">1.5억 원</text>
+            <text x="468" y="71" font-family="Pretendard, sans-serif" font-size="6.9" fill="#78350f" text-anchor="middle">기본5천+추가1억</text>
+
+            <!-- Result Box -->
+            <rect x="528" y="14" width="104" height="50" rx="8" fill="#172554"/>
+            <text x="580" y="31" font-family="Pretendard, sans-serif" font-size="7.2" fill="#bfdbfe" text-anchor="middle">무세금 누적 이전</text>
+            <text x="580" y="48" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#fde68a" text-anchor="middle">2.4억 원</text>
+            <text x="580" y="59" font-family="Pretendard, sans-serif" font-size="6.4" fill="#cbd5e1" text-anchor="middle">(1인 자녀 기준)</text>
+          </svg>
+        </div>
+
+        <!-- Linking Gift to Whole Life Insurance -->
+        <div class="sec-title"><span class="sec-num">04</span> 사전증여 자금의 종신보험 보험료 납부 연계 실무 가이드 (3단계)</div>
+        <div class="grid-3">
+          <div class="card-accent" style="padding:8.5px 10px;">
+            <div class="card-title" style="font-size:8.4pt;">STEP 1 · 사전증여 및 신고</div>
+            <p style="font-size:7.6pt; line-height:1.38;">
+              증여재산공제 한도 내에서 <strong>일시 현금 이체</strong> 후, 증여일이 속하는 달의 말일부터 <strong>3개월 이내</strong> 국세청 홈택스 증여세 신고를 마쳐 공식 증빙(접수증)을 확보합니다.
+            </p>
+          </div>
+          <div class="card-accent2" style="padding:8.5px 10px;">
+            <div class="card-title" style="font-size:8.4pt;">STEP 2 · 자녀 본인 계좌 예치</div>
+            <p style="font-size:7.6pt; line-height:1.38;">
+              증여받은 자금은 <strong>자녀 단독 명의 계좌</strong>(예금·단기채 등)에 분리 예치합니다. 부모의 인감·도장·통장 관리 흔적을 남기지 않아야 실질적 지배권이 인정됩니다.
+            </p>
+          </div>
+          <div class="card-ok" style="padding:8.5px 10px;">
+            <div class="card-title" style="font-size:8.4pt;">STEP 3 · 자동이체·유동성 완성</div>
+            <p style="font-size:7.6pt; line-height:1.38;">
+              해당 자녀 계좌에서 부모를 피보험자(계약자·수익자=자녀)로 한 종신보험 보험료를 <strong>자동이체</strong>합니다. 향후 사망보험금 수령 시 <strong>납부 재원과 절세를 동시 검토</strong>할 수 있습니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="planner-tip">
+          <strong class="tip-hd">ADVISORY TIP · 10년 내 상속개시(합산)가 걱정될 때의 대안</strong>
+          증여 후 10년 이내에 피상속인이 사망하면 사전증여 원금은 상속재산에 합산됩니다.
+          그러나 <strong>① 증여 시점 이후 불어난 투자수익·자산가치 상승분은 합산되지 않으며</strong>, <strong>② 며느리·사위·손주(상속인 외의 자)에게 증여한 재산은 5년만 경과하면</strong> 합산에서 제외됩니다.
+          또한 사전증여 자금으로 가입한 종신보험의 사망보험금은 자력 납부 요건 충족 시 상속재산이 아닌 자녀 고유재산으로 귀속될 수 있으므로 세무사와 함께 설계하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 종신보험 &amp; 상속·증여 절세 전략</span>
+        <span class="pnum">6 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 7: 2025-2026 WHOLE LIFE INSURANCE TRENDS
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 06 · 2025~2026 PRODUCT TRENDS</div>
+          <h1 class="page-title">2025~2026 종신보험 트렌드 4종 완벽 비교</h1>
+          <p class="page-subtitle">단기납 환급률 규제 조정부터 체증형·건강종신·법인 CEO 활용 시 국세청 과세동향까지</p>
+        </div>
+        <div class="badge-pill">
+          <strong>상품 트렌드</strong>
+          <span>2025~2026 동향</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- SVG Dual Chart: Short-pay Refund Curve + Increasing Death Benefit -->
+        <div class="sec-title"><span class="sec-num">01</span> 구조 비교 모식도: 단기납 환급률 변화 vs 체증형 사망보험금</div>
+        <div class="grid-2">
+          <!-- Chart A: Short-Pay Refund Rate Concept -->
+          <div class="chart-box" style="padding:8px 10px;">
+            <div class="chart-title" style="font-size:8.1pt;">
+              <span>단기납 종신(5·7년납) 10년 시점 환급률 개념도</span>
+              <span style="font-size:6.6pt; color:#64748b;">예시·회사별 상이</span>
+            </div>
+            <svg viewBox="0 0 300 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="단기납 종신보험 중도해지 원금손실 및 10년 유지 시 120% 내외 환급률 개념도">
+              <!-- Plot: x 36..282, y 20..124 (0%=124, 100%=56, 140%=29) -->
+              <line x1="36" y1="124" x2="282" y2="124" stroke="#94a3b8" stroke-width="1"/>
+              <line x1="36" y1="56" x2="282" y2="56" stroke="#dc2626" stroke-width="1" stroke-dasharray="3 3"/>
+              <text x="32" y="127" font-family="Pretendard, sans-serif" font-size="7.5" fill="#64748b" text-anchor="end">0%</text>
+              <text x="32" y="92" font-family="Pretendard, sans-serif" font-size="7.5" fill="#64748b" text-anchor="end">50%</text>
+              <text x="32" y="59" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="800" fill="#dc2626" text-anchor="end">100%</text>
+              <text x="32" y="38" font-family="Pretendard, sans-serif" font-size="7.5" fill="#64748b" text-anchor="end">130%</text>
+
+              <!-- Danger Zone Shade (under 100% before 10yr) -->
+              <rect x="36" y="56" width="160" height="68" fill="#fef2f2" opacity="0.65"/>
+              <text x="116" y="114" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="800" fill="#991b1b" text-anchor="middle">중도해지 시 큰 원금손실 구간</text>
+
+              <!-- Curve: 2yr 35%, 5yr 65%, 7yr 78%, 9yr 95%, 10yr 120%, 15yr 126% -->
+              <polyline points="56,100 112,80 156,71 196,60 218,43 272,38" fill="none" stroke="#172554" stroke-width="2.5"/>
+              <circle cx="156" cy="71" r="3.2" fill="#fff" stroke="#172554" stroke-width="1.8"/>
+              <circle cx="218" cy="43" r="4.8" fill="#b45309" stroke="#fff" stroke-width="1.4"/>
+              <circle cx="272" cy="38" r="3.5" fill="#172554"/>
+
+              <!-- Labels -->
+              <text x="156" y="64" font-family="Pretendard, sans-serif" font-size="7" font-weight="700" fill="#334155" text-anchor="middle">납입완료(7년)</text>
+              <rect x="172" y="14" width="90" height="20" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>
+              <text x="217" y="27" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="900" fill="#92400e" text-anchor="middle">10년 약 120% 내외</text>
+              <line x1="218" y1="34" x2="218" y2="39" stroke="#d97706" stroke-width="1.2"/>
+
+              <!-- X labels -->
+              <text x="56" y="136" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">2년</text>
+              <text x="112" y="136" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">5년</text>
+              <text x="156" y="136" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">7년</text>
+              <text x="218" y="136" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="900" fill="#0b1636" text-anchor="middle">10년</text>
+              <text x="272" y="136" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">15년</text>
+              <text x="158" y="150" font-family="Pretendard, sans-serif" font-size="6.7" fill="#64748b" text-anchor="middle">※ 과거 130%+ 과당경쟁 대비 감독당국 지도로 안정화 추세</text>
+            </svg>
+          </div>
+
+          <!-- Chart B: Level vs Increasing Death Benefit -->
+          <div class="chart-box" style="padding:8px 10px;">
+            <div class="chart-title" style="font-size:8.1pt;">
+              <span>정액형 vs 체증형 종신 사망보험금 추이</span>
+              <span style="font-size:6.6pt; color:#64748b;">가입금액 1억 원 예시</span>
+            </div>
+            <svg viewBox="0 0 300 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="정액형 대비 물가와 자산상승에 대응하는 체증형 사망보험금 증가 곡선">
+              <!-- Plot: x 38..282, y 22..124 -->
+              <line x1="38" y1="124" x2="282" y2="124" stroke="#94a3b8" stroke-width="1"/>
+              <line x1="38" y1="88" x2="282" y2="88" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+              <line x1="38" y1="54" x2="282" y2="54" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+              <line x1="38" y1="24" x2="282" y2="24" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+
+              <text x="33" y="91" font-family="Pretendard, sans-serif" font-size="7.5" fill="#64748b" text-anchor="end">1억</text>
+              <text x="33" y="57" font-family="Pretendard, sans-serif" font-size="7.5" fill="#64748b" text-anchor="end">1.5억</text>
+              <text x="33" y="27" font-family="Pretendard, sans-serif" font-size="7.5" fill="#64748b" text-anchor="end">2억</text>
+
+              <!-- Level Whole Life (1억 flat) -->
+              <line x1="48" y1="88" x2="274" y2="88" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="5 3"/>
+              <text x="272" y="102" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="700" fill="#64748b" text-anchor="end">정액형 (실질가치 하락 우려)</text>
+
+              <!-- Increasing Whole Life (1억 -> 2억 over 20 yrs, step/slope) -->
+              <polygon points="48,88 94,88 220,28 274,28 274,88" fill="#dbeafe" opacity="0.5"/>
+              <polyline points="48,88 94,88 220,28 274,28" fill="none" stroke="#172554" stroke-width="2.8"/>
+              <circle cx="94" cy="88" r="3.5" fill="#172554"/>
+              <circle cx="220" cy="28" r="4.2" fill="#b45309" stroke="#fff" stroke-width="1.2"/>
+              <text x="195" y="20" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="900" fill="#172554" text-anchor="middle">체증형 (최대 150~200% 증가)</text>
+              <text x="180" y="72" font-family="Pretendard, sans-serif" font-size="7.1" font-weight="800" fill="#1e3a8a" text-anchor="middle">인플레이션·상속세</text>
+              <text x="180" y="81" font-family="Pretendard, sans-serif" font-size="7.1" font-weight="800" fill="#1e3a8a" text-anchor="middle">상승 방어 구간</text>
+
+              <text x="48" y="136" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">가입</text>
+              <text x="94" y="136" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">5~10년</text>
+              <text x="160" y="136" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">체증기간</text>
+              <text x="220" y="136" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="800" fill="#0b1636" text-anchor="middle">체증완료</text>
+              <text x="274" y="136" font-family="Pretendard, sans-serif" font-size="7.4" fill="#475569" text-anchor="middle">종신</text>
+              <text x="158" y="150" font-family="Pretendard, sans-serif" font-size="6.7" fill="#64748b" text-anchor="middle">※ 체증 개시 시점·비율(연 5% 등)·한도는 상품별 약관 상이</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4 Types Detailed Comparison Matrix -->
+        <div class="sec-title"><span class="sec-num">02</span> 주요 종신·정기보험 4가지 유형 비교 매트릭스</div>
+        <table class="compare-table compact" style="font-size:7.45pt; line-height:1.33;">
+          <thead>
+            <tr>
+              <th style="width:16%;">상품 유형</th>
+              <th style="width:22%;">핵심 구조 및 2025~26 트렌드</th>
+              <th style="width:22%;">주요 장점 · 적합 고객</th>
+              <th style="width:22%;">유의사항 · 리스크</th>
+              <th style="width:18%;">세제·활용 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">① 단기납 종신<br /><span style="font-size:6.6pt; color:#b45309;">(5년납 · 7년납)</span></td>
+              <td>짧은 납입 기간 후 장기유지보너스 가산. <strong>금융당국 규제 지도로 10년 시점 환급률이 120% 내외</strong>로 안정화되는 추세.</td>
+              <td>납입 종료가 빨라 은퇴 전 재원 구축 유리. <strong>10년 이상 유지 시</strong> 해지환급금 활용도 및 상속재원 확보 용이.</td>
+              <td class="neg">납입 중·10년 전 해지 시 원금 대비 큰 손실(해약환급금 일부지급형). 저축·예금과 절대 오인 금지.</td>
+              <td>이자소득세 비과세 요건(10년 이상 유지·납입한도 등) 및 계약자 구조 확인 필수.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">② 체증형 종신<br /><span style="font-size:6.6pt; color:#1e3a8a;">(보장 점증)</span></td>
+              <td>가입 후 일정 기간(예: 5~10년) 경과 시 매년 사망보험금이 <strong>일정 비율 점증(최대 150~200% 등)</strong>.</td>
+              <td><strong>부동산 가격·물가 상승에 따른 상속세 증가</strong>에 효과적 대응. 장기 보유 상속 플랜에 최적.</td>
+              <td>초기 사망 시 정액형과 동일하거나 보험료가 상대적으로 높음. 체증 한도·기간 약관 비교 필요.</td>
+              <td>10~20년 뒤 커질 상속세 납부 재원을 미리 잠금(Lock-in)하는 효과.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">③ 건강종신<br /><span style="font-size:6.6pt; color:#15803d;">(CI·선지급 결합)</span></td>
+              <td>암·뇌혈관·허혈성심장질환 등 <strong>중대질병 진단 시 사망보험금 선지급</strong> 또는 차회 이후 보험료 <strong>납입면제</strong>.</td>
+              <td>노후 치료비(생존 리스크)와 사망 후 상속재원을 <strong>하나의 증권으로 통합 관리</strong>하려는 40~60대에 인기.</td>
+              <td>선지급 수령 시 <strong>향후 사망보험금이 차감</strong>됨. 기존 건강보험과의 중복 여부·면책기간 확인 필수.</td>
+              <td>진단 시 납입면제 기능으로 유동성 위기 속에서도 상속재원 유지력 강화.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">④ 경영인정기<br /><span style="font-size:6.6pt; color:#334155;">(법인 CEO 플랜)</span></td>
+              <td>법인이 계약자·수익자, CEO가 피보험자인 고액 정기보험. <strong>과도한 절세 마케팅에 대해 감독·과세당국 점검 강화</strong>.</td>
+              <td>CEO 유고 시 <strong>법인 경영 리스크(채무 상환·가업승계·유족보상금)</strong> 방어 및 법인 현금흐름 안정화.</td>
+              <td>법인 비용(손금) 인정 범위는 정관·실질 목적에 따라 엄격 판단. <strong>‘단순 절세·환급형’ 가입 시 추징 위험.</strong></td>
+              <td>국세청 최신 과세동향·예규 및 세무사 사전 검토 후 고유목적에 부합하게 운용.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Regulatory & Consumer Protection Warning -->
+        <div class="grid-2">
+          <div class="card-danger" style="padding:8.5px 11px;">
+            <div class="card-title" style="font-size:8.4pt;">⚠ 단기납 종신 ‘중도해지 원금손실’ 강력 주의</div>
+            <p style="font-size:7.65pt; line-height:1.39;">
+              해약환급금 일부지급형(무·저해지) 단기납 종신은 납입기간 중 해지할 경우 표준형보다 <strong>해지환급금이 현저히 적거나 원금 손실이 크게 발생</strong>할 수 있습니다.
+              또한 10년 시점 환급률(120% 내외)은 <strong>회사·성별·연령·상품별 상이</strong>하며, 보장을 우선하는 <strong>보장성 보험</strong>이므로 은행 적금·예금 대체재로 가입해서는 안 됩니다.
+            </p>
+          </div>
+          <div class="card-warn" style="padding:8.5px 11px;">
+            <div class="card-title" style="font-size:8.4pt;">⚠ 2025~2026 금융·과세당국 주요 점검 동향</div>
+            <ul style="font-size:7.65pt; line-height:1.39;">
+              <li><strong>단기납 종신:</strong> ‘높은 환급률만 강조한 불완전판매’ 규제 지속 및 해지율 가정 합리화(환급률 하향·안정화) 진행.</li>
+              <li><strong>경영인정기보험:</strong> 법인 비용 처리 및 리베이트·부당승환 집중 점검, 개인 계약 전환 시 과세(소득·증여) 요건 강화.</li>
+              <li><strong>금리·배당 위험:</strong> 금리연동형·달러종신의 경우 공시이율·환율 변동에 따라 실제 수령액 변동 가능.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bottom Quick Decision Guide -->
+        <div class="hero-banner" style="padding:8.5px 12px;">
+          <div style="flex:1;">
+            <div class="big" style="font-size:10.5pt;">내 상황에 맞는 종신보험 유형 1초 선택 기준</div>
+            <div class="sub" style="font-size:7.65pt; margin-top:3px;">
+              • <strong>10년 이상 장기 유지 가능 + 빠른 납입 종료</strong> → 단기납 종신 &nbsp;&nbsp;|&nbsp;&nbsp;
+              • <strong>부동산 가치 상승 대비 보장 확대</strong> → 체증형 종신<br />
+              • <strong>치료비·납입면제 동시 대비</strong> → 건강종신 &nbsp;&nbsp;|&nbsp;&nbsp;
+              • <strong>법인 CEO 유고·가업승계 리스크</strong> → 경영인정기 (세무사 필수 검토)
+            </div>
+          </div>
+          <span class="pill-tag solid" style="font-size:7pt;">보장성 보험 원칙</span>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 종신보험 &amp; 상속·증여 절세 전략</span>
+        <span class="pnum">7 / 8 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 8: ASSET-TIER PROPOSALS, ROADMAP & COMPLIANCE CHECKLIST
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 07 · ACTION PLAN &amp; COMPLIANCE</div>
+          <h1 class="page-title">자산 구간별 상속·종신 플랜 제안 &amp; 완전판매 체크리스트</h1>
+          <p class="page-subtitle">가계 자산 규모에 맞는 현실적 전략 선택과 세무사 협업을 통한 안전한 실행 로드맵</p>
+        </div>
+        <div class="badge-pill">
+          <strong>실행 로드맵</strong>
+          <span>최종 점검 · 8P</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- 3-Tier Asset Strategy Cards -->
+        <div class="sec-title"><span class="sec-num">01</span> 순자산 구간별 상속·종신보험 맞춤 전략 (예시 모델) <span class="sec-right">신고세액공제 3% 반영 전 기준</span></div>
+        <div class="grid-3">
+          <!-- Tier 1: 10~20억 -->
+          <div class="tier-card">
+            <div class="tier-head">
+              <span class="tier-range">10억 ~ 20억 원</span>
+              <span class="tier-badge">중산층 1주택형</span>
+            </div>
+            <div class="tier-kpi">
+              예상 상속세(단순시산)<br />
+              <strong>1차 0~2.4억 / 2차 0.9~4.4억</strong>
+            </div>
+            <ul class="tier-list">
+              <li><strong>핵심 과제:</strong> 2차 상속 시 부동산 급매 방지 및 최소 현금 납부 재원 마련.</li>
+              <li><strong>공제 극대화:</strong> 동거주택 상속공제(최대 6억)·금융재산공제 요건 사전 점검.</li>
+              <li><strong>종신보험 전략:</strong> 소득 있는 자녀를 계약자·수익자로 한 <strong>1~3억 원 규모 단기납/정액형</strong> 검토.</li>
+              <li><strong>사전증여:</strong> 성년자녀 5천만 원 또는 혼인·출산 공제(1.5억)로 종자돈·보험료 재원 분리.</li>
+            </ul>
+            <div style="margin-top:auto; font-size:7pt; color:#1e3a8a; background:#eff6ff; padding:4px 6px; border-radius:5px; font-weight:700;">
+              추천 조합: 공제 최적화 + 실속 유동성 플랜
+            </div>
+          </div>
+
+          <!-- Tier 2: 20~35억 -->
+          <div class="tier-card tier-mid">
+            <div class="tier-head">
+              <span class="tier-range">20억 ~ 35억 원</span>
+              <span class="tier-badge">핵심 절세·유동성</span>
+            </div>
+            <div class="tier-kpi" style="background:#fffbeb; border-color:#fde68a;">
+              예상 상속세(단순시산)<br />
+              <strong style="color:#92400e;">1차 2.4~8.4억 / 2차 4.4~10.4억</strong>
+            </div>
+            <ul class="tier-list">
+              <li><strong>핵심 과제:</strong> <strong>40% 누진세율 구간 진입</strong> 방어 및 1·2차 합산 총세액 시뮬레이션.</li>
+              <li><strong>10년 사전증여:</strong> 배우자(6억)·자녀(1.5억)·손주(세대생략 검토) 분할 이전으로 과표 하향.</li>
+              <li><strong>종신보험 전략:</strong> <strong>체증형 또는 건강종신(3~7억 원)</strong>으로 물가·집값 상승에 따른 세액 증가 방어.</li>
+              <li><strong>자녀 분배:</strong> 부동산 상속 외 자녀에게 사망보험금 매칭으로 유류분 갈등 예방.</li>
+            </ul>
+            <div style="margin-top:auto; font-size:7pt; color:#92400e; background:#fef3c7; padding:4px 6px; border-radius:5px; font-weight:700;">
+              추천 조합: 10년 증여 + 체증형 유동성 락인
+            </div>
+          </div>
+
+          <!-- Tier 3: 35억+ -->
+          <div class="tier-card tier-high">
+            <div class="tier-head">
+              <span class="tier-range">35억 원 이상</span>
+              <span class="tier-badge">고액·법인 CEO</span>
+            </div>
+            <div class="tier-kpi" style="background:#f1f5f9; border-color:#cbd5e1;">
+              예상 상속세(단순시산)<br />
+              <strong style="color:#0b1636;">1차 8.4억+ / 2차 10.4억+ (최고 50%)</strong>
+            </div>
+            <ul class="tier-list">
+              <li><strong>핵심 과제:</strong> 최고세율 50% 구간 노출 완화, <strong>다세대 이전·가업승계</strong> 및 대형 납부 재원 구축.</li>
+              <li><strong>전문가 협업:</strong> 세무사·변호사·보험설계사 공동 TF로 부동산·주식 평가액 정밀 진단.</li>
+              <li><strong>종신보험 전략:</strong> <strong>고액 종신·분할납부 유동성 포트폴리오</strong> (실질 납부자 증빙·법인 정관 연동).</li>
+              <li><strong>유언·신탁 검토:</strong> 유언대용신탁, 가업상속공제, 경영인정기 활용 시 국세청 과세동향 상시 점검.</li>
+            </ul>
+            <div style="margin-top:auto; font-size:7pt; color:#fde68a; background:#0b1636; padding:4px 6px; border-radius:5px; font-weight:700;">
+              추천 조합: 세무TF + 고액 맞춤형 자산이전
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Step Execution Roadmap SVG -->
+        <div class="sec-title"><span class="sec-num">02</span> 실패 없는 상속·종신 준비 5단계 실행 로드맵</div>
+        <div class="chart-box" style="padding: 10px 10px 8px;">
+          <svg viewBox="0 0 640 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="자산진단부터 사후관리까지 상속 준비 5단계 실행 로드맵">
+            <defs>
+              <marker id="arrStep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+              </marker>
+            </defs>
+            <!-- Connecting arrows -->
+            <line x1="120" y1="54" x2="134" y2="54" stroke="#b45309" stroke-width="2" marker-end="url(#arrStep)"/>
+            <line x1="248" y1="54" x2="262" y2="54" stroke="#b45309" stroke-width="2" marker-end="url(#arrStep)"/>
+            <line x1="376" y1="54" x2="390" y2="54" stroke="#b45309" stroke-width="2" marker-end="url(#arrStep)"/>
+            <line x1="504" y1="54" x2="518" y2="54" stroke="#b45309" stroke-width="2" marker-end="url(#arrStep)"/>
+
+            <!-- Step 1 -->
+            <rect x="6" y="12" width="112" height="96" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <rect x="6" y="12" width="112" height="22" rx="6" fill="#172554"/>
+            <text x="62" y="26.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#fde68a" text-anchor="middle">STEP 1 · 자산 진단</text>
+            <text x="62" y="51" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="900" fill="#0f172a" text-anchor="middle">재산·채무 현황파악</text>
+            <text x="62" y="66" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569" text-anchor="middle">부동산 시가·금융자산</text>
+            <text x="62" y="78" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569" text-anchor="middle">10년 내 증여이력 조회</text>
+            <text x="62" y="96" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="800" fill="#1e3a8a" text-anchor="middle">소요: 1~2주</text>
+
+            <!-- Step 2 -->
+            <rect x="136" y="12" width="110" height="96" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <rect x="136" y="12" width="110" height="22" rx="6" fill="#1e3a8a"/>
+            <text x="191" y="26.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#fff" text-anchor="middle">STEP 2 · 세액 시산</text>
+            <text x="191" y="51" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="900" fill="#0f172a" text-anchor="middle">1·2차 예상세 계산</text>
+            <text x="191" y="66" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569" text-anchor="middle">상속공제 적용 검토</text>
+            <text x="191" y="78" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569" text-anchor="middle">현금 부족액(Gap) 산출</text>
+            <text x="191" y="96" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="800" fill="#1e3a8a" text-anchor="middle">세무사 협업 권장</text>
+
+            <!-- Step 3 -->
+            <rect x="264" y="12" width="110" height="96" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.3"/>
+            <rect x="264" y="12" width="110" height="22" rx="6" fill="#b45309"/>
+            <text x="319" y="26.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#fff" text-anchor="middle">STEP 3 · 증여 설계</text>
+            <text x="319" y="51" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="900" fill="#78350f" text-anchor="middle">10년 주기 분산이전</text>
+            <text x="319" y="66" font-family="Pretendard, sans-serif" font-size="7.1" fill="#78350f" text-anchor="middle">혼인·출산 공제 결합</text>
+            <text x="319" y="78" font-family="Pretendard, sans-serif" font-size="7.1" fill="#78350f" text-anchor="middle">홈택스 증여세 신고</text>
+            <text x="319" y="96" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="800" fill="#b45309" text-anchor="middle">증여신고 접수증 보관</text>
+
+            <!-- Step 4 -->
+            <rect x="392" y="12" width="110" height="96" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <rect x="392" y="12" width="110" height="22" rx="6" fill="#172554"/>
+            <text x="447" y="26.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#fde68a" text-anchor="middle">STEP 4 · 유동성 구축</text>
+            <text x="447" y="51" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="900" fill="#0f172a" text-anchor="middle">종신보험 가입·배치</text>
+            <text x="447" y="66" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569" text-anchor="middle">실질납부자 원칙 준수</text>
+            <text x="447" y="78" font-family="Pretendard, sans-serif" font-size="7.1" fill="#475569" text-anchor="middle">자녀 계좌 자동이체</text>
+            <text x="447" y="96" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="800" fill="#1e3a8a" text-anchor="middle">약관·환급표 교차확인</text>
+
+            <!-- Step 5 -->
+            <rect x="520" y="12" width="114" height="96" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+            <rect x="520" y="12" width="114" height="22" rx="6" fill="#166534"/>
+            <text x="577" y="26.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#fff" text-anchor="middle">STEP 5 · 정기 점검</text>
+            <text x="577" y="51" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="900" fill="#166534" text-anchor="middle">연 1회 리밸런싱</text>
+            <text x="577" y="66" font-family="Pretendard, sans-serif" font-size="7.1" fill="#166534" text-anchor="middle">세법 개정안 모니터링</text>
+            <text x="577" y="78" font-family="Pretendard, sans-serif" font-size="7.1" fill="#166534" text-anchor="middle">납입증빙·수익자 재점검</text>
+            <text x="577" y="96" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="800" fill="#166534" text-anchor="middle">가족 공유 문서화</text>
+          </svg>
+        </div>
+
+        <!-- Complete Sale Checklist (2-column) -->
+        <div class="sec-title"><span class="sec-num">03</span> 금융소비자보호법 준수 · 가입 전 완전판매 자가 체크리스트</div>
+        <div class="grid-2">
+          <div class="card" style="padding:9px 11px;">
+            <div class="card-title" style="font-size:8.4pt;">☑ 세무·계약 구조 점검</div>
+            <ul class="checklist checked">
+              <li>계약자·피보험자·수익자 지정에 따른 <strong>상증세법 제8조 과세 여부</strong>를 설명 들었는가?</li>
+              <li>자녀 계약자 설계 시 <strong>실질 보험료 납부자 입증 자료</strong>(소득·증여신고·통장분리)를 준비했는가?</li>
+              <li>과거 10년(상속인)·5년(그 외) <strong>사전증여 내역 및 혼인·출산 공제 한도</strong>를 확인했는가?</li>
+              <li>법인 CEO 보험의 경우 <strong>국세청 과세동향·정관 규정</strong>에 대해 세무사 검토를 받았는가?</li>
+            </ul>
+          </div>
+          <div class="card" style="padding:9px 11px;">
+            <div class="card-title" style="font-size:8.4pt;">☑ 상품·금소법 적합성 점검</div>
+            <ul class="checklist checked">
+              <li>종신보험은 저축·예금이 아닌 <strong>보장성 보험</strong>임을 명확히 인지하였는가?</li>
+              <li>납입 기간 중 <strong>중도 해지 시 큰 원금손실</strong> 가능성과 기간별 해지환급률표를 확인했는가?</li>
+              <li>금리연동형·달러종신 등 선택 시 <strong>금리·환율 변동에 따른 수령액 변동 위험</strong>을 이해했는가?</li>
+              <li>기존 보험과 중복되는 특약은 없는지, 납입을 <strong>10년 이상 안정적으로 유지</strong>할 수 있는가?</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tax Advisor Collaboration + Legal Caveat -->
+        <div class="grid-2-uneven" style="grid-template-columns: 1.15fr 0.85fr;">
+          <div class="card-accent" style="padding:9px 11px;">
+            <div class="card-title" style="font-size:8.5pt;">🤝 세무사 협업 안내 · ‘혼자 판단하지 마세요’</div>
+            <p style="font-size:7.65pt; line-height:1.4;">
+              상속세·증여세는 <strong>세법 개정 가능성</strong>과 가족 구성·재산 평가 방식·과거 자금 이동 이력에 따라 결론이 크게 달라집니다.
+              BOJOGAE 상담 시 <strong>‘1차 현황 분석 → 세무 전문가 교차 검증 → 최적 보험·유동성 배치’</strong> 절차를 권장하며,
+              어떠한 경우에도 ‘무조건 비과세·절세 확정’과 같은 단정적 안내를 지양합니다.
+            </p>
+          </div>
+          <div class="card-soft" style="padding:9px 11px;">
+            <div class="card-title" style="font-size:8.5pt;">📝 상담 전 준비 서류 (간편 4종)</div>
+            <div class="mini-kv"><span class="k">① 가족관계증명서</span><span class="v">상속인·공제 확인</span></div>
+            <div class="mini-kv"><span class="k">② 부동산 등기·시세</span><span class="v">시가·동거기간 파악</span></div>
+            <div class="mini-kv"><span class="k">③ 금융·부채 현황표</span><span class="v">순금융재산 산출</span></div>
+            <div class="mini-kv"><span class="k">④ 기존 보험증권</span><span class="v">계약자·수익자 점검</span></div>
+          </div>
+        </div>
+
+        <!-- Regulatory Footer Notice -->
+        <div class="callout-box" style="font-size:7.3pt; line-height:1.38; padding:6.5px 10px; border-color:#94a3b8; background:#f8fafc;">
+          <strong>[금융소비자보호법 및 세법 유의사항]</strong> 본 리포트에 수록된 세액·환급률·공제 예시는 이해를 돕기 위한 일반적 시뮬레이션이며,
+          <strong>향후 세법 개정·국세청 유권해석 변경·개별 계약의 특약/면책/감액 조건·금리 및 환율 변동</strong>에 따라 실제 결과는 달라질 수 있습니다.
+          보험계약 체결 전 반드시 상품설명서 및 약관을 읽어보시기 바라며, 개별 세무·법률 판단은 세무사·변호사 등 전문가와 상담하시기 바랍니다.
+        </div>
+
+        <!-- Mandatory Disclaimer Bar -->
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 종신보험 &amp; 상속·증여 절세 전략</span>
+        <span class="pnum">8 / 8 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

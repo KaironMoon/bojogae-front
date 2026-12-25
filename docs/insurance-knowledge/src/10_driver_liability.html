@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>운전자보험 &amp; 일상생활배상책임(일배책) 법률·사고 대응 가이드</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    /* Local micro-utilities strictly for 10_driver_liability */
+    .p1-grid {
+      display: grid;
+      grid-template-columns: 1.04fr 1fr;
+      gap: 9px;
+      align-items: stretch;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 4px 0 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px 8px;
+    }
+    .toc-list li {
+      font-size: 7.45pt;
+      color: var(--body);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .toc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 6.7pt;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* 12대 중과실 3x4 visual board */
+    .neg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .neg-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 9px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      min-height: 120px;
+    }
+    .neg-card.is-danger {
+      border-color: var(--danger-border);
+      border-top: 3px solid var(--danger-accent);
+      background: #fffafa;
+    }
+    .neg-card.is-school {
+      border-color: #f59e0b;
+      border-top: 3px solid #d97706;
+      background: #fffbeb;
+    }
+    .neg-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .neg-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-dark);
+    }
+    .neg-card.is-danger .neg-icon {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+    .neg-card.is-school .neg-icon {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .neg-icon svg {
+      width: 21px;
+      height: 21px;
+    }
+    .neg-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .neg-num {
+      font-size: 6.7pt;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+    .neg-card.is-danger .neg-num { color: #dc2626; }
+    .neg-card.is-school .neg-num { color: #b45309; }
+    .neg-name {
+      font-size: 8.6pt;
+      font-weight: 850;
+      color: var(--ink);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+    .neg-desc {
+      font-size: 7.35pt;
+      line-height: 1.35;
+      color: var(--body);
+      flex: 1;
+    }
+    .neg-tag-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: auto;
+      padding-top: 3px;
+      border-top: 1px dashed var(--line);
+      font-size: 6.75pt;
+      color: var(--muted);
+    }
+
+    /* 3대 절대 면책 box grid */
+    .ban-3grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 5px;
+    }
+    .ban-item {
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      padding: 6.5px 8px;
+    }
+    .ban-item strong {
+      display: block;
+      font-size: 8.3pt;
+      color: #991b1b;
+      margin-bottom: 2px;
+    }
+    .ban-item span {
+      display: block;
+      font-size: 7.35pt;
+      line-height: 1.34;
+      color: #475569;
+    }
+
+    /* Core coverage cards on P3 */
+    .cov3-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 8.5px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cov3-card.is-navy { border-top-color: var(--accent-2); }
+    .cov3-num {
+      font-size: 6.8pt;
+      font-weight: 850;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+    .cov3-card.is-navy .cov3-num { color: var(--accent-2); }
+    .cov3-title {
+      font-size: 9.2pt;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .cov3-hl {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 5px;
+      padding: 3.5px 6px;
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: var(--accent-dark);
+      text-align: center;
+    }
+    .cov3-card.is-navy .cov3-hl {
+      background: var(--accent-2-soft);
+      border-color: var(--line-strong);
+      color: var(--accent-2);
+    }
+    .cov3-card ul {
+      padding-left: 13px;
+      margin: 0;
+    }
+    .cov3-card li {
+      font-size: 7.5pt;
+      line-height: 1.35;
+      color: var(--body);
+      margin-bottom: 2px;
+    }
+
+    /* Case cards on P5 */
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .case-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line-strong);
+      border-left: 3.5px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 7.5px 9.5px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .case-card.is-navy {
+      border-left-color: var(--accent-2);
+    }
+    .case-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .case-card.is-navy .case-ico {
+      border-color: var(--line-strong);
+      color: var(--accent-2);
+    }
+    .case-ico svg { width: 20px; height: 20px; }
+    .case-body h4 {
+      font-size: 8.5pt;
+      font-weight: 850;
+      color: var(--ink);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .case-body p {
+      font-size: 7.45pt;
+      line-height: 1.34;
+      color: var(--body);
+    }
+    .case-body .case-tip {
+      margin-top: 2px;
+      font-size: 7pt;
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    /* Exclusion trap cards on P6 */
+    .trap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .trap-card {
+      background: #fff;
+      border: 1px solid var(--danger-border);
+      border-top: 3px solid var(--danger-accent);
+      border-radius: var(--radius-sm);
+      padding: 7px 8.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .trap-card.is-warn {
+      border-color: var(--warn-border);
+      border-top-color: var(--warn-accent);
+    }
+    .trap-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 8.3pt;
+      font-weight: 850;
+      color: #991b1b;
+      line-height: 1.2;
+    }
+    .trap-card.is-warn .trap-top { color: #92400e; }
+    .trap-top svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .trap-card p {
+      font-size: 7.3pt;
+      line-height: 1.33;
+      color: var(--body);
+      flex: 1;
+    }
+    .trap-fix {
+      font-size: 6.9pt;
+      font-weight: 750;
+      color: var(--accent-2);
+      background: var(--accent-2-soft);
+      border-radius: 4px;
+      padding: 2.5px 5.5px;
+      margin-top: auto;
+    }
+
+    /* Check cards on P6 */
+    .chk-panel {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+    }
+    .chk-panel-hd {
+      font-size: 8.5pt;
+      font-weight: 850;
+      color: var(--accent-dark);
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+      border-bottom: 2px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chk-panel.is-navy .chk-panel-hd {
+      color: var(--accent-2);
+      border-bottom-color: var(--line-strong);
+    }
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 7.45pt;
+      line-height: 1.34;
+      color: var(--body);
+      padding: 3.5px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .chk-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .chk-box {
+      width: 11px;
+      height: 11px;
+      border: 1.5px solid var(--accent);
+      border-radius: 2.5px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: #fff;
+    }
+    .chk-panel.is-navy .chk-box { border-color: var(--accent-2); }
+    .chk-item strong { color: var(--ink); }
+
+    /* Memo box */
+    .memo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px 10px;
+    }
+    .memo-field {
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 3px;
+      min-height: 28px;
+    }
+    .memo-field.span-2 { grid-column: span 2; }
+    .memo-field.span-3 { grid-column: span 3; }
+    .memo-lbl {
+      display: block;
+      font-size: 6.7pt;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .memo-line {
+      display: block;
+      font-size: 7.4pt;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+
+    .micro-note {
+      font-size: 6.9pt;
+      color: var(--muted);
+      line-height: 1.33;
+    }
+  </style>
+</head>
+<body data-theme="driver">
+
+  <!-- Screen Preview Toolbar -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">운전자보험 &amp; 일상생활배상책임(일배책) 법률·사고 대응 가이드 · 총 6페이지</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a href="../index.html" class="tb-btn">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ==================== PAGE 1: COVER & ROLE COMPARISON ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE 보험지식 · DRIVER &amp; LIABILITY 2026</div>
+          <h1 class="page-title">운전자보험 &amp; 일상생활배상책임(일배책)</h1>
+          <p class="page-subtitle">법률·사고 대응 가이드 — 교통사고 형사방어 · 자부상 · 아랫집 누수 · 가족 배상책임 총정리</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 최신판</strong>
+          <span>고객 안내용 · 6P</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Cover Hero -->
+        <div class="cover-hero">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">2026 최신 약관 반영 · 교통사고 &amp; 일상배상 핵심 안내</span>
+            <div class="cover-hero-title">단 한 번의 교통사고,<br>민사는 자동차보험 · 형사는 운전자보험</div>
+            <div class="cover-hero-desc">
+              중과실·스쿨존 사고의 <strong>형사합의·벌금·변호사 비용</strong>은 자동차보험이 해결하지 못합니다.<br>
+              도로 위 <strong>형사 방패(운전자보험)</strong>와 일상 속 <strong>가족 방패(일배책)</strong>를 한 권으로 점검하세요.
+            </div>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">스쿨존 대인 벌금</div>
+            <div class="val">최대 3,000만</div>
+            <div class="sub">12대 중과실 형사처벌*</div>
+          </div>
+        </div>
+
+        <!-- Illustration + Overview -->
+        <div class="p1-grid">
+          <div class="illu-frame" style="height: 204px;">
+            <img src="../shared/illustrations/illu_driver_road.svg" style="height: 170px; flex-shrink: 0; object-fit: contain;" alt="운전자보험 교통사고 방어 및 일상생활배상책임 안내 일러스트">
+            <div class="illu-caption">▲ 도로 위 형사 방어(운전자보험)와 가정·일상 배상(일배책)의 이중 안전망</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div class="card-accent" style="flex:1;">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                왜 두 가지 방패가 함께 필요한가?
+              </div>
+              <ul style="padding-left:13px;">
+                <li><strong>형사처벌 공백 해소:</strong> 자동차 종합보험에 가입해도 12대 중과실·사망·중상해·스쿨존 사고는 형사 입건됩니다.</li>
+                <li><strong>초기 수사 방어:</strong> 신약관 운전자보험은 재판 전 <strong>경찰조사 단계</strong>부터 변호사 비용을 실손 비례보상합니다.</li>
+                <li><strong>생활 배상 대비:</strong> 아랫집 누수·반려견 교상·자전거·자녀 파손 등 예기치 못한 고액 배상을 가족 단위로 방어합니다.</li>
+              </ul>
+            </div>
+            <div class="card-soft">
+              <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                가이드 목차 (총 6페이지)
+              </div>
+              <ul class="toc-list">
+                <li><span class="toc-badge">1</span>민사 vs 형사 역할 분담</li>
+                <li><span class="toc-badge">2</span>12대 중과실 · 3대 면책</li>
+                <li><span class="toc-badge">3</span>3대 담보 · 변호사 구·신</li>
+                <li><span class="toc-badge">4</span>자부상 1~14급 · 트렌드</li>
+                <li><span class="toc-badge">5</span>일배책 사례 · 비례보상</li>
+                <li><span class="toc-badge">6</span>면책 함정 · 점검 체크리스트</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 4종 -->
+        <div class="sec-title"><span class="sec-num">01</span>핵심 위험·보장 키워드 4종 (KPI)<span class="sec-right">법률·약관 기준 요약</span></div>
+        <div class="kpi-row">
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">12대 중과실</div>
+            <div class="kpi-val" style="font-size:12pt;">형사처벌 대상</div>
+            <div class="kpi-sub">종합보험 가입과 무관 입건</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">스쿨존 벌금</div>
+            <div class="kpi-val" style="font-size:11.6pt;">최대 3,000만 원</div>
+            <div class="kpi-sub">민식이법 · 대인 한도 기준*</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">신약관 변호사선임</div>
+            <div class="kpi-val" style="font-size:11.6pt;">경찰조사 단계</div>
+            <div class="kpi-sub">불송치·불기소·약식 포함*</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">일배책 누수·교상</div>
+            <div class="kpi-val" style="font-size:11.6pt;">가족 보편 방패</div>
+            <div class="kpi-sub">동거친족 · 별거 미혼자녀</div>
+          </div>
+        </div>
+
+        <!-- 자동차보험 vs 운전자보험 역할 분담 SVG 비교 도표 -->
+        <div class="sec-title"><span class="sec-num">02</span>자동차보험 vs 운전자보험 역할 분담 구조<span class="sec-right">민사 배상 vs 형사·행정 방어</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>하나의 교통사고, 두 가지 책임 영역이 동시에 발생합니다</span>
+            <span class="pill-tag amber">가입 단위: 차량 vs 운전자 본인</span>
+          </div>
+          <svg viewBox="0 0 660 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="자동차보험 민사 배상과 운전자보험 형사 행정 방어 역할 분담 비교 도표">
+            <!-- Background frames -->
+            <rect x="6" y="10" width="246" height="172" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
+            <rect x="408" y="10" width="246" height="172" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+
+            <!-- Left header band: 자동차보험 -->
+            <rect x="6" y="10" width="246" height="36" rx="11" fill="#1e293b"/>
+            <rect x="6" y="32" width="246" height="14" fill="#1e293b"/>
+            <text x="129" y="29" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#ffffff">자동차보험 (의무 · 민사)</text>
+            <text x="129" y="42" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="600" fill="#cbd5e1">피보험 대상: 차량 기준 · 상대방 피해 복구</text>
+
+            <!-- Left content boxes -->
+            <rect x="20" y="56" width="218" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="31" y="73" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#0f172a">대인배상 I · II</text>
+            <text x="228" y="73" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="600" fill="#475569">상대방 치료·위자료</text>
+
+            <rect x="20" y="88" width="218" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="31" y="105" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#0f172a">대물배상</text>
+            <text x="228" y="105" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="600" fill="#475569">상대 차량·시설 수리</text>
+
+            <rect x="20" y="120" width="218" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="31" y="137" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#0f172a">자기신체 / 자동차상해</text>
+            <text x="228" y="137" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="600" fill="#475569">운전자·동승자 치료</text>
+
+            <rect x="20" y="152" width="218" height="22" rx="5" fill="#e2e8f0"/>
+            <text x="129" y="166.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#1e293b">× 형사합의 · 벌금 · 변호사 비용 제외</text>
+
+            <!-- Right header band: 운전자보험 -->
+            <rect x="408" y="10" width="246" height="36" rx="11" fill="#b45309"/>
+            <rect x="408" y="32" width="246" height="14" fill="#b45309"/>
+            <text x="531" y="29" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="13" font-weight="900" fill="#ffffff">운전자보험 (선택 · 형사/행정)</text>
+            <text x="531" y="42" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="600" fill="#fef3c7">피보험 대상: 운전자 본인 · 형사처벌 방어</text>
+
+            <!-- Right content boxes -->
+            <rect x="422" y="56" width="218" height="27" rx="6" fill="#ffffff" stroke="#fde68a"/>
+            <text x="433" y="73" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#78350f">교통사고처리지원금</text>
+            <text x="630" y="73" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="700" fill="#b45309">형사합의금 직접지급</text>
+
+            <rect x="422" y="88" width="218" height="27" rx="6" fill="#ffffff" stroke="#fde68a"/>
+            <text x="433" y="105" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#78350f">벌금 (대인·스쿨존·대물)</text>
+            <text x="630" y="105" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="700" fill="#b45309">최대 2~3천만/500만</text>
+
+            <rect x="422" y="120" width="218" height="27" rx="6" fill="#ffffff" stroke="#fde68a"/>
+            <text x="433" y="137" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#78350f">변호사선임비용</text>
+            <text x="630" y="137" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="700" fill="#b45309">경찰조사 단계부터*</text>
+
+            <rect x="422" y="152" width="218" height="22" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.9"/>
+            <text x="531" y="166.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#78350f">+ 자부상(1~14급 정액) 특약 선택 가능</text>
+
+            <!-- Center Hub -->
+            <line x1="252" y1="96" x2="278" y2="96" stroke="#1e293b" stroke-width="2.2"/>
+            <polygon points="258,91 250,96 258,101" fill="#1e293b"/>
+            <line x1="382" y1="96" x2="408" y2="96" stroke="#b45309" stroke-width="2.2"/>
+            <polygon points="402,91 410,96 402,101" fill="#b45309"/>
+
+            <circle cx="330" cy="96" r="46" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
+            <circle cx="330" cy="96" r="39" fill="#fef2f2"/>
+            <!-- Car crash triangle mini icon -->
+            <path d="M330 69 L342 89 L318 89 Z" fill="#dc2626"/>
+            <text x="330" y="86.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#ffffff">!</text>
+            <text x="330" y="105" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="900" fill="#991b1b">교통사고</text>
+            <text x="330" y="118.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#7f1d1d">발생 시 동시 작동</text>
+
+            <!-- Bottom Summary Strip -->
+            <rect x="6" y="191" width="648" height="23" rx="6" fill="#0f172a"/>
+            <text x="330" y="206" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">
+              핵심 공식: 자동차보험 = <tspan fill="#93c5fd">남을 위한 배상(민사)</tspan>   |   운전자보험 = <tspan fill="#fde68a">나를 지키는 방어(형사·행정)</tspan>   |   일배책 = <tspan fill="#86efac">가족 일상 배상</tspan>
+            </text>
+          </svg>
+          <div class="chart-source">※ *세부 보장 한도·보상 단계·자기부담금은 상품 및 가입 시기별 약관에 따라 상이합니다.</div>
+        </div>
+
+        <!-- Bottom 2-column key caveats -->
+        <div class="grid-2">
+          <div class="card-accent2" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
+              가입 단위 차이: 타인 차량 운전 시에도 보장?
+            </div>
+            <p style="font-size:7.6pt; line-height:1.38;">자동차보험은 <strong>특정 차량 중심</strong>이지만, 운전자보험은 <strong>운전자(사람) 기준</strong>이라 가족 차량·렌터카·카셰어링 등 본인 외 차량을 적법하게 운전하던 중 발생한 사고도 특약 약관 범위 내에서 보호받을 수 있습니다.</p>
+          </div>
+          <div class="card-warn" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              꼭 기억할 공통 원칙 (면책 · 비례보상)
+            </div>
+            <p style="font-size:7.6pt; line-height:1.38;"><strong>음주·무면허·뺑소니</strong>는 어떤 운전자보험도 절대 보상하지 않습니다. 또한 형사합의금·벌금·변호사선임비용·일배책은 <strong>실손 비례보상</strong> 원칙이 적용되어 여러 건 가입해도 실제 손해액을 초과 지급하지 않습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 운전자보험 &amp; 일배책 법률·사고 대응 가이드</span>
+        <span class="pnum">1 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 2: 12 MAJOR NEGLIGENCE BOARD ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 02 · 12 MAJOR NEGLIGENCE BOARD</div>
+          <h1 class="page-title">교통사고처리특례법 12대 중과실 시각 보드</h1>
+          <p class="page-subtitle">종합보험에 가입해도 형사처벌 대상이 되는 12가지 핵심 법규 위반과 운전자보험 3대 절대 면책 경고</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 시각 보드</strong>
+          <span>3×4 아이콘 정리</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="hero-banner" style="padding: 8px 13px;">
+          <div>
+            <div class="big" style="font-size:11.6pt;">종합보험이 있어도 ‘공소권’이 살아나는 12가지 중대한 과실</div>
+            <div class="sub" style="font-size:7.7pt;">일반 교통사고는 종합보험 가입 시 형사처벌이 면제(특례)되지만, 아래 <strong>12대 중과실</strong>에 해당하면 피해자와 합의하더라도 형사입건·처벌 대상이 됩니다.</div>
+          </div>
+          <span class="pill-tag red" style="font-size:7.3pt; padding:3px 9px;">형사처벌 예외 없음</span>
+        </div>
+
+        <div class="sec-title"><span class="sec-num">01</span>12대 중과실 유형 한눈에 보기 (3×4 아이콘 그리드)<span class="sec-right">교통사고처리특례법 제3조 제2항 단서</span></div>
+
+        <div class="neg-grid">
+          <!-- 01 -->
+          <div class="neg-card">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.7" fill="#dc2626" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="#d97706" stroke="none"/><circle cx="12" cy="17" r="1.7" fill="#16a34a" stroke="none"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 01</div>
+                <div class="neg-name">신호·지시위반</div>
+              </div>
+            </div>
+            <div class="neg-desc">적색·점멸등 신호 무시, 황색 신호 무리한 진입(꼬리물기), 경찰관 수신호 및 통행금지·일방통행 안전표지 위반 사고.</div>
+            <div class="neg-tag-line"><span>대표 다빈도 유형</span><span class="pill-tag amber">형사처벌</span></div>
+          </div>
+
+          <!-- 02 -->
+          <div class="neg-card">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke="#d97706" stroke-width="2.4"/><path d="M5 19c1-5 6-6 9-11"/><path d="M11 7h4v4"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 02</div>
+                <div class="neg-name">중앙선 침범</div>
+              </div>
+            </div>
+            <div class="neg-desc">황색 실선 침범은 물론 <strong>불법 유턴·좌회전·후진</strong> 사고 포함. 단, 장애물 회피 등 불가피한 경우는 예외 인정 검토.</div>
+            <div class="neg-tag-line"><span>불법 U턴 포함</span><span class="pill-tag amber">형사처벌</span></div>
+          </div>
+
+          <!-- 03 -->
+          <div class="neg-card">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 14l4.5-4.5" stroke="#dc2626" stroke-width="2.3"/><circle cx="12" cy="14" r="1.4" fill="currentColor"/><path d="M6 17h12"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 03</div>
+                <div class="neg-name">속도위반 (20km 초과)</div>
+              </div>
+            </div>
+            <div class="neg-desc">도로별 제한속도를 <strong>시속 20km 초과</strong>하여 주행 중 사고 발생. 눈·비·안개 등 기상 악화 시 감속 기준(20~50%)도 적용.</div>
+            <div class="neg-tag-line"><span>기준: +20km/h↑</span><span class="pill-tag amber">형사처벌</span></div>
+          </div>
+
+          <!-- 04 -->
+          <div class="neg-card">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="7" height="6" rx="1.5"/><rect x="14" y="13" width="7" height="6" rx="1.5"/><path d="M6.5 11C7.5 6 14 5 16 9"/><path d="M14 9h2.5V6.5"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 04</div>
+                <div class="neg-name">앞지르기 위반</div>
+              </div>
+            </div>
+            <div class="neg-desc">앞지르기 방법·금지시기 위반, 교차로·터널·다리 위 등 금지장소 추월, 무리한 <strong>끼어들기 금지</strong> 위반 사고.</div>
+            <div class="neg-tag-line"><span>끼어들기 포함</span><span class="pill-tag amber">형사처벌</span></div>
+          </div>
+
+          <!-- 05 -->
+          <div class="neg-card">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4" stroke="#b45309" stroke-width="2.2"/><path d="M4 4 20 20" stroke="#b45309" stroke-width="2.2"/><path d="M4 17h16" stroke-dasharray="2 2"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 05</div>
+                <div class="neg-name">철길건널목 통과위반</div>
+              </div>
+            </div>
+            <div class="neg-desc">건널목 진입 전 <strong>일시정지·안전확인 의무</strong> 불이행, 경보기가 울리거나 차단기가 내려오는 중 무리하게 진입한 사고.</div>
+            <div class="neg-tag-line"><span>대형 사고 위험</span><span class="pill-tag amber">형사처벌</span></div>
+          </div>
+
+          <!-- 06 -->
+          <div class="neg-card">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v5l-3 5M12 12l3 5M8.5 10.5h7"/><path d="M3 20h3M8 20h3M13 20h3M18 20h3" stroke="#1e293b" stroke-width="2.4"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 06</div>
+                <div class="neg-name">횡단보도 보행자 보호위반</div>
+              </div>
+            </div>
+            <div class="neg-desc">보행자가 건너거나 건너려는 때 일시정지 미이행 사고. 교차로 <strong>우회전 시 일시정지 의무</strong> 강화로 청구 증가.</div>
+            <div class="neg-tag-line"><span>우회전 단속 강화</span><span class="pill-tag amber">형사처벌</span></div>
+          </div>
+
+          <!-- 07 (Absolute Exclusion) -->
+          <div class="neg-card is-danger">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h6"/><path d="M4 4l16 16" stroke="#dc2626" stroke-width="2.4"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 07 · 절대면책</div>
+                <div class="neg-name">무면허 운전</div>
+              </div>
+            </div>
+            <div class="neg-desc">면허 미취득, <strong>면허 정지·취소 기간</strong> 중 운전, 취득 종별 외 운전(원동기장치자전거 포함). 운전자보험 전 담보 보상 제외.</div>
+            <div class="neg-tag-line"><span>정지 중 운전 포함</span><span class="pill-tag red">절대 면책</span></div>
+          </div>
+
+          <!-- 08 (Absolute Exclusion) -->
+          <div class="neg-card is-danger">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 6a3 3 0 0 1-6 0L8 3z"/><path d="M12 12v7M8 19h8"/><path d="M4 4l16 16" stroke="#dc2626" stroke-width="2.4"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 08 · 절대면책</div>
+                <div class="neg-name">음주·약물 운전</div>
+              </div>
+            </div>
+            <div class="neg-desc"><strong>혈중알코올농도 0.03% 이상</strong> 또는 마약·향정신성의약품 등 약물 영향 상태 운전. 운전자보험 전 담보 절대 면책.</div>
+            <div class="neg-tag-line"><span>0.03% 이상 적용</span><span class="pill-tag red">절대 면책</span></div>
+          </div>
+
+          <!-- 09 -->
+          <div class="neg-card">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M3 14h10l3 4"/><rect x="5" y="7" width="8" height="5" rx="1.5"/><path d="M16 9l2 2-2 2"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 09</div>
+                <div class="neg-name">보도 침범</div>
+              </div>
+            </div>
+            <div class="neg-desc">보도(인도)와 차도가 구분된 도로에서 보도로 돌진하거나, 건물·주차장 출입 시 <strong>보도 횡단방법</strong>을 위반한 사고.</div>
+            <div class="neg-tag-line"><span>주차장 진출입 주의</span><span class="pill-tag amber">형사처벌</span></div>
+          </div>
+
+          <!-- 10 -->
+          <div class="neg-card">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a2 2 0 0 1 2-2h9l4 5v7"/><path d="M12 5v12"/><circle cx="7.5" cy="18" r="2"/><circle cx="16.5" cy="18" r="2"/><path d="M14 11l3.5-2" stroke="#d97706"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 10</div>
+                <div class="neg-name">승객 추락방지 의무위반</div>
+              </div>
+            </div>
+            <div class="neg-desc">버스·택시·승합차 등에서 <strong>문을 완전히 닫지 않은 채 출발</strong>하거나 승하차 안전 확인을 소홀히 해 승객이 추락·부상한 사고.</div>
+            <div class="neg-tag-line"><span>개문발차 사고</span><span class="pill-tag amber">형사처벌</span></div>
+          </div>
+
+          <!-- 11 (School Zone) -->
+          <div class="neg-card is-school">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3z"/><circle cx="12" cy="11" r="1.5" fill="currentColor"/><path d="M12 13.5v3.5"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 11 · 민식이법</div>
+                <div class="neg-name">어린이보호구역 안전위반</div>
+              </div>
+            </div>
+            <div class="neg-desc">스쿨존(30km/h 제한 등)에서 안전운전 의무 위반으로 <strong>어린이(만 13세 미만)</strong> 상해·사망 발생. <strong>특가법 가중처벌!</strong></div>
+            <div class="neg-tag-line"><span>벌금 최대 3,000만</span><span class="pill-tag solid">가중처벌</span></div>
+          </div>
+
+          <!-- 12 -->
+          <div class="neg-card">
+            <div class="neg-head">
+              <div class="neg-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h13l4-4v4h1"/><rect x="4" y="8" width="6" height="5" rx="0.8"/><rect x="11" y="6" width="5" height="5" rx="0.8" transform="rotate(12 13.5 8.5)"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>
+              </div>
+              <div class="neg-title-wrap">
+                <div class="neg-num">NO. 12</div>
+                <div class="neg-name">화물 고정조치 위반</div>
+              </div>
+            </div>
+            <div class="neg-desc">화물차·일반 차량의 적재물(자전거 캐리어·짐 등)이 떨어지지 않도록 묶기·덮개 등 <strong>추락방지 조치</strong>를 하지 않아 발생한 사고.</div>
+            <div class="neg-tag-line"><span>낙하물 사고 포함</span><span class="pill-tag amber">형사처벌</span></div>
+          </div>
+        </div>
+
+        <!-- 3대 절대 면책 빨간 경고 박스 -->
+        <div class="card-danger" style="padding: 9px 11px;">
+          <div class="card-title" style="font-size:9.3pt; margin-bottom:2px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>
+            절대 면책 경고 — 운전자보험도 단 1원도 보상하지 않는 3대 중대 위반
+          </div>
+          <div class="ban-3grid">
+            <div class="ban-item">
+              <strong>① 음주 · 약물 운전</strong>
+              <span>혈중알코올농도 0.03% 이상 또는 약물 복용 상태 운전 시 형사합의금·벌금·변호사선임비용·자부상 전액 면책.</span>
+            </div>
+            <div class="ban-item">
+              <strong>② 무면허 운전</strong>
+              <span>면허 미취득, 취소·정지 기간 운전, 해당 차종 면허 부적합 운전 시 모든 운전자 핵심 특약 보상 불가.</span>
+            </div>
+            <div class="ban-item">
+              <strong>③ 뺑소니 (사고 후 미조치)</strong>
+              <span>피해자 구호조치·인적사항 제공 없이 현장 이탈 시 전 담보 면책(특가법 도주치상 가중처벌 대상).</span>
+            </div>
+          </div>
+          <p class="micro-note" style="color:#7f1d1d; margin-top:5px;">
+            ※ 위 3대 위반 외에도 <strong>고의 사고</strong>, 경기·연습·시험용 주행 중 사고 등은 약관상 면책되며, 자동차보험에서도 거액의 <strong>사고부담금(구상권)</strong>이 본인에게 청구될 수 있습니다.
+          </p>
+        </div>
+
+        <div class="planner-tip" style="padding: 7.5px 11px;">
+          <strong class="tip-hd">알아두세요! 12대 중과실이 아니어도 형사처벌 대상이 되는 경우</strong>
+          일반 도로에서 신호를 지키더라도 <strong>① 피해자 사망 ② 중상해</strong>(생명 위험·불구·불치/난치 질병) <strong>③ 뺑소니</strong>에 해당하면 종합보험과 무관하게 공소권이 발생합니다. 특히 <strong>6주 미만 경상 피해자</strong>는 일반 사고에서는 형사처벌이 면제되지만, 12대 중과실·스쿨존 위반 시에는 처벌 대상이므로 운전자보험의 ‘6주 미만 형사합의금’ 특약 여부를 꼭 확인하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 운전자보험 &amp; 일배책 법률·사고 대응 가이드</span>
+        <span class="pnum">2 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 3: 3 CORE COVERAGES & TIMELINE ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 03 · 3 CORE CRIMINAL COVERAGES</div>
+          <h1 class="page-title">3대 형사 핵심 담보 &amp; 구·신 약관 비교</h1>
+          <p class="page-subtitle">교통사고처리지원금(형사합의금) · 벌금 · 변호사선임비용의 한도와 경찰조사 단계 보상 변화</p>
+        </div>
+        <div class="badge-pill">
+          <strong>신약관 핵심</strong>
+          <span>변호사 타임라인</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title"><span class="sec-num">01</span>운전자보험 3대 형사 핵심 담보 구조<span class="sec-right">전부 실손 비례보상 원칙</span></div>
+        <div class="grid-3">
+          <div class="cov3-card">
+            <div class="cov3-num">COVERAGE 01</div>
+            <div class="cov3-title">교통사고처리지원금<br><span style="font-size:7.6pt; font-weight:600; color:var(--muted);">(형사합의금)</span></div>
+            <div class="cov3-hl">피해자 직접지급 방식 확인</div>
+            <ul>
+              <li>가해자가 목돈을 먼저 마련할 필요 없이 보험사가 <strong>피해자에게 직접 지급</strong>하는지 확인</li>
+              <li><strong>6주 미만 경상 사고</strong> 특약 포함 여부 필수 (스쿨존·12대 중과실 대비)</li>
+              <li>중상해(공소제기 여부 무관 포함형) 및 사망 한도(상품별 상이) 점검</li>
+            </ul>
+          </div>
+          <div class="cov3-card is-navy">
+            <div class="cov3-num">COVERAGE 02</div>
+            <div class="cov3-title">자동차사고 벌금<br><span style="font-size:7.6pt; font-weight:600; color:var(--muted);">(대인 · 스쿨존 · 대물)</span></div>
+            <div class="cov3-hl">대인 2천 / 스쿨존 3천 / 대물 500만</div>
+            <ul>
+              <li>일반 대인 벌금: 확정 판결 기준 최대 <strong>2,000만 원</strong> 한도</li>
+              <li><strong>스쿨존(민식이법):</strong> 어린이 상해 시 최대 <strong>3,000만 원</strong> 한도</li>
+              <li>대물 벌금: 도로교통법 과실 재물손괴 등 최대 <strong>500만 원</strong> 한도</li>
+            </ul>
+          </div>
+          <div class="cov3-card">
+            <div class="cov3-num">COVERAGE 03</div>
+            <div class="cov3-title">변호사선임비용<br><span style="font-size:7.6pt; font-weight:600; color:var(--muted);">(경찰조사 ~ 재판)</span></div>
+            <div class="cov3-hl">신약관: 경찰조사 단계부터*</div>
+            <ul>
+              <li>형사 절차에서 실제 지출한 변호사 보수를 한도 내 <strong>실손 비례보상</strong></li>
+              <li>구 약관은 정식 기소·구속 이후만 보장해 초기 단계 공백 발생</li>
+              <li>신 약관은 <strong>불송치·무혐의·불기소·약식기소</strong>까지 보장(조건 확인 필수)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- SVG Timeline 비교 -->
+        <div class="sec-title"><span class="sec-num">02</span>변호사선임비용 구 약관 vs 신 약관 보상 타임라인 비교<span class="sec-right">가장 크게 달라진 핵심 특약</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>형사 절차 진행 단계별 변호사선임비용 보상 범위 비교</span>
+            <span class="pill-tag solid">핵심: 초기 수사 방어</span>
+          </div>
+          <svg viewBox="0 0 660 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="변호사선임비용 구 약관과 신 약관 형사 절차 타임라인 비교">
+            <!-- Process flow header boxes -->
+            <rect x="8" y="8" width="90" height="44" rx="7" fill="#0f172a"/>
+            <text x="53" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#ffffff">교통사고</text>
+            <text x="53" y="41" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="500" fill="#cbd5e1">중과실·스쿨존 등</text>
+
+            <polygon points="103,26 111,30 103,34" fill="#64748b"/>
+            <rect x="114" y="8" width="122" height="44" rx="7" fill="#1e293b"/>
+            <text x="175" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#fde68a">① 경찰조사 단계</text>
+            <text x="175" y="41" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#e2e8f0">진술 · 현장 검증</text>
+
+            <polygon points="241,26 249,30 241,34" fill="#64748b"/>
+            <rect x="252" y="8" width="122" height="44" rx="7" fill="#1e293b"/>
+            <text x="313" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#fde68a">② 검찰 송치·심사</text>
+            <text x="313" y="41" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#e2e8f0">불송치 / 무혐의</text>
+
+            <polygon points="379,26 387,30 379,34" fill="#64748b"/>
+            <rect x="390" y="8" width="122" height="44" rx="7" fill="#1e293b"/>
+            <text x="451" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#fde68a">③ 처분 결정</text>
+            <text x="451" y="41" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#e2e8f0">불기소 / 약식기소</text>
+
+            <polygon points="517,26 525,30 517,34" fill="#64748b"/>
+            <rect x="528" y="8" width="124" height="44" rx="7" fill="#334155"/>
+            <text x="590" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#ffffff">④ 구속 · 정식기소</text>
+            <text x="590" y="41" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#e2e8f0">형사 재판 (공판)</text>
+
+            <!-- Vertical guide lines -->
+            <line x1="114" y1="56" x2="114" y2="195" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="244" y1="56" x2="244" y2="195" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="382" y1="56" x2="382" y2="195" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="520" y1="56" x2="520" y2="195" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+            <!-- Row A: 구 약관 -->
+            <rect x="8" y="68" width="90" height="48" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="53" y="89" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#334155">구 약관</text>
+            <text x="53" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="600" fill="#64748b">~2022.상 이전 다수</text>
+
+            <!-- Gap area -->
+            <rect x="114" y="68" width="400" height="48" rx="7" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4" stroke-dasharray="5 3"/>
+            <text x="314" y="89" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.6" font-weight="800" fill="#991b1b">× 보상 공백 구간 (전액 본인 부담)</text>
+            <text x="314" y="104" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="600" fill="#b91c1c">경찰조사 · 불송치 · 무혐의 · 불기소 · 약식기소(벌금) 미보상</text>
+
+            <!-- Covered area old -->
+            <rect x="524" y="68" width="128" height="48" rx="7" fill="#475569"/>
+            <text x="588" y="89" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#ffffff">○ 보상 가능</text>
+            <text x="588" y="103.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="600" fill="#e2e8f0">구속·정식기소 재판만</text>
+
+            <!-- Row B: 신 약관 -->
+            <rect x="8" y="132" width="90" height="52" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="53" y="154" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#78350f">신 약관</text>
+            <text x="53" y="168.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#b45309">2022.하 ~ 2026 현행</text>
+
+            <!-- Covered area new (FULL) -->
+            <rect x="114" y="132" width="538" height="52" rx="8" fill="#b45309"/>
+            <rect x="119" y="137" width="10" height="42" rx="3" fill="#fde68a"/>
+            <text x="388" y="154" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.2" font-weight="900" fill="#ffffff">★ 경찰조사 단계부터 보상 확대! (실손 비례보상 · 조건 확인 필수)</text>
+            <text x="388" y="171" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" font-weight="600" fill="#fef3c7">경찰 불송치 · 무혐의(혐의없음) · 검찰 불기소 · 약식기소 · 정식기소(재판) 단계별 한도 내 지원*</text>
+
+            <!-- Callout pointer -->
+            <rect x="114" y="196" width="538" height="24" rx="5" fill="#fffbeb" stroke="#fde68a"/>
+            <text x="383" y="211.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="750" fill="#78350f">
+              핵심 포인트: 초동 진술이 처분 결과를 좌우하는 만큼, 초기 수사 단계부터 변호사 조력을 받을 수 있는 특약 구조가 핵심입니다.
+            </text>
+          </svg>
+          <div class="chart-source">※ *신약관이라도 사망·중상해·중과실 등 약관상 보장 대상 사고 요건 및 경찰조사 단계 자기부담금(예: 50만 원)·한도 조건을 반드시 확인해야 합니다.</div>
+        </div>
+
+        <div class="sec-title"><span class="sec-num">03</span>구 약관 vs 신 약관 주요 항목 한눈에 비교<span class="sec-right">리모델링 판단 기준</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:20%;">비교 항목</th>
+              <th style="width:26%;">구 약관 (과거 가입 다수)</th>
+              <th class="col-hl" style="width:29%;">신 약관 (2026 최신형)</th>
+              <th style="width:25%;">실무 체크 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">형사합의금 지급 방식</td>
+              <td class="c">가해자 <strong>선지급 후 청구</strong></td>
+              <td class="td-hl c">보험사 <strong>피해자 직접지급</strong></td>
+              <td>갑작스러운 목돈 마련 부담 해소</td>
+            </tr>
+            <tr>
+              <td class="row-hd">6주 미만 경상 사고</td>
+              <td class="c neg">미포함 상품 다수</td>
+              <td class="td-hl c pos">특약 선택 시 포함 가능</td>
+              <td>스쿨존·12대 중과실 경상 대비</td>
+            </tr>
+            <tr>
+              <td class="row-hd">스쿨존(민식이법) 벌금</td>
+              <td class="c">2,000만 원 한도 구형 다수</td>
+              <td class="td-hl c emp">최대 3,000만 원 확대</td>
+              <td>어린이 상해 벌금 상한 반영</td>
+            </tr>
+            <tr>
+              <td class="row-hd">대물 벌금 특약</td>
+              <td class="c">미포함 다수</td>
+              <td class="td-hl c">최대 500만 원 보장</td>
+              <td>과실 재물손괴 벌금형 대비</td>
+            </tr>
+            <tr>
+              <td class="row-hd">변호사선임 보상 시점</td>
+              <td class="c neg">구속·정식기소(재판)만</td>
+              <td class="td-hl c emp">경찰조사 단계부터 포함*</td>
+              <td>불송치·무혐의·약식기소 공백 해소</td>
+            </tr>
+            <tr>
+              <td class="row-hd">중복 가입 시 보상</td>
+              <td class="c" colspan="2"><strong>실손 비례보상</strong> (실제 확정액·지출액 초과 지급 불가)</td>
+              <td>기존 계약 보완 여부만 따져 설계</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2">
+          <div class="card-accent" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+              실손 비례보상이란? (중복 가입 오해 주의)
+            </div>
+            <p style="font-size:7.5pt; line-height:1.38;">형사합의금·벌금·변호사선임비용은 2개 회사에 각각 가입해도 두 배로 지급되지 않고, <strong>실제 합의금·벌금·선임료 한도 내에서 보험사끼리 나누어 지급</strong>합니다. 단, 한도 증액이나 보장 시점(경찰조사 추가) 보완 목적이라면 기존 증권을 비교한 뒤 조정할 수 있습니다.</p>
+          </div>
+          <div class="card-warn" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.6pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              2024~2026 변호사비용 약관 정비 트렌드
+            </div>
+            <p style="font-size:7.5pt; line-height:1.38;">과잉 보장 경쟁 방지를 위해 최근 신상품에는 <strong>경찰조사 단계 자기부담금(예: 50만 원)</strong>, 단계별 세부 한도(불송치 vs 정식재판), 사건별 한도 제한 등이 적용되는 추세입니다. “경찰조사면 무조건 전액 무료”가 아니므로 청약 전 상품설명서를 꼭 확인하세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 운전자보험 &amp; 일배책 법률·사고 대응 가이드</span>
+        <span class="pnum">3 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 4: INJURY GRADE (자부상 1~14급) ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 04 · AUTO INJURY BENEFIT (1~14)</div>
+          <h1 class="page-title">자동차사고부상치료비(자부상) 1~14급 도표</h1>
+          <p class="page-subtitle">과실 여부와 무관하게 상해등급 확정 시 정액 지급되는 원리, 14급 집중 트렌드와 지급 제외 유의사항</p>
+        </div>
+        <div class="badge-pill">
+          <strong>정액 지급 특약</strong>
+          <span>1~14급 구조</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="hero-banner" style="padding: 8.5px 13px;">
+          <div>
+            <div class="big" style="font-size:11.6pt;">과실 100%·단독사고라도 진단 확정 시 약정 금액 ‘정액 지급’</div>
+            <div class="sub" style="font-size:7.7pt;">「자동차손해배상 보장법 시행령 별표 1」 상해등급(1~14급)에 따라 자동차보험 대인·자손 및 실손보험과 <strong>별개로 중복 수령 가능*</strong>합니다.</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:3px; flex-shrink:0;">
+            <span class="pill-tag solid" style="text-align:center;">실손·자보 별도 지급</span>
+            <span class="pill-tag slate" style="text-align:center;">운전/비운전 범위 확인</span>
+          </div>
+        </div>
+
+        <div class="sec-title"><span class="sec-num">01</span>자부상 1~14급 대표 부상 등급표 (핵심 요약)<span class="sec-right">시행령 별표 1 기준</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:13%;">상해 등급</th>
+              <th style="width:12%;">중증도</th>
+              <th style="width:49%;">대표 부상 예시 (세부 진단명·수술 여부에 따라 등급 변동)</th>
+              <th class="col-hl" style="width:26%;">보장 성격 · 실무 특징</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">1급</td>
+              <td class="c"><span class="pill-tag red">초중증</span></td>
+              <td>사지마비, 중증 외상성 뇌손상(식물인간 상태), 양쪽 안구 실명, 고도 척수손상 등</td>
+              <td class="c">최고 한도 등급 (초고액 정액)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">2 ~ 3급</td>
+              <td class="c"><span class="pill-tag red">중증</span></td>
+              <td>두개골·골반 중대 골절, 흉복부 주요 장기 파열, 상·하지 절단, 광범위 화상 등</td>
+              <td class="c">장기 입원·후유장해 동반 다수</td>
+            </tr>
+            <tr>
+              <td class="row-hd">4 ~ 7급</td>
+              <td class="c"><span class="pill-tag amber">중등~중증</span></td>
+              <td>척추(경·요추) 압박골절, 대퇴골·상완골 복잡골절, 고관절 탈구, 복합 인대파열 등</td>
+              <td class="c">중상해 수술·재활 구간</td>
+            </tr>
+            <tr>
+              <td class="row-hd">8 ~ 11급</td>
+              <td class="c"><span class="pill-tag slate">경~중등</span></td>
+              <td>손·발가락·늑골 등 단순 골절, 무릎 인대 부분파열, 뇌진탕 동반 두부 타박 등</td>
+              <td class="c">골절 진단비와 중복 검토</td>
+            </tr>
+            <tr>
+              <td class="row-hd">12 ~ 13급</td>
+              <td class="c"><span class="pill-tag green">경상</span></td>
+              <td>2~3cm 이상 피부 찢어짐(열상), 다발성 관절 염좌, 치아 파절, 단순 근육 파열 등</td>
+              <td class="c">중·단기 통원 치료 위주</td>
+            </tr>
+            <tr style="background:#fffbeb !important;">
+              <td class="row-hd" style="background:#fef3c7 !important; color:#78350f;">14급 ★</td>
+              <td class="c" style="background:#fffbeb !important;"><span class="pill-tag solid">최경상</span></td>
+              <td style="background:#fffbeb !important;"><strong>단순 경추·요추 염좌(목·허리 삐끗), 타박상, 찰과상</strong> 등 경미한 교통사고 상해</td>
+              <td class="td-hl c" style="background:#fef3c7 !important;"><strong>전체 청구 대다수 집중!</strong><br>최근 한도·요율 조정 핵심</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="micro-note" style="margin-top:-3px;">※ 2가지 이상 부상 시 원칙적으로 가장 높은 상위 등급 기준으로 산정되며(일부 병급 규칙 예외), 정확한 등급은 사고 후 진단서·영상판독·수술기록을 바탕으로 자배법 시행령 별표 1 세부 기준에 따라 결정됩니다.</p>
+
+        <!-- SVG Trend & Claim Distribution Visual -->
+        <div class="sec-title"><span class="sec-num">02</span>14급 청구 집중 구조 &amp; 최근 한도·보험료 조정 트렌드<span class="sec-right">가입·유지 전략 핵심</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>① 14급 대표 설계 한도 변화 추세(예시) &nbsp;·&nbsp; ② 실무 청구 발생 구조</span>
+            <span class="pill-tag amber">회사·시기별 한도 상이</span>
+          </div>
+          <svg viewBox="0 0 660 198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="자부상 14급 한도 조정 트렌드와 등급별 청구 발생 구조 도표">
+            <!-- Left Panel: 14급 Limit Trend -->
+            <rect x="6" y="8" width="322" height="182" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="20" y="29" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#0f172a">14급 가입 한도 범위 변화 (시중 대표 예시)</text>
+            <text x="20" y="42" font-family="Pretendard, sans-serif" font-size="7.9" fill="#64748b">손해율 상승 · 금융당국 권고로 고한도 축소 및 요율 조정</text>
+
+            <!-- Gridlines (0 to 100만) -->
+            <line x1="68" y1="64" x2="310" y2="64" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="68" y1="90" x2="310" y2="90" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="68" y1="116" x2="310" y2="116" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+            <line x1="68" y1="142" x2="310" y2="142" stroke="#cbd5e1" stroke-width="1.2"/>
+
+            <text x="62" y="67" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">100만</text>
+            <text x="62" y="93" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">66만</text>
+            <text x="62" y="119" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">33만</text>
+            <text x="62" y="145" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">0원</text>
+
+            <!-- Bar 1: 과거 고한도기 -->
+            <rect x="92" y="66" width="52" height="76" rx="5" fill="#94a3b8"/>
+            <text x="118" y="60" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#334155">50~100만</text>
+            <text x="118" y="157" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="700" fill="#334155">과거 고한도기</text>
+            <text x="118" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.1" fill="#64748b">(~2022경 일부)</text>
+
+            <!-- Bar 2: 조정기 -->
+            <rect x="170" y="102" width="52" height="40" rx="5" fill="#d97706"/>
+            <text x="196" y="96" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#b45309">30~50만</text>
+            <text x="196" y="157" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="700" fill="#334155">조정·정비기</text>
+            <text x="196" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.1" fill="#64748b">(2023~2024)</text>
+
+            <!-- Bar 3: 최근 2025~2026 -->
+            <rect x="248" y="118" width="52" height="24" rx="5" fill="#78350f"/>
+            <text x="274" y="112" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#78350f">10~30만</text>
+            <text x="274" y="157" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="800" fill="#78350f">최근 판매형</text>
+            <text x="274" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.1" fill="#b45309">(2025~2026*)</text>
+
+            <text x="167" y="182" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="700" fill="#dc2626">↓ 신규 가입 한도 축소 &amp; 보험료 인상 추세</text>
+
+            <!-- Right Panel: Claim Frequency Pyramid / Stacked Visual -->
+            <rect x="340" y="8" width="314" height="182" rx="9" fill="#fffbeb" stroke="#fde68a"/>
+            <text x="354" y="29" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#78350f">실무 청구 빈도 vs 건당 지급액 구조</text>
+            <text x="354" y="42" font-family="Pretendard, sans-serif" font-size="7.9" fill="#92400e">경미 사고에 청구 집중 · 중상해는 고액 저빈도</text>
+
+            <!-- Tier 1-7 -->
+            <rect x="444" y="57" width="106" height="26" rx="5" fill="#dc2626"/>
+            <text x="497" y="73.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#ffffff">1~7급 (중상해)</text>
+            <text x="360" y="73.5" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="700" fill="#991b1b">빈도 매우 낮음</text>
+            <text x="558" y="73.5" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="700" fill="#991b1b">고액 정액</text>
+
+            <!-- Tier 8-11 -->
+            <rect x="418" y="88" width="158" height="26" rx="5" fill="#ea580c"/>
+            <text x="497" y="104.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#ffffff">8~11급 (단순골절·인대)</text>
+            <text x="360" y="104.5" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#9a3412">중간 빈도</text>
+            <text x="582" y="104.5" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#9a3412">중간액</text>
+
+            <!-- Tier 12-13 -->
+            <rect x="392" y="119" width="210" height="25" rx="5" fill="#d97706"/>
+            <text x="497" y="135" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#ffffff">12~13급 (열상·다발성 염좌)</text>
+
+            <!-- Tier 14 -->
+            <rect x="356" y="149" width="282" height="31" rx="6" fill="#78350f"/>
+            <text x="497" y="164" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="900" fill="#fde68a">14급 (단순 염좌·타박상·찰과상)</text>
+            <text x="497" y="175" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.5" font-weight="600" fill="#fef3c7">▲ 전체 청구의 대다수 집중 (손해율 관리 핵심 등급)</text>
+          </svg>
+          <div class="chart-source">※ *시중 손해보험사 일반 판매 설계 범위의 예시이며, 개별 회사·채널·갱신 여부에 따라 가입 가능 금액 및 보험료가 크게 다를 수 있습니다.</div>
+        </div>
+
+        <div class="sec-title"><span class="sec-num">03</span>가입·유지 체크포인트 &amp; 지급 제외(면책) 유의사항<span class="sec-right">청구 분쟁 사전 예방</span></div>
+        <div class="grid-2">
+          <div class="card-accent" style="padding: 8.5px 10.5px;">
+            <div class="card-title" style="font-size:8.8pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              자부상 가입·유지 시 꼭 확인할 4가지
+            </div>
+            <ul style="padding-left:13px;">
+              <li><strong>운전 중 vs 비운전 중 범위:</strong> 특약에 따라 ‘운전 중’만 보장하는지, ‘동승·보행 중’ 교통사고까지 포함하는지 확인하세요.</li>
+              <li><strong>기존 고한도 계약 유지 검토:</strong> 과거 가입한 14급 50~100만 원대 계약은 현재 재가입이 어려우므로, 형사 특약 리모델링 시에도 <strong>해지 전 비교</strong>가 필수입니다.</li>
+              <li><strong>부담 없는 보험료 설계:</strong> 14급 한도를 무리하게 높이기보다 실손·치료비·3대 형사담보와의 균형을 맞추세요.</li>
+              <li><strong>정액 지급 &amp; 중복 청구:</strong> 자동차보험·실손보험과 중복 수령이 가능하나, 과잉·허위 청구는 보험사기 위험 및 갱신·인수심사 불이익을 초래할 수 있습니다.</li>
+            </ul>
+          </div>
+          <div class="card-danger" style="padding: 8.5px 10.5px;">
+            <div class="card-title" style="font-size:8.8pt;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>
+              자부상 지급 제외(면책) 대표 사례
+            </div>
+            <ul style="padding-left:13px;">
+              <li><strong>3대 중대 위반:</strong> 음주·약물·무면허 운전 및 뺑소니(사고 후 미조치) 사고 시 보상 제외.</li>
+              <li><strong>이륜차(오토바이) 사고:</strong> 별도 이륜차 부담보 해제·특약 미가입 시 탑승·운전 중 사고 면책 (배달용 유상운송 포함).</li>
+              <li><strong>고의·경기·시험 운전:</strong> 자해·범죄행위, 레이싱·시운전 등 특수 주행 사고.</li>
+              <li><strong>비운행 단순 부상:</strong> 차량 정비·세차·화물 상하차 중 부상은 약관상 ‘자동차사고’ 해당 여부에 따라 부지급될 수 있음.</li>
+              <li><strong>기왕증·인과관계 분쟁:</strong> 사고와 무관한 기존 디스크·만성 질환으로 판단 시 감액·지급 거절 가능.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 운전자보험 &amp; 일배책 법률·사고 대응 가이드</span>
+        <span class="pnum">4 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 5: DAILY LIABILITY (일배책) ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 05 · DAILY LIABILITY INSURANCE</div>
+          <h1 class="page-title">일상생활배상책임(일배책) 완벽 해설</h1>
+          <p class="page-subtitle">보상 가족 범위 · 실전 4대 사례(누수·반려견·자전거·자녀) · 자기부담금과 다수 계약 비례보상 계산</p>
+        </div>
+        <div class="badge-pill">
+          <strong>가족 보편 방패</strong>
+          <span>비례보상 계산법</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- SVG Venn Diagram: 보상 가족 범위 -->
+        <div class="sec-title"><span class="sec-num">01</span>보상 대상 가족 범위 (기명피보험자 기준)<span class="sec-right">주민등록상 주소 · 혼인 여부 핵심</span></div>
+        <div class="chart-box" style="padding: 6px 10px 5px;">
+          <svg viewBox="0 0 660 162" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="일상생활배상책임 보상 대상 가족 범위 벤다이어그램">
+            <!-- Outer concentric group: 동거·생계 같이하는 친족 -->
+            <ellipse cx="238" cy="83" rx="220" ry="70" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+            <text x="238" y="29" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="850" fill="#78350f">주민등록상 동거 + 생계를 같이하는 친족</text>
+            <text x="238" y="42" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" fill="#92400e">(본인·배우자의 부모, 조부모, 자녀 등)</text>
+
+            <!-- Middle ellipse: 법률상 배우자 -->
+            <ellipse cx="238" cy="95" rx="146" ry="44" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+            <text x="238" y="67" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#78350f">법률상 배우자</text>
+
+            <!-- Center circle: 기명피보험자 -->
+            <rect x="172" y="80" width="132" height="44" rx="22" fill="#78350f"/>
+            <text x="238" y="100" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#ffffff">기명피보험자</text>
+            <text x="238" y="114" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="600" fill="#fde68a">(증권상 피보험자 본인)</text>
+
+            <!-- Separate overlapping circle: 별거 미혼자녀 -->
+            <line x1="378" y1="84" x2="418" y2="84" stroke="#b45309" stroke-width="2" stroke-dasharray="4 2"/>
+            <ellipse cx="486" cy="84" rx="74" ry="48" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+            <text x="486" y="73" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#166534">별거 미혼자녀</text>
+            <text x="486" y="88" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="600" fill="#15803d">학업 · 취업 독립</text>
+            <text x="486" y="101" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#166534">주민등록 분리도 ○</text>
+            <text x="486" y="116" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="6.9" fill="#15803d">(결혼 시 즉시 제외!)</text>
+
+            <!-- Excluded badges on right -->
+            <rect x="572" y="24" width="82" height="118" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-dasharray="4 2"/>
+            <text x="613" y="42" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#991b1b">× 제외 주의</text>
+            <rect x="579" y="50" width="68" height="22" rx="4" fill="#fee2e2"/>
+            <text x="613" y="64" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.1" font-weight="700" fill="#991b1b">별거 기혼자녀</text>
+            <rect x="579" y="77" width="68" height="22" rx="4" fill="#fee2e2"/>
+            <text x="613" y="91" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.1" font-weight="700" fill="#991b1b">독립 형제·자매</text>
+            <rect x="579" y="104" width="68" height="28" rx="4" fill="#fee2e2"/>
+            <text x="613" y="116" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#991b1b">전입신고 누락</text>
+            <text x="613" y="126" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="6.8" font-weight="700" fill="#991b1b">동거인·별거부모</text>
+          </svg>
+          <div class="chart-source">※ 구형 ‘일상생활배상책임’(본인·배우자 한정) vs ‘가족일상생활배상책임’(동거친족·별거 미혼자녀 포함) 구분 필수! 사실혼 인정 여부는 약관별 상이.</div>
+        </div>
+
+        <!-- 4대 사례 카드 -->
+        <div class="sec-title"><span class="sec-num">02</span>실전 4대 대표 보상 사례<span class="sec-right">생활 속 고액 배상 방어</span></div>
+        <div class="case-grid">
+          <div class="case-card">
+            <div class="case-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.4 6 10.5a6 6 0 1 1-12 0C6 9.4 12 3 12 3z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/></svg>
+            </div>
+            <div class="case-body">
+              <h4>① 아랫집 누수 <span class="pill-tag amber">최다 청구</span></h4>
+              <p>증권상 주소지 주택의 급·배수시설 파손·노후로 아랫집 천장·벽지·가구가 침수된 경우 피해 복구비를 배상합니다.</p>
+              <div class="case-tip">Tip. 본인 집 수리비는 원칙 제외(손해방지비용 별도 검토)</div>
+            </div>
+          </div>
+
+          <div class="case-card is-navy">
+            <div class="case-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 15c0-2.2 1.8-3.5 4-3.5s4 1.3 4 3.5c0 2.2-1.8 3.5-4 3.5S8 17.2 8 15z"/></svg>
+            </div>
+            <div class="case-body">
+              <h4>② 반려견 교상·물림 <span class="pill-tag slate">대인·대물</span></h4>
+              <p>산책 중 기르던 반려견이 행인이나 다른 반려견을 물어 병원 치료비·위자료·동물병원비가 발생한 경우 보상합니다.</p>
+              <div class="case-tip">Tip. 맹견 의무보험은 별도 · 목줄 미착용 과실비율 반영</div>
+            </div>
+          </div>
+
+          <div class="case-card is-navy">
+            <div class="case-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="16.5" r="3.5"/><circle cx="17.5" cy="16.5" r="3.5"/><path d="M6.5 16.5 10 9h4.5l3 7.5M10 9H8.5M14.5 9l1.5-3h2"/></svg>
+            </div>
+            <div class="case-body">
+              <h4>③ 자전거 사고 <span class="pill-tag green">인력 구동 ○</span></h4>
+              <p>일반 자전거 주행 중 보행자와 충돌하거나 주차된 차량을 긁어 상해·파손 배상책임이 발생한 경우 보상합니다.</p>
+              <div class="case-tip" style="color:#b91c1c;">주의. 전동킥보드·스로틀형 전기자전거는 면책!</div>
+            </div>
+          </div>
+
+          <div class="case-card">
+            <div class="case-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10.5 7l3 4-2 2 2.5 4" stroke="#dc2626"/></svg>
+            </div>
+            <div class="case-body">
+              <h4>④ 자녀 타인재산 파손 <span class="pill-tag amber">일상 다빈도</span></h4>
+              <p>자녀가 친구 휴대전화·안경을 떨어뜨리거나, 매장 진열품 파손·주차 차량 스크래치를 낸 경우 배상합니다.</p>
+              <div class="case-tip" style="color:#b91c1c;">주의. 빌리거나 맡아 둔 물건(수탁물)은 면책!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 자기부담금 KPI 3 -->
+        <div class="sec-title"><span class="sec-num">03</span>일배책 기본 자기부담금 구조 (가입 시기별 상이)<span class="sec-right">통상 1억 원 한도</span></div>
+        <div class="kpi-row-3">
+          <div class="kpi-box">
+            <div class="kpi-lbl">대인 사고 (타인 신체 상해)</div>
+            <div class="kpi-val">0원</div>
+            <div class="kpi-sub">피해자 치료비·합의금 부담 없음</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">대물 사고 (일반 재산 파손)</div>
+            <div class="kpi-val" style="font-size:12.4pt;">20만 ~ 50만 원</div>
+            <div class="kpi-sub">구형 2만/20만 · 최신 20~50만 원</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">누수 사고 (급·배수시설 누수)</div>
+            <div class="kpi-val" style="font-size:12.4pt;">50만 원대</div>
+            <div class="kpi-sub">2020년 이후 강화형 약관 기준*</div>
+          </div>
+        </div>
+
+        <!-- 다수 계약 비례보상 계산 예시 표 -->
+        <div class="sec-title"><span class="sec-num">04</span>다수 계약 비례보상 &amp; 자기부담금 상계 효과 계산 예시<span class="sec-right">실손 보상 · 한도 합산</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:27%;">사고 상황 (실제 손해액)</th>
+              <th style="width:17%;">1건 단독 가입</th>
+              <th class="col-hl" style="width:26%;">2건 중복 가입 (A·B 각 한도 1억)</th>
+              <th style="width:15%;">최종 본인 부담</th>
+              <th style="width:15%;">핵심 효과</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#fffbeb !important;">
+              <td class="row-hd" style="text-align:left;">아랫집 누수 <strong>300만 원</strong><br><span style="font-size:6.6pt; font-weight:500; color:var(--muted);">조건: 누수 자부담 50만 원</span></td>
+              <td class="c">250만 원<br><span style="font-size:6.6pt; color:var(--muted);">(300−50)</span></td>
+              <td class="td-hl c">A 150만 + B 150만 = <strong>300만 원</strong><br><span style="font-size:6.6pt; font-weight:500;">(독립책임액 합 500만 ≥ 300만)</span></td>
+              <td class="c pos">50만 → <strong>0원</strong></td>
+              <td class="c"><span class="pill-tag solid">상계 효과</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left;">일반 대물 <strong>40만 원</strong><br><span style="font-size:6.6pt; font-weight:500; color:var(--muted);">조건: 대물 자부담 20만 원</span></td>
+              <td class="c">20만 원<br><span style="font-size:6.6pt; color:var(--muted);">(40−20)</span></td>
+              <td class="td-hl c">A 20만 + B 20만 = <strong>40만 원</strong><br><span style="font-size:6.6pt; font-weight:500;">(독립책임액 합 40만 = 40만)</span></td>
+              <td class="c pos">20만 → <strong>0원</strong></td>
+              <td class="c"><span class="pill-tag green">전액 보전</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left;">소액 대물 <strong>30만 원</strong><br><span style="font-size:6.6pt; font-weight:500; color:var(--muted);">조건: 대물 자부담 50만 원</span></td>
+              <td class="c neg">0원</td>
+              <td class="td-hl c neg">A 0원 + B 0원 = 0원<br><span style="font-size:6.6pt; font-weight:500; color:var(--muted);">(각 자부담 이하 산출)</span></td>
+              <td class="c neg"><strong>30만 원</strong></td>
+              <td class="c"><span class="pill-tag red">지급 불가</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd" style="text-align:left;">대형 누수·화재 <strong>1.5억 원</strong><br><span style="font-size:6.6pt; font-weight:500; color:var(--muted);">조건: 한도 1억 원 × 2건</span></td>
+              <td class="c">1억 원<br><span style="font-size:6.6pt; color:var(--muted);">(한도 초과)</span></td>
+              <td class="td-hl c">A 7,500만 + B 7,500만 = <strong>1.5억 원</strong><br><span style="font-size:6.6pt; font-weight:500;">(총 한도 2억 원 합산 적용)</span></td>
+              <td class="c pos">5,000만 → <strong>0원</strong></td>
+              <td class="c"><span class="pill-tag amber">한도 합산</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="micro-note" style="margin-top:-3px;">※ 비례보상 산식: 각 계약 지급액 = 실제 손해액 × (해당 계약 독립책임액 ÷ 전 계약 독립책임액 합계). 단, 실제 손해액을 초과하지 않으며, 2020년 이후 개정 약관의 누수 자기부담금 차감 세부 방식은 가입 시기별 약관에 따라 상이할 수 있습니다.</p>
+
+        <div class="planner-tip" style="padding: 7px 11px;">
+          <strong class="tip-hd">보조개 실무 팁 — 중복 가입을 무조건 해지하기 전에 확인하세요!</strong>
+          부부·가족이 각 1건씩 보유한 일배책은 소액 보험료로 <strong>① 보상한도 합산(1억→2억) ② 자기부담금 상계 효과</strong>를 만들 수 있습니다. 다만 세대별로 중복 가입이 꼭 유리한 것은 아니므로, 먼저 증권상 <strong>거주 주택 주소지</strong>가 최신인지와 <strong>임대 여부</strong>를 점검하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 운전자보험 &amp; 일배책 법률·사고 대응 가이드</span>
+        <span class="pnum">5 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 6: EXCLUSIONS & CHECKLIST ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 06 · EXCLUSIONS &amp; AUDIT CHECKLIST</div>
+          <h1 class="page-title">일배책 면책 함정 &amp; 운전·배상 점검 체크리스트</h1>
+          <p class="page-subtitle">실무 거절이 잦은 6대 면책 함정과 구 운전자보험 리모델링 · 일배책 증권 필수 점검 8항목</p>
+        </div>
+        <div class="badge-pill">
+          <strong>실전 점검표</strong>
+          <span>체크리스트 8선</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title"><span class="sec-num">01</span>일배책 주요 면책 함정 6선 (보험금 거절 다빈도 유형)<span class="sec-right">사고 후 당황 금지!</span></div>
+        <div class="trap-grid">
+          <div class="trap-card">
+            <div class="trap-top">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8.2 18H16l-2-10h-2"/><path d="M12 6h3.5"/></svg>
+              ① 전동킥보드 · PM
+            </div>
+            <p>전동킥보드·스로틀형 전기자전거는 법령상 <strong>원동기장치자전거(PM)</strong>로 분류되어 일반 일배책에서 <strong>면책</strong>됩니다.</p>
+            <div class="trap-fix">대안: PM 전용보험·자전거 특약</div>
+          </div>
+
+          <div class="trap-card">
+            <div class="trap-top">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              ② 직무 수행 중 사고
+            </div>
+            <p>회사 업무·영업·아르바이트·배달 등 <strong>직무 수행 중</strong> 타인에게 끼친 신체·재산 손해는 보상하지 않습니다.</p>
+            <div class="trap-fix">대안: 영업배상책임·운송보험</div>
+          </div>
+
+          <div class="trap-card is-warn">
+            <div class="trap-top">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg>
+              ③ 소유·임대·거주 구분
+            </div>
+            <p>이사 후 <strong>주소 미변경</strong> 또는 타인에게 <strong>임대(전·월세)</strong> 준 집의 누수는 일반 거주용 일배책으로 보상되지 않습니다.</p>
+            <div class="trap-fix">대안: 주소 배서 · 임대인 배상특약</div>
+          </div>
+
+          <div class="trap-card">
+            <div class="trap-top">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+              ④ 고의 · 폭행 · 범죄
+            </div>
+            <p>다툼·폭행, 고의 기물 파손 등 고의적 또는 반사회적 범죄행위로 발생한 배상책임은 전액 면책됩니다.</p>
+            <div class="trap-fix">유의: 형사·민사 전액 본인 부담</div>
+          </div>
+
+          <div class="trap-card">
+            <div class="trap-top">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14l1-5-3-4H7l-3 4 1 5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
+              ⑤ 항공기 · 선박 · 차량
+            </div>
+            <p>자동차·오토바이·선박·항공기(일부 기준 초과 드론 포함)의 소유·사용·관리로 인한 사고는 면책됩니다.</p>
+            <div class="trap-fix">대안: 자동차보험 · 드론 전용보험</div>
+          </div>
+
+          <div class="trap-card is-warn">
+            <div class="trap-top">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0"/><rect x="4" y="11" width="16" height="9" rx="2"/></svg>
+              ⑥ 가족 간 · 수탁물
+            </div>
+            <p>동거 친족에 대한 손해, <strong>빌리거나 맡아 관리하던 물건(수탁물)</strong> 파손, 천재지변(지진·폭풍 등)은 제외됩니다.</p>
+            <div class="trap-fix">대안: 렌털·휴대폰 파손 보험 별도</div>
+          </div>
+        </div>
+
+        <!-- 8-item Checklist -->
+        <div class="sec-title"><span class="sec-num">02</span>구 운전자보험 리모델링 &amp; 일배책 증권 점검 체크리스트 8항목<span class="sec-right">연 1회 정기 점검 권장</span></div>
+        <div class="grid-2">
+          <div class="chk-panel">
+            <div class="chk-panel-hd">
+              <span>운전자보험 점검 (4항목)</span>
+              <span class="pill-tag amber">형사·자부상</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>1. 변호사선임비용 보상 시점:</strong> 구속·정식기소 외에 <strong>경찰조사 단계</strong>(불송치·무혐의·불기소·약식기소) 포함 여부와 자기부담금 조건 확인</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>2. 형사합의금(교통사고처리지원금):</strong> 피해자 <strong>직접지급 방식</strong>인지, <strong>6주 미만 경상 사고</strong> 및 중상해 특약이 포함되었는지 점검</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>3. 벌금 한도 최신화:</strong> 일반 대인 2,000만 / <strong>스쿨존(민식이법) 3,000만</strong> / 대물 500만 원 한도 충족 여부 확인</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>4. 자부상 · 이륜차 확인:</strong> 14급 가입금액(기존 고한도 유지 여부), 운전·비운전 범위, 오토바이 탑승 여부 점검</span>
+            </div>
+          </div>
+
+          <div class="chk-panel is-navy">
+            <div class="chk-panel-hd">
+              <span>일상생활배상책임 점검 (4항목)</span>
+              <span class="pill-tag slate">주소·면책·중복</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>5. 증권상 주택 주소지 일치:</strong> 이사·전입신고 후 보험사에 <strong>최신 거주지 주소 변경(배서)</strong>을 완료했는지 확인</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>6. 거주 vs 임대 주택 구분:</strong> 실거주 주택 외 <strong>세 준 집(임대주택)</strong>이 있다면 임대인 배상책임 특약 별도 가입 여부 확인</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>7. 가족 중복 보유 &amp; 자부담:</strong> 배우자·가족 각각 보유 여부(한도 합산·상계 효과) 및 <strong>대물·누수 자기부담금(20~50만)</strong> 확인</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>8. 면책 공백 대안 확인:</strong> 전동킥보드·전기자전거 이용, 맹견 의무보험, 고가 대여품 등 일배책 제외 위험의 대안 점검</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="planner-tip" style="padding: 7px 10.5px;">
+          <strong class="tip-hd">리모델링 핵심 원칙 — 무조건 해지보다 ‘유지 + 보완’ 비교가 먼저!</strong>
+          2022년 하반기 이전 운전자보험에 가입해 경찰조사 변호사·스쿨존 3,000만·6주 미만 합의금이 빠져 있더라도, 기존 계약에 <strong>높은 자부상(14급 50~100만 원대)</strong>이 들어 있다면 해지 시 같은 조건으로 재가입하기 어렵습니다. 기존 강점을 유지하면서 부족한 형사 특약만 보완하는 안과 신규 전환 안의 총보험료·보장을 비교하세요.
+        </div>
+
+        <!-- 4-step Emergency Response -->
+        <div class="sec-title"><span class="sec-num">03</span>사고 발생 시 초동 대응 4단계<span class="sec-right">골든타임 원칙</span></div>
+        <div class="flow-row">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <strong>구호 · 현장 안전</strong>
+            <span>119·112 신고, 블랙박스 확보<br><strong>현장 이탈(뺑소니) 절대 금지</strong></span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">2</span>
+            <strong>증거 · 기록 보존</strong>
+            <span>사고 현장·누수 부위·파손물<br>사진, 진단서·견적서 보관</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <strong>보험사 즉시 접수</strong>
+            <span>자보·운전자·일배책 동시 접수<br>임의 합의·선지급 전 상의</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">4</span>
+            <strong>지급 방식 확인</strong>
+            <span>형사합의금 직접지급 절차,<br>누수 손해방지비용 사전 확인</span>
+          </div>
+        </div>
+
+        <!-- Customer Consultation Memo -->
+        <div class="card-soft" style="padding: 7.5px 11px;">
+          <div class="memo-grid">
+            <div class="memo-field">
+              <span class="memo-lbl">고객 성함 / 점검 일자</span>
+              <span class="memo-line">성함: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; / 2026. &nbsp;&nbsp; . &nbsp;&nbsp;</span>
+            </div>
+            <div class="memo-field">
+              <span class="memo-lbl">운전자보험 (변호사 단계 · 스쿨존 벌금)</span>
+              <span class="memo-line">□ 경찰조사 ○ &nbsp; □ 3,000만 ○ &nbsp; □ 6주미만 ○</span>
+            </div>
+            <div class="memo-field">
+              <span class="memo-lbl">일배책 증권 주소지 / 임대주택</span>
+              <span class="memo-line">□ 주소일치 &nbsp; □ 변경필요 &nbsp; □ 임대있음</span>
+            </div>
+            <div class="memo-field span-2" style="min-height:22px; border-bottom:none; padding-bottom:0;">
+              <span class="memo-lbl" style="margin-bottom:0;">담당 플래너 / 연락처 / 보완 메모: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (Tel. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span>
+            </div>
+            <div class="memo-field" style="min-height:22px; border-bottom:none; padding-bottom:0; text-align:right;">
+              <span class="memo-lbl" style="margin-bottom:0; color:var(--accent-dark);">가족 일배책 보유 건수: [ &nbsp; ]건</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 운전자보험 &amp; 일배책 법률·사고 대응 가이드</span>
+        <span class="pnum">6 / 6 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

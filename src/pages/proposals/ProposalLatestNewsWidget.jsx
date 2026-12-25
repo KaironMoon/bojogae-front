@@ -1,12 +1,17 @@
+import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
 import CampaignRoundedIcon from "@mui/icons-material/CampaignRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
-import { Box, Button, Chip, Divider, Paper, Stack, Tooltip, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import { Box, Button, Chip, CircularProgress, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { categoryLabel } from "@/services/board-config";
 import { listBoardPosts } from "@/services/board-service";
+import { openKnowledgeDrawer } from "@/services/knowledge-drawer";
 import { seoulTodayString } from "@/services/proposal-popup-notice-service";
 
 const STORAGE_KEY_PREFIX = "bojogae_proposals_latest_news_dismissed_date:";
@@ -32,6 +37,11 @@ export default function ProposalLatestNewsWidget({ userId, hidden = false }) { /
   const [items, setItems] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("news");
+  const [knowledgeItems, setKnowledgeItems] = useState([]);
+  const [knowledgeLoaded, setKnowledgeLoaded] = useState(false);
+  const [knowledgeLoading, setKnowledgeLoading] = useState(false);
+  const [knowledgeQuery, setKnowledgeQuery] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -78,6 +88,35 @@ export default function ProposalLatestNewsWidget({ userId, hidden = false }) { /
     return () => clearTimeout(timerId);
   }, [items.length, loaded, userId]);
 
+  useEffect(() => {
+    if (activeTab !== "knowledge" || knowledgeLoaded || knowledgeLoading) return undefined;
+    let active = true;
+    setKnowledgeLoading(true);
+    listBoardPosts("insurance-knowledge", { page: 1 })
+      .then((res) => {
+        if (!active) return;
+        setKnowledgeItems(Array.isArray(res?.items) ? res.items : []);
+        setKnowledgeLoaded(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setKnowledgeLoaded(true);
+      })
+      .finally(() => {
+        if (active) setKnowledgeLoading(false);
+      });
+    return () => { active = false; };
+  }, [activeTab, knowledgeLoaded, knowledgeLoading]);
+
+  const filteredKnowledge = useMemo(() => {
+    const q = knowledgeQuery.trim().toLowerCase();
+    if (!q) return knowledgeItems;
+    return knowledgeItems.filter((item) => {
+      const hay = `${item.title || ""} ${item.summary || ""} ${categoryLabel("insurance-knowledge", item.category)}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [knowledgeItems, knowledgeQuery]);
+
   const handleHide = () => {
     try {
       localStorage.setItem(dismissedStorageKey(userId), seoulTodayString());
@@ -96,7 +135,7 @@ export default function ProposalLatestNewsWidget({ userId, hidden = false }) { /
       {!open && (
         <Button
           variant="contained"
-          aria-label="최신 소식 열기"
+          aria-label="최신 소식 및 상담자료 열기"
           aria-expanded={open}
           onClick={() => setOpen(true)}
           sx={{
@@ -120,7 +159,7 @@ export default function ProposalLatestNewsWidget({ userId, hidden = false }) { /
             },
           }}
         >
-          최신소식
+          소식·자료
         </Button>
       )}
 
@@ -155,18 +194,53 @@ export default function ProposalLatestNewsWidget({ userId, hidden = false }) { /
             direction="row"
             alignItems="center"
             justifyContent="space-between"
-            sx={{ px: 1.75, py: 1.1, bgcolor: "#F8FAFC" }}
+            sx={{ px: 1.5, py: 1, bgcolor: "#F8FAFC", gap: 1 }}
           >
-            <Stack direction="row" alignItems="center" spacing={0.75}>
-              <CampaignRoundedIcon sx={{ fontSize: 18, color: "primary.main" }} />
-              <Typography variant="subtitle2" fontWeight={800}>
+            <Stack direction="row" alignItems="center" spacing={0.5}>
+              <Button
+                type="button"
+                size="small"
+                onClick={() => setActiveTab("news")}
+                startIcon={<CampaignRoundedIcon sx={{ fontSize: "15px !important" }} />}
+                sx={{
+                  borderRadius: 99,
+                  px: 1.15,
+                  py: 0.3,
+                  minHeight: 28,
+                  fontSize: "0.75rem",
+                  fontWeight: 850,
+                  bgcolor: activeTab === "news" ? "#1e293b" : "transparent",
+                  color: activeTab === "news" ? "#ffffff" : "#475569",
+                  "&:hover": { bgcolor: activeTab === "news" ? "#0f172a" : "#e2e8f0" },
+                }}
+              >
                 최신 소식
-              </Typography>
+              </Button>
+              <Button
+                type="button"
+                size="small"
+                onClick={() => setActiveTab("knowledge")}
+                startIcon={<MenuBookRoundedIcon sx={{ fontSize: "15px !important" }} />}
+                sx={{
+                  borderRadius: 99,
+                  px: 1.15,
+                  py: 0.3,
+                  minHeight: 28,
+                  fontSize: "0.75rem",
+                  fontWeight: 850,
+                  bgcolor: activeTab === "knowledge" ? "#6B38FB" : "#F5F3FF",
+                  color: activeTab === "knowledge" ? "#ffffff" : "#5B21B6",
+                  border: activeTab === "knowledge" ? "1px solid #6B38FB" : "1px solid #DDD6FE",
+                  "&:hover": { bgcolor: activeTab === "knowledge" ? "#5b21b6" : "#EDE9FE" },
+                }}
+              >
+                상담자료 {knowledgeItems.length > 0 ? knowledgeItems.length : 21}
+              </Button>
             </Stack>
             <Stack direction="row" alignItems="center" spacing={0.5}>
               <Button
                 component={Link}
-                to="/boards/notices"
+                to={activeTab === "knowledge" ? "/boards/insurance-knowledge" : "/boards/notices"}
                 size="small"
                 sx={{ minWidth: "auto", px: 0.75, fontSize: "0.75rem", fontWeight: 700 }}
               >
@@ -188,53 +262,145 @@ export default function ProposalLatestNewsWidget({ userId, hidden = false }) { /
 
           <Divider />
 
-          <Stack divider={<Divider flexItem />} sx={{ maxHeight: 310, overflowY: "auto" }}>
-            {items.map((item) => {
-              const badge = BOARD_BADGES[item.board_type] || BOARD_BADGES.notices;
-              return (
-                <Box
-                  key={`${item.board_type}-${item.id}`}
-                  component={Link}
-                  to={`/boards/${item.board_type}/${item.id}`}
-                  sx={{
-                    display: "block",
-                    px: 1.75,
-                    py: 1,
-                    textDecoration: "none",
-                    color: "inherit",
-                    "&:hover": { bgcolor: "rgba(37, 99, 235, 0.06)" },
+          {activeTab === "news" ? (
+            <Stack divider={<Divider flexItem />} sx={{ maxHeight: 310, overflowY: "auto" }}>
+              {items.map((item) => {
+                const badge = BOARD_BADGES[item.board_type] || BOARD_BADGES.notices;
+                return (
+                  <Box
+                    key={`${item.board_type}-${item.id}`}
+                    component={Link}
+                    to={`/boards/${item.board_type}/${item.id}`}
+                    sx={{
+                      display: "block",
+                      px: 1.75,
+                      py: 1,
+                      textDecoration: "none",
+                      color: "inherit",
+                      "&:hover": { bgcolor: "rgba(37, 99, 235, 0.06)" },
+                    }}
+                  >
+                    <Stack direction="row" alignItems="center" spacing={0.6} sx={{ mb: 0.35 }}>
+                      <Chip
+                        size="small"
+                        label={badge.label}
+                        sx={{
+                          height: 18,
+                          fontSize: "0.66rem",
+                          fontWeight: 800,
+                          bgcolor: badge.bgcolor,
+                          color: badge.color,
+                          "& .MuiChip-label": { px: 0.75 },
+                        }}
+                      />
+                      {item.is_pinned && (
+                        <PushPinOutlinedIcon sx={{ fontSize: 13, color: "primary.main" }} />
+                      )}
+                      <Typography variant="caption" color="text.secondary" noWrap sx={{ flex: 1, minWidth: 0 }}>
+                        {categoryLabel(item.board_type, item.category)}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0, fontSize: "0.68rem" }}>
+                        {formatShortDate(item.created_at)}
+                      </Typography>
+                    </Stack>
+                    <Typography variant="body2" fontWeight={700} noWrap sx={{ fontSize: "0.81rem" }}>
+                      {item.title}
+                    </Typography>
+                  </Box>
+                );
+              })}
+            </Stack>
+          ) : (
+            <Box>
+              <Box sx={{ px: 1.5, py: 1, bgcolor: "#faf8ff", borderBottom: "1px solid #ede9fe" }}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  value={knowledgeQuery}
+                  onChange={(event) => setKnowledgeQuery(event.target.value)}
+                  placeholder="실손, 암, 연금, 종신, 달러, 화재, 법인..."
+                  inputProps={{ "aria-label": "상담자료 빠른 검색", maxLength: 80 }}
+                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "10px", bgcolor: "#ffffff", fontSize: 12.5 } }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchRoundedIcon sx={{ fontSize: 16, color: "#6B38FB" }} />
+                      </InputAdornment>
+                    ),
+                    endAdornment: knowledgeQuery ? (
+                      <InputAdornment position="end">
+                        <IconButton size="small" aria-label="검색어 지우기" onClick={() => setKnowledgeQuery("")}>
+                          <CloseRoundedIcon sx={{ fontSize: 15 }} />
+                        </IconButton>
+                      </InputAdornment>
+                    ) : null,
                   }}
-                >
-                  <Stack direction="row" alignItems="center" spacing={0.6} sx={{ mb: 0.35 }}>
-                    <Chip
-                      size="small"
-                      label={badge.label}
-                      sx={{
-                        height: 18,
-                        fontSize: "0.66rem",
-                        fontWeight: 800,
-                        bgcolor: badge.bgcolor,
-                        color: badge.color,
-                        "& .MuiChip-label": { px: 0.75 },
-                      }}
-                    />
-                    {item.is_pinned && (
-                      <PushPinOutlinedIcon sx={{ fontSize: 13, color: "primary.main" }} />
-                    )}
-                    <Typography variant="caption" color="text.secondary" noWrap sx={{ flex: 1, minWidth: 0 }}>
-                      {categoryLabel(item.board_type, item.category)}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0, fontSize: "0.68rem" }}>
-                      {formatShortDate(item.created_at)}
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" fontWeight={700} noWrap sx={{ fontSize: "0.81rem" }}>
-                    {item.title}
-                  </Typography>
+                />
+              </Box>
+              {knowledgeLoading ? (
+                <Box sx={{ py: 4, display: "grid", placeItems: "center" }}>
+                  <CircularProgress size={22} sx={{ color: "#6B38FB" }} />
                 </Box>
-              );
-            })}
-          </Stack>
+              ) : filteredKnowledge.length === 0 ? (
+                <Typography variant="caption" color="text.secondary" sx={{ display: "block", textAlign: "center", py: 3 }}>
+                  일치하는 상담자료가 없습니다.
+                </Typography>
+              ) : (
+                <Stack divider={<Divider flexItem />} sx={{ maxHeight: 270, overflowY: "auto" }}>
+                  {filteredKnowledge.map((item) => (
+                    <Box
+                      key={item.id}
+                      component="button"
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        openKnowledgeDrawer({ postId: item.id });
+                      }}
+                      sx={{
+                        width: "100%",
+                        textAlign: "left",
+                        border: "none",
+                        bgcolor: "transparent",
+                        cursor: "pointer",
+                        display: "block",
+                        px: 1.75,
+                        py: 0.95,
+                        color: "inherit",
+                        "&:hover": { bgcolor: "#f5f3ff" },
+                      }}
+                    >
+                      <Stack direction="row" alignItems="center" spacing={0.6} sx={{ mb: 0.25 }}>
+                        <Chip
+                          size="small"
+                          label={categoryLabel("insurance-knowledge", item.category)}
+                          sx={{
+                            height: 18,
+                            fontSize: "0.66rem",
+                            fontWeight: 800,
+                            bgcolor: "#f5f3ff",
+                            color: "#5b21b6",
+                            "& .MuiChip-label": { px: 0.75 },
+                          }}
+                        />
+                        {item.attachment_count > 0 && (
+                          <Stack direction="row" alignItems="center" spacing={0.2} sx={{ color: "#6b38fb", fontSize: "0.66rem", fontWeight: 700 }}>
+                            <AttachFileRoundedIcon sx={{ fontSize: 12 }} />
+                            <span>PDF</span>
+                          </Stack>
+                        )}
+                        <Typography variant="caption" color="text.secondary" sx={{ ml: "auto", fontSize: "0.67rem" }}>
+                          {formatShortDate(item.created_at)}
+                        </Typography>
+                      </Stack>
+                      <Typography variant="body2" fontWeight={700} noWrap sx={{ fontSize: "0.81rem", color: "#121314" }}>
+                        {item.title}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+          )}
         </Paper>
       </Box>
     </>

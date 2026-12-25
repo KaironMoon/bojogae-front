@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="중입자치료 가속기 및 정밀 브래그 피크 빔 조사 개념도">
+  <defs>
+    <linearGradient id="hiBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="55%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#eff6ff"/>
+    </linearGradient>
+    <linearGradient id="gantryOuter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="gantryNavy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="beamCone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d9488" stop-opacity="0.14"/>
+      <stop offset="65%" stop-color="#0f766e" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.88"/>
+    </linearGradient>
+    <radialGradient id="peakGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="1"/>
+      <stop offset="35%" stop-color="#f59e0b" stop-opacity="0.92"/>
+      <stop offset="70%" stop-color="#0d9488" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0d9488" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="couchTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="softSh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- Clean bright backdrop -->
+  <rect width="800" height="450" fill="url(#hiBg)"/>
+  <!-- Architectural wall panels -->
+  <rect x="0" y="346" width="800" height="104" fill="url(#floorGrad)"/>
+  <line x1="0" y1="346" x2="800" y2="346" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="120" y1="0" x2="120" y2="346"/>
+    <line x1="260" y1="0" x2="260" y2="346"/>
+    <line x1="540" y1="0" x2="540" y2="346"/>
+    <line x1="680" y1="0" x2="680" y2="346"/>
+  </g>
+  <!-- Ambient light rings -->
+  <circle cx="400" cy="204" r="196" fill="#ffffff" opacity="0.55"/>
+  <circle cx="400" cy="204" r="172" fill="none" stroke="#99f6e4" stroke-width="1.5" stroke-dasharray="6,8" opacity="0.7"/>
+
+  <!-- Floor shadow under gantry -->
+  <ellipse cx="400" cy="368" rx="195" ry="18" fill="#0f172a" opacity="0.08"/>
+
+  <!-- Left Gantry Support Pedestal -->
+  <path d="M220 278 L252 278 L244 358 L206 358 Z" fill="#1e293b"/>
+  <path d="M548 278 L580 278 L594 358 L556 358 Z" fill="#1e293b"/>
+  <rect x="196" y="352" width="388" height="14" rx="7" fill="#334155"/>
+
+  <!-- Main Heavy-Ion Rotating Gantry Ring -->
+  <g filter="url(#softSh)">
+    <circle cx="400" cy="196" r="154" fill="url(#gantryOuter)" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="400" cy="196" r="134" fill="none" stroke="url(#gantryNavy)" stroke-width="18"/>
+    <!-- Inner teal precision accent arc -->
+    <circle cx="400" cy="196" r="122" fill="#f8fafc" stroke="#0d9488" stroke-width="3"/>
+    <!-- Inner dark chamber -->
+    <circle cx="400" cy="196" r="102" fill="#e2e8f0" opacity="0.35"/>
+    <circle cx="400" cy="196" r="92" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  </g>
+
+  <!-- Mechanical guide ticks around gantry ring -->
+  <g stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" opacity="0.75">
+    <line x1="400" y1="68" x2="400" y2="82"/>
+    <line x1="400" y1="310" x2="400" y2="324"/>
+    <line x1="272" y1="196" x2="286" y2="196"/>
+    <line x1="514" y1="196" x2="528" y2="196"/>
+    <line x1="310" y1="106" x2="320" y2="116"/>
+    <line x1="490" y1="106" x2="480" y2="116"/>
+    <line x1="310" y1="286" x2="320" y2="276"/>
+    <line x1="490" y1="286" x2="480" y2="276"/>
+  </g>
+
+  <!-- Rotating Carbon-Ion Nozzle Head (Top-Left angle) -->
+  <g transform="translate(400,196) rotate(-38)">
+    <rect x="-26" y="-156" width="52" height="58" rx="10" fill="url(#gantryNavy)"/>
+    <rect x="-18" y="-108" width="36" height="18" rx="4" fill="#0d9488"/>
+    <rect x="-11" y="-92" width="22" height="10" rx="3" fill="#f59e0b"/>
+    <circle cx="0" cy="-129" r="5" fill="#5eead4"/>
+    <circle cx="0" cy="-116" r="3" fill="#fde68a"/>
+  </g>
+
+  <!-- Subtle translucent anatomical silhouette target zone -->
+  <ellipse cx="400" cy="212" rx="64" ry="30" fill="#cbd5e1" opacity="0.28"/>
+  <ellipse cx="400" cy="212" rx="48" ry="22" fill="#ffffff" opacity="0.85" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+  <!-- Precision Bragg-Peak Beam Cone converging to focus point (400, 212) -->
+  <polygon points="341,115 357,103 405,209 396,216" fill="url(#beamCone)"/>
+  <line x1="349" y1="109" x2="400" y2="212" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+  <!-- Secondary thin alignment beam from right -->
+  <line x1="506" y1="196" x2="400" y2="212" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="5,5" opacity="0.55"/>
+
+  <!-- Glowing Bragg Peak Focal Point -->
+  <circle cx="400" cy="212" r="30" fill="url(#peakGlow)"/>
+  <circle cx="400" cy="212" r="10" fill="none" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="400" cy="212" r="4.5" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+
+  <!-- Minimalist Robotic Patient Treatment Couch -->
+  <g filter="url(#softSh)">
+    <!-- Articulated base arm -->
+    <rect x="602" y="294" width="68" height="62" rx="12" fill="#1e293b"/>
+    <rect x="614" y="256" width="44" height="44" rx="8" fill="#475569"/>
+    <rect x="622" y="232" width="28" height="30" rx="5" fill="#94a3b8"/>
+    <!-- Extending horizontal bed -->
+    <rect x="336" y="228" width="332" height="16" rx="8" fill="url(#couchTop)" stroke="#94a3b8" stroke-width="1"/>
+    <rect x="342" y="222" width="248" height="7" rx="3.5" fill="#0d9488" opacity="0.88"/>
+    <!-- Soft pillow headrest -->
+    <rect x="344" y="214" width="36" height="9" rx="4.5" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+  </g>
+
+  <!-- Abstract patient contour on couch -->
+  <g fill="#64748b" opacity="0.32">
+    <circle cx="362" cy="205" r="9"/>
+    <path d="M376 205 Q412 195 456 207 L552 213 Q564 214 566 222 L374 222 Z"/>
+  </g>
+
+  <!-- Minimal Left Side Console Stand (abstract wave lines only, ZERO text) -->
+  <g filter="url(#softSh)">
+    <rect x="68" y="276" width="94" height="80" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="80" y="242" width="70" height="42" rx="6" fill="#0f172a"/>
+    <rect x="85" y="247" width="60" height="32" rx="3" fill="#0c4a6e"/>
+    <!-- Abstract Bragg peak mini curve inside screen -->
+    <path d="M90 272 C104 271 114 268 122 252 C125 256 128 272 138 273" fill="none" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="122" cy="252" r="2.6" fill="#fbbf24"/>
+    <rect x="82" y="298" width="26" height="6" rx="3" fill="#cbd5e1"/>
+    <rect x="114" y="298" width="34" height="6" rx="3" fill="#0d9488" opacity="0.7"/>
+    <rect x="82" y="314" width="66" height="6" rx="3" fill="#e2e8f0"/>
+    <rect x="82" y="328" width="44" height="6" rx="3" fill="#e2e8f0"/>
+    <circle cx="141" cy="331" r="4" fill="#f59e0b"/>
+  </g>
+
+  <!-- Subtle Floating Geometric Accents -->
+  <g opacity="0.55">
+    <circle cx="672" cy="96" r="14" fill="#ccfbf1"/>
+    <circle cx="696" cy="118" r="6" fill="#fde68a"/>
+    <circle cx="126" cy="118" r="10" fill="#dbeafe"/>
+    <circle cx="102" cy="136" r="5" fill="#99f6e4"/>
+  </g>
+</svg>

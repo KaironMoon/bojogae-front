@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연금보험 &amp; 은퇴설계 고객 안내서 | 보조개 보험지식</title>
+  <link rel="stylesheet" href="../shared/guide.css" />
+  <style>
+    /* Guide-specific micro-utilities (strictly aligned to guide.css tokens) */
+    .cover-visual-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 9px;
+      align-items: stretch;
+    }
+    .cover-illu {
+      height: 178px;
+      padding: 4px;
+      background: #f0fdf4;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .cover-illu img {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      object-fit: contain;
+      border-radius: 7px;
+      display: block;
+    }
+    .cover-illu .illu-caption {
+      padding-top: 3px;
+      flex-shrink: 0;
+    }
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+      margin-top: 2px;
+    }
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5.5px 9px;
+      font-size: 8.1pt;
+    }
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 19px;
+      border-radius: 5px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-weight: 800;
+      font-size: 7.2pt;
+      flex-shrink: 0;
+    }
+    .toc-text {
+      flex: 1;
+      min-width: 0;
+      color: var(--ink-2);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .toc-text span {
+      display: block;
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 7.2pt;
+      margin-top: 1px;
+    }
+    .tier-mini {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .tier-card {
+      border-radius: 9px;
+      padding: 8.5px 10px;
+      border: 1px solid var(--line);
+      position: relative;
+    }
+    .tier-card.t1 { background: #f8fafc; border-top: 3.5px solid #334155; }
+    .tier-card.t2 { background: #f0fdfa; border-top: 3.5px solid #0d9488; }
+    .tier-card.t3 { background: #ecfdf5; border-top: 3.5px solid #047857; }
+    .tier-card .tier-badge {
+      display: inline-block;
+      font-size: 6.9pt;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+    .tier-card.t1 .tier-badge { background: #334155; }
+    .tier-card.t2 .tier-badge { background: #0d9488; }
+    .tier-card.t3 .tier-badge { background: #047857; }
+    .tier-card strong {
+      display: block;
+      font-size: 9pt;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .tier-card p {
+      font-size: 7.6pt;
+      color: var(--body);
+      line-height: 1.36;
+    }
+    .stat-chip-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .stat-chip {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .stat-chip .s-lbl {
+      font-size: 7.2pt;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .stat-chip .s-val {
+      font-size: 12.2pt;
+      font-weight: 900;
+      color: var(--accent-dark);
+      margin: 1px 0;
+    }
+    .stat-chip .s-sub {
+      font-size: 6.9pt;
+      color: var(--muted);
+    }
+    .persona-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .persona-card.alt { border-top-color: var(--accent-2); }
+    .persona-card.gold { border-top-color: #b45309; }
+    .persona-card.slate { border-top-color: #1e293b; }
+    .persona-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .persona-title {
+      font-size: 9.4pt;
+      font-weight: 850;
+      color: var(--ink);
+    }
+    .persona-ratio {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 4px 7px;
+      display: flex;
+      height: 22px;
+      gap: 2px;
+      align-items: center;
+      overflow: hidden;
+    }
+    .ratio-bar {
+      display: flex;
+      width: 100%;
+      height: 12px;
+      border-radius: 4px;
+      overflow: hidden;
+      font-size: 6.4pt;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      line-height: 12px;
+    }
+    .persona-card ul {
+      padding-left: 13px;
+      font-size: 7.9pt;
+      line-height: 1.4;
+      color: var(--body);
+    }
+    .persona-card .persona-key {
+      font-size: 7.3pt;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-weight: 700;
+      margin-top: auto;
+    }
+    .persona-card.gold .persona-key {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .persona-card.slate .persona-key {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    .persona-card.alt .persona-key {
+      background: #f0fdfa;
+      color: #115e59;
+      border-color: #99f6e4;
+    }
+    .payout-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 8.5px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .payout-card .p-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--accent-soft);
+      padding-bottom: 3.5px;
+      margin-bottom: 1px;
+    }
+    .payout-card strong { font-size: 9pt; color: var(--accent-dark); }
+    .payout-card p, .payout-card li { font-size: 7.75pt; line-height: 1.38; color: var(--body); }
+    .checklist-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 14px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .checklist-2col li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 7.95pt;
+      line-height: 1.38;
+      color: var(--body);
+    }
+    .checklist-2col li::before {
+      content: "";
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border: 1.5px solid var(--accent);
+      border-radius: 3px;
+      background: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .small-note {
+      font-size: 7.1pt;
+      color: var(--muted);
+      line-height: 1.36;
+    }
+  </style>
+</head>
+<body data-theme="pension">
+
+  <!-- Screen Preview Toolbar -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">연금보험 &amp; 은퇴설계 고객 안내서 (2026 국민연금 개혁·세법·비과세 가이드) · 7 Pages</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a class="tb-btn" href="../index.html">← 목록으로</a>
+      <button class="tb-btn tb-btn-primary" type="button" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ================================================================
+         PAGE 1: COVER HERO & EXECUTIVE OVERVIEW
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE INSURANCE KNOWLEDGE · PENSION &amp; RETIREMENT GUIDE</div>
+          <h1 class="page-title">연금보험 &amp; 은퇴설계 고객 안내서</h1>
+          <p class="page-subtitle">2026 국민연금 개혁 반영 · 은퇴 크레바스 진단 · 비과세 vs 세액공제 세법 완벽 비교</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 최신판</strong>
+          <span>고객 교육용 · 총 7p</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Cover Hero -->
+        <div class="cover-hero">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">2026 핵심 전략 가이드 · 3층 연금 포트폴리오</span>
+            <div class="cover-hero-title">더 오래 사는 시대,<br />‘연금 절벽’을 넘는 가장 현실적인 설계</div>
+            <p class="cover-hero-desc">
+              18년 만의 국민연금 모수개혁으로 보험료율은 13%까지 오르지만,
+              실질 은퇴 시점(50대 중후반)과 수급 개시(65세) 사이에는 <strong>10~15년의 소득절벽</strong>이 존재합니다.
+              공적연금 변화부터 <strong>세액공제(900만 원)</strong>와 <strong>비과세 연금보험(시행령 제25조)</strong>의 절세 전략까지 한 권에 담았습니다.
+            </p>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">부부 적정 노후생활비</div>
+            <div class="val">월 298만원</div>
+            <div class="sub">제10차 노후보장패널조사<br />(30년 누적 약 10.7억 원*)</div>
+          </div>
+        </div>
+
+        <!-- KPI 4종 -->
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">국민연금 보험료율</div>
+            <div class="kpi-val">9% → 13%</div>
+            <div class="sub">2026년 9.5% · 2033년 13%</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">명목소득대체율</div>
+            <div class="kpi-val">43% 고정</div>
+            <div class="sub">40년 가입 기준 (2026~)</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">부부 적정 / 최소 생활비</div>
+            <div class="kpi-val">298 / 217만</div>
+            <div class="sub">월 기준 (단독 198 / 139만)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">연금계좌 세액공제 한도</div>
+            <div class="kpi-val">연 900만원</div>
+            <div class="sub">연금저축 600 + IRP 300만</div>
+          </div>
+        </div>
+
+        <!-- Illustration + TOC -->
+        <div class="cover-visual-grid">
+          <div class="cover-illu">
+            <img src="../shared/illustrations/illu_retirement_couple.svg"
+                 alt="평온한 노후를 준비하는 부부 일러스트"
+                 style="object-fit:contain;background:#ecfdf5;"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div style="display:none;flex:1;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border-radius:7px;padding:12px;text-align:center;">
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="28" fill="#d1fae5" stroke="#047857" stroke-width="2"/>
+                <path d="M18 42c0-7 6-11 14-11s14 4 14 11" stroke="#064e3b" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="25" cy="24" r="5" fill="#047857"/>
+                <circle cx="39" cy="24" r="5" fill="#0d9488"/>
+              </svg>
+              <div style="font-size:8pt;font-weight:800;color:#064e3b;margin-top:6px;">안정적인 노후 현금흐름 설계</div>
+            </div>
+            <div class="illu-caption">은퇴 후 30년(65~95세)을 지탱하는 핵심은 ‘자산 규모’가 아닌 ‘평생 마르지 않는 월 현금흐름’</div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;padding:8.5px 10.5px;">
+            <div class="card-title" style="margin-bottom:3px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              안내서 핵심 목차 (One-Stop Guide)
+            </div>
+            <div class="toc-list">
+              <div class="toc-item"><span class="toc-num">P.2</span><div class="toc-text">2026 국민연금 개혁 완전 해부<span>보험료율 단계 인상 · 기금 2071년 · 크레딧 확대</span></div></div>
+              <div class="toc-item"><span class="toc-num">P.3</span><div class="toc-text">은퇴 크레바스 &amp; 노후생활비 현실 통계<span>부부·단독 필요자금 및 소득절벽 10~15년 도해</span></div></div>
+              <div class="toc-item"><span class="toc-num">P.4</span><div class="toc-text">3층 연금 구조 &amp; 복리 시뮬레이션<span>35·45·55세 시작 비교 · 30년 수령 매트릭스</span></div></div>
+              <div class="toc-item"><span class="toc-num">P.5</span><div class="toc-text">세법 비교: 비과세 vs 연금저축·IRP<span>시행령 제25조 · 900만 공제 · 1,500만 분리과세</span></div></div>
+              <div class="toc-item"><span class="toc-num">P.6</span><div class="toc-text">상품 유형 비교 &amp; 연금 수령 전략<span>공시이율·변액·보증형 · 중도해지 세법 불이익</span></div></div>
+              <div class="toc-item"><span class="toc-num">P.7</span><div class="toc-text">맞춤 포트폴리오 &amp; 은퇴 점검 체크리스트<span>4대 고객 유형별 배분 · 상담 필수 8항목</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3층 연금 핵심 요약 -->
+        <div class="sec-title">
+          <span class="sec-num">01</span> 한눈에 보는 대한민국 3층 연금 요약
+          <span class="sec-right">기초 · 직장 · 개인 3중 안전망</span>
+        </div>
+        <div class="tier-mini">
+          <div class="tier-card t1">
+            <span class="tier-badge">1층 · 공적연금</span>
+            <strong>국민연금 (필수 기초)</strong>
+            <p>국가 지급보장 명문화(제3조의2). 물가상승률 연동 종신 수령이 최대 강점이지만, 실제 평균 수령액은 적정 노후생활비의 약 20~35% 수준에 머뭅니다.</p>
+            <div class="tag-row"><span class="pill-tag slate">65세 개시</span><span class="pill-tag slate">물가연동</span></div>
+          </div>
+          <div class="tier-card t2">
+            <span class="tier-badge">2층 · 퇴직연금</span>
+            <strong>DB · DC · IRP (직장 기반)</strong>
+            <p>근속 시 적립되는 노후 재원. 이직·퇴직 시 IRP로 이연해 연금 수령하면 퇴직소득세를 30~40% 감면받으며, 추가 납입 시 세액공제가 가능합니다.</p>
+            <div class="tag-row"><span class="pill-tag green">세액공제</span><span class="pill-tag green">과세이연</span></div>
+          </div>
+          <div class="tier-card t3">
+            <span class="tier-badge">3층 · 개인연금</span>
+            <strong>연금저축 · 비과세 연금보험</strong>
+            <p>은퇴 크레바스(55~65세)를 메우고 평생 현금흐름을 완성하는 핵심 축. 세액공제 환급형과 비과세·건보료 제외형으로 역할 분담이 필수입니다.</p>
+            <div class="tag-row"><span class="pill-tag solid">비과세 전략</span><span class="pill-tag solid">종신수령</span></div>
+          </div>
+        </div>
+
+        <!-- Executive Insight Box -->
+        <div class="planner-tip">
+          <strong class="tip-hd">왜 지금 ‘연금보험 &amp; 은퇴설계’를 다시 점검해야 할까요?</strong>
+          기대수명 연장으로 은퇴 후 생활 기간이 <strong>30년 이상</strong>으로 길어졌으며, 2026년 국민연금 개혁으로 보험료 부담은 증가하는 반면
+          실제 수급 시점(65세) 이전 소득 공백은 여전히 개인이 메워야 합니다. 특히 <strong>연 2,000만 원 초과 금융소득자</strong>와
+          <strong>은퇴 후 건강보험료 지역가입 전환자</strong>에게는 세제적격(연금저축·IRP)과 세제비적격(비과세 연금보험)의 균형 배분이 노후 실수령액을 크게 좌우합니다.
+          <div class="small-note" style="margin-top:3px;">* 물가상승률 미반영 단순 합산(월 298만 원 × 360개월 = 10억 7,280만 원). 국민연금·퇴직연금 예상 수령액을 차감한 ‘부족분’이 개인 준비 목표입니다.</div>
+        </div>
+
+        <!-- Key Principles Strip -->
+        <div class="grid-3">
+          <div class="card-soft" style="padding:7px 9px;">
+            <div class="card-title" style="font-size:8.4pt;margin-bottom:2px;">① 조기 시작 · 장기 복리</div>
+            <p style="font-size:7.6pt;">월 50만 원도 35세 시작 시 65세 적립금은 55세 시작 대비 <strong>약 4.4배</strong>(단순 예시, 연 3.5% 복리 가정).</p>
+          </div>
+          <div class="card-soft" style="padding:7px 9px;">
+            <div class="card-title" style="font-size:8.4pt;margin-bottom:2px;">② 세금·건보료 동시 관리</div>
+            <p style="font-size:7.6pt;">수익률 1% 높이는 것만큼 <strong>이자소득세 15.4% 면제</strong>와 종합소득·건보료 산정 제외가 중요합니다.</p>
+          </div>
+          <div class="card-soft" style="padding:7px 9px;">
+            <div class="card-title" style="font-size:8.4pt;margin-bottom:2px;">③ 유동성 vs 평생 보장 균형</div>
+            <p style="font-size:7.6pt;">중도해지 시 세법 불이익이 크므로, <strong>확정기간형(브릿지)</strong>과 <strong>종신형(장수위험)</strong>을 분리 설계하세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 연금보험 &amp; 은퇴설계 고객 안내서</span>
+        <span class="pnum">1 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 2: 2026 국민연금 개혁 완전 해부
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 01 · NATIONAL PENSION REFORM 2026</div>
+          <h2 class="page-title">2026 국민연금 개혁 완전 해부</h2>
+          <p class="page-subtitle">18년 만의 모수개혁 시행: “더 내고 더 받는 구조”로의 전환과 기금 지속가능성·크레딧 확대 총정리</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026.01 시행</strong>
+          <span>18년 만의 개혁</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 6px;">
+        <!-- Reform KPI Strip -->
+        <div class="stat-chip-row">
+          <div class="stat-chip">
+            <div class="s-lbl">보험료율 (2026 → 2033)</div>
+            <div class="s-val">9.5% → 13.0%</div>
+            <div class="s-sub">매년 +0.5%p씩 8년간 단계 인상</div>
+          </div>
+          <div class="stat-chip" style="background:#f0fdfa;border-color:#99f6e4;">
+            <div class="s-lbl">명목소득대체율 (40년 기준)</div>
+            <div class="s-val" style="color:#0f766e;">40% → 43%</div>
+            <div class="s-sub">기존 2028년 40% 하향 계획 철회</div>
+          </div>
+          <div class="stat-chip" style="background:#ecfdf5;border-color:#a7f3d0;">
+            <div class="s-lbl">기금 소진 시점 (모수개혁)</div>
+            <div class="s-val">2056 → 2071년</div>
+            <div class="s-sub">기금 수명 <strong>+15년</strong> 연장 (기본 추계)</div>
+          </div>
+        </div>
+
+        <!-- SVG 1: Step-up Contribution Rate 2025-2033 -->
+        <div class="chart-box" style="padding: 6px 10px 5px;">
+          <div class="chart-title">
+            <span>① 국민연금 보험료율 단계별 인상 로드맵 (2025~2033년, 매년 +0.5%p)</span>
+            <span class="pill-tag green">직장가입자 본인·회사 50%씩 분담</span>
+          </div>
+          <svg viewBox="0 0 660 205" style="max-height: 162px;" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <!-- Horizontal gridlines (exact 2% intervals: 14%=30, 12%=65, 10%=100, 8%=135, 6%=170) -->
+            <line x1="48" y1="30" x2="640" y2="30" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1"/>
+            <line x1="48" y1="65" x2="640" y2="65" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1"/>
+            <line x1="48" y1="100" x2="640" y2="100" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1"/>
+            <line x1="48" y1="135" x2="640" y2="135" stroke="#e2e8f0" stroke-dasharray="3,3" stroke-width="1"/>
+            <line x1="48" y1="170" x2="640" y2="170" stroke="#94a3b8" stroke-width="1.2"/>
+
+            <!-- Y-axis labels (range 6% to 14%, 1% = 17.5px) -->
+            <text x="41" y="33.5" font-size="9.5" fill="#64748b" text-anchor="end">14%</text>
+            <text x="41" y="68.5" font-size="9.5" fill="#64748b" text-anchor="end">12%</text>
+            <text x="41" y="103.5" font-size="9.5" fill="#64748b" text-anchor="end">10%</text>
+            <text x="41" y="138.5" font-size="9.5" fill="#64748b" text-anchor="end">8%</text>
+            <text x="41" y="173.5" font-size="9.5" fill="#64748b" text-anchor="end">6%</text>
+
+            <!-- Scale: y(val) = 170 - (val - 6) * 17.5 -->
+            <!-- Bars: 9 years (2025..2033), spacing 65, bar width 38 -->
+            <!-- 2025: 9.0% -> h=52.5, y=117.5 -->
+            <rect x="64" y="117.5" width="38" height="52.5" rx="4" fill="#94a3b8"/>
+            <text x="83" y="112" font-size="10.5" font-weight="800" fill="#475569" text-anchor="middle">9.0%</text>
+            <text x="83" y="185" font-size="9.5" font-weight="700" fill="#475569" text-anchor="middle">2025</text>
+            <text x="83" y="197" font-size="8" fill="#94a3b8" text-anchor="middle">(기존)</text>
+
+            <!-- 2026: 9.5% -> h=61.25, y=108.75 -->
+            <rect x="129" y="108.75" width="38" height="61.25" rx="4" fill="#0d9488"/>
+            <text x="148" y="103" font-size="10.5" font-weight="800" fill="#0f766e" text-anchor="middle">9.5%</text>
+            <text x="148" y="185" font-size="9.5" font-weight="800" fill="#0f766e" text-anchor="middle">2026</text>
+            <text x="148" y="197" font-size="8" font-weight="700" fill="#0f766e" text-anchor="middle">(시행)</text>
+
+            <!-- 2027: 10.0% -> h=70, y=100 -->
+            <rect x="194" y="100" width="38" height="70" rx="4" fill="#10b981"/>
+            <text x="213" y="94" font-size="10.5" font-weight="800" fill="#047857" text-anchor="middle">10.0%</text>
+            <text x="213" y="185" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">2027</text>
+
+            <!-- 2028: 10.5% -> h=78.75, y=91.25 -->
+            <rect x="259" y="91.25" width="38" height="78.75" rx="4" fill="#10b981"/>
+            <text x="278" y="85.5" font-size="10.5" font-weight="800" fill="#047857" text-anchor="middle">10.5%</text>
+            <text x="278" y="185" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">2028</text>
+
+            <!-- 2029: 11.0% -> h=87.5, y=82.5 -->
+            <rect x="324" y="82.5" width="38" height="87.5" rx="4" fill="#059669"/>
+            <text x="343" y="76.5" font-size="10.5" font-weight="800" fill="#047857" text-anchor="middle">11.0%</text>
+            <text x="343" y="185" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">2029</text>
+
+            <!-- 2030: 11.5% -> h=96.25, y=73.75 -->
+            <rect x="389" y="73.75" width="38" height="96.25" rx="4" fill="#059669"/>
+            <text x="408" y="68" font-size="10.5" font-weight="800" fill="#047857" text-anchor="middle">11.5%</text>
+            <text x="408" y="185" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">2030</text>
+
+            <!-- 2031: 12.0% -> h=105, y=65 -->
+            <rect x="454" y="65" width="38" height="105" rx="4" fill="#047857"/>
+            <text x="473" y="59" font-size="10.5" font-weight="800" fill="#064e3b" text-anchor="middle">12.0%</text>
+            <text x="473" y="185" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">2031</text>
+
+            <!-- 2032: 12.5% -> h=113.75, y=56.25 -->
+            <rect x="519" y="56.25" width="38" height="113.75" rx="4" fill="#047857"/>
+            <text x="538" y="50.5" font-size="10.5" font-weight="800" fill="#064e3b" text-anchor="middle">12.5%</text>
+            <text x="538" y="185" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">2032</text>
+
+            <!-- 2033: 13.0% -> h=122.5, y=47.5 -->
+            <rect x="584" y="47.5" width="38" height="122.5" rx="4" fill="#064e3b"/>
+            <text x="603" y="41.5" font-size="11" font-weight="900" fill="#064e3b" text-anchor="middle">13.0%</text>
+            <text x="603" y="185" font-size="9.5" font-weight="800" fill="#064e3b" text-anchor="middle">2033</text>
+            <text x="603" y="197" font-size="8" font-weight="700" fill="#064e3b" text-anchor="middle">(완성)</text>
+
+            <!-- Trend connector line -->
+            <polyline points="83,117.5 148,108.75 213,100 278,91.25 343,82.5 408,73.75 473,65 538,56.25 603,47.5"
+                      fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,2"/>
+            <!-- Highlight badge -->
+            <rect x="122" y="12" width="166" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+            <text x="205" y="25.5" font-size="9.2" font-weight="800" fill="#92400e" text-anchor="middle">총 +4.0%p 인상 (본인 부담 +2.0%p*)</text>
+          </svg>
+          <div class="chart-source">※ 보건복지부 국민연금법 개정(2026년 1월 시행). * 직장가입자 본인 부담: 월 소득 400만 원 기준 2025년 18만 원 → 2026년 19만 원 → 2033년 26만 원(지역가입자는 전액 본인 부담).</div>
+        </div>
+
+        <!-- SVG 2: Fund Depletion Comparison + Replacement Rate Side by Side -->
+        <div class="grid-2-uneven">
+          <div class="chart-box" style="padding: 6px 10px 5px;">
+            <div class="chart-title">
+              <span>② 기금 소진 시점 연장 효과 (개혁 전 vs 후)</span>
+            </div>
+            <svg viewBox="0 0 365 162" style="max-height: 138px;" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+              <!-- Timeline base 2026..2090 -->
+              <line x1="90" y1="128" x2="348" y2="128" stroke="#94a3b8" stroke-width="1.2"/>
+              <line x1="90" y1="22" x2="90" y2="128" stroke="#cbd5e1" stroke-width="1"/>
+              <!-- Gridlines: 2026=90, 2040=146, 2056=211, 2071=271, 2090=348 -->
+              <!-- scale: 1 year = (348-90)/64 = 4.03125 px -->
+              <line x1="146" y1="22" x2="146" y2="128" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+              <line x1="211" y1="22" x2="211" y2="128" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+              <line x1="271" y1="22" x2="271" y2="128" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+              <line x1="327" y1="22" x2="327" y2="128" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+
+              <text x="90" y="142" font-size="8.8" fill="#64748b" text-anchor="middle">2026</text>
+              <text x="146" y="142" font-size="8.8" fill="#64748b" text-anchor="middle">2040</text>
+              <text x="211" y="142" font-size="8.8" fill="#64748b" text-anchor="middle">2056</text>
+              <text x="271" y="142" font-size="8.8" fill="#047857" font-weight="800" text-anchor="middle">2071</text>
+              <text x="327" y="142" font-size="8.8" fill="#64748b" text-anchor="middle">2085</text>
+
+              <!-- Bar 1: Before reform (2026~2056) -->
+              <text x="84" y="49" font-size="9.5" font-weight="800" fill="#475569" text-anchor="end">개혁 전</text>
+              <text x="84" y="60" font-size="7.6" fill="#94a3b8" text-anchor="end">(9% / 40%)</text>
+              <rect x="90" y="37" width="121" height="24" rx="4" fill="#94a3b8"/>
+              <text x="217" y="53" font-size="10" font-weight="800" fill="#475569">2056년</text>
+
+              <!-- Bar 2: After reform (2026~2071) -->
+              <text x="84" y="92" font-size="9.5" font-weight="800" fill="#064e3b" text-anchor="end">2026 개혁</text>
+              <text x="84" y="103" font-size="7.6" fill="#047857" text-anchor="end">(13% / 43%)</text>
+              <rect x="90" y="80" width="121" height="24" rx="4" fill="#10b981"/>
+              <rect x="211" y="80" width="60" height="24" rx="4" fill="#064e3b"/>
+              <text x="241" y="95.5" font-size="8.8" font-weight="800" fill="#fde68a" text-anchor="middle">+15년</text>
+              <text x="277" y="96" font-size="10.5" font-weight="900" fill="#064e3b">2071년</text>
+
+              <!-- Annotation arrow -->
+              <path d="M211 72 L271 72" stroke="#d97706" stroke-width="1.6"/>
+              <polygon points="271,72 265,68.5 265,75.5" fill="#d97706"/>
+              <text x="241" y="67" font-size="8.2" font-weight="800" fill="#b45309" text-anchor="middle">15년 연장</text>
+              <text x="219" y="156" font-size="7.8" fill="#64748b" text-anchor="middle">※ 기금운용수익률 4.5% 기본 가정 기준 (수익률 +1%p 시 추가 연장 여지)</text>
+            </svg>
+          </div>
+
+          <div class="card-accent" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                국가 지급보장 명문화 (제3조의2)
+              </div>
+              <p style="font-size:8pt;margin-bottom:5px;">
+                개정 국민연금법 제3조의2에 <strong>“국가는 이 법에 따른 연금급여가 안정적·지속적으로 지급되도록 필요한 시책을 수립·시행하고 이를 보장한다”</strong>는 조항을 명문화하여 ‘기금 소진 = 연금 미지급’ 우려를 법적으로 완화했습니다.
+              </p>
+            </div>
+            <div style="background:#fff;border:1px solid var(--accent-border);border-radius:7px;padding:6px 8px;">
+              <div style="font-size:7.6pt;font-weight:800;color:var(--accent-dark);margin-bottom:2px;">단, 명목 vs 실질 소득대체율 주의!</div>
+              <p style="font-size:7.4pt;color:var(--body);line-height:1.35;">
+                ‘43%’는 <strong>40년 완납 기준 명목 수치</strong>입니다. 실제 평균 가입기간(약 20~25년)을 대입하면 실질 소득대체율은 약 <strong>21~27%</strong> 수준으로, 공적연금만으로는 노후생활비를 충당하기 어렵습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Credits Table -->
+        <div class="sec-title">
+          <span class="sec-num">02</span> 주요 제도 변경 총정리 (출산·군복무 크레딧 &amp; 보험료 지원)
+          <span class="sec-right">가입기간 추가 인정 확대</span>
+        </div>
+        <table class="compare-table compact" style="font-size:7.6pt;">
+          <thead>
+            <tr>
+              <th style="width:18%;">구분</th>
+              <th style="width:26%;">개혁 전 (기존)</th>
+              <th class="col-hl" style="width:30%;">2026년 개혁 후 (변경)</th>
+              <th style="width:26%;">고객 체감 효과</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">보험료율</td>
+              <td class="c">9.0% (1998년 이후 동결)</td>
+              <td class="td-hl c">2026년 9.5% → 2033년 <strong>13.0%</strong></td>
+              <td>매년 0.5%p씩 점진 인상, 직장가입자 노사 분담</td>
+            </tr>
+            <tr>
+              <td class="row-hd">소득대체율</td>
+              <td class="c">41.5% (2025년) → 40.0% (2028년)</td>
+              <td class="td-hl c"><strong>43.0% 상향 고정</strong> (2026년부터)</td>
+              <td>40년 가입 기준, 은퇴 후 받는 명목 연금액 상향</td>
+            </tr>
+            <tr>
+              <td class="row-hd">출산 크레딧</td>
+              <td class="c">둘째아 12개월·셋째 이상 18개월<br /><span class="neg">(최대 50개월 상한)</span></td>
+              <td class="td-hl c"><strong>첫째아 12개월 신설</strong> · 둘째 12개월<br />셋째 이상 18개월 · <span class="pos">상한 폐지</span></td>
+              <td>1자녀 가구도 혜택 가능, 다자녀 가입기간 무제한 인정</td>
+            </tr>
+            <tr>
+              <td class="row-hd">군복무 크레딧</td>
+              <td class="c">6개월 인정</td>
+              <td class="td-hl c"><strong>최대 12개월</strong> (실제 복무기간 내)</td>
+              <td>현역·보충역 등 군복무 청년의 노후 수령액 증가</td>
+            </tr>
+            <tr>
+              <td class="row-hd">저소득 지역가입자</td>
+              <td class="c">납부 재개자에 한해 보험료 50% 지원</td>
+              <td class="td-hl c"><strong>지원 대상 확대</strong> (저소득 기준 완화)</td>
+              <td>실직·사업중단 등 취약계층 가입 유지 부담 완화</td>
+            </tr>
+            <tr>
+              <td class="row-hd">지급보장 명시</td>
+              <td class="c">시책 수립·시행 의무 (간접 표현)</td>
+              <td class="td-hl c"><strong>국가 지급보장 명문화</strong> (제3조의2)</td>
+              <td>제도 신뢰도 강화 (단, 미래 재정·조세 부담 과제 존속)</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="micro-note" style="margin-top:-5px; margin-bottom:2px; font-size:6.8pt;">※ 추가 개정 참고: <strong>2027.1.1</strong>부터 둘째아(12→15개월)·군복무 크레딧(실복무 전체) 추가 확대 예정(공단 안내 확인).</p>
+
+        <!-- Implication Cards -->
+        <div class="grid-2">
+          <div class="card-warn" style="padding: 5px 8.5px; font-size:7.4pt; line-height:1.3;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+              개혁 후에도 남는 3가지 구조적 과제
+            </div>
+            <ul>
+              <li><strong>미래 세대 보험료 부담:</strong> 2033년 13% 도달 이후에도 저출생·고령화 속도에 따라 추가 구조개혁 논의가 이어질 수 있습니다.</li>
+              <li><strong>자동조정장치 미도입:</strong> 연금 수령액이 물가보다 낮아질 가능성은 일단 배제됐으나, 기금 재정 건전성 변동성은 여전히 존재합니다.</li>
+              <li><strong>수급 개시 연령 65세:</strong> 조기 은퇴 후 연금을 받기 전까지 발생하는 ‘소득 공백기’는 국민연금으로 해결할 수 없습니다.</li>
+            </ul>
+          </div>
+          <div class="card-ok" style="padding: 5px 8.5px; font-size:7.4pt; line-height:1.3;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              고객이 바로 실행할 국민연금 최적화 전략
+            </div>
+            <ul>
+              <li><strong>국민연금 예상연금액 조회:</strong> ‘내 곁에 국민연금’ 앱에서 본인의 가입기간과 65세 기준 예상 월 수령액을 먼저 확인하세요.</li>
+              <li><strong>추후납부·임의계속가입 검토:</strong> 납부예외·경력단절 기간이 있다면 추납을 통해 10년 최소 가입기간 및 수령액을 늘릴 수 있습니다.</li>
+              <li><strong>개인연금 보완 비율 설정:</strong> 적정 생활비(월 298만 원)에서 국민연금·퇴직연금을 뺀 <strong>‘부족 월액’</strong>만큼 3층 연금을 설계하세요.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout-box" style="padding: 4.5px 9px; font-size: 7.2pt; line-height: 1.28;">
+          <strong>※ 소득대체율 적용 기준 안내:</strong> 상향된 43% 소득대체율은 2026년 이후 납입 기간부터 적용되며, 과거 납입 기간에는 당시 법정 소득대체율이 적용됩니다.
+          이미 수령 중인 기존 수급자나 은퇴가 임박한 가입자의 기존 연금액이 일괄 상향되는 것은 아니므로 개별 예상연금 조회가 필요합니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 연금보험 &amp; 은퇴설계 고객 안내서</span>
+        <span class="pnum">2 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 3: 은퇴 크레바스(소득절벽) & 노후생활비 현실 통계
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 02 · RETIREMENT CREVASSE &amp; LIVING COST</div>
+          <h2 class="page-title">은퇴 크레바스(소득절벽) &amp; 노후생활비 현실</h2>
+          <p class="page-subtitle">국민연금연구원 제10차 노후보장패널조사로 본 적정·최소 생활비와 주된 직장 퇴직 후 10~15년의 공백</p>
+        </div>
+        <div class="badge-pill">
+          <strong>현실 통계</strong>
+          <span>소득절벽 10~15년</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Grouped Horizontal Bar Chart: Living Costs -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>① 월 필요 노후생활비 비교 — 부부 vs 단독 (최소 vs 적정)</span>
+            <span class="pill-tag amber">단위: 만 원 / 월 (국민연금연구원)</span>
+          </div>
+          <svg viewBox="0 0 660 198" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <!-- Vertical gridlines: x=150 is 0, x=600 is 350만 (1만 = 1.2857px) -->
+            <line x1="150" y1="22" x2="150" y2="160" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="214" y1="22" x2="214" y2="160" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+            <line x1="279" y1="22" x2="279" y2="160" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+            <line x1="343" y1="22" x2="343" y2="160" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+            <line x1="407" y1="22" x2="407" y2="160" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+            <line x1="471" y1="22" x2="471" y2="160" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+            <line x1="536" y1="22" x2="536" y2="160" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+            <line x1="600" y1="22" x2="600" y2="160" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+
+            <!-- Axis ticks -->
+            <text x="150" y="174" font-size="9.2" fill="#64748b" text-anchor="middle">0</text>
+            <text x="214" y="174" font-size="9.2" fill="#64748b" text-anchor="middle">50</text>
+            <text x="279" y="174" font-size="9.2" fill="#64748b" text-anchor="middle">100</text>
+            <text x="343" y="174" font-size="9.2" fill="#64748b" text-anchor="middle">150</text>
+            <text x="407" y="174" font-size="9.2" fill="#64748b" text-anchor="middle">200</text>
+            <text x="471" y="174" font-size="9.2" fill="#64748b" text-anchor="middle">250</text>
+            <text x="536" y="174" font-size="9.2" fill="#64748b" text-anchor="middle">300</text>
+            <text x="600" y="174" font-size="9.2" fill="#64748b" text-anchor="middle">350만</text>
+
+            <!-- Group 1: 부부 기준 -->
+            <text x="140" y="54" font-size="11" font-weight="850" fill="#0f172a" text-anchor="end">부부 기준</text>
+            <text x="140" y="67" font-size="8" fill="#64748b" text-anchor="end">(2인 가구)</text>
+
+            <!-- 적정: 298 -> w=383.1 -->
+            <rect x="150" y="31" width="383" height="24" rx="5" fill="#047857"/>
+            <text x="160" y="47" font-size="9.2" font-weight="700" fill="#d1fae5">적정 노후생활비 (표준적 일상·여가·교류)</text>
+            <text x="540" y="47.5" font-size="11.5" font-weight="900" fill="#064e3b">298만 원</text>
+
+            <!-- 최소: 217 -> w=279 -->
+            <rect x="150" y="60" width="279" height="24" rx="5" fill="#0d9488"/>
+            <text x="160" y="76" font-size="9.2" font-weight="700" fill="#ccfbf1">최소 노후생활비 (건강한 기본 의식주)</text>
+            <text x="436" y="76.5" font-size="11.2" font-weight="900" fill="#0f766e">217만 원</text>
+
+            <!-- Divider -->
+            <line x1="28" y1="95" x2="640" y2="95" stroke="#f1f5f9" stroke-width="1.5"/>
+
+            <!-- Group 2: 단독(1인) 기준 -->
+            <text x="140" y="128" font-size="11" font-weight="850" fill="#0f172a" text-anchor="end">단독 기준</text>
+            <text x="140" y="141" font-size="8" fill="#64748b" text-anchor="end">(1인 가구)</text>
+
+            <!-- 적정: 198 -> w=254.6 -->
+            <rect x="150" y="105" width="255" height="24" rx="5" fill="#10b981"/>
+            <text x="160" y="121" font-size="9.2" font-weight="700" fill="#052e16">적정 노후생활비</text>
+            <text x="412" y="121.5" font-size="11.2" font-weight="900" fill="#047857">198만 원</text>
+
+            <!-- 최소: 139 -> w=178.7 -->
+            <rect x="150" y="134" width="179" height="24" rx="5" fill="#5eead4"/>
+            <text x="160" y="150" font-size="9.2" font-weight="700" fill="#134e4a">최소 노후생활비</text>
+            <text x="336" y="150.5" font-size="11" font-weight="900" fill="#0f766e">139만 원</text>
+
+            <!-- Reference line: 국민연금 평균 1인 수령액 ~65만원 (참고) -->
+            <line x1="234" y1="22" x2="234" y2="160" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <rect x="180" y="4" width="128" height="17" rx="8" fill="#fee2e2" stroke="#fca5a5" stroke-width="0.9"/>
+            <text x="244" y="15.5" font-size="8.2" font-weight="800" fill="#991b1b" text-anchor="middle">참고: 국민연금 평균 약 65만</text>
+
+            <!-- Gap Legend -->
+            <text x="395" y="191" font-size="8.2" fill="#475569" text-anchor="middle">※ 중대한 질병·간병비·치매 요양비 및 자녀 결혼 등 비정기 지출은 미포함된 ‘평상시 생활비’ 기준</text>
+          </svg>
+          <div class="chart-source">출처: 국민연금연구원 「제10차 국민노후보장패널조사」(50대 이상 중·고령자 기준, 반올림 표기). 참고 국민연금 평균 수령액은 전체 노령연금 수급자 평균 수준 예시(가입기간별 큰 편차).</div>
+        </div>
+
+        <!-- SVG 2: Retirement Crevasse Timeline -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>② 은퇴 크레바스(소득절벽) 타임라인 — 퇴직 시점 vs 국민연금 개시 vs 노후 인식 연령</span>
+            <span class="pill-tag red">핵심 위험 구간: 50대 중반~65세</span>
+          </div>
+          <svg viewBox="0 0 660 196" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <!-- Scale: Age 45 -> x=42, Age 95 -> x=622 (50 yrs = 580px, 1 yr = 11.6px) -->
+            <!-- Key x: 45=42, 50=100, 53=135, 55=158, 60=216, 65=274, 68.5=315, 75=390, 85=506, 95=622 -->
+
+            <!-- Background zone bands -->
+            <!-- 근로소득기: 45~53 -->
+            <rect x="42" y="42" width="116" height="84" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+            <text x="100" y="60" font-size="9.5" font-weight="800" fill="#064e3b" text-anchor="middle">근로·사업소득기</text>
+            <text x="100" y="73" font-size="7.8" fill="#047857" text-anchor="middle">연금 집중 적립</text>
+            <rect x="54" y="88" width="92" height="24" rx="4" fill="#047857"/>
+            <text x="100" y="103.5" font-size="8.4" font-weight="800" fill="#fff" text-anchor="middle">소득 최성기</text>
+
+            <!-- 은퇴 크레바스 (소득절벽): 53~65 (approx 10~15yr zone highlighted 50~65 border) -->
+            <rect x="158" y="42" width="116" height="84" rx="6" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="4,2"/>
+            <text x="216" y="59" font-size="9.6" font-weight="900" fill="#991b1b" text-anchor="middle">은퇴 크레바스</text>
+            <text x="216" y="72" font-size="8.2" font-weight="700" fill="#dc2626" text-anchor="middle">소득절벽 10~15년</text>
+            <!-- Dipping visual -->
+            <path d="M164 114 L182 114 L196 96 L216 116 L240 116 L256 96 L268 114" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+            <text x="216" y="92" font-size="7.3" font-weight="700" fill="#991b1b" text-anchor="middle">브릿지 연금·재취업 필수</text>
+
+            <!-- 공적연금 수령기 (활동기): 65~75 -->
+            <rect x="274" y="42" width="136" height="84" rx="6" fill="#f0f9ff" stroke="#bae6fd"/>
+            <text x="342" y="60" font-size="9.5" font-weight="800" fill="#075985" text-anchor="middle">활동적 노후기</text>
+            <text x="342" y="73" font-size="7.8" fill="#0284c7" text-anchor="middle">국민연금 개시 + 여가</text>
+            <rect x="288" y="88" width="108" height="24" rx="4" fill="#0284c7"/>
+            <text x="342" y="103.5" font-size="8.2" font-weight="800" fill="#fff" text-anchor="middle">3층 연금 통합 수령</text>
+
+            <!-- 후기 노년기 (장수·의료위험): 75~95 -->
+            <rect x="410" y="42" width="212" height="84" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+            <text x="516" y="60" font-size="9.5" font-weight="800" fill="#92400e" text-anchor="middle">후기 노년기 (장수·간병 리스크)</text>
+            <text x="516" y="73" font-size="7.8" fill="#b45309" text-anchor="middle">의료·간병비 급증 · 평생 종신연금 핵심</text>
+            <rect x="430" y="88" width="172" height="24" rx="4" fill="#d97706"/>
+            <text x="516" y="103.5" font-size="8.3" font-weight="800" fill="#fff" text-anchor="middle">95세까지 마르지 않는 현금흐름</text>
+
+            <!-- Axis line -->
+            <line x1="42" y1="142" x2="622" y2="142" stroke="#334155" stroke-width="2"/>
+            <!-- Ticks & labels -->
+            <circle cx="42" cy="142" r="3.5" fill="#334155"/>
+            <text x="42" y="157" font-size="8.8" font-weight="700" fill="#334155" text-anchor="middle">45세</text>
+
+            <circle cx="158" cy="142" r="5" fill="#dc2626"/>
+            <text x="158" y="157" font-size="9" font-weight="800" fill="#991b1b" text-anchor="middle">50대 중반</text>
+            <text x="158" y="168" font-size="7.4" fill="#dc2626" text-anchor="middle">주된 직장 퇴직*</text>
+
+            <circle cx="216" cy="142" r="4" fill="#f97316"/>
+            <text x="216" y="157" font-size="8.6" font-weight="700" fill="#9a3412" text-anchor="middle">60세</text>
+            <text x="216" y="168" font-size="7.2" fill="#9a3412" text-anchor="middle">법정 정년</text>
+
+            <circle cx="274" cy="142" r="5" fill="#0284c7"/>
+            <text x="274" y="157" font-size="9" font-weight="800" fill="#075985" text-anchor="middle">65세</text>
+            <text x="274" y="168" font-size="7.4" fill="#0284c7" text-anchor="middle">국민연금 개시</text>
+
+            <!-- 68.5세 노후 인식 핀 -->
+            <line x1="315" y1="22" x2="315" y2="142" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="3,2"/>
+            <rect x="255" y="4" width="126" height="19" rx="9" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="318" y="16.5" font-size="8.4" font-weight="800" fill="#5b21b6" text-anchor="middle">노후 시작 인식: 68.5세</text>
+            <circle cx="315" cy="142" r="4.5" fill="#7c3aed"/>
+
+            <circle cx="390" cy="142" r="3.5" fill="#334155"/>
+            <text x="390" y="157" font-size="8.6" font-weight="700" fill="#334155" text-anchor="middle">75세</text>
+
+            <circle cx="506" cy="142" r="3.5" fill="#334155"/>
+            <text x="506" y="157" font-size="8.6" font-weight="700" fill="#334155" text-anchor="middle">85세</text>
+
+            <circle cx="622" cy="142" r="4" fill="#b45309"/>
+            <text x="622" y="157" font-size="8.8" font-weight="800" fill="#92400e" text-anchor="middle">95세</text>
+            <text x="622" y="168" font-size="7.2" fill="#92400e" text-anchor="middle">장수 설계 기준</text>
+
+            <!-- Bottom gap bracket -->
+            <path d="M158 176 L158 182 L274 182 L274 176" fill="none" stroke="#dc2626" stroke-width="1.4"/>
+            <text x="216" y="193" font-size="8.1" font-weight="800" fill="#dc2626" text-anchor="middle">실제 퇴직(52.9세*) 기준 최대 12년+ 소득 공백</text>
+          </svg>
+          <div class="chart-source">※ * 통계청 경제활동인구조사 고령층 부가조사 기준 주된 직장 퇴직 평균 연령 약 52.9세, 노후 시작 인식 연령 68.5세(제10차 노후보장패널조사). 1969년생 이후 국민연금 개시 연령 65세.</div>
+        </div>
+
+        <!-- 3 Reality Gap Cards -->
+        <div class="sec-title">
+          <span class="sec-num">03</span> 은퇴 설계 시 반드시 반영해야 할 3대 현실 변수
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title" style="color:var(--danger-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              인식과 현실의 15년 괴리
+            </div>
+            <p>국민들은 평균 <strong>68.5세</strong>부터 노후가 시작된다고 여기지만, 실제로는 50대 초·중반에 주된 직장을 떠납니다. 준비 없이 맞이하는 10~15년의 공백은 자산 조기 소진의 주원인입니다.</p>
+          </div>
+          <div class="card">
+            <div class="card-title" style="color:#b45309;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              물가상승(인플레이션) 잠식
+            </div>
+            <p>연 2.5% 물가상승률 가정 시 현재의 월 298만 원 구매력은 <strong>20년 후 약 488만 원</strong>에 해당합니다. 확정 명목금액 외에 장기 복리·변액·국민연금(물가연동)의 조합이 필요합니다.</p>
+          </div>
+          <div class="card">
+            <div class="card-title" style="color:var(--accent-dark);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              부동산 편중 &amp; 의료비 증가
+            </div>
+            <p>한국 가계자산은 부동산 등 비금융자산 비중이 높아(약 65% 안팎) 정작 매월 쓸 <strong>현금흐름이 부족한 ‘하우스 푸어 은퇴’</strong> 위험이 큽니다. 별도의 의료·간병 보장도 필수입니다.</p>
+          </div>
+        </div>
+
+        <!-- Example Monthly Gap Calculation Table -->
+        <table class="compare-table compact" style="font-size:7.6pt;">
+          <thead>
+            <tr>
+              <th style="width:22%;">은퇴 가구 시나리오 (부부)</th>
+              <th style="width:15%;">적정 생활비</th>
+              <th style="width:18%;">예상 국민연금 (부부)</th>
+              <th style="width:17%;">예상 퇴직연금</th>
+              <th class="col-hl" style="width:16%;">개인연금 부족분</th>
+              <th style="width:12%;">준비 우선순위</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">외벌이 직장인 (예시)</td>
+              <td class="r">월 298만 원</td>
+              <td class="r">월 110만 원</td>
+              <td class="r">월 60만 원</td>
+              <td class="td-hl r emp">월 128만 원</td>
+              <td class="c"><span class="pill-tag red">최우선</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">맞벌이 직장인 (예시)</td>
+              <td class="r">월 298만 원</td>
+              <td class="r">월 180만 원</td>
+              <td class="r">월 80만 원</td>
+              <td class="td-hl r emp">월 38만 원</td>
+              <td class="c"><span class="pill-tag green">브릿지 중심</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">자영업·프리랜서 (예시)</td>
+              <td class="r">월 298만 원</td>
+              <td class="r">월 70만 원</td>
+              <td class="r neg">0원 (부재)</td>
+              <td class="td-hl r neg">월 228만 원</td>
+              <td class="c"><span class="pill-tag red">적극 확충</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="planner-tip">
+          <strong class="tip-hd">은퇴 크레바스 해법: ‘브릿지(Bridge) 연금’ + ‘평생 종신연금’ 2단 분리</strong>
+          연금저축·개인연금 보험은 만 55세부터 개시할 수 있습니다. <strong>55~64세(10년 확정기간형)</strong>로 퇴직 후 소득절벽을 건너고,
+          <strong>65세 이후</strong>에는 국민연금에 더해 <strong>비과세 종신연금</strong>을 개시해 95세 이후 장수 리스크에 대응하는 구조가 가장 안정적입니다.
+          (※ 국민연금 조기수령 시 1년당 연 6%, 최대 30% 영구 감액되므로 신중한 비교가 필요합니다.)
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 연금보험 &amp; 은퇴설계 고객 안내서</span>
+        <span class="pnum">3 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 4: 3층 연금 구조 & 복리(시간의 마법) 시뮬레이션
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 03 · 3-PILLAR SYSTEM &amp; COMPOUNDING POWER</div>
+          <h2 class="page-title">3층 연금 구조 &amp; 복리(시간의 마법) 시뮬레이션</h2>
+          <p class="page-subtitle">국민·퇴직·개인연금의 역할 분담과 시작 시점(35·45·55세)에 따른 장기 적립금 격차 분석</p>
+        </div>
+        <div class="badge-pill">
+          <strong>복리 효과</strong>
+          <span>연 3.5% 단순 예시</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- SVG 1: 3-Pillar Pyramid -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>① 대한민국 3층 연금 피라미드 구조와 목표 소득대체율</span>
+            <span class="pill-tag slate">은퇴 전 소득 대비 60~70% 확보 목표</span>
+          </div>
+          <svg viewBox="0 0 660 156" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <!-- Tier 3 Top -->
+            <polygon points="240,14 420,14 456,55 204,55" fill="#047857" stroke="#fff" stroke-width="2"/>
+            <text x="330" y="33" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">3층 · 개인연금 (자율)</text>
+            <text x="330" y="47" font-size="8.6" font-weight="600" fill="#d1fae5" text-anchor="middle">연금저축 · 비과세 연금보험 · 주택연금</text>
+
+            <!-- Tier 2 Middle -->
+            <polygon points="196,59 464,59 504,100 156,100" fill="#0d9488" stroke="#fff" stroke-width="2"/>
+            <text x="330" y="78" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">2층 · 퇴직연금 (직장)</text>
+            <text x="330" y="92" font-size="8.6" font-weight="600" fill="#ccfbf1" text-anchor="middle">DB(확정급여) · DC(확정기여) · IRP(개인형퇴직연금)</text>
+
+            <!-- Tier 1 Base -->
+            <polygon points="148,104 512,104 552,145 108,145" fill="#1e293b" stroke="#fff" stroke-width="2"/>
+            <text x="330" y="123" font-size="11.2" font-weight="900" fill="#fff" text-anchor="middle">1층 · 국민연금 (국가 필수 보장)</text>
+            <text x="330" y="137" font-size="8.6" font-weight="600" fill="#cbd5e1" text-anchor="middle">직역연금(공무원·사학·군인) 포함 · 물가연동 종신 지급</text>
+
+            <!-- Left Labels (Target Ratio) -->
+            <line x1="204" y1="35" x2="108" y2="35" stroke="#047857" stroke-width="1" stroke-dasharray="2,2"/>
+            <text x="102" y="32" font-size="8.8" font-weight="800" fill="#047857" text-anchor="end">목표 비중 ~25%</text>
+            <text x="102" y="43" font-size="7.4" fill="#64748b" text-anchor="end">크레바스·세금·건보료</text>
+
+            <line x1="156" y1="80" x2="108" y2="80" stroke="#0d9488" stroke-width="1" stroke-dasharray="2,2"/>
+            <text x="102" y="77" font-size="8.8" font-weight="800" fill="#0f766e" text-anchor="end">목표 비중 ~15~20%</text>
+            <text x="102" y="88" font-size="7.4" fill="#64748b" text-anchor="end">퇴직소득세 30~40% 절감</text>
+
+            <line x1="108" y1="125" x2="92" y2="125" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
+            <text x="86" y="122" font-size="8.8" font-weight="800" fill="#1e293b" text-anchor="end">~20~30%</text>
+            <text x="86" y="133" font-size="7.4" fill="#64748b" text-anchor="end">최소 생존 기반</text>
+
+            <!-- Right Labels (Feature) -->
+            <line x1="456" y1="35" x2="554" y2="35" stroke="#047857" stroke-width="1" stroke-dasharray="2,2"/>
+            <text x="560" y="32" font-size="8.6" font-weight="800" fill="#047857">비과세 · 종신 설계</text>
+            <text x="560" y="43" font-size="7.3" fill="#64748b">자영업자 핵심 대체축</text>
+
+            <line x1="504" y1="80" x2="554" y2="80" stroke="#0d9488" stroke-width="1" stroke-dasharray="2,2"/>
+            <text x="560" y="77" font-size="8.6" font-weight="800" fill="#0f766e">연 900만 세액공제</text>
+            <text x="560" y="88" font-size="7.3" fill="#64748b">연금저축 합산 기준</text>
+
+            <line x1="552" y1="125" x2="564" y2="125" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
+            <text x="570" y="122" font-size="8.6" font-weight="800" fill="#1e293b">55→65세 공백</text>
+            <text x="570" y="133" font-size="7.3" fill="#64748b">2·3층으로 브릿지</text>
+          </svg>
+        </div>
+
+        <!-- SVG 2: Compounding Growth Curve + Final Bars -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>② 복리(시간의 마법) 시뮬레이션 — 월 50만 원 적립 · 연 3.5% 월복리 가정 (65세 시점)</span>
+            <span class="pill-tag amber">세전 단순예시 · 수익률 미보장</span>
+          </div>
+          <svg viewBox="0 0 660 222" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <!-- Left Chart: Growth Curves (Age 35 to 65) -->
+            <!-- x: 35->50, 65->390 (30 yrs = 340px, 5yrs = 56.67px) -->
+            <!-- y: 0->182, 35,000만(3.5억)->28 (35000=154px, 10000=44px) -->
+            <rect x="44" y="20" width="354" height="164" fill="#fafafa" rx="4"/>
+            <line x1="50" y1="182" x2="392" y2="182" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="50" y1="138" x2="392" y2="138" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+            <line x1="50" y1="94" x2="392" y2="94" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+            <line x1="50" y1="50" x2="392" y2="50" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+
+            <text x="43" y="185" font-size="8.6" fill="#64748b" text-anchor="end">0</text>
+            <text x="43" y="141" font-size="8.6" fill="#64748b" text-anchor="end">1억</text>
+            <text x="43" y="97" font-size="8.6" fill="#64748b" text-anchor="end">2억</text>
+            <text x="43" y="53" font-size="8.6" fill="#64748b" text-anchor="end">3억</text>
+
+            <text x="50" y="196" font-size="8.6" fill="#475569" text-anchor="middle">35세</text>
+            <text x="107" y="196" font-size="8.6" fill="#475569" text-anchor="middle">40세</text>
+            <text x="163" y="196" font-size="8.6" fill="#475569" text-anchor="middle">45세</text>
+            <text x="220" y="196" font-size="8.6" fill="#475569" text-anchor="middle">50세</text>
+            <text x="277" y="196" font-size="8.6" fill="#475569" text-anchor="middle">55세</text>
+            <text x="333" y="196" font-size="8.6" fill="#475569" text-anchor="middle">60세</text>
+            <text x="390" y="196" font-size="8.8" font-weight="800" fill="#064e3b" text-anchor="middle">65세</text>
+
+            <!-- Data points (y = 182 - val/10000 * 44):
+                 35start: 35=0(182), 40=3273(167.6), 45=7172(150.4), 50=11814(130.0), 55=17343(105.7), 60=23928(76.7), 65=31771(42.2)
+                 45start: 45=0(182), 50=3273(167.6), 55=7172(150.4), 60=11814(130.0), 65=17343(105.7)
+                 55start: 55=0(182), 60=3273(167.6), 65=7172(150.4) -->
+
+            <!-- Principal line for 35 start (0 -> 1.8억: 182 -> 102.8) -->
+            <line x1="50" y1="182" x2="390" y2="102.8" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+            <text x="352" y="127" font-size="7.6" fill="#64748b" font-weight="700" text-anchor="end">35세 납입원금(1.8억)</text>
+
+            <!-- Area fill for 35 start -->
+            <polygon points="50,182 107,167.6 163,150.4 220,130 277,105.7 333,76.7 390,42.2 390,182" fill="#10b981" fill-opacity="0.12"/>
+
+            <!-- Curves -->
+            <polyline points="50,182 107,167.6 163,150.4 220,130 277,105.7 333,76.7 390,42.2" fill="none" stroke="#047857" stroke-width="2.8" stroke-linecap="round"/>
+            <polyline points="163,182 220,167.6 277,150.4 333,130 390,105.7" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/>
+            <polyline points="277,182 333,167.6 390,150.4" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- End dots -->
+            <circle cx="390" cy="42.2" r="4.5" fill="#047857"/>
+            <text x="383" y="34" font-size="9.2" font-weight="900" fill="#064e3b" text-anchor="end">3억 1,771만</text>
+            <circle cx="390" cy="105.7" r="4" fill="#0d9488"/>
+            <text x="383" y="99" font-size="8.6" font-weight="800" fill="#0f766e" text-anchor="end">1억 7,344만</text>
+            <circle cx="390" cy="150.4" r="4" fill="#d97706"/>
+            <text x="383" y="145" font-size="8.4" font-weight="800" fill="#b45309" text-anchor="end">7,172만</text>
+
+            <!-- Legend inside left -->
+            <rect x="58" y="27" width="136" height="50" rx="5" fill="#fff" stroke="#e2e8f0"/>
+            <line x1="65" y1="40" x2="82" y2="40" stroke="#047857" stroke-width="2.6"/><text x="87" y="43" font-size="8.2" font-weight="700" fill="#064e3b">35세 시작 (30년 납입)</text>
+            <line x1="65" y1="54" x2="82" y2="54" stroke="#0d9488" stroke-width="2.4"/><text x="87" y="57" font-size="8.2" font-weight="700" fill="#0f766e">45세 시작 (20년 납입)</text>
+            <line x1="65" y1="68" x2="82" y2="68" stroke="#d97706" stroke-width="2.4"/><text x="87" y="71" font-size="8.2" font-weight="700" fill="#b45309">55세 시작 (10년 납입)</text>
+
+            <!-- Right Chart: Stacked Bar (Principal vs Interest) -->
+            <text x="530" y="20" font-size="9.5" font-weight="850" fill="#0f172a" text-anchor="middle">65세 예상 적립금 (원금 vs 복리수익)</text>
+            <line x1="422" y1="182" x2="642" y2="182" stroke="#94a3b8" stroke-width="1.2"/>
+
+            <!-- Bar 1: 35세 (30yr) -> total 31771, prin 18000 (79.2px), gain 13771 (60.6px) -->
+            <rect x="442" y="102.8" width="46" height="79.2" fill="#94a3b8"/>
+            <rect x="442" y="42.2" width="46" height="60.6" rx="3" fill="#047857"/>
+            <text x="465" y="36" font-size="9.3" font-weight="900" fill="#064e3b" text-anchor="middle">3.18억</text>
+            <text x="465" y="76" font-size="7.7" font-weight="800" fill="#d1fae5" text-anchor="middle">+1.38억</text>
+            <text x="465" y="146" font-size="7.7" font-weight="700" fill="#fff" text-anchor="middle">1.80억</text>
+            <text x="465" y="196" font-size="8.8" font-weight="800" fill="#064e3b" text-anchor="middle">35세 (30년)</text>
+            <text x="465" y="208" font-size="7.5" fill="#047857" text-anchor="middle">수익률 +76.5%</text>
+
+            <!-- Bar 2: 45세 (20yr) -> total 17344, prin 12000 (52.8px), gain 5344 (23.5px) -->
+            <rect x="510" y="129.2" width="46" height="52.8" fill="#94a3b8"/>
+            <rect x="510" y="105.7" width="46" height="23.5" rx="3" fill="#0d9488"/>
+            <text x="533" y="99" font-size="9.1" font-weight="900" fill="#0f766e" text-anchor="middle">1.73억</text>
+            <text x="533" y="120.5" font-size="7.3" font-weight="800" fill="#fff" text-anchor="middle">+0.53억</text>
+            <text x="533" y="159" font-size="7.7" font-weight="700" fill="#fff" text-anchor="middle">1.20억</text>
+            <text x="533" y="196" font-size="8.8" font-weight="800" fill="#0f766e" text-anchor="middle">45세 (20년)</text>
+            <text x="533" y="208" font-size="7.5" fill="#0f766e" text-anchor="middle">수익률 +44.5%</text>
+
+            <!-- Bar 3: 55세 (10yr) -> total 7172, prin 6000 (26.4px), gain 1172 (5.2px) -->
+            <rect x="578" y="155.6" width="46" height="26.4" fill="#94a3b8"/>
+            <rect x="578" y="150.4" width="46" height="5.2" rx="2" fill="#d97706"/>
+            <text x="601" y="144" font-size="9" font-weight="900" fill="#b45309" text-anchor="middle">0.72억</text>
+            <text x="601" y="172" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">0.60억</text>
+            <text x="601" y="196" font-size="8.8" font-weight="800" fill="#b45309" text-anchor="middle">55세 (10년)</text>
+            <text x="601" y="208" font-size="7.5" fill="#b45309" text-anchor="middle">수익률 +19.5%</text>
+
+            <!-- Small legend bottom left -->
+            <rect x="44" y="205" width="9" height="9" fill="#94a3b8" rx="1"/>
+            <text x="56" y="213" font-size="7.6" fill="#475569">납입원금</text>
+            <rect x="102" y="205" width="9" height="9" fill="#047857" rx="1"/>
+            <text x="114" y="213" font-size="7.6" fill="#475569">복리 운용수익 (10년 먼저 시작 시 적립금 +1.44억 차이!)</text>
+          </svg>
+          <div class="chart-source">※ 세전·사업비(수수료) 미차감 단순 복리 예시(매월 말 50만 원 적립, 연 3.5% 월복리 기준). 실제 연금보험·금융상품의 공시이율·변액수익률 및 원금을 보장하지 않습니다.</div>
+        </div>
+
+        <!-- 65~95세 (30년) 수령 매트릭스 -->
+        <div class="sec-title">
+          <span class="sec-num">04</span> 65세~95세 (30년) 수령 시 필요한 은퇴자금 매트릭스
+          <span class="sec-right">인출 기간 중 운용수익률별</span>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:20%;">희망 월 수령액 (개인 준비)</th>
+              <th style="width:16%;">30년 총 수령액</th>
+              <th style="width:21%;">운용수익률 0%<br /><span style="font-weight:500;font-size:7pt;">(단순 현금 인출)</span></th>
+              <th style="width:21%;">운용수익률 연 2.0%<br /><span style="font-weight:500;font-size:7pt;">(안정형 인출 가정)</span></th>
+              <th class="col-hl" style="width:22%;">운용수익률 연 3.5%<br /><span style="font-weight:500;font-size:7pt;">(복리 인출 가정*)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">월 100만 원</td>
+              <td class="r">3.60억 원</td>
+              <td class="r">3.60억 원</td>
+              <td class="r">2.71억 원</td>
+              <td class="td-hl r emp">2.23억 원</td>
+            </tr>
+            <tr>
+              <td class="row-hd">월 150만 원</td>
+              <td class="r">5.40억 원</td>
+              <td class="r">5.40억 원</td>
+              <td class="r">4.06억 원</td>
+              <td class="td-hl r emp">3.34억 원</td>
+            </tr>
+            <tr>
+              <td class="row-hd">월 200만 원</td>
+              <td class="r">7.20억 원</td>
+              <td class="r">7.20억 원</td>
+              <td class="r">5.41억 원</td>
+              <td class="td-hl r emp">4.45억 원</td>
+            </tr>
+            <tr>
+              <td class="row-hd">월 250만 원</td>
+              <td class="r">9.00억 원</td>
+              <td class="r">9.00억 원</td>
+              <td class="r">6.76억 원</td>
+              <td class="td-hl r emp">5.57억 원</td>
+            </tr>
+            <tr>
+              <td class="row-hd">월 300만 원 (부부 적정)</td>
+              <td class="r">10.80억 원</td>
+              <td class="r">10.80억 원</td>
+              <td class="r">8.12억 원</td>
+              <td class="td-hl r emp">6.68억 원</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2">
+          <div class="card-accent2" style="padding:8px 10.5px;">
+            <div class="card-title" style="font-size:8.6pt;color:#0f766e;">인출기에도 ‘굴러가는 돈’이 목돈 부담을 38% 줄입니다</div>
+            <p style="font-size:7.8pt;">월 200만 원씩 30년 동안 받으려면 현금으로 쌓아둘 때는 <strong>7.2억 원</strong>이 필요하지만, 인출 기간 중 연 3.5%(세전 예시)로 계속 운용하면 <strong>약 4.45억 원</strong>으로도 같은 기간 현금흐름을 만들 수 있습니다.</p>
+          </div>
+          <div class="card-warn" style="padding:8px 10.5px;">
+            <div class="card-title" style="font-size:8.6pt;">수익률·세금·사업비 주의사항</div>
+            <p style="font-size:7.8pt;">* 위 표는 세전·수수료 미차감, 물가상승률 미반영 단순 예시입니다. 실제 연금상품은 <strong>공시이율 변동·투자손실 가능성</strong>이 있으며, 수령 방식(종신 vs 확정)과 세금에 따라 필요 원금은 달라집니다.</p>
+          </div>
+        </div>
+
+        <div class="callout-box" style="padding:6.5px 10px;font-size:7.7pt;">
+          <strong>실전 Tip · ‘10년의 법칙’:</strong> 동일한 3억 원대의 65세 적립금을 만들기 위해 <strong>35세 시작</strong>은 월 50만 원(총 원금 1.8억)이면 충분하지만,
+          <strong>45세 시작</strong>은 월 약 92만 원(총 원금 2.2억), <strong>55세 시작</strong>은 월 약 222만 원(총 원금 2.66억)이 필요합니다. 시간이 곧 가장 강력한 수익률입니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 연금보험 &amp; 은퇴설계 고객 안내서</span>
+        <span class="pnum">4 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 5: 세법 완벽 비교 — 비과세 연금보험 vs 연금저축·IRP
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 04 · TAX LAW COMPARISON MATRIX</div>
+          <h2 class="page-title">세법 완벽 비교: 비과세 연금보험 vs 연금저축·IRP</h2>
+          <p class="page-subtitle">소득세법 시행령 제25조 비과세 요건·건보료 제외 효과 vs 연 900만 원 세액공제·연 1,500만 원 분리과세</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 세법</strong>
+          <span>절세 2대 축 비교</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Giant Comparison Matrix -->
+        <table class="compare-table compact" style="font-size:7.6pt;">
+          <thead>
+            <tr>
+              <th style="width:15%;">비교 항목</th>
+              <th class="col-hl" style="width:43%;">비과세 연금보험 (세제비적격)<br /><span style="font-weight:500;font-size:6.8pt;">소득세법 시행령 제25조 · 생명보험사 등</span></th>
+              <th style="width:42%;background:#0f766e;">연금저축 · IRP (세제적격)<br /><span style="font-weight:500;font-size:6.8pt;">연말정산·종합소득세 세액공제 계좌</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">핵심 절세 포인트</td>
+              <td class="td-hl"><strong>수령 시 비과세</strong> (이자소득세 15.4% 면제) + 금융소득종합과세 제외</td>
+              <td><strong>납입 시 세액공제 환급</strong> + 수령 시 저율 연금소득세 (3.3~5.5%)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">납입 한도 /<br />비과세 요건</td>
+              <td class="td-hl">
+                계약기간 <strong>10년 이상 유지</strong> + 아래 3가지 중 택1:<br />
+                ① <strong>월적립식:</strong> 5년 이상 납입, <strong>월 150만 원 이하</strong>(균등 납입)<br />
+                ② <strong>일시납:</strong> 전 금융기관 1인당 합산 <strong>1억 원 이하</strong><br />
+                ③ <strong>종신형 연금:</strong> <strong>납입 한도 없음</strong> (55세 이후 사망 시까지, 중도해지 불가 등 요건 충족)
+              </td>
+              <td>
+                · 연간 총 납입 한도: 연금저축+IRP 합산 <strong>연 1,800만 원</strong><br />
+                · <strong>세액공제 대상 한도:</strong> 연 <strong>900만 원</strong> (연금저축 단독 최대 600만 + IRP 합산 300만)<br />
+                · <em>ISA 만기 전환 시:</em> 전환금액의 10% (최대 300만 원) 추가 공제 가능
+              </td>
+            </tr>
+            <tr>
+              <td class="row-hd">납입 단계<br />세제 혜택</td>
+              <td class="c">세액공제 없음 (세후 소득으로 납입)</td>
+              <td>
+                · 총급여 <strong>5,500만 원 이하</strong> (종소 4,500만↓): <span class="pos">16.5%</span> (연 최대 <strong>148.5만 원</strong> 환급)<br />
+                · 총급여 <strong>5,500만 원 초과</strong> (종소 4,500만↑): <span class="emp">13.2%</span> (연 최대 <strong>118.8만 원</strong> 환급)
+              </td>
+            </tr>
+            <tr>
+              <td class="row-hd">수령 단계<br />과세 기준</td>
+              <td class="td-hl">
+                요건 충족 시 <strong>전액 비과세 (0%)</strong><br />
+                <span style="font-size:7pt;color:#475569;">(단, 요건 미충족·10년 미만 해지 시 차익에 이자소득세 15.4%)</span>
+              </td>
+              <td>
+                세액공제 원금+운용수익 기준:<br />
+                · <strong>연 1,500만 원 이하:</strong> 저율 분리과세 (55~69세 <strong>5.5%</strong> / 70~79세 <strong>4.4%</strong> / 80세+ <strong>3.3%</strong>)<br />
+                · <strong>연 1,500만 원 초과:</strong> 종합소득 합산(6.6~49.5%) <strong>또는 16.5% 분리과세 선택</strong>
+              </td>
+            </tr>
+            <tr>
+              <td class="row-hd">금융소득<br />종합과세 (2천만)</td>
+              <td class="td-hl"><span class="pos">합산 제외</span> — 이자·배당 2,000만 원 초과자도 세율 급등 없음</td>
+              <td>연 1,500만 원 초과 수령 시 종합과세 또는 16.5% 분리과세 적용 (금융소득과는 별도 합산 판단)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">건강보험료<br />반영 여부*</td>
+              <td class="td-hl"><span class="pos">피부양자·지역가입자 소득 산정 제외</span> (비과세 요건 충족 시)</td>
+              <td>현행 기준 사적연금은 피부양자·지역건보료 소득 산정 원칙적 제외 <span class="small-note">(향후 제도 개편 논의 유의)</span></td>
+            </tr>
+            <tr>
+              <td class="row-hd">연금 개시 /<br />중도 인출</td>
+              <td>상품별 개시 연령(통상 45~55세~), 종신형 비과세 계약은 <strong>중도해지 불가</strong></td>
+              <td>55세 이후(5년 이상 가입), 중도해지 시 공제분+수익에 <strong>기타소득세 16.5%</strong> 추징</td>
+            </tr>
+            <tr>
+              <td class="row-hd">추천 대상</td>
+              <td class="td-hl">금융소득 2천만 초과 자산가 · 건보료 민감 은퇴자 · 세액공제 한도 소진자</td>
+              <td>근로소득자(연말정산 환급) · 종합소득세율 높은 전문직/자영업자</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Visual Diagram: Tax Credit & Pension Income Tax Brackets -->
+        <div class="grid-2">
+          <!-- Left SVG: Tax Credit Refund Comparison -->
+          <div class="chart-box">
+            <div class="chart-title"><span>① 연금계좌 세액공제 최대 환급액 (연 900만 납입)</span></div>
+            <svg viewBox="0 0 325 148" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+              <!-- Axis (100만 = 53.33px, baseline y=115) -->
+              <line x1="30" y1="115" x2="312" y2="115" stroke="#94a3b8" stroke-width="1.2"/>
+              <line x1="30" y1="35" x2="312" y2="35" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+              <line x1="30" y1="61.7" x2="312" y2="61.7" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+              <line x1="30" y1="88.3" x2="312" y2="88.3" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+              <text x="27" y="38" font-size="6.8" fill="#94a3b8" text-anchor="end">150</text>
+              <text x="27" y="64.5" font-size="6.8" fill="#94a3b8" text-anchor="end">100</text>
+              <text x="27" y="91" font-size="6.8" fill="#94a3b8" text-anchor="end">50</text>
+              <text x="27" y="117" font-size="6.8" fill="#94a3b8" text-anchor="end">0</text>
+
+              <!-- Bar 1: 연금저축 600만 (16.5%) = 99만 -->
+              <rect x="40" y="62.2" width="46" height="52.8" rx="4" fill="#5eead4"/>
+              <text x="63" y="56" font-size="9.5" font-weight="800" fill="#0f766e" text-anchor="middle">99.0만</text>
+              <text x="63" y="128" font-size="8" font-weight="700" fill="#334155" text-anchor="middle">연금저축 600</text>
+              <text x="63" y="139" font-size="7.1" fill="#64748b" text-anchor="middle">(16.5%)</text>
+
+              <!-- Bar 2: 총급여 5,500만↓ (900만 × 16.5%) = 148.5만 -->
+              <rect x="112" y="35.8" width="46" height="79.2" rx="4" fill="#047857"/>
+              <text x="135" y="29" font-size="10" font-weight="900" fill="#064e3b" text-anchor="middle">148.5만</text>
+              <text x="135" y="128" font-size="8" font-weight="800" fill="#064e3b" text-anchor="middle">5,500만 이하</text>
+              <text x="135" y="139" font-size="7.1" fill="#047857" text-anchor="middle">(16.5%·최대)</text>
+
+              <!-- Bar 3: 총급여 5,500만↑ (900만 × 13.2%) = 118.8만 -->
+              <rect x="184" y="51.6" width="46" height="63.4" rx="4" fill="#0d9488"/>
+              <text x="207" y="45" font-size="9.8" font-weight="800" fill="#0f766e" text-anchor="middle">118.8만</text>
+              <text x="207" y="128" font-size="8" font-weight="700" fill="#334155" text-anchor="middle">5,500만 초과</text>
+              <text x="207" y="139" font-size="7.1" fill="#64748b" text-anchor="middle">(13.2%)</text>
+
+              <!-- Bar 4: ISA 전환 +300만 (16.5%) = +49.5만 (total 198만 dashed) -->
+              <rect x="256" y="35.8" width="46" height="79.2" rx="4" fill="#e2e8f0"/>
+              <rect x="256" y="9.4" width="46" height="26.4" rx="4" fill="#d97706"/>
+              <text x="279" y="26" font-size="8.2" font-weight="800" fill="#fff" text-anchor="middle">+49.5만</text>
+              <text x="279" y="79" font-size="7.2" font-weight="700" fill="#475569" text-anchor="middle">기본 148.5</text>
+              <text x="279" y="128" font-size="8" font-weight="800" fill="#92400e" text-anchor="middle">ISA 전환시</text>
+              <text x="279" y="139" font-size="7.1" fill="#b45309" text-anchor="middle">(최대 198만)</text>
+            </svg>
+          </div>
+
+          <!-- Right SVG: Pension Income Tax Step by Age & 1,500만원 -->
+          <div class="chart-box">
+            <div class="chart-title"><span>② 연금저축·IRP 수령 시 연령별 연금소득세율</span></div>
+            <svg viewBox="0 0 325 148" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+              <rect x="8" y="8" width="309" height="22" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+              <text x="162" y="22.5" font-size="8.4" font-weight="800" fill="#064e3b" text-anchor="middle">사적연금 연 1,500만 원 이하 (월 125만 원 이하) 저율 분리과세</text>
+
+              <!-- 3 Age Steps -->
+              <rect x="12" y="38" width="94" height="52" rx="6" fill="#047857"/>
+              <text x="59" y="56" font-size="8.5" font-weight="700" fill="#d1fae5" text-anchor="middle">55 ~ 69세</text>
+              <text x="59" y="78" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">5.5%</text>
+
+              <rect x="115" y="38" width="94" height="52" rx="6" fill="#0d9488"/>
+              <text x="162" y="56" font-size="8.5" font-weight="700" fill="#ccfbf1" text-anchor="middle">70 ~ 79세</text>
+              <text x="162" y="78" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">4.4%</text>
+
+              <rect x="218" y="38" width="95" height="52" rx="6" fill="#10b981"/>
+              <text x="265" y="56" font-size="8.5" font-weight="700" fill="#052e16" text-anchor="middle">80세 이상</text>
+              <text x="265" y="78" font-size="18" font-weight="900" fill="#052e16" text-anchor="middle">3.3%</text>
+
+              <!-- Over 1500 box -->
+              <rect x="12" y="99" width="301" height="41" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+              <text x="162" y="116" font-size="8.6" font-weight="800" fill="#991b1b" text-anchor="middle">연 1,500만 원 초과 시 (전체 금액 기준 주의!)</text>
+              <text x="162" y="131" font-size="7.8" font-weight="700" fill="#dc2626" text-anchor="middle">종합소득세 합산(6.6~49.5%)  또는  16.5% 분리과세 중 유리한 쪽 선택</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Deep-dive on Decree Article 25 Life Annuity -->
+        <div class="card-accent" style="padding:8.5px 11px;">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            꼭 체크하세요! ‘종신형 연금보험’ 비과세 5대 법정 요건 (한도 무제한의 조건)
+          </div>
+          <div class="grid-3" style="gap:6px;margin-top:3px;">
+            <div style="background:#fff;border:1px solid var(--accent-border);border-radius:6px;padding:5.5px 7.5px;font-size:7.45pt;line-height:1.35;">
+              <strong style="color:var(--accent-dark);">① 동일인 계약</strong><br />계약자 = 피보험자 = 수익자 모두 <strong>동일인</strong>이어야 합니다.
+            </div>
+            <div style="background:#fff;border:1px solid var(--accent-border);border-radius:6px;padding:5.5px 7.5px;font-size:7.45pt;line-height:1.35;">
+              <strong style="color:var(--accent-dark);">② 개시·수령 방식</strong><br /><strong>만 55세 이후</strong> 사망 시까지 연금 형태로만 지급(보증기간 이내 사망 제외 소멸).
+            </div>
+            <div style="background:#fff;border:1px solid var(--accent-border);border-radius:6px;padding:5.5px 7.5px;font-size:7.45pt;line-height:1.35;">
+              <strong style="color:var(--accent-dark);">③ 해지 불가·금액 제한</strong><br />연금 개시 후 <strong>중도해지 불가</strong>, 매년 수령액이 기대여명 기반 상한 이내여야 합니다.
+            </div>
+          </div>
+          <div class="small-note" style="margin-top:4px;">
+            ※ 종신형 비과세는 ‘사망 시 계약 소멸(상속 불가, 단 기대여명 이내 보증기간은 예외)’이 핵심 제약이므로, 유동성이 필요한 자금을 전액 투입해서는 안 됩니다.
+            또한 <strong>실질 납부자 증빙</strong>이 불명확할 경우 증여세 과세 이슈가 발생할 수 있어 가족 간 대납에 각별히 주의하세요.
+          </div>
+        </div>
+
+        <!-- Golden Combo Strip -->
+        <div class="planner-tip" style="padding:7.5px 11px;">
+          <strong class="tip-hd">절세 황금 공식: “연금저축·IRP로 먼저 환급받고, 초과분은 비과세 연금으로 채워라!”</strong>
+          1순위로 연 900만 원(세액공제 한도)을 채워 확정 환급 효과를 챙긴 뒤, 은퇴 후 연 1,500만 원(월 125만 원)을 초과해 세율 급등(16.5% 분리과세 또는 종합과세)이 우려되는 자금은
+          <strong>비과세 연금보험(시행령 제25조)</strong>으로 분산하면 평생 실효세율을 크게 낮출 수 있습니다.
+          <span class="small-note">(* 모든 세법·건보료 규정은 2026년 현행 기준이며, 향후 세법령·국민건강보험법 개정에 따라 변경될 수 있습니다.)</span>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 연금보험 &amp; 은퇴설계 고객 안내서</span>
+        <span class="pnum">5 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 6: 상품 유형별 구조 비교 & 연금 수령 전략
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 05 · PRODUCT TYPES &amp; PAYOUT STRATEGIES</div>
+          <h2 class="page-title">상품 유형별 구조 비교 &amp; 연금 수령 전략</h2>
+          <p class="page-subtitle">공시이율형·변액연금·보증형 구조 차이, 3대 수령 방식 선택법 및 중도해지 세법 불이익 완벽 체크</p>
+        </div>
+        <div class="badge-pill">
+          <strong>상품·수령</strong>
+          <span>리스크 · 보증 비교</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Product Type Comparison Table -->
+        <div class="sec-title">
+          <span class="sec-num">05</span> 연금보험 3대 유형 구조 비교 (금리형 vs 투자형 vs 보증형)
+          <span class="sec-right">상품·회사별 약관 상이</span>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:16%;">구분</th>
+              <th style="width:27%;">공시이율형 연금보험<br /><span style="font-weight:500;font-size:6.8pt;">(금리연동 · 안정 추구)</span></th>
+              <th style="width:28%;background:#0f766e;">변액연금보험<br /><span style="font-weight:500;font-size:6.8pt;">(실적배당 · 인플레 방어)</span></th>
+              <th class="col-hl" style="width:29%;">최저연금/평생연금보증형<br /><span style="font-weight:500;font-size:6.8pt;">(GMAB · GLWB 등 특약 부가)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">운용 방식</td>
+              <td>보험사 <strong>공시이율</strong> 적용 (시중금리 연동, 최저보증이율 존재)</td>
+              <td>고객 선택 <strong>펀드(주식·채권·ETF 등)</strong> 투자 성과에 연동</td>
+              <td>변액 또는 금리형 운용 + <strong>연금개시 적립금/연금액 최저 보증</strong></td>
+            </tr>
+            <tr>
+              <td class="row-hd">원금 손실 가능성</td>
+              <td>중도해지 시 원금 손실 가능 (연금 개시 유지 시 안정적)</td>
+              <td class="neg">투자 성과에 따라 원금 손실 가능 (예금자보호 비대상*)</td>
+              <td>특약 요건 충족 유지 시 최저 보증 (<strong>중도해지·감액 시 보증 소멸/축소</strong>)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">수익 기대 /<br />인플레 대응</td>
+              <td>안정적이나 저금리 장기화 시 <strong>물가상승률 방어 한계</strong></td>
+              <td class="pos">장기 글로벌 분산투자 시 물가상승을 웃도는 수익 기대</td>
+              <td>하방 방어 + 상승장 수익 추구 (단, <strong>보증비용 차감</strong>으로 순수익 축소)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">비용 구조</td>
+              <td>계약체결·관리비용 (상대적 단순)</td>
+              <td>사업비 + 펀드 운용보수</td>
+              <td>사업비 + 펀드보수 + <strong>최저보증비용(연금기준금액 기준 차감)</strong></td>
+            </tr>
+            <tr>
+              <td class="row-hd">예금자보호</td>
+              <td>적용 (법정 한도 내)</td>
+              <td>원칙적 비대상 (특약 보증부분 등 별도)</td>
+              <td>상품 구조별 상이 (반드시 상품설명서 확인)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">적합 고객</td>
+              <td>원금 안정성 최우선 · 은퇴 임박 거치/즉시연금 희망자</td>
+              <td>10~20년 이상 장기 납입 가능한 3040 · 공격/중립 성향</td>
+              <td>하락장 리스크는 막고 평생 최저 연금액을 고정하고 싶은 고객</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="small-note" style="margin-top:-4px;">
+          ※ 변액·보증형 연금의 ‘연금기준금액(부리이율)’은 <strong>연금으로 수령할 때만 적용되는 가상 기준금액</strong>이며, 중도 해약환급금으로 일시 수령할 때는 적용되지 않는 경우가 많습니다(상품별 약관 필수 확인).
+        </div>
+
+        <!-- 3 Payout Strategies -->
+        <div class="sec-title">
+          <span class="sec-num">06</span> 연금 수령 방식 3가지 비교 (개시 전 선택 전략)
+          <span class="sec-right">장수 위험 vs 상속 니즈</span>
+        </div>
+        <div class="grid-3">
+          <div class="payout-card" style="border-top:3.5px solid #047857;">
+            <div class="p-head">
+              <strong>① 종신연금형</strong>
+              <span class="pill-tag solid">장수위험 대비</span>
+            </div>
+            <svg viewBox="0 0 190 54" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+              <line x1="12" y1="42" x2="178" y2="42" stroke="#cbd5e1" stroke-width="1"/>
+              <rect x="14" y="18" width="150" height="24" rx="4" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.2"/>
+              <text x="89" y="33.5" font-size="8.2" font-weight="800" fill="#064e3b" text-anchor="middle">사망 시까지 평생 지급 → ∞</text>
+              <text x="14" y="51" font-size="7" fill="#64748b">65세 개시</text>
+              <text x="174" y="51" font-size="7" fill="#047857" font-weight="700" text-anchor="end">사망 시 종료</text>
+            </svg>
+            <ul>
+              <li><strong>특징:</strong> 오래 살수록 유리. 조기사망 대비 <strong>보증지급기간(10/20/30년/100세)</strong> 설정 가능.</li>
+              <li><strong>세제:</strong> 시행령 제25조 요건 충족 시 <strong>한도 없는 비과세</strong> 핵심 방식.</li>
+              <li><strong>주의:</strong> 연금 개시 후 중도해지 불가.</li>
+            </ul>
+          </div>
+
+          <div class="payout-card" style="border-top:3.5px solid #0d9488;">
+            <div class="p-head">
+              <strong>② 확정기간형</strong>
+              <span class="pill-tag green">브릿지 최적</span>
+            </div>
+            <svg viewBox="0 0 190 54" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+              <line x1="12" y1="42" x2="178" y2="42" stroke="#cbd5e1" stroke-width="1"/>
+              <rect x="14" y="12" width="110" height="30" rx="4" fill="#0d9488" fill-opacity="0.2" stroke="#0d9488" stroke-width="1.2"/>
+              <text x="69" y="30" font-size="8.2" font-weight="800" fill="#0f766e" text-anchor="middle">10·15·20·30년 집중</text>
+              <line x1="124" y1="10" x2="124" y2="45" stroke="#dc2626" stroke-dasharray="3,2"/>
+              <text x="150" y="30" font-size="7.3" font-weight="700" fill="#dc2626" text-anchor="middle">만료 후 0원</text>
+              <text x="14" y="51" font-size="7" fill="#64748b">55세 개시</text>
+              <text x="124" y="51" font-size="7" fill="#0f766e" font-weight="700" text-anchor="middle">만료 시</text>
+            </svg>
+            <ul>
+              <li><strong>특징:</strong> 정해진 기간(10~30년) 동안 생존 여부 무관 지급(사망 시 잔여액 상속).</li>
+              <li><strong>활용:</strong> 55~64세 <strong>소득절벽 브릿지</strong> 또는 80세 전 활동기 집중 수령.</li>
+              <li><strong>주의:</strong> 기간 종료 후 장수 시 소득 공백.</li>
+            </ul>
+          </div>
+
+          <div class="payout-card" style="border-top:3.5px solid #b45309;">
+            <div class="p-head">
+              <strong>③ 상속연금형</strong>
+              <span class="pill-tag amber">원금 보전</span>
+            </div>
+            <svg viewBox="0 0 190 54" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+              <line x1="12" y1="42" x2="178" y2="42" stroke="#cbd5e1" stroke-width="1"/>
+              <rect x="14" y="26" width="128" height="16" rx="3" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+              <text x="78" y="37" font-size="7.4" font-weight="800" fill="#92400e" text-anchor="middle">이자 수익만 연금 수령</text>
+              <rect x="145" y="10" width="31" height="32" rx="3" fill="#b45309"/>
+              <text x="160.5" y="29" font-size="7" font-weight="800" fill="#fff" text-anchor="middle">원금</text>
+              <text x="14" y="51" font-size="7" fill="#64748b">개시</text>
+              <text x="160.5" y="51" font-size="7" fill="#92400e" font-weight="700" text-anchor="middle">상속</text>
+            </svg>
+            <ul>
+              <li><strong>특징:</strong> 생존 시 적립금에서 발생한 <strong>이자만 수령</strong>하고, 사망 시 원금을 자녀에게 상속.</li>
+              <li><strong>장점:</strong> 노후 현금흐름과 자산 승계를 동시에 달성.</li>
+              <li><strong>주의:</strong> 종신형 대비 월 수령액이 적음 (공시이율 연동).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tax Penalty & Early Surrender Warning -->
+        <div class="card-danger">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            중도해지 시 세법 불이익 &amp; 해약환급금 원금손실 주의보
+          </div>
+          <div class="grid-2" style="gap:8px;margin-top:4px;">
+            <div style="background:#fff;border:1px solid #fecaca;border-radius:7px;padding:7px 9px;">
+              <strong style="font-size:8.3pt;color:#991b1b;">연금저축·IRP 중도해지 시</strong>
+              <p style="font-size:7.65pt;margin-top:2px;">
+                세액공제 받은 원금과 운용수익 전체에 <strong>기타소득세 16.5%</strong>(지방세 포함)가 추징됩니다.
+                총급여 5,500만 원 초과자(13.2% 공제)는 <strong>받은 환급액보다 더 많은 세금</strong>을 토해내는 역손실이 발생합니다!
+                <span class="small-note">(※ 천재지변·사망·해외이주·3개월 이상 요양 등 법정 부득이한 사유는 저율 과세 예외)</span>
+              </p>
+            </div>
+            <div style="background:#fff;border:1px solid #fecaca;border-radius:7px;padding:7px 9px;">
+              <strong style="font-size:8.3pt;color:#991b1b;">비과세 연금보험 요건 훼손·조기해지 시</strong>
+              <p style="font-size:7.65pt;margin-top:2px;">
+                10년 미만 해지 또는 일시납 1억/월적립식 150만 원 한도 초과로 비과세 요건이 깨지면,
+                차익에 <strong>이자소득세 15.4%</strong>가 부과되고 <strong>금융소득종합과세(연 2천만) 및 건보료 산정</strong>에 포함될 수 있습니다.
+                또한 초기 사업비 차감으로 조기 해지 시 <strong>납입원금 손실</strong>이 발생합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Bar: Effective Tax on Early Surrender vs Proper Annuity -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>③ 세제적격(연금저축·IRP) 정상 연금수령 vs 중도해지 세율 격차</span>
+            <span class="pill-tag red">중도해지 시 세금 최대 5배!</span>
+          </div>
+          <svg viewBox="0 0 660 66" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <!-- Bar 1: 80세+ 정상 3.3% -->
+            <text x="115" y="18" font-size="8.4" font-weight="700" fill="#064e3b" text-anchor="end">정상수령 (80세+)</text>
+            <rect x="122" y="8" width="90" height="14" rx="4" fill="#10b981"/>
+            <text x="219" y="18.5" font-size="9" font-weight="800" fill="#047857">3.3%</text>
+
+            <!-- Bar 2: 55~69세 정상 5.5% -->
+            <text x="115" y="38" font-size="8.4" font-weight="700" fill="#0f766e" text-anchor="end">정상수령 (55~69세)</text>
+            <rect x="122" y="28" width="150" height="14" rx="4" fill="#0d9488"/>
+            <text x="279" y="38.5" font-size="9" font-weight="800" fill="#0f766e">5.5%</text>
+
+            <!-- Bar 3: 중도해지 16.5% -->
+            <text x="115" y="58" font-size="8.4" font-weight="800" fill="#991b1b" text-anchor="end">중도해지 (기타소득)</text>
+            <rect x="122" y="48" width="450" height="14" rx="4" fill="#dc2626"/>
+            <text x="579" y="58.5" font-size="9.5" font-weight="900" fill="#991b1b">16.5%</text>
+
+            <!-- Callout -->
+            <text x="322" y="38.5" font-size="8" font-weight="700" fill="#475569">← 연금수령 한도(1,500만↓) 준수 시 최대 13.2%p 절세!</text>
+          </svg>
+        </div>
+
+        <!-- Liquidity tip -->
+        <div class="card-soft" style="padding:7.5px 10.5px;">
+          <div class="card-title" style="font-size:8.5pt;margin-bottom:2px;">유동성 관리 안전장치: 추가납입 · 중도인출 · 납입중지</div>
+          <p style="font-size:7.8pt;">연금보험을 10년 이상 유지하려면 무리한 보험료 설정을 피하세요. 기본보험료는 ‘소득이 줄어도 유지 가능한 최소선’으로 책정하고, 여유자금은 <strong>추가납입 기능</strong>(통상 사업비가 상대적으로 낮음, 단 비과세 한도 내 합산 필수)이나 <strong>ISA/CMA</strong>로 분리 보관해 비상자금으로 활용하는 것이 정석입니다.</p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 연금보험 &amp; 은퇴설계 고객 안내서</span>
+        <span class="pnum">6 / 7 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 7: 고객 유형별 맞춤 연금 포트폴리오 & 은퇴 점검 체크리스트
+         ================================================================ -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 06 · CUSTOM PORTFOLIO &amp; ACTION CHECKLIST</div>
+          <h2 class="page-title">고객 유형별 맞춤 연금 포트폴리오 &amp; 은퇴 점검</h2>
+          <p class="page-subtitle">소득 구조·과세 구간·은퇴 시점에 따른 4대 실전 배분 전략 및 상담 전 필수 체크리스트 8항목</p>
+        </div>
+        <div class="badge-pill">
+          <strong>실전 전략</strong>
+          <span>2×2 맞춤 배분</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">
+          <span class="sec-num">07</span> 4대 고객 유형별 추천 연금 포트폴리오 (권장 비중 예시)
+          <span class="sec-right">개별 세무·재무 상황에 따라 조정</span>
+        </div>
+
+        <!-- 2x2 Portfolio Strategy Cards -->
+        <div class="grid-2" style="gap:9px;">
+          <!-- Card 1: 3040 직장인 -->
+          <div class="persona-card">
+            <div class="persona-head">
+              <div class="persona-title">① 3040 직장인 (시간의 복리 극대화)</div>
+              <span class="pill-tag solid">성장 + 절세</span>
+            </div>
+            <div class="ratio-bar">
+              <div style="width:45%;background:#0d9488;">연금저축 45%</div>
+              <div style="width:20%;background:#0f766e;">IRP 20%</div>
+              <div style="width:35%;background:#047857;">비과세 장기 35%</div>
+            </div>
+            <ul>
+              <li><strong>1순위:</strong> 연금저축 600만 + IRP 300만(연 900만 원)으로 연말정산 <strong>118.8~148.5만 원 환급</strong> 확보.</li>
+              <li><strong>2순위:</strong> 소득 상승 대비 <strong>비과세 장기 월적립식(월 150만 이내)</strong> 연금보험(변액·보증형 등)으로 20~30년 복리 운용.</li>
+              <li><strong>주의:</strong> 주택구입·육아 등 단기 유동자금은 별도 통장(ISA 등)으로 분리.</li>
+            </ul>
+            <div class="persona-key">핵심 목표: 55~65세 크레바스 대비 + 65세 이후 세금 없는 월급 구축</div>
+          </div>
+
+          <!-- Card 2: 자영업·프리랜서 -->
+          <div class="persona-card alt">
+            <div class="persona-head">
+              <div class="persona-title">② 자영업 · 프리랜서 (퇴직금 대체 구축)</div>
+              <span class="pill-tag green">소득공제 + 비과세</span>
+            </div>
+            <div class="ratio-bar">
+              <div style="width:30%;background:#334155;">노란우산 30%</div>
+              <div style="width:35%;background:#0d9488;">연금저축·IRP 35%</div>
+              <div style="width:35%;background:#047857;">비과세 연금 35%</div>
+            </div>
+            <ul>
+              <li><strong>퇴직금 부재 보완:</strong> 국민연금만으로는 월 200만 원+ 공백이 발생하므로 <strong>노란우산공제(소득공제)</strong>를 2층 대체재로 우선 활용.</li>
+              <li><strong>세액공제 병행:</strong> 종합소득세 신고 시 연금계좌 900만 원 한도 세액공제 챙기기.</li>
+              <li><strong>변동소득 대응:</strong> 기본보험료는 보수적으로 설정 + 성수기 추가납입 활용.</li>
+            </ul>
+            <div class="persona-key">핵심 목표: 사업 리스크(압류방지 등) 대비 + 안정적 자기 퇴직연금 완성</div>
+          </div>
+
+          <!-- Card 3: 금융소득 2천만 초과 · 건보료 민감 자산가 -->
+          <div class="persona-card gold">
+            <div class="persona-head">
+              <div class="persona-title">③ 금융소득 2천만↑ · 건보료 민감 자산가</div>
+              <span class="pill-tag amber">비과세 한도 최적화</span>
+            </div>
+            <div class="ratio-bar">
+              <div style="width:45%;background:#b45309;">종신형(무한도) 45%</div>
+              <div style="width:35%;background:#047857;">일시납 1억 35%</div>
+              <div style="width:20%;background:#64748b;">월적립 20%</div>
+            </div>
+            <ul>
+              <li><strong>과세 회피 핵심:</strong> 이자·배당이 연 2,000만 원을 넘거나 피부양자 탈락 위험이 있다면 <strong>비과세 연금보험이 최우선</strong>.</li>
+              <li><strong>3중 비과세 조합:</strong> ① 월적립(150만 이내) ② 일시납(1인당 1억 한도) ③ <strong>종신형 연금계약(한도 제한 없음, 55세+ 사망 시까지)</strong>.</li>
+              <li><strong>필수 검증:</strong> 자금 출처·<strong>실질 납부자 증빙</strong> 구비 및 세무사 사전 검토.</li>
+            </ul>
+            <div class="persona-key">핵심 목표: 이자소득세 15.4% + 금융소득종합과세 + 건보료 부담 동시 방어</div>
+          </div>
+
+          <!-- Card 4: 은퇴 임박 50대 -->
+          <div class="persona-card slate">
+            <div class="persona-head">
+              <div class="persona-title">④ 은퇴 임박 50대 (크레바스 브릿지 설계)</div>
+              <span class="pill-tag slate">현금흐름 전환</span>
+            </div>
+            <div class="ratio-bar">
+              <div style="width:40%;background:#1e293b;">확정기간 브릿지 40%</div>
+              <div style="width:35%;background:#047857;">거치·즉시 종신 35%</div>
+              <div style="width:25%;background:#0d9488;">IRP 이연 25%</div>
+            </div>
+            <ul>
+              <li><strong>소득절벽 메우기:</strong> 퇴직금(IRP) 및 기존 연금저축을 <strong>55~64세 확정기간형</strong>으로 설정(연 1,500만 이하 분리과세 준수).</li>
+              <li><strong>목돈 연금화:</strong> 5년·10년 거치형 또는 즉시연금(종신형 비과세 요건 확인)으로 65세 이후 평생 현금흐름 확보.</li>
+              <li><strong>국민연금 전략:</strong> 연기연금(연 +7.2% 가산) vs 조기수령(연 -6% 감액) 손익분기 비교.</li>
+            </ul>
+            <div class="persona-key">핵심 목표: 퇴직 후 10년간 자산 급감 방지 + 안정적 원금·수령액 전환</div>
+          </div>
+        </div>
+
+        <!-- 8-item Interactive-style Consultation Checklist -->
+        <div class="sec-title">
+          <span class="sec-num">08</span> 나만의 은퇴·연금 설계 상담 필수 체크리스트 (8항목)
+          <span class="sec-right">체크 후 전문가와 진단하세요</span>
+        </div>
+        <div class="card" style="padding:10px 13px;">
+          <ul class="checklist-2col">
+            <li><strong>예상 공적연금 확인:</strong> 국민연금 앱에서 65세 기준 나의 예상 월 수령액과 가입기간을 조회했다.</li>
+            <li><strong>목표 노후생활비 산정:</strong> 부부(적정 298만 / 최소 217만) 또는 단독 기준 월 필요액을 정했다.</li>
+            <li><strong>은퇴 크레바스 기간 계산:</strong> 예상 퇴직 시점부터 만 65세까지 몇 년의 소득 공백이 생기는지 파악했다.</li>
+            <li><strong>세액공제 한도 활용 점검:</strong> 연금저축(600만) + IRP(300만) 연 900만 원 공제 및 환급률을 확인했다.</li>
+            <li><strong>비과세 요건·기존 한도 조회:</strong> 타 금융사 일시납(1억)·월적립(150만) 기존 비과세 한도 사용액을 확인했다.</li>
+            <li><strong>건보료·금융소득 영향 점검:</strong> 은퇴 후 지역가입 전환 여부와 금융소득 2,000만 원 초과 가능성을 따져봤다.</li>
+            <li><strong>수령 전략·1,500만 한도 분산:</strong> 사적연금 수령 시 연 1,500만 원 초과 여부와 종신·확정 비율을 계획했다.</li>
+            <li><strong>약관·비용·중도해지 조건 확인:</strong> 공시이율/투자위험, 보증비용, 원금손실 및 중도해지 세금을 설명 들었다.</li>
+          </ul>
+        </div>
+
+        <!-- Consultation Roadmap (4 steps) -->
+        <div class="flow-row">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <strong>현황 통합 조회</strong>
+            <span>국민·퇴직·개인연금 및<br />비과세 잔여 한도 파악</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">2</span>
+            <strong>소득절벽·부족액 진단</strong>
+            <span>55~65세 공백기와<br />월 부족 생활비 산출</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <strong>세법·건보료 최적화</strong>
+            <span>세액공제 vs 비과세<br />연금 비율 맞춤 배분</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">4</span>
+            <strong>연 1회 리밸런싱</strong>
+            <span>소득·세법 변화에 따라<br />납입·수령 전략 점검</span>
+          </div>
+        </div>
+
+        <!-- Closing Summary Banner -->
+        <div class="hero-banner" style="padding:9px 14px;">
+          <div style="flex:1;">
+            <div class="big" style="font-size:12pt;">“완벽한 타이밍보다, 지금 시작하는 10년의 복리와 세법 전략이 노후를 바꿉니다.”</div>
+            <div class="sub" style="font-size:7.9pt;">
+              보조개(BOJOGAE)는 고객님의 연령·소득·세무 구간에 맞춘 <strong>객관적 연금 갭(Gap) 분석</strong>과
+              <strong>상품별 약관·사업비·비과세 요건 투명 안내</strong>를 약속드립니다.
+            </div>
+          </div>
+          <div class="pill-tag solid" style="font-size:7.8pt;padding:5px 10px;">맞춤 진단 신청 · 담당 설계사</div>
+        </div>
+
+        <!-- Regulatory Compliance Note -->
+        <div class="callout-box" style="font-size:7.2pt;padding:6px 10px;line-height:1.38;border-style:solid;border-color:#cbd5e1;">
+          <strong>[금융소비자보호 안내]</strong> 연금보험·변액연금은 장기 유지 목적의 상품이며, <strong>중도 해지 시 원금 손실 및 세법상 불이익</strong>(기타소득세 16.5%, 이자소득세 15.4% 등)이 발생할 수 있습니다.
+          변액연금은 운용 실적에 따라 원금 손실이 가능하며 예금자보호 대상이 아닙니다(특약 보증 등 별도). 공시이율·세법·건강보험료 부과 기준은 향후 변동될 수 있으며, 모든 시뮬레이션 수치는 고객 이해를 돕기 위한 세전 단순 예시로 미래 수익을 보장하지 않습니다.
+        </div>
+
+        <!-- Exact Mandatory Disclaimer Bar -->
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>보조개 보험지식 · 연금보험 &amp; 은퇴설계 고객 안내서</span>
+        <span class="pnum">7 / 7 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

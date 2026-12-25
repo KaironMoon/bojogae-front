@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>보조개 보험지식 A4 고객 안내자료 카탈로그 (21편 풀 패키지)</title>
+  <style>
+    @font-face {
+      font-family: "Pretendard";
+      src: url("./shared/fonts/Pretendard-Regular.woff2") format("woff2");
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Pretendard";
+      src: url("./shared/fonts/Pretendard-Medium.woff2") format("woff2");
+      font-weight: 500; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Pretendard";
+      src: url("./shared/fonts/Pretendard-SemiBold.woff2") format("woff2");
+      font-weight: 600; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Pretendard";
+      src: url("./shared/fonts/Pretendard-Bold.woff2") format("woff2");
+      font-weight: 700; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Pretendard";
+      src: url("./shared/fonts/Pretendard-ExtraBold.woff2") format("woff2");
+      font-weight: 800; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Pretendard";
+      src: url("./shared/fonts/Pretendard-Black.woff2") format("woff2");
+      font-weight: 900; font-style: normal; font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #0f766e 100%);
+      color: #fff;
+      padding: 28px 24px 24px;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -0.02em; }
+    header p { margin: 7px 0 0; opacity: 0.9; font-size: 14.5px; max-width: 820px; }
+    .header-top {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .stat-box {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px;
+      padding: 9px 16px;
+    }
+    .stat-box strong { display: block; font-size: 19px; font-weight: 900; color: #fde68a; }
+    .stat-box span { font-size: 12px; opacity: 0.88; }
+
+    /* Mode Switch Tabs */
+    .mode-bar {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .mode-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 24px;
+      flex-wrap: wrap;
+    }
+    .mode-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .mode-tab {
+      border: 0;
+      background: transparent;
+      color: #475569;
+      padding: 8px 16px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-tab.active {
+      background: #0f172a;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.18);
+    }
+    .mode-hint {
+      font-size: 12.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* Card Grid View */
+    main { padding: 24px 24px 60px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .filter-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,0.1); }
+    .thumb-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      aspect-ratio: 210 / 260;
+      overflow: hidden;
+      background: #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .thumb-wrap img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top; display: block;
+    }
+    .thumb-hover-cta {
+      position: absolute;
+      left: 10px; right: 10px; bottom: 10px;
+      background: rgba(15,23,42,0.86);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 9px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: all 0.15s ease;
+    }
+    .thumb-wrap:hover .thumb-hover-cta { opacity: 1; transform: translateY(0); }
+    .num-pill {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(15,23,42,0.86); color: #fff;
+      font-size: 12px; font-weight: 900; padding: 3px 9px; border-radius: 8px;
+    }
+    .status-pill {
+      position: absolute; top: 10px; right: 10px;
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #fff;
+    }
+    .badge-update { background: #2563eb; }
+    .badge-core { background: #b45309; }
+    .badge-illu { background: #6d28d9; }
+    .badge-new { background: #059669; }
+    .card-body { padding: 15px; display: flex; flex-direction: column; flex: 1; }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .cat-pill { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .pages-pill { font-size: 11.5px; color: #64748b; font-weight: 700; }
+    h2 { margin: 0 0 7px; font-size: 15.2px; font-weight: 850; line-height: 1.35; color: #0f172a; }
+    .card-body p { margin: 0 0 13px; font-size: 12.6px; color: #475569; line-height: 1.5; flex: 1; }
+    .card-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+    .post-meta { font-size: 11.5px; color: #64748b; font-weight: 600; }
+    .btn-row-3 { display: grid; grid-template-columns: 1.15fr 1fr 0.9fr; gap: 6px; }
+    .btn {
+      text-align: center; text-decoration: none; padding: 8px 8px; border-radius: 9px;
+      font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+    .btn-quick { background: #0f172a; color: #fff; border: 1px solid #0f172a; }
+    .btn-quick:hover { background: #1e293b; }
+    .btn-outline { border: 1px solid #cbd5e1; color: #1e293b; background: #fff; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-primary { background: #047857; color: #fff; border: 1px solid #047857; }
+    .btn-primary:hover { background: #065f46; }
+
+    /* One-Stop 92-Page Viewer */
+    .viewer-shell {
+      display: none;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 24px 60px;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .viewer-shell.active { display: flex; }
+    .viewer-sidebar {
+      width: 310px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 74px;
+      max-height: calc(100vh - 92px);
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+    }
+    .sidebar-head {
+      padding: 6px 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #64748b;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .side-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font: inherit;
+      color: #1e293b;
+      margin-bottom: 3px;
+      transition: background 0.12s ease;
+    }
+    .side-item:hover { background: #f8fafc; }
+    .side-item.active {
+      background: #ecfdf5;
+      color: #064e3b;
+      box-shadow: inset 3px 0 0 #047857;
+    }
+    .side-num {
+      font-size: 11px;
+      font-weight: 900;
+      background: #e2e8f0;
+      color: #334155;
+      border-radius: 6px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .side-item.active .side-num { background: #047857; color: #fff; }
+    .side-title { font-size: 12.6px; font-weight: 750; line-height: 1.32; display: block; }
+    .side-meta { font-size: 11px; color: #64748b; display: block; margin-top: 2px; }
+
+    .viewer-main { flex: 1; min-width: 0; }
+    .viewer-toolbar {
+      position: sticky;
+      top: 74px;
+      z-index: 20;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vt-info { min-width: 0; flex: 1; }
+    .vt-title { font-size: 16px; font-weight: 900; color: #0f172a; line-height: 1.3; }
+    .vt-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .vt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .v-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .v-btn:hover:not(:disabled) { background: #f1f5f9; }
+    .v-btn:disabled { opacity: 0.4; cursor: default; }
+    .v-btn.primary { background: #047857; border-color: #047857; color: #fff; }
+    .v-btn.primary:hover { background: #065f46; }
+    .v-btn.dark { background: #0f172a; border-color: #0f172a; color: #fff; }
+    .v-btn.dark.active { background: #1d4ed8; border-color: #1d4ed8; }
+
+    .page-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .page-card {
+      width: 100%;
+      max-width: 860px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+    }
+    .page-card-head {
+      padding: 7px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+    .page-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .single-nav {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .single-nav.active { display: flex; }
+    .single-indicator {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      min-width: 110px;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 960px) {
+      .viewer-shell.active { flex-direction: column; }
+      .viewer-sidebar { width: 100%; position: static; max-height: 260px; }
+      .viewer-toolbar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="header-top">
+        <div>
+          <span class="eyebrow">BOJOGAE INSURANCE KNOWLEDGE · 2026 EDITION</span>
+          <h1>보조개 보험지식 A4 고객 안내자료 풀 패키지</h1>
+          <p>현장 보험설계사가 A4 용지로 인쇄해 고객 상담에 즉시 활용할 수 있도록 약관·의학·법학·세법·국제 거시경제·화재/특수사업장/법인CEO 통계를 집약한 21편 마스터 시리즈입니다.</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-box"><strong>21편</strong><span>전 종목 완성 (기존 2건 보강 + 신규 19편)</span></div>
+        <div class="stat-box"><strong>134페이지</strong><span>A4 세로 1:1 인쇄 최적화</span></div>
+        <div class="stat-box"><strong>24종</strong><span>맞춤 에디토리얼 삽화</span></div>
+        <div class="stat-box"><strong>오프라인 100%</strong><span>로컬 정적 Pretendard + 인라인 SVG</span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mode-bar" aria-label="보기 방식 전환">
+    <div class="wrap mode-bar-inner">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" id="tabCatalog" role="tab" aria-selected="true">카드 목록 보기 (21편)</button>
+        <button type="button" class="mode-tab" id="tabViewer" role="tab" aria-selected="false">21편 전체 훑어보기 (134p 원스톱 뷰어)</button>
+      </div>
+      <span class="mode-hint" id="modeHint">카드를 클릭하거나 상단 탭을 눌러 134페이지를 한 화면에서 바로 넘겨보세요.</span>
+    </div>
+  </nav>
+
+  <main class="wrap" id="catalogView">
+    <div class="filters">
+      <button class="filter-btn active" data-filter="ALL">전체 (21)</button>
+      <button class="filter-btn" data-filter="DESIGN_TIPS">설계 노하우·연금/종신/달러</button>
+      <button class="filter-btn" data-filter="COVERAGE_GUIDE">보험 담보·도해 해설</button>
+      <button class="filter-btn" data-filter="POLICY_CHANGE">법·제도 변화</button>
+      <button class="filter-btn" data-filter="REFERENCE">참고 정보</button>
+      <button class="filter-btn" data-filter="CLAIM_GUIDE">보험금 청구·법률</button>
+    </div>
+    <section class="grid">
+      <article class="card" data-category="POLICY_CHANGE">
+        <button type="button" class="thumb-wrap" data-open-guide="0" aria-label="5세대 실손의료보험 완벽 안내서 (2026 최신 개편판) 빠른 훑어보기">
+          <img src="pages/01_silson_5th/page_01.png" alt="5세대 실손의료보험 완벽 안내서 (2026 최신 개편판)" loading="lazy">
+          <span class="num-pill">01</span>
+          <span class="status-pill badge-update">기존 보강</span>
+          <span class="thumb-hover-cta">클릭해서 전체 6페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#b45309;background:#fef3c7">법·제도 변화</span>
+            <span class="pages-pill">6p · PDF 1.1 MB</span>
+          </div>
+          <h2>5세대 실손의료보험 완벽 안내서 (2026 최신 개편판)</h2>
+          <p>2026년 5월 출시 5세대 실손 핵심 요약! 중증·비중증 비급여 분리, 연간 500만 원 상한, 관리급여 95%, 초기 1·2세대 3년간 50% 반값 전환할인, 선택형 할인특약, 6개월 청약철회권, 해외체류 사전중지제도까지 한눈에 정리했습니다.</p>
+          <div class="card-foot">
+            <span class="post-meta">기존 Post #2 업데이트</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="0">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/01_silson_5th.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/01_5세대_실손의료보험_완벽_안내서.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="REFERENCE">
+        <button type="button" class="thumb-wrap" data-open-guide="1" aria-label="최첨단 비급여 항암 치료 분석 리포트 (2026 최신 개정판) 빠른 훑어보기">
+          <img src="pages/02_cancer_noncovered/page_01.png" alt="최첨단 비급여 항암 치료 분석 리포트 (2026 최신 개정판)" loading="lazy">
+          <span class="num-pill">02</span>
+          <span class="status-pill badge-update">기존 보강</span>
+          <span class="thumb-hover-cta">클릭해서 전체 8페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#334155;background:#e2e8f0">참고 정보</span>
+            <span class="pages-pill">8p · PDF 1.1 MB</span>
+          </div>
+          <h2>최첨단 비급여 항암 치료 분석 리포트 (2026 최신 개정판)</h2>
+          <p>최신 국가암등록통계(생존율 73.7%, 전립선암 남성 암 1위), NGS 정밀 유전자 검사, 중입자치료, 엔허투 등 표적·ADC·면역항암제 급여/비급여 현황, 병용요법 부분급여, 다빈치 로봇수술까지 심층 분석했습니다.</p>
+          <div class="card-foot">
+            <span class="post-meta">기존 Post #3 업데이트</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="1">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/02_cancer_noncovered.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/02_최첨단_비급여_항암_치료_분석_리포트.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="DESIGN_TIPS">
+        <button type="button" class="thumb-wrap" data-open-guide="2" aria-label="연금보험 &amp; 은퇴설계 고객 안내서 (2026 국민연금 개혁·세법·비과세 가이드) 빠른 훑어보기">
+          <img src="pages/03_pension_retirement/page_01.png" alt="연금보험 &amp; 은퇴설계 고객 안내서 (2026 국민연금 개혁·세법·비과세 가이드)" loading="lazy">
+          <span class="num-pill">03</span>
+          <span class="status-pill badge-core">핵심 전략</span>
+          <span class="thumb-hover-cta">클릭해서 전체 7페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#6d28d9;background:#ede9fe">설계 노하우</span>
+            <span class="pages-pill">7p · PDF 0.5 MB</span>
+          </div>
+          <h2>연금보험 &amp; 은퇴설계 고객 안내서 (2026 국민연금 개혁·세법·비과세 가이드)</h2>
+          <p>국민연금 개혁(보험료율 13%·소득대체율 43%), 은퇴 크레바스 소득절벽, 적정 노후생활비(부부 월 298만 원), 소득세법 시행령 제25조 비과세 요건 vs 연금저축·IRP 세액공제(900만 원) 및 분리과세(1,500만 원) 완벽 비교.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="2">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/03_pension_retirement.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/03_연금보험_은퇴설계_세법_고객안내서.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="DESIGN_TIPS">
+        <button type="button" class="thumb-wrap" data-open-guide="3" aria-label="종신보험 &amp; 상속·증여 절세 전략 리포트 (상증세법 완벽 가이드) 빠른 훑어보기">
+          <img src="pages/04_wholelife_inheritance/page_01.png" alt="종신보험 &amp; 상속·증여 절세 전략 리포트 (상증세법 완벽 가이드)" loading="lazy">
+          <span class="num-pill">04</span>
+          <span class="status-pill badge-core">핵심 전략</span>
+          <span class="thumb-hover-cta">클릭해서 전체 8페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#6d28d9;background:#ede9fe">설계 노하우</span>
+            <span class="pages-pill">8p · PDF 1.1 MB</span>
+          </div>
+          <h2>종신보험 &amp; 상속·증여 절세 전략 리포트 (상증세법 완벽 가이드)</h2>
+          <p>상속세 과세대상 2만 2천 명 시대! 누진세율표, 1·2차 상속 시뮬레이션, 부동산 편중 가계의 6개월 현금 납부 위기, 상증세법 제8조 계약자·수익자 6가지 과세 매트릭스, 혼인·출산 증여공제 1억, 단기납 종신 활용 전략.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="3">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/04_wholelife_inheritance.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/04_종신보험_상속증여_절세전략_리포트.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="DESIGN_TIPS">
+        <button type="button" class="thumb-wrap" data-open-guide="4" aria-label="달러 연금·달러 종신보험 글로벌 자산배분 리포트 (환율·거시경제·완전판매 가이드) 빠른 훑어보기">
+          <img src="pages/05_dollar_pension_wholelife/page_01.png" alt="달러 연금·달러 종신보험 글로벌 자산배분 리포트 (환율·거시경제·완전판매 가이드)" loading="lazy">
+          <span class="num-pill">05</span>
+          <span class="status-pill badge-core">핵심 전략</span>
+          <span class="thumb-hover-cta">클릭해서 전체 8페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#6d28d9;background:#ede9fe">설계 노하우</span>
+            <span class="pages-pill">8p · PDF 1.0 MB</span>
+          </div>
+          <h2>달러 연금·달러 종신보험 글로벌 자산배분 리포트 (환율·거시경제·완전판매 가이드)</h2>
+          <p>원/달러 환율(2015~2026) 및 한·미 기준금리 격차 추이, 한국 가계 비금융자산 65% 편중 비교, 달러 연금·종신 구조와 비과세 기준, 금감원 소비자경보 &#x27;주의&#x27; 완전판매 5대 고지사항 및 환율 스트레스 테스트 시뮬레이션.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="4">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/05_dollar_pension_wholelife.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/05_달러_연금_종신보험_글로벌_자산배분_리포트.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="5" aria-label="후유장해 % &amp; 장애인복지법 장애정도 한눈에 보는 도해 가이드 빠른 훑어보기">
+          <img src="pages/06_disability_body_guide/page_01.png" alt="후유장해 % &amp; 장애인복지법 장애정도 한눈에 보는 도해 가이드" loading="lazy">
+          <span class="num-pill">06</span>
+          <span class="status-pill badge-illu">도해 특화</span>
+          <span class="thumb-hover-cta">클릭해서 전체 7페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">7p · PDF 1.0 MB</span>
+          </div>
+          <h2>후유장해 % &amp; 장애인복지법 장애정도 한눈에 보는 도해 가이드</h2>
+          <p>표준약관 13개 신체부위 전신 인체 도해와 지급률(%), 상해·질병 후유장해 3% vs 50% vs 80% 비교, 합산·파생·한시장해 공식, 장애인복지법 장애정도(심한/심하지 않은 장애) 분류표 및 민간보험과의 차이.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="5">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/06_disability_body_guide.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/06_후유장해_퍼센트_장애정도_도해_가이드.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="6" aria-label="1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서 빠른 훑어보기">
+          <img src="pages/07_surgery_1to5_guide/page_01.png" alt="1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서" loading="lazy">
+          <span class="num-pill">07</span>
+          <span class="status-pill badge-illu">도해 특화</span>
+          <span class="thumb-hover-cta">클릭해서 전체 7페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">7p · PDF 0.7 MB</span>
+          </div>
+          <h2>1~5종 수술분류표 &amp; N대 질병수술비 완벽 해설서</h2>
+          <p>약관상 수술의 정의(인정 vs 면책 경계선), 생명보험 1~5종 수술분류표 피라미드와 계통별 대표 수술 도해, 생보·손보·질병수술비·N대 수술비 중복 지급 시뮬레이션 및 로봇수술·하이푸·맘모톰 분쟁 포인트.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="6">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/07_surgery_1to5_guide.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/07_1to5종_수술분류표_질병수술비_해설서.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="7" aria-label="뇌혈관·심장질환(2대 질병) &amp; 순환계 통합치료비 고객 안내서 빠른 훑어보기">
+          <img src="pages/08_cardio_cerebro/page_01.png" alt="뇌혈관·심장질환(2대 질병) &amp; 순환계 통합치료비 고객 안내서" loading="lazy">
+          <span class="num-pill">08</span>
+          <span class="status-pill badge-new">신규</span>
+          <span class="thumb-hover-cta">클릭해서 전체 6페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">6p · PDF 0.8 MB</span>
+          </div>
+          <h2>뇌혈관·심장질환(2대 질병) &amp; 순환계 통합치료비 고객 안내서</h2>
+          <p>사망원인 통계와 골든타임, 뇌출혈⊂뇌졸중⊂뇌혈관질환 및 급성심근경색⊂허혈성심장⊂순환계 동심원 보장범위 도해, 재발·반복 시술을 대비하는 순환계 주요/통합치료비 3단 레이어 설계 가이드.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="7">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/08_cardio_cerebro.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/08_뇌혈관_심장질환_순환계통합치료비_안내서.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="8" aria-label="초고령사회 치매·간병·장기요양 완벽 대비 리포트 빠른 훑어보기">
+          <img src="pages/09_dementia_care/page_01.png" alt="초고령사회 치매·간병·장기요양 완벽 대비 리포트" loading="lazy">
+          <span class="num-pill">09</span>
+          <span class="status-pill badge-new">신규</span>
+          <span class="thumb-hover-cta">클릭해서 전체 7페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">7p · PDF 1.0 MB</span>
+          </div>
+          <h2>초고령사회 치매·간병·장기요양 완벽 대비 리포트</h2>
+          <p>2025 초고령사회 진입, 치매 환자 100만+·연간 관리비 2,000만 원+, CDR 척도 및 노인장기요양등급(1~5등급·인지지원) 분포, 표적 신약 레켐비(연 3,000~5,000만 원) 현황, 간병 보장 4종 비교 및 지정대리청구인 안내.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="8">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/09_dementia_care.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/09_초고령사회_치매_간병_장기요양_리포트.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="9" aria-label="운전자보험 &amp; 일상생활배상책임(일배책) 법률·사고 대응 가이드 빠른 훑어보기">
+          <img src="pages/10_driver_liability/page_01.png" alt="운전자보험 &amp; 일상생활배상책임(일배책) 법률·사고 대응 가이드" loading="lazy">
+          <span class="num-pill">10</span>
+          <span class="status-pill badge-new">신규</span>
+          <span class="thumb-hover-cta">클릭해서 전체 6페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">6p · PDF 0.4 MB</span>
+          </div>
+          <h2>운전자보험 &amp; 일상생활배상책임(일배책) 법률·사고 대응 가이드</h2>
+          <p>자동차보험 vs 운전자보험, 12대 중과실 시각 보드, 형사합의금·벌금·경찰조사 단계 변호사선임비용, 자부상 1~14급 도표, 3대 면책, 일상생활배상책임(누수·반려견·자전거·비례보상) 실전 사례.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="9">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/10_driver_liability.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/10_운전자보험_일상생활배상책임_법률가이드.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="10" aria-label="태아·어린이보험 핵심 설계 가이드 (22주 골든타임·30세 vs 100세·5세대 실손) 빠른 훑어보기">
+          <img src="pages/11_fetal_child/page_01.png" alt="태아·어린이보험 핵심 설계 가이드 (22주 골든타임·30세 vs 100세·5세대 실손)" loading="lazy">
+          <span class="num-pill">11</span>
+          <span class="status-pill badge-new">신규</span>
+          <span class="thumb-hover-cta">클릭해서 전체 6페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">6p · PDF 0.7 MB</span>
+          </div>
+          <h2>태아·어린이보험 핵심 설계 가이드 (22주 골든타임·30세 vs 100세·5세대 실손)</h2>
+          <p>임신 12주·22주 6일 가입 타임라인, 선천이상·저체중아·주산기 태아 핵심 특약, 5세대 실손 임신·출산 및 발달장애 급여 신규 보장 연계, 30세 만기 vs 100세 만기 비교 및 영유아·학령기 담보 체크리스트.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="10">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/11_fetal_child.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/11_태아_어린이보험_핵심설계_가이드.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="11" aria-label="치아보험 치료별 비용·면책·감액 완벽 안내서 빠른 훑어보기">
+          <img src="pages/12_dental/page_01.png" alt="치아보험 치료별 비용·면책·감액 완벽 안내서" loading="lazy">
+          <span class="num-pill">12</span>
+          <span class="status-pill badge-new">신규</span>
+          <span class="thumb-hover-cta">클릭해서 전체 5페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">5p · PDF 0.7 MB</span>
+          </div>
+          <h2>치아보험 치료별 비용·면책·감액 완벽 안내서</h2>
+          <p>레진·크라운·임플란트 비급여 평균 비용 비교, 보존 vs 보철치료 치아 단면 도해, 면책기간 90일 → 감액기간(1~2년 50%) → 100% 보장 타임라인, 약관 함정과 만 65세 건강보험 임플란트 연계.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="11">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/12_dental.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/12_치아보험_치료비용_면책감액_안내서.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="12" aria-label="반려동물 펫보험 진료비·질병별 대비 가이드 빠른 훑어보기">
+          <img src="pages/13_pet/page_01.png" alt="반려동물 펫보험 진료비·질병별 대비 가이드" loading="lazy">
+          <span class="num-pill">13</span>
+          <span class="status-pill badge-new">신규</span>
+          <span class="thumb-hover-cta">클릭해서 전체 5페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">5p · PDF 0.6 MB</span>
+          </div>
+          <h2>반려동물 펫보험 진료비·질병별 대비 가이드</h2>
+          <p>비급여 동물병원 평균 진료비(슬개골 탈구 1~2기 ~115만 / 3~4기 ~200만 원+), 강아지 vs 고양이 다빈도 질환, 보장비율·한도·자기부담금 구조, 질병 30일·슬개골 1년 면책 및 기왕증 주의사항.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="12">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/13_pet.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/13_반려동물_펫보험_진료비_대비가이드.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="CLAIM_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="13" aria-label="상법 고지의무·간편심사 &amp; 보험금 청구·분쟁 예방 실무 가이드 빠른 훑어보기">
+          <img src="pages/14_disclosure_claims/page_01.png" alt="상법 고지의무·간편심사 &amp; 보험금 청구·분쟁 예방 실무 가이드" loading="lazy">
+          <span class="num-pill">14</span>
+          <span class="status-pill badge-new">신규</span>
+          <span class="thumb-hover-cta">클릭해서 전체 6페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#047857;background:#d1fae5">보험금 청구 방법</span>
+            <span class="pages-pill">6p · PDF 0.7 MB</span>
+          </div>
+          <h2>상법 고지의무·간편심사 &amp; 보험금 청구·분쟁 예방 실무 가이드</h2>
+          <p>상법 제651조 고지의무와 제척기간(안 날 1개월·체결 3년·약관 2년), 청구권 소멸시효 3년, 간편심사(3.2.5/3.5.5/3.10.5) 비교 매트릭스, 유형별 청구 필수 서류, 독립손해사정사 선임권·분쟁조정 절차.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="13">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/14_disclosure_claims.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/14_고지의무_간편심사_보험금청구_실무가이드.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="14" aria-label="주택·상가건물·특수건물 화재보험 완벽 안내서 (실화책임법·특수건물 의무·임대차) 빠른 훑어보기">
+          <img src="pages/15_fire_building_home/page_01.png" alt="주택·상가건물·특수건물 화재보험 완벽 안내서 (실화책임법·특수건물 의무·임대차)" loading="lazy">
+          <span class="num-pill">15</span>
+          <span class="status-pill badge-new">화재·건물</span>
+          <span class="thumb-hover-cta">클릭해서 전체 6페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">6p · PDF 0.4 MB</span>
+          </div>
+          <h2>주택·상가건물·특수건물 화재보험 완벽 안내서 (실화책임법·특수건물 의무·임대차)</h2>
+          <p>화재보험법 특수건물 신체손해배상특약부 의무가입(무과실 책임·대인 1.5억/대물 10억), 실화책임법 경과실/중과실, 아파트 단체화재 사각지대, 80% 비례보상 vs 실손보상, 임대차 구상권·풍수해보험·법인 건물 세무 특이사항.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="14">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/15_fire_building_home.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/15_주택_상가건물_특수건물_화재보험_안내서.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="15" aria-label="공장·물류창고 화재보험 &amp; 기업휴지·중대재해 대비 리포트 빠른 훑어보기">
+          <img src="pages/16_factory_warehouse_fire/page_01.png" alt="공장·물류창고 화재보험 &amp; 기업휴지·중대재해 대비 리포트" loading="lazy">
+          <span class="num-pill">16</span>
+          <span class="status-pill badge-new">공장·창고</span>
+          <span class="thumb-hover-cta">클릭해서 전체 6페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">6p · PDF 0.4 MB</span>
+          </div>
+          <h2>공장·물류창고 화재보험 &amp; 기업휴지·중대재해 대비 리포트</h2>
+          <p>건물 급수·샌드위치패널 요율, 80% 비례보상(코인슈어런스) 시뮬레이션, 구내폭발·전기위험·기계손해·재고자산 변동가액, 기업휴지보험(BI) 고정비·영업이익 방어, 냉동창고 특약 및 중대재해처벌법과 보험의 경계.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="15">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/16_factory_warehouse_fire.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/16_공장_물류창고_화재보험_기업휴지_중대재해.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="16" aria-label="영업장·다중이용업소·재난배상책임 완벽 가이드 (음식점·카페·숙박·임차매장) 빠른 훑어보기">
+          <img src="pages/17_commercial_store_mandatory/page_01.png" alt="영업장·다중이용업소·재난배상책임 완벽 가이드 (음식점·카페·숙박·임차매장)" loading="lazy">
+          <span class="num-pill">17</span>
+          <span class="status-pill badge-new">영업장·의무</span>
+          <span class="thumb-hover-cta">클릭해서 전체 6페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">6p · PDF 0.5 MB</span>
+          </div>
+          <h2>영업장·다중이용업소·재난배상책임 완벽 가이드 (음식점·카페·숙박·임차매장)</h2>
+          <p>재난배상책임 vs 다중이용업소 화재배상 판별 도해(대인 1.5억/대물 10억·최대 300만 과태료), 업종별 맞춤 특약(음식점·숙박·소매·미용), 임차 매장 4대 함정, 소상공인 풍수해·지진재해보험 및 개인/법인 세무 처리.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="16">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/17_commercial_store_mandatory.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/17_영업장_다중이용업소_재난배상책임_가이드.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="POLICY_CHANGE">
+        <button type="button" class="thumb-wrap" data-open-guide="17" aria-label="승강기 사고배상 &amp; 건물·시설물 법정의무보험 총정리 가이드 빠른 훑어보기">
+          <img src="pages/18_elevator_facility_mandatory/page_01.png" alt="승강기 사고배상 &amp; 건물·시설물 법정의무보험 총정리 가이드" loading="lazy">
+          <span class="num-pill">18</span>
+          <span class="status-pill badge-new">승강기·의무</span>
+          <span class="thumb-hover-cta">클릭해서 전체 5페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#b45309;background:#fef3c7">법·제도 변화</span>
+            <span class="pages-pill">5p · PDF 0.3 MB</span>
+          </div>
+          <h2>승강기 사고배상 &amp; 건물·시설물 법정의무보험 총정리 가이드</h2>
+          <p>승강기사고배상책임보험 의무가입(일반 영업배상 특약 미충족), 보상한도(사망 8,000만·부상 1,500만·대물 1,000만), 과태료(100/200/400만), 시설소유관리자 초과담보 연동 및 어린이놀이시설·기계식 주차장 통합 매트릭스.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="17">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/18_elevator_facility_mandatory.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/18_승강기_사고배상_건물시설물_법정의무보험.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="COVERAGE_GUIDE">
+        <button type="button" class="thumb-wrap" data-open-guide="18" aria-label="약국 전용 화재·의약품 콜드체인·약사배상책임 완벽 가이드 빠른 훑어보기">
+          <img src="pages/19_pharmacy_specialized/page_01.png" alt="약국 전용 화재·의약품 콜드체인·약사배상책임 완벽 가이드" loading="lazy">
+          <span class="num-pill">19</span>
+          <span class="status-pill badge-new">약국 특화</span>
+          <span class="thumb-hover-cta">클릭해서 전체 5페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#1d4ed8;background:#dbeafe">보험 담보 설명</span>
+            <span class="pages-pill">5p · PDF 0.4 MB</span>
+          </div>
+          <h2>약국 전용 화재·의약품 콜드체인·약사배상책임 완벽 가이드</h2>
+          <p>약사배상책임(오조제·복약지도 과실·면책·단체보험 한도), 냉장고 고장·정전 의약품 전손 폐기 특약 vs 일반 가전수리비 비교, 전문의약품 재고 변동가액·ATC/POS 전기위험·마약류 도난 및 개국 약사 세무·노무 팁.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="18">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/19_pharmacy_specialized.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/19_약국전용_화재_콜드체인_약사배상책임_가이드.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="REFERENCE">
+        <button type="button" class="thumb-wrap" data-open-guide="19" aria-label="특수 사업장별 맞춤형 화재·배상·의무보험 총람 (병원·학원·주유소·키즈·가스·위험물) 빠른 훑어보기">
+          <img src="pages/20_special_business_fire/page_01.png" alt="특수 사업장별 맞춤형 화재·배상·의무보험 총람 (병원·학원·주유소·키즈·가스·위험물)" loading="lazy">
+          <span class="num-pill">20</span>
+          <span class="status-pill badge-new">특수사업장</span>
+          <span class="thumb-hover-cta">클릭해서 전체 6페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#334155;background:#e2e8f0">참고 정보</span>
+            <span class="pages-pill">6p · PDF 0.4 MB</span>
+          </div>
+          <h2>특수 사업장별 맞춤형 화재·배상·의무보험 총람 (병원·학원·주유소·키즈·가스·위험물)</h2>
+          <p>병·의원/치과, 학원·독서실(교육청 조례), 키즈카페·어린이집(놀이시설), 주유소·LPG·가스사용시설(가스사고배상 1.5억/3억), 화학·배출시설(환경책임보험 50~300억), 체육·반려동물·태양광/축사 원스톱 총람.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="19">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/20_special_business_fire.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/20_특수사업장별_맞춤형_화재_배상_의무보험_총람.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-category="DESIGN_TIPS">
+        <button type="button" class="thumb-wrap" data-open-guide="20" aria-label="법인 보험 특이사항 &amp; 법인 대표자(CEO) 종신·연금·절세 전략 리포트 빠른 훑어보기">
+          <img src="pages/21_corporate_ceo_insurance/page_01.png" alt="법인 보험 특이사항 &amp; 법인 대표자(CEO) 종신·연금·절세 전략 리포트" loading="lazy">
+          <span class="num-pill">21</span>
+          <span class="status-pill badge-new">법인·CEO</span>
+          <span class="thumb-hover-cta">클릭해서 전체 8페이지 훑어보기 →</span>
+        </button>
+        <div class="card-body">
+          <div class="meta-row">
+            <span class="cat-pill" style="color:#6d28d9;background:#ede9fe">설계 노하우</span>
+            <span class="pages-pill">8p · PDF 0.6 MB</span>
+          </div>
+          <h2>법인 보험 특이사항 &amp; 법인 대표자(CEO) 종신·연금·절세 전략 리포트</h2>
+          <p>개인 vs 법인 세무·회계(법인세 이연), 2025~2026 금감원 경영인정기보험 규제(개인사업자 금지·환급률 100% 이내), 대표자 4대 포트폴리오, 임원퇴직소득 2배수·계약자변경, 가업상속공제 600억 및 D&amp;O·단체보험 총정리.</p>
+          <div class="card-foot">
+            <span class="post-meta">신규 등록 예정</span>
+            <div class="btn-row-3">
+              <button type="button" class="btn btn-quick" data-open-guide="20">빠른 훑어보기</button>
+              <a class="btn btn-outline" href="src/21_corporate_ceo_insurance.html" target="_blank">HTML 인쇄</a>
+              <a class="btn btn-primary" href="pdf/21_법인보험_대표자_CEO_종신_연금_절세전략.pdf" target="_blank">A4 PDF</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <section class="viewer-shell" id="viewerView" aria-label="21편 전체 훑어보기 뷰어">
+    <aside class="viewer-sidebar" aria-label="가이드 목록">
+      <div class="sidebar-head">
+        <span>전체 안내서 목록</span>
+        <span>21편 · 134p</span>
+      </div>
+      <div id="sidebarList"></div>
+    </aside>
+
+    <div class="viewer-main">
+      <div class="viewer-toolbar">
+        <div class="vt-info">
+          <div class="vt-title" id="vtTitle"></div>
+          <div class="vt-sub" id="vtSub"></div>
+        </div>
+        <div class="vt-actions">
+          <button type="button" class="v-btn" id="btnPrevGuide">← 이전 편</button>
+          <button type="button" class="v-btn" id="btnNextGuide">다음 편 →</button>
+          <button type="button" class="v-btn dark active" id="btnModeScroll">연속 스크롤</button>
+          <button type="button" class="v-btn dark" id="btnModeSingle">1페이지씩 넘김</button>
+          <a class="v-btn" id="vtHtmlLink" href="#" target="_blank">HTML 인쇄</a>
+          <a class="v-btn primary" id="vtPdfLink" href="#" target="_blank">A4 PDF</a>
+        </div>
+      </div>
+
+      <div class="single-nav" id="singleNav">
+        <button type="button" class="v-btn" id="btnPrevPage">‹ 이전 페이지 (←)</button>
+        <span class="single-indicator" id="singleIndicator">1 / 1</span>
+        <button type="button" class="v-btn" id="btnNextPage">다음 페이지 (→) ›</button>
+      </div>
+
+      <div class="page-stack" id="pageStack"></div>
+    </div>
+  </section>
+
+  <script>
+    const GUIDES = [{"num": "01", "slug": "01_silson_5th", "title": "5세대 실손의료보험 완벽 안내서 (2026 최신 개편판)", "summary": "2026년 5월 출시 5세대 실손 핵심 요약! 중증·비중증 비급여 분리, 연간 500만 원 상한, 관리급여 95%, 초기 1·2세대 3년간 50% 반값 전환할인, 선택형 할인특약, 6개월 청약철회권, 해외체류 사전중지제도까지 한눈에 정리했습니다.", "category": "POLICY_CHANGE", "catLabel": "법·제도 변화", "catFg": "#b45309", "catBg": "#fef3c7", "badge": "기존 보강", "postInfo": "기존 Post #2 업데이트", "htmlFile": "src/01_silson_5th.html", "pdfFile": "pdf/01_5세대_실손의료보험_완벽_안내서.pdf", "pdfMb": "1.1 MB", "pages": ["pages/01_silson_5th/page_01.png", "pages/01_silson_5th/page_02.png", "pages/01_silson_5th/page_03.png", "pages/01_silson_5th/page_04.png", "pages/01_silson_5th/page_05.png", "pages/01_silson_5th/page_06.png"]}, {"num": "02", "slug": "02_cancer_noncovered", "title": "최첨단 비급여 항암 치료 분석 리포트 (2026 최신 개정판)", "summary": "최신 국가암등록통계(생존율 73.7%, 전립선암 남성 암 1위), NGS 정밀 유전자 검사, 중입자치료, 엔허투 등 표적·ADC·면역항암제 급여/비급여 현황, 병용요법 부분급여, 다빈치 로봇수술까지 심층 분석했습니다.", "category": "REFERENCE", "catLabel": "참고 정보", "catFg": "#334155", "catBg": "#e2e8f0", "badge": "기존 보강", "postInfo": "기존 Post #3 업데이트", "htmlFile": "src/02_cancer_noncovered.html", "pdfFile": "pdf/02_최첨단_비급여_항암_치료_분석_리포트.pdf", "pdfMb": "1.1 MB", "pages": ["pages/02_cancer_noncovered/page_01.png", "pages/02_cancer_noncovered/page_02.png", "pages/02_cancer_noncovered/page_03.png", "pages/02_cancer_noncovered/page_04.png", "pages/02_cancer_noncovered/page_05.png", "pages/02_cancer_noncovered/page_06.png", "pages/02_cancer_noncovered/page_07.png", "pages/02_cancer_noncovered/page_08.png"]}, {"num": "03", "slug": "03_pension_retirement", "title": "연금보험 & 은퇴설계 고객 안내서 (2026 국민연금 개혁·세법·비과세 가이드)", "summary": "국민연금 개혁(보험료율 13%·소득대체율 43%), 은퇴 크레바스 소득절벽, 적정 노후생활비(부부 월 298만 원), 소득세법 시행령 제25조 비과세 요건 vs 연금저축·IRP 세액공제(900만 원) 및 분리과세(1,500만 원) 완벽 비교.", "category": "DESIGN_TIPS", "catLabel": "설계 노하우", "catFg": "#6d28d9", "catBg": "#ede9fe", "badge": "핵심 전략", "postInfo": "신규 등록 예정", "htmlFile": "src/03_pension_retirement.html", "pdfFile": "pdf/03_연금보험_은퇴설계_세법_고객안내서.pdf", "pdfMb": "0.5 MB", "pages": ["pages/03_pension_retirement/page_01.png", "pages/03_pension_retirement/page_02.png", "pages/03_pension_retirement/page_03.png", "pages/03_pension_retirement/page_04.png", "pages/03_pension_retirement/page_05.png", "pages/03_pension_retirement/page_06.png", "pages/03_pension_retirement/page_07.png"]}, {"num": "04", "slug": "04_wholelife_inheritance", "title": "종신보험 & 상속·증여 절세 전략 리포트 (상증세법 완벽 가이드)", "summary": "상속세 과세대상 2만 2천 명 시대! 누진세율표, 1·2차 상속 시뮬레이션, 부동산 편중 가계의 6개월 현금 납부 위기, 상증세법 제8조 계약자·수익자 6가지 과세 매트릭스, 혼인·출산 증여공제 1억, 단기납 종신 활용 전략.", "category": "DESIGN_TIPS", "catLabel": "설계 노하우", "catFg": "#6d28d9", "catBg": "#ede9fe", "badge": "핵심 전략", "postInfo": "신규 등록 예정", "htmlFile": "src/04_wholelife_inheritance.html", "pdfFile": "pdf/04_종신보험_상속증여_절세전략_리포트.pdf", "pdfMb": "1.1 MB", "pages": ["pages/04_wholelife_inheritance/page_01.png", "pages/04_wholelife_inheritance/page_02.png", "pages/04_wholelife_inheritance/page_03.png", "pages/04_wholelife_inheritance/page_04.png", "pages/04_wholelife_inheritance/page_05.png", "pages/04_wholelife_inheritance/page_06.png", "pages/04_wholelife_inheritance/page_07.png", "pages/04_wholelife_inheritance/page_08.png"]}, {"num": "05", "slug": "05_dollar_pension_wholelife", "title": "달러 연금·달러 종신보험 글로벌 자산배분 리포트 (환율·거시경제·완전판매 가이드)", "summary": "원/달러 환율(2015~2026) 및 한·미 기준금리 격차 추이, 한국 가계 비금융자산 65% 편중 비교, 달러 연금·종신 구조와 비과세 기준, 금감원 소비자경보 '주의' 완전판매 5대 고지사항 및 환율 스트레스 테스트 시뮬레이션.", "category": "DESIGN_TIPS", "catLabel": "설계 노하우", "catFg": "#6d28d9", "catBg": "#ede9fe", "badge": "핵심 전략", "postInfo": "신규 등록 예정", "htmlFile": "src/05_dollar_pension_wholelife.html", "pdfFile": "pdf/05_달러_연금_종신보험_글로벌_자산배분_리포트.pdf", "pdfMb": "1.0 MB", "pages": ["pages/05_dollar_pension_wholelife/page_01.png", "pages/05_dollar_pension_wholelife/page_02.png", "pages/05_dollar_pension_wholelife/page_03.png", "pages/05_dollar_pension_wholelife/page_04.png", "pages/05_dollar_pension_wholelife/page_05.png", "pages/05_dollar_pension_wholelife/page_06.png", "pages/05_dollar_pension_wholelife/page_07.png", "pages/05_dollar_pension_wholelife/page_08.png"]}, {"num": "06", "slug": "06_disability_body_guide", "title": "후유장해 % & 장애인복지법 장애정도 한눈에 보는 도해 가이드", "summary": "표준약관 13개 신체부위 전신 인체 도해와 지급률(%), 상해·질병 후유장해 3% vs 50% vs 80% 비교, 합산·파생·한시장해 공식, 장애인복지법 장애정도(심한/심하지 않은 장애) 분류표 및 민간보험과의 차이.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "도해 특화", "postInfo": "신규 등록 예정", "htmlFile": "src/06_disability_body_guide.html", "pdfFile": "pdf/06_후유장해_퍼센트_장애정도_도해_가이드.pdf", "pdfMb": "1.0 MB", "pages": ["pages/06_disability_body_guide/page_01.png", "pages/06_disability_body_guide/page_02.png", "pages/06_disability_body_guide/page_03.png", "pages/06_disability_body_guide/page_04.png", "pages/06_disability_body_guide/page_05.png", "pages/06_disability_body_guide/page_06.png", "pages/06_disability_body_guide/page_07.png"]}, {"num": "07", "slug": "07_surgery_1to5_guide", "title": "1~5종 수술분류표 & N대 질병수술비 완벽 해설서", "summary": "약관상 수술의 정의(인정 vs 면책 경계선), 생명보험 1~5종 수술분류표 피라미드와 계통별 대표 수술 도해, 생보·손보·질병수술비·N대 수술비 중복 지급 시뮬레이션 및 로봇수술·하이푸·맘모톰 분쟁 포인트.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "도해 특화", "postInfo": "신규 등록 예정", "htmlFile": "src/07_surgery_1to5_guide.html", "pdfFile": "pdf/07_1to5종_수술분류표_질병수술비_해설서.pdf", "pdfMb": "0.7 MB", "pages": ["pages/07_surgery_1to5_guide/page_01.png", "pages/07_surgery_1to5_guide/page_02.png", "pages/07_surgery_1to5_guide/page_03.png", "pages/07_surgery_1to5_guide/page_04.png", "pages/07_surgery_1to5_guide/page_05.png", "pages/07_surgery_1to5_guide/page_06.png", "pages/07_surgery_1to5_guide/page_07.png"]}, {"num": "08", "slug": "08_cardio_cerebro", "title": "뇌혈관·심장질환(2대 질병) & 순환계 통합치료비 고객 안내서", "summary": "사망원인 통계와 골든타임, 뇌출혈⊂뇌졸중⊂뇌혈관질환 및 급성심근경색⊂허혈성심장⊂순환계 동심원 보장범위 도해, 재발·반복 시술을 대비하는 순환계 주요/통합치료비 3단 레이어 설계 가이드.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "신규", "postInfo": "신규 등록 예정", "htmlFile": "src/08_cardio_cerebro.html", "pdfFile": "pdf/08_뇌혈관_심장질환_순환계통합치료비_안내서.pdf", "pdfMb": "0.8 MB", "pages": ["pages/08_cardio_cerebro/page_01.png", "pages/08_cardio_cerebro/page_02.png", "pages/08_cardio_cerebro/page_03.png", "pages/08_cardio_cerebro/page_04.png", "pages/08_cardio_cerebro/page_05.png", "pages/08_cardio_cerebro/page_06.png"]}, {"num": "09", "slug": "09_dementia_care", "title": "초고령사회 치매·간병·장기요양 완벽 대비 리포트", "summary": "2025 초고령사회 진입, 치매 환자 100만+·연간 관리비 2,000만 원+, CDR 척도 및 노인장기요양등급(1~5등급·인지지원) 분포, 표적 신약 레켐비(연 3,000~5,000만 원) 현황, 간병 보장 4종 비교 및 지정대리청구인 안내.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "신규", "postInfo": "신규 등록 예정", "htmlFile": "src/09_dementia_care.html", "pdfFile": "pdf/09_초고령사회_치매_간병_장기요양_리포트.pdf", "pdfMb": "1.0 MB", "pages": ["pages/09_dementia_care/page_01.png", "pages/09_dementia_care/page_02.png", "pages/09_dementia_care/page_03.png", "pages/09_dementia_care/page_04.png", "pages/09_dementia_care/page_05.png", "pages/09_dementia_care/page_06.png", "pages/09_dementia_care/page_07.png"]}, {"num": "10", "slug": "10_driver_liability", "title": "운전자보험 & 일상생활배상책임(일배책) 법률·사고 대응 가이드", "summary": "자동차보험 vs 운전자보험, 12대 중과실 시각 보드, 형사합의금·벌금·경찰조사 단계 변호사선임비용, 자부상 1~14급 도표, 3대 면책, 일상생활배상책임(누수·반려견·자전거·비례보상) 실전 사례.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "신규", "postInfo": "신규 등록 예정", "htmlFile": "src/10_driver_liability.html", "pdfFile": "pdf/10_운전자보험_일상생활배상책임_법률가이드.pdf", "pdfMb": "0.4 MB", "pages": ["pages/10_driver_liability/page_01.png", "pages/10_driver_liability/page_02.png", "pages/10_driver_liability/page_03.png", "pages/10_driver_liability/page_04.png", "pages/10_driver_liability/page_05.png", "pages/10_driver_liability/page_06.png"]}, {"num": "11", "slug": "11_fetal_child", "title": "태아·어린이보험 핵심 설계 가이드 (22주 골든타임·30세 vs 100세·5세대 실손)", "summary": "임신 12주·22주 6일 가입 타임라인, 선천이상·저체중아·주산기 태아 핵심 특약, 5세대 실손 임신·출산 및 발달장애 급여 신규 보장 연계, 30세 만기 vs 100세 만기 비교 및 영유아·학령기 담보 체크리스트.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "신규", "postInfo": "신규 등록 예정", "htmlFile": "src/11_fetal_child.html", "pdfFile": "pdf/11_태아_어린이보험_핵심설계_가이드.pdf", "pdfMb": "0.7 MB", "pages": ["pages/11_fetal_child/page_01.png", "pages/11_fetal_child/page_02.png", "pages/11_fetal_child/page_03.png", "pages/11_fetal_child/page_04.png", "pages/11_fetal_child/page_05.png", "pages/11_fetal_child/page_06.png"]}, {"num": "12", "slug": "12_dental", "title": "치아보험 치료별 비용·면책·감액 완벽 안내서", "summary": "레진·크라운·임플란트 비급여 평균 비용 비교, 보존 vs 보철치료 치아 단면 도해, 면책기간 90일 → 감액기간(1~2년 50%) → 100% 보장 타임라인, 약관 함정과 만 65세 건강보험 임플란트 연계.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "신규", "postInfo": "신규 등록 예정", "htmlFile": "src/12_dental.html", "pdfFile": "pdf/12_치아보험_치료비용_면책감액_안내서.pdf", "pdfMb": "0.7 MB", "pages": ["pages/12_dental/page_01.png", "pages/12_dental/page_02.png", "pages/12_dental/page_03.png", "pages/12_dental/page_04.png", "pages/12_dental/page_05.png"]}, {"num": "13", "slug": "13_pet", "title": "반려동물 펫보험 진료비·질병별 대비 가이드", "summary": "비급여 동물병원 평균 진료비(슬개골 탈구 1~2기 ~115만 / 3~4기 ~200만 원+), 강아지 vs 고양이 다빈도 질환, 보장비율·한도·자기부담금 구조, 질병 30일·슬개골 1년 면책 및 기왕증 주의사항.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "신규", "postInfo": "신규 등록 예정", "htmlFile": "src/13_pet.html", "pdfFile": "pdf/13_반려동물_펫보험_진료비_대비가이드.pdf", "pdfMb": "0.6 MB", "pages": ["pages/13_pet/page_01.png", "pages/13_pet/page_02.png", "pages/13_pet/page_03.png", "pages/13_pet/page_04.png", "pages/13_pet/page_05.png"]}, {"num": "14", "slug": "14_disclosure_claims", "title": "상법 고지의무·간편심사 & 보험금 청구·분쟁 예방 실무 가이드", "summary": "상법 제651조 고지의무와 제척기간(안 날 1개월·체결 3년·약관 2년), 청구권 소멸시효 3년, 간편심사(3.2.5/3.5.5/3.10.5) 비교 매트릭스, 유형별 청구 필수 서류, 독립손해사정사 선임권·분쟁조정 절차.", "category": "CLAIM_GUIDE", "catLabel": "보험금 청구 방법", "catFg": "#047857", "catBg": "#d1fae5", "badge": "신규", "postInfo": "신규 등록 예정", "htmlFile": "src/14_disclosure_claims.html", "pdfFile": "pdf/14_고지의무_간편심사_보험금청구_실무가이드.pdf", "pdfMb": "0.7 MB", "pages": ["pages/14_disclosure_claims/page_01.png", "pages/14_disclosure_claims/page_02.png", "pages/14_disclosure_claims/page_03.png", "pages/14_disclosure_claims/page_04.png", "pages/14_disclosure_claims/page_05.png", "pages/14_disclosure_claims/page_06.png"]}, {"num": "15", "slug": "15_fire_building_home", "title": "주택·상가건물·특수건물 화재보험 완벽 안내서 (실화책임법·특수건물 의무·임대차)", "summary": "화재보험법 특수건물 신체손해배상특약부 의무가입(무과실 책임·대인 1.5억/대물 10억), 실화책임법 경과실/중과실, 아파트 단체화재 사각지대, 80% 비례보상 vs 실손보상, 임대차 구상권·풍수해보험·법인 건물 세무 특이사항.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "화재·건물", "postInfo": "신규 등록 예정", "htmlFile": "src/15_fire_building_home.html", "pdfFile": "pdf/15_주택_상가건물_특수건물_화재보험_안내서.pdf", "pdfMb": "0.4 MB", "pages": ["pages/15_fire_building_home/page_01.png", "pages/15_fire_building_home/page_02.png", "pages/15_fire_building_home/page_03.png", "pages/15_fire_building_home/page_04.png", "pages/15_fire_building_home/page_05.png", "pages/15_fire_building_home/page_06.png"]}, {"num": "16", "slug": "16_factory_warehouse_fire", "title": "공장·물류창고 화재보험 & 기업휴지·중대재해 대비 리포트", "summary": "건물 급수·샌드위치패널 요율, 80% 비례보상(코인슈어런스) 시뮬레이션, 구내폭발·전기위험·기계손해·재고자산 변동가액, 기업휴지보험(BI) 고정비·영업이익 방어, 냉동창고 특약 및 중대재해처벌법과 보험의 경계.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "공장·창고", "postInfo": "신규 등록 예정", "htmlFile": "src/16_factory_warehouse_fire.html", "pdfFile": "pdf/16_공장_물류창고_화재보험_기업휴지_중대재해.pdf", "pdfMb": "0.4 MB", "pages": ["pages/16_factory_warehouse_fire/page_01.png", "pages/16_factory_warehouse_fire/page_02.png", "pages/16_factory_warehouse_fire/page_03.png", "pages/16_factory_warehouse_fire/page_04.png", "pages/16_factory_warehouse_fire/page_05.png", "pages/16_factory_warehouse_fire/page_06.png"]}, {"num": "17", "slug": "17_commercial_store_mandatory", "title": "영업장·다중이용업소·재난배상책임 완벽 가이드 (음식점·카페·숙박·임차매장)", "summary": "재난배상책임 vs 다중이용업소 화재배상 판별 도해(대인 1.5억/대물 10억·최대 300만 과태료), 업종별 맞춤 특약(음식점·숙박·소매·미용), 임차 매장 4대 함정, 소상공인 풍수해·지진재해보험 및 개인/법인 세무 처리.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "영업장·의무", "postInfo": "신규 등록 예정", "htmlFile": "src/17_commercial_store_mandatory.html", "pdfFile": "pdf/17_영업장_다중이용업소_재난배상책임_가이드.pdf", "pdfMb": "0.5 MB", "pages": ["pages/17_commercial_store_mandatory/page_01.png", "pages/17_commercial_store_mandatory/page_02.png", "pages/17_commercial_store_mandatory/page_03.png", "pages/17_commercial_store_mandatory/page_04.png", "pages/17_commercial_store_mandatory/page_05.png", "pages/17_commercial_store_mandatory/page_06.png"]}, {"num": "18", "slug": "18_elevator_facility_mandatory", "title": "승강기 사고배상 & 건물·시설물 법정의무보험 총정리 가이드", "summary": "승강기사고배상책임보험 의무가입(일반 영업배상 특약 미충족), 보상한도(사망 8,000만·부상 1,500만·대물 1,000만), 과태료(100/200/400만), 시설소유관리자 초과담보 연동 및 어린이놀이시설·기계식 주차장 통합 매트릭스.", "category": "POLICY_CHANGE", "catLabel": "법·제도 변화", "catFg": "#b45309", "catBg": "#fef3c7", "badge": "승강기·의무", "postInfo": "신규 등록 예정", "htmlFile": "src/18_elevator_facility_mandatory.html", "pdfFile": "pdf/18_승강기_사고배상_건물시설물_법정의무보험.pdf", "pdfMb": "0.3 MB", "pages": ["pages/18_elevator_facility_mandatory/page_01.png", "pages/18_elevator_facility_mandatory/page_02.png", "pages/18_elevator_facility_mandatory/page_03.png", "pages/18_elevator_facility_mandatory/page_04.png", "pages/18_elevator_facility_mandatory/page_05.png"]}, {"num": "19", "slug": "19_pharmacy_specialized", "title": "약국 전용 화재·의약품 콜드체인·약사배상책임 완벽 가이드", "summary": "약사배상책임(오조제·복약지도 과실·면책·단체보험 한도), 냉장고 고장·정전 의약품 전손 폐기 특약 vs 일반 가전수리비 비교, 전문의약품 재고 변동가액·ATC/POS 전기위험·마약류 도난 및 개국 약사 세무·노무 팁.", "category": "COVERAGE_GUIDE", "catLabel": "보험 담보 설명", "catFg": "#1d4ed8", "catBg": "#dbeafe", "badge": "약국 특화", "postInfo": "신규 등록 예정", "htmlFile": "src/19_pharmacy_specialized.html", "pdfFile": "pdf/19_약국전용_화재_콜드체인_약사배상책임_가이드.pdf", "pdfMb": "0.4 MB", "pages": ["pages/19_pharmacy_specialized/page_01.png", "pages/19_pharmacy_specialized/page_02.png", "pages/19_pharmacy_specialized/page_03.png", "pages/19_pharmacy_specialized/page_04.png", "pages/19_pharmacy_specialized/page_05.png"]}, {"num": "20", "slug": "20_special_business_fire", "title": "특수 사업장별 맞춤형 화재·배상·의무보험 총람 (병원·학원·주유소·키즈·가스·위험물)", "summary": "병·의원/치과, 학원·독서실(교육청 조례), 키즈카페·어린이집(놀이시설), 주유소·LPG·가스사용시설(가스사고배상 1.5억/3억), 화학·배출시설(환경책임보험 50~300억), 체육·반려동물·태양광/축사 원스톱 총람.", "category": "REFERENCE", "catLabel": "참고 정보", "catFg": "#334155", "catBg": "#e2e8f0", "badge": "특수사업장", "postInfo": "신규 등록 예정", "htmlFile": "src/20_special_business_fire.html", "pdfFile": "pdf/20_특수사업장별_맞춤형_화재_배상_의무보험_총람.pdf", "pdfMb": "0.4 MB", "pages": ["pages/20_special_business_fire/page_01.png", "pages/20_special_business_fire/page_02.png", "pages/20_special_business_fire/page_03.png", "pages/20_special_business_fire/page_04.png", "pages/20_special_business_fire/page_05.png", "pages/20_special_business_fire/page_06.png"]}, {"num": "21", "slug": "21_corporate_ceo_insurance", "title": "법인 보험 특이사항 & 법인 대표자(CEO) 종신·연금·절세 전략 리포트", "summary": "개인 vs 법인 세무·회계(법인세 이연), 2025~2026 금감원 경영인정기보험 규제(개인사업자 금지·환급률 100% 이내), 대표자 4대 포트폴리오, 임원퇴직소득 2배수·계약자변경, 가업상속공제 600억 및 D&O·단체보험 총정리.", "category": "DESIGN_TIPS", "catLabel": "설계 노하우", "catFg": "#6d28d9", "catBg": "#ede9fe", "badge": "법인·CEO", "postInfo": "신규 등록 예정", "htmlFile": "src/21_corporate_ceo_insurance.html", "pdfFile": "pdf/21_법인보험_대표자_CEO_종신_연금_절세전략.pdf", "pdfMb": "0.6 MB", "pages": ["pages/21_corporate_ceo_insurance/page_01.png", "pages/21_corporate_ceo_insurance/page_02.png", "pages/21_corporate_ceo_insurance/page_03.png", "pages/21_corporate_ceo_insurance/page_04.png", "pages/21_corporate_ceo_insurance/page_05.png", "pages/21_corporate_ceo_insurance/page_06.png", "pages/21_corporate_ceo_insurance/page_07.png", "pages/21_corporate_ceo_insurance/page_08.png"]}];
+    let currentGuideIdx = 0;
+    let currentPageIdx = 0;
+    let viewMode = 'scroll'; // 'scroll' | 'single'
+
+    const tabCatalog = document.getElementById('tabCatalog');
+    const tabViewer = document.getElementById('tabViewer');
+    const catalogView = document.getElementById('catalogView');
+    const viewerView = document.getElementById('viewerView');
+    const modeHint = document.getElementById('modeHint');
+    const sidebarList = document.getElementById('sidebarList');
+    const vtTitle = document.getElementById('vtTitle');
+    const vtSub = document.getElementById('vtSub');
+    const vtHtmlLink = document.getElementById('vtHtmlLink');
+    const vtPdfLink = document.getElementById('vtPdfLink');
+    const btnPrevGuide = document.getElementById('btnPrevGuide');
+    const btnNextGuide = document.getElementById('btnNextGuide');
+    const btnModeScroll = document.getElementById('btnModeScroll');
+    const btnModeSingle = document.getElementById('btnModeSingle');
+    const singleNav = document.getElementById('singleNav');
+    const singleIndicator = document.getElementById('singleIndicator');
+    const btnPrevPage = document.getElementById('btnPrevPage');
+    const btnNextPage = document.getElementById('btnNextPage');
+    const pageStack = document.getElementById('pageStack');
+
+    // Category filter in catalog
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.card').forEach(c => {
+          c.style.display = (f === 'ALL' || c.dataset.category === f) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    function renderSidebar() {
+      sidebarList.innerHTML = GUIDES.map((g, idx) => `
+        <button type="button" class="side-item ${idx === currentGuideIdx ? 'active' : ''}" data-idx="${idx}">
+          <span class="side-num">${g.num}</span>
+          <span>
+            <span class="side-title">${g.title}</span>
+            <span class="side-meta">${g.catLabel} · ${g.pages.length}p · ${g.badge}</span>
+          </span>
+        </button>
+      `).join('');
+      sidebarList.querySelectorAll('.side-item').forEach(el => {
+        el.addEventListener('click', () => selectGuide(Number(el.dataset.idx), true));
+      });
+    }
+
+    function renderPages() {
+      const g = GUIDES[currentGuideIdx];
+      vtTitle.textContent = `${g.num}. ${g.title}`;
+      vtSub.textContent = `${g.catLabel} · 총 ${g.pages.length}페이지 · PDF ${g.pdfMb} · ${g.postInfo}`;
+      vtHtmlLink.href = g.htmlFile;
+      vtPdfLink.href = g.pdfFile;
+      btnPrevGuide.disabled = currentGuideIdx === 0;
+      btnNextGuide.disabled = currentGuideIdx === GUIDES.length - 1;
+      btnModeScroll.classList.toggle('active', viewMode === 'scroll');
+      btnModeSingle.classList.toggle('active', viewMode === 'single');
+      singleNav.classList.toggle('active', viewMode === 'single');
+
+      if (viewMode === 'single') {
+        const src = g.pages[currentPageIdx];
+        singleIndicator.textContent = `${currentPageIdx + 1} / ${g.pages.length} 페이지`;
+        btnPrevPage.disabled = currentPageIdx === 0;
+        btnNextPage.disabled = currentPageIdx === g.pages.length - 1;
+        pageStack.innerHTML = `
+          <div class="page-card">
+            <div class="page-card-head">
+              <span>${g.num}. ${g.title}</span>
+              <span>Page ${currentPageIdx + 1} / ${g.pages.length}</span>
+            </div>
+            <img src="${src}" alt="${g.title} ${currentPageIdx + 1}페이지">
+          </div>
+        `;
+      } else {
+        pageStack.innerHTML = g.pages.map((src, pIdx) => `
+          <div class="page-card">
+            <div class="page-card-head">
+              <span>${g.num}. ${g.title}</span>
+              <span>Page ${pIdx + 1} / ${g.pages.length}</span>
+            </div>
+            <img src="${src}" alt="${g.title} ${pIdx + 1}페이지" loading="${pIdx < 2 ? 'eager' : 'lazy'}">
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectGuide(idx, scrollToTop = false) {
+      currentGuideIdx = Math.max(0, Math.min(GUIDES.length - 1, idx));
+      currentPageIdx = 0;
+      renderSidebar();
+      renderPages();
+      if (scrollToTop) {
+        window.scrollTo({ top: Math.max(0, viewerView.offsetTop - 72), behavior: 'smooth' });
+      }
+    }
+
+    function setTab(mode) {
+      const isViewer = mode === 'viewer';
+      tabCatalog.classList.toggle('active', !isViewer);
+      tabViewer.classList.toggle('active', isViewer);
+      tabCatalog.setAttribute('aria-selected', String(!isViewer));
+      tabViewer.setAttribute('aria-selected', String(isViewer));
+      catalogView.classList.toggle('hidden', isViewer);
+      viewerView.classList.toggle('active', isViewer);
+      modeHint.textContent = isViewer
+        ? '좌측 목록으로 21편을 즉시 전환하고, 1페이지씩 넘김 모드에서는 키보드 ← / → 로 넘길 수 있습니다.'
+        : '카드를 클릭하거나 상단 탭을 눌러 134페이지를 한 화면에서 바로 넘겨보세요.';
+      if (isViewer) {
+        renderSidebar();
+        renderPages();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    tabCatalog.addEventListener('click', () => setTab('catalog'));
+    tabViewer.addEventListener('click', () => setTab('viewer'));
+    document.querySelectorAll('[data-open-guide]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentGuideIdx = Number(btn.dataset.openGuide);
+        currentPageIdx = 0;
+        setTab('viewer');
+      });
+    });
+
+    btnPrevGuide.addEventListener('click', () => selectGuide(currentGuideIdx - 1, true));
+    btnNextGuide.addEventListener('click', () => selectGuide(currentGuideIdx + 1, true));
+    btnModeScroll.addEventListener('click', () => { viewMode = 'scroll'; renderPages(); });
+    btnModeSingle.addEventListener('click', () => { viewMode = 'single'; currentPageIdx = 0; renderPages(); });
+    btnPrevPage.addEventListener('click', () => {
+      if (currentPageIdx > 0) { currentPageIdx--; renderPages(); }
+    });
+    btnNextPage.addEventListener('click', () => {
+      const len = GUIDES[currentGuideIdx].pages.length;
+      if (currentPageIdx < len - 1) { currentPageIdx++; renderPages(); }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!viewerView.classList.contains('active') || viewMode !== 'single') return;
+      if (e.key === 'ArrowLeft') btnPrevPage.click();
+      if (e.key === 'ArrowRight') btnNextPage.click();
+    });
+  </script>
+</body>
+</html>

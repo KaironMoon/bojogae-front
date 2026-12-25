@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>약국 전용 화재·의약품 콜드체인·약사배상책임 완벽 가이드</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    /* Local micro-utilities strictly for 19_pharmacy_specialized */
+    .p1-hero-split {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 58%, #0e7490 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .p1-hero-split::after {
+      content: "";
+      position: absolute;
+      left: -55px;
+      bottom: -55px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+    .p1-hero-copy {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .p1-hero-illu {
+      position: relative;
+      z-index: 1;
+      background: #ffffff;
+      border-radius: 11px;
+      padding: 5px;
+      box-shadow: 0 8px 20px rgba(2, 44, 34, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+    }
+    .p1-hero-illu img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 7px;
+    }
+    .p1-hero-illu-cap {
+      font-size: 6.7pt;
+      color: #064e3b;
+      font-weight: 700;
+      text-align: center;
+      padding-top: 3px;
+    }
+    .toc-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .toc-item-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 7px 7.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .toc-item-card.is-cyan { border-top-color: var(--accent-2); }
+    .toc-item-card .pnum-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 6.6pt;
+      font-weight: 850;
+      padding: 1px 6px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .toc-item-card.is-cyan .pnum-badge {
+      background: var(--accent-2-soft);
+      border-color: #a5f3fc;
+      color: #0e7490;
+    }
+    .toc-item-card strong {
+      font-size: 7.9pt;
+      color: var(--ink);
+      line-height: 1.24;
+    }
+    .toc-item-card span.desc {
+      font-size: 6.85pt;
+      color: var(--muted);
+      line-height: 1.28;
+    }
+
+    /* Risk 3-pillar cards on Page 1 */
+    .pillar-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pillar-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pillar-card.is-cyan { border-top-color: var(--accent-2); }
+    .pillar-card.is-warn { border-top-color: #d97706; }
+    .pillar-card.is-danger { border-top-color: #dc2626; }
+    .pillar-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pillar-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pillar-card.is-cyan .pillar-ico {
+      background: var(--accent-2-soft);
+      border-color: #a5f3fc;
+      color: #0e7490;
+    }
+    .pillar-card.is-warn .pillar-ico {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #b45309;
+    }
+    .pillar-ico svg { width: 16px; height: 16px; }
+    .pillar-head strong { font-size: 8.6pt; color: var(--ink); line-height: 1.2; }
+    .pillar-card p { font-size: 7.5pt; color: var(--body); line-height: 1.38; }
+    .pillar-card .gap-tag {
+      margin-top: auto;
+      font-size: 6.9pt;
+      font-weight: 800;
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 4px;
+      padding: 2.5px 6px;
+      text-align: center;
+    }
+
+    /* Two-column cover vs exclusion cards (Page 2) */
+    .cv-card {
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cv-card.is-ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-top: 3.5px solid var(--ok-accent);
+    }
+    .cv-card.is-no {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-top: 3.5px solid var(--danger-accent);
+    }
+    .cv-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9pt;
+      font-weight: 900;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .cv-card.is-ok .cv-hd { color: #166534; }
+    .cv-card.is-no .cv-hd { color: #991b1b; }
+    .cv-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+    }
+    .cv-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 7.7pt;
+      line-height: 1.36;
+      color: var(--ink-2);
+      background: #fff;
+      border-radius: 6px;
+      padding: 5px 7.5px;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+    }
+    .cv-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 8.5pt;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: #fff;
+    }
+    .cv-card.is-ok .cv-mark { background: #16a34a; }
+    .cv-card.is-no .cv-mark { background: #dc2626; }
+
+    /* Evidence 3-step cards (Page 3) */
+    .ev-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ev-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent-2);
+      border-radius: var(--radius);
+      padding: 8.5px 9.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+    }
+    .ev-card .ev-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ev-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--accent-2);
+      color: #fff;
+      font-size: 7.5pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .ev-card strong { font-size: 8.4pt; color: var(--ink); line-height: 1.22; }
+    .ev-card p { font-size: 7.35pt; color: var(--body); line-height: 1.35; }
+    .ev-tip {
+      margin-top: auto;
+      font-size: 6.85pt;
+      font-weight: 750;
+      color: #0e7490;
+      background: var(--accent-2-soft);
+      border-radius: 4px;
+      padding: 2.5px 6px;
+    }
+
+    /* 5 specialized risk cards (Page 4) */
+    .risk5-top {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .risk5-bot {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .rcard {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 8.5px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+    }
+    .rcard.is-cyan { border-left-color: var(--accent-2); }
+    .rcard.is-warn { border-left-color: #d97706; }
+    .rcard.is-red { border-left-color: #dc2626; }
+    .rcard-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .rcard-hd strong {
+      font-size: 8.65pt;
+      font-weight: 850;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.22;
+    }
+    .rnum {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-size: 7pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .rcard.is-cyan .rnum { background: #0e7490; }
+    .rcard.is-warn .rnum { background: #b45309; }
+    .rcard.is-red .rnum { background: #b91c1c; }
+    .rcard p {
+      font-size: 7.45pt;
+      color: var(--body);
+      line-height: 1.36;
+    }
+    .rcard .rnote {
+      margin-top: auto;
+      font-size: 6.85pt;
+      font-weight: 750;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border-radius: 4px;
+      padding: 2.5px 6px;
+    }
+    .rcard.is-cyan .rnote { color: #0e7490; background: var(--accent-2-soft); }
+    .rcard.is-warn .rnote { color: #92400e; background: #fffbeb; }
+    .rcard.is-red .rnote { color: #991b1b; background: #fef2f2; }
+
+    /* Checklist 8-item compact grid (Page 5) */
+    .chk-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .chk-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      padding: 6px 8.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .chk-sq {
+      width: 13px;
+      height: 13px;
+      border: 1.7px solid var(--accent);
+      border-radius: 3px;
+      background: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .chk-card .ctext {
+      font-size: 7.4pt;
+      line-height: 1.34;
+      color: var(--body);
+    }
+    .chk-card .ctext strong {
+      display: block;
+      font-size: 7.85pt;
+      color: var(--ink);
+      margin-bottom: 1px;
+    }
+
+    /* Compact memo box */
+    .memo-box {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 7px 11px;
+    }
+    .memo-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px 12px;
+    }
+    .memo-cell {
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 3px;
+      min-height: 26px;
+    }
+    .memo-cell .ml {
+      display: block;
+      font-size: 6.5pt;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .memo-cell .mv {
+      display: block;
+      font-size: 7.3pt;
+      color: var(--ink-2);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .micro-note {
+      font-size: 6.85pt;
+      color: var(--muted);
+      line-height: 1.34;
+    }
+  </style>
+</head>
+<body data-theme="pharmacy">
+
+  <!-- Screen Preview Toolbar -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">약국 전용 화재·의약품 콜드체인·약사배상책임 완벽 가이드 · 총 5페이지</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a href="../index.html" class="tb-btn">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ==================== PAGE 1: COVER ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">2026 PHARMACY SPECIALIZED ADVISORY</div>
+          <h1 class="page-title">약국 전용 화재·의약품 콜드체인·약사배상책임</h1>
+          <p class="page-subtitle">완벽 가이드 — 조제과실 배상 · 냉장 의약품 폐기손해 · 고액 재고·ATC 설비 · 개국 약사 세무·노무 총정리</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 최신판</strong>
+          <span>개국 약사 안내 · 5P</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Cover Hero with illu_pharmacy_care.svg -->
+        <div class="p1-hero-split">
+          <div class="p1-hero-copy">
+            <span class="cover-hero-kicker" style="width:fit-content;">약국 특화 리스크 · 전문 설계 가이드</span>
+            <div class="cover-hero-title" style="font-size:15.4pt; line-height:1.22;">
+              일반 상가 화재보험만으로는<br>약국의 <span style="color:#fde68a;">3대 치명 리스크</span>를<br>막을 수 없습니다!
+            </div>
+            <div class="cover-hero-desc" style="font-size:8.1pt; line-height:1.42;">
+              약국은 일반 소매점과 달리 <strong>고가 전문의약품 재고</strong>, 단 1회 온도 이탈로 전손 폐기되는 <strong>콜드체인 백신·인슐린</strong>, 환자 신체에 직결되는 <strong>조제·복약지도 배상책임</strong>이 공존하는 고위험 전문 사업장입니다.
+            </div>
+            <div class="tag-row" style="margin-top:2px;">
+              <span class="pill-tag" style="background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.35);">약사배상책임</span>
+              <span class="pill-tag" style="background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.35);">콜드체인 손해특약</span>
+              <span class="pill-tag" style="background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.35);">ATC · 재고 비례보상</span>
+            </div>
+          </div>
+          <div class="p1-hero-illu">
+            <img src="../shared/illustrations/illu_pharmacy_care.svg" alt="약국 ATC 자동조제기 및 콜드체인 의약품 냉장고 개념도">
+            <div class="p1-hero-illu-cap">▲ ATC 자동조제기 · 복약상담 카운터 · 콜드체인 냉장고(전문 보관 설비)</div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Boxes -->
+        <div class="sec-title"><span class="sec-num">01</span>약국 리스크 핵심 키워드 4종 (KPI)<span class="sec-right">일반 상가 대비 차별 위험</span></div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">재물 집중 위험</div>
+            <div class="kpi-val" style="font-size:11.6pt;">전문의약품<br>고액 재고</div>
+            <div class="kpi-sub">과소가입 비례보상 주의</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">냉장·냉동 보관</div>
+            <div class="kpi-val" style="font-size:11.6pt;">콜드체인<br>온도이탈 전손</div>
+            <div class="kpi-sub">단 1회 이탈 시 폐기 원칙</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">직업적 배상책임</div>
+            <div class="kpi-val" style="font-size:11.6pt;">약사배상<br>책임 필수</div>
+            <div class="kpi-sub">조제과실·복약지도 방어</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">전산·기계 설비</div>
+            <div class="kpi-val" style="font-size:11.6pt;">ATC / POS<br>전기위험</div>
+            <div class="kpi-sub">자동조제기 고장·휴업 위험</div>
+          </div>
+        </div>
+
+        <!-- 3대 치명 리스크 구조 요약 카드 -->
+        <div class="sec-title"><span class="sec-num">02</span>왜 일반 상가 화재보험은 약국에 부족한가?<span class="sec-right">3대 보장 공백 진단</span></div>
+        <div class="pillar-3">
+          <div class="pillar-card is-danger">
+            <div class="pillar-head">
+              <div class="pillar-ico" style="background:#fef2f2; border-color:#fecaca; color:#b91c1c;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/><path d="M12 8v4M12 16h.01"/></svg>
+              </div>
+              <strong>① 조제과실 배상 공백</strong>
+            </div>
+            <p>일반 영업배상책임은 시설 결함 중심이라 <strong>오조제·과다투약·복약지도 누락</strong>으로 인한 환자 신체장해 배상은 기본 담보에서 제외됩니다.</p>
+            <div class="gap-tag">해법: 약사배상책임(개별 한도 보완)</div>
+          </div>
+          <div class="pillar-card is-cyan">
+            <div class="pillar-head">
+              <div class="pillar-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1M2 12h20"/></svg>
+              </div>
+              <strong>② 냉장 의약품 폐기 공백</strong>
+            </div>
+            <p>가전제품 고장수리비 특약은 <strong>냉장고 수리비</strong>만 지급할 뿐, 정전·고장으로 폐기되는 <strong>인슐린·백신·바이오의약품</strong>은 보상하지 않습니다.</p>
+            <div class="gap-tag">해법: 냉장·냉동 의약품 손해 특약</div>
+          </div>
+          <div class="pillar-card is-warn">
+            <div class="pillar-head">
+              <div class="pillar-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 14h6"/></svg>
+              </div>
+              <strong>③ 고액 재고·휴업 공백</strong>
+            </div>
+            <p>소매점 기준으로 낮은 재고 가입금액을 설정하면 사고 시 <strong>과소가입 비례보상</strong>이 적용되고, ATC 고장·복구 중 영업 중단 손실이 커집니다.</p>
+            <div class="gap-tag">해법: 변동가액·전기위험·휴업손해</div>
+          </div>
+        </div>
+
+        <!-- 약국 리스크 맵 SVG -->
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>약국 경영 3중 안전망 구조도 (건물·재고 · 콜드체인 · 직업배상)</span>
+            <span class="pill-tag green">맞춤 특약 연계 필수</span>
+          </div>
+          <svg viewBox="0 0 660 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="약국 전용 보험 3중 안전망 구조도">
+            <!-- Layer 1: Background Outer Shield -->
+            <rect x="6" y="8" width="648" height="114" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+            <!-- Three Pillar Panels -->
+            <rect x="18" y="20" width="194" height="90" rx="9" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+            <rect x="233" y="20" width="194" height="90" rx="9" fill="#ecfeff" stroke="#0891b2" stroke-width="1.6"/>
+            <rect x="448" y="20" width="194" height="90" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+
+            <!-- Header Bars -->
+            <rect x="18" y="20" width="194" height="25" rx="9" fill="#047857"/>
+            <rect x="18" y="36" width="194" height="9" fill="#047857"/>
+            <rect x="233" y="20" width="194" height="25" rx="9" fill="#0891b2"/>
+            <rect x="233" y="36" width="194" height="9" fill="#0891b2"/>
+            <rect x="448" y="20" width="194" height="25" rx="9" fill="#d97706"/>
+            <rect x="448" y="36" width="194" height="9" fill="#d97706"/>
+
+            <text x="115" y="36.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="800" fill="#ffffff">1층 · 배상책임 방어</text>
+            <text x="330" y="36.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="800" fill="#ffffff">2층 · 콜드체인 보호</text>
+            <text x="545" y="36.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="800" fill="#ffffff">3층 · 재물·영업 지속</text>
+
+            <!-- Content Text -->
+            <text x="115" y="61" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#064e3b">약사배상책임보험</text>
+            <text x="115" y="76" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="500" fill="#334155">조제·복약지도 과실 · 소송 방어</text>
+            <text x="115" y="90" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="500" fill="#334155">근무약사 포함 · 배상청구기준 점검</text>
+            <text x="115" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#047857">임차자·시설소유자 배상 병행</text>
+
+            <text x="330" y="61" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#0e7490">냉장·냉동 의약품 손해</text>
+            <text x="330" y="76" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="500" fill="#334155">화재·정전·고장 온도이탈 재고보상</text>
+            <text x="330" y="90" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="500" fill="#334155">인슐린 · 백신 · 바이오의약품</text>
+            <text x="330" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#0891b2">단순 정전·기계결함 포함 여부 확인</text>
+
+            <text x="545" y="61" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="800" fill="#92400e">재고·ATC·도난·휴업</text>
+            <text x="545" y="76" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="500" fill="#334155">전문약 변동가액 · ATC 전기위험</text>
+            <text x="545" y="90" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="500" fill="#334155">마약류/현금 도난 · 점포휴업손해</text>
+            <text x="545" y="103" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#b45309">풍수해·지진재해보험 연계 검토</text>
+
+            <!-- Connectors drawn AFTER panels -->
+            <circle cx="222.5" cy="65" r="10.5" fill="#0f172a" stroke="#fff" stroke-width="1.8"/>
+            <text x="222.5" y="68.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#ffffff">+</text>
+            <circle cx="437.5" cy="65" r="10.5" fill="#0f172a" stroke="#fff" stroke-width="1.8"/>
+            <text x="437.5" y="68.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#ffffff">+</text>
+
+            <!-- Bottom Synthesis Bar -->
+            <rect x="6" y="129" width="648" height="23" rx="6" fill="#064e3b"/>
+            <text x="330" y="144" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="700" fill="#ffffff">
+              핵심 인사이트: 일반 상가 화재보험은 <tspan fill="#fde68a">‘건물·인테리어 중심’</tspan> 설계이므로, 약국 전용 <tspan fill="#6ee7b7">특약 조합으로 3대 공백</tspan>을 메워야 합니다.
+            </text>
+          </svg>
+        </div>
+
+        <!-- 5-Page TOC -->
+        <div class="sec-title"><span class="sec-num">03</span>가이드 목차 한눈에 보기 (총 5페이지)<span class="sec-right">점검 순서 권장</span></div>
+        <div class="toc-grid-5">
+          <div class="toc-item-card">
+            <span class="pnum-badge">PAGE 1</span>
+            <strong>핵심 리스크 요약</strong>
+            <span class="desc">약국 3대 치명 리스크와 3중 안전망 개요</span>
+          </div>
+          <div class="toc-item-card">
+            <span class="pnum-badge">PAGE 2</span>
+            <strong>약사배상책임보험</strong>
+            <span class="desc">조제과실·면책 비교표, 단체 vs 개별 한도</span>
+          </div>
+          <div class="toc-item-card is-cyan">
+            <span class="pnum-badge">PAGE 3</span>
+            <strong>콜드체인 손해 특약</strong>
+            <span class="desc">의약품 손해 vs 가전수리비 VS 도해·증빙</span>
+          </div>
+          <div class="toc-item-card">
+            <span class="pnum-badge">PAGE 4</span>
+            <strong>재고·설비·입지 점검</strong>
+            <span class="desc">5대 특약·비례보상·메디컬 vs 로드샵</span>
+          </div>
+          <div class="toc-item-card is-cyan">
+            <span class="pnum-badge">PAGE 5</span>
+            <strong>세무·노무·체크리스트</strong>
+            <span class="desc">개인사업자 경비처리·풍수해·8대 점검표</span>
+          </div>
+        </div>
+
+        <div class="planner-tip" style="padding:7px 11px;">
+          <strong class="tip-hd">이 가이드 활용법 — 기존 증권을 펼치고 ‘빈칸’을 먼저 찾으세요</strong>
+          대한약사회 등 단체보험과 건물 화재보험에 이미 가입되어 있더라도, <strong>① 근무약사 배상 포함 여부 ② 단순 정전 시 냉장 의약품 보상 여부 ③ 재고자산 과소가입 여부</strong>는 실제 약관에서 빠지는 경우가 많습니다. 뒷면 2~5페이지의 기준표로 빈틈을 점검하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 약국 전용 화재·콜드체인·약사배상 가이드</span>
+        <span class="pnum">1 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 2: PHARMACIST LIABILITY ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 02 · PHARMACIST PROFESSIONAL LIABILITY</div>
+          <h1 class="page-title">약사배상책임보험 — 조제과실·복약지도 배상과 면책</h1>
+          <p class="page-subtitle">의사의 처방전에 따른 조제·판매·공급·복약지도 과실 보장과 보상 불가(면책) 기준, 단체보험 점검 포인트</p>
+        </div>
+        <div class="badge-pill">
+          <strong>배상 방어 핵심</strong>
+          <span>Claims-made 주의</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Core Mechanism SVG Flow -->
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>약사배상책임보험 보상 발동 구조</span>
+            <span class="pill-tag green">환자 신체장해 발생이 핵심 요건</span>
+          </div>
+          <svg viewBox="0 0 660 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="약사배상책임보험 보상 발동 단계 흐름도">
+            <!-- Step Cards (drawn first) -->
+            <rect x="6" y="10" width="144" height="72" rx="9" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+            <rect x="174" y="10" width="144" height="72" rx="9" fill="#ecfeff" stroke="#0891b2" stroke-width="1.6"/>
+            <rect x="342" y="10" width="144" height="72" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <rect x="510" y="10" width="144" height="72" rx="9" fill="#064e3b" stroke="#064e3b" stroke-width="1.6"/>
+
+            <!-- Arrows (drawn second) -->
+            <path d="M151 46 L168 46" stroke="#047857" stroke-width="2.4" stroke-linecap="round"/>
+            <polygon points="166,41 174,46 166,51" fill="#047857"/>
+            <path d="M319 46 L336 46" stroke="#0891b2" stroke-width="2.4" stroke-linecap="round"/>
+            <polygon points="334,41 342,46 334,51" fill="#0891b2"/>
+            <path d="M487 46 L504 46" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
+            <polygon points="502,41 510,46 502,51" fill="#d97706"/>
+
+            <!-- Step Pills & Text (drawn last) -->
+            <rect x="18" y="19" width="46" height="16" rx="8" fill="#047857"/>
+            <text x="41" y="30.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#fff">STEP 1</text>
+            <text x="78" y="51" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="850" fill="#064e3b">우연한 직무 과실</text>
+            <text x="78" y="65" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" fill="#334155">오조제 · 과다투약</text>
+            <text x="78" y="76" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" fill="#334155">판매·공급·복약지도 착오</text>
+
+            <rect x="186" y="19" width="46" height="16" rx="8" fill="#0891b2"/>
+            <text x="209" y="30.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#fff">STEP 2</text>
+            <text x="246" y="51" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="850" fill="#0e7490">환자 신체장해</text>
+            <text x="246" y="65" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" fill="#334155">약물 부작용 · 쇼크</text>
+            <text x="246" y="76" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" fill="#334155">입원 · 건강악화 · 사망</text>
+
+            <rect x="354" y="19" width="46" height="16" rx="8" fill="#d97706"/>
+            <text x="377" y="30.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#fff">STEP 3</text>
+            <text x="414" y="51" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="850" fill="#92400e">법률상 배상책임</text>
+            <text x="414" y="65" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" fill="#334155">인과관계·과실 인정</text>
+            <text x="414" y="76" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" fill="#334155">민사 손해배상 청구</text>
+
+            <rect x="522" y="19" width="46" height="16" rx="8" fill="#10b981"/>
+            <text x="545" y="30.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#052e16">보장</text>
+            <text x="582" y="51" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10" font-weight="850" fill="#ffffff">배상금 + 방어비용</text>
+            <text x="582" y="65" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#d1fae5">치료비·향후치료비·위자료</text>
+            <text x="582" y="76" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" fill="#fde68a">소송·변호사비(특약 시)</text>
+
+            <!-- Bottom Strip -->
+            <rect x="6" y="88" width="648" height="20" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.9"/>
+            <text x="330" y="101.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="700" fill="#334155">
+              보상 항목 예시: 법률상 손해배상금(<tspan fill="#047857">치료비 · 향후치료비 · 휴업손해 · 위자료</tspan>) + 손해방지비용 · 소송/변호사 방어비용(<tspan fill="#0e7490">특약 가입 시·약관 한도 내</tspan>)
+            </text>
+          </svg>
+        </div>
+
+        <!-- 보상 가능 vs 면책(보상 불가) 2열 비교 -->
+        <div class="sec-title"><span class="sec-num">01</span>보상 가능 vs 면책(보상 불가) 2열 비교표<span class="sec-right">청구 분쟁 다빈도 기준</span></div>
+        <div class="grid-2">
+          <div class="cv-card is-ok">
+            <div class="cv-hd">
+              <span>보상 가능 (담보 대상)</span>
+              <span class="pill-tag green">O · 약관 한도 내</span>
+            </div>
+            <ul class="cv-list">
+              <li>
+                <span class="cv-mark">✓</span>
+                <span><strong>처방전 오조제 · 함량 착오:</strong> 의사의 처방전에 따른 조제 중 유사 포장 약품 혼동, 용량·투약 횟수 과다 조제로 환자에게 부작용·건강악화가 발생한 경우</span>
+              </li>
+              <li>
+                <span class="cv-mark">✓</span>
+                <span><strong>복약지도 미흡 · 판매 과실:</strong> 복용 방법·주의사항 설명 누락, 금기 병용 가능성 안내 소홀 등 우연한 과실로 환자에게 신체장해가 발생한 경우</span>
+              </li>
+              <li>
+                <span class="cv-mark">✓</span>
+                <span><strong>공급·교부 과정 착오:</strong> 다른 환자의 약 봉투가 바뀌어 교부되어 실제 복용한 환자에게 치료가 필요한 신체 피해가 발생한 경우</span>
+              </li>
+              <li>
+                <span class="cv-mark">✓</span>
+                <span><strong>법률상 배상금 및 방어비용:</strong> 치료비·향후치료비·휴업손해·위자료 등 법률상 손해배상금 및 소송·변호사 비용(방어비용 특약 가입·사전 동의 시)</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="cv-card is-no">
+            <div class="cv-hd">
+              <span>면책 · 보상 불가 (제외 대상)</span>
+              <span class="pill-tag red">× · 전액 면책</span>
+            </div>
+            <ul class="cv-list">
+              <li>
+                <span class="cv-mark">×</span>
+                <span><strong>고의 사고:</strong> 약사 또는 피보험자 측의 고의·악의적 행위나 범죄행위로 인해 환자에게 발생한 손해는 어떠한 경우에도 보상하지 않습니다.</span>
+              </li>
+              <li>
+                <span class="cv-mark">×</span>
+                <span><strong>무자격자 불법 조제:</strong> 약사 면허가 없는 직원·보조원 등 <strong>무자격자의 조제</strong>·의약품 불법 판매 과정에서 발생한 사고는 면책됩니다.</span>
+              </li>
+              <li>
+                <span class="cv-mark">×</span>
+                <span><strong>의약품 자체의 제조상 하자:</strong> 조제·보관 과실이 아닌 <strong>제약사 제조·설계·표시 결함</strong>에 따른 피해는 제약사(제조물배상) 책임 영역으로 제외됩니다.</span>
+              </li>
+              <li>
+                <span class="cv-mark">×</span>
+                <span><strong>신체 피해가 전혀 없는 단순 실수:</strong> 복용 전 오조제를 발견해 교환·재조제한 비용, 단순 환불 요구·정신적 불편 등 <strong>신체장해 미발생</strong> 건은 미보장됩니다.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="micro-note" style="margin-top:-2px;">※ 면책 사항에는 이 외에도 벌금·과태료·징벌적 손해배상, 계약상 가중책임, 자기부담금 미만 손해 등이 포함될 수 있으며 상품·약관마다 세부 문구가 다릅니다.</div>
+
+        <!-- 대한약사회 등 단체보험 vs 개별 한도 증액 -->
+        <div class="sec-title"><span class="sec-num">02</span>대한약사회 등 단체보험 vs 개별 한도 증액 비교<span class="sec-right">중복·공백 동시 점검</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:17%;">점검 항목</th>
+              <th style="width:39%;">대한약사회 등 단체보험 (기본 가입)</th>
+              <th class="col-hl" style="width:44%;">개별 약사배상책임보험 / 한도 증액 (보완)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">가입 목적·특징</td>
+              <td>신상신고 등 연동으로 일괄 가입되어 <strong>접근성·보험료 부담이 낮음</strong></td>
+              <td class="td-hl">약국 규모·처방 건수·고위험 진료과(소아·노인·내과 등)에 맞춘 <strong>맞춤 설계</strong></td>
+            </tr>
+            <tr>
+              <td class="row-hd">근무약사 포함</td>
+              <td>가입 조건에 따라 <strong>대표 약사만</strong> 적용되거나 별도 신고가 필요한 경우 있음 → <strong>반드시 확인!</strong></td>
+              <td class="td-hl">근무약사 인원수·명단 및 대진약사 포함 조건을 <strong>증권에 명시</strong>해 분쟁 차단</td>
+            </tr>
+            <tr>
+              <td class="row-hd">사고당 · 연간 한도</td>
+              <td>단체 기본 한도가 고정되어 있어 <strong>중증 부작용·사망 고액 소송 시 부족</strong>할 수 있음</td>
+              <td class="td-hl">초과손해·고액 한도 증액으로 <strong>사고당 및 연간 총 보상 한도</strong> 보강</td>
+            </tr>
+            <tr>
+              <td class="row-hd">갱신·이동 리스크</td>
+              <td>단체 갱신 조건 변경·가입 중단 시 <strong>소급담보 단절</strong> 위험 점검 필요</td>
+              <td class="td-hl">장기·연속 유지 시 <strong>소급담보일자</strong>를 최초 가입일로 안정 관리 가능</td>
+            </tr>
+            <tr>
+              <td class="row-hd">실손 비례보상</td>
+              <td colspan="2" class="c">동일 위험으로 단체+개별 중복 가입 시 <strong>실제 법률상 배상액을 초과 지급하지 않으며</strong>, 약관상 비례보상·초과담보(Excess) 방식에 따라 분담 지급됩니다.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Claims-made Timeline SVG -->
+        <div class="sec-title"><span class="sec-num">03</span>배상청구기준(Claims-made) 증권 핵심 체크 — 놓치기 쉬운 3개 날짜<span class="sec-right">사고발생기준과 결정적 차이</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <svg viewBox="0 0 660 118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="배상청구기준 보험 소급담보일자 보험기간 발견보고기간 타임라인">
+            <!-- Base Timeline Zones -->
+            <rect x="16" y="42" width="136" height="24" rx="5" fill="#e2e8f0"/>
+            <rect x="154" y="42" width="136" height="24" rx="5" fill="#a7f3d0"/>
+            <rect x="292" y="42" width="212" height="24" rx="5" fill="#047857"/>
+            <rect x="506" y="42" width="138" height="24" rx="5" fill="#cffafe" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="4 2"/>
+
+            <!-- Zone labels inside bars -->
+            <text x="84" y="57.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#475569">보상 제외 구간</text>
+            <text x="222" y="57.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#064e3b">과거 행위 소급 인정</text>
+            <text x="398" y="57.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.1" font-weight="800" fill="#ffffff">현재 보험기간 (1년)</text>
+            <text x="575" y="57.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#0e7490">발견보고기간 (특약)</text>
+
+            <!-- Vertical Marker Lines -->
+            <line x1="153" y1="20" x2="153" y2="82" stroke="#064e3b" stroke-width="2"/>
+            <line x1="291" y1="20" x2="291" y2="82" stroke="#047857" stroke-width="2"/>
+            <line x1="505" y1="20" x2="505" y2="82" stroke="#0891b2" stroke-width="2"/>
+            <line x1="644" y1="30" x2="644" y2="82" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 2"/>
+
+            <!-- Top Marker Dots & Labels -->
+            <circle cx="153" cy="20" r="4.5" fill="#064e3b"/>
+            <text x="153" y="13" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.7" font-weight="850" fill="#064e3b">소급담보일자 (Retroactive)</text>
+
+            <circle cx="291" cy="20" r="4.5" fill="#047857"/>
+            <text x="291" y="13" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.7" font-weight="850" fill="#047857">보험 개시일</text>
+
+            <circle cx="505" cy="20" r="4.5" fill="#0891b2"/>
+            <text x="505" y="13" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.7" font-weight="850" fill="#0e7490">보험 만기일 (폐업·갱신)</text>
+
+            <!-- Callout Brackets Below -->
+            <rect x="160" y="75" width="230" height="36" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1"/>
+            <text x="275" y="89.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="800" fill="#166534">조건① 조제과실(행위) 발생일</text>
+            <text x="275" y="102.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" fill="#334155">소급담보일자 이후 ~ 보험기간 만료 전</text>
+
+            <rect x="404" y="75" width="236" height="36" rx="6" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1"/>
+            <text x="522" y="89.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="800" fill="#075985">조건② 배상청구(서면) 접수일</text>
+            <text x="522" y="102.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" fill="#334155">보험기간 중 또는 발견보고기간 이내 접수 필수!</text>
+          </svg>
+          <div class="chart-source">※ 폐업·은퇴·보험사 변경 시 소급담보일자가 초기화되거나 발견보고기간이 짧으면, 과거 조제과실의 뒤늦은 소송을 보상받지 못할 수 있습니다.</div>
+        </div>
+
+        <div class="card-warn" style="padding: 7.5px 11px;">
+          <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            보험사 갈아타기·폐업 전 필수 확인!
+          </div>
+          <p style="font-size:7.6pt; line-height:1.38;">대부분의 약사배상책임보험은 <strong>배상청구기준(Claims-made)</strong>입니다. 갱신 시 보험사를 바꾸면 <strong>기존 소급담보일자 승계 여부</strong>를 반드시 확인하고, 폐업·양도 시에는 이후 제기될 청구에 대비한 <strong>발견보고기간(보고연장담보)</strong> 기간·조건을 체크하세요.</p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 약국 전용 화재·콜드체인·약사배상 가이드</span>
+        <span class="pnum">2 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 3: COLD-CHAIN SPECIAL CLAUSE ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 03 · COLD-CHAIN &amp; REFRIGERATION SPOILAGE</div>
+          <h1 class="page-title">냉장고 고장·정전 의약품 손해 특약 vs 가전제품 수리비</h1>
+          <p class="page-subtitle">이름은 비슷하지만 보상 대상은 천지 차이! 고가 인슐린·백신·바이오의약품 전손 폐기를 막는 특약 구별법</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 비교 도해</strong>
+          <span>VS 약관 필독</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- ★ 핵심 SVG 비교 도해 (VS 배지 맨 마지막에 그리기!) -->
+        <div class="chart-box" style="padding: 8px 10px 7px;">
+          <div class="chart-title">
+            <span>★ 핵심 비교: 일반 가전제품 고장수리비 특약 vs 냉장·냉동 의약품 손해 특약</span>
+            <span class="pill-tag red">약관 오인 다빈도 1위</span>
+          </div>
+          <svg viewBox="0 0 660 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="일반 가전제품 고장수리비 특약과 냉장 냉동 의약품 손해 특약 비교 도해">
+            <!-- LAYER 1: Background Outer Cards -->
+            <rect x="6" y="8" width="308" height="196" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+            <rect x="346" y="8" width="308" height="196" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="1.9"/>
+
+            <!-- Header Bands -->
+            <rect x="6" y="8" width="308" height="36" rx="12" fill="#991b1b"/>
+            <rect x="6" y="30" width="308" height="14" fill="#991b1b"/>
+            <text x="160" y="26.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.6" font-weight="900" fill="#ffffff">일반 가전제품 고장수리비 특약</text>
+            <text x="160" y="39.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="600" fill="#fecaca">보상 범위: 냉장고 ‘기기 자체’ 수리만</text>
+
+            <rect x="346" y="8" width="308" height="36" rx="12" fill="#0e7490"/>
+            <rect x="346" y="30" width="308" height="14" fill="#0e7490"/>
+            <text x="500" y="26.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.6" font-weight="900" fill="#ffffff">냉장·냉동 의약품 손해 특약</text>
+            <text x="500" y="39.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="600" fill="#cffafe">보상 범위: 보관 중이던 ‘의약품 재고’ 손해</text>
+
+            <!-- Inner Visual Boxes -->
+            <rect x="20" y="54" width="280" height="86" rx="8" fill="#ffffff" stroke="#fecaca" stroke-width="1.2"/>
+            <rect x="360" y="54" width="280" height="86" rx="8" fill="#ffffff" stroke="#a5f3fc" stroke-width="1.2"/>
+
+            <!-- Left Fridge Icon (Repair only) -->
+            <rect x="36" y="65" width="48" height="64" rx="5" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+            <line x1="36" y1="88" x2="84" y2="88" stroke="#475569" stroke-width="1.6"/>
+            <line x1="43" y1="74" x2="43" y2="82" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="43" y1="96" x2="43" y2="112" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Wrench badge inside left box -->
+            <circle cx="80" cy="119" r="11" fill="#16a34a" stroke="#fff" stroke-width="1.5"/>
+            <text x="80" y="122.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="900" fill="#fff">O</text>
+
+            <!-- Left Text Details -->
+            <text x="104" y="76" font-family="Pretendard, sans-serif" font-size="9.6" font-weight="850" fill="#0f172a">냉장고 기기 수리비 (부품·인건비)</text>
+            <text x="104" y="90" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="600" fill="#15803d">→ 보장 O (한도·감가상각/자부담 적용)</text>
+            <line x1="104" y1="99" x2="288" y2="99" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="104" y="114" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="850" fill="#991b1b">내부 고가 인슐린·백신·바이오약</text>
+            <text x="104" y="128.5" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="850" fill="#dc2626">→ 폐기 손해 보상금 = 0원 (미보장!)</text>
+
+            <!-- Right Fridge Icon (Vials protected) -->
+            <rect x="376" y="65" width="48" height="64" rx="5" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+            <line x1="376" y1="88" x2="424" y2="88" stroke="#0891b2" stroke-width="1.5"/>
+            <!-- Mini Vials -->
+            <rect x="383" y="72" width="7" height="13" rx="1.5" fill="#047857"/>
+            <rect x="394" y="72" width="7" height="13" rx="1.5" fill="#0891b2"/>
+            <rect x="405" y="72" width="7" height="13" rx="1.5" fill="#0284c7"/>
+            <rect x="384" y="96" width="10" height="20" rx="2" fill="#047857"/>
+            <rect x="398" y="96" width="10" height="20" rx="2" fill="#0891b2"/>
+            <rect x="411" y="98" width="8" height="18" rx="1.5" fill="#10b981"/>
+            <!-- Check badge -->
+            <circle cx="420" cy="119" r="11" fill="#047857" stroke="#fff" stroke-width="1.5"/>
+            <text x="420" y="122.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="900" fill="#fff">O</text>
+
+            <!-- Right Text Details -->
+            <text x="444" y="76" font-family="Pretendard, sans-serif" font-size="9.6" font-weight="850" fill="#0e7490">화재 · 정전 · 기계고장 온도 이탈</text>
+            <text x="444" y="90" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="600" fill="#047857">→ 적정 온도 벗어나면 재고 손해 보장</text>
+            <line x1="444" y1="99" x2="628" y2="99" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="444" y="114" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="850" fill="#0f172a">인슐린 · 백신 · 생물학적제제</text>
+            <text x="444" y="128.5" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="750" fill="#0e7490">→ 증빙 구비 시 약관 한도 내 보상</text>
+
+            <!-- Bottom Status Pills inside cards -->
+            <rect x="20" y="148" width="280" height="44" rx="7" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+            <text x="160" y="165" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="850" fill="#991b1b">실제 사고 시 치명적 함정!</text>
+            <text x="160" y="180" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" fill="#7f1d1d">수리비는 수십만 원, 내부 약품 폐기는 수백~수천만 원</text>
+
+            <rect x="360" y="148" width="280" height="44" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="500" y="165" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="850" fill="#92400e">※ 단순 정전/기계 결함 포함 여부 약관 필독!</text>
+            <text x="500" y="180" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" fill="#78350f">일반 화재보험은 ‘화재로 인한 정전’만 기본 보장하는 경우 다수</text>
+
+            <!-- Bottom Caution Banner -->
+            <rect x="6" y="211" width="648" height="21" rx="5" fill="#0f172a"/>
+            <text x="330" y="224.8" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">
+              결론: 두 특약은 <tspan fill="#fde68a">대상이 완전히 다른 별개 담보</tspan>입니다. ‘의약품 손해(냉장·냉동)’ 담보의 <tspan fill="#67e8f9">사고 원인 문구(단순 정전·기계고장 포함 여부)</tspan>를 확인하세요.
+            </text>
+
+            <!-- LAYER 2 (CONNECTORS) -->
+            <line x1="314" y1="104" x2="346" y2="104" stroke="#0f172a" stroke-width="2.2"/>
+
+            <!-- LAYER 3 (VS BADGE DRAWN ABSOLUTELY LAST SO ZERO CLIPPING!) -->
+            <circle cx="330" cy="104" r="24" fill="#ffffff" stroke="#0f172a" stroke-width="2.8"/>
+            <circle cx="330" cy="104" r="19.5" fill="#0f172a"/>
+            <text x="330" y="109" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="13.5" font-weight="900" fill="#fde68a">VS</text>
+          </svg>
+        </div>
+
+        <!-- Comparison Table -->
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:18%;">구분</th>
+              <th style="width:41%;">일반 가전제품 고장수리비 특약</th>
+              <th class="col-hl" style="width:41%;">냉장·냉동 의약품 손해 특약</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">보상 대상</td>
+              <td>냉장고·냉동고 <strong>기기 본체 수리비</strong> (부품·공임)</td>
+              <td class="td-hl">온도 이탈로 변질·폐기된 <strong>보관 의약품 재고 손해</strong></td>
+            </tr>
+            <tr>
+              <td class="row-hd">원인 범위 체크</td>
+              <td>전기적·기계적 고장 (노후·소모품·임의 수리 제외)</td>
+              <td class="td-hl">화재 수반 정전 외 <strong>단순 정전·컴프레서 고장 포함</strong> 약관 확인 필수</td>
+            </tr>
+            <tr>
+              <td class="row-hd">면책 대표 사례</td>
+              <td class="neg">냉장고 안의 의약품 폐기 손해 = 0원</td>
+              <td>문 열어둠(관리 부주의)·계획 정전·온도 기록 미비</td>
+            </tr>
+            <tr>
+              <td class="row-hd">권장 체크</td>
+              <td>가정용/업소용 대상 기기 등록 여부 확인</td>
+              <td class="td-hl">계절성 백신·고가 바이오약 성수기 재고 기준 한도 설정</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Cold-Chain Temperature Spike Curve SVG -->
+        <div class="sec-title"><span class="sec-num">01</span>유통품질관리 기준 — 단 1회 온도 이탈 시 ‘전손 폐기’ 구조<span class="sec-right">부분 판매·재사용 절대 불가</span></div>
+        <div class="chart-box" style="padding: 7px 10px 6px;">
+          <div class="chart-title">
+            <span>야간 정전·냉각기 고장 시 냉장고 내부 온도 변화 개념도 (예시: 냉장 2~8℃ 관리 의약품)</span>
+            <span class="pill-tag amber">개념 시각화</span>
+          </div>
+          <svg viewBox="0 0 660 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="콜드체인 온도 이탈 및 전손 폐기 개념 그래프">
+            <!-- Safe Band (2~8℃) -->
+            <rect x="46" y="64" width="594" height="32" fill="#ecfdf5"/>
+            <line x1="46" y1="64" x2="640" y2="64" stroke="#047857" stroke-width="1" stroke-dasharray="4 3"/>
+            <line x1="46" y1="96" x2="640" y2="96" stroke="#047857" stroke-width="1" stroke-dasharray="4 3"/>
+            <!-- Danger Band (>8℃) -->
+            <rect x="46" y="12" width="594" height="52" fill="#fef2f2" opacity="0.72"/>
+            <!-- Axes -->
+            <line x1="46" y1="12" x2="46" y2="104" stroke="#475569" stroke-width="1.3"/>
+            <line x1="46" y1="104" x2="640" y2="104" stroke="#475569" stroke-width="1.3"/>
+
+            <!-- Y Axis labels -->
+            <text x="41" y="24" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#dc2626">15℃+</text>
+            <text x="41" y="67" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#047857">8℃</text>
+            <text x="41" y="99" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#047857">2℃</text>
+
+            <!-- Safe zone tag -->
+            <text x="58" y="83" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#047857">정상 보관 (2~8℃)</text>
+
+            <!-- Temperature Curve -->
+            <path d="M46 80 L190 79 L210 77 L255 64 L278 27 L340 20 L425 21 L487 29 L505 64 L530 78 L636 79"
+                  fill="none" stroke="#0891b2" stroke-width="2.6" stroke-linejoin="round"/>
+            <!-- Highlighted Outage Segment -->
+            <path d="M255 64 L278 27 L340 20 L425 21 L487 29 L505 64"
+                  fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linejoin="round"/>
+
+            <!-- Vertical Trigger Point -->
+            <line x1="255" y1="16" x2="255" y2="104" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <line x1="505" y1="16" x2="505" y2="104" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 2"/>
+
+            <!-- Outage Callout Box (sits cleanly inside arch) -->
+            <rect x="282" y="38" width="198" height="21" rx="5" fill="#991b1b"/>
+            <text x="381" y="51.6" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#ffffff">단 1회 이탈 → 전량 투약 불가 (전손 폐기)</text>
+
+            <circle cx="255" cy="64" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+            <text x="249" y="31" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#991b1b">야간 정전·고장 발생</text>
+
+            <rect x="513" y="31" width="122" height="24" rx="5" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+            <text x="574" y="42" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.3" font-weight="800" fill="#334155">온도가 다시 내려가도</text>
+            <text x="574" y="51.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.2" font-weight="700" fill="#dc2626">효능 보장 불가로 폐기</text>
+
+            <!-- X Axis labels -->
+            <text x="120" y="116" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.7" fill="#64748b">주간 정상 가동</text>
+            <text x="380" y="116" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="800" fill="#dc2626">온도 이탈 구간 (야간·휴일)</text>
+            <text x="575" y="116" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.7" fill="#64748b">복구 후 발견 시점</text>
+          </svg>
+          <div class="chart-source">※ 의약품 유통품질관리 기준 및 품목별 허가 보관온도(냉장·냉동·실온)에 따라 온도 이탈 시 안전성·유효성 훼손 우려로 폐기 대상이 됩니다.</div>
+        </div>
+
+        <!-- 필수 증빙 3종 -->
+        <div class="sec-title"><span class="sec-num">02</span>보상 청구 필수 증빙 3종 — 사고 즉시 확보하세요<span class="sec-right">임의 폐기 금지!</span></div>
+        <div class="ev-grid">
+          <div class="ev-card">
+            <div class="ev-top">
+              <span class="ev-num">1</span>
+              <strong>연속 온도기록계 로그</strong>
+            </div>
+            <p>자동 데이터로거·디지털 온도기록계의 <strong>시간대별 연속 온도 기록 파일(또는 출력지)</strong>을 보존해 이탈 시점과 지속 시간을 입증합니다.</p>
+            <div class="ev-tip">Tip: 클라우드/USB 정기 백업 습관화</div>
+          </div>
+          <div class="ev-card">
+            <div class="ev-top">
+              <span class="ev-num">2</span>
+              <strong>폐기 확인 사진 · 목록</strong>
+            </div>
+            <p>품목명·제조번호·유효기간·수량이 보이도록 <strong>사진 촬영 및 재고 목록표</strong>를 작성하고, 보험사 현장 확인 전 <strong>임의 폐기하지 않습니다.</strong></p>
+            <div class="ev-tip">Tip: 한전 정전확인서·수리내역서 병행</div>
+          </div>
+          <div class="ev-card">
+            <div class="ev-top">
+              <span class="ev-num">3</span>
+              <strong>매입가 · 처방전 증빙</strong>
+            </div>
+            <p>손해액 산정을 위한 도매상 <strong>거래명세서·세금계산서(매입 원가)</strong> 및 사용/재고 변동 확인을 위한 조제기록·처방전 사본을 준비합니다.</p>
+            <div class="ev-tip">Tip: 판매가 아닌 원가 기준 산정 유의</div>
+          </div>
+        </div>
+
+        <div class="card-accent2" style="padding: 7.5px 11px;">
+          <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            실전 리스크 예방 3계명 (보험 + 물리적 이중 방어)
+          </div>
+          <p style="font-size:7.6pt; line-height:1.38;">
+            <strong>① 약관 원문 확인:</strong> 특약명에 ‘정전·냉장’이 있어도 <em>화재로 인한 정전만</em> 보상하는지, <em>한전 단순 정전·기계 결함</em>까지 포함하는지 반드시 확인하세요. &nbsp;
+            <strong>② 경보 설비:</strong> 야간·연휴 온도 이탈 알림(IoT 경보기)과 백업 전원을 구비하면 대형 폐기를 줄일 수 있습니다. &nbsp;
+            <strong>③ 청구 절차:</strong> 발견 즉시 보험사 사고 접수 후 손해사정 확인 절차에 따라 폐기 처리를 진행하세요.
+          </p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 약국 전용 화재·콜드체인·약사배상 가이드</span>
+        <span class="pnum">3 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 4: PROPERTY, EQUIPMENT, THEFT, BI & LOCATION ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 04 · PROPERTY, ATC, THEFT &amp; LOCATION RISKS</div>
+          <h1 class="page-title">약국 재고·설비·도난·휴업손해 리스크 총점검</h1>
+          <p class="page-subtitle">약국 특화 5대 재물·영업 특약 핵심 정리, 과소가입 비례보상 주의, 메디컬빌딩 vs 1층 로드샵 입지별 점검</p>
+        </div>
+        <div class="badge-pill">
+          <strong>재물·영업 특약</strong>
+          <span>입지별 맞춤 체크</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title"><span class="sec-num">01</span>약국 특화 5대 재물 · 영업 특약 핵심 카드<span class="sec-right">일반 상가 대비 고집적 위험</span></div>
+
+        <!-- Top 2 wide cards -->
+        <div class="risk5-top">
+          <div class="rcard is-red">
+            <div class="rcard-hd">
+              <strong><span class="rnum">1</span>의약품 재고자산 (변동가액·비례보상 주의!)</strong>
+              <span class="pill-tag red">과소가입 위험</span>
+            </div>
+            <p>약국은 일반 소매점 대비 <strong>전문의약품 재고 단가가 수배 높아</strong> 계절·처방 패턴에 따라 재고액이 크게 출렁입니다. 실제 가액보다 낮게 가입하면 화재 시 <strong>과소가입 비례보상</strong>으로 보상금이 크게 깎입니다.</p>
+            <div class="rnote">체크: 피크 시즌 재고 기준 설정 · 변동가액/실손 특약 여부 확인</div>
+          </div>
+
+          <div class="rcard is-cyan">
+            <div class="rcard-hd">
+              <strong><span class="rnum">2</span>ATC 자동조제기 · POS · 냉장고 전기위험/기계손해</strong>
+              <span class="pill-tag slate">고가 설비</span>
+            </div>
+            <p>수천만 원대 <strong>ATC 자동조제기, 전산·POS, 전문 냉장고</strong>는 낙뢰·누전·전압 이상에 취약합니다. 화재로 번지지 않은 설비 내부 <strong>전기적 손해·기계 고장</strong>은 기본 화재 담보에서 제외됩니다.</p>
+            <div class="rnote">체크: 전기위험·기계손해 특약 추가 및 설비 시가·교체원가 반영</div>
+          </div>
+        </div>
+
+        <!-- Bottom 3 cards -->
+        <div class="risk5-bot">
+          <div class="rcard is-warn">
+            <div class="rcard-hd">
+              <strong><span class="rnum">3</span>마약류·현금 도난 손해</strong>
+            </div>
+            <p>야간 침입에 의한 <strong>마약류·향정신성의약품 및 시재금·현금 도난</strong> 위험은 상시 존재합니다. 금고 보관 요건·CCTV·경비시스템 가동 등 약관상 담보 조건을 준수해야 보상 가능합니다.</p>
+            <div class="rnote">주의: 분실·단순 착오는 제외 · 사고 시 경찰·관할 기관 보고 필수</div>
+          </div>
+
+          <div class="rcard">
+            <div class="rcard-hd">
+              <strong><span class="rnum">4</span>점포휴업손해</strong>
+            </div>
+            <p>화재·침수·설비 사고 이후 <strong>인테리어 복구와 전문약 재입고 기간</strong> 동안 조제·매출이 중단돼도 임대료·직원 급여·고정비는 계속 나갑니다.</p>
+            <div class="rnote">체크: 일당/보상기간·면책일(대기기간)·정액 vs 실손 방식 확인</div>
+          </div>
+
+          <div class="rcard is-cyan">
+            <div class="rcard-hd">
+              <strong><span class="rnum">5</span>임차자배상책임</strong>
+            </div>
+            <p>메디컬빌딩·1층 로드샵 임차 약국이 화재·배관 과실로 건물에 손해를 입히면, 건물주(또는 건물 보험사)의 <strong>거액 구상권</strong> 청구를 방어합니다.</p>
+            <div class="rnote">주의: 건물주 보험이 있어도 과실 시 구상권 행사 가능!</div>
+          </div>
+        </div>
+
+        <!-- Underinsurance Coinsurance SVG -->
+        <div class="sec-title"><span class="sec-num">02</span>전문의약품 재고 ‘과소가입 비례보상’ 작동 원리 (예시)<span class="sec-right">실제 산식은 약관별 상이</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <svg viewBox="0 0 660 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="재고자산 과소가입 시 비례보상 예시 도해">
+            <!-- Left: Actual vs Insured Bar -->
+            <text x="16" y="20" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#0f172a">실제 재고·시설 가액 vs 가입금액 비교 (예시)</text>
+            <!-- Actual 3억 bar -->
+            <rect x="16" y="30" width="240" height="24" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+            <text x="136" y="45.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#1e293b">실제 가액: 3억 원 (전문의약품+설비)</text>
+            <!-- Insured 1.5억 bar -->
+            <rect x="16" y="61" width="120" height="24" rx="5" fill="#047857"/>
+            <rect x="136" y="61" width="120" height="24" rx="5" fill="#fee2e2" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 2"/>
+            <text x="76" y="76.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="800" fill="#ffffff">가입: 1.5억 (50%)</text>
+            <text x="196" y="76.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="800" fill="#b91c1c">미가입 공백 1.5억</text>
+
+            <!-- Formula Arrow -->
+            <path d="M268 57 L294 57" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>
+            <polygon points="292,52 300,57 292,62" fill="#dc2626"/>
+
+            <!-- Right: Example Loss Calculation Box -->
+            <rect x="308" y="14" width="340" height="72" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="478" y="31" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="850" fill="#92400e">부분 화재·손해 1억 원 발생 시 (단순 비례보상 가정)</text>
+            <rect x="322" y="39" width="312" height="23" rx="5" fill="#ffffff" stroke="#fde68a" stroke-width="1"/>
+            <text x="478" y="54" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="850" fill="#0f172a">
+              1억 × (1.5억 ÷ 3억) = <tspan fill="#dc2626">약 5,000만 원 지급</tspan> / <tspan fill="#64748b">5,000만 본인 부담!</tspan>
+            </text>
+            <text x="478" y="77" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#78350f">※ 실제 약관의 80% 부보비율·실손보상 특약·재고 변동 기준에 따라 산식이 달라집니다.</text>
+
+            <!-- Bottom Strip -->
+            <rect x="16" y="92" width="632" height="17" rx="4" fill="#f1f5f9"/>
+            <text x="332" y="103.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="700" fill="#334155">
+              해결 팁: 재고 실사액과 도매 매입 원가를 기준으로 <tspan fill="#047857">연 1회 가입금액을 재조정</tspan>하고, 비례보상 완화 조건(변동가액·실손형 특약)을 검토하세요.
+            </text>
+          </svg>
+        </div>
+
+        <!-- Location Comparison Table: Medical Building vs 1F Roadshop -->
+        <div class="sec-title"><span class="sec-num">03</span>입지별 리스크 &amp; 의무·추천 특약 비교표<span class="sec-right">메디컬빌딩 vs 1층 로드샵</span></div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:17%;">비교 항목</th>
+              <th style="width:41.5%;">메디컬빌딩 입점 약국 (상가·복합건물)</th>
+              <th class="col-hl" style="width:41.5%;">1층 로드샵 약국 (대로변·단독·근린)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">법정 의무·건물<br>해당 가능성</td>
+              <td>연면적·층수·용도 등에 따라 <strong>특수건물 가능성</strong>(화재보험법상 신체손해배상특약부 화재보험 대상 여부 확인)</td>
+              <td class="td-hl">층수·면적·시설 유형에 따른 <strong>재난배상책임보험 해당 여부</strong> 및 일반 상가 화재 의무 범위 사전 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd">시설·설비<br>핵심 위험</td>
+              <td><strong>승강기</strong>(관리주체 책임 구분)·공용부 배관 누수, 층간 급배수 설비 파손에 따른 하층·상층 연쇄 피해</td>
+              <td class="td-hl">외부 노출 <strong>전면 강화유리·대형 돌출간판</strong>(강풍·태풍·투석·충돌 파손), 출입문·어닝 손해</td>
+            </tr>
+            <tr>
+              <td class="row-hd">외부·침수<br>도난 위험</td>
+              <td>상층 의원/타 호실 화재 연기·소화수(물 피해) 유입, 정전 시 빌딩 전체 비상전원 연계 여부 점검</td>
+              <td class="td-hl">도로변 <strong>차량 돌진 사고</strong>, 집중호우 역류·침수, 야간 1층 <strong>침입 도난</strong>(마약류·현금) 취약성</td>
+            </tr>
+            <tr>
+              <td class="row-hd">임차·배상<br>방어 포인트</td>
+              <td>건물주·타 입점 의원 대상 <strong>임차자배상책임</strong> + 급배수 누수 손해 + 건물 화재보험 면책범위 확인</td>
+              <td class="td-hl">임차자배상책임 + <strong>유리·간판 파손 특약</strong> + 풍수해·지진재해보험 연계 검토</td>
+            </tr>
+            <tr>
+              <td class="row-hd">추천 우선순위</td>
+              <td class="c"><span class="pill-tag green">약사배상</span> <span class="pill-tag green">급배수·임차자</span> <span class="pill-tag amber">콜드체인</span></td>
+              <td class="td-hl c"><span class="pill-tag green">유리·간판</span> <span class="pill-tag amber">도난·침수</span> <span class="pill-tag green">풍수해 연계</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Bottom Practical Advisory Grid -->
+        <div class="grid-2">
+          <div class="card-soft" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              마약류·향정신성의약품 도난 시 주의사항
+            </div>
+            <p style="font-size:7.5pt; line-height:1.38;">도난 발생 시 단순 보험 접수뿐 아니라 경찰 신고 및 <strong>마약류 관리 법령에 따른 관할 보건소·식약처 사고 보고 절차</strong>를 지체 없이 이행해야 합니다. 평상시 잠금장치·재고장부·CCTV 관리 미비 시 보상 분쟁이 생길 수 있습니다.</p>
+          </div>
+          <div class="card-accent" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              ATC·냉장고 멀티탭 화재 예방 &amp; 가입 확인
+            </div>
+            <p style="font-size:7.5pt; line-height:1.38;">고전력 냉장고·ATC·정수기·온풍기를 한 멀티탭에 연결하면 과부하 화재 위험이 급증합니다. 전용 콘센트 분리와 분전반 정기 점검을 권하며, <strong>건물 관리비에 포함된 화재보험</strong>은 내 재고·ATC·배상까지 보상하지 않음을 꼭 기억하세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 약국 전용 화재·콜드체인·약사배상 가이드</span>
+        <span class="pnum">4 / 5 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 5: TAX, LABOR & 8-POINT CHECKLIST ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 05 · TAX, LABOR &amp; FINAL CHECKLIST</div>
+          <h1 class="page-title">개국 약사 세무·노무 팁 &amp; 약국 보험 8대 체크리스트</h1>
+          <p class="page-subtitle">법인약국 제한에 따른 개인사업자 경비처리 기준, 근무약사 노무·풍수해 지원, 가입·갱신 최종 점검표</p>
+        </div>
+        <div class="badge-pill">
+          <strong>실무 총정리</strong>
+          <span>8대 최종 점검</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Tax Structure SVG Diagram -->
+        <div class="sec-title"><span class="sec-num">01</span>개국 약사(개인사업자) 보험료 세무 구조 한눈에 보기<span class="sec-right">현행 약사법상 법인약국 제한</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>약국 보험료 비용 인정 vs 부인 구분 (대다수 개인사업자 개국 약사 기준)</span>
+            <span class="pill-tag slate">세무사 개별 확인 필수</span>
+          </div>
+          <svg viewBox="0 0 660 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="개인사업자 개국 약사의 보험료 세무 처리 구분 도해">
+            <!-- Three Distinct Boxes -->
+            <rect x="6" y="10" width="206" height="82" rx="9" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.6"/>
+            <rect x="227" y="10" width="206" height="82" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <rect x="448" y="10" width="206" height="82" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+
+            <!-- Header Pills -->
+            <rect x="18" y="19" width="182" height="20" rx="10" fill="#16a34a"/>
+            <text x="109" y="32.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#fff">사업 필요경비 인정 O</text>
+
+            <rect x="239" y="19" width="182" height="20" rx="10" fill="#d97706"/>
+            <text x="330" y="32.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#fff">자산(선급금) 처리 · 분리</text>
+
+            <rect x="460" y="19" width="182" height="20" rx="10" fill="#dc2626"/>
+            <text x="551" y="32.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#fff">가사경비 부인 주의 ×</text>
+
+            <!-- Content -->
+            <text x="109" y="54" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="850" fill="#14532d">소멸성(순수보장형)</text>
+            <text x="109" y="68" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.9" fill="#334155">화재·콜드체인·배상책임보험</text>
+            <text x="109" y="81" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#166534">당해 사업 기간 귀속분 경비 산입</text>
+
+            <text x="330" y="54" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="850" fill="#78350f">적립 · 만기환급금 부분</text>
+            <text x="330" y="68" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.9" fill="#334155">장기 화재·재물 적립보험료</text>
+            <text x="330" y="81" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#92400e">보장·적립 분리 계상 / 자산 처리</text>
+
+            <text x="551" y="54" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="850" fill="#7f1d1d">대표 약사 개인 보험</text>
+            <text x="551" y="68" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.9" fill="#334155">개인 상해·질병·건강·종신보험</text>
+            <text x="551" y="81" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#b91c1c">사업경비 불가 (개인 소득공제 영역)</text>
+
+            <!-- Footer Strip -->
+            <rect x="6" y="98" width="648" height="18" rx="4" fill="#f1f5f9"/>
+            <text x="330" y="110.2" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#475569">
+              ※ 현행 약사법상 영리 법인약국이 제한되어 대부분 개인사업자 구조입니다. 적립금·해지환급금 세무 및 증빙 구비는 반드시 담당 세무사와 확인하세요.
+            </text>
+          </svg>
+        </div>
+
+        <!-- 2-Col: Labor Check & Windstorm/Earthquake Government Subsidy -->
+        <div class="grid-2">
+          <div class="card-accent" style="padding: 8.5px 10.5px;">
+            <div class="card-title" style="font-size:8.7pt; margin-bottom:4px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              근무약사 · 직원 노무 체크포인트
+            </div>
+            <ul style="padding-left:13px; display:flex; flex-direction:column; gap:3px;">
+              <li style="font-size:7.6pt;"><strong>4대보험 · 산재보험 가입 확인:</strong> 근무약사·전산/보조 직원의 근로 형태별 의무 가입 여부와 업무 중 상해·출퇴근 재해 대비 상태를 점검하세요.</li>
+              <li style="font-size:7.6pt;"><strong>조제과실 배상 피보험자 포함 여부:</strong> 대표 약사 외 <strong>근무약사(및 대진약사)</strong>의 조제과실이 단체보험·개별 배상보험의 피보험자 범위에 포함되는지 서면으로 확인하세요.</li>
+              <li style="font-size:7.6pt;"><strong>인사·이직 시 배서 갱신:</strong> 근무약사 입·퇴사 시 인원수 및 피보험자 명단을 즉시 갱신해 무담보 공백을 예방하세요.</li>
+            </ul>
+          </div>
+
+          <div class="card-accent2" style="padding: 8.5px 10.5px;">
+            <div class="card-title" style="font-size:8.7pt; margin-bottom:4px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              풍수해 · 지진재해보험 (소상공인 정부 지원)
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; background:#fff; border:1px solid #a5f3fc; border-radius:6px; padding:5px 8px; margin-bottom:5px;">
+              <div style="text-align:center; padding-right:8px; border-right:1px solid #cbd5e1; flex-shrink:0;">
+                <span style="display:block; font-size:6.6pt; font-weight:700; color:#0e7490;">정부·지자체 지원</span>
+                <strong style="font-size:12.5pt; color:#047857; line-height:1.1;">55~92%</strong>
+              </div>
+              <span style="font-size:7.4pt; color:#334155; line-height:1.34;">소상공인 요건 충족 시 총 보험료의 상당 부분을 정부·지자체가 지원하여 <strong>저렴한 자부담</strong>으로 가입 가능합니다.</span>
+            </div>
+            <p style="font-size:7.45pt; line-height:1.36;">일반 화재보험에서 제외되는 <strong>태풍·호우·홍수·강풍·대설·지진</strong> 등 자연재해 손해(건물·집기·재고·유리/간판 등)를 보완할 수 있습니다. <span style="color:#64748b;">(※ 지원율·대상 요건·한도는 지자체·연도·소상공인 기준별 상이)</span></p>
+          </div>
+        </div>
+
+        <!-- 8-item Final Checklist -->
+        <div class="sec-title"><span class="sec-num">02</span>약국 보험 가입 · 갱신 8대 최종 체크리스트<span class="sec-right">연 1회 정기 점검 권장</span></div>
+        <div class="chk-grid-2">
+          <div class="chk-card">
+            <span class="chk-sq"></span>
+            <div class="ctext"><strong>1. 약사배상책임 한도 · 피보험자</strong>사고당/연간 총 한도 충분성, 단체보험 내 <strong>근무약사·대진약사</strong> 포함 여부 확인</div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq"></span>
+            <div class="ctext"><strong>2. 배상청구기준(Claims-made) 3일</strong>소급담보일자 승계 여부, 폐업·변경 시 <strong>발견보고기간</strong> 조건 점검</div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq"></span>
+            <div class="ctext"><strong>3. 콜드체인 의약품 손해 특약</strong>가전수리비와 별도로 <strong>단순 정전·기계결함</strong>까지 포함하는 약관 문구 확인</div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq"></span>
+            <div class="ctext"><strong>4. 의약품 재고자산 · 비례보상</strong>전문의약품 피크 재고액 반영 여부, <strong>변동가액·실손형</strong> 특약 적용 확인</div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq"></span>
+            <div class="ctext"><strong>5. ATC · POS · 냉장고 전기위험</strong>화재 외 전기적·기계적 고장 손해 특약과 설비 교체원가 한도 점검</div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq"></span>
+            <div class="ctext"><strong>6. 마약류·현금 도난 &amp; 휴업손해</strong>잠금·CCTV 담보 조건 확인, 복구·재입고 기간 <strong>점포휴업손해</strong> 일당·기간 체크</div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq"></span>
+            <div class="ctext"><strong>7. 임차자배상 · 입지별 의무</strong>건물주 구상권 방어, 메디컬빌딩 <strong>특수건물</strong> / 로드샵 <strong>유리·간판·재난배상</strong> 확인</div>
+          </div>
+          <div class="chk-card">
+            <span class="chk-sq"></span>
+            <div class="ctext"><strong>8. 세무 증빙 분리 &amp; 풍수해 지원</strong>소멸성 사업보험료 영수증 분리, <strong>풍수해·지진재해보험</strong> 소상공인 지원 확인</div>
+          </div>
+        </div>
+
+        <!-- Consultation Action Note -->
+        <div class="planner-tip" style="padding: 7px 11px;">
+          <strong class="tip-hd">개국·양수·갱신 전 10분 증권 진단 3단계</strong>
+          ① <strong>대한약사회 단체보험 증권</strong> + <strong>건물/개별 화재보험 증권</strong> + <strong>도매 매입 기준 최근 재고액</strong>을 함께 준비하세요. &nbsp;
+          ② 2~4페이지 기준으로 중복 담보는 정리하고 빈칸(단순 정전·근무약사·과소가입·구상권)을 보완합니다. &nbsp;
+          ③ 자동 온도기록계·백업 전원 등 물리적 안전장치를 갖추면 사고 예방과 보상 입증력을 동시에 높일 수 있습니다.
+        </div>
+
+        <!-- Consultation Memo -->
+        <div class="memo-box">
+          <div class="memo-row">
+            <div class="memo-cell">
+              <span class="ml">약국명 / 입지 구분 / 점검일</span>
+              <span class="mv">□ 메디컬빌딩 &nbsp; □ 1층 로드샵 &nbsp; / 2026. &nbsp;. &nbsp;</span>
+            </div>
+            <div class="memo-cell">
+              <span class="ml">약사배상 (단체+개별 · 근무약사)</span>
+              <span class="mv">□ 근무약사 포함 &nbsp; □ 소급일 확인 &nbsp; □ 증액필요</span>
+            </div>
+            <div class="memo-cell">
+              <span class="ml">콜드체인 특약 / 재고자산 한도</span>
+              <span class="mv">□ 단순정전 포함 &nbsp; / 재고: 약 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;만 원</span>
+            </div>
+            <div class="memo-cell" style="border-bottom:none; min-height:20px; padding-bottom:0;">
+              <span class="ml">풍수해·지진재해 대상: □ 확인 □ 가입</span>
+            </div>
+            <div class="memo-cell" style="border-bottom:none; min-height:20px; padding-bottom:0; grid-column: span 2;">
+              <span class="ml">담당 플래너 / 세무사 확인 메모 / 연락처: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (Tel. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer-bar">
+          본 자료는 약국 경영자의 보험·리스크 이해를 돕기 위한 일반 교육·안내 자료이며, 개별 계약의 보장 내용·면책·자기부담금·비례보상·세무 경비 인정 여부 및 정부 지원 요건은 반드시 해당 상품설명서, 약관, 최신 관계 법령 및 담당 세무사·전문가 확인을 통해 최종 판단하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 약국 전용 화재·콜드체인·약사배상 가이드</span>
+        <span class="pnum">5 / 5 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

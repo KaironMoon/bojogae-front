@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="스마트 공장 물류창고 및 안전 방패 개념도">
+  <defs>
+    <linearGradient id="fcBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="60%" stop-color="#fff7ed"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="fcWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#fcBg)"/>
+  <!-- Subtle gear backdrop -->
+  <g fill="none" stroke="#cbd5e1" stroke-width="10" stroke-dasharray="18,12" opacity="0.45">
+    <circle cx="660" cy="112" r="56"/>
+    <circle cx="148" cy="126" r="42"/>
+  </g>
+  <!-- Ground -->
+  <rect x="0" y="362" width="800" height="88" fill="#e2e8f0"/>
+  <rect x="0" y="362" width="800" height="5" fill="#ea580c" opacity="0.6"/>
+  <!-- Smokestacks -->
+  <g>
+    <rect x="172" y="96" width="38" height="140" rx="5" fill="#475569"/>
+    <rect x="168" y="114" width="46" height="12" rx="3" fill="#ea580c"/>
+    <rect x="228" y="118" width="34" height="118" rx="5" fill="#64748b"/>
+    <rect x="224" y="134" width="42" height="10" rx="3" fill="#f97316"/>
+    <!-- Clean puff clouds -->
+    <circle cx="192" cy="70" r="18" fill="#cbd5e1" opacity="0.55"/>
+    <circle cx="222" cy="54" r="14" fill="#cbd5e1" opacity="0.42"/>
+    <circle cx="246" cy="88" r="14" fill="#e2e8f0" opacity="0.7"/>
+  </g>
+  <!-- Main Factory Building (sawtooth roof) -->
+  <g>
+    <polygon points="120,236 226,184 226,236 332,184 332,236 438,184 438,362 120,362" fill="url(#fcWall)"/>
+    <rect x="120" y="236" width="318" height="8" fill="#ea580c"/>
+    <!-- Windows -->
+    <g fill="#fed7aa" opacity="0.88">
+      <rect x="148" y="266" width="54" height="28" rx="4"/><rect x="222" y="266" width="54" height="28" rx="4"/>
+      <rect x="296" y="266" width="54" height="28" rx="4"/><rect x="370" y="266" width="46" height="28" rx="4"/>
+    </g>
+    <!-- Large roll-up bay door -->
+    <rect x="168" y="308" width="96" height="54" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <g stroke="#475569" stroke-width="2">
+      <line x1="172" y1="322" x2="260" y2="322"/><line x1="172" y1="336" x2="260" y2="336"/><line x1="172" y1="350" x2="260" y2="350"/>
+    </g>
+    <!-- Conveyor boxes inside window vibe -->
+    <rect x="304" y="324" width="36" height="38" rx="3" fill="#f97316"/>
+    <rect x="348" y="332" width="32" height="30" rx="3" fill="#fb923c"/>
+    <rect x="388" y="318" width="28" height="44" rx="3" fill="#fdba74"/>
+  </g>
+  <!-- Right: Modern Logistics Warehouse -->
+  <g>
+    <rect x="466" y="216" width="234" height="146" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+    <polygon points="454,220 583,166 712,220" fill="#1e293b"/>
+    <rect x="466" y="220" width="234" height="7" fill="#ea580c"/>
+    <!-- Loading bays -->
+    <rect x="492" y="282" width="66" height="80" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+    <rect x="576" y="282" width="66" height="80" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+    <!-- Stacked pallets -->
+    <rect x="502" y="324" width="22" height="22" rx="2" fill="#ea580c"/>
+    <rect x="527" y="324" width="22" height="22" rx="2" fill="#f59e0b"/>
+    <rect x="514" y="300" width="22" height="22" rx="2" fill="#fb923c"/>
+    <!-- Delivery truck silhouette -->
+    <rect x="598" y="318" width="68" height="34" rx="5" fill="#0f172a"/>
+    <rect x="652" y="328" width="26" height="24" rx="4" fill="#ea580c"/>
+    <circle cx="614" cy="354" r="9" fill="#334155"/><circle cx="614" cy="354" r="4" fill="#e2e8f0"/>
+    <circle cx="662" cy="354" r="9" fill="#334155"/><circle cx="662" cy="354" r="4" fill="#e2e8f0"/>
+  </g>
+  <!-- Protective BI / Risk Shield Badge -->
+  <g transform="translate(396, 76)">
+    <path d="M52 0 L98 18 V56 C98 86 76 108 52 120 C28 108 6 86 6 56 V18 Z" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+    <path d="M52 12 L84 25 V54 C84 77 68 94 52 104 C36 94 20 77 20 54 V25 Z" fill="#ea580c"/>
+    <!-- Lightning/Safety checkmark -->
+    <path d="M36 58 L47 69 L70 43" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

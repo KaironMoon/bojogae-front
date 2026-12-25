@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공장·물류창고 화재보험 &amp; 기업휴지·중대재해 대비 리포트</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    /* Local micro-utilities strictly for 16_factory_warehouse_fire */
+    .p1-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 1fr;
+      gap: 9px;
+      align-items: stretch;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 4px 0 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+    }
+    .toc-list li {
+      font-size: 7.45pt;
+      color: var(--body);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      line-height: 1.28;
+    }
+    .toc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 6.7pt;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Sandwich panel 3-card strip (P2) */
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .panel-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .panel-card.is-danger {
+      border-color: var(--danger-border);
+      border-top-color: var(--danger-accent);
+      background: #fffafa;
+    }
+    .panel-card.is-warn {
+      border-color: var(--warn-border);
+      border-top-color: var(--warn-accent);
+      background: #fffdf5;
+    }
+    .panel-card.is-ok {
+      border-color: var(--ok-border);
+      border-top-color: var(--ok-accent);
+      background: #f8fffb;
+    }
+    .panel-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 8.2pt;
+      font-weight: 850;
+      color: var(--ink);
+    }
+    .panel-card p {
+      font-size: 7.3pt;
+      line-height: 1.36;
+      color: var(--body);
+    }
+
+    /* Extra 3-card strip (P3) */
+    .extra-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line-strong);
+      border-left: 3.5px solid var(--accent-2);
+      border-radius: var(--radius-sm);
+      padding: 7.5px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .extra-card.is-slate {
+      border-left-color: var(--accent);
+    }
+    .extra-card strong {
+      font-size: 8.3pt;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .extra-card p {
+      font-size: 7.3pt;
+      line-height: 1.36;
+      color: var(--body);
+    }
+
+    /* BI 3-col cards (P4) */
+    .bi-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3.5px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 8px 9.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .bi-card.is-orange {
+      border-top-color: var(--accent-2);
+      background: var(--accent-2-soft);
+    }
+    .bi-card .bi-kicker {
+      font-size: 6.8pt;
+      font-weight: 850;
+      color: var(--accent-2);
+      letter-spacing: 0.04em;
+    }
+    .bi-card h4 {
+      font-size: 8.7pt;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .bi-card ul {
+      padding-left: 13px;
+      margin: 0;
+    }
+    .bi-card li {
+      font-size: 7.4pt;
+      line-height: 1.36;
+      color: var(--body);
+      margin-bottom: 1.5px;
+    }
+
+    /* Warehouse risk 3-card (P5) */
+    .wh-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 8.5px 9.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .wh-card.is-orange {
+      border-top-color: var(--accent-2);
+    }
+    .wh-card.is-danger {
+      border-top-color: var(--danger-accent);
+      background: #fffafa;
+    }
+    .wh-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .wh-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wh-card.is-orange .wh-ico {
+      background: var(--accent-2-soft);
+      border-color: #fed7aa;
+      color: var(--accent-2);
+    }
+    .wh-card.is-danger .wh-ico {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+    .wh-ico svg {
+      width: 18px;
+      height: 18px;
+    }
+    .wh-title-wrap { min-width: 0; }
+    .wh-kicker {
+      font-size: 6.7pt;
+      font-weight: 850;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+    .wh-card.is-danger .wh-kicker { color: #dc2626; }
+    .wh-card.is-orange .wh-kicker { color: #ea580c; }
+    .wh-name {
+      font-size: 8.6pt;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.22;
+    }
+    .wh-card p {
+      font-size: 7.35pt;
+      line-height: 1.37;
+      color: var(--body);
+      flex: 1;
+    }
+    .wh-foot {
+      font-size: 6.95pt;
+      font-weight: 750;
+      color: var(--accent-dark);
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 3px 6px;
+      margin-top: auto;
+    }
+    .wh-card.is-orange .wh-foot {
+      color: #9a3412;
+      background: #ffedd5;
+      border-color: #fed7aa;
+    }
+    .wh-card.is-danger .wh-foot {
+      color: #991b1b;
+      background: #fee2e2;
+      border-color: #fecaca;
+    }
+
+    /* Checklist panel (P6) */
+    .chk-panel {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+    }
+    .chk-panel-hd {
+      font-size: 8.4pt;
+      font-weight: 850;
+      color: var(--accent-dark);
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+      border-bottom: 2px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chk-panel.is-orange .chk-panel-hd {
+      color: #9a3412;
+      border-bottom-color: #fdba74;
+    }
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 7.35pt;
+      line-height: 1.34;
+      color: var(--body);
+      padding: 3.3px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .chk-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .chk-box {
+      width: 11px;
+      height: 11px;
+      border: 1.5px solid var(--accent);
+      border-radius: 2.5px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: #fff;
+    }
+    .chk-panel.is-orange .chk-box { border-color: var(--accent-2); }
+    .chk-item strong { color: var(--ink); }
+
+    /* Tax 3-col box (P6) */
+    .tax-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .tax-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+    }
+    .tax-card.is-orange { border-top-color: var(--accent-2); }
+    .tax-card strong {
+      display: block;
+      font-size: 8.1pt;
+      color: var(--ink);
+      margin-bottom: 2.5px;
+    }
+    .tax-card p {
+      font-size: 7.25pt;
+      line-height: 1.36;
+      color: var(--body);
+    }
+
+    /* Pill orange helper */
+    .pill-tag.orange {
+      background: #ffedd5;
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+  </style>
+</head>
+<body data-theme="factory">
+
+  <!-- Screen Preview Toolbar -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">공장·물류창고 화재보험 &amp; 기업휴지·중대재해 대비 리포트 · 총 6페이지</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a href="../index.html" class="tb-btn">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ==================== PAGE 1: COVER & EXECUTIVE ARCHITECTURE ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">2026 INDUSTRIAL FIRE &amp; RISK REPORT</div>
+          <h1 class="page-title">공장·물류창고 화재보험 &amp; 기업휴지·중대재해 대비 리포트</h1>
+          <p class="page-subtitle">건물 급수·80% 비례보상 · 4대 특수담보 · 기업휴지(BI) · 물류·냉동창고 · 중대재해처벌법 경계 총정리</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 기업용</strong>
+          <span>제조·물류 · 6P</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Cover Hero -->
+        <div class="cover-hero">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">제조 · 물류 · 법인기업 실무 리스크 설계 리포트</span>
+            <div class="cover-hero-title">불타버린 건물보다 더 무서운 것,<br>가동이 멈춘 12개월과 법적 책임입니다</div>
+            <div class="cover-hero-desc">
+              공장·물류창고 대형 화재는 <strong>과소가입 비례보상 · 전기/폭발 면책 · 조업 중단 고정비</strong>로 이어집니다.<br>
+              물적 복구(1층), 기업휴지 BI(2층), 법적 배상책임(3층)까지 <strong>입체적 방어 체계</strong>를 점검하세요.
+            </div>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">일부보험 비례보상 기준</div>
+            <div class="val" style="color:#fdba74;">80%</div>
+            <div class="sub">미달 가입 시 감액 지급*</div>
+          </div>
+        </div>
+
+        <!-- Illustration + Key Insights & TOC -->
+        <div class="p1-grid">
+          <div class="illu-frame" style="height: 200px; background:#f8fafc;">
+            <img src="../shared/illustrations/illu_factory_bi.svg" style="height: 168px; flex-shrink: 0; object-fit: contain;" alt="공장 물류창고 화재 및 기업휴지 위험관리 개념 일러스트">
+            <div class="illu-caption">▲ 제조공장·물류창고 물적 자산 보호와 기업휴지(BI)·안전 방패 개념도</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div class="card-accent2" style="flex:1;">
+              <div class="card-title" style="color:#9a3412;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:#ea580c;"><path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                왜 공장 보험은 일반 건물과 완전히 다른가?
+              </div>
+              <ul style="padding-left:13px;">
+                <li><strong>대형 연소 · 패널 요율:</strong> 샌드위치패널 소재와 업종에 따라 요율 할증 및 소방설비 조건부 인수가 발생합니다.</li>
+                <li><strong>복구 공백 리스크:</strong> 화재보험은 벽·기계만 고칠 뿐, 복구 기간의 인건비·이자·영업이익 손실은 <strong>BI</strong>가 막습니다.</li>
+                <li><strong>법령 의무 &amp; 형사 경계:</strong> 1,000㎡ 이상 물류창고 재난배상 의무, 중대재해처벌법(5인↑)의 보험 경계를 정확히 구분해야 합니다.</li>
+              </ul>
+            </div>
+            <div class="card-soft">
+              <div class="card-title" style="font-size:8.35pt; margin-bottom:2px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                리포트 목차 (총 6페이지)
+              </div>
+              <ul class="toc-list">
+                <li><span class="toc-badge">1</span>요약 · 3층 방어 구조</li>
+                <li><span class="toc-badge">2</span>급수·패널 · 80% 비례보상</li>
+                <li><span class="toc-badge">3</span>4대 필수 특수담보 도해</li>
+                <li><span class="toc-badge">4</span>기업휴지(BI) 타임라인</li>
+                <li><span class="toc-badge">5</span>물류·냉동 · 연계 3대담보</li>
+                <li><span class="toc-badge">6</span>중대재해 경계 · 체크리스트</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Boxes -->
+        <div class="sec-title"><span class="sec-num">01</span>핵심 리스크 지표 4종 (KPI)<span class="sec-right">2026 산업화재 핵심 기준</span></div>
+        <div class="kpi-row">
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">화재보험 약관 기준</div>
+            <div class="kpi-val" style="font-size:11.8pt;">비례보상 기준 80%</div>
+            <div class="kpi-sub">과소가입 시 손해액 감액</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">재산종합 설계 원칙</div>
+            <div class="kpi-val" style="font-size:11.2pt;">물적+기업휴지 2층 설계</div>
+            <div class="kpi-sub">복구비 + 고정비·영업이익</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">제조시설 공백 차단</div>
+            <div class="kpi-val" style="font-size:11pt;">전기·구내폭발 필수특약</div>
+            <div class="kpi-sub">화재 없는 소손·기계고장</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">법적 책임 기준 (2024~)</div>
+            <div class="kpi-val" style="font-size:11.2pt;">중대재해 5인↑ 전면적용</div>
+            <div class="kpi-sub">형사면책·민사보장 구분</div>
+          </div>
+        </div>
+
+        <!-- Core Architecture SVG: 3-Layer Factory Risk Shield -->
+        <div class="sec-title"><span class="sec-num">02</span>공장·물류창고 3층 통합 리스크 방어 구조도<span class="sec-right">단일 화재보험의 한계 극복</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>기업 생존을 지키는 3단계 방어 아키텍처 (재산종합 PAR · BI · 법인배상)</span>
+            <span class="pill-tag orange">1~3층 동시 구축 권장</span>
+          </div>
+          <svg viewBox="0 0 660 198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="공장 물류창고 3층 통합 리스크 방어 구조도">
+            <!-- Base Foundation -->
+            <rect x="14" y="162" width="632" height="28" rx="6" fill="#0f172a"/>
+            <text x="330" y="180" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#ffffff">
+              기반: 사전 위험관리 (Risk Engineering) · 소방/방화구획 점검 · 정기 재조달가액 및 재고 재평가
+            </text>
+
+            <!-- Connectors (drawn BEFORE layer cards? No, between layers so crisp) -->
+            <line x1="160" y1="54" x2="160" y2="162" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="330" y1="54" x2="330" y2="162" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="500" y1="54" x2="500" y2="162" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+
+            <!-- Layer 3: Legal Liability (Top) -->
+            <rect x="14" y="8" width="632" height="44" rx="8" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+            <rect x="14" y="8" width="118" height="44" rx="8" fill="#1e293b"/>
+            <rect x="118" y="8" width="14" height="44" fill="#1e293b"/>
+            <text x="73" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#fdba74">LAYER 3</text>
+            <text x="73" y="42" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="900" fill="#ffffff">법적 배상·인력</text>
+            <rect x="144" y="16" width="114" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="201" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#0f172a">근재보험 (산재초과)</text>
+            <rect x="266" y="16" width="118" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="325" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#0f172a">PL · CGL · 재난배상</text>
+            <rect x="392" y="16" width="118" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="451" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#0f172a">수탁화물 · 환경책임</text>
+            <rect x="518" y="16" width="116" height="28" rx="5" fill="#fef2f2" stroke="#fecaca"/>
+            <text x="576" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#991b1b">형사벌금은 면책 주의</text>
+
+            <!-- Layer 2: Business Interruption (Middle) -->
+            <rect x="14" y="60" width="632" height="44" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+            <rect x="14" y="60" width="118" height="44" rx="8" fill="#ea580c"/>
+            <rect x="118" y="60" width="14" height="44" fill="#ea580c"/>
+            <text x="73" y="79" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#ffedd5">LAYER 2</text>
+            <text x="73" y="94" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="900" fill="#ffffff">기업휴지 (BI)</text>
+            <rect x="144" y="68" width="154" height="28" rx="5" fill="#ffffff" stroke="#fdba74"/>
+            <text x="221" y="86" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#9a3412">고정비 (인건비·임대·이자)</text>
+            <rect x="306" y="68" width="154" height="28" rx="5" fill="#ffffff" stroke="#fdba74"/>
+            <text x="383" y="86" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#9a3412">상실 영업이익 (총이익 기준)</text>
+            <rect x="468" y="68" width="166" height="28" rx="5" fill="#ffedd5" stroke="#fb923c"/>
+            <text x="551" y="86" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.1" font-weight="800" fill="#7c2d12">복구 기간 6 · 12 · 24개월 선택</text>
+
+            <!-- Layer 1: Physical Property (Bottom) -->
+            <rect x="14" y="112" width="632" height="44" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+            <rect x="14" y="112" width="118" height="44" rx="8" fill="#334155"/>
+            <rect x="118" y="112" width="14" height="44" fill="#334155"/>
+            <text x="73" y="131" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#cbd5e1">LAYER 1</text>
+            <text x="73" y="146" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="900" fill="#ffffff">물적 복구 자산</text>
+            <rect x="144" y="120" width="114" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="201" y="138" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#0f172a">건물 · 재조달가액</text>
+            <rect x="266" y="120" width="118" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="325" y="138" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#0f172a">구내폭발 · 전기위험</text>
+            <rect x="392" y="120" width="118" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="451" y="138" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#0f172a">기계손해 (MB)</text>
+            <rect x="518" y="120" width="116" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="576" y="138" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#0f172a">재고 변동 · 냉동특약</text>
+          </svg>
+          <div class="chart-source">※ *개별 보험상품·요율서·업종 및 가입 특약 조건에 따라 실제 보장 범위와 면책 조항이 다릅니다.</div>
+        </div>
+
+        <!-- Bottom 2-column executive insights -->
+        <div class="grid-2">
+          <div class="card-accent" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.5pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              핵심 인사이트 1 · 보험료를 아끼려다 더 크게 잃는 함정
+            </div>
+            <p style="font-size:7.5pt; line-height:1.38;">공장 가액이 10억 원인데 보험료를 줄이려 5억 원만 가입하면, 4억 원 화재 시 <strong>2억 5,000만 원만 지급(1억 5,000만 원 자부담)</strong>됩니다. 반드시 <strong>재조달가액 기준 80% 이상(전손 대비 100%)</strong>으로 평가해야 합니다.</p>
+          </div>
+          <div class="card-warn" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.5pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              핵심 인사이트 2 · 법인 대표가 반드시 알아야 할 경계
+            </div>
+            <p style="font-size:7.5pt; line-height:1.38;">중대재해처벌법상 경영책임자의 <strong>형사벌금·징역</strong>과 징벌적 손해배상은 원칙적으로 보험으로 보장되지 않습니다. 보험은 <strong>민사배상(근재·CGL)과 사전 위험점검</strong>의 수단으로 활용해야 합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 공장·물류창고 화재 &amp; 기업휴지 리포트</span>
+        <span class="pnum">1 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 2: BUILDING CLASS, SANDWICH PANEL & 80% COINSURANCE ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 02 · BUILDING CLASS &amp; 80% COINSURANCE</div>
+          <h1 class="page-title">건물 급수·샌드위치패널 요율 &amp; 80% 비례보상</h1>
+          <p class="page-subtitle">공장·창고 구조 급수(1~4급)와 패널 소재별 언더라이팅 주의, 과소가입 시 감액 지급 수리 시뮬레이션</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 수리 도표</strong>
+          <span>80% 비례보상</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Section 01: Building Class Table -->
+        <div class="sec-title"><span class="sec-num">01</span>공장·물류창고 구조 급수(1~4급) 비교 &amp; 샌드위치패널 주의<span class="sec-right">기둥·외벽·지붕 기준*</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:10%;">구조 급수</th>
+              <th style="width:27%;">대표 구조 · 건축 자재</th>
+              <th style="width:19%;">화재 확산 · 요율 특성</th>
+              <th class="col-hl" style="width:44%;">언더라이팅(U/W) 및 실무 유의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd"><span class="pill-tag green">1급</span></td>
+              <td><strong>철근콘크리트(RC)</strong> · 철골철근콘크리트(SRC) · 석조/벽돌 내화구조</td>
+              <td class="c"><span class="pos">내화성 최우수</span><br>기본 요율 낮음</td>
+              <td>대형 공장·물류센터 표준. 단, 내부 칸막이·천장재에 가연성 소재 다량 시공 시 별도 고지 필요.</td>
+            </tr>
+            <tr>
+              <td class="row-hd"><span class="pill-tag slate">2급</span></td>
+              <td><strong>철골조(H빔) + 불연 외벽/지붕</strong> · 시멘트 블록조 등 준내화구조</td>
+              <td class="c">중간 수준<br>1급 대비 할증</td>
+              <td>지붕 판넬 일부만 가연성이어도 더 불리한 급수로 산정될 수 있어 도면·시방서 사전 확인 필수.</td>
+            </tr>
+            <tr>
+              <td class="row-hd"><span class="pill-tag orange">3급</span></td>
+              <td><strong>경량철골조 · 조립식 샌드위치패널</strong>(불연·준불연·난연·가연성 심재)</td>
+              <td class="c"><span class="hl-gold">할증 폭 큼</span><br>심재별 차등 요율</td>
+              <td><strong>핵심 유의 구간!</strong> 심재 성적서(불연/난연/가연성)에 따라 보험료·인수 조건(스프링클러·방화구획)이 크게 갈림.</td>
+            </tr>
+            <tr>
+              <td class="row-hd"><span class="pill-tag red">4급</span></td>
+              <td><strong>목조 · 천막 · 가건물</strong> · 가연성 패널 단층 가설물</td>
+              <td class="c"><span class="neg">위험 최상</span><br>고율 할증·인수제한</td>
+              <td>일부 보험사 인수 거절 또는 공동인수·고액 자기부담금 조건 적용. 용도변경 미통지 시 감액 위험.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Sandwich Panel 3-card strip -->
+        <div class="panel-grid">
+          <div class="panel-card is-danger">
+            <div class="panel-hd"><span>가연성 패널 (EPS·우레탄)</span><span class="pill-tag red">고위험</span></div>
+            <p>불꽃 접촉 시 급속 연소·유독가스 발생. <strong>높은 요율 할증</strong>은 물론, 대형 면적·소방 미비 시 <strong>인수 거절 또는 자기부담금 상향</strong> 대상이 됩니다.</p>
+          </div>
+          <div class="panel-card is-warn">
+            <div class="panel-hd"><span>난연 · 준불연 패널</span><span class="pill-tag amber">성적서 필수</span></div>
+            <p>난연 등급·건축법 시험 성적서 제출 시 조건부 할인·인수 검토. 단, <strong>증축·보수 구역만 일반 패널</strong>이 섞여 있으면 불리한 기준으로 적용됩니다.</p>
+          </div>
+          <div class="panel-card is-ok">
+            <div class="panel-hd"><span>불연 패널 (글라스울·미네랄울)</span><span class="pill-tag green">U/W 유리</span></div>
+            <p>무기질 단열 심재로 연소 확산 억제 효과가 우수해 <strong>요율 경쟁력·인수 승인</strong>에 유리합니다. 방화구획 및 열화상 정기 점검과 병행 권장.</p>
+          </div>
+        </div>
+
+        <!-- Section 02: ★CORE SVG — 80% Coinsurance Simulation Bar Chart -->
+        <div class="sec-title"><span class="sec-num">02</span>★핵심 시뮬레이션: 80% 코인슈어런스(비례보상) 비교<span class="sec-right">실제 가액 10억 원 · 손해 4억 원 가정</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>가입금액에 따른 화재보험금 지급액 및 기업 자부담 손실액 시뮬레이션</span>
+            <span class="pill-tag red">과소가입 시 1억 5,000만 원 손실!</span>
+          </div>
+          <svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="80퍼센트 비례보상 코인슈어런스 시뮬레이션 바차트">
+            <!-- Top Assumptions Strip -->
+            <rect x="8" y="6" width="644" height="32" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="115" y="26" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#0f172a">
+              실제 공장 가액: <tspan fill="#1e293b">10억 원</tspan>
+            </text>
+            <line x1="215" y1="12" x2="215" y2="32" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="330" y="26" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#9a3412">
+              80% 비례보상 기준액: <tspan fill="#ea580c">8억 원</tspan>
+            </text>
+            <line x1="445" y1="12" x2="445" y2="32" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="550" y="26" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="800" fill="#991b1b">
+              부분 화재 손해액: <tspan fill="#dc2626">4억 원 발생</tspan>
+            </text>
+
+            <!-- Grid Background for Horizontal Bars (x=185 to x=525 => width 340px represents 4억 원) -->
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="185" y1="50" x2="185" y2="196"/>
+              <line x1="270" y1="50" x2="270" y2="196"/>
+              <line x1="355" y1="50" x2="355" y2="196"/>
+              <line x1="440" y1="50" x2="440" y2="196"/>
+              <line x1="525" y1="50" x2="525" y2="196"/>
+            </g>
+            <!-- Axis Labels -->
+            <text x="185" y="209" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#64748b">0원</text>
+            <text x="270" y="209" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#64748b">1억</text>
+            <text x="355" y="209" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#64748b">2억</text>
+            <text x="440" y="209" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="700" fill="#64748b">3억</text>
+            <text x="525" y="209" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#0f172a">4억 원 (손해액)</text>
+
+            <!-- CASE A: 과소가입 5억 (50%) -->
+            <rect x="8" y="54" width="166" height="40" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+            <text x="91" y="71" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#991b1b">A. 과소가입 (5억 / 50%)</text>
+            <text x="91" y="85" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="700" fill="#b91c1c">4억 × (5억 ÷ 8억)</text>
+            <!-- Bar A: 2.5억 paid (2.5/4 * 340 = 212.5px) + 1.5억 loss (127.5px) -->
+            <rect x="185" y="58" width="212.5" height="32" rx="4" fill="#334155"/>
+            <rect x="397.5" y="58" width="127.5" height="32" rx="4" fill="#dc2626"/>
+            <text x="291" y="78" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.6" font-weight="800" fill="#ffffff">지급 2억 5,000만</text>
+            <text x="461" y="78" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#ffffff">손실 1억 5,000만</text>
+            <!-- Right summary badge A -->
+            <rect x="536" y="58" width="116" height="32" rx="5" fill="#fee2e2" stroke="#ef4444" stroke-width="1.2"/>
+            <text x="594" y="72" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#991b1b">비례보상 감액</text>
+            <text x="594" y="84" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="900" fill="#dc2626">37.5% 자부담</text>
+
+            <!-- CASE B: 적정가입 8억 (80%) -->
+            <rect x="8" y="104" width="166" height="40" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+            <text x="91" y="121" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#9a3412">B. 80% 가입 (8억 / 80%)</text>
+            <text x="91" y="135" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="700" fill="#c2410c">비례보상 패널티 면제</text>
+            <!-- Bar B: 4억 paid (340px) -->
+            <rect x="185" y="108" width="340" height="32" rx="4" fill="#ea580c"/>
+            <text x="355" y="128" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#ffffff">보험금 4억 원 전액 지급 (감액 0원)</text>
+            <!-- Right summary badge B -->
+            <rect x="536" y="108" width="116" height="32" rx="5" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
+            <text x="594" y="122" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="800" fill="#9a3412">부분손해 전액</text>
+            <text x="594" y="134" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#c2410c">전손 시 2억 부족</text>
+
+            <!-- CASE C: 100% 재조달가액 가입 (10억) -->
+            <rect x="8" y="154" width="166" height="40" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+            <text x="91" y="171" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#166534">C. 100% 재조달 (10억)</text>
+            <text x="91" y="185" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="700" fill="#15803d">신품 복구 · 감가 미공제*</text>
+            <!-- Bar C: 4억 paid (340px) -->
+            <rect x="185" y="158" width="340" height="32" rx="4" fill="#15803d"/>
+            <text x="355" y="178" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#ffffff">보험금 4억 원 전액 + 전손 시 최대 10억 보장</text>
+            <!-- Right summary badge C -->
+            <rect x="536" y="158" width="116" height="32" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+            <text x="594" y="172" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#166534">최적 복구 설계</text>
+            <text x="594" y="184" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#15803d">전손 공백 ZERO</text>
+
+            <!-- Formula Footer Band -->
+            <rect x="8" y="218" width="644" height="25" rx="6" fill="#0f172a"/>
+            <text x="330" y="234" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">
+              일부보험 비례보상 산식:  <tspan fill="#fdba74">지급보험금</tspan> = 손해액 × [ 보험가입금액 ÷ (보험가액 × 80%) ]   (단, 지급액은 가입금액 한도)
+            </text>
+          </svg>
+          <div class="chart-source">※ *재조달가액 특약은 통상 실제 복구 실행 등 약관 요건 충족 시 적용되며, 물가·건축비 상승분 반영을 위해 갱신 시 재평가해야 합니다.</div>
+        </div>
+
+        <!-- Bottom 2-column comparison -->
+        <div class="grid-2">
+          <div class="card" style="padding: 8px 10px;">
+            <div class="card-title" style="font-size:8.6pt; margin-bottom:4px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              일반 시가 vs 80% 적정 vs 재조달가액 특약
+            </div>
+            <table class="compare-table compact">
+              <thead>
+                <tr>
+                  <th>구분</th>
+                  <th>보상 기준</th>
+                  <th>감가상각</th>
+                  <th>전손 복구력</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-hd">시가 기준</td>
+                  <td>사고 시점 중고 가액</td>
+                  <td class="c"><span class="neg">공제</span></td>
+                  <td class="c">부족 발생</td>
+                </tr>
+                <tr>
+                  <td class="row-hd">80% 가입</td>
+                  <td>부분손해 감액 면제</td>
+                  <td class="c">특약 여부</td>
+                  <td class="c">최대 80%</td>
+                </tr>
+                <tr>
+                  <td class="row-hd td-hl">재조달 100%</td>
+                  <td class="td-hl">동일 신품 재구축액</td>
+                  <td class="c td-hl"><span class="pos">미공제</span></td>
+                  <td class="c td-hl"><span class="pos">100% 복구</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card-warn" style="padding: 8px 10px;">
+            <div class="card-title" style="font-size:8.6pt; margin-bottom:3px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              실무 U/W 할증 · 감액 주의 체크
+            </div>
+            <ul style="padding-left:13px;">
+              <li><strong>건축비·설비 인플레이션:</strong> 5~10년 전 장부가액으로 가입하면 실제 재조달가액의 50~60%에 그쳐 자동 비례보상 대상이 됩니다.</li>
+              <li><strong>통지의무 위반:</strong> 공정 추가, 위험물 반입, 창고 용도변경, 패널 증축 후 미통지 시 보험금 삭감·계약 해지 사유가 됩니다.</li>
+              <li><strong>방화구획·소방설비:</strong> 수신반 고장·밸브 잠금 상태 방치 등 중과실이 확인되면 분쟁 위험이 급증합니다.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 공장·물류창고 화재 &amp; 기업휴지 리포트</span>
+        <span class="pnum">2 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 3: 4 ESSENTIAL SPECIAL ENDORSEMENTS ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 03 · 4 ESSENTIAL INDUSTRIAL ENDORSEMENTS</div>
+          <h1 class="page-title">공장·제조시설 필수 4대 특수 담보 도해</h1>
+          <p class="page-subtitle">기본 화재보험(화재·낙뢰·소방·피난)만으로는 막을 수 없는 공장 고유 사고 4종과 추가 체크 특약</p>
+        </div>
+        <div class="badge-pill">
+          <strong>보장 공백 ZERO</strong>
+          <span>4대 특수담보</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="hero-banner" style="padding: 8px 13px; background: var(--accent-2-soft); border-color: #fdba74;">
+          <div>
+            <div class="big" style="font-size:11.4pt; color:#9a3412;">불이 안 나면 화재보험은 나오지 않습니다 — 전기 소손·기계 파손·폭발이 핵심!</div>
+            <div class="sub" style="font-size:7.6pt;">제조공장은 <strong>보일러·가스 폭발, 변압기 자체 소손, 가동 중 기계 파손, 계절별 재고 급변</strong> 등 기본 약관이 보장하지 않는 위험이 더 빈번합니다.</div>
+          </div>
+          <span class="pill-tag orange" style="font-size:7.2pt; padding:3px 9px;">필수 특약 매트릭스</span>
+        </div>
+
+        <!-- Section 01: ★CORE SVG — 4 Special Endorsements Matrix -->
+        <div class="sec-title"><span class="sec-num">01</span>공장 사고 4종 × 필수 특수 담보 매트릭스 도해<span class="sec-right">기본 담보 외부 사각지대 봉쇄</span></div>
+        <div class="chart-box" style="padding: 7px 10px 5px;">
+          <svg viewBox="0 0 660 282" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="공장 제조시설 필수 4대 특수 담보 매트릭스 도해">
+            <!-- 1. FOUR QUADRANT CARDS (Drawn FIRST) -->
+            <!-- Card 1: Top-Left (구내폭발·파열) -->
+            <rect x="10" y="10" width="276" height="122" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+            <rect x="10" y="10" width="276" height="30" rx="10" fill="#ea580c"/>
+            <rect x="10" y="28" width="276" height="12" fill="#ea580c"/>
+            <text x="24" y="29" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#ffffff">① 구내폭발 · 파열위험 특약</text>
+            <text x="274" y="29" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#ffedd5">비화재 폭발 대응</text>
+            <!-- Icon badge inside Card 1 -->
+            <circle cx="40" cy="70" r="18" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+            <polygon points="40,56 44,65 53,65 46,71 49,80 40,75 31,80 34,71 27,65 36,65" fill="#ea580c"/>
+            <text x="68" y="64" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#0f172a">보일러 · 압력용기 · 가스 폭발</text>
+            <text x="68" y="79" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#334155">분진·집진기·배관의 갑작스러운</text>
+            <text x="68" y="92" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#334155">압력 파열 및 연쇄 손해 보장</text>
+            <rect x="22" y="103" width="252" height="20" rx="4" fill="#ffedd5"/>
+            <text x="148" y="116.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#9a3412">기본 화재보험: 보일러·압력용기 자체 파열 제외!</text>
+
+            <!-- Card 2: Top-Right (전기위험) -->
+            <rect x="374" y="10" width="276" height="122" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+            <rect x="374" y="10" width="276" height="30" rx="10" fill="#1e293b"/>
+            <rect x="374" y="28" width="276" height="12" fill="#1e293b"/>
+            <text x="388" y="29" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#ffffff">② 전기위험 특약</text>
+            <text x="638" y="29" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#cbd5e1">화재 없는 자체 소손</text>
+            <!-- Icon badge inside Card 2 -->
+            <circle cx="404" cy="70" r="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+            <polygon points="407,55 395,72 403,72 400,85 413,67 405,67" fill="#d97706"/>
+            <text x="432" y="64" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#0f172a">변압기 · 배전반 · 모터 소손</text>
+            <text x="432" y="79" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#334155">합선·과전류·절연열화로 불꽃 없이</text>
+            <text x="432" y="92" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#334155">내부 전기설비만 타버린 손해 보장</text>
+            <rect x="386" y="103" width="252" height="20" rx="4" fill="#e2e8f0"/>
+            <text x="512" y="116.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#1e293b">기본 화재보험: 불이 외부로 번지지 않으면 면책!</text>
+
+            <!-- Card 3: Bottom-Left (기계손해) -->
+            <rect x="10" y="150" width="276" height="122" rx="10" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.6"/>
+            <rect x="10" y="150" width="276" height="30" rx="10" fill="#0369a1"/>
+            <rect x="10" y="168" width="276" height="12" fill="#0369a1"/>
+            <text x="24" y="169" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#ffffff">③ 기계손해 (기계보험 · MB)</text>
+            <text x="274" y="169" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#bae6fd">가동 중 우연 파손</text>
+            <!-- Icon badge inside Card 3 -->
+            <circle cx="40" cy="210" r="18" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.4"/>
+            <circle cx="40" cy="210" r="10" fill="none" stroke="#0369a1" stroke-width="4" stroke-dasharray="5 3"/>
+            <circle cx="40" cy="210" r="4" fill="#0369a1"/>
+            <text x="68" y="204" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#0f172a">CNC · 프레스 · 냉동기 고장</text>
+            <text x="68" y="219" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#334155">작업 부주의·외부 이물 유입·전기 및</text>
+            <text x="68" y="232" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#334155">기계적 결함 등 돌발 파손 수리비</text>
+            <rect x="22" y="243" width="252" height="20" rx="4" fill="#e0f2fe"/>
+            <text x="148" y="256.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#0c4a6e">단, 자연마모·노후·단순 수명 만료는 보장 제외!</text>
+
+            <!-- Card 4: Bottom-Right (재고자산 변동가액) -->
+            <rect x="374" y="150" width="276" height="122" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+            <rect x="374" y="150" width="276" height="30" rx="10" fill="#15803d"/>
+            <rect x="374" y="168" width="276" height="12" fill="#15803d"/>
+            <text x="388" y="169" font-family="Pretendard, sans-serif" font-size="10.4" font-weight="900" fill="#ffffff">④ 재고자산 변동가액 (통지/평균)</text>
+            <text x="638" y="169" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#bbf7d0">계절·발주 급변 대응</text>
+            <!-- Icon badge inside Card 4 -->
+            <circle cx="404" cy="210" r="18" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+            <rect x="394" y="212" width="8" height="10" rx="1" fill="#15803d"/>
+            <rect x="404" y="205" width="8" height="17" rx="1" fill="#16a34a"/>
+            <rect x="394" y="199" width="8" height="10" rx="1" fill="#4ade80"/>
+            <text x="432" y="204" font-family="Pretendard, sans-serif" font-size="9.4" font-weight="800" fill="#0f172a">원재료 · 반제품 · 완제품</text>
+            <text x="432" y="219" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#334155">성수기 폭증·비수기 급감 시 고정</text>
+            <text x="432" y="232" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="500" fill="#334155">가입금액의 과소·과다 오류 방지</text>
+            <rect x="386" y="243" width="252" height="20" rx="4" fill="#dcfce7"/>
+            <text x="512" y="256.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="800" fill="#166534">정기 통지(월·분기) 후 평균가액 보험료 정산!</text>
+
+            <!-- 2. CONNECTORS (Drawn SECOND) -->
+            <line x1="286" y1="78" x2="330" y2="141" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="374" y1="78" x2="330" y2="141" stroke="#1e293b" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="286" y1="204" x2="330" y2="141" stroke="#0369a1" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="374" y1="204" x2="330" y2="141" stroke="#15803d" stroke-width="2" stroke-dasharray="4 3"/>
+
+            <!-- 3. CENTER HUB BADGE (Drawn LAST so zero clipping!) -->
+            <circle cx="330" cy="141" r="37" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+            <circle cx="330" cy="141" r="30.5" fill="#0f172a"/>
+            <text x="330" y="131.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.9" font-weight="700" fill="#fdba74">공장·제조</text>
+            <text x="330" y="144.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#ffffff">기본화재</text>
+            <text x="330" y="156.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="600" fill="#cbd5e1">공백 보완</text>
+          </svg>
+        </div>
+
+        <!-- Section 02: Compact Comparison Table -->
+        <div class="sec-title"><span class="sec-num">02</span>4대 특수 담보 실무 점검 요약표<span class="sec-right">설계 누락 빈출 항목</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:20%;">특수 담보명</th>
+              <th style="width:25%;">대표 사고 예시</th>
+              <th style="width:14%;">기본화재 보장</th>
+              <th class="col-hl" style="width:41%;">가입 · 보상 시 핵심 주의점</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">구내폭발·파열</td>
+              <td>보일러·압축기·가스탱크 폭발</td>
+              <td class="c"><span class="neg">× 제외</span></td>
+              <td>폭발 원인 자체 파열과 인접 설비 비산 손해 범위·면책조항(고압가스 법규 위반 등) 확인.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">전기위험</td>
+              <td>수배전반 합선·인버터/모터 소손</td>
+              <td class="c"><span class="neg">× 제외</span></td>
+              <td><strong>화재로 번지지 않은 자체 소손</strong> 대응. 통상 자기부담금 및 노후 절연열화 면책 확인.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">기계손해 (MB)</td>
+              <td>조작 실수 파손·금속 이물 혼입</td>
+              <td class="c"><span class="neg">× 제외</span></td>
+              <td>주요 핵심 생산설비 목록·제작연도·재조달가액 명시 필수. 마모·부식·소모품 제외.</td>
+            </tr>
+            <tr>
+              <td class="row-hd">재고 변동가액</td>
+              <td>명절/성수기 원부자재 대량 적치</td>
+              <td class="c"><span class="hl-gold">△ 고정한도</span></td>
+              <td><strong>통지조항(예: 월별·분기별)</strong> 미이행 시 마지막 통지액/가입액 기준 비례감액 위험.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Section 03: Additional 3 Checks -->
+        <div class="sec-title"><span class="sec-num">03</span>놓치기 쉬운 추가 체크 특약 3종<span class="sec-right">부대손해·2차 피해 대비</span></div>
+        <div class="grid-3">
+          <div class="extra-card is-slate">
+            <strong>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.2"><path d="M3 20h18M5 20l4-10 4 6 3-8 3 12"/></svg>
+              붕괴 · 침강 · 사태위험
+            </strong>
+            <p>폭설·지반침하·옹벽붕괴 등으로 공장 지붕이나 구조체가 무너지는 사고. 경량철골·대면적 샌드위치패널 창고는 필수 검토 대상입니다.</p>
+          </div>
+          <div class="extra-card">
+            <strong>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              급배수 · 스프링클러 누출
+            </strong>
+            <p>겨울철 배관 동파·노후 파열·스프링클러 헤드 오작동으로 쏟아진 물이 고가 원재료·완제품·전산장비를 침수시키는 수손 피해를 보상합니다.</p>
+          </div>
+          <div class="extra-card is-slate">
+            <strong>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+              잔존물 제거비용 확장
+            </strong>
+            <p>기본 담보 내 한도(약관상 <strong>통상 손해액의 10% 내</strong> 등)만으로는 샌드위치패널·화학·특수폐기물 철거·처리비가 크게 모자라므로 확장 특약을 확인하세요.</p>
+          </div>
+        </div>
+
+        <div class="planner-tip" style="padding: 7.5px 11px;">
+          <strong class="tip-hd">실무 Tip — 재고자산 ‘통지조항(Declaration Clause)’ 관리가 승패를 가릅니다</strong>
+          예상 최고 재고액(예: 15억 원)을 한도로 설정하고 매월·매분기 실제 재고 장부를 통지해 연말 평균가액으로 보험료를 정산하는 방식이 합리적입니다. 단, 담당자 퇴사 등으로 통지를 누락하면 사고 시 <strong>과소가입과 동일한 비례보상 불이익</strong>이 생길 수 있으니 마감일 알림 체계를 반드시 지정하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 공장·물류창고 화재 &amp; 기업휴지 리포트</span>
+        <span class="pnum">3 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 4: BUSINESS INTERRUPTION (BI) ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 04 · BUSINESS INTERRUPTION (BI)</div>
+          <h1 class="page-title">기업휴지보험(BI) — 가동 중단이 더 무섭다!</h1>
+          <p class="page-subtitle">건물·기계 복구비만으로는 회사를 지킬 수 없는 이유: 6~18개월 조업 중단의 고정비·상실 영업이익 방어</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2층 생존 방패</strong>
+          <span>PAR / MB / BI</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="hero-banner" style="padding: 8px 13px;">
+          <div>
+            <div class="big" style="font-size:11.4pt;">화재 복구는 최소 6~18개월 — ‘매출은 0원, 고정비는 매달 그대로’</div>
+            <div class="sub" style="font-size:7.65pt;">일반 화재보험은 물리적 복구비만 지급합니다. <strong>기업휴지보험(BI)</strong>은 복구 기간 동안 멈춘 공장의 <strong>고정비 + 상실 영업이익</strong>을 메워주는 연속성 보험입니다.</div>
+          </div>
+          <span class="pill-tag solid" style="font-size:7.2pt; padding:3px 9px;">보상기간 6·12·24개월</span>
+        </div>
+
+        <!-- Section 01: ★CORE TIMELINE SVG -->
+        <div class="sec-title"><span class="sec-num">01</span>★핵심 타임라인: 화재 발생 → 복구(6~18개월) → 정상 매출 회복<span class="sec-right">BI 발동 및 보상 구간</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <div class="chart-title">
+            <span>물적 복구(일반 화재보험) vs 조업 중단 손실(기업휴지 BI) 작동 시점 비교</span>
+            <span class="pill-tag orange">면책기간(예: 7~14일) 이후 개시</span>
+          </div>
+          <svg viewBox="0 0 660 238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="화재 발생 후 철거 설비 재발주 복구 6에서 18개월 및 기업휴지보험 보상 타임라인">
+            <!-- Phase Header Bands -->
+            <rect x="14" y="10" width="76" height="26" rx="5" fill="#dc2626"/>
+            <text x="52" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#ffffff">D-Day 사고</text>
+
+            <rect x="94" y="10" width="66" height="26" rx="5" fill="#f59e0b"/>
+            <text x="127" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="900" fill="#ffffff">면책 7~14일</text>
+
+            <rect x="164" y="10" width="154" height="26" rx="5" fill="#334155"/>
+            <text x="241" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#ffffff">철거 · 인허가 · 건물 재축</text>
+
+            <rect x="322" y="10" width="184" height="26" rx="5" fill="#1e293b"/>
+            <text x="414" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#ffffff">설비 재발주 · 설치 · 시운전</text>
+
+            <rect x="510" y="10" width="136" height="26" rx="5" fill="#15803d"/>
+            <text x="578" y="27" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="900" fill="#ffffff">정상 매출 회복</text>
+
+            <!-- Revenue Curve Area Background -->
+            <rect x="14" y="42" width="632" height="96" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+            <!-- Normal revenue dashed baseline -->
+            <line x1="20" y1="62" x2="640" y2="62" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <text x="24" y="57" font-family="Pretendard, sans-serif" font-size="7.7" font-weight="700" fill="#64748b">사고 전 정상 매출 수준 (100%)</text>
+
+            <!-- Shaded BI Coverage Loss Area (between baseline y=62 and actual curve after waiting period x=160 to x=512) -->
+            <polygon points="160,62 512,62 496,76 456,102 414,119 360,126 160,126" fill="#fed7aa" opacity="0.72"/>
+            <!-- Waiting period self-retention shade -->
+            <rect x="94" y="62" width="66" height="64" fill="#fef3c7" opacity="0.85"/>
+
+            <!-- Actual Revenue Curve (Drawn over shaded area) -->
+            <path d="M 20 62 L 82 62 L 92 126 L 350 126 C 414 126, 468 98, 512 62 L 640 62" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Drop dot -->
+            <circle cx="82" cy="62" r="4" fill="#dc2626"/>
+            <circle cx="512" cy="62" r="4" fill="#15803d"/>
+
+            <!-- Labels inside curve area -->
+            <text x="127" y="99" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#92400e">기업</text>
+            <text x="127" y="110" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#92400e">자부담</text>
+
+            <text x="292" y="83" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.2" font-weight="900" fill="#9a3412">BI 보상 대상 손실 구간 (매출 급락 갭)</text>
+            <text x="292" y="98" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#c2410c">① 고정비(인건비·임대·이자·세금) + ② 상실 영업이익</text>
+
+            <text x="580" y="99" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#166534">납품 · 거래처</text>
+            <text x="580" y="111" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.5" font-weight="800" fill="#166534">신뢰 회복</text>
+
+            <!-- Time Bracket -->
+            <line x1="94" y1="149" x2="510" y2="149" stroke="#475569" stroke-width="1.5"/>
+            <polygon points="98,145 92,149 98,153" fill="#475569"/>
+            <polygon points="506,145 512,149 506,153" fill="#475569"/>
+            <rect x="216" y="140" width="172" height="18" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+            <text x="302" y="152.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="800" fill="#0f172a">실제 복구 소요: 통상 6 ~ 18개월</text>
+
+            <!-- Dual Coverage Layer Bars -->
+            <!-- Bar 1: 일반 화재보험 -->
+            <rect x="14" y="168" width="136" height="26" rx="5" fill="#334155"/>
+            <text x="82" y="185" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#ffffff">일반 화재보험</text>
+            <rect x="156" y="168" width="356" height="26" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+            <text x="334" y="185" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.7" font-weight="800" fill="#1e293b">물리적 복구비만 지급 (건물 · 기계 · 재고 수리/재구입)</text>
+            <rect x="518" y="168" width="128" height="26" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="582" y="185" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#64748b">× 영업손실 미보상</text>
+
+            <!-- Bar 2: 기업휴지보험 (BI) -->
+            <rect x="14" y="200" width="136" height="26" rx="5" fill="#ea580c"/>
+            <text x="82" y="217" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.6" font-weight="800" fill="#ffffff">기업휴지보험 (BI)</text>
+            <rect x="156" y="200" width="490" height="26" rx="5" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4"/>
+            <text x="401" y="217" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.7" font-weight="900" fill="#9a3412">면책기간 이후 고정비 + 상실 영업이익 보상 (약정 보상기간: 6 · 12 · 24개월 한도 내)</text>
+          </svg>
+          <div class="chart-source">※ 그래프는 개념 설명용 도식이며, 실제 복구 기간·면책기간·보상기간은 설비 조달 리드타임과 증권 조건에 따라 다릅니다.</div>
+        </div>
+
+        <!-- Section 02: 3 Key BI Elements -->
+        <div class="sec-title"><span class="sec-num">02</span>BI 설계 핵심 요소 3가지<span class="sec-right">재무제표 기반 산정</span></div>
+        <div class="grid-3">
+          <div class="bi-card is-orange">
+            <span class="bi-kicker">COMPONENT 01</span>
+            <h4>① 고정비 (경상비용)</h4>
+            <ul>
+              <li><strong>직원 인건비</strong> (핵심 숙련공 이탈 방지)</li>
+              <li>공장·창고 <strong>임대료</strong> 및 기본 관리비</li>
+              <li>시설·운전자금 <strong>대출이자</strong></li>
+              <li>재산세·리스료 등 필수 고정 지출</li>
+            </ul>
+          </div>
+          <div class="bi-card is-orange">
+            <span class="bi-kicker">COMPONENT 02</span>
+            <h4>② 상실 영업이익</h4>
+            <ul>
+              <li>정상 가동 시 예상됐던 <strong>영업이익(총이익 기준 약관 산정)</strong></li>
+              <li>직전 회계연도 <strong>손익계산서</strong> 및 성장률 반영</li>
+              <li>휴업 중 피해 축소를 위한 <strong>임시공장·외주 대체비용</strong> 특약 검토</li>
+            </ul>
+          </div>
+          <div class="bi-card">
+            <span class="bi-kicker" style="color:var(--accent);">COMPONENT 03</span>
+            <h4>③ 면책기간 &amp; 납기 리스크</h4>
+            <ul>
+              <li><strong>면책기간(예: 초기 7~14일):</strong> 소규모 단기 정지 손실은 기업 자부담</li>
+              <li><strong>거래처 납기 지연:</strong> 대체 거래처 이탈·신용 훼손 위험은 <strong>해외설비 조달 기간</strong>을 반영해 12~24개월 설정</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Section 03: General Fire vs Package (PAR / MB / BI) -->
+        <div class="sec-title"><span class="sec-num">03</span>일반 화재보험 vs 재산종합보험 패키지 (PAR / MB / BI)<span class="sec-right">중대형 공장 비교</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:17%;">비교 항목</th>
+              <th style="width:36%;">일반 공장화재보험 (열거위험 방식)</th>
+              <th class="col-hl" style="width:47%;">재산종합보험 패키지 (PAR · MB · BI 통합)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">보장 방식</td>
+              <td>약관에 <strong>열거된 위험</strong>(화재·낙뢰 등)만 보장</td>
+              <td class="td-hl"><strong>전위험(All Risks)</strong> 방식 — 면책 외 우연·돌발 사고 포괄</td>
+            </tr>
+            <tr>
+              <td class="row-hd">기계 파손 (MB)</td>
+              <td>별도 가입 또는 보장 불가한 경우 다수</td>
+              <td class="td-hl">Section II(기계손해)로 <strong>핵심 설비 고장</strong> 통합 설계 가능</td>
+            </tr>
+            <tr>
+              <td class="row-hd">기업휴지 (BI)</td>
+              <td>대부분 미포함 (추가 특약 제한적)</td>
+              <td class="td-hl">Section III(BI)로 <strong>물적손해 연동 고정비·영업이익</strong> 동시 보장</td>
+            </tr>
+            <tr>
+              <td class="row-hd">자연재해·침수</td>
+              <td>풍수재 등 특약별 개별 추가 필요</td>
+              <td class="td-hl">태풍·홍수·지진(선택) 등 <strong>대형 재해 한도</strong> 유연 설계</td>
+            </tr>
+            <tr>
+              <td class="row-hd">적합 대상</td>
+              <td>소규모 임대공장 · 단순 창고 · 예산 최우선</td>
+              <td class="td-hl"><strong>중대형 제조공장 · 핵심 설비 의존 기업 · 물류센터</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card-warn" style="padding: 7.5px 10.5px;">
+          <div class="card-title" style="font-size:8.4pt; margin-bottom:2px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            기업휴지(BI) 가입 전 꼭 확인할 3가지 법적·약관 제한
+          </div>
+          <p style="font-size:7.35pt; line-height:1.38;">
+            <strong>① 선행 물적 손해 필수:</strong> 단순 경기침체·원자재 가격 상승·거래처 부도는 BI 대상이 아니며, 반드시 부보된 물적 손해가 원인이어야 합니다. &nbsp;|&nbsp;
+            <strong>② 계약상 위약금 주의:</strong> 납기 지연으로 발생하는 지체상금·위약금은 일반 BI에서 제외되는 경우가 많아 별도 확인이 필요합니다. &nbsp;|&nbsp;
+            <strong>③ 보험가입금액 과소 주의:</strong> 매출 성장 기업의 과거 재무제표 그대로 갱신하면 BI도 비례보상 감액 대상이 됩니다.
+          </p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 공장·물류창고 화재 &amp; 기업휴지 리포트</span>
+        <span class="pnum">4 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 5: WAREHOUSE, COLD STORAGE & LINKED CORPORATE COVERS ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 05 · WAREHOUSE &amp; CORPORATE LINKED COVER</div>
+          <h1 class="page-title">물류·냉동창고 &amp; 제조기업 필수 연계 담보</h1>
+          <p class="page-subtitle">의무 재난배상·냉동/냉장물 변질·수탁화물 특이사항과 법인 제조기업이 반드시 묶어야 할 3대 연계 담보</p>
+        </div>
+        <div class="badge-pill">
+          <strong>업종별 맞춤 설계</strong>
+          <span>창고 · 법인 연계</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Section 01: Warehouse / Cold Storage 3 Special Risks -->
+        <div class="sec-title"><span class="sec-num">01</span>일반·물류·냉동/냉장 창고 3대 특수 리스크<span class="sec-right">의무보험 · 보관화물 손해</span></div>
+        <div class="grid-3">
+          <div class="wh-card is-danger">
+            <div class="wh-top">
+              <div class="wh-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2 3 7v6c0 5 4 9 9 9s9-4 9-9V7l-9-5z"/><path d="M12 8v5M12 16h.01"/></svg>
+              </div>
+              <div class="wh-title-wrap">
+                <div class="wh-kicker">법정 의무보험</div>
+                <div class="wh-name">재난배상책임보험</div>
+              </div>
+            </div>
+            <p>「재난 및 안전관리 기본법 시행령」 별표 3에 따른 물류창고업 등록 대상(<strong>전체 바닥면적 합계 1,000㎡ 이상</strong> 보관시설)은 의무 가입해야 합니다.</p>
+            <div class="wh-foot">미가입 시 최고 300만 원 이하 과태료*</div>
+          </div>
+
+          <div class="wh-card is-orange">
+            <div class="wh-top">
+              <div class="wh-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07l14.14-14.14"/></svg>
+              </div>
+              <div class="wh-title-wrap">
+                <div class="wh-kicker">변질 · 폐기 손해</div>
+                <div class="wh-name">냉동·냉장물 손해 특약</div>
+              </div>
+            </div>
+            <p>화재·기계고장·정전 등으로 냉동·냉장 설비 온도가 상승해 보관 중인 <strong>식품·의약품·원재료가 변질·부패·폐기</strong>된 손해를 보상합니다.</p>
+            <div class="wh-foot">주의: 일반 가전수리비 특약과 전혀 다름!</div>
+          </div>
+
+          <div class="wh-card">
+            <div class="wh-top">
+              <div class="wh-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M3 12h18"/></svg>
+              </div>
+              <div class="wh-title-wrap">
+                <div class="wh-kicker">3PL · 임대창고</div>
+                <div class="wh-name">수탁화물 배상책임</div>
+              </div>
+            </div>
+            <p>화주로부터 위탁받아 보관 중인 <strong>타인 소유 화물</strong>의 화재·파손·도난 등 배상책임 대비. 본인 소유 재고만 부보하면 화주 구상권에 무방비입니다.</p>
+            <div class="wh-foot">계약상 보관 책임·한도·면책조항 확인</div>
+          </div>
+        </div>
+
+        <!-- Section 02: SVG Corporate Linked Coverage Map -->
+        <div class="sec-title"><span class="sec-num">02</span>법인 제조·물류기업 리스크 영역별 연계 담보 지도<span class="sec-right">자산 · 제품/환경 · 인력</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <svg viewBox="0 0 660 166" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="법인 제조 물류기업 자산 제품 환경 인력 연계 담보 지도">
+            <!-- Pillar 1 -->
+            <rect x="12" y="10" width="200" height="106" rx="9" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+            <rect x="12" y="10" width="200" height="28" rx="9" fill="#334155"/>
+            <rect x="12" y="26" width="200" height="12" fill="#334155"/>
+            <text x="112" y="28" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#ffffff">자산 · 조업 보호 축</text>
+            <text x="112" y="56" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" font-weight="800" fill="#0f172a">공장화재 · 재산종합(PAR)</text>
+            <text x="112" y="74" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" font-weight="800" fill="#ea580c">기업휴지(BI) · 기계손해(MB)</text>
+            <text x="112" y="92" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="600" fill="#475569">냉동·냉장물 · 수탁화물</text>
+            <text x="112" y="107" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="600" fill="#64748b">(물리적 복구 + 매출 연속성)</text>
+
+            <!-- Pillar 2 -->
+            <rect x="230" y="10" width="200" height="106" rx="9" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+            <rect x="230" y="10" width="200" height="28" rx="9" fill="#ea580c"/>
+            <rect x="230" y="26" width="200" height="12" fill="#ea580c"/>
+            <text x="330" y="28" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#ffffff">① 제품 · 환경 · 대외 배상</text>
+            <text x="330" y="56" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" font-weight="800" fill="#9a3412">생산물배상책임 (PL)</text>
+            <text x="330" y="74" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" font-weight="800" fill="#9a3412">영업배상책임 (CGL)</text>
+            <text x="330" y="92" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="600" fill="#475569">재난배상 · 환경책임(의무)</text>
+            <text x="330" y="107" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="600" fill="#64748b">(소비자 · 인근주민 · 환경오염)</text>
+
+            <!-- Pillar 3 -->
+            <rect x="448" y="10" width="200" height="106" rx="9" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.6"/>
+            <rect x="448" y="10" width="200" height="28" rx="9" fill="#0f172a"/>
+            <rect x="448" y="26" width="200" height="12" fill="#0f172a"/>
+            <text x="548" y="28" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.8" font-weight="900" fill="#ffffff">②·③ 임직원 · 노무 보호</text>
+            <text x="548" y="56" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" font-weight="800" fill="#0f172a">근재보험 (산재 초과배상)</text>
+            <text x="548" y="74" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.9" font-weight="800" fill="#0f172a">임원 · 직원 단체보험</text>
+            <text x="548" y="92" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="600" fill="#475569">법정 산재 + 민사 위자료 방어</text>
+            <text x="548" y="107" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.4" font-weight="600" fill="#64748b">(핵심 인재 복리 · 소송 리스크)</text>
+
+            <!-- Connector Arrows downward -->
+            <line x1="112" y1="116" x2="112" y2="132" stroke="#334155" stroke-width="2"/>
+            <line x1="330" y1="116" x2="330" y2="132" stroke="#ea580c" stroke-width="2"/>
+            <line x1="548" y1="116" x2="548" y2="132" stroke="#0f172a" stroke-width="2"/>
+
+            <!-- Bottom Unified Bar -->
+            <rect x="12" y="132" width="636" height="26" rx="6" fill="#0f172a"/>
+            <text x="330" y="149" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.6" font-weight="800" fill="#ffffff">
+              통합 효과:  <tspan fill="#fdba74">단일 사고 연쇄 파급(화재 → 조업중단 → 화주·주민·근로자 청구)</tspan>으로부터 법인 현금흐름 방어
+            </text>
+          </svg>
+        </div>
+
+        <!-- Section 03: Corporate 3 Linked Cover Table -->
+        <div class="sec-title"><span class="sec-num">03</span>법인 제조기업 필수 연계 3대 담보 상세 비교<span class="sec-right">B2B 납품·공공 입찰 필수 체크</span></div>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:20%;">연계 담보</th>
+              <th style="width:32%;">보장 핵심 범위</th>
+              <th style="width:22%;">의무 / 권장 구분</th>
+              <th class="col-hl" style="width:26%;">설계 시 핵심 체크</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">① 생산물배상책임<br>(PL / CGL)</td>
+              <td>제조·납품한 <strong>제품 결함</strong>으로 인한 소비자·거래처 신체·재산 손해(PL) 및 사업장 구내·시설 사고(CGL)</td>
+              <td class="c">수출·대기업 납품 시<br><strong>계약상 필수</strong> 요구 빈번</td>
+              <td>배상한도, 수출지역(북미 제외 여부), 리콜·회수비용 특약 별도 여부</td>
+            </tr>
+            <tr>
+              <td class="row-hd">② 근재보험<br>(근로자재해보장)</td>
+              <td>법정 산재보험 급여를 <strong>초과하는 사용자의 민사손해배상책임</strong>(위자료·일실수익 차액·소송비용 등)</td>
+              <td class="c"><strong>5인↑ 제조·건설</strong><br>실무 필수 방패</td>
+              <td>국내/해외·선원 구분, 도급/파견근로자 포함 여부, 1인당/사고당 한도</td>
+            </tr>
+            <tr>
+              <td class="row-hd">③ 단체보험 /<br>환경책임보험</td>
+              <td>임직원 상해·질병 복리후생 보장(단체보험) + 대기·수질·유해화학물질 배출시설 오염피해(환경책임)</td>
+              <td class="c">단체: 복지·세무<br><span class="hl-red">환경: 해당 시설 의무</span></td>
+              <td>환경오염피해배상책임법상 배출시설 해당 여부 사전 조회 필수</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Bottom 2-column practical tips -->
+        <div class="grid-2">
+          <div class="card-accent2" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.45pt; margin-bottom:2px; color:#9a3412;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:#ea580c;"><path d="M12 2v20M2 12h20"/></svg>
+              냉동 · 냉장창고 설계 체크포인트
+            </div>
+            <p style="font-size:7.35pt; line-height:1.38;">일반 가전수리비와 달리 <strong>보관 물품 자체의 부패·폐기</strong>를 다루므로 <strong>정전 발동 조건(예: 연속 일정 시간 이상 정전), 비상발전기 가동 여부, 자동 온도감시 로그 보관</strong>을 미리 갖춰야 사고 입증이 원활합니다.</p>
+          </div>
+          <div class="card-accent" style="padding: 8px 10.5px;">
+            <div class="card-title" style="font-size:8.45pt; margin-bottom:2px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+              산재보험 vs 근재보험 핵심 차이
+            </div>
+            <p style="font-size:7.35pt; line-height:1.38;"><strong>산재보험</strong>은 과실 여부와 무관한 법정 기초 보상(위자료 미지급). 사망·중상해 시 유가족의 민사소송 청구액 중 <strong>산재 초과분·위자료·변호사 비용</strong>은 <strong>근재보험</strong>이 방어합니다.</p>
+          </div>
+        </div>
+        <div style="font-size:6.85pt; color:var(--muted); text-align:right;">
+          ※ *재난배상책임보험 대상 여부(바닥면적·필지 연접 합산·등록 구분 등)와 환경책임보험 대상 여부는 관할 지자체·관계 법령 기준에 따라 개별 확인하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 공장·물류창고 화재 &amp; 기업휴지 리포트</span>
+        <span class="pnum">5 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 6: SERIOUS ACCIDENTS ACT BOUNDARY & CHECKLIST ==================== -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">PAGE 06 · SERIOUS ACCIDENTS ACT &amp; CHECKLIST</div>
+          <h1 class="page-title">중대재해처벌법과 보험의 경계 &amp; 체크리스트</h1>
+          <p class="page-subtitle">5인 이상 전면 적용 법령하에서 보험이 할 수 없는 것·할 수 있는 것, 법인 세무 처리 및 가입 전 8대 점검표</p>
+        </div>
+        <div class="badge-pill">
+          <strong>최종 실무 점검</strong>
+          <span>경계 · 세무 · 8항목</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="hero-banner" style="padding: 7.5px 13px; background: #fef2f2; border-color: #fecaca;">
+          <div>
+            <div class="big" style="font-size:11.1pt; color:#991b1b;">중대재해처벌법 (상시근로자 5인 이상 전면 적용) — 보험의 법적 경계를 직시하세요</div>
+            <div class="sub" style="font-size:7.5pt; color:#7f1d1d;">2024년 1월 27일부터 50인 미만 사업장에도 전면 적용 중입니다. <strong>‘형사처벌 회피’ 목적이 아니라 ‘민사배상·사전 예방’ 체계</strong>로 설계해야 합니다.</div>
+          </div>
+          <span class="pill-tag red" style="font-size:7.1pt; padding:3px 9px;">형사벌금 면책</span>
+        </div>
+
+        <!-- Section 01: ★CORE SVG — Legal Boundary Diagram -->
+        <div class="sec-title"><span class="sec-num">01</span>중대재해처벌법 리스크: 보험 보장 불가 vs 가능 경계 도해<span class="sec-right">소비자 오인 주의</span></div>
+        <div class="chart-box" style="padding: 8px 10px 6px;">
+          <svg viewBox="0 0 660 202" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="중대재해처벌법 보험 보장 불가와 보장 가능 법적 경계 도해">
+            <!-- Left Box: 보장 불가 (원칙 면책) -->
+            <rect x="8" y="8" width="298" height="156" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+            <rect x="8" y="8" width="298" height="32" rx="10" fill="#991b1b"/>
+            <rect x="8" y="28" width="298" height="12" fill="#991b1b"/>
+            <text x="157" y="28.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="900" fill="#ffffff">× 보장 불가 (원칙 면책 · 법적 제한)</text>
+
+            <rect x="22" y="49" width="270" height="30" rx="5" fill="#ffffff" stroke="#fecaca"/>
+            <text x="34" y="68" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#991b1b">경영책임자 형사벌금 · 징역(구속)</text>
+            <text x="282" y="68" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#dc2626">전가 불가</text>
+
+            <rect x="22" y="85" width="270" height="30" rx="5" fill="#ffffff" stroke="#fecaca"/>
+            <text x="34" y="104" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#991b1b">징벌적 손해배상 (최대 5배 이내)</text>
+            <text x="282" y="104" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#dc2626">국내 원칙 제외*</text>
+
+            <rect x="22" y="121" width="270" height="30" rx="5" fill="#ffffff" stroke="#fecaca"/>
+            <text x="34" y="140" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#991b1b">고의 · 법령 위반 과태료 / 영업정지</text>
+            <text x="282" y="140" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#dc2626">면책</text>
+
+            <!-- Right Box: 보장 가능 (민사·위험관리) -->
+            <rect x="354" y="8" width="298" height="156" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+            <rect x="354" y="8" width="298" height="32" rx="10" fill="#15803d"/>
+            <rect x="354" y="28" width="298" height="12" fill="#15803d"/>
+            <text x="503" y="28.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.8" font-weight="900" fill="#ffffff">○ 보장 가능 (민사 배상 · 위험관리)</text>
+
+            <rect x="368" y="49" width="270" height="30" rx="5" fill="#ffffff" stroke="#bbf7d0"/>
+            <text x="380" y="68" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#166534">민사상 손해배상금 (피해자·유가족)</text>
+            <text x="628" y="68" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#15803d">근재 · CGL</text>
+
+            <rect x="368" y="85" width="270" height="30" rx="5" fill="#ffffff" stroke="#bbf7d0"/>
+            <text x="380" y="104" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#166534">사전 Risk Engineering 현장실사</text>
+            <text x="628" y="104" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#15803d">위험예방</text>
+
+            <rect x="368" y="121" width="270" height="30" rx="5" fill="#ffffff" stroke="#bbf7d0"/>
+            <text x="380" y="140" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="800" fill="#166534">전기 열화상 점검 · 소방시설 개선</text>
+            <text x="628" y="140" text-anchor="end" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#15803d">체계 구축</text>
+
+            <!-- Center Boundary Line & Badge (Drawn LAST!) -->
+            <line x1="330" y1="12" x2="330" y2="160" stroke="#0f172a" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="330" cy="86" r="24" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
+            <text x="330" y="82.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#fdba74">법적</text>
+            <text x="330" y="95" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#ffffff">경계</text>
+
+            <!-- Bottom Compliance Notice Bar -->
+            <rect x="8" y="172" width="644" height="24" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="330" y="187.5" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.1" font-weight="700" fill="#334155">
+              ※ *일부 해외/특수약관 외 징벌적 배상은 국내 일반 원칙상 제한되며, 형사방어·변호사 비용 등 특수담보는 판매·약관 제한·금융당국 기준을 개별 확인해야 합니다.
+            </text>
+          </svg>
+        </div>
+
+        <!-- Section 02: Corporate Tax Treatment Summary -->
+        <div class="sec-title"><span class="sec-num">02</span>법인 계약 시 보험료 세무 처리 일반 원칙<span class="sec-right">세무사·회계사 확인 필수</span></div>
+        <div class="tax-grid">
+          <div class="tax-card">
+            <strong>순수보장형 (소멸성) 보험료</strong>
+            <p>계약자·피보험자·수익자가 법인이고 사업관련성 요건을 충족하는 경우, 소멸성 위험보험료는 원칙적으로 <strong>당기 비용(손금산입)</strong> 처리됩니다.</p>
+          </div>
+          <div class="tax-card is-orange">
+            <strong>만기 · 환급형 보험료</strong>
+            <p>적립보험료·만기환급금 상당액은 즉시 비용 처리하지 않고 <strong>자산계상(장기금융상품·선급비용 등)</strong>한 뒤 만기·해약 시 정산합니다.</p>
+          </div>
+          <div class="tax-card">
+            <strong>세무 유의 · 증빙 보관</strong>
+            <p>계약 구조(임원 개인 수익자 여부 등)·중도 해약·보험금 수령(익금산입·압축기장 검토)에 따라 과세가 달라지므로 <strong>담당 세무사 검토 필수</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Section 03: 8-Point Pre-Contract & Field Inspection Checklist -->
+        <div class="sec-title"><span class="sec-num">03</span>현장 실사 · 가입 전 8대 필수 체크리스트<span class="sec-right">계약·갱신 시 점검</span></div>
+        <div class="grid-2">
+          <div class="chk-panel">
+            <div class="chk-panel-hd">
+              <span>건물 · 가액 · 특수담보 (4항목)</span>
+              <span class="pill-tag slate">물적 · U/W</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>1. 급수·패널 성적서 확인:</strong> 기둥·외벽·지붕 구조와 <strong>샌드위치패널 심재(가연성/난연/불연)</strong> 시험 성적서 및 증축 부위 일치 여부 점검</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>2. 재조달가액 80~100% 산정:</strong> 장부가액이 아닌 현재 신축·재구입 비용으로 평가해 <strong>80% 비례보상 감액</strong> 리스크 사전 제거</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>3. 공장 4대 특약 포함 여부:</strong> <strong>구내폭발·전기위험(자체 소손)·기계손해(MB)·재고 변동가액</strong> 누락 및 통지조항 마감일 확인</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>4. 잔존물·누출·붕괴 확장:</strong> 폐기물 해체비 한도(기본 10% 내 등) 초과 대비 확장특약, 스프링클러 누출·지붕 붕괴 특약 점검</span>
+            </div>
+          </div>
+
+          <div class="chk-panel is-orange">
+            <div class="chk-panel-hd">
+              <span>BI · 창고 · 법적 책임 (4항목)</span>
+              <span class="pill-tag orange">연속성 · 배상</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>5. 기업휴지(BI) 기간·재무 검증:</strong> 설비 재발주 리드타임을 반영해 <strong>보상기간(6·12·24개월)</strong>과 면책기간(7~14일), 최신 손익계산서 확인</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>6. 물류·냉동 특이사항 반영:</strong> <strong>재난배상책임(1,000㎡↑ 등록창고)</strong> 의무 가입, 냉동·냉장물 변질 특약(정전·온도 로그), 수탁화물 여부 점검</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>7. 연계 3대 담보 점검:</strong> 납품처 요구 <strong>PL/CGL</strong>, 산재 초과 민사배상 <strong>근재보험</strong>, 임직원 단체·배출시설 <strong>환경책임보험</strong> 확인</span>
+            </div>
+            <div class="chk-item">
+              <span class="chk-box"></span>
+              <span><strong>8. 안전보건 실사·세무 구분:</strong> 전기 <strong>열화상 점검·소방시설 개선</strong> 기록 보관, 소멸성 vs 환급형 회계·세무 처리를 세무사와 사전 조율</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Strip -->
+        <div class="planner-tip" style="padding: 7px 11px;">
+          <strong class="tip-hd">가입 후 사후관리 3원칙 — “증권은 살아있는 문서입니다”</strong>
+          ① <strong>연 1회 자산·매출 재평가</strong>(설비 증설·건축비 상승·매출 성장 반영) &nbsp;|&nbsp;
+          ② <strong>위험 변경 즉시 통지</strong>(용도변경·패널 증축·위험물 적치·재고 급변) &nbsp;|&nbsp;
+          ③ <strong>예방 기록 보관</strong>(소방점검·열화상 촬영·냉동 온도로그·안전보건관리체계 이행 증빙)
+        </div>
+
+        <div class="disclaimer-bar">
+          본 자료는 공장·물류창고 및 법인 제조기업의 위험관리 이해를 돕기 위한 교육·안내 자료이며, 개별 보험계약의 보장 내용·인수 조건·요율·면책·감액 및 비례보상 적용 여부, 법령상 의무가입 대상 및 세무 처리 기준은 반드시 해당 상품제안서, 상품설명서, 약관, 관할 기관 및 담당 세무사·법률 전문가와 확인하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 · 공장·물류창고 화재 &amp; 기업휴지 리포트</span>
+        <span class="pnum">6 / 6 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

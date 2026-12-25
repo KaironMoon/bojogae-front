@@ -26,6 +26,7 @@ import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
+import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
@@ -118,6 +119,16 @@ const INSIGHT_FEATURES = [
     color: "#6B38FB",
     bg: "#F5F3FF",
     badge: { label: "BETA", color: "#5B21B6", bg: "#EDE9FE" },
+  },
+  {
+    key: "insurance_knowledge",
+    title: "보험 지식 · 상담자료",
+    desc: "A4 안내서 21종 · PDF 인쇄/공유",
+    to: "/boards/insurance-knowledge",
+    icon: MenuBookOutlinedIcon,
+    color: "#6B38FB",
+    bg: "#F5F3FF",
+    badge: { label: "21종", color: "#5B21B6", bg: "#EDE9FE" },
   },
   {
     key: "trends",
@@ -534,7 +545,7 @@ export default function MobileHomeLauncher({
       </Box>
 
       <Typography variant="subtitle2" sx={{ fontWeight: 850, color: "#0F172A", mb: 1.25 }}>
-        AI · 시장 분석 · 세무
+        AI · 상담자료 · 시장 분석 · 세무
       </Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1.25, mb: 2.5 }}>
         {INSIGHT_FEATURES.map((item) => {

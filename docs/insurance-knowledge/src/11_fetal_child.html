@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>태아·어린이보험 핵심 설계 가이드 (22주 골든타임·30세 vs 100세·5세대 실손) | BOJOGAE</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    .fetal-illu-wrap {
+      height: 218px;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      border: 1px solid var(--accent-border);
+    }
+    .fetal-illu-wrap img {
+      object-fit: contain;
+      max-height: 192px;
+      width: auto;
+      max-width: 100%;
+    }
+    .pill-mini {
+      display: inline-block;
+      font-size: 6.9pt;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .pill-sky { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .pill-pink { background: #fce7f3; color: #9d174d; border: 1px solid #fbcfe8; }
+    .pill-amber { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .pill-green { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .rider-card {
+      border-top: 3.5px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rider-card.is-pink { border-top-color: #db2777; }
+    .rider-card.is-teal { border-top-color: #0d9488; }
+    .rider-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 7.4pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .rider-card.is-pink .rider-num { background: #db2777; }
+    .rider-card.is-teal .rider-num { background: #0d9488; }
+    .rider-meta {
+      margin-top: auto;
+      padding-top: 5px;
+      border-top: 1px dashed var(--line-strong);
+      font-size: 7.4pt;
+      color: var(--muted);
+      line-height: 1.32;
+    }
+    .mini-note {
+      font-size: 7pt;
+      color: var(--muted);
+      line-height: 1.32;
+    }
+    .chk-grid li {
+      font-size: 8.05pt;
+      line-height: 1.36;
+    }
+    .flow-step.is-pink {
+      border-top-color: #db2777;
+    }
+    .flow-step.is-pink .step-num {
+      background: #db2777;
+    }
+    .check-sub {
+      display: block;
+      font-size: 7.25pt;
+      color: var(--muted);
+      margin-top: 1px;
+      font-weight: 500;
+    }
+    .check-head {
+      display: block;
+      color: var(--ink);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body data-theme="fetal">
+
+  <!-- 상단 인쇄 툴바 -->
+  <nav class="print-toolbar no-print" aria-label="문서 도구 모음">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">11. 태아·어린이보험 핵심 설계 가이드 (22주 골든타임·30세 vs 100세·5세대 실손)</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a class="tb-btn" href="../index.html">← 목록으로</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        A4 인쇄 / PDF 저장
+      </button>
+    </div>
+  </nav>
+
+  <main class="pages">
+
+    <!-- ================================================================
+         PAGE 1: COVER HERO & 태아·어린이보험 구조
+    ================================================================= -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE INSURANCE KNOWLEDGE · GUIDE 11</div>
+          <h1 class="page-title">태아·어린이보험 핵심 설계 가이드</h1>
+          <p class="page-subtitle">22주 골든타임 · 태아 3대 특약 · 2026 5세대 실손 연계 · 30세 vs 100세 만기 비교</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 최신판</strong>
+          <span>예비부모 필독 6P</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Cover Hero -->
+        <div class="cover-hero" style="background: linear-gradient(135deg, #075985 0%, #0284c7 68%, #db2777 145%);">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">FETAL &amp; CHILD INSURANCE PLAYBOOK</span>
+            <h2 class="cover-hero-title">아이의 평생 첫 방패,<br>태아·어린이보험 골든타임</h2>
+            <p class="cover-hero-desc">
+              태아보험은 별도의 상품이 아니라 <strong>‘어린이보험 + 태아특약’</strong>이 결합된 구조입니다.<br>
+              산전검사 결과 이전 가입 타이밍과 출생 직후 보장 설계가 아이의 첫 1년과 성인기 보장을 가릅니다.
+            </p>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">손해보험 가입 마감</div>
+            <div class="val">22주 6일</div>
+            <div class="sub">최적: 임신 12주 이전</div>
+          </div>
+        </div>
+
+        <!-- Illustration -->
+        <div class="illu-frame fetal-illu-wrap">
+          <img src="../shared/illustrations/illu_fetal_baby.jpg" alt="아기를 품에 안고 파란 우산을 쓴 엄마 일러스트">
+          <div class="illu-caption">엄마의 품 안에서 미리 준비하는 첫 번째 안전망 — 태아특약으로 출생 직후 리스크를 선제 대비합니다.</div>
+        </div>
+
+        <!-- KPI 4종 -->
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">최적 가입 시기</div>
+            <div class="kpi-val">12주 이전</div>
+            <div class="kpi-sub">1차 기형아 검사 전 청약</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">손보 가입 마감</div>
+            <div class="kpi-val">22주 6일</div>
+            <div class="kpi-sub">초과 시 태아특약 제한</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">5세대 실손 확대</div>
+            <div class="kpi-val" style="font-size:11.6pt; padding-top:2px;">임신·출산·발달</div>
+            <div class="kpi-sub">급여 신규 보장 편입(2026)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">만기 핵심 선택</div>
+            <div class="kpi-val">30세 vs 100세</div>
+            <div class="kpi-sub">초기 보험료 · 전환권 비교</div>
+          </div>
+        </div>
+
+        <!-- 태아보험 구조 SVG -->
+        <h3 class="sec-title"><span class="sec-num">01</span> 태아보험의 정확한 구조 <span class="sec-right">어린이보험 + 태아특약</span></h3>
+        <div class="chart-box" style="padding: 10px 12px 8px;">
+          <div class="chart-title">
+            <span>한눈에 이해하는 태아보험 결합 · 전환 구조</span>
+            <span class="mini-note">별도 상품이 아닌 ‘가입 시점’의 특약 결합</span>
+          </div>
+          <svg viewBox="0 0 700 138" width="100%" role="img" aria-label="어린이보험과 태아특약이 결합하여 태아보험이 되고 출생 후 등재를 거쳐 어린이보험으로 전환되는 구조도">
+            <defs>
+              <linearGradient id="gChild" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="100%" stop-color="#bae6fd"/>
+              </linearGradient>
+              <linearGradient id="gFetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fdf2f8"/>
+                <stop offset="100%" stop-color="#fbcfe8"/>
+              </linearGradient>
+              <linearGradient id="gResult" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#075985"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Box 1: 어린이보험 -->
+            <rect x="10" y="16" width="176" height="92" rx="10" fill="url(#gChild)" stroke="#0284c7" stroke-width="1.5"/>
+            <rect x="26" y="26" width="66" height="17" rx="8.5" fill="#0284c7"/>
+            <text x="59" y="38" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#ffffff">기본 계약</text>
+            <text x="98" y="64" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#075985">어린이보험</text>
+            <text x="98" y="82" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" fill="#0c4a6e">3대 진단비 · 수술 · 후유장해</text>
+            <text x="98" y="96" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" fill="#0c4a6e">출생 후 ~ 30세 / 100세</text>
+
+            <!-- Plus -->
+            <circle cx="204" cy="62" r="13" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="204" y="67" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="16" font-weight="900" fill="#0284c7">+</text>
+
+            <!-- Box 2: 태아특약 -->
+            <rect x="222" y="16" width="172" height="92" rx="10" fill="url(#gFetal)" stroke="#db2777" stroke-width="1.5"/>
+            <rect x="238" y="26" width="84" height="17" rx="8.5" fill="#db2777"/>
+            <text x="280" y="38" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#ffffff">임신 중 추가</text>
+            <text x="308" y="64" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14" font-weight="900" fill="#9d174d">태아특약 (+산모)</text>
+            <text x="308" y="82" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" fill="#831843">선천이상 · 저체중아 · 주산기</text>
+            <text x="308" y="96" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" fill="#831843">대부분 출생 후 1년 만기</text>
+
+            <!-- Equals Arrow -->
+            <path d="M402 62 L426 62" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="424,56 436,62 424,68" fill="#0284c7"/>
+
+            <!-- Box 3: 결합 & 전환 -->
+            <rect x="441" y="16" width="249" height="92" rx="10" fill="url(#gResult)"/>
+            <rect x="458" y="26" width="108" height="17" rx="8.5" fill="rgba(255,255,255,0.2)"/>
+            <text x="512" y="38" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#fde68a">흔히 부르는 이름</text>
+            <text x="565" y="63" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14.5" font-weight="900" fill="#ffffff">태아보험 가입 완료</text>
+            <text x="565" y="81" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" fill="#e0f2fe">출생 후 ‘태아 등재’ (주민등록번호 등록)</text>
+            <text x="565" y="96" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" fill="#fde68a" font-weight="700">→ 1년 뒤 태아특약 소멸, 어린이보험 유지</text>
+
+            <!-- Bottom Separate Strip: 실손의료비 -->
+            <rect x="10" y="114" width="680" height="20" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="350" y="128" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="700" fill="#334155">＋ 별도 단독 가입 필수: <tspan fill="#0284c7" font-weight="900">5세대 실손의료비</tspan> (태아실손 · 산모 본인 실손의 급여 신규 보장 연계 확인)</text>
+          </svg>
+        </div>
+
+        <!-- 2 Column Summary Cards -->
+        <div class="grid-2">
+          <div class="card-accent">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              왜 ‘출생 전’ 가입이 유리할까요?
+            </h4>
+            <ul>
+              <li><strong>건강 심사 최소화:</strong> 기형아 검사 이상 소견이나 신생아 치료 이력이 생기기 전에 가입해야 인수 거절·부담보 위험이 줄어듭니다.</li>
+              <li><strong>출생 직후 보장 공백 방지:</strong> 태어난 당일부터 발생하는 선천이상·황달·인큐베이터 입원을 즉시 방어할 수 있습니다.</li>
+              <li><strong>넓은 담보 선택권:</strong> 22주 6일 이전에는 손보사 태아특약과 실손을 폭넓게 조합할 수 있습니다.</li>
+            </ul>
+          </div>
+          <div class="card-accent2">
+            <h4 class="card-title" style="color:#9d174d;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              이 가이드의 핵심 목차
+            </h4>
+            <ul>
+              <li><strong>P2.</strong> 임신 주차별 가입 골든타임 &amp; 22주 이후 제한</li>
+              <li><strong>P3.</strong> 태아 3대 핵심 특약 + 산모 특약 &amp; 청구 팁</li>
+              <li><strong>P4.</strong> 2026 5세대 실손 급여 신규 보장 (임신·출산·발달)</li>
+              <li><strong>P5.</strong> 30세 vs 100세 만기 비교 차트 &amp; 선택 전략</li>
+              <li><strong>P6.</strong> 영유아·학령기 담보 체크리스트 &amp; 출생 등재 4단계</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout-box" style="padding: 6.5px 10px; font-size: 7.7pt;">
+          <strong>※ 안내:</strong> 가입 가능 주차, 특약 명칭, 보장 한도 및 면책·감액 규정은 생명·손해보험사 및 개별 상품 약관에 따라 상이합니다. 본 가이드는 설계 이해를 돕기 위한 교육 자료입니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 태아·어린이보험 가이드</span>
+        <span class="pnum">1 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 2: 임신 주차별 가입 골든타임 타임라인
+    ================================================================= -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 01 · GOLDEN TIMELINE</div>
+          <h1 class="page-title">임신 주차별 가입 골든타임</h1>
+          <p class="page-subtitle">1차 기형아 검사 전(12주 이전)이 최적 시기이며, 손보사 태아특약은 22주 6일이 최종 마지노선입니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 주차</strong>
+          <span>12주 최적 · 22주 마감</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <h3 class="sec-title"><span class="sec-num">01</span> 임신 확인부터 출생 등재까지 5단계 타임라인 <span class="sec-right">검사 결과 전 청약 원칙</span></h3>
+
+        <!-- Timeline SVG -->
+        <div class="chart-box" style="padding: 10px 10px 8px;">
+          <div class="chart-title">
+            <span>주차별 태아보험 가입 가능 구간 &amp; 마지노선</span>
+            <span class="mini-note">※ 손해보험사 일반 기준 (일부 회사·특약별 주차 상이)</span>
+          </div>
+          <svg viewBox="0 0 700 228" width="100%" role="img" aria-label="임신 4주부터 출생 후까지 5단계 태아보험 가입 골든타임 타임라인">
+            <!-- Zone backgrounds -->
+            <rect x="18" y="18" width="268" height="24" rx="6" fill="#dcfce7"/>
+            <text x="152" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#166534">★ 최적 골든타임 (검사 전 가장 유리)</text>
+
+            <rect x="292" y="18" width="194" height="24" rx="6" fill="#fef3c7"/>
+            <text x="389" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#92400e">주의 구간 (소견 시 심사 제한)</text>
+
+            <rect x="492" y="18" width="190" height="24" rx="6" fill="#fee2e2"/>
+            <text x="587" y="34" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#991b1b">손보 마감 · 전환 단계</text>
+
+            <!-- Track Line -->
+            <line x1="65" y1="90" x2="210" y2="90" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
+            <line x1="210" y1="90" x2="355" y2="90" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+            <line x1="355" y1="90" x2="495" y2="90" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+            <line x1="495" y1="90" x2="635" y2="90" stroke="#db2777" stroke-width="6" stroke-linecap="round" stroke-dasharray="9,6"/>
+
+            <!-- Cutoff vertical marker at 22주 6일 -->
+            <line x1="495" y1="48" x2="495" y2="214" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+
+            <!-- Step 1: 4~8주 -->
+            <circle cx="75" cy="90" r="17" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+            <text x="75" y="94" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#075985">1단계</text>
+            <rect x="16" y="118" width="118" height="86" rx="8" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.2"/>
+            <text x="75" y="136" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#075985">임신 4~8주</text>
+            <text x="75" y="152" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="700" fill="#0f172a">임신 확인 · 심박 확인</text>
+            <text x="75" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">산모초음파 확인 후</text>
+            <text x="75" y="180" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">보장 설계·비교 시작</text>
+            <text x="75" y="195" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#0284c7">예비상담 추천</text>
+
+            <!-- Step 2: ~12주 이전 (최적) -->
+            <rect x="166" y="51" width="90" height="17" rx="8.5" fill="#16a34a"/>
+            <text x="211" y="63" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#ffffff">★ 최적 골든타임</text>
+            <circle cx="211" cy="90" r="19" fill="#0284c7" stroke="#075985" stroke-width="3"/>
+            <text x="211" y="94" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#ffffff">2단계</text>
+            <rect x="148" y="118" width="126" height="86" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+            <text x="211" y="136" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#166534">12주 이전</text>
+            <text x="211" y="152" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#0f172a">1차 기형아 검사 전!</text>
+            <text x="211" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">NT초음파·피검사 전</text>
+            <text x="211" y="180" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">청약 및 1회 납입 완료</text>
+            <text x="211" y="195" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="800" fill="#16a34a">거절·부담보 최소</text>
+
+            <!-- Step 3: 16~20주 -->
+            <circle cx="354" cy="90" r="17" fill="#ffffff" stroke="#d97706" stroke-width="3"/>
+            <text x="354" y="94" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#92400e">3단계</text>
+            <rect x="288" y="118" width="132" height="86" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+            <text x="354" y="136" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#92400e">16~20주</text>
+            <text x="354" y="152" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="700" fill="#0f172a">2차 기형아·정밀초음파</text>
+            <text x="354" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">이상 소견·재검 시</text>
+            <text x="354" y="180" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">일부 담보 거절 가능</text>
+            <text x="354" y="195" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#b45309">빠른 심사 진행 필수</text>
+
+            <!-- Step 4: 22주 6일 마감 -->
+            <rect x="448" y="51" width="94" height="17" rx="8.5" fill="#dc2626"/>
+            <text x="495" y="63" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#ffffff">! 최종 마감선</text>
+            <circle cx="495" cy="90" r="19" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
+            <text x="495" y="94" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#ffffff">4단계</text>
+            <rect x="434" y="118" width="122" height="86" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+            <text x="495" y="136" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#991b1b">22주 6일</text>
+            <text x="495" y="152" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#0f172a">손보 태아특약 종료</text>
+            <text x="495" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">선천이상·저체중아 등</text>
+            <text x="495" y="180" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">가입 가능 마지막 날</text>
+            <text x="495" y="195" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="800" fill="#dc2626">이후 대다수 불가</text>
+
+            <!-- Step 5: 출생 후 -->
+            <circle cx="628" cy="90" r="17" fill="#db2777" stroke="#9d174d" stroke-width="3"/>
+            <text x="628" y="94" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="900" fill="#ffffff">5단계</text>
+            <rect x="570" y="118" width="116" height="86" rx="8" fill="#fdf2f8" stroke="#fbcfe8" stroke-width="1.4"/>
+            <text x="628" y="136" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11" font-weight="900" fill="#9d174d">출생 후</text>
+            <text x="628" y="152" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9" font-weight="700" fill="#0f172a">태아 등재 · 전환</text>
+            <text x="628" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">주민번호·기본증명서</text>
+            <text x="628" y="180" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" fill="#334155">제출 → 정식 증권 발급</text>
+            <text x="628" y="195" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="700" fill="#db2777">어린이보험 전환</text>
+
+            <!-- Bottom caption -->
+            <text x="350" y="220" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.3" font-weight="700" fill="#475569">💡 핵심: 1차 기형아 검사(통상 11~13주) <tspan fill="#0284c7" font-weight="900">예약일 1~2주 전</tspan>에 청약과 첫 보험료 납입을 끝내는 것이 가장 안전합니다.</text>
+          </svg>
+        </div>
+
+        <!-- 주차별 비교표 -->
+        <h3 class="sec-title"><span class="sec-num">02</span> 주차별 가입 가능 범위 및 실전 대응표</h3>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:17%;">임신 주차</th>
+              <th style="width:13%;">태아특약</th>
+              <th style="width:22%;">검사·심사 난이도</th>
+              <th style="width:17%;">실손의료비</th>
+              <th class="col-hl" style="width:31%;">실전 설계 팁</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">4 ~ 11주<br><span class="pill-mini pill-green">최적</span></td>
+              <td class="c pos">전체 가능</td>
+              <td class="c">기형아 검사 전으로<br>심사 부담 최소</td>
+              <td class="c pos">가입 유리</td>
+              <td class="td-hl">예정일 확인·서류 준비 후 <strong>1차 검사 전 청약 완료</strong></td>
+            </tr>
+            <tr>
+              <td class="row-hd">12 ~ 15주<br><span class="pill-mini pill-sky">양호</span></td>
+              <td class="c pos">전체 가능</td>
+              <td class="c">1차 정상 소견 시 원활<br>(재검 시 유보 가능)</td>
+              <td class="c pos">정상 시 가능</td>
+              <td>1차 검사 결과지 확인 필요; 이상 소견 없을 때 즉시 진행</td>
+            </tr>
+            <tr>
+              <td class="row-hd">16 ~ 22주 6일<br><span class="pill-mini pill-amber">마감임박</span></td>
+              <td class="c" style="color:#b45309; font-weight:700;">마감 전 가능</td>
+              <td class="c">2차·정밀초음파 소견<br>반영 (심사 강화)</td>
+              <td class="c">조건부 심사</td>
+              <td>서류 보완·심사 지연을 감안해 <strong>최소 1주 여유</strong> 확보</td>
+            </tr>
+            <tr>
+              <td class="row-hd">23주 이후<br><span class="pill-mini pill-red">제한</span></td>
+              <td class="c neg">손보 불가</td>
+              <td class="c">조산·산모 합병증 등<br>인수 제한 크게 증가</td>
+              <td class="c neg">제한/출생후</td>
+              <td>일부 생보사 제한적 상품 검토 또는 출생 직후 어린이보험 준비</td>
+            </tr>
+            <tr>
+              <td class="row-hd">출생 직후<br><span class="pill-mini pill-pink">전환</span></td>
+              <td class="c neg">가입 불가</td>
+              <td class="c">출생 후 병력·체중·황달<br>치료 이력 즉시 반영</td>
+              <td class="c">건강 시 가능</td>
+              <td>어린이보험으로 전환 가입; 신생아 입원 이력 시 일정 기간 유예 가능</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 제한 사항 + 고지의무 -->
+        <div class="grid-2">
+          <div class="card-danger">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              22주 6일 이후 발생하는 핵심 제한
+            </h4>
+            <ul>
+              <li><strong>태아 3대 특약 공백:</strong> 선천이상 수술·입원, 저체중아(인큐베이터), 주산기 질환 특약 가입이 대부분 중단됩니다.</li>
+              <li><strong>보험사 선택 폭 급감:</strong> 대다수 손해보험사 인수가 종료되어 생보사 일부 상품 또는 출생 후 가입으로 밀립니다.</li>
+              <li><strong>출생 초기 위험 노출:</strong> 신생아 황달·호흡곤란 등 출생 직후 질환이 발생하면 이후 어린이보험 가입도 심사 부담보·거절될 수 있습니다.</li>
+            </ul>
+          </div>
+          <div class="card-warn">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              청약 시 알릴 의무(고지의무) 주의
+            </h4>
+            <ul>
+              <li><strong>산전 이상 소견 고지 필수:</strong> 재검·추가 관찰 소견, 유산방지제 투여, 입덧 입원 등은 반드시 사실대로 알려야 합니다.</li>
+              <li><strong>누락 시 불이익:</strong> 고지의무를 위반하면 향후 보험금 부지급 또는 계약 해지 사유가 될 수 있습니다.</li>
+              <li><strong>다태아·난임 시술:</strong> 쌍둥이·시험관 시술 등은 보험사별 인수 기준과 가입 가능 주차가 일반 임신과 다를 수 있습니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 출생 직후 서류 Mini Flow -->
+        <div class="card-soft">
+          <h4 class="card-title" style="margin-bottom:5px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            가입 전·후 시기별 필수 준비 서류 요약
+          </h4>
+          <div class="grid-2" style="gap:10px;">
+            <div style="font-size:8pt; color:var(--body); line-height:1.42;">
+              <strong style="color:var(--accent-dark);">[임신 중 청약 시]</strong><br>
+              • 임신확인서 (분만예정일·임신주수 명시)<br>
+              • 산모 진료 기록·검사 결과지 (재검·약물 복용 이력 있을 시)
+            </div>
+            <div style="font-size:8pt; color:var(--body); line-height:1.42;">
+              <strong style="color:#9d174d;">[출생 후 태아 등재 시]</strong><br>
+              • 아이 <strong>주민등록번호</strong>가 기재된 <strong>기본증명서</strong> 또는 가족관계증명서<br>
+              • 성별 확정 후 보험료 차액 정산 확인 (남아·여아 요율 반영)
+            </div>
+          </div>
+        </div>
+
+        <div class="planner-tip">
+          <strong class="tip-hd">설계사의 실전 타이밍 공식</strong>
+          “검사 받고 결과 좋은 걸 확인한 뒤 가입해야지”라는 생각은 위험합니다. 통상 1차 기형아 검사에서 경미한 수치 이상이나 재검 권유만 나와도 심사가 지연되거나 특정 담보가 제한될 수 있습니다. <strong>임신 8~11주, 1차 검사 이전</strong>에 핵심 비교와 청약을 끝내는 것이 가장 합리적입니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 태아·어린이보험 가이드</span>
+        <span class="pnum">2 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 3: 태아 3대 핵심 특약 + 산모 특약 해설
+    ================================================================= -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 02 · CORE RIDERS</div>
+          <h1 class="page-title">태아 3대 핵심 특약 &amp; 산모 특약</h1>
+          <p class="page-subtitle">출생 직후 1년 내 집중되는 신생아 고위험 질환과 산모의 임신·출산 리스크를 입체적으로 방어합니다</p>
+        </div>
+        <div class="badge-pill">
+          <strong>집중 보장</strong>
+          <span>신생아 3대 + 산모</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <h3 class="sec-title"><span class="sec-num">01</span> 태아 3대 핵심 특약 <span class="sec-right">출생 전 가입 시에만 구성 가능</span></h3>
+
+        <!-- 3대 핵심 특약 카드 -->
+        <div class="grid-3">
+          <div class="card rider-card">
+            <div class="card-title"><span class="rider-num">1</span> 선천이상 수술·입원일당</div>
+            <p>태아 때부터 형성된 <strong>외형적·내적 선천기형</strong>(설소대 단축증, 심장판막·중격결손, 구순구개열, 다지증 등)의 수술·입원을 보장합니다.</p>
+            <ul>
+              <li>1차·2차 <strong>검사 결과 전 가입 필수</strong></li>
+              <li>약관상 선천성 기형 코드(Q코드) 기준</li>
+              <li>수술 1회당 지급 여부·중증도별 차등 확인</li>
+            </ul>
+            <div class="rider-meta">※ 미용 목적 시술·경미한 시술 등 약관상 보장 제외 항목 사전 확인</div>
+          </div>
+
+          <div class="card rider-card is-pink">
+            <div class="card-title"><span class="rider-num">2</span> 저체중아 입원일당 (NICU)</div>
+            <p>출생 체중 <strong>2.5kg 미만</strong>으로 태어나 인큐베이터 또는 신생아중환자실(NICU)에 입원 치료할 때 일당으로 보장합니다.</p>
+            <ul>
+              <li>2.0kg 미만 등 구간별 추가 보장 상품 존재</li>
+              <li>통상 <strong>입원 4일째부터</strong> 최대 60일 한도 등</li>
+              <li>출생 체중·재태기간 기준 약관 확인</li>
+            </ul>
+            <div class="rider-meta">※ 청구 시 출생증명서(체중 기재)·입퇴원확인서 필수 구비</div>
+          </div>
+
+          <div class="card rider-card is-teal">
+            <div class="card-title"><span class="rider-num">3</span> 주산기 질환 보장</div>
+            <p>출생 전후(통상 임신 28주~생후 7일) 발생하는 <strong>신생아 황달·호흡곤란·태변흡입·패혈증</strong> 등 빈번한 초기 질환을 보장합니다.</p>
+            <ul>
+              <li>신생아 광선치료(중증 황달) 청구 다수</li>
+              <li>호흡곤란증후군·저체온증 입원 대비</li>
+              <li>선천이상과 질병코드 구분 적용</li>
+            </ul>
+            <div class="rider-meta">※ 단순 생리적 황달·예방적 경과 관찰은 제외될 수 있음</div>
+          </div>
+        </div>
+
+        <!-- 시기별 위험·보장 집중도 SVG -->
+        <h3 class="sec-title"><span class="sec-num">02</span> 출생 전후 시기별 특약 보장 구간 개념도</h3>
+        <div class="chart-box" style="padding: 9px 12px 7px;">
+          <div class="chart-title">
+            <span>각 특약이 실제로 작동하는 핵심 시기 (간트 개념도)</span>
+            <span class="mini-note">※ 이해를 돕기 위한 일반적 예시 (상품별 보장 기간 상이)</span>
+          </div>
+          <svg viewBox="0 0 700 144" width="100%" role="img" aria-label="산모 특약, 저체중아, 주산기 질환, 선천이상, 어린이보험 기본담보의 시기별 보장 구간 개념도">
+            <!-- Header columns -->
+            <rect x="148" y="8" width="128" height="20" rx="4" fill="#f1f5f9"/>
+            <text x="212" y="21" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#334155">임신 중 (가입~분만)</text>
+            <rect x="280" y="8" width="128" height="20" rx="4" fill="#fdf2f8"/>
+            <text x="344" y="21" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#9d174d">출생 직후 ~ 1개월</text>
+            <rect x="412" y="8" width="128" height="20" rx="4" fill="#f0f9ff"/>
+            <text x="476" y="21" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#075985">생후 1 ~ 12개월</text>
+            <rect x="544" y="8" width="144" height="20" rx="4" fill="#e0f2fe"/>
+            <text x="616" y="21" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.8" font-weight="800" fill="#075985">만 1세 ~ 30/100세</text>
+
+            <!-- Grid lines -->
+            <line x1="278" y1="30" x2="278" y2="132" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="410" y1="30" x2="410" y2="132" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="542" y1="30" x2="542" y2="132" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+
+            <!-- Row 1: 산모 특약 -->
+            <text x="140" y="47" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e293b">산모(임산부) 특약</text>
+            <rect x="148" y="34" width="175" height="17" rx="8.5" fill="#9d174d"/>
+            <text x="235" y="46" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#ffffff">임신중독증 · 유산 · 산과 입원</text>
+
+            <!-- Row 2: 저체중아 NICU -->
+            <text x="140" y="70" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e293b">저체중아(NICU)</text>
+            <rect x="280" y="57" width="128" height="17" rx="8.5" fill="#db2777"/>
+            <text x="344" y="69" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#ffffff">2.5kg 미만 집중 보장</text>
+
+            <!-- Row 3: 주산기 질환 -->
+            <text x="140" y="93" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e293b">주산기 질환 특약</text>
+            <rect x="280" y="80" width="215" height="17" rx="8.5" fill="#0d9488"/>
+            <text x="387" y="92" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#ffffff">황달 · 호흡곤란 등 생후 1년 내</text>
+
+            <!-- Row 4: 선천이상 수술·입원 -->
+            <text x="140" y="116" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#1e293b">선천이상 수술·입원</text>
+            <rect x="280" y="103" width="262" height="17" rx="8.5" fill="#0284c7"/>
+            <text x="411" y="115" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#ffffff">출생~1년 집중 (일부 장기 담보 별도)</text>
+
+            <!-- Row 5: 어린이보험 기본담보 -->
+            <text x="140" y="136" text-anchor="end" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#075985">어린이보험 기본담보</text>
+            <rect x="280" y="124" width="408" height="16" rx="8" fill="#075985"/>
+            <text x="484" y="135" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8" font-weight="700" fill="#fde68a">출생 순간부터 30세 / 100세까지 지속 보장 (등재 필수)</text>
+          </svg>
+        </div>
+
+        <!-- 산모 특약 해설표 -->
+        <h3 class="sec-title"><span class="sec-num">03</span> 함께 챙겨야 할 산모(엄마) 전용 특약 4종</h3>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:24%;">산모 특약명</th>
+              <th style="width:32%;">주요 보장 상황</th>
+              <th style="width:15%;">보장 시점</th>
+              <th class="col-hl" style="width:29%;">설계 체크포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">임신중독증 진단비</td>
+              <td>임신성 고혈압·단백뇨 동반 자간전증·자간증 등 진단</td>
+              <td class="c">임신~분만 직후</td>
+              <td class="td-hl">중증/경증 범위 및 약관상 진단 기준 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd">임신·출산 질환 입원일당</td>
+              <td>임신 중 출혈, 조기진통, 심한 입덧, 제왕절개 합병증 등 입원</td>
+              <td class="c">임신~산욕기</td>
+              <td>일반 질병입원과 중복 여부·면책일수(1일/4일) 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd">유산·사산 위로금/수술</td>
+              <td>자연유산·계류유산·자궁외임신 등 의학적 진단 및 수술</td>
+              <td class="c">임신 중</td>
+              <td><strong>보험료 소액</strong>이나 정서·치료비 지원 효과 큼</td>
+            </tr>
+            <tr>
+              <td class="row-hd">산과 고위험 합병증</td>
+              <td>전치태반, 태반조기박리, 양수과소증 등 산모 수술·치료</td>
+              <td class="c">임신 중~분만</td>
+              <td>고령 산모(만 35세+)·다태아 시 우선 검토 권장</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 청구 유의사항 + 절감 팁 -->
+        <div class="grid-2">
+          <div class="card-accent">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              출생 후 실비·보장 청구 유의사항
+            </h4>
+            <ul>
+              <li><strong>등재 선행:</strong> 출생 신고 후 <strong>주민등록번호가 등록(태아 등재)</strong>되어야 보험금 지급과 실손 청구가 매끄럽습니다.</li>
+              <li><strong>서류 3종 세트:</strong> 진단서(질병코드 KCD 명시)·진료비 영수증·<strong>진료비 세부내역서</strong>(급여/비급여 구분) 필수!</li>
+              <li><strong>면책·지급 개시일 확인:</strong> 저체중아 입원일당은 통상 4일째부터 지급, 단순 황달·모유 수유 교육 등 비치료 목적 비용은 제외됩니다.</li>
+            </ul>
+          </div>
+          <div class="card-ok">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              출생 후 보험료는 자연스럽게 내려갑니다
+            </h4>
+            <ul>
+              <li><strong>소멸성 구조:</strong> 태아·산모 특약은 대부분 <strong>출생 후 1년 만기 소멸성</strong>이라 만료 시 월납 보험료가 자동 인하됩니다.</li>
+              <li><strong>중도 해지 주의:</strong> 1년이 지나기 전에 ‘비싸 보인다’며 전체 계약을 해지하면 영구히 선천이상 보장 재가입이 불가능합니다.</li>
+              <li><strong>실전 팁:</strong> 태아보험 청약 시 <strong>출생 전 보험료</strong>와 <strong>출생 후(특약 소멸 후) 보험료</strong>를 미리 나누어 비교하세요.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout-box" style="padding: 6.5px 10px; font-size: 7.7pt;">
+          <strong>※ 유의:</strong> 선천이상·저체중아·주산기 특약의 보장 질병코드(Q/P코드 등), 입원일수 지급 개시 기준, 산모 특약 중복 가입 제한은 보험사별 약관에 따라 상이합니다. 가입 전 상품설명서에서 보장 제외 항목을 반드시 확인하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 태아·어린이보험 가이드</span>
+        <span class="pnum">3 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 4: 5세대 실손 급여 신규 보장 연계 (2026 최신!)
+    ================================================================= -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 03 · 5TH GEN SILSON (2026)</div>
+          <h1 class="page-title">5세대 실손 급여 신규 보장 연계</h1>
+          <p class="page-subtitle">기존 4세대까지 면책이었던 임신·출산 및 소아 발달장애 급여 의료비가 신규 편입된 핵심 포인트</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 최신</strong>
+          <span>5세대 실손 핵심</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Hero Banner -->
+        <div class="hero-banner" style="background: linear-gradient(90deg, #f0f9ff 0%, #fdf2f8 100%); border-color: #bae6fd;">
+          <div>
+            <div class="big" style="font-size:13.3pt;">임신·출산 &amp; 소아 발달장애 <span style="color:#db2777;">급여 의료비</span> 신규 편입!</div>
+            <div class="sub">기존 4세대 실손까지 <strong>면책(보장 제외)</strong>이었던 항목이 5세대에서 <strong>자기부담률 20%</strong> 기준 급여 보장으로 확대됩니다.</div>
+            <div class="tag-row">
+              <span class="pill-tag solid">자연분만·제왕절개 급여</span>
+              <span class="pill-tag" style="background:#fce7f3; color:#9d174d; border-color:#fbcfe8;">소아 발달장애 급여 치료</span>
+              <span class="pill-tag green">급여 자기부담 20%</span>
+              <span class="pill-tag slate">비급여 특약 이원화</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4세대 vs 5세대 비교표 -->
+        <h3 class="sec-title"><span class="sec-num">01</span> 기존 4세대 vs 2026 5세대 실손 핵심 변화 비교</h3>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:23%;">비교 항목</th>
+              <th style="width:24%;">기존 4세대 실손</th>
+              <th class="col-hl" style="width:28%;">5세대 실손 (2026 최신)</th>
+              <th style="width:25%;">예비부모 체감 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">임신·출산 의료비<br><span class="mini-note">(자연분만·제왕절개 등)</span></td>
+              <td class="c neg">면책 (보장 제외)</td>
+              <td class="c td-hl pos">급여 신규 보장 편입<br><span class="mini-note">(자기부담률 20% 적용)</span></td>
+              <td>산모 본인 실손의 급여 본인부담 경감 기대</td>
+            </tr>
+            <tr>
+              <td class="row-hd">소아 발달장애<br><span class="mini-note">(급여 치료 항목)</span></td>
+              <td class="c neg">면책 (보장 제외)</td>
+              <td class="c td-hl pos">급여 신규 보장 편입<br><span class="mini-note">(자기부담률 20% 적용)</span></td>
+              <td>의학적 급여 치료 접근성 확대 (비급여는 별도 확인)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">비급여 특약 구조</td>
+              <td class="c">단일 비급여 특약<br>(중증·비중증 혼합)</td>
+              <td class="c td-hl"><strong>특약1(중증) · 특약2(비중증)</strong><br>이원화 분리 운영</td>
+              <td>고액 중증 위험 방어력 유지 · 과잉 비급여 관리</td>
+            </tr>
+            <tr>
+              <td class="row-hd">급여 기본 보장</td>
+              <td class="c">급여 본인부담 20%</td>
+              <td class="c td-hl">급여 본인부담 20% 중심<br><span class="mini-note">(외래 일부 건보 본인부담 연동)</span></td>
+              <td>건강보험 급여 영역 중심의 실질 안전망 유지</td>
+            </tr>
+            <tr>
+              <td class="row-hd">신생아 선천이상 급여</td>
+              <td class="c">일부 급여 보장<br>(약관별 제한 존재)</td>
+              <td class="c td-hl">급여 기준 연계 보장<br><span class="mini-note">(태아·출생 약관 확인 필수)</span></td>
+              <td>선천이상 수술·입원 특약과 상호 보완 설계</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 특약1 중증 vs 특약2 비중증 SVG -->
+        <h3 class="sec-title"><span class="sec-num">02</span> 5세대 태아실손 비급여 특약 구조 한눈에 보기 <span class="sec-right">특약1 vs 특약2</span></h3>
+        <div class="chart-box" style="padding: 10px 12px 8px;">
+          <div class="chart-title">
+            <span>중증·비중증 분리 설계 — 연간 보상 한도 및 핵심 역할</span>
+            <span class="mini-note">※ 세부 자기부담·통원 한도·시행 기준은 출시 약관 확인 필수</span>
+          </div>
+          <svg viewBox="0 0 700 184" width="100%" role="img" aria-label="5세대 실손 특약1 중증 연간 5천만원 상한 500만원과 특약2 비중증 연간 1천만원 비교 도표">
+            <!-- Left Card: 특약1 중증 -->
+            <rect x="10" y="10" width="326" height="142" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+            <rect x="10" y="10" width="326" height="32" rx="10" fill="#075985"/>
+            <rect x="10" y="28" width="326" height="14" fill="#075985"/>
+            <text x="173" y="31" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.3" font-weight="900" fill="#ffffff">특약1 · 중증 비급여 (고액 위험 방어)</text>
+
+            <!-- Limit bar visual -->
+            <rect x="26" y="54" width="294" height="22" rx="5" fill="#e0f2fe"/>
+            <rect x="26" y="54" width="294" height="22" rx="5" fill="#0284c7"/>
+            <text x="38" y="69" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">연간 한도</text>
+            <text x="308" y="69" text-anchor="end" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#fde68a">5,000만 원</text>
+
+            <!-- Out-of-pocket cap pill -->
+            <rect x="26" y="84" width="294" height="26" rx="6" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2"/>
+            <text x="173" y="101" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#075985">연간 본인부담 상한: <tspan fill="#dc2626" font-weight="900">500만 원</tspan> (상급/종합 입원 기준 등)</text>
+
+            <text x="26" y="126" font-family="Pretendard, sans-serif" font-size="8.5" fill="#334155">• 대상: 암 · 뇌혈관 · 심장질환 · 희귀난치성 · 중증 외상 등</text>
+            <text x="26" y="141" font-family="Pretendard, sans-serif" font-size="8.5" fill="#334155">• 목적: 가계를 위협하는 대형·고액 비급여 의료비 집중 보호</text>
+
+            <!-- Right Card: 특약2 비중증 -->
+            <rect x="364" y="10" width="326" height="142" rx="11" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+            <rect x="364" y="10" width="326" height="32" rx="10" fill="#9d174d"/>
+            <rect x="364" y="28" width="326" height="14" fill="#9d174d"/>
+            <text x="527" y="31" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.3" font-weight="900" fill="#ffffff">특약2 · 비중증 비급여 (일반 항목 관리)</text>
+
+            <!-- Limit bar visual (proportional 1/5 visually ~88px vs 294px, slightly widened for legibility) -->
+            <rect x="380" y="54" width="294" height="22" rx="5" fill="#fce7f3"/>
+            <rect x="380" y="54" width="88" height="22" rx="5" fill="#db2777"/>
+            <text x="390" y="69" font-family="Pretendard, sans-serif" font-size="9" font-weight="800" fill="#ffffff">1/5 규모</text>
+            <text x="662" y="69" text-anchor="end" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="900" fill="#9d174d">연 1,000만 원</text>
+
+            <!-- Out-of-pocket note pill -->
+            <rect x="380" y="84" width="294" height="26" rx="6" fill="#ffffff" stroke="#fbcfe8" stroke-width="1.2"/>
+            <text x="527" y="101" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.3" font-weight="800" fill="#9d174d">상대적으로 높은 자기부담 · 회당 한도 관리 강화</text>
+
+            <text x="380" y="126" font-family="Pretendard, sans-serif" font-size="8.5" fill="#334155">• 대상: 비중증 도수·주사·일반 비급여 검사 등 관리 항목</text>
+            <text x="380" y="141" font-family="Pretendard, sans-serif" font-size="8.5" fill="#334155">• 목적: 과잉 진료 억제 및 전체 실손 보험료 안정화</text>
+
+            <!-- Bottom Disclaimer inside SVG -->
+            <rect x="10" y="160" width="680" height="19" rx="5" fill="#f1f5f9"/>
+            <text x="350" y="173" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#475569">※ 위 한도·상한 구조는 2026년 5세대 실손 개편안 핵심 요약이며, 실제 가입 가능 시기·면책·세부 자기부담률은 확정 약관을 반드시 확인하세요.</text>
+
+            <!-- Center VS Badge (drawn LAST for top z-order) -->
+            <g>
+              <circle cx="350" cy="81" r="15" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+              <text x="350" y="84.8" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.2" font-weight="900" fill="#1e293b">VS</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 2 Column Practical Caveats -->
+        <div class="grid-2">
+          <div class="card-accent">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              임신·출산 급여 보장 체크 3가지
+            </h4>
+            <ul>
+              <li><strong>‘산모 본인’ 실손이 기준:</strong> 임신·출산 비용은 태아실손이 아닌 <strong>산모가 가입한 5세대 실손</strong> 여부와 연동됩니다.</li>
+              <li><strong>급여 항목 한정:</strong> 자연분만·제왕절개의 <strong>건강보험 급여</strong>가 핵심이며, 상급병실료 차액·비급여 영양제 등은 제외/제한될 수 있습니다.</li>
+              <li><strong>기존 1~4세대 보유 산모 주의:</strong> 구세대 실손은 전환 후 <strong>6개월 철회권(3개월 무조건·3~6개월 무청구 시, 차액 정산 필요) 경과 후 되돌릴 수 없으므로</strong>, 출산 보장 목적만으로 섣부르게 전환하지 말고 <strong>기존 비급여 조건과 비교</strong>하세요.</li>
+            </ul>
+          </div>
+          <div class="card-warn">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              소아 발달장애 치료 보장 유의사항
+            </h4>
+            <ul>
+              <li><strong>급여 의학적 치료 대상:</strong> 병원 의사의 진단에 따른 <strong>급여 치료</strong>가 대상이며, 사설 센터·민간 교육·바우처·비급여 치료는 제외되거나 제한될 수 있습니다.</li>
+              <li><strong>서류 증빙 필수:</strong> 진료비 세부내역서·진단서·의사 소견서 등 의학적 필요성 증빙을 미리 챙겨야 합니다.</li>
+              <li><strong>갱신·보험료 변동:</strong> 실손의료비는 <strong>전 연령 갱신형</strong> 상품으로, 향후 손해율·연령 증가에 따라 보험료가 변동될 수 있습니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="planner-tip">
+          <strong class="tip-hd">실전 연계 전략: 5세대 실손 + 어린이 종합보험 = 빈틈없는 쌍두마차</strong>
+          실손의료비는 <strong>실제 낸 병원비</strong>(급여 80% 등)를 채워 주지만, 육아 휴직·간병 공백·고액 비급여와 생계비는 보완하지 못합니다. 5세대 실손은 가볍게 기본 축으로 두고, <strong>선천이상·3대 진단비·간병인·일배책</strong>을 정액형 어린이보험으로 보강하는 조합이 정석입니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 태아·어린이보험 가이드</span>
+        <span class="pnum">4 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 5: 30세 만기 vs 100세 만기 완벽 비교 차트 & 표
+    ================================================================= -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 04 · MATURITY STRATEGY</div>
+          <h1 class="page-title">30세 만기 vs 100세 만기 완벽 비교</h1>
+          <p class="page-subtitle">초기 월납 부담, 화폐가치 하락, 신의료기술 대응력, 무심사 계약전환까지 균형 있게 비교하세요</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 선택</strong>
+          <span>30세 vs 100세</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <h3 class="sec-title"><span class="sec-num">01</span> 한눈에 비교하는 보험료 부담 &amp; 화폐가치 변화 (예시 개념도)</h3>
+
+        <div class="grid-2">
+          <!-- Chart A: 초기 월납 보험료 비교 -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>초기 월납 보험료 부담 비교 (예시)</span>
+              <span class="mini-note">20년납·동일 담보 가정</span>
+            </div>
+            <svg viewBox="0 0 340 176" width="100%" role="img" aria-label="30세 만기와 100세 만기의 초기 월납 보험료 개념 비교 막대 차트">
+              <!-- Grid lines -->
+              <line x1="48" y1="138" x2="320" y2="138" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="48" y1="106" x2="320" y2="106" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="48" y1="74" x2="320" y2="74" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="48" y1="42" x2="320" y2="42" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+              <!-- Y axis labels -->
+              <text x="42" y="141" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">0</text>
+              <text x="42" y="109" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">4만</text>
+              <text x="42" y="77" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">8만</text>
+              <text x="42" y="45" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">12만</text>
+
+              <!-- Bar 1: 30세 만기 (예시 4.2만원 -> height ~34px) -->
+              <rect x="86" y="104" width="66" height="34" rx="5" fill="#0284c7"/>
+              <text x="119" y="96" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="900" fill="#075985">약 3~5만 원</text>
+              <text x="119" y="153" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#0f172a">30세 만기</text>
+              <text x="119" y="165" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" fill="#0284c7" font-weight="700">가성비 · 여력 확보</text>
+
+              <!-- Bar 2: 100세 만기 (stacked: 기본 보장 + 장기 적립위험비용 = 예시 10.5만원 -> height ~84px) -->
+              <rect x="212" y="104" width="66" height="34" fill="#0284c7"/>
+              <rect x="212" y="54" width="66" height="50" rx="5" fill="#db2777"/>
+              <rect x="212" y="98" width="66" height="6" fill="#db2777"/>
+              <text x="245" y="77" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="800" fill="#ffffff">장기 위험분</text>
+              <text x="245" y="88" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.2" fill="#fce7f3">30~100세 구간</text>
+              <text x="245" y="45" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="900" fill="#9d174d">약 8~13만 원</text>
+              <text x="245" y="153" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="9.5" font-weight="800" fill="#0f172a">100세 만기</text>
+              <text x="245" y="165" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" fill="#9d174d" font-weight="700">평생 보장 · 초기 부담↑</text>
+
+              <!-- Bracket difference -->
+              <text x="181" y="21" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#0f172a">초기 월납 약 2~2.5배 차이 (예시)</text>
+            </svg>
+            <div class="chart-source">※ 실제 보험료는 성별·연령·담보 구성·회사별로 상이</div>
+          </div>
+
+          <!-- Chart B: 물가상승 화폐가치 하락 곡선 -->
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>진단비 3,000만 원의 실질 가치 변화</span>
+              <span class="mini-note">연 2.5% 물가상승 가정</span>
+            </div>
+            <svg viewBox="0 0 340 176" width="100%" role="img" aria-label="연 2.5퍼센트 물가상승 가정 시 진단비 3000만원의 출생부터 80세까지 실질 화폐가치 하락 곡선">
+              <defs>
+                <linearGradient id="gInflation" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0284c7" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <!-- Grid lines (max 3000 -> y=34, 0 -> y=138, range=104px) -->
+              <line x1="48" y1="138" x2="318" y2="138" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="48" y1="103" x2="318" y2="103" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="48" y1="69" x2="318" y2="69" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="48" y1="34" x2="318" y2="34" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+              <text x="42" y="141" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">0</text>
+              <text x="42" y="106" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">1,000</text>
+              <text x="42" y="72" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">2,000</text>
+              <text x="42" y="37" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8" fill="#64748b">3,000</text>
+
+              <!-- Points (exact proportional x-axis: x = 58 + age * 3.125) -->
+              <!-- 0세: (58,34) | 15세: (105,66) | 30세: (152,88) | 50세: (214,108) | 60세: (246,114) | 80세: (308,124) -->
+              <polygon points="58,34 105,66 152,88 214,108 246,114 308,124 308,138 58,138" fill="url(#gInflation)"/>
+              <polyline points="58,34 105,66 152,88 214,108 246,114 308,124" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-linejoin="round"/>
+
+              <!-- 30세 highlight vertical line -->
+              <line x1="152" y1="22" x2="152" y2="138" stroke="#db2777" stroke-width="1.3" stroke-dasharray="3,3"/>
+              <text x="152" y="18" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.6" font-weight="800" fill="#db2777">30세 재설계 시점</text>
+
+              <!-- Dots & Labels -->
+              <circle cx="58" cy="34" r="4" fill="#075985"/>
+              <text x="64" y="29" text-anchor="start" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="800" fill="#075985">3,000만</text>
+
+              <circle cx="105" cy="66" r="3.5" fill="#0284c7"/>
+              <text x="108" y="58" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#0c4a6e">2,071만</text>
+
+              <circle cx="152" cy="88" r="4.5" fill="#db2777" stroke="#fff" stroke-width="1.2"/>
+              <text x="159" y="83" text-anchor="start" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#9d174d">1,430만</text>
+
+              <circle cx="246" cy="114" r="3.5" fill="#0284c7"/>
+              <text x="246" y="106" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.8" font-weight="700" fill="#0c4a6e">682만</text>
+
+              <circle cx="308" cy="124" r="4" fill="#dc2626"/>
+              <text x="308" y="116" text-anchor="end" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="900" fill="#991b1b">416만</text>
+
+              <!-- X axis labels -->
+              <text x="58" y="153" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#334155">0세</text>
+              <text x="105" y="153" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#334155">15세</text>
+              <text x="152" y="153" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.4" font-weight="900" fill="#9d174d">30세</text>
+              <text x="246" y="153" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#334155">60세</text>
+              <text x="308" y="153" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="8.2" font-weight="700" fill="#334155">80세</text>
+              <text x="183" y="166" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="7.3" fill="#64748b">정액 진단비는 세월이 흐를수록 실질 구매력이 축소됩니다</text>
+            </svg>
+            <div class="chart-source">※ 산식: 3,000만 ÷ (1.025)^경과연수 (단순 예시)</div>
+          </div>
+        </div>
+
+        <!-- 6대 항목 비교표 -->
+        <h3 class="sec-title"><span class="sec-num">02</span> 30세 만기 vs 100세 만기 6대 핵심 항목 정밀 비교</h3>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:20%;">비교 항목</th>
+              <th class="col-hl" style="width:40%;">30세 만기 (가성비 · 유연성)</th>
+              <th style="width:40%;">100세 만기 (평생 · 안정성)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">초기 월납 보험료</td>
+              <td class="td-hl"><strong>상대적으로 낮음</strong> — 절약한 차액을 교육비·장기 저축 등 목적자금으로 활용 가능</td>
+              <td><strong>상대적으로 높음</strong> — 20년납 기준 장기간 고정비 부담 (중도 해지 압박 주의)</td>
+            </tr>
+            <tr>
+              <td class="row-hd">물가상승 · 화폐가치</td>
+              <td class="td-hl">30세 시점 물가와 소득 수준에 맞춰 최신 금액으로 재설계 유리</td>
+              <td>가입 당시 정액 진단비의 실질 가치가 60~80세에는 크게 하락할 우려</td>
+            </tr>
+            <tr>
+              <td class="row-hd">신의료기술 대응력</td>
+              <td class="td-hl">30년 후 최신 치료기법·신약·수술 담보를 신규 상품으로 반영 가능</td>
+              <td>과거 약관·구형 치료 기준에 묶일 수 있어 성인기 추가 보완 필요 가능</td>
+            </tr>
+            <tr>
+              <td class="row-hd">무심사 계약전환<br><span class="mini-note">(핵심 안전장치!)</span></td>
+              <td class="td-hl"><strong>특약 부가 시</strong> 30세 시점에 <strong>건강심사 없이</strong> 80~100세 연장 가능<br><span class="mini-note">※ 단, 전환 시점 보험료 재산정 및 일부 담보 제한 가능</span></td>
+              <td>별도 전환 절차 불필요 — 최초 가입 당시 조건과 보험료로 평생 유지</td>
+            </tr>
+            <tr>
+              <td class="row-hd">소아기 중대 병력<br>발생 리스크</td>
+              <td class="td-hl">병력 발생 시 타사 신규 가입 거절 가능 → <strong>계약전환 옵션 필수!</strong></td>
+              <td>성장 중 큰 병력이 생겨도 최초 계약 보장을 그대로 100세까지 유지</td>
+            </tr>
+            <tr>
+              <td class="row-hd">중도 해지 손실 위험</td>
+              <td class="td-hl">납입 총액이 적어 경제 사정 변동 시 유지 부담·손실 규모 상대적으로 작음</td>
+              <td>장기 납입 후 중도 해지 시 원금손실 규모가 크므로 유지 가능액 설계 필수</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 부모 성향별 선택 가이드 3종 -->
+        <h3 class="sec-title"><span class="sec-num">03</span> 우리 가정에 맞는 만기 선택 전략 3가지</h3>
+        <div class="grid-3">
+          <div class="card-accent">
+            <h4 class="card-title">① 30세 만기 + 전환권 추천</h4>
+            <ul>
+              <li>초기 고정비 부담을 낮추고 싶은 가정</li>
+              <li>차액을 교육·투자 자산으로 별도 운용</li>
+              <li>30세 이후 최신 의료환경에 맞게 재설계</li>
+            </ul>
+            <div style="margin-top:5px;"><span class="pill-mini pill-sky">필수 조건: 무심사 계약전환 특약 확인</span></div>
+          </div>
+          <div class="card-accent2">
+            <h4 class="card-title" style="color:#9d174d;">② 100세 만기 추천</h4>
+            <ul>
+              <li>암·뇌·심장 등 가족력이 신경 쓰이는 가정</li>
+              <li>성인기 재가입·전환 절차 신경 쓰기 싫은 부모</li>
+              <li>충분한 여력으로 해지 없이 완납 가능한 경우</li>
+            </ul>
+            <div style="margin-top:5px;"><span class="pill-mini pill-pink">주의: 무리한 보험료 설계 지양</span></div>
+          </div>
+          <div class="card-soft" style="border-left:3.5px solid #0d9488; background:#f0fdfa;">
+            <h4 class="card-title" style="color:#115e59;">③ 하이브리드 혼합 설계 ★인기</h4>
+            <ul>
+              <li><strong>핵심 진단비(암·뇌·심장):</strong> 80~100세 만기</li>
+              <li><strong>생활·변동 담보(입원·응급·전염병):</strong> 30세</li>
+              <li>평생 안전망 + 합리적 보험료 균형 달성</li>
+            </ul>
+            <div style="margin-top:5px;"><span class="pill-mini pill-green">실전 설계 비중 가장 높은 전략</span></div>
+          </div>
+        </div>
+
+        <div class="planner-tip">
+          <strong class="tip-hd">무심사 계약전환 옵션, 이 한 가지는 꼭 확인하세요!</strong>
+          30세 만기로 설계했다면 <strong>‘계약전환(만기연장) 특약’이 실제로 포함</strong>되어 있는지, 전환 가능 나이와 <strong>제외되는 담보</strong>(예: 간병인·일부 특약), 그리고 전환 시점에 <strong>연령·요율에 따라 보험료가 새로 산정</strong>된다는 점을 반드시 상품설명서에서 확인하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 태아·어린이보험 가이드</span>
+        <span class="pnum">5 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 6: 영유아·학령기 핵심 담보 체크리스트 & 출생 등재 4단계
+    ================================================================= -->
+    <section class="page">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 05 · CHECKLIST &amp; ACTION</div>
+          <h1 class="page-title">영유아·학령기 핵심 담보 체크리스트</h1>
+          <p class="page-subtitle">출생 이후 성장기에 꼭 필요한 평생 골격 담보·생활밀착 담보 점검과 출생 등재 4단계 실행 가이드</p>
+        </div>
+        <div class="badge-pill">
+          <strong>실전 점검</strong>
+          <span>최종 체크리스트</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <h3 class="sec-title"><span class="sec-num">01</span> 청약 전 반드시 체크할 핵심 담보 8종 <span class="sec-right">중복·과잉 없이 알차게</span></h3>
+
+        <div class="grid-2">
+          <!-- 필수 평생 골격 담보 -->
+          <div class="card-accent">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              평생 골격 담보 (필수 우선순위)
+            </h4>
+            <ul class="checklist checked chk-grid" style="gap:7px;">
+              <li>
+                <div>
+                  <span class="check-head">3대 진단비 (암 · 뇌혈관 · 허혈성심장)</span>
+                  <span class="check-sub">소아암·유사암 포함 여부 확인. 뇌졸중/급성심근경색이 아닌 <strong>뇌혈관·허혈성</strong> 넓은 범위 선택 필수</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <span class="check-head">어린이 간병인 사용일당</span>
+                  <span class="check-sub">맞벌이·둘째 육아 시 입원 간병 공백 완화. 체증형·갱신/비갱신 및 일당 지급 조건 비교</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <span class="check-head">질병·상해 후유장해 (3% 이상)</span>
+                  <span class="check-sub">경미한 장해부터 중증까지 보장되는 폭넓은 기준. 80% 이상 고도장해만 있으면 실효성 낮음</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <span class="check-head">질병·상해 수술비 (1~5종 / N대 수술)</span>
+                  <span class="check-sub">수족구·중이염 튜브·맹장염·골절 핀 삽입 등 반복 수술 대비 (매회 지급 조건 확인)</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 생활밀착·청구 빈도 TOP 담보 -->
+          <div class="card-accent2">
+            <h4 class="card-title" style="color:#9d174d;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              생활밀착 · 청구 빈도 TOP 담보
+            </h4>
+            <ul class="checklist chk-grid" style="gap:7px;">
+              <li>
+                <div>
+                  <span class="check-head">일상생활배상책임 (일배책)</span>
+                  <span class="check-sub">아이가 타인의 신체·재물에 손해를 입힌 경우 배상. 가족 보험 중복 가입 시 비례보상·자기부담금 확인</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <span class="check-head">화상 · 골절 진단비 및 수술비</span>
+                  <span class="check-sub">만 2~10세 활동량 급증 시기 대표 상해 담보. 치아 파절 제외 여부·심재성 화상 기준 확인</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <span class="check-head">응급실 내원진료비 (응급 / 비응급)</span>
+                  <span class="check-sub">야간 고열·낙상 응급실 방문 대비. 비응급 내원 한도 및 응급 기준(응급관리료 부과 여부) 점검</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <span class="check-head">독감 · 수족구 · 어린이 전염병 담보</span>
+                  <span class="check-sub">어린이집·유치원 단체생활 시기 실속형 특약. 보험료 대비 효율·갱신 여부·면책기간 확인</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 우선순위 요약표 -->
+        <h3 class="sec-title"><span class="sec-num">02</span> 담보별 권장 만기 &amp; 설계 체크 요약표</h3>
+        <table class="compare-table compact">
+          <thead>
+            <tr>
+              <th style="width:23%;">담보 구분</th>
+              <th style="width:16%;">권장 만기</th>
+              <th style="width:30%;">핵심 체크 포인트</th>
+              <th style="width:31%;">유의사항 · 중복 점검</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-hd">3대 진단비 (암·뇌·심장)</td>
+              <td class="c emp">80~100세 (또는 30세+전환)</td>
+              <td>유사암 비율, 뇌혈관·허혈성 넓은 범위 보장</td>
+              <td>감액기간·면책기간(어린이 특약 90일 면제 여부) 확인</td>
+            </tr>
+            <tr>
+              <td class="row-hd">간병인 사용일당</td>
+              <td class="c">30세 / 80세 선택</td>
+              <td>간병인 지원 vs 사용일당, 체증 조건 비교</td>
+              <td>갱신형은 장기 보험료 급등 가능성 고려</td>
+            </tr>
+            <tr>
+              <td class="row-hd">일상생활배상책임</td>
+              <td class="c">100세 / 30세</td>
+              <td>가족일배책 포함 시 세대원 전체 보장 범위</td>
+              <td>부모 보험에 이미 있다면 중복 필요성 점검</td>
+            </tr>
+            <tr>
+              <td class="row-hd">질병·상해 후유장해 3%</td>
+              <td class="c emp">80~100세</td>
+              <td>장해율 3~100% 지급, 치아·척추 등 포괄 범위</td>
+              <td>고도(80%+) 대비 보험료 효율 우수</td>
+            </tr>
+            <tr>
+              <td class="row-hd">화상·골절·응급·독감/수족구</td>
+              <td class="c">30세 (가성비)</td>
+              <td>실손과 별도로 정액 지급되는 생활밀착 담보</td>
+              <td>총 보험료 상승 원인 — 과도한 한도 자제</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 출생 등재 4단계 -->
+        <h3 class="sec-title"><span class="sec-num">03</span> 출생 직후 태아 등재 &amp; 계약 마무리 4단계</h3>
+        <div class="flow-row">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <strong>출생 신고 완료</strong>
+            <span>출생 후 관할 주민센터·온라인 신고로 아이 주민등록번호 발급</span>
+          </div>
+          <div class="flow-step is-pink">
+            <span class="step-num">2</span>
+            <strong>태아 등재 신청</strong>
+            <span>기본증명서(또는 가족관계증명서) 준비 → 보험사·설계사 접수</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <strong>증권 · 실손 확인</strong>
+            <span>증권에 아이 이름·주민번호 기재 확인 및 태아실손 개시 점검</span>
+          </div>
+          <div class="flow-step is-pink">
+            <span class="step-num">4</span>
+            <strong>1년 후 만기 점검</strong>
+            <span>출생 1년 뒤 태아특약 소멸·보험료 인하 확인 및 담보 균형 점검</span>
+          </div>
+        </div>
+
+        <!-- 마지막 핵심 조언 박스 -->
+        <div class="grid-2">
+          <div class="card-ok">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              가입 전 마지막 3초 점검
+            </h4>
+            <ul>
+              <li>1차 기형아 검사 <strong>이전</strong> 청약 일정을 잡았는가?</li>
+              <li><strong>5세대 실손</strong>은 산모 본인·태아 각각 따로 점검했는가?</li>
+              <li>30세 만기 시 <strong>무심사 계약전환 특약</strong>이 들어 있는가?</li>
+            </ul>
+          </div>
+          <div class="card-warn">
+            <h4 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              금융소비자 보호 유의사항
+            </h4>
+            <ul>
+              <li>월 납입 보험료는 가계에서 <strong>장기간 유지 가능한 수준</strong>으로 설계하세요.</li>
+              <li><strong>중도 해지 시 원금손실</strong>이 발생하거나 해지환급금이 없을 수 있습니다.</li>
+              <li>실질 계약자·피보험자·납부자 변경 시 증여·세무 영향을 확인하세요.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Mandatory Exact Disclaimer Bar -->
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 태아·어린이보험 가이드</span>
+        <span class="pnum">6 / 6 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

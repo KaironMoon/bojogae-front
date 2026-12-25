@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>상법 고지의무·간편심사 &amp; 보험금 청구·분쟁 예방 실무 가이드 | BOJOGAE</title>
+  <link rel="stylesheet" href="../shared/guide.css">
+  <style>
+    /* Page-specific micro refinements (theme & A4 grid stay in guide.css) */
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .toc-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6.5px 9px;
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+    }
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-size: 7.4pt;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .toc-item strong {
+      display: block;
+      font-size: 8pt;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .toc-item span {
+      display: block;
+      font-size: 6.9pt;
+      color: var(--muted);
+      line-height: 1.28;
+      margin-top: 1px;
+    }
+    .conseq-card {
+      border-radius: var(--radius);
+      padding: 9.5px 11px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      border-left: 4px solid var(--danger-accent);
+    }
+    .conseq-card.alt {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      border-left-color: var(--warn-accent);
+    }
+    .conseq-card .c-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9pt;
+      font-weight: 850;
+      color: var(--danger-ink);
+      margin-bottom: 3px;
+    }
+    .conseq-card.alt .c-head { color: var(--warn-ink); }
+    .conseq-card p {
+      font-size: 8pt;
+      line-height: 1.38;
+      color: var(--body);
+    }
+    .doc-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-top: 3.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 9px 10.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .doc-card.accent2 { border-top-color: var(--accent-2); }
+    .doc-card.slate { border-top-color: #475569; }
+    .doc-card.gold { border-top-color: #b45309; }
+    .doc-card-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--line-strong);
+    }
+    .doc-card-hd strong {
+      font-size: 9.2pt;
+      font-weight: 850;
+      color: var(--ink);
+    }
+    .doc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .doc-list li {
+      font-size: 8pt;
+      line-height: 1.36;
+      color: var(--body);
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      margin: 0;
+    }
+    .doc-list li::before {
+      content: "✓";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 7pt;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .doc-note {
+      margin-top: auto;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 4.5px 7px;
+      font-size: 7.25pt;
+      line-height: 1.32;
+      color: var(--muted);
+    }
+    .check-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+    }
+    .check-2col li {
+      font-size: 7.9pt;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body data-theme="legal">
+
+  <!-- Screen Preview Toolbar -->
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-left">
+      <span class="print-toolbar-brand">BOJOGAE</span>
+      <span class="print-toolbar-title">14. 상법 고지의무·간편심사 &amp; 보험금 청구·분쟁 예방 실무 가이드 (A4 · 6P)</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <a class="tb-btn" href="../index.html">← 전체 목차</a>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <main class="pages">
+
+    <!-- ================================================================
+         PAGE 1: COVER HERO + KPI + 2 CONSEQUENCES + TOC
+         ================================================================ -->
+    <section class="page" id="page-1">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">BOJOGAE GUIDE 14 · LEGAL &amp; CLAIMS PRACTICAL MANUAL</div>
+          <h1 class="page-title">상법 고지의무·간편심사 &amp; 보험금 청구·분쟁 예방 실무 가이드</h1>
+          <p class="page-subtitle">가입 시 계약 전 알릴의무부터 유병자 간편심사, 유형별 청구 서류, 독립손해사정사 선임권·분쟁조정까지</p>
+        </div>
+        <div class="badge-pill">
+          <strong>2026 실무 기준</strong>
+          <span>상법·표준약관 반영</span>
+        </div>
+      </header>
+
+      <div class="page-body" style="gap: 6px;">
+        <!-- Cover Hero -->
+        <div class="cover-hero" style="padding: 12px 16px;">
+          <div class="cover-hero-text">
+            <span class="cover-hero-kicker">보험 분쟁 예방의 출발점</span>
+            <div class="cover-hero-title">가입할 때의 정직한 고지가<br>청구할 때의 든든한 보험금이 됩니다</div>
+            <p class="cover-hero-desc">
+              보험금 부지급·계약 해지 분쟁의 상당수는 가입 당시 질문표의 오해나 구두 고지 누락에서 시작됩니다.
+              상법 제651조·제662조 핵심 기간과 실무 청구 기준을 정확히 알고 준비하세요.
+            </p>
+          </div>
+          <div class="cover-hero-stat">
+            <div class="lbl">상법 해지 제척기간</div>
+            <div class="val">3년 · 1개월</div>
+            <div class="sub">체결 3년 / 안 날부터 1개월</div>
+          </div>
+        </div>
+
+        <!-- Illustration + Two Consequences -->
+        <div class="grid-2-reverse" style="align-items: stretch;">
+          <div class="illu-frame contain" style="height: 230px; padding: 6px;">
+            <img src="../shared/illustrations/illu_claim_legal.jpg" style="height: 196px; flex-shrink: 0;" alt="고지의무 체크리스트, 정의의 저울, 보장 방패 일러스트">
+            <div class="illu-caption">정확한 고지와 증빙 준비가 보험 계약의 법적 안전망입니다</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; justify-content: space-between;">
+            <div class="sec-title" style="margin-top: 0;">고지의무 위반 시 발생할 수 있는 <span class="sec-num">2가지 결과</span></div>
+
+            <div class="conseq-card">
+              <div class="c-head">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                ① 계약 해지 (상법 제651조)
+              </div>
+              <p>
+                고의 또는 중대한 과실로 중요한 사항을 알리지 않거나 사실과 다르게 고지한 경우,
+                보험사는 위반 사실을 <strong>안 날로부터 1개월</strong>, <strong>계약 체결일로부터 3년 이내</strong>에 계약을 해지할 수 있습니다.
+                해지 시 이미 낸 보험료가 아닌 약관상 <strong>해지환급금</strong>만 지급되어 원금 손실이 발생할 수 있습니다.
+              </p>
+            </div>
+
+            <div class="conseq-card alt">
+              <div class="c-head">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                ② 인과관계 인정 시 보험금 부지급 (상법 제655조)
+              </div>
+              <p>
+                보험사고가 발생한 뒤에도 위반 사실과 사고 사이에 <strong>인과관계가 인정</strong>되면
+                해당 보험금은 지급되지 않습니다. (이미 지급된 보험금은 반환 청구 대상이 될 수 있음.)
+                반대로 인과관계가 없음을 입증하면 보험금 자체는 지급될 수 있습니다.
+              </p>
+            </div>
+
+            <div class="card-accent" style="padding: 8px 10.5px;">
+              <p style="font-size: 7.9pt; line-height: 1.38;">
+                <strong class="hl-accent">핵심 체크:</strong>
+                단순한 "알고 있었나 몰랐나"가 아니라 <strong>청약서 질문표에 서면(전자)으로 정확히 답했는지</strong>가 법적 판단 기준입니다.
+                애매한 진료 이력은 가입 전 <strong>심평원 '건강이음'</strong> 등으로 미리 확인하는 것이 가장 안전합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 4종 -->
+        <div class="sec-title">반드시 기억해야 할 <span class="sec-num">핵심 법정·약관 숫자 4종</span> <span class="sec-right">상법·표준약관 기준</span></div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-lbl">상법 해지 제척기간</div>
+            <div class="kpi-val">체결 3년</div>
+            <div class="kpi-sub">과거 5년 → 개정 후 3년<br>(상법 제651조)</div>
+          </div>
+          <div class="kpi-box is-danger">
+            <div class="kpi-lbl">위반 사실 인지 후 행사</div>
+            <div class="kpi-val">1개월 이내</div>
+            <div class="kpi-sub">보험사가 위반 사실을<br>안 날로부터 기산</div>
+          </div>
+          <div class="kpi-box is-gold">
+            <div class="kpi-lbl">약관상 무사고 해지 제한</div>
+            <div class="kpi-val">2년 경과</div>
+            <div class="kpi-sub">건강진단 계약은 1년<br>(인과관계 면책 별도 유의)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">보험금 청구권 소멸시효</div>
+            <div class="kpi-val">3년</div>
+            <div class="kpi-sub">사고·권리발생 시점 기산<br>(상법 제662조)</div>
+          </div>
+        </div>
+
+        <!-- Book Structure Summary Bar -->
+        <div class="sec-title">이 가이드에서 한눈에 확인하는 <span class="sec-num">6단계 구성</span></div>
+        <div class="toc-grid">
+          <div class="toc-item">
+            <span class="toc-num">P1</span>
+            <div><strong>핵심 원칙 &amp; 결과 요약</strong><span>위반 시 2가지 결과와 4대 법정 기간</span></div>
+          </div>
+          <div class="toc-item">
+            <span class="toc-num">P2</span>
+            <div><strong>표준체 계약 전 알릴의무</strong><span>3개월·1년·5년 질문표 &amp; 판례 경고</span></div>
+          </div>
+          <div class="toc-item">
+            <span class="toc-num">P3</span>
+            <div><strong>제척기간·소멸시효 타임라인</strong><span>3년·2년·1개월·소멸시효 3년 도식</span></div>
+          </div>
+          <div class="toc-item">
+            <span class="toc-num">P4</span>
+            <div><strong>유병자 간편심사 비교</strong><span>3.2.5 / 3.5.5 / 3.10.5 &amp; 건강이음</span></div>
+          </div>
+          <div class="toc-item">
+            <span class="toc-num">P5</span>
+            <div><strong>유형별 청구 서류 체크</strong><span>실손·진단·수술·후유장해 &amp; 실손24</span></div>
+          </div>
+          <div class="toc-item">
+            <span class="toc-num">P6</span>
+            <div><strong>권리 구제 &amp; 분쟁 대응 4단계</strong><span>지연이자·독립손해사정사 선임권</span></div>
+          </div>
+        </div>
+
+        <!-- Key Practical Overview Table -->
+        <div class="chart-box" style="padding: 8px 11px;">
+          <div class="chart-title">
+            <span>한눈에 보는 가입 → 유지 → 청구 단계별 핵심 체크포인트</span>
+            <span class="pill-tag slate">분쟁 예방 로드맵</span>
+          </div>
+          <table class="compare-table compact">
+            <thead>
+              <tr>
+                <th style="width: 17%;">단계</th>
+                <th style="width: 31%;">소비자가 자주 놓치는 실수</th>
+                <th style="width: 32%;">올바른 실무 대응</th>
+                <th style="width: 20%;">관련 제도·법규</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-hd">가입 (청약)</td>
+                <td>설계사에게 구두 설명 후 질문표 "아니오" 체크</td>
+                <td><strong>청약서 질문표 직접 기재</strong> &amp; 건강이음 진료기록 대조</td>
+                <td class="c">상법 제651조<br>대법원 판례</td>
+              </tr>
+              <tr>
+                <td class="row-hd">유지 (심사)</td>
+                <td>건강해졌는데 높은 유병자 보험료 계속 납부</td>
+                <td>무사고 기간 충족 시 <strong>건강할인·계약전환</strong> 재점검</td>
+                <td class="c">간편심사 전환제도<br>상품별 약관</td>
+              </tr>
+              <tr>
+                <td class="row-hd">청구 (접수)</td>
+                <td>영수증만 제출하거나 진단서 KCD코드 누락</td>
+                <td>유형별 필수 서류(세부내역서·조직검사지 등) 구비</td>
+                <td class="c">상법 제662조<br>실손24 전산청구</td>
+              </tr>
+              <tr>
+                <td class="row-hd">분쟁 (이의)</td>
+                <td>부지급·삭감 통보 시 근거 확인 없이 포기</td>
+                <td>서면 설명 요구 → <strong>독립손사 선임권·금감원 조정</strong> 활용</td>
+                <td class="c">보험업법·감독규정<br>금감원 1332</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box" style="margin-top: auto; padding: 7px 11px;">
+          <strong>소비자보호 안내:</strong> 본 자료의 기간·질문표 항목·간편심사 조건은 상법 및 금융당국 표준약관의 일반 기준을 정리한 것이며, 실제 심사 기준과 면책·감액·전환 요건은 <strong>보험사·상품·가입 시기별 약관</strong>에 따라 다를 수 있습니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 14 · 고지의무·간편심사 &amp; 청구·분쟁 예방</span>
+        <span class="pnum">1 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 2: 상법 제651조 계약 전 알릴의무 & 표준체 질문표 플로우
+         ================================================================ -->
+    <section class="page" id="page-2">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 01 · PRE-CONTRACT DISCLOSURE DUTY</div>
+          <h1 class="page-title">상법 제651조 계약 전 알릴의무 &amp; 표준체 질문표</h1>
+          <p class="page-subtitle">청약서 질문표의 기간별(3개월·1년·5년) 고지 기준과 설계사 구두 고지 주의 판례</p>
+        </div>
+        <div class="badge-pill">
+          <strong>상법 제651조</strong>
+          <span>서면 질문표 원칙</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="card-soft" style="padding: 8px 11px;">
+          <p style="font-size: 8.2pt; line-height: 1.4;">
+            <strong class="hl-accent">계약 전 알릴의무(고지의무)</strong>는 보험계약자·피보험자가 보험사에 계약 체결 여부를 판단할 수 있도록 중요한 사항(병력·직업 등)을 사실대로 알릴 법적 의무입니다.
+            실무에서는 <strong>보험사가 청약서에 서면(전자)으로 질문한 항목(질문표)</strong>에 사실대로 답하는 것이 핵심이며, 질문표에 기재된 사항은 법률상 <strong>중요한 사항</strong>으로 추정됩니다(상법 제651조의2).
+          </p>
+        </div>
+
+        <!-- Inline SVG: 표준체 질문표 3개월 / 1년 / 5년 시각 플로우 -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>표준체 청약서 '계약 전 알릴의무' 핵심 기간별 질문표 플로우</span>
+            <span class="pill-tag">청약일 기준 역산</span>
+          </div>
+          <svg viewBox="0 0 690 262" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <defs>
+              <marker id="arrowP2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+            </defs>
+            <!-- Top timeline track -->
+            <line x1="28" y1="28" x2="662" y2="28" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            <line x1="28" y1="28" x2="662" y2="28" stroke="#1d4ed8" stroke-width="3" stroke-dasharray="1 0" opacity="0.25"/>
+            <!-- Nodes on timeline -->
+            <circle cx="90" cy="28" r="8" fill="#1d4ed8"/>
+            <text x="90" y="15" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e3a8a">최근 3개월 이내</text>
+            <circle cx="255" cy="28" r="8" fill="#0f766e"/>
+            <text x="255" y="15" text-anchor="middle" font-size="9.5" font-weight="800" fill="#115e59">최근 1년 이내</text>
+            <circle cx="425" cy="28" r="8" fill="#334155"/>
+            <text x="425" y="15" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">최근 5년 이내 (치료·입원)</text>
+            <circle cx="598" cy="28" r="8" fill="#b45309"/>
+            <text x="598" y="15" text-anchor="middle" font-size="9.5" font-weight="800" fill="#78350f">최근 5년 이내 (중대질병)</text>
+
+            <!-- Connectors down -->
+            <line x1="90" y1="36" x2="90" y2="54" stroke="#1d4ed8" stroke-width="1.8"/>
+            <line x1="255" y1="36" x2="255" y2="54" stroke="#0f766e" stroke-width="1.8"/>
+            <line x1="425" y1="36" x2="425" y2="54" stroke="#334155" stroke-width="1.8"/>
+            <line x1="598" y1="36" x2="598" y2="54" stroke="#b45309" stroke-width="1.8"/>
+
+            <!-- Step Arrows between cards -->
+            <line x1="168" y1="138" x2="177" y2="138" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrowP2)"/>
+            <line x1="333" y1="138" x2="342" y2="138" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrowP2)"/>
+            <line x1="507" y1="138" x2="516" y2="138" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrowP2)"/>
+
+            <!-- Card 1: 3 months -->
+            <rect x="12" y="56" width="154" height="164" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+            <rect x="12" y="56" width="154" height="28" rx="9" fill="#1d4ed8"/>
+            <rect x="12" y="72" width="154" height="12" fill="#1d4ed8"/>
+            <text x="89" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">STEP 1 · 3개월 이내</text>
+            <text x="89" y="99" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1e3a8a">진찰·검사(건강검진 포함)</text>
+            <line x1="26" y1="106" x2="152" y2="106" stroke="#bfdbfe" stroke-width="1"/>
+            <text x="26" y="123" font-size="9" font-weight="700" fill="#1e293b">• 질병 확정진단</text>
+            <text x="26" y="140" font-size="9" font-weight="700" fill="#1e293b">• 질병 의심소견</text>
+            <text x="26" y="157" font-size="9" font-weight="700" fill="#1e293b">• 치료 / 입원 / 수술</text>
+            <text x="26" y="174" font-size="9" font-weight="700" fill="#1e293b">• 투약 (약 처방 포함)</text>
+            <rect x="22" y="186" width="134" height="24" rx="5" fill="#ffffff" stroke="#bfdbfe"/>
+            <text x="89" y="201" text-anchor="middle" font-size="7.6" font-weight="700" fill="#1d4ed8">※ 단순 감기약·검진소견 주의</text>
+
+            <!-- Card 2: 1 year -->
+            <rect x="179" y="56" width="152" height="164" rx="9" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+            <rect x="179" y="56" width="152" height="28" rx="9" fill="#0f766e"/>
+            <rect x="179" y="72" width="152" height="12" fill="#0f766e"/>
+            <text x="255" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">STEP 2 · 1년 이내</text>
+            <text x="255" y="99" text-anchor="middle" font-size="8.6" font-weight="700" fill="#115e59">진찰·검사를 통한 소견</text>
+            <line x1="193" y1="106" x2="317" y2="106" stroke="#99f6e4" stroke-width="1"/>
+            <text x="193" y="125" font-size="9" font-weight="700" fill="#1e293b">• 추가검사 (재검사)</text>
+            <text x="200" y="141" font-size="8.1" fill="#475569">받은 사실이 있는지 여부</text>
+            <text x="193" y="161" font-size="8.3" fill="#334155">· 조직검사·정밀초음파</text>
+            <text x="193" y="175" font-size="8.3" fill="#334155">· 혈액수치 재검사 권고</text>
+            <rect x="189" y="186" width="132" height="24" rx="5" fill="#ffffff" stroke="#99f6e4"/>
+            <text x="255" y="201" text-anchor="middle" font-size="7.6" font-weight="700" fill="#0f766e">※ 결과 '정상'도 재검사시 고지</text>
+
+            <!-- Card 3: 5 years (hospitalization/surgery) -->
+            <rect x="344" y="56" width="161" height="164" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="344" y="56" width="161" height="28" rx="9" fill="#334155"/>
+            <rect x="344" y="72" width="161" height="12" fill="#334155"/>
+            <text x="424" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">STEP 3 · 5년 이내 (치료)</text>
+            <text x="424" y="99" text-anchor="middle" font-size="8.6" font-weight="700" fill="#0f172a">동일 질병·상해 기준</text>
+            <line x1="358" y1="106" x2="491" y2="106" stroke="#cbd5e1" stroke-width="1"/>
+            <text x="358" y="123" font-size="9" font-weight="700" fill="#1e293b">• 입원 (1일 이상)</text>
+            <text x="358" y="140" font-size="9" font-weight="700" fill="#1e293b">• 수술 (제왕절개 포함)</text>
+            <text x="358" y="157" font-size="9" font-weight="700" fill="#1e293b">• 계속 7일 이상 치료</text>
+            <text x="358" y="174" font-size="9" font-weight="700" fill="#1e293b">• 계속 30일 이상 투약</text>
+            <rect x="354" y="186" width="141" height="24" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="424" y="201" text-anchor="middle" font-size="7.6" font-weight="700" fill="#334155">※ '처방일수' 기준 30일 산정</text>
+
+            <!-- Card 4: 5 years (major diseases) -->
+            <rect x="518" y="56" width="160" height="164" rx="9" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+            <rect x="518" y="56" width="160" height="28" rx="9" fill="#b45309"/>
+            <rect x="518" y="72" width="160" height="12" fill="#b45309"/>
+            <text x="598" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">STEP 4 · 5년 이내 (중대)</text>
+            <text x="598" y="99" text-anchor="middle" font-size="8.6" font-weight="700" fill="#78350f">10대(또는 11대) 중대 질병</text>
+            <line x1="532" y1="106" x2="664" y2="106" stroke="#fde68a" stroke-width="1"/>
+            <text x="530" y="122" font-size="8.2" font-weight="700" fill="#1e293b">· 암 · 백혈병 · 간경화증</text>
+            <text x="530" y="138" font-size="8.2" font-weight="700" fill="#1e293b">· 고혈압 · 당뇨병</text>
+            <text x="530" y="154" font-size="8.2" font-weight="700" fill="#1e293b">· 협심증 · 심근경색</text>
+            <text x="530" y="170" font-size="8.2" font-weight="700" fill="#1e293b">· 심장판막증 · 뇌졸중증</text>
+            <rect x="528" y="186" width="140" height="24" rx="5" fill="#ffffff" stroke="#fde68a"/>
+            <text x="598" y="201" text-anchor="middle" font-size="7.5" font-weight="700" fill="#92400e">※ 에이즈·항문질환 등 약관 확인</text>
+
+            <!-- Bottom summary bar -->
+            <rect x="12" y="229" width="666" height="26" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="345" y="245.5" text-anchor="middle" font-size="8.3" font-weight="700" fill="#1e293b">
+              추가 고지 사항: 현재 직업·직무 · 운전 여부(영업/자가용·이륜차) · 위험 취미(등반·스쿠버 등) · 타사 보험 가입 내역 (상품별 상이)
+            </text>
+          </svg>
+          <div class="chart-source">※ 표준약관상 '계약 전 알릴의무 사항' 대표 기준 요약. 정확한 문구·대상 질환(10대/11대 등)은 가입 상품 청약서를 반드시 확인하세요.</div>
+        </div>
+
+        <!-- BIG WARNING BOX: 설계사 구두 고지 -->
+        <div class="card-danger" style="padding: 11px 13px; border-left-width: 5px;">
+          <div class="card-title" style="font-size: 9.9pt; margin-bottom: 5px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            "설계사에게 말로만 했어요!" — 법적으로 고지가 인정되지 않습니다
+          </div>
+          <div class="grid-2" style="gap: 10px;">
+            <div>
+              <p style="font-size: 8.2pt; line-height: 1.42; color: #7f1d1d;">
+                대법원 판례상 <strong>보험설계사는 원칙적으로 '고지수령권'이 없습니다.</strong>
+                따라서 설계사에게 "예전에 용종을 뗐다", "혈압약을 먹는다"고 구두로 말했더라도
+                <strong>청약서 질문표에 기재되지 않았다면 고지의무 위반</strong>으로 판단됩니다.
+              </p>
+            </div>
+            <div style="background: rgba(255,255,255,0.75); border: 1px solid #fecaca; border-radius: 7px; padding: 6.5px 9px;">
+              <p style="font-size: 7.9pt; line-height: 1.38; color: #1e293b;">
+                <strong>반드시 지킬 3원칙</strong><br>
+                ① 청약서 질문표는 <strong>계약자 본인이 직접</strong> 읽고 체크<br>
+                ② 설계사가 "괜찮으니 빼자"고 권해도 <strong>사실대로 기재</strong><br>
+                ③ 가입 직후 <strong>청약서 부본</strong>을 받아 체크 내용 재확인
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 판단 팁 Table + 사례 -->
+        <div class="sec-title">헷갈리는 상황별 <span class="sec-num">고지 판단 실무 가이드</span> <span class="sec-right">민원 다발 사례</span></div>
+        <div class="chart-box" style="padding: 7px 10px;">
+          <table class="compare-table compact">
+            <thead>
+              <tr>
+                <th style="width: 24%;">자주 묻는 진료 상황</th>
+                <th style="width: 14%;">고지 여부</th>
+                <th style="width: 38%;">판단 근거 및 실무 포인트</th>
+                <th style="width: 24%;">누락 시 주요 분쟁</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-hd">건강검진 이상소견<br>(유소견·추가검사)</td>
+                <td class="c"><span class="neg">고지 대상</span></td>
+                <td>3개월 내 <strong>질병 의심소견</strong> 또는 1년 내 <strong>추가검사(재검사)</strong> 해당. 결과지 상 "추적관찰·정밀검사 요망" 문구 주의</td>
+                <td>갑상선·유방·위·대장 질환 진단비 부지급 분쟁</td>
+              </tr>
+              <tr>
+                <td class="row-hd">단순 감기·비염 등<br>3개월 내 처방약</td>
+                <td class="c"><span class="neg">고지 대상</span></td>
+                <td>단순 경증이라도 <strong>3개월 이내 의사 진료·투약</strong>은 표준체 질문표 해당. 단, 보험료 할증 없이 그대로 인수되는 사례 많음</td>
+                <td>고지 누락 자체로 타 사고 심사 시 해지 리스크</td>
+              </tr>
+              <tr>
+                <td class="row-hd">약국 일반의약품<br>(의사 처방 없음)</td>
+                <td class="c"><span class="pos">비대상(원칙)</span></td>
+                <td>의사의 진찰·검사를 통하지 않은 단순 약국 구입(타이레놀 등)은 통상 질문표상 '투약'에 미해당</td>
+                <td>병원 처방전 발급 여부와 구분 확인 필요</td>
+              </tr>
+              <tr>
+                <td class="row-hd">치과·한의원·도수치료</td>
+                <td class="c"><span class="emp">기간별 해당</span></td>
+                <td>3개월 내 치료·투약, 5년 내 <strong>동일 사유 계속 7일+ 치료</strong> 시 해당(단순 스케일링·미용 목적 등 예외 확인)</td>
+                <td>실손·치아·근골격계 청구 시 해지·부지급 다툼</td>
+              </tr>
+              <tr>
+                <td class="row-hd">대장용종 제거<br>(건강검진 중 절제)</td>
+                <td class="c"><span class="neg">고지 대상</span></td>
+                <td>검진 중 용종을 절제한 행위는 <strong>'수술'</strong>로 간주되는 경우가 많아 5년 이내 수술 이력에 반드시 기재</td>
+                <td>대장암·용종 관련 담보 부지급·계약 해지</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2" style="gap: 8px; margin-top: auto;">
+          <div class="card-accent2" style="padding: 8px 10px;">
+            <div class="card-title" style="font-size: 8.6pt;">"계속 7일 이상 치료 / 30일 이상 투약" 계산법</div>
+            <p style="font-size: 7.8pt; line-height: 1.38;">
+              · <strong>7일 이상 치료:</strong> 실제 병원 내원일이 <strong>연속이 아니더라도</strong> 동일 질병·상해로 총 7일 이상 치료받은 경우 해당.<br>
+              · <strong>30일 이상 투약:</strong> 실제 복용 여부가 아니라 병원·약국에서 <strong>처방받은 일수(예: 1회 30일분 처방)</strong> 합산 기준!
+            </p>
+          </div>
+          <div class="planner-tip" style="padding: 8px 10px;">
+            <strong class="tip-hd">실무 팁 · 고지 후 인수 결과 3가지</strong>
+            <p style="font-size: 7.8pt; line-height: 1.38;">
+              정직하게 고지해도 무조건 거절되지 않습니다. ① <strong>표준 인수</strong> ② <strong>부담보</strong>(특정 부위 1~5년/전기 간 제외) ③ <strong>할증 인수</strong>로 가입 가능하며, 유병력자는 <strong>간편심사(P4)</strong>로 대안을 비교하세요.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 14 · 고지의무·간편심사 &amp; 청구·분쟁 예방</span>
+        <span class="pnum">2 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 3: ★핵심 타임라인 SVG: 제척기간(3년·2년·1개월) & 소멸시효(3년)
+         ================================================================ -->
+    <section class="page" id="page-3">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 02 · LIMITATION PERIODS &amp; CASE LAW</div>
+          <h1 class="page-title">★핵심 타임라인: 제척기간(3년·2년·1개월) &amp; 소멸시효(3년)</h1>
+          <p class="page-subtitle">보험사의 계약 해지권 소멸 시점과 소비자의 보험금 청구권 소멸시효를 한눈에 비교</p>
+        </div>
+        <div class="badge-pill">
+          <strong>핵심 기간 도식</strong>
+          <span>상법 제651·662조</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Main Big Timeline Inline SVG -->
+        <div class="chart-box" style="padding: 10px 12px 8px;">
+          <div class="chart-title">
+            <span>보험 계약 체결 이후 '해지 제척기간' &amp; 사고 발생 이후 '청구권 소멸시효' 통합 타임라인</span>
+            <span class="pill-tag red">★필수 숙지 도표</span>
+          </div>
+          <svg viewBox="0 0 690 318" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <!-- Section A Header -->
+            <rect x="10" y="6" width="670" height="195" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <rect x="22" y="16" width="236" height="20" rx="5" fill="#0f172a"/>
+            <text x="140" y="30" text-anchor="middle" font-size="8.6" font-weight="800" fill="#ffffff">① 보험사 계약 해지권 (제척기간 &amp; 약관 제한)</text>
+            <text x="666" y="30" text-anchor="end" font-size="7.8" fill="#64748b">※ 상법 개정(2015 시행): 체결 후 5년 → <tspan font-weight="800" fill="#dc2626">3년</tspan> 단축</text>
+
+            <!-- Colored horizontal zone bars (x: 40 to 635) -->
+            <!-- 0~1년: 40..170, 1~2년: 170..310, 2~3년: 310..465, 3년+: 465..645 -->
+            <rect x="44" y="68" width="126" height="32" fill="#fee2e2" stroke="#fca5a5"/>
+            <rect x="170" y="68" width="140" height="32" fill="#fecaca" stroke="#f87171"/>
+            <rect x="310" y="68" width="155" height="32" fill="#fef3c7" stroke="#fbbf24"/>
+            <rect x="465" y="68" width="180" height="32" fill="#dcfce7" stroke="#4ade80"/>
+
+            <text x="107" y="83" text-anchor="middle" font-size="8.6" font-weight="800" fill="#991b1b">0 ~ 1년 구간</text>
+            <text x="107" y="94" text-anchor="middle" font-size="7.2" fill="#7f1d1d">해지 가능 구간</text>
+
+            <text x="240" y="83" text-anchor="middle" font-size="8.6" font-weight="800" fill="#991b1b">1 ~ 2년 구간</text>
+            <text x="240" y="94" text-anchor="middle" font-size="7.2" fill="#7f1d1d">건강진단 계약 제한(1년)</text>
+
+            <text x="387" y="83" text-anchor="middle" font-size="8.6" font-weight="800" fill="#92400e">2 ~ 3년 구간</text>
+            <text x="387" y="94" text-anchor="middle" font-size="7.2" fill="#92400e">무사고시 약관 해지 제한*</text>
+
+            <text x="555" y="83" text-anchor="middle" font-size="8.6" font-weight="800" fill="#166534">3년 경과 이후</text>
+            <text x="555" y="94" text-anchor="middle" font-size="7.2" fill="#166534">상법상 해지권 소멸</text>
+
+            <!-- Timeline baseline & ticks -->
+            <line x1="40" y1="100" x2="652" y2="100" stroke="#0f172a" stroke-width="2.4"/>
+            <circle cx="44" cy="100" r="5" fill="#0f172a"/>
+            <circle cx="170" cy="100" r="5" fill="#dc2626"/>
+            <circle cx="310" cy="100" r="6" fill="#d97706"/>
+            <circle cx="465" cy="100" r="6.5" fill="#15803d"/>
+
+            <!-- Tick labels -->
+            <text x="44" y="116" text-anchor="middle" font-size="8.6" font-weight="800" fill="#0f172a">체결일</text>
+            <text x="44" y="126" text-anchor="middle" font-size="7" fill="#64748b">(0일)</text>
+
+            <text x="170" y="116" text-anchor="middle" font-size="8.6" font-weight="800" fill="#991b1b">1년</text>
+            <text x="170" y="126" text-anchor="middle" font-size="7" fill="#7f1d1d">진단계약 기준</text>
+
+            <text x="310" y="116" text-anchor="middle" font-size="8.6" font-weight="800" fill="#92400e">2년</text>
+            <text x="310" y="126" text-anchor="middle" font-size="7" fill="#92400e">무사고 약관제한</text>
+
+            <text x="465" y="116" text-anchor="middle" font-size="8.8" font-weight="900" fill="#166534">3년</text>
+            <text x="465" y="126" text-anchor="middle" font-size="7" fill="#166534">제척기간 만료</text>
+
+            <text x="645" y="116" text-anchor="end" font-size="7.4" fill="#64748b">이후 유지 →</text>
+
+            <!-- Top bracket: 1개월 이내 인지 시 -->
+            <path d="M 110 62 L 110 53 L 222 53 L 222 62" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+            <rect x="86" y="39" width="160" height="17" rx="4" fill="#dc2626"/>
+            <text x="166" y="50.5" text-anchor="middle" font-size="7.7" font-weight="800" fill="#ffffff">위반 사실 안 날로부터 1개월 내</text>
+
+            <!-- Bottom callouts inside Section A -->
+            <rect x="36" y="136" width="204" height="57" rx="6" fill="#ffffff" stroke="#fecaca"/>
+            <text x="46" y="151" font-size="7.8" font-weight="800" fill="#991b1b">● 안 날로부터 1개월 (주관적 제척기간)</text>
+            <text x="46" y="164" font-size="7.15" fill="#475569">보험사가 조사 등을 통해 위반 사실을</text>
+            <text x="46" y="175" font-size="7.15" fill="#475569">명확히 인지한 날로부터 1개월 초과 시</text>
+            <text x="46" y="186" font-size="7.0" fill="#dc2626" font-weight="700">→ 해지권 소멸 (기산점 다툼 주의)</text>
+
+            <rect x="248" y="136" width="212" height="57" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+            <text x="258" y="151" font-size="7.8" font-weight="800" fill="#92400e">● 약관상 2년 무사고 해지 제한*</text>
+            <text x="258" y="164" font-size="7.15" fill="#475569">보장개시일 후 보험금 지급사유 없이</text>
+            <text x="258" y="175" font-size="7.15" fill="#475569">2년 경과 시 계약 해지 불가 (표준약관)</text>
+            <text x="258" y="186" font-size="7.0" fill="#b45309" font-weight="700">→ 단, 2년 내 사고 발생 시 제한 미적용!</text>
+
+            <rect x="468" y="136" width="200" height="57" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+            <text x="478" y="151" font-size="7.8" font-weight="800" fill="#166534">● 체결 후 3년 (객관적 제척기간)</text>
+            <text x="478" y="164" font-size="7.15" fill="#475569">과거 5년에서 3년으로 단축(상법 §651)</text>
+            <text x="478" y="175" font-size="7.15" fill="#475569">3년 경과 시 원칙적으로 해지권 소멸</text>
+            <text x="478" y="186" font-size="7.0" fill="#dc2626" font-weight="700">→ 사기·인과관계·신의칙 예외 주의</text>
+
+            <!-- Section B: 소멸시효 3년 -->
+            <rect x="10" y="212" width="670" height="98" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+            <rect x="22" y="222" width="236" height="20" rx="5" fill="#1d4ed8"/>
+            <text x="140" y="236" text-anchor="middle" font-size="8.6" font-weight="800" fill="#ffffff">② 보험금 청구권 소멸시효 (상법 제662조)</text>
+            <text x="666" y="236" text-anchor="end" font-size="7.8" font-weight="700" fill="#1e3a8a">소비자가 보험금을 청구할 수 있는 유효 기간</text>
+
+            <!-- Arrow Bar -->
+            <rect x="52" y="253" width="380" height="22" rx="4" fill="#1d4ed8"/>
+            <text x="242" y="267.5" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">청구 가능 기간 : 3년 (권리 행사 가능 시점부터)</text>
+            <rect x="432" y="253" width="212" height="22" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="4 2"/>
+            <text x="538" y="267.5" text-anchor="middle" font-size="8.3" font-weight="800" fill="#475569">3년 경과 → 청구권 소멸 (부지급)</text>
+
+            <circle cx="52" cy="264" r="6" fill="#0f172a"/>
+            <circle cx="432" cy="264" r="6" fill="#dc2626"/>
+
+            <text x="52" y="290" text-anchor="start" font-size="7.6" font-weight="700" fill="#0f172a">기산점 주의: 진단 확정일 / 수술일 / 치료종료일 / 후유장해 판정일 등 급부별 상이</text>
+            <text x="644" y="290" text-anchor="end" font-size="7.4" fill="#dc2626" font-weight="700">※ 기산점 오해로 시효 만료 유의</text>
+            <text x="52" y="302" text-anchor="start" font-size="7.1" fill="#475569">(청구권 소멸시효는 정식 청구·재판상 청구·승인 등 법정 사유로만 중단되며, 단순 전화 문의는 중단 사유가 되지 않습니다.)</text>
+          </svg>
+          <div class="chart-source">※ 상법 제651조·제655조·제662조 및 생명·손해보험 표준약관 일반 기준. 제척기간과 소멸시효는 성격이 다르며, 부활(효력회복) 계약은 부활일부터 새로 기산될 수 있습니다.</div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="sec-title">제척기간 · 약관 해지 제한 · 소멸시효 · 사기 취소 <span class="sec-num">정밀 비교</span></div>
+        <div class="chart-box" style="padding: 7px 10px;">
+          <table class="compare-table compact">
+            <thead>
+              <tr>
+                <th style="width: 19%;">구분</th>
+                <th style="width: 14%;">법적 근거</th>
+                <th style="width: 17%;">기간</th>
+                <th style="width: 21%;">기산점 (시작 시점)</th>
+                <th style="width: 29%;">핵심 효과 및 예외 주의</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-hd">주관적 제척기간</td>
+                <td class="c">상법 제651조</td>
+                <td class="c"><span class="emp">1개월 이내</span></td>
+                <td>보험사가 위반 사실을 <strong>안 날</strong></td>
+                <td>보험사 해지권 소멸 (중단·정지 없음)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">객관적 제척기간</td>
+                <td class="c">상법 제651조</td>
+                <td class="c"><span class="emp">3년 이내</span></td>
+                <td><strong>계약을 체결한 날</strong><br>(과거 5년 → 개정 3년)</td>
+                <td>3년 경과 시 해지권 소멸<br>(단, 인과관계·사기 취소·신의칙 다툼 별도)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">약관상 해지 제한</td>
+                <td class="c">표준약관</td>
+                <td class="c"><span class="hl-gold">2년 (진단 1년)</span></td>
+                <td>보장개시일로부터 <strong>무사고</strong></td>
+                <td>2년 내 지급사유 <strong>발생 시</strong> 제한 미적용</td>
+              </tr>
+              <tr>
+                <td class="row-hd">보험금 청구권<br>소멸시효</td>
+                <td class="c">상법 제662조</td>
+                <td class="c"><span class="emp">3년</span></td>
+                <td>사고 발생 등 <strong>권리 행사 가능일</strong></td>
+                <td>단순 문의가 아닌 정식 청구·재판상 청구 등 필요 (미청구 시 소멸)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">민법상 사기 취소</td>
+                <td class="c">민법 제110조</td>
+                <td class="c"><span class="neg">3년 / 10년</span></td>
+                <td>추인 가능일 3년 / 법률행위 10년</td>
+                <td>고의·기망(중대병력 숨기고 거액 가입 등) 시 해지 제척기간과 별개로 취소 가능</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Two Supreme Court / Legal Warning Cards -->
+        <div class="sec-title">현장에서 가장 많이 착각하는 <span class="sec-num">2가지 판례·약관 함정</span></div>
+        <div class="grid-2" style="gap: 8px;">
+          <div class="card-danger" style="padding: 9.5px 11px;">
+            <div class="card-title" style="font-size: 9pt;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              함정 ① 2년 지나도 '인과관계' 면책 가능
+            </div>
+            <p style="font-size: 8pt; line-height: 1.4;">
+              "2년만 버티면 무조건 받는다"는 오해는 매우 위험합니다.
+              계약 체결 후 2년이 지나 계약 자체는 해지되지 않더라도,
+              <strong>2년 이내 발생한 보험사고</strong>이거나 위반 사실과 보험사고 사이에
+              <strong>인과관계가 인정</strong>되면 보험사는 면책(보험금 부지급)을 주장할 수 있습니다.
+              또한 고지의무 위반을 숨기고 가입한 경우 <strong>사기 취소</strong> 리스크도 남습니다.
+            </p>
+          </div>
+          <div class="card-warn" style="padding: 9.5px 11px;">
+            <div class="card-title" style="font-size: 9pt;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              함정 ② 고의 청구 지연 → 신의칙 위반 판례
+            </div>
+            <p style="font-size: 8pt; line-height: 1.4;">
+              실제 사고(예: 암 진단, 입원 등)가 <strong>2년 또는 3년 이내</strong>에 발생했음에도,
+              해지권 소멸을 노리고 <strong>일부러 제척기간 경과 후까지 보험금 청구를 미루는 행위</strong>에 대해
+              법원은 <strong>신의성실의 원칙 위반(권리남용)</strong>으로 보아 제척기간 도과 주장을 배척한 판례를 축적하고 있습니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="planner-tip" style="margin-top: auto; padding: 8.5px 11.5px;">
+          <strong class="tip-hd">전문가 실무 조언 · 해지·부지급 통보를 받았을 때 먼저 확인할 3가지</strong>
+          <div class="grid-3" style="gap: 8px; margin-top: 3px;">
+            <div style="font-size: 7.75pt; line-height: 1.35;"><strong>① 날짜 확인</strong><br>청약일·보장개시일·사고일·보험사가 위반 사실을 <strong>인지한 날(1개월)</strong>을 정확한 서류 날짜로 대조하세요.</div>
+            <div style="font-size: 7.75pt; line-height: 1.35;"><strong>② 인과관계 확인</strong><br>미고지 병력과 실제 청구 질병 사이에 <strong>의학적 인과관계</strong>가 있는지 주치의 소견서로 확인하세요.</div>
+            <div style="font-size: 7.75pt; line-height: 1.35;"><strong>③ 청구서류 접수 기록</strong><br>소멸시효(3년) 임박 시 단순 상담이 아니라 <strong>서면·앱 정식 접수</strong>와 접수번호를 반드시 확보하세요.</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 14 · 고지의무·간편심사 &amp; 청구·분쟁 예방</span>
+        <span class="pnum">3 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 4: 표준체 vs 유병자 간편심사(3.2.5 / 3.5.5 / 3.10.5) 비교 매트릭스
+         ================================================================ -->
+    <section class="page" id="page-4">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 03 · SIMPLIFIED UNDERWRITING MATRIX</div>
+          <h1 class="page-title">표준체 vs 유병자 간편심사(3.2.5 / 3.5.5 / 3.10.5)</h1>
+          <p class="page-subtitle">과거 병력에 맞는 최적의 심사 트랙 선택, 건강할인 전환 전략 &amp; 심평원 '건강이음' 사전 확인</p>
+        </div>
+        <div class="badge-pill">
+          <strong>맞춤 심사 선택</strong>
+          <span>3.2.5 · 3.5.5 · 3.10.5</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="sec-title">질문표 핵심 항목 <span class="sec-num">한눈 비교 매트릭스</span> <span class="sec-right">숫자 의미 = 3개월 · N년 · 5년</span></div>
+        <div class="chart-box" style="padding: 7px 10px;">
+          <table class="compare-table compact">
+            <thead>
+              <tr>
+                <th style="width: 17%;">비교 항목</th>
+                <th style="width: 21%;">표준체 (일반심사)</th>
+                <th style="width: 20%;">간편 3.2.5</th>
+                <th style="width: 21%;">간편 3.5.5</th>
+                <th class="col-hl" style="width: 21%;">간편 3.10.5 (초건강)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-hd">3개월 이내<br>(최근 소견)</td>
+                <td>진단 · <strong>의심소견</strong> · 치료 · 입원 · 수술 · <strong>투약</strong> 모두 질문</td>
+                <td><strong>입원</strong> · <strong>수술</strong> · <strong>추가검사(재검사)</strong> 필요소견<br><span class="hl-green">(단순 감기·약처방 제외*)</span></td>
+                <td><strong>입원</strong> · <strong>수술</strong> · <strong>추가검사(재검사)</strong> 필요소견</td>
+                <td class="td-hl"><strong>입원</strong> · <strong>수술</strong> · <strong>추가검사(재검사)</strong> 필요소견</td>
+              </tr>
+              <tr>
+                <td class="row-hd">1년 이내</td>
+                <td>진찰·검사 통한 추가검사(재검사)</td>
+                <td class="c">별도 항목 없음<br>(통상 생략)</td>
+                <td class="c">별도 항목 없음<br>(통상 생략)</td>
+                <td class="c td-hl">별도 항목 없음<br>(통상 생략)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">N년 이내<br>(입원·수술)</td>
+                <td><strong>5년 내</strong> 입원·수술<br>+ 계속 <strong>7일+ 치료</strong><br>+ 계속 <strong>30일+ 투약</strong></td>
+                <td class="c"><strong>2년 이내</strong><br>입원 · 수술<br>(제왕절개 등 확인)</td>
+                <td class="c"><strong>5년 이내</strong><br>입원 · 수술<br>(계속 치료·투약 X)</td>
+                <td class="c td-hl"><strong>10년 이내</strong><br>입원 · 수술<br>(상품별 경증예외 확인)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">5년 이내<br>(중대 질병)</td>
+                <td><strong>10대(11대) 질병</strong> 진단·치료·입원·수술·투약 (고혈압·당뇨 포함)</td>
+                <td class="c"><strong>6대 중대질병</strong> 진단·입원·수술 (암·뇌졸중·협심증·심근경색·간경화·판막증*)</td>
+                <td class="c"><strong>6대 중대질병</strong> 진단·입원·수술<br>(※ 일부 상품 만성신부전 포함)</td>
+                <td class="c td-hl"><strong>6대 중대질병</strong> 진단·입원·수술<br>(고혈압·당뇨 복용자 유리)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">상대적 보험료</td>
+                <td class="c"><span class="pos">가장 합리적 (기준)</span></td>
+                <td class="c"><span class="neg">가장 높음 (할증 큼)</span></td>
+                <td class="c">중간~다소 높음</td>
+                <td class="c td-hl"><strong>표준체에 근접한 수준</strong></td>
+              </tr>
+              <tr>
+                <td class="row-hd">주요 추천 대상</td>
+                <td>최근 병력 없는 건강체 · 경증 부담보 수용 가능자</td>
+                <td>2~4년 전 입원·수술 이력 보유자, 단기 인수 필요자</td>
+                <td>만성질환(고혈압·당뇨) 약 복용, 5년 내 입원·수술 없음</td>
+                <td>만성질환 약 복용 + <strong>10년간 입원·수술 없음</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="chart-source">* 6대 중대질병 범위(뇌혈관·허혈성심장 포함 여부), 제왕절개·경증 입원 예외, 3개월 질문 문구는 보험사·상품별 상이하므로 청약서 원문을 반드시 확인하세요.</div>
+        </div>
+
+        <!-- Inline SVG: Relative Premium Spectrum + Step-up Conversion -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>심사 유형별 보험료 수준 개념도 &amp; 무사고 건강할인·계약전환 전략</span>
+            <span class="pill-tag amber">보험료 절감 로드맵</span>
+          </div>
+          <svg viewBox="0 0 690 198" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <!-- Left Panel: Horizontal Relative Bar Chart -->
+            <rect x="8" y="8" width="322" height="182" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+            <text x="22" y="27" font-size="8.8" font-weight="800" fill="#0f172a">상대적 보험료 스펙트럼 (개념 예시)</text>
+            <text x="22" y="39" font-size="7.1" fill="#64748b">동일 보장·연령 가정, 표준체 = 100 기준 (실제 요율 상품별 상이)</text>
+
+            <!-- Gridlines -->
+            <line x1="92" y1="52" x2="92" y2="162" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="145" y1="52" x2="145" y2="162" stroke="#e2e8f0" stroke-dasharray="3 2"/>
+            <line x1="198" y1="52" x2="198" y2="162" stroke="#e2e8f0" stroke-dasharray="3 2"/>
+            <line x1="251" y1="52" x2="251" y2="162" stroke="#e2e8f0" stroke-dasharray="3 2"/>
+            <line x1="304" y1="52" x2="304" y2="162" stroke="#e2e8f0" stroke-dasharray="3 2"/>
+            <text x="92" y="175" text-anchor="middle" font-size="7" fill="#64748b">0</text>
+            <text x="145" y="175" text-anchor="middle" font-size="7" fill="#64748b">50</text>
+            <text x="198" y="175" text-anchor="middle" font-size="7" fill="#64748b">100</text>
+            <text x="251" y="175" text-anchor="middle" font-size="7" fill="#64748b">150</text>
+            <text x="304" y="175" text-anchor="middle" font-size="7" fill="#64748b">200</text>
+
+            <!-- Bars -->
+            <text x="86" y="72" text-anchor="end" font-size="8.2" font-weight="700" fill="#0f172a">초간편(3.1.5 등)</text>
+            <rect x="92" y="59" width="186" height="19" rx="4" fill="#dc2626"/>
+            <text x="283" y="72" font-size="7.6" font-weight="800" fill="#991b1b">최상</text>
+
+            <text x="86" y="99" text-anchor="end" font-size="8.2" font-weight="700" fill="#0f172a">간편 3.2.5</text>
+            <rect x="92" y="86" width="160" height="19" rx="4" fill="#d97706"/>
+            <text x="257" y="99" font-size="7.6" font-weight="800" fill="#92400e">높음</text>
+
+            <text x="86" y="126" text-anchor="end" font-size="8.2" font-weight="700" fill="#0f172a">간편 3.5.5</text>
+            <rect x="92" y="113" width="136" height="19" rx="4" fill="#334155"/>
+            <text x="233" y="126" font-size="7.6" font-weight="800" fill="#1e293b">중상</text>
+
+            <text x="86" y="153" text-anchor="end" font-size="8.2" font-weight="700" fill="#1d4ed8">간편 3.10.5</text>
+            <rect x="92" y="140" width="118" height="19" rx="4" fill="#1d4ed8"/>
+            <text x="215" y="153" font-size="7.6" font-weight="800" fill="#1e3a8a">합리</text>
+
+            <!-- Reference line for Standard 100 -->
+            <line x1="198" y1="50" x2="198" y2="163" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="4 2"/>
+            <text x="198" y="47" text-anchor="middle" font-size="6.8" font-weight="800" fill="#15803d">표준체(100)</text>
+
+            <!-- Right Panel: Step-down / Healthy Discount Transition Flow -->
+            <rect x="342" y="8" width="340" height="182" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+            <text x="356" y="27" font-size="8.8" font-weight="800" fill="#1e3a8a">무사고 건강할인 · 계약전환 계단 전략</text>
+            <text x="356" y="39" font-size="7.1" fill="#475569">일정 기간 무사고 유지 시 더 유리한 고지 유형으로 갈아타기</text>
+
+            <!-- 4 Stair boxes descending left to right (lower premium!) -->
+            <rect x="356" y="58" width="70" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+            <text x="391" y="76" text-anchor="middle" font-size="8.8" font-weight="900" fill="#92400e">3.2.5</text>
+            <text x="391" y="90" text-anchor="middle" font-size="7" fill="#92400e">초기 가입</text>
+
+            <path d="M 426 80 L 439 94" stroke="#1d4ed8" stroke-width="2" fill="none"/>
+            <polygon points="439,94 432,93 437,87" fill="#1d4ed8"/>
+
+            <rect x="441" y="78" width="70" height="44" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="1.3"/>
+            <text x="476" y="96" text-anchor="middle" font-size="8.8" font-weight="900" fill="#0f172a">3.5.5</text>
+            <text x="476" y="110" text-anchor="middle" font-size="7" fill="#334155">보험료 인하</text>
+
+            <path d="M 511 100 L 524 114" stroke="#1d4ed8" stroke-width="2" fill="none"/>
+            <polygon points="524,114 517,113 522,107" fill="#1d4ed8"/>
+
+            <rect x="526" y="98" width="70" height="44" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+            <text x="561" y="116" text-anchor="middle" font-size="8.8" font-weight="900" fill="#1e3a8a">3.10.5</text>
+            <text x="561" y="130" text-anchor="middle" font-size="7" fill="#1e3a8a">추가 인하</text>
+
+            <path d="M 596 120 L 606 131" stroke="#15803d" stroke-width="2" fill="none"/>
+            <polygon points="606,131 599,130 604,124" fill="#15803d"/>
+
+            <rect x="607" y="118" width="63" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+            <text x="638.5" y="136" text-anchor="middle" font-size="8.3" font-weight="900" fill="#166534">표준체</text>
+            <text x="638.5" y="150" text-anchor="middle" font-size="6.8" fill="#166534">최저 수준</text>
+
+            <!-- Bottom tip in right panel -->
+            <rect x="356" y="146" width="242" height="32" rx="5" fill="#ffffff" stroke="#bfdbfe"/>
+            <text x="364" y="159" font-size="7.2" font-weight="700" fill="#1e3a8a">※ 전환 전 필수 점검:</text>
+            <text x="364" y="171" font-size="6.9" fill="#475569">재심사 기준 충족 여부·감액/면책기간 재기산 여부 확인!</text>
+          </svg>
+        </div>
+
+        <!-- Strategy & 건강이음 -->
+        <div class="grid-2" style="gap: 8px;">
+          <div class="card" style="padding: 9px 11px;">
+            <div class="card-title" style="font-size: 9pt;">초간편 · 건강할인 전환 실전 전략</div>
+            <ul style="font-size: 7.9pt; line-height: 1.42; padding-left: 14px;">
+              <li><strong>병력이 막 풀린 시점:</strong> 우선 <strong>3.1.5 · 3.2.5</strong>로 보장 공백을 막되, 갱신형/무사고 계약전환 특약 유무를 비교합니다.</li>
+              <li><strong>만성질환(고혈압·당뇨) 관리 중:</strong> 입원·수술 이력이 없다면 <strong>3.5.5</strong>보다 <strong>3.10.5(건강고지형)</strong>가 훨씬 유리한 경우가 많습니다.</li>
+              <li><strong>무조건 해지 후 재가입 금지:</strong> 전환 제도가 없는 타사 상품으로 갈아탈 때는 <strong>연령 증가 + 암 90일 면책·감액기간 재시작</strong>을 반드시 계산하세요.</li>
+              <li><strong>중도 해지 손실 유의:</strong> 전환·해지 시 기존 계약의 해지환급금이 납입 원금보다 적을 수 있습니다.</li>
+            </ul>
+          </div>
+
+          <div class="card-ok" style="padding: 9px 11px;">
+            <div class="card-title" style="font-size: 9pt;">'건강이음'(심평원 진료기록)으로 분쟁 0% 만들기</div>
+            <p style="font-size: 7.9pt; line-height: 1.38; margin-bottom: 5px;">
+              기억이 가물가물한 5~10년 전 처방·입원 이력을 <strong>가입 전에 미리 확인</strong>하면 착오 고지 및 해지 분쟁을 획기적으로 줄일 수 있습니다.
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 4.5px;">
+              <div style="background: #fff; border: 1px solid #bbf7d0; border-radius: 6px; padding: 5px 7px; font-size: 7.4pt; line-height: 1.3;">
+                <strong class="hl-green">1. 앱·포털 접속</strong><br>건강보험심사평가원 '건강이음' (내 진료정보 열람)
+              </div>
+              <div style="background: #fff; border: 1px solid #bbf7d0; border-radius: 6px; padding: 5px 7px; font-size: 7.4pt; line-height: 1.3;">
+                <strong class="hl-green">2. 본인 인증·조회</strong><br>간편인증 후 최근 5년(최대 조회 범위) 진료·투약 내역
+              </div>
+              <div style="background: #fff; border: 1px solid #bbf7d0; border-radius: 6px; padding: 5px 7px; font-size: 7.4pt; line-height: 1.3;">
+                <strong class="hl-green">3. 핵심 항목 대조</strong><br>처방일수 30일+, 동일 질병 7일+, KCD 진단코드 확인
+              </div>
+              <div style="background: #fff; border: 1px solid #bbf7d0; border-radius: 6px; padding: 5px 7px; font-size: 7.4pt; line-height: 1.3;">
+                <strong class="hl-green">4. 정확한 질문표 기재</strong><br>표준체·3.2.5·3.5.5·3.10.5 중 최적 트랙 매칭
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout-box" style="margin-top: auto; padding: 8px 11px;">
+          <strong>주의 · 간편심사도 '묻는 항목'은 반드시 정직하게!</strong>
+          유병자 간편심사는 질문 항목이 적을 뿐 <strong>고지의무 자체가 면제되는 상품이 아닙니다.</strong>
+          예컨대 3.5.5 가입자가 "3개월 내 추가검사 필요소견"이나 "5년 내 입원·수술"을 누락하면 표준체와 똑같이 상법 제651조(해지)·제655조(인과관계 부지급)가 적용됩니다. 또한 <strong>'고지의무 면제'라는 표현은 허위·과장 설명</strong>이므로 주의하세요.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 14 · 고지의무·간편심사 &amp; 청구·분쟁 예방</span>
+        <span class="pnum">4 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 5: 유형별 보험금 청구 필수 서류 완벽 체크리스트
+         ================================================================ -->
+    <section class="page" id="page-5">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 04 · CLAIMS DOCUMENT CHECKLIST</div>
+          <h1 class="page-title">유형별 보험금 청구 필수 서류 완벽 체크리스트</h1>
+          <p class="page-subtitle">한 번에 빠짐없이 접수하기 위한 4대 급부별 구비서류 및 실손24 전산청구 활용법</p>
+        </div>
+        <div class="badge-pill">
+          <strong>원스톱 청구</strong>
+          <span>서류 누락 Zero</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- 4 Major Types 2x2 Matrix -->
+        <div class="sec-title">4대 보험금 유형별 <span class="sec-num">필수 구비서류 체크카드</span> <span class="sec-right">병원 퇴원·수납 시 일괄 발급 권장</span></div>
+        <div class="grid-2" style="gap: 8.5px;">
+          <!-- ① 실손 -->
+          <div class="doc-card">
+            <div class="doc-card-hd">
+              <strong>① 실손의료비 (입원·통원·약제)</strong>
+              <span class="pill-tag solid">가장 빈번</span>
+            </div>
+            <ul class="doc-list">
+              <li><strong>진료비 계산서·영수증</strong> (급여/비급여 총액 구분 표기)</li>
+              <li><strong>진료비 세부내역서</strong> (처치·주사·검사 개별 항목·코드 포함)</li>
+              <li><strong>약제비 계산서·영수증</strong> (조제약 봉투 영수증 또는 처방전)</li>
+              <li><strong>진단명 확인 서류</strong> (3만원 초과·고액·반복 청구 시 처방전/통원확인서/진단서 중 질병분류코드 KCD 포함본)</li>
+            </ul>
+            <div class="doc-note">
+              <strong>체크:</strong> 카드 전표(승인영수증)는 <strong>불인정!</strong> 반드시 병원 원무과 발급 <strong>진료비 계산서</strong>로 준비하고, 비급여 주사·도수치료는 초진차트·소견서를 추가 요청받는 경우가 많습니다.
+            </div>
+          </div>
+
+          <!-- ② 진단비 -->
+          <div class="doc-card accent2">
+            <div class="doc-card-hd">
+              <strong>② 진단비 (암 · 뇌 · 심장 등)</strong>
+              <span class="pill-tag">확진 근거 필수</span>
+            </div>
+            <ul class="doc-list">
+              <li><strong>진단서</strong> (질병분류기호 <strong>KCD코드</strong>·최종진단명·진단일 명시)</li>
+              <li><strong>조직검사결과지</strong> (암·유사암·제자리암·경계성종양 등 필수)</li>
+              <li><strong>영상판독지 · 검사결과지</strong> (CT · MRI · MRA · 관상동맥조영술 · 심전도 · 혈액효소검사 등)</li>
+              <li><strong>입퇴원확인서</strong> (필요 시 치료 경과 확인용)</li>
+            </ul>
+            <div class="doc-note">
+              <strong>체크:</strong> <strong>'임상적 추정(의심)'</strong> 진단서는 지급 거절 사유가 될 수 있습니다. 약관상 <strong>'확정진단'</strong> 기준(조직검사·영상 등)에 맞는 서류를 발급받으세요.
+            </div>
+          </div>
+
+          <!-- ③ 수술비 -->
+          <div class="doc-card slate">
+            <div class="doc-card-hd">
+              <strong>③ 수술비 (질병·상해·종수술)</strong>
+              <span class="pill-tag slate">술기 방식 명시</span>
+            </div>
+            <ul class="doc-list">
+              <li><strong>수술확인서</strong> (수술명 · 수술일자 · <strong>수술방법</strong> · 질병코드 기재)</li>
+              <li><strong>진료기록부 / 수술기록지(차트)</strong> (관혈·비관혈, 내시경, 레이저, 절제 범위 확인이 필요한 종수술비 등)</li>
+              <li><strong>입퇴원확인서</strong> (입원 동반 수술 시)</li>
+              <li><strong>마취기록지 / 조직검사지</strong> (약관상 수술 인정 여부 심사가 필요한 경계 시술 시 보완 요청 가능)</li>
+            </ul>
+            <div class="doc-note">
+              <strong>체크:</strong> 단순 <strong>천자·흡인·신경차단술</strong> 등 약관상 수술에서 제외되는 시술이 있으므로, 정확한 수술명·행위코드를 확인해 청구하세요.
+            </div>
+          </div>
+
+          <!-- ④ 후유장해 -->
+          <div class="doc-card gold">
+            <div class="doc-card-hd">
+              <strong>④ 후유장해 (상해·질병 장해)</strong>
+              <span class="pill-tag amber">전문의 판정</span>
+            </div>
+            <ul class="doc-list">
+              <li><strong>후유장해진단서</strong> (보험약관 장해분류표 기준 <strong>AMA 방식</strong> 등, 지급률·<strong>영구/한시장해</strong> 여부 및 기간 기재)</li>
+              <li><strong>영상자료 (CD / USB)</strong> (X-ray · CT · MRI 원본 영상파일 및 판독지)</li>
+              <li><strong>치료경과 기록</strong> (초진차트 · 수술기록지 · 재활치료 내역 등)</li>
+              <li><strong>근전도·관절각도 측정 등 객관적 검사지</strong> (신경·운동장해 시)</li>
+            </ul>
+            <div class="doc-note">
+              <strong>체크:</strong> 일반 진단서나 동사무소용 <strong>장애진단서(맥브라이드/복지법)</strong>와 다릅니다! 반드시 <strong>보험사 약관 장해분류표 기준</strong> 전문의 발급본이 필요하며, <strong>발급 시점(사고 후 180일 등)</strong>도 확인하세요.
+            </div>
+          </div>
+        </div>
+
+        <!-- Common & Special Case Table -->
+        <div class="sec-title">공통 기본 서류 &amp; <span class="sec-num">특수 상황 추가 서류</span></div>
+        <div class="chart-box" style="padding: 7px 10px;">
+          <table class="compare-table compact">
+            <thead>
+              <tr>
+                <th style="width: 22%;">구분</th>
+                <th style="width: 48%;">필수 준비 서류</th>
+                <th style="width: 30%;">실무 유의사항</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-hd">모든 청구 공통</td>
+                <td>① 보험금 청구서(앱 작성 가능) ② 개인(신용)정보처리 동의서 ③ 신분증 사본(본인인증 대체 가능) ④ 수익자 본인 명의 통장 사본</td>
+                <td>보험금 수령 계좌는 <strong>수익자 본인 명의</strong> 원칙 (타인 계좌 시 위임 절차)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">대리 청구 / 미성년자</td>
+                <td>가족관계증명서(상세) 또는 주민등록등본 · 위임장 · 대리인 신분증 · (필요 시) 인감증명서/본인서명사실확인서</td>
+                <td>친권자·법정대리인 청구 시 <strong>최근 3개월 이내</strong> 발급본 권장</td>
+              </tr>
+              <tr>
+                <td class="row-hd">사망보험금 / 지정대리</td>
+                <td>사망진단서(사체검안서) · 제적/가족관계증명서(상세) · 상속인 전원 동의·위임(수익자 미지정 시 법정상속인 지분 분배)</td>
+                <td>상속포기 여부 확인 후 수령해야 상속채무 분쟁 예방 가능</td>
+              </tr>
+              <tr>
+                <td class="row-hd">상해·교통·산재 사고</td>
+                <td>교통사고사실확인원(경찰서) / 자동차보험 지급결의서 / 산업재해 요양결정통지서 등 객관적 사고 증빙</td>
+                <td><strong>자동차보험·산재 처리분</strong>은 실손 중복보상 제한 (약관별 본인부담 확인)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Inline SVG: 간편 청구 채널 4가지 -->
+        <div class="chart-box" style="padding: 8px 11px;">
+          <div class="chart-title">
+            <span>모바일 · 전산 간편청구 채널 비교 (실손24 포함)</span>
+            <span class="pill-tag green">비대면 빠른 접수</span>
+          </div>
+          <svg viewBox="0 0 690 118" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <!-- Box 1: 실손24 -->
+            <rect x="8" y="8" width="164" height="102" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <rect x="8" y="8" width="164" height="24" rx="8" fill="#1d4ed8"/>
+            <rect x="8" y="20" width="164" height="12" fill="#1d4ed8"/>
+            <text x="90" y="24" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">① 실손24 (전산청구)</text>
+            <text x="90" y="47" text-anchor="middle" font-size="7.7" font-weight="700" fill="#1e3a8a">종이 서류 발급 없이 전송</text>
+            <text x="90" y="61" text-anchor="middle" font-size="7.1" fill="#334155">· 참여 병원·의원·약국 연동</text>
+            <text x="90" y="74" text-anchor="middle" font-size="7.1" fill="#334155">· 2025.10 의원·약국 확대 시행</text>
+            <rect x="20" y="84" width="140" height="18" rx="4" fill="#dbeafe"/>
+            <text x="90" y="96" text-anchor="middle" font-size="6.9" font-weight="700" fill="#1e3a8a">※ 미참여 기관은 사진 제출</text>
+
+            <!-- Box 2: 보험사 앱/모바일 -->
+            <rect x="181" y="8" width="164" height="102" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+            <rect x="181" y="8" width="164" height="24" rx="8" fill="#334155"/>
+            <rect x="181" y="20" width="164" height="12" fill="#334155"/>
+            <text x="263" y="24" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">② 보험사 앱 · 모바일</text>
+            <text x="263" y="47" text-anchor="middle" font-size="7.7" font-weight="700" fill="#0f172a">서류 촬영 업로드 (가장 보편)</text>
+            <text x="263" y="61" text-anchor="middle" font-size="7.1" fill="#334155">· 소액 실손·수술·진단 지원</text>
+            <text x="263" y="74" text-anchor="middle" font-size="7.1" fill="#334155">· 24시간 접수·진행 조회 가능</text>
+            <rect x="193" y="84" width="140" height="18" rx="4" fill="#e2e8f0"/>
+            <text x="263" y="96" text-anchor="middle" font-size="6.9" font-weight="700" fill="#334155">빛 반사·모서리 잘림 주의</text>
+
+            <!-- Box 3: 팩스·이메일 -->
+            <rect x="354" y="8" width="160" height="102" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <rect x="354" y="8" width="160" height="24" rx="8" fill="#475569"/>
+            <rect x="354" y="20" width="160" height="12" fill="#475569"/>
+            <text x="434" y="24" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">③ 팩스 · 이메일 접수</text>
+            <text x="434" y="47" text-anchor="middle" font-size="7.7" font-weight="700" fill="#0f172a">병원에서 바로 전송 편리</text>
+            <text x="434" y="61" text-anchor="middle" font-size="7.1" fill="#334155">· 청구서+동의서 선작성 필수</text>
+            <text x="434" y="74" text-anchor="middle" font-size="7.1" fill="#334155">· 고액·장기 건은 판독 선명도</text>
+            <rect x="366" y="84" width="136" height="18" rx="4" fill="#f1f5f9"/>
+            <text x="434" y="96" text-anchor="middle" font-size="6.9" font-weight="700" fill="#475569">전송 후 수신 확인 문자 체크</text>
+
+            <!-- Box 4: 방문·우편·설계사 -->
+            <rect x="523" y="8" width="159" height="102" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <rect x="523" y="8" width="159" height="24" rx="8" fill="#64748b"/>
+            <rect x="523" y="20" width="159" height="12" fill="#64748b"/>
+            <text x="602.5" y="24" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">④ 지점 · 우편 · 대행</text>
+            <text x="602.5" y="47" text-anchor="middle" font-size="7.7" font-weight="700" fill="#0f172a">고액·후유장해·CD 제출용</text>
+            <text x="602.5" y="61" text-anchor="middle" font-size="7.1" fill="#334155">· 영상 CD/USB·다수 차트 제출</text>
+            <text x="602.5" y="74" text-anchor="middle" font-size="7.1" fill="#334155">· 등기우편·접수증 보관 권장</text>
+            <rect x="535" y="84" width="135" height="18" rx="4" fill="#f1f5f9"/>
+            <text x="602.5" y="96" text-anchor="middle" font-size="6.9" font-weight="700" fill="#475569">원본 분실 방지를 위해 사본 제출</text>
+          </svg>
+        </div>
+
+        <div class="planner-tip" style="margin-top: auto; padding: 8px 11.5px;">
+          <strong class="tip-hd">서류 발급 비용 아끼는 실무 팁</strong>
+          <p style="font-size: 7.95pt; line-height: 1.4;">
+            · <strong>원본 1부 발급 후 사본 다수 회사 제출:</strong> 보험사별 원본 제출이 필요 없는 경우가 대부분이며(사망·고액 원본 요구 예외), 여러 보험사에 청구할 때 <strong>진단서·조직검사지는 사본 제출</strong>하고 원본은 보관하세요.<br>
+            · <strong>무료/저비용 서류 우선 활용:</strong> 소액 실손·통원비는 비싼 일반진단서(1~2만원) 대신 질병코드가 적힌 <strong>처방전(환자보관용)·통원확인서</strong>로 대체 가능한지 앱 안내에서 먼저 확인하세요.
+          </p>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 14 · 고지의무·간편심사 &amp; 청구·분쟁 예방</span>
+        <span class="pnum">5 / 6 Page</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         PAGE 6: 지급 지연이자 · 독립손해사정사 선임권 & 분쟁조정 4단계
+         ================================================================ -->
+    <section class="page" id="page-6">
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="page-eyebrow">CHAPTER 05 · CONSUMER RIGHTS &amp; DISPUTE RESOLUTION</div>
+          <h1 class="page-title">지급 지연이자 · 독립손해사정사 선임권 &amp; 분쟁조정</h1>
+          <p class="page-subtitle">보험금 지급이 지연되거나 부지급·삭감 통보를 받았을 때 소비자가 행사할 수 있는 법적 권리</p>
+        </div>
+        <div class="badge-pill">
+          <strong>소비자 권익</strong>
+          <span>분쟁조정 4단계</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- Two Consumer Right Cards -->
+        <div class="grid-2" style="gap: 8.5px;">
+          <div class="card-accent" style="padding: 9.5px 11px;">
+            <div class="card-title" style="font-size: 9.2pt;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              ① 보험금 지급기일 &amp; 지연이자 원칙
+            </div>
+            <p style="font-size: 8pt; line-height: 1.41; margin-bottom: 5px;">
+              보험사는 청구 서류 접수일로부터 원칙적으로 <strong>3영업일 이내</strong>에 보험금을 지급해야 합니다.
+              지급사유 조사·확인이 필요한 경우에도 <strong>지급예정일 통지 및 약관상 기한(통상 30일 등)</strong>을 지켜야 합니다.
+            </p>
+            <ul style="font-size: 7.8pt; line-height: 1.38; padding-left: 14px;">
+              <li><strong>지연이자 발생:</strong> 정당한 사유 없이 기일을 초과하면 약관상 기준(보험개발원 공시기준이율·보험계약대출이율 등, 기간별 가산이율 적용)에 따라 <strong>지연이자</strong>를 가산 지급합니다.</li>
+              <li><strong>가지급(추정 50%):</strong> 조사 지연 시 청구자의 요청으로 보험사가 추정한 보험금의 <strong>50% 범위 내 가지급</strong> 제도 활용 가능.</li>
+              <li><strong>예외 주의:</strong> 서류 미비 보완 기간, 소비자 귀책 사유(현장조사 거부 등)로 지연된 기간은 이자 산정에서 제외될 수 있습니다.</li>
+            </ul>
+          </div>
+
+          <div class="card-accent2" style="padding: 9.5px 11px;">
+            <div class="card-title" style="font-size: 9.2pt; color: var(--accent-2);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="color: var(--accent-2);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              ② 소비자의 독립손해사정사 선임권
+            </div>
+            <p style="font-size: 8pt; line-height: 1.41; margin-bottom: 5px;">
+              보험금 심사 과정에서 보험사가 자사 위탁 손해사정사를 선임해 사고조사를 진행할 때,
+              <strong>보험금 청구권자(소비자)도 직접 독립손해사정사를 선임</strong>할 수 있는 권리가 있습니다(보험업법·감독규정).
+            </p>
+            <ul style="font-size: 7.8pt; line-height: 1.38; padding-left: 14px;">
+              <li><strong>비용 부담 원칙:</strong> 보험사의 <strong>선임 동의</strong>를 얻어 선임한 경우 <strong>손해사정사 보수는 보험사가 부담</strong>합니다. (보험사가 동의 기준 충족 시 거부 불가)</li>
+              <li><strong>사전 안내 의무:</strong> 보험사는 사고 접수 후 소비자(수익자)에게 선임 가능 사실과 동의 기준을 안내해야 합니다.</li>
+              <li><strong>유의 사항:</strong> 보험사 미동의 사유에 해당하더라도 <strong>소비자 본인 비용</strong>으로 선임 가능하며, 손해사정사는 보험금 <strong>액수·사실관계를 평가</strong>하는 전문가로 법률 대리(소송)는 불가합니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Inline SVG: 4-Step Dispute Resolution Flow -->
+        <div class="chart-box" style="padding: 9px 11px;">
+          <div class="chart-title">
+            <span>보험금 부지급·삭감·해지 통보 시 분쟁 대응 4단계 프로세스</span>
+            <span class="pill-tag">단계별 에스컬레이션</span>
+          </div>
+          <svg viewBox="0 0 690 166" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, sans-serif">
+            <defs>
+              <marker id="arrowP6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+              </marker>
+            </defs>
+
+            <!-- Connectors -->
+            <line x1="162" y1="80" x2="176" y2="80" stroke="#334155" stroke-width="2" marker-end="url(#arrowP6)"/>
+            <line x1="335" y1="80" x2="349" y2="80" stroke="#334155" stroke-width="2" marker-end="url(#arrowP6)"/>
+            <line x1="508" y1="80" x2="522" y2="80" stroke="#334155" stroke-width="2" marker-end="url(#arrowP6)"/>
+
+            <!-- Step 1 -->
+            <rect x="8" y="10" width="152" height="146" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+            <rect x="8" y="10" width="152" height="28" rx="9" fill="#334155"/>
+            <rect x="8" y="26" width="152" height="12" fill="#334155"/>
+            <text x="84" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">STEP 1 · 보험사 재심사</text>
+            <text x="84" y="54" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0f172a">서면 근거 · 설명 요청</text>
+            <line x1="22" y1="62" x2="146" y2="62" stroke="#cbd5e1"/>
+            <text x="20" y="79" font-size="7.3" fill="#334155">• 부지급·해지 정확한</text>
+            <text x="27" y="91" font-size="7.3" fill="#334155">약관 조항 서면 요청</text>
+            <text x="20" y="106" font-size="7.3" fill="#334155">• 주치의 소견·추가 증빙</text>
+            <text x="20" y="121" font-size="7.3" fill="#334155">• 자체 소비자보호부서 이의</text>
+            <rect x="20" y="130" width="128" height="18" rx="4" fill="#e2e8f0"/>
+            <text x="84" y="142" text-anchor="middle" font-size="6.9" font-weight="700" fill="#1e293b">핵심: 녹취·서면 기록 확보</text>
+
+            <!-- Step 2 -->
+            <rect x="179" y="10" width="154" height="146" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <rect x="179" y="10" width="154" height="28" rx="9" fill="#1d4ed8"/>
+            <rect x="179" y="26" width="154" height="12" fill="#1d4ed8"/>
+            <text x="256" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">STEP 2 · 금감원 분쟁조정</text>
+            <text x="256" y="54" text-anchor="middle" font-size="8.2" font-weight="800" fill="#1e3a8a">민원 · 분쟁조정 신청</text>
+            <line x1="193" y1="62" x2="319" y2="62" stroke="#bfdbfe"/>
+            <text x="191" y="79" font-size="7.3" fill="#334155">• 국번없이 1332 /</text>
+            <text x="198" y="91" font-size="7.3" fill="#334155">e-금융민원센터 무료 접수</text>
+            <text x="191" y="106" font-size="7.3" fill="#334155">• 사실관계·약관 해석 심사</text>
+            <text x="191" y="121" font-size="7.3" fill="#334155">• 양측 수락 시 재판상 화해</text>
+            <rect x="191" y="130" width="130" height="18" rx="4" fill="#dbeafe"/>
+            <text x="256" y="142" text-anchor="middle" font-size="6.9" font-weight="700" fill="#1e3a8a">핵심: 소송 전 비용 부담 無</text>
+
+            <!-- Step 3 -->
+            <rect x="352" y="10" width="154" height="146" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+            <rect x="352" y="10" width="154" height="28" rx="9" fill="#0f766e"/>
+            <rect x="352" y="26" width="154" height="12" fill="#0f766e"/>
+            <text x="429" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">STEP 3 · 법률구조 · 조정</text>
+            <text x="429" y="54" text-anchor="middle" font-size="8.2" font-weight="800" fill="#115e59">대한법률구조공단 등</text>
+            <line x1="366" y1="62" x2="492" y2="62" stroke="#99f6e4"/>
+            <text x="364" y="79" font-size="7.3" fill="#334155">• 대한법률구조공단 (132)</text>
+            <text x="364" y="92" font-size="7.3" fill="#334155">• 법적 쟁점·승소가능성 자문</text>
+            <text x="364" y="106" font-size="7.3" fill="#334155">• 소득요건 충족 시 무료</text>
+            <text x="371" y="118" font-size="7.3" fill="#334155">소송대리 검토 · 조정 활용</text>
+            <rect x="364" y="130" width="130" height="18" rx="4" fill="#ccfbf1"/>
+            <text x="429" y="142" text-anchor="middle" font-size="6.9" font-weight="700" fill="#115e59">핵심: 판례·감정 실익 점검</text>
+
+            <!-- Step 4 -->
+            <rect x="525" y="10" width="157" height="146" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+            <rect x="525" y="10" width="157" height="28" rx="9" fill="#991b1b"/>
+            <rect x="525" y="26" width="157" height="12" fill="#991b1b"/>
+            <text x="603.5" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">STEP 4 · 민사소송 제기</text>
+            <text x="603.5" y="54" text-anchor="middle" font-size="8.2" font-weight="800" fill="#991b1b">법원 최종 판결·집행</text>
+            <line x1="539" y1="62" x2="668" y2="62" stroke="#fecaca"/>
+            <text x="537" y="79" font-size="7.3" fill="#334155">• 전문 변호사·의료감정</text>
+            <text x="537" y="92" font-size="7.3" fill="#334155">• 소멸시효(3년) 도과 전</text>
+            <text x="544" y="104" font-size="7.3" fill="#334155">제기 필수 (시효 중단)</text>
+            <text x="537" y="119" font-size="7.3" fill="#334155">• 소송비용·기간 종합 고려</text>
+            <rect x="537" y="130" width="133" height="18" rx="4" fill="#fee2e2"/>
+            <text x="603.5" y="142" text-anchor="middle" font-size="6.9" font-weight="700" fill="#991b1b">핵심: 소송비용 패소부담 유의</text>
+          </svg>
+        </div>
+
+        <!-- Additional Consumer Rights Reference Table -->
+        <div class="sec-title">함께 알아두면 강력한 <span class="sec-num">보험 소비자 보호 제도 요약</span></div>
+        <div class="chart-box" style="padding: 7px 10px;">
+          <table class="compare-table compact">
+            <thead>
+              <tr>
+                <th style="width: 24%;">제도명</th>
+                <th style="width: 20%;">행사 가능 기간</th>
+                <th style="width: 56%;">핵심 내용 및 활용 팁</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-hd">청약철회권</td>
+                <td class="c">증권 수령 15일<br>(청약 30일 이내)</td>
+                <td>단순 변심 포함, 기납입 보험료 전액 반환 (건강진단 계약·전문보험계약자 등 일부 예외)</td>
+              </tr>
+              <tr>
+                <td class="row-hd">품질보증 해지</td>
+                <td class="c">계약 성립 후<br>3개월 이내</td>
+                <td>약관·청약서 부본 미교부, 중요내용 설명 누락, 자필서명 누락 시 납입보험료 + 이자 반환 요구 가능</td>
+              </tr>
+              <tr>
+                <td class="row-hd">의료자문 동의 신중</td>
+                <td class="c">심사 진행 중</td>
+                <td>보험사 지정 제3의료기관 자문 요청 시 <strong>동의 전 자문 사유·질의서 확인</strong> 및 주치의 소견 병행 제출 권장</td>
+              </tr>
+              <tr>
+                <td class="row-hd">보험료 납입면제 확인</td>
+                <td class="c">중대질병 진단 등</td>
+                <td>암·뇌졸중·급성심근경색·장해 등 해당 시 보험금 청구와 함께 <strong>특약별 납입면제 적용 여부</strong> 동시 점검</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Final Checklist -->
+        <div class="card-soft" style="padding: 9px 11.5px; border-left: 4px solid var(--accent-dark);">
+          <div class="card-title" style="font-size: 9pt; margin-bottom: 5px;">
+            가입부터 청구까지, 분쟁 없는 보험 생활 최종 체크리스트
+          </div>
+          <ul class="checklist checked check-2col">
+            <li>청약서 작성 전 심평원 <strong>'건강이음'</strong>으로 최근 5~10년 진료·투약 이력을 대조했습니다.</li>
+            <li>설계사에게 말로만 전하지 않고 <strong>청약서 질문표에 직접 서면(전자) 기재</strong>하고 부본을 보관했습니다.</li>
+            <li>제척기간(<strong>체결 3년·안 날 1개월</strong>), 약관 제한(<strong>2년 무사고</strong>), 소멸시효(<strong>3년</strong>)를 구분해 기억합니다.</li>
+            <li>병력이 있다면 <strong>3.2.5 / 3.5.5 / 3.10.5</strong>를 비교하고 무사고 건강할인·전환 조건을 챙겼습니다.</li>
+            <li>청구 시 카드 전표가 아닌 <strong>세부내역서·KCD 진단서·조직검사지·장해진단서</strong> 등 필수 서류를 갖췄습니다.</li>
+            <li>부지급·삭감·지연 시 <strong>지연이자·독립손해사정사 선임권·금감원 분쟁조정(1332)</strong>을 단계별로 활용합니다.</li>
+          </ul>
+        </div>
+
+        <!-- Essential Contacts Mini Row -->
+        <div class="kpi-row-3">
+          <div class="kpi-box" style="padding: 6px 8px;">
+            <div class="kpi-lbl">금융감독원 금융민원</div>
+            <div class="kpi-val" style="font-size: 12pt;">국번없이 1332</div>
+            <div class="kpi-sub">e-금융민원센터 (무료 조정)</div>
+          </div>
+          <div class="kpi-box is-gold" style="padding: 6px 8px;">
+            <div class="kpi-lbl">대한법률구조공단</div>
+            <div class="kpi-val" style="font-size: 12pt;">국번없이 132</div>
+            <div class="kpi-sub">법률 상담 · 무료 소송지원 검토</div>
+          </div>
+          <div class="kpi-box" style="padding: 6px 8px;">
+            <div class="kpi-lbl">실손 전산청구 · 진료확인</div>
+            <div class="kpi-val" style="font-size: 11.2pt;">실손24 · 건강이음</div>
+            <div class="kpi-sub">앱·포털 비대면 조회·청구</div>
+          </div>
+        </div>
+
+        <!-- Mandatory Disclaimer Bar -->
+        <div class="disclaimer-bar">
+          본 자료는 고객의 이해를 돕기 위한 교육·안내 자료이며, 개별 계약의 보장 내용·면책·감액·세법 적용 여부 등 자세한 사항은 반드시 해당 상품제안서, 상품설명서, 약관 및 최신 세법령을 참고하시기 바랍니다.
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span class="brand"><span class="brand-dot"></span>BOJOGAE 보험지식 14 · 고지의무·간편심사 &amp; 청구·분쟁 예방</span>
+        <span class="pnum">6 / 6 Page</span>
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

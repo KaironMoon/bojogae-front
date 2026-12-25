@@ -63,6 +63,20 @@ export const DEFAULT_USER_MENU_ITEMS = [
     children: [],
   },
   {
+    key: "boards_insurance_knowledge",
+    label: "보험 지식·상담자료",
+    default_label: "보험 지식·상담자료",
+    kind: "item",
+    path: "/boards/insurance-knowledge",
+    prefix: "/boards/insurance-knowledge",
+    icon_key: "library_books",
+    tone: "purple",
+    audience: "ALL",
+    visible: true,
+    badge: { text: "21종", tone: "purple" },
+    children: [],
+  },
+  {
     key: "proposal_market_trends",
     label: "설계 트렌드",
     default_label: "설계 트렌드",
@@ -288,7 +302,6 @@ export const DEFAULT_USER_MENU_ITEMS = [
     children: [
       { key: "boards_notices", label: "공지사항", default_label: "공지사항", path: "/boards/notices", visible: true, badge: null },
       { key: "boards_industry_news", label: "업계소식", default_label: "업계소식", path: "/boards/industry-news", visible: true, badge: null },
-      { key: "boards_insurance_knowledge", label: "보험 지식", default_label: "보험 지식", path: "/boards/insurance-knowledge", visible: true, badge: null },
     ],
   },
   {
