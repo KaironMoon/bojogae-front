@@ -47,6 +47,8 @@ const DEMO_HIGHLIGHTS = {
   "auto-recommend-hydrate": "선택 완료 > 입력 칸 파일 자동 배치 · 연결할 고객 자동 선택 · [추천 목록 · 파일 변경]",
   "android-app-overview": "Google Play 설치 → 로그인·알림 허용 → 고객등록·OTP·보고서·팩스 완료 알림",
   "android-app-notifications": "내 정보 > 알림 설정에서 원하는 알림을 켜고 끌 수 있습니다",
+  "google-calendar-overview": "좌측 메뉴 > 캘린더(달력) → Google 계정 연결 → 달력·내고객 [약속] 등록 ↔ 구글 캘린더 양방향 자동 동기화",
+  "google-calendar-settings": "캘린더(달력) > 구글 연동 설정 · 미리보기 · 이력 · 동기화 방향/충돌 정책 · 내 고객 [약속] 연동",
 };
 
 const CATEGORY_META = {
