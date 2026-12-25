@@ -4,14 +4,19 @@ import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceW
 import AddToHomeScreenRoundedIcon from "@mui/icons-material/AddToHomeScreenRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import CallRoundedIcon from "@mui/icons-material/CallRounded";
+import CameraAltRoundedIcon from "@mui/icons-material/CameraAltRounded";
 import CardGiftcardRoundedIcon from "@mui/icons-material/CardGiftcardRounded";
 import ChatRoundedIcon from "@mui/icons-material/ChatRounded";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import CollectionsRoundedIcon from "@mui/icons-material/CollectionsRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import EmergencyRoundedIcon from "@mui/icons-material/EmergencyRounded";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import MedicalServicesRoundedIcon from "@mui/icons-material/MedicalServicesRounded";
 import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
 import NotificationsOffRoundedIcon from "@mui/icons-material/NotificationsOffRounded";
+import PictureAsPdfRoundedIcon from "@mui/icons-material/PictureAsPdfRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
 import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
@@ -29,6 +34,7 @@ import {
   DialogContent,
   DialogTitle,
   FormControlLabel,
+  IconButton,
   MenuItem,
   Paper,
   Stack,
@@ -67,6 +73,7 @@ import {
 } from "@/utils/portal-pwa";
 import PortalBookingPanel from "./PortalBookingPanel";
 import PortalInstallPrompt from "./PortalInstallPrompt";
+import PortalMultiCameraDialog from "./PortalMultiCameraDialog";
 import "./portal.css";
 
 const VERIFY_LABELS = {
@@ -150,7 +157,10 @@ export default function CustomerPortalPage() {
   const [accountHolder, setAccountHolder] = useState("");
   const [signature, setSignature] = useState("");
   const [claimConsent, setClaimConsent] = useState(false);
-  const [claimFiles, setClaimFiles] = useState([]); // { file, docKind }
+  const [claimFiles, setClaimFiles] = useState([]); // { id, file, docKind, previewUrl }
+  const claimPreviewUrlsRef = useRef([]);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const fallbackCameraInputRef = useRef(null);
   const [precheck, setPrecheck] = useState(null);
   const [prechecking, setPrechecking] = useState(false);
   const [submittingClaim, setSubmittingClaim] = useState(false);
@@ -384,10 +394,51 @@ export default function CustomerPortalPage() {
     }
   };
 
+  useEffect(() => {
+    return () => {
+      claimPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      claimPreviewUrlsRef.current = [];
+    };
+  }, []);
+
   const handleAddClaimFiles = (docKind, fileList) => {
-    const added = Array.from(fileList || []).map((file) => ({ file, docKind }));
-    if (!added.length) return;
-    setClaimFiles((prev) => [...prev, ...added].slice(0, 20));
+    const incoming = Array.from(fileList || []);
+    if (!incoming.length) return;
+    setClaimFiles((prev) => {
+      const remaining = Math.max(0, 20 - prev.length);
+      if (remaining === 0) return prev;
+      const added = incoming.slice(0, remaining).map((file) => {
+        const isImage = (file.type || "").startsWith("image/");
+        const previewUrl = isImage ? URL.createObjectURL(file) : "";
+        if (previewUrl) claimPreviewUrlsRef.current.push(previewUrl);
+        return {
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          file,
+          docKind: docKind || "AUTO",
+          previewUrl,
+        };
+      });
+      return [...prev, ...added];
+    });
+    setPrecheck(null);
+  };
+
+  const handleRemoveClaimFile = (entryId) => {
+    setClaimFiles((prev) => {
+      const target = prev.find((item) => item.id === entryId);
+      if (target?.previewUrl) {
+        URL.revokeObjectURL(target.previewUrl);
+        claimPreviewUrlsRef.current = claimPreviewUrlsRef.current.filter((u) => u !== target.previewUrl);
+      }
+      return prev.filter((item) => item.id !== entryId);
+    });
+    setPrecheck(null);
+  };
+
+  const handleClearClaimFiles = () => {
+    claimPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    claimPreviewUrlsRef.current = [];
+    setClaimFiles([]);
     setPrecheck(null);
   };
 
@@ -439,8 +490,7 @@ export default function CustomerPortalPage() {
         claimFiles.map((item) => item.file),
         claimFiles.map((item) => item.docKind),
       );
-      setClaimFiles([]);
-      setPrecheck(null);
+      handleClearClaimFiles();
       setSignature("");
       setHospitalName("");
       setDiagnosisSummary("");
@@ -977,54 +1027,187 @@ export default function CustomerPortalPage() {
                   <MenuItem value="PET">반려동물 (펫보험)</MenuItem>
                 </TextField>
 
-                {/* Checklist upload buttons */}
-                <Box sx={{ p: 1.25, borderRadius: 2.5, bgcolor: "#f8fafc", border: "1px solid #e2e8f0" }}>
-                  <Typography variant="caption" fontWeight={800} display="block" sx={{ mb: 1 }}>
-                    서류 체크리스트 (각 항목 눌러서 촬영·첨부)
+                {/* 1. Read-only required document guide */}
+                <Box sx={{ p: 1.5, borderRadius: 2.5, bgcolor: "#f8fafc", border: "1px solid #e2e8f0" }}>
+                  <Typography variant="caption" fontWeight={800} display="block" sx={{ mb: 1, color: "#0f172a" }}>
+                    필요 서류 안내
                   </Typography>
-                  <Stack spacing={1}>
+                  <Stack spacing={0.85}>
                     {[...checklist.required.map((r) => ({ ...r, req: true })), ...checklist.optional.map((o) => ({ ...o, req: false }))].map((item) => {
-                      const count = claimFiles.filter((f) => f.docKind === item.kind).length;
+                      const detected = Boolean(precheck?.detected_kinds?.includes(item.kind));
                       return (
-                        <Stack key={item.kind} direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-                          <Box sx={{ minWidth: 0 }}>
-                            <Typography variant="body2" fontWeight={700}>
-                              {item.req ? "[필수] " : "[선택] "}
-                              {item.label} {count > 0 ? `(${count})` : ""}
+                        <Stack key={item.kind} direction="row" spacing={0.75} alignItems="flex-start">
+                          <Chip
+                            size="small"
+                            label={item.req ? "필수" : "선택"}
+                            color={item.req ? "primary" : "default"}
+                            variant={item.req ? "filled" : "outlined"}
+                            sx={{ height: 20, fontSize: 10.5, fontWeight: 800, mt: 0.15, flexShrink: 0 }}
+                          />
+                          <Box sx={{ minWidth: 0, flex: 1 }}>
+                            <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                              <Typography variant="body2" fontWeight={700}>
+                                {item.label}
+                              </Typography>
+                              {detected && (
+                                <Chip
+                                  size="small"
+                                  color="success"
+                                  icon={<CheckCircleRoundedIcon sx={{ fontSize: "14px !important" }} />}
+                                  label="확인됨"
+                                  sx={{ height: 19, fontSize: 10.5, fontWeight: 800 }}
+                                />
+                              )}
+                            </Stack>
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              {item.hint}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">{item.hint}</Typography>
                           </Box>
-                          <Button component="label" size="small" variant={count > 0 ? "contained" : "outlined"} color={count > 0 ? "success" : "primary"} sx={{ flexShrink: 0 }}>
-                            {count > 0 ? "추가" : "촬영·첨부"}
-                            <input
-                              hidden
-                              type="file"
-                              accept="image/*,application/pdf"
-                              multiple
-                              onChange={(e) => {
-                                handleAddClaimFiles(item.kind, e.target.files);
-                                e.target.value = "";
-                              }}
-                            />
-                          </Button>
                         </Stack>
                       );
                     })}
                   </Stack>
                 </Box>
 
+                {/* 2. Unified bulk upload actions */}
+                <Box sx={{ p: 1.5, borderRadius: 2.5, bgcolor: "#fff", border: "1.5px dashed #94a3b8" }}>
+                  <Typography variant="body2" fontWeight={800} sx={{ mb: 1 }}>
+                    서류 한 번에 올리기
+                  </Typography>
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                    <Button
+                      fullWidth
+                      variant="contained"
+                      startIcon={<CameraAltRoundedIcon />}
+                      disabled={claimFiles.length >= 20 || submittingClaim}
+                      onClick={() => setCameraOpen(true)}
+                      sx={{ bgcolor: themeColor, borderRadius: 2.5, fontWeight: 800, py: 1.15 }}
+                    >
+                      연속 촬영하기
+                    </Button>
+                    <Button
+                      fullWidth
+                      component="label"
+                      variant="outlined"
+                      startIcon={<CollectionsRoundedIcon />}
+                      disabled={claimFiles.length >= 20 || submittingClaim}
+                      sx={{ borderRadius: 2.5, fontWeight: 800, py: 1.15 }}
+                    >
+                      사진·PDF 여러 장 선택
+                      <input
+                        hidden
+                        type="file"
+                        accept="image/*,application/pdf"
+                        multiple
+                        onChange={(e) => {
+                          handleAddClaimFiles("AUTO", e.target.files);
+                          e.target.value = "";
+                        }}
+                      />
+                    </Button>
+                  </Stack>
+                  <input
+                    ref={fallbackCameraInputRef}
+                    hidden
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    multiple
+                    onChange={(e) => {
+                      handleAddClaimFiles("AUTO", e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.9 }}>
+                    종류별로 나눌 필요 없이 서류를 한 번에 올려주세요 (최대 20장).
+                  </Typography>
+                </Box>
+
+                {/* 3. Thumbnail preview grid */}
                 {claimFiles.length > 0 && (
                   <Box>
-                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap mb={1}>
-                      {claimFiles.map((entry, idx) => (
-                        <Chip
-                          key={`${entry.file.name}-${idx}`}
-                          size="small"
-                          label={`${entry.file.name}`}
-                          onDelete={() => setClaimFiles((prev) => prev.filter((_, i) => i !== idx))}
-                        />
-                      ))}
+                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
+                      <Typography variant="caption" fontWeight={800} color="text.primary">
+                        첨부된 서류 {claimFiles.length}장 / 20장
+                      </Typography>
+                      <Button size="small" color="inherit" onClick={handleClearClaimFiles} sx={{ fontSize: 12 }}>
+                        전체 삭제
+                      </Button>
                     </Stack>
+                    <Box
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                        gap: 1,
+                        mb: 1.25,
+                      }}
+                    >
+                      {claimFiles.map((entry, idx) => (
+                        <Box
+                          key={entry.id}
+                          sx={{
+                            position: "relative",
+                            aspectRatio: "1 / 1",
+                            borderRadius: 2,
+                            overflow: "hidden",
+                            border: "1px solid #cbd5e1",
+                            bgcolor: "#f1f5f9",
+                          }}
+                        >
+                          {entry.previewUrl ? (
+                            <img
+                              src={entry.previewUrl}
+                              alt={entry.file.name}
+                              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                            />
+                          ) : (
+                            <Stack
+                              alignItems="center"
+                              justifyContent="center"
+                              spacing={0.5}
+                              sx={{ width: "100%", height: "100%", p: 1, textAlign: "center" }}
+                            >
+                              <PictureAsPdfRoundedIcon color="error" />
+                              <Typography variant="caption" noWrap sx={{ width: "100%", fontSize: 10.5, fontWeight: 700 }}>
+                                {entry.file.name}
+                              </Typography>
+                            </Stack>
+                          )}
+                          <Box
+                            sx={{
+                              position: "absolute",
+                              left: 4,
+                              bottom: 4,
+                              px: 0.6,
+                              borderRadius: 1,
+                              bgcolor: "rgba(15,23,42,0.72)",
+                              color: "#fff",
+                              fontSize: 10.5,
+                              fontWeight: 800,
+                              lineHeight: 1.5,
+                            }}
+                          >
+                            {idx + 1}
+                          </Box>
+                          <IconButton
+                            size="small"
+                            aria-label={`${entry.file.name} 삭제`}
+                            onClick={() => handleRemoveClaimFile(entry.id)}
+                            sx={{
+                              position: "absolute",
+                              top: 4,
+                              right: 4,
+                              p: 0.3,
+                              bgcolor: "rgba(15,23,42,0.72)",
+                              color: "#fff",
+                              "&:hover": { bgcolor: "error.main" },
+                            }}
+                          >
+                            <CloseRoundedIcon sx={{ fontSize: 14 }} />
+                          </IconButton>
+                        </Box>
+                      ))}
+                    </Box>
                     <Button
                       size="small"
                       variant="outlined"
@@ -1426,6 +1609,21 @@ export default function CustomerPortalPage() {
           <Button onClick={() => setSosOpen(false)}>닫기</Button>
         </DialogActions>
       </Dialog>
+
+      <PortalMultiCameraDialog
+        open={cameraOpen}
+        maxShots={Math.max(0, 20 - claimFiles.length)}
+        themeColor={themeColor}
+        onClose={() => setCameraOpen(false)}
+        onComplete={(files) => {
+          handleAddClaimFiles("AUTO", files);
+          setCameraOpen(false);
+        }}
+        onFallbackFilePick={() => {
+          setCameraOpen(false);
+          window.setTimeout(() => fallbackCameraInputRef.current?.click(), 120);
+        }}
+      />
 
       <PortalInstallPrompt
         agentName={agent?.display_name}
