@@ -468,6 +468,8 @@ button.crm-customer-address-status { cursor:pointer; }
  .customer-detailed-filters[data-open=false] { display:none; }
  .customer-detailed-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .customer-list-cards { grid-template-columns:minmax(0,1fr); }
+ .customer-list-card-heading { flex-direction:column; align-items:stretch; }
+ .customer-list-card-heading>div:last-child { margin-left:0; }
 }
 
 /* Full customer detail uses the same design language as the customer drawer. */

@@ -167,10 +167,13 @@ export default function CrmCalendarBoard({
   );
   const mobile = useMediaQuery("(max-width: 900px)");
   const todayIso = useMemo(() => seoulTodayIso(), []);
-  const [view, setView] = useState("month"); // month | week | day | agenda
+  const [view, setView] = useState(() => (mobile ? "day" : "month")); // month | week | day | agenda
   const [anchorDate, setAnchorDate] = useState(() => parseIsoDate(todayIso));
   const [miniMonthDate, setMiniMonthDate] = useState(() => parseIsoDate(todayIso));
   const [sidebarOpen, setSidebarOpen] = useState(() => !mobile);
+  useEffect(() => {
+    setSidebarOpen(!mobile);
+  }, [mobile]);
   const [search, setSearch] = useState("");
   const [kindFilter, setKindFilter] = useState(() =>
     Object.fromEntries(CALENDAR_KINDS.map((k) => [k.value, true])),

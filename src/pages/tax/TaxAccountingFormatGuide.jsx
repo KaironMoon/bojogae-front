@@ -13,6 +13,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   Typography,
@@ -130,7 +131,8 @@ export default function TaxAccountingFormatGuide({ isCompany = false, compact = 
         </Box>
 
         <Collapse in={expanded}>
-          <Paper variant="outlined" sx={{ mt: 1, borderRadius: 2, overflow: "hidden", bgcolor: "#fff" }}>
+          <Paper variant="outlined" sx={{ mt: 1, borderRadius: "12px", overflow: "hidden", bgcolor: "#fff" }}>
+            <TableContainer sx={{ overflowX: "auto" }}>
             <Table size="small">
               <TableHead>
                 <TableRow sx={{ bgcolor: "#F1F5F9" }}>
@@ -151,6 +153,7 @@ export default function TaxAccountingFormatGuide({ isCompany = false, compact = 
                 ))}
               </TableBody>
             </Table>
+            </TableContainer>
           </Paper>
         </Collapse>
       </Stack>

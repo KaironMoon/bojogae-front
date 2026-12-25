@@ -184,6 +184,7 @@ function DirectoryWorkspace() {
         key={letter}
         aria-pressed={initial === letter}
         onClick={() => setInitial(letter)}
+        style={{ minWidth: 34, minHeight: 34 }}
         className={`w-7 h-7 rounded-lg text-[11px] font-black shrink-0 ${initial === letter ? "bg-primary text-white" : "bg-[#f4f6f8] text-[#8b95a1] hover:text-primary"}`}
       >
         {letter || "전체"}
@@ -261,5 +262,5 @@ function DirectoryWorkspace() {
 }
 export default function InsurersPage() {
   const { user } = useAuth();
-  return <DirectoryWorkspace key={user.id} />;
+  return <DirectoryWorkspace key={user?.id || "anon"} />;
 }

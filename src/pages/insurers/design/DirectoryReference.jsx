@@ -18,7 +18,7 @@ export default function DirectoryReference({ vm }) {
                 INSURER PORTAL & HELPDESK
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sub-soft text-sub">
-                생명·손해·공제 40개 기관 통합
+                생명·손해·공제 {vm.counts.all ?? "—"}개 기관 통합
               </span>
             </div>
             <div className="flex items-center gap-3 flex-wrap">
@@ -281,9 +281,17 @@ export default function DirectoryReference({ vm }) {
                   maxLength="100"
                   aria-label="보험사명, 전산명, 전화번호 검색"
                 />
-                <button className="text-[#8b95a1] hover:text-[#121314]">
-                  <Icon name="x" className="w-3.5 h-3.5" />
-                </button>
+                {vm.query && (
+                  <button
+                    type="button"
+                    aria-label="검색어 지우기"
+                    onClick={() => vm.setQuery("")}
+                    className="text-[#8b95a1] hover:text-[#121314] flex items-center justify-center shrink-0"
+                    style={{ minWidth: 32, minHeight: 32 }}
+                  >
+                    <Icon name="x" className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center bg-[#f4f6f8] p-1 rounded-xl border border-[#e6eaee] shrink-0">

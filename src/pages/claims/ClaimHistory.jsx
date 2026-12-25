@@ -47,12 +47,15 @@ const timestamp = (value) =>
   value ? new Date(value).toLocaleString("ko-KR") : "—";
 
 // eslint-disable-next-line react/prop-types
-function HistoryFaxNumber({ delivery, insurers }) {
+function HistoryFaxNumber({ delivery, insurers, petInsurers = [], claimCategory }) {
   /* eslint-disable react/prop-types */
-  const insurer = insurers.find((item) => item.id === delivery.insurer_id);
+  const source = claimCategory === "PET" && petInsurers.length ? petInsurers : insurers;
+  const insurer = source.find((item) => item.id === delivery.insurer_id);
   const numbers = delivery.fax_number
     ? [delivery.fax_number]
-    : insurer?.fax_numbers || [];
+    : insurer?.default_fax
+      ? [insurer.default_fax]
+      : insurer?.fax_numbers || [];
   if (numbers.length)
     return (
       <Stack direction="row" gap={0.5} alignItems="center" flexWrap="wrap">
@@ -84,6 +87,7 @@ function HistoryFaxNumber({ delivery, insurers }) {
 export default function ClaimHistory({
   onReuse,
   insurers = [],
+  petInsurers = [],
   drafts = [],
   draftsLoading = false,
   activeDraftId = null,
@@ -345,7 +349,14 @@ export default function ClaimHistory({
     download: (id) => setPendingDownload({ id }),
     remove: askDelete,
     deliveryStatus: (d) => <ClaimDeliveryStatus status={d.status} />,
-    faxNumber: (d) => <HistoryFaxNumber delivery={d} insurers={insurers} />,
+    faxNumber: (d, item) => (
+      <HistoryFaxNumber
+        delivery={d}
+        insurers={insurers}
+        petInsurers={petInsurers}
+        claimCategory={item?.claim_category}
+      />
+    ),
     original: (item, d) => (
       <ClaimOriginalShare
         requestId={item.id}
@@ -411,7 +422,14 @@ export default function ClaimHistory({
       download: (id) => setPendingDownload({ id }),
       remove: askDelete,
       deliveryStatus: (d) => <ClaimDeliveryStatus status={d.status} />,
-      faxNumber: (d) => <HistoryFaxNumber delivery={d} insurers={insurers} />,
+      faxNumber: (d, item) => (
+      <HistoryFaxNumber
+        delivery={d}
+        insurers={insurers}
+        petInsurers={petInsurers}
+        claimCategory={item?.claim_category}
+      />
+    ),
       original: (item, d) => (
         <ClaimOriginalShare
           requestId={item.id}
@@ -473,7 +491,12 @@ export default function ClaimHistory({
                         {d.insurer_name} · {d.pages}쪽
                       </Typography>
                       <ClaimDeliveryStatus status={d.status} />
-                      <HistoryFaxNumber delivery={d} insurers={insurers} />
+                      <HistoryFaxNumber
+                        delivery={d}
+                        insurers={insurers}
+                        petInsurers={petInsurers}
+                        claimCategory={detail.claim?.claim_category}
+                      />
                       <Button aria-busy={busy} disabled={busy} onClick={() => showPdf(d)}>
                         저장된 PDF 확인
                       </Button>

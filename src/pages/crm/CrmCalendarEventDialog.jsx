@@ -198,6 +198,14 @@ export default function CrmCalendarEventDialog({
       location,
     };
 
+    if (!form.all_day && form.start_time && form.end_time) {
+      const [sh, sm] = form.start_time.split(":").map(Number);
+      const [eh, em] = form.end_time.split(":").map(Number);
+      if (eh * 60 + em <= sh * 60 + sm) {
+        setError("종료 시각은 시작 시각보다 늦어야 합니다.");
+        return;
+      }
+    }
     setBusy(true);
     setError("");
     try {
@@ -212,11 +220,14 @@ export default function CrmCalendarEventDialog({
         saved?.id &&
         (effectiveCalendarStatus.auto_sync_enabled || form.kind === "VISIT")
       ) {
-        await syncAppointmentTaskWithGoogle({
+        const syncResult = await syncAppointmentTaskWithGoogle({
           taskId: saved.id,
           action: saved.status === "CANCELLED" ? "DELETE" : "UPSERT",
           status: effectiveCalendarStatus,
         });
+        if (syncResult?.failed || syncResult?.error) {
+          setError(syncResult.error || "일정은 저장되었으나 Google 캘린더 동기화에 실패했습니다.");
+        }
       }
       onSaved?.(saved, isEdit ? "UPDATE" : "CREATE");
       onClose?.();

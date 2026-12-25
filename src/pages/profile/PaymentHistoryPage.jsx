@@ -8,6 +8,10 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Paper,
   Stack,
   Table,
@@ -57,6 +61,7 @@ export default function PaymentHistoryPage({ admin = false, embedded = false }) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [page, setPage] = useState(0);
+  const [refundConfirm, setRefundConfirm] = useState(null);
 
   const load = useCallback(async () => {
     const data = admin ? (await api.get("/api/v1/payments/admin/reservations")).data : await getPayments();
@@ -88,9 +93,19 @@ export default function PaymentHistoryPage({ admin = false, embedded = false }) 
     const { data: preview } = await api.get(`/api/v1/payments/orders/${encodeURIComponent(order.id)}/refund-preview`);
     if (preview.requires_review) throw new Error("7일이 지났거나 사용 내역 등 확인이 필요한 결제입니다. 고객센터로 요청하시면 관계 법령에 따라 환불 여부와 금액을 안내합니다.");
     if (!preview.amount) throw new Error("환불 가능한 미사용 꼬막이 없습니다.");
-    if (window.confirm(`${preview.cockles}꼬막을 반환하고 ${preview.amount.toLocaleString()}원을 환불합니다. 진행하시겠습니까?`)) {
-      await paymentPost(`orders/${encodeURIComponent(order.id)}/refund`, { reason: "미사용 구매 꼬막 환불 요청", expected_amount: preview.amount });
-    }
+    setRefundConfirm({ order, preview });
+  };
+
+  const confirmRefund = () => {
+    if (!refundConfirm) return;
+    const { order, preview } = refundConfirm;
+    setRefundConfirm(null);
+    perform(() =>
+      paymentPost(`orders/${encodeURIComponent(order.id)}/refund`, {
+        reason: "미사용 구매 꼬막 환불 요청",
+        expected_amount: preview.amount,
+      }),
+    );
   };
 
   if (admin) {
@@ -254,8 +269,56 @@ export default function PaymentHistoryPage({ admin = false, embedded = false }) 
         <Button component={Link} to="/help/qna">환불 검토 문의</Button>
         {orders === null && !error && <CircularProgress size={24} />}
         {orders !== null && (
-          <Paper variant="outlined" sx={{ minWidth: 0, borderRadius: 3, overflow: "hidden" }}>
-            <TableContainer>
+          <Paper variant="outlined" sx={{ minWidth: 0, borderRadius: "16px", overflow: "hidden" }}>
+            <Box sx={{ display: { xs: "block", md: "none" }, p: 1.5 }}>
+              {!orders.length ? (
+                <Typography align="center" color="text.secondary" sx={{ py: 4 }}>
+                  결제내역이 없습니다.
+                </Typography>
+              ) : (
+                <Stack spacing={1.25}>
+                  {orders.slice(page * 10, (page + 1) * 10).map((order) => {
+                    const pendingReservation = order.is_future_payment && order.status === "READY";
+                    const statusLabel =
+                      chargeStatuses[order.charge_job_status] ||
+                      (pendingReservation
+                        ? "자동결제 예약 대기"
+                        : (order.is_card_verification ? verificationStatuses : statuses)[order.status] || "상태 확인 필요");
+                    return (
+                      <Paper key={order.id} variant="outlined" sx={{ p: 1.5, borderRadius: "12px" }}>
+                        <Stack spacing={0.75}>
+                          <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
+                            <Typography variant="body2" fontWeight={700}>{order.order_name}</Typography>
+                            <Typography variant="body2" fontWeight={800} sx={{ whiteSpace: "nowrap" }}>
+                              {order.amount.toLocaleString()}원
+                            </Typography>
+                          </Stack>
+                          <Typography variant="caption" color="text.secondary">
+                            {date(order.paid_at || order.created_at)} · {statusLabel}
+                          </Typography>
+                          {order.refunded_amount > 0 && (
+                            <Typography variant="caption" color="text.secondary">
+                              환불 {order.refunded_amount.toLocaleString()}원
+                            </Typography>
+                          )}
+                          {order.refund_status && (
+                            <Typography variant="caption" color="warning.dark">
+                              환불 {({ PENDING: "처리 중", COMPLETED: "완료", REVIEW: "관리자 확인 중" })[order.refund_status]}
+                            </Typography>
+                          )}
+                          {order.product_code === "TOPUP" && order.status === "PAID" && order.refunded_amount < order.amount && !["PENDING", "REVIEW"].includes(order.refund_status) && (
+                            <Button size="small" color="warning" variant="outlined" aria-busy={busy} disabled={busy} onClick={() => perform(() => refund(order))}>
+                              환불 가능 여부 확인
+                            </Button>
+                          )}
+                        </Stack>
+                      </Paper>
+                    );
+                  })}
+                </Stack>
+              )}
+            </Box>
+            <TableContainer sx={{ display: { xs: "none", md: "block" } }}>
               <Table aria-label="결제내역 목록" sx={{ minWidth: 700 }}>
                 <TableHead>
                   <TableRow>
@@ -312,6 +375,20 @@ export default function PaymentHistoryPage({ admin = false, embedded = false }) 
         )}
         <Button aria-busy={busy} disabled={busy} onClick={() => perform(load)}>새로고침</Button>
       </Stack>
+      <Dialog open={Boolean(refundConfirm)} onClose={() => setRefundConfirm(null)} fullWidth maxWidth="xs">
+        <DialogTitle sx={{ fontWeight: 800 }}>환불 확인</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.6 }}>
+            {refundConfirm
+              ? `${refundConfirm.preview.cockles}꼬막을 반환하고 ${refundConfirm.preview.amount.toLocaleString()}원을 환불합니다. 진행하시겠습니까?`
+              : ""}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setRefundConfirm(null)}>취소</Button>
+          <Button variant="contained" color="warning" onClick={confirmRefund}>환불 진행</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

@@ -49,7 +49,6 @@ export default function HomeReference({ vm }) {
                 </span>
               </div>
               <Link
-                type="button"
                 className="text-[11.5px] font-extrabold text-amber-300 hover:underline flex items-center gap-1"
                 to="/proposals?tab=favorites"
               >
@@ -819,6 +818,7 @@ export default function HomeReference({ vm }) {
                   type="button"
                   aria-label="새로 나온 보고서 이전 보고서"
                   className="w-8 h-8 rounded-xl border border-[#e6eaee] hover:border-primary flex items-center justify-center"
+                  style={{ minWidth: 36, minHeight: 36 }}
                   onClick={() => vm.slide("newReportsTrack", -1)}
                 >
                   <Icon name="chevron-left" className="w-4 h-4" />
@@ -827,6 +827,7 @@ export default function HomeReference({ vm }) {
                   type="button"
                   aria-label="새로 나온 보고서 다음 보고서"
                   className="w-8 h-8 rounded-xl border border-[#e6eaee] hover:border-primary flex items-center justify-center"
+                  style={{ minWidth: 36, minHeight: 36 }}
                   onClick={() => vm.slide("newReportsTrack", 1)}
                 >
                   <Icon name="chevron-right" className="w-4 h-4" />
@@ -873,6 +874,7 @@ export default function HomeReference({ vm }) {
                   type="button"
                   aria-label="최근 업데이트된 보고서 이전 보고서"
                   className="w-8 h-8 rounded-xl border border-[#e6eaee] hover:border-sub flex items-center justify-center"
+                  style={{ minWidth: 36, minHeight: 36 }}
                   onClick={() => vm.slide("updatedReportsTrack", -1)}
                 >
                   <Icon name="chevron-left" className="w-4 h-4" />
@@ -881,6 +883,7 @@ export default function HomeReference({ vm }) {
                   type="button"
                   aria-label="최근 업데이트된 보고서 다음 보고서"
                   className="w-8 h-8 rounded-xl border border-[#e6eaee] hover:border-sub flex items-center justify-center"
+                  style={{ minWidth: 36, minHeight: 36 }}
                   onClick={() => vm.slide("updatedReportsTrack", 1)}
                 >
                   <Icon name="chevron-right" className="w-4 h-4" />
@@ -1045,7 +1048,6 @@ export default function HomeReference({ vm }) {
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <Link
-                  type="button"
                   className="px-2.5 py-1.5 rounded-xl bg-white border border-[#d1d6db] font-extrabold text-[#121314] hover:border-primary"
                   to="/help/faq"
                 >

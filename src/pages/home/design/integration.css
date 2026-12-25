@@ -7,7 +7,7 @@
 .home-design :where(svg){display:block;flex-shrink:0}
 .home-design :where(img){display:block;max-width:100%}
 .home-design{line-height:1.5}
-.home-workspace{max-width:1440;width:100%;min-width:0;margin:0 auto;padding:24px;overflow-x:clip}
+.home-workspace{max-width:1440px;width:100%;min-width:0;margin:0 auto;padding:24px;overflow-x:clip}
 .home-design .grid>*{min-width:0}
 .home-design button:focus-visible,.home-design a:focus-visible{outline:2px solid #03c75a;outline-offset:3px}
 .home-design #recentWorkSection,.home-design #latestNewsSection{scroll-margin-top:24px}

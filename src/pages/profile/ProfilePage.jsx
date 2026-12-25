@@ -129,6 +129,9 @@ function ProfilePage() {
     if (!loading && location.hash === '#email-verification') {
       document.getElementById('email-verification')?.scrollIntoView({ block:'center' });
     }
+    if (!loading && !isAndroidWebView && location.hash === '#plan') {
+      setModal('billing');
+    }
   }, [loading, location.hash]);
 
   useEffect(() => {
@@ -158,7 +161,7 @@ function ProfilePage() {
   },[profile.affiliation]);
   useEffect(() => {
     const params=new URLSearchParams(location.search);
-    if (!isAndroidWebView && ['paymentReturn','billingReturn','signupPlan','mobilpayIssue'].some(key => params.has(key))) setModal('billing');
+    if (!isAndroidWebView && ['paymentReturn','billingReturn','signupPlan','mobilpayIssue','choosePlan'].some(key => params.has(key))) setModal('billing');
     else if (!isAndroidWebView && params.get('topup') === '1') {
       setModal('topup');
       navigate('/profile', { replace: true });

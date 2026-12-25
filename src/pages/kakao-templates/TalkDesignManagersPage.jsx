@@ -100,6 +100,11 @@ export default function TalkDesignManagersPage() {
   );
 
   const selectInsurer = (insurerId) => {
+    if (dirty && insurerId !== selectedInsurerId) {
+      if (!window.confirm("저장하지 않은 역할명 변경 사항이 있습니다. 이동하면 변경 내용이 사라집니다. 계속할까요?")) {
+        return;
+      }
+    }
     setSelectedInsurerId(insurerId);
     const saved = assignedByInsurer.get(insurerId)?.managers || [];
     setDraftManagers(saved.map((m) => ({ ...m })));

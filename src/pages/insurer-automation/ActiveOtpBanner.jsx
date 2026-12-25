@@ -85,7 +85,7 @@ export default function ActiveOtpBanner({
             elevation={0}
             sx={{
               p: { xs: 1.5, sm: 2 },
-              borderRadius: 2.5,
+              borderRadius: "16px",
               border: "2px solid",
               borderColor: "warning.main",
               bgcolor: "#FFFBEB",
@@ -159,7 +159,7 @@ export default function ActiveOtpBanner({
                 </Box>
               </Stack>
 
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ xs: "stretch", sm: "center" }} sx={{ flexShrink: 0, width: { xs: "100%", md: "auto" } }}>
                 <TextField data-guide-field="code"
                   size="small"
                   type={isPasswordChangeChallenge ? "password" : "text"}

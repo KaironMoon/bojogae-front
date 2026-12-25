@@ -26,7 +26,7 @@ export default function ContactModal({ vm }) {
       </div>
 
       <div className="p-6 space-y-4 text-xs">
-        <div className="p-4 rounded-2xl bg-[#fee500]/25 border-2 border-[#fee500] flex items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[#fee500]/25 border-2 border-[#fee500] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="font-black text-sm text-[#121314]">
               보조개 카카오톡 채널 실시간 1:1 채팅

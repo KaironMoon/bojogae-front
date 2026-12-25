@@ -141,7 +141,7 @@ function MapCanvas({ config, origin, radius, items, candidates, onPick, onSelect
       <Box
         ref={element}
         sx={{
-          height: { xs: 480, md: 560 },
+          height: { xs: 340, md: 560 },
           width: "100%",
           bgcolor: "#f1f5f9",
           borderRadius: 2,

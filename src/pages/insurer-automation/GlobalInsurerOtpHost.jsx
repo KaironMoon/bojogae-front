@@ -21,6 +21,8 @@ import {
   Stack,
   TextField,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 
 import { useAuth } from "@/auth/AuthContext";
@@ -102,6 +104,8 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
   const [progressDialogOpen, setProgressDialogOpen] = useState(false);
   const [resultDialogOpen, setResultDialogOpen] = useState(false);
   const [arsDialogJob, setArsDialogJob] = useState(null);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [reflectionToast, setReflectionToast] = useState({ open: false, message: "" });
 
   const [codes, setCodes] = useState({});
@@ -136,7 +140,10 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
         message: successMessage,
       });
     } catch {
-      window.prompt(fallbackPrompt || "아래 내용을 복사해 전달해 주세요.", text);
+      setReflectionToast({
+        open: true,
+        message: fallbackPrompt || "자동 복사에 실패했습니다. 안내 문구를 길게 눌러 직접 복사해 주세요.",
+      });
     }
   }, []);
 
@@ -789,6 +796,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
         onClose={() => setProgressDialogOpen(false)}
         maxWidth="sm"
         fullWidth
+        fullScreen={isMobile}
       >
         <DialogTitle sx={{ fontWeight: 850 }}>
           <Stack direction="row" spacing={1} alignItems="center">
@@ -966,6 +974,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
         }}
         maxWidth="sm"
         fullWidth
+        fullScreen={isMobile}
       >
         <DialogTitle sx={{ fontWeight: 850, pb: 1 }}>
           <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
@@ -1301,6 +1310,7 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
         onClose={() => acknowledgeResultsAndClose("")}
         maxWidth="sm"
         fullWidth
+        fullScreen={isMobile}
       >
         <DialogTitle sx={{ fontWeight: 850 }}>
           <Stack direction="row" spacing={1} alignItems="center">
@@ -1441,13 +1451,14 @@ export default function GlobalInsurerOtpHost({ embeddedInDock = false }) { // es
             onClose={() => setArsDialogJob(null)}
             maxWidth="sm"
             fullWidth
+            fullScreen={isMobile}
             PaperProps={{
               sx: {
-                mx: { xs: 1, sm: 3 },
-                my: { xs: 1.5, sm: 4 },
-                width: { xs: "calc(100% - 16px)", sm: "100%" },
-                maxHeight: { xs: "calc(100dvh - 24px)", sm: "calc(100% - 64px)" },
-                borderRadius: { xs: 2.5, sm: 3 },
+                mx: { xs: 0, sm: 3 },
+                my: { xs: 0, sm: 4 },
+                width: "100%",
+                maxHeight: { xs: "100dvh", sm: "calc(100% - 64px)" },
+                borderRadius: { xs: 0, sm: "16px" },
               },
             }}
           >

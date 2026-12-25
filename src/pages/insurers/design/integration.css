@@ -39,7 +39,7 @@
 .insurer-design #modalClaimRulesList{padding-left:16px;list-style:disc}
 .insurer-design #modalAgentMemoInput{font:600 12px/1.5 Pretendard,sans-serif}
 .insurer-design button:focus-visible,.insurer-design a:focus-visible{outline:2px solid #03c75a;outline-offset:2px}
-@media(max-width:639px){.insurer-design.insurer-reference-paper.MuiDialog-paper{width:calc(100% - 16px);margin:8px}.insurer-design #insurerSearchInput{width:100%}.insurer-design #modalHeaderBanner>div{margin-left:0}.insurer-design #modalFooterPortalBtn,.insurer-design #modalFooterLcBtn{flex:1;min-width:0}.insurer-design .insurer-reference-dialog>div:last-child>div{flex-wrap:wrap;width:100%}}
+@media(max-width:639px){.insurer-design.insurer-reference-paper.MuiDialog-paper{width:calc(100% - 16px);margin:8px;max-height:86dvh;border-radius:18px}.insurer-design #insurerSearchInput{width:100%}.insurer-design #modalHeaderBanner>div{margin-left:0}.insurer-design #modalFooterPortalBtn,.insurer-design #modalFooterLcBtn{flex:1;min-width:0}.insurer-design .insurer-reference-dialog>div:last-child>div{flex-wrap:wrap;width:100%}}
 @media(prefers-reduced-motion:reduce){.insurer-design .ns-hero-cta::after{animation:none}}
 
 /* Match the reference breakpoints to the content width beside the sidebar. */

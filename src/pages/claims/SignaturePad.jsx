@@ -6,6 +6,7 @@ import { normalizeSignatureImage } from '../../services/signature-image';
 export default function SignaturePad({ label, value, onChange, disabled }) {
   const ref = useRef(null);
   const drawing = useRef(false);
+  const lastPoint = useRef(null);
   const moved = useRef(false);
   const uploadVersion = useRef(0);
   const [uploading, setUploading] = useState(false);
@@ -52,6 +53,7 @@ export default function SignaturePad({ label, value, onChange, disabled }) {
   function finish(event) {
     if (!drawing.current) return;
     drawing.current = false;
+    lastPoint.current = null;
     if (ref.current.hasPointerCapture(event.pointerId)) ref.current.releasePointerCapture(event.pointerId);
     if (moved.current) onChange(ref.current.toDataURL('image/png'));
   }
@@ -59,7 +61,6 @@ export default function SignaturePad({ label, value, onChange, disabled }) {
     <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.5} sx={{ mb: 0.5 }}>
       <Typography variant="body2" fontWeight={700}>{label}</Typography>
       <Stack direction="row" spacing={1} flexWrap="wrap">
-      <Button size="small" data-disabled-reason="자동 서명 생성 기능은 준비 중입니다." disabled title="자동 서명 생성은 준비 중입니다.">자동 서명 생성 · 준비중</Button>
       <Button component="label" size="small" data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={disabled || uploading}>
         {uploading ? '이미지 처리 중…' : '서명 이미지 업로드'}
         <input type="file" hidden accept="image/png,image/jpeg,image/webp" aria-label={`${label} 이미지 업로드`}
@@ -76,20 +77,29 @@ export default function SignaturePad({ label, value, onChange, disabled }) {
       borderRadius: 1.5, bgcolor: 'white', overflow: 'hidden' }}>
     {/* Native attributes set the drawing buffer; Box consumes width/height as CSS only. */}
     <canvas ref={ref} width={600} height={170} role="img" aria-label={`${label} 입력 영역`}
-      style={{ display: 'block', width: '100%', height: 'auto', touchAction: 'none', cursor: disabled || uploading ? 'default' : 'crosshair' }}
+      style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '600 / 170', touchAction: 'none', cursor: disabled || uploading ? 'default' : 'crosshair' }}
       onPointerDown={event => {
         if (disabled || uploading) return;
         setError('');
         drawing.current = true; moved.current = false;
         ref.current.setPointerCapture(event.pointerId);
         const context = ref.current.getContext('2d');
-        context.lineWidth = 7; context.strokeStyle = '#172536'; context.lineCap = 'round';
-        context.beginPath(); context.moveTo(...point(event));
+        const next = point(event);
+        lastPoint.current = next;
+        context.lineWidth = 7; context.strokeStyle = '#172536'; context.lineCap = 'round'; context.lineJoin = 'round';
+        context.beginPath(); context.moveTo(...next);
       }}
       onPointerMove={event => {
         if (!drawing.current) return;
         moved.current = true;
-        const context = ref.current.getContext('2d'); context.lineTo(...point(event)); context.stroke();
+        const context = ref.current.getContext('2d');
+        const prev = lastPoint.current || point(event);
+        const next = point(event);
+        context.beginPath();
+        context.moveTo(...prev);
+        context.lineTo(...next);
+        context.stroke();
+        lastPoint.current = next;
       }} onPointerUp={finish} onPointerCancel={finish} />
     </Box>
     <Typography variant="caption" color="text.secondary">직접 서명하거나 서명 이미지를 선택해 주세요. PNG·JPG·WEBP, 최대 5MB.</Typography>

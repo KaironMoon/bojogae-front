@@ -42,6 +42,7 @@ export default function MobileBottomNav({ onOpenMenu, menuOpen = false, hidden =
 
   return (
     <Paper
+      square
       elevation={8}
       component="nav"
       aria-label="모바일 빠른 메뉴"
@@ -52,7 +53,9 @@ export default function MobileBottomNav({ onOpenMenu, menuOpen = false, hidden =
         right: 0,
         bottom: 0,
         zIndex: (theme) => theme.zIndex.appBar,
+        border: 0,
         borderTop: "1px solid #e2e8f0",
+        borderRadius: 0,
         bgcolor: "rgba(255, 255, 255, 0.96)",
         backdropFilter: "blur(10px)",
         pb: "env(safe-area-inset-bottom, 0px)",

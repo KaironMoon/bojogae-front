@@ -445,9 +445,12 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .gcal-timegrid-header {
   display: grid;
+  min-width: 560px;
   border-bottom: 1px solid #dadce0;
   background: #ffffff;
 }
@@ -791,4 +794,11 @@
     grid-template-columns: 1fr;
     gap: 6px;
   }
+}
+
+.gcal-timegrid-body {
+  min-width: 560px;
+}
+.gcal-event-pill {
+  -webkit-touch-callout: none;
 }

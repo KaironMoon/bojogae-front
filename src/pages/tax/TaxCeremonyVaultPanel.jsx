@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CardGiftcardOutlinedIcon from "@mui/icons-material/CardGiftcardOutlined";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
@@ -35,7 +35,12 @@ export default function TaxCeremonyVaultPanel({
   onReload,
   onNotify,
 }) {
-  const defaultDate = `${taxYear || new Date().getFullYear()}-11-28`;
+  const now = new Date();
+  const resolvedYear = Number(taxYear || now.getFullYear());
+  const defaultDate =
+    resolvedYear === now.getFullYear()
+      ? now.toISOString().slice(0, 10)
+      : `${resolvedYear}-01-01`;
   const [form, setForm] = useState({
     profile_id: profiles[0]?.id || "",
     event_type: "WEDDING",
@@ -44,6 +49,9 @@ export default function TaxCeremonyVaultPanel({
     amount: "",
     memo: "",
   });
+  useEffect(() => {
+    setForm((prev) => ({ ...prev, tx_date: defaultDate }));
+  }, [defaultDate]);
   const [proofFile, setProofFile] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -97,7 +105,7 @@ export default function TaxCeremonyVaultPanel({
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 3, bgcolor: "#fff" }}>
+    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: "16px", bgcolor: "#fff" }}>
       <Stack spacing={2}>
         <Stack
           direction={{ xs: "column", sm: "row" }}

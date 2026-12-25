@@ -212,7 +212,7 @@ export default function ClaimReference({ vm }) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center bg-[#f4f6f8] p-1 rounded-xl border border-[#e6eaee]">
+                  <div className="flex flex-wrap items-center gap-1 bg-[#f4f6f8] p-1 rounded-xl border border-[#e6eaee] max-w-full">
                     <button
                       type="button"
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold ${vm.sector === "ALL" ? "bg-[#121314] text-white" : "text-[#4e5968]"}`}

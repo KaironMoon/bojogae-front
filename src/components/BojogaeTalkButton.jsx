@@ -31,10 +31,13 @@ export default function BojogaeTalkButton({
   children,
   sx,
   disabled,
+  "data-disabled-reason": disabledReason,
   ...props
 }) {
   const baseSx = compact ? BOJOGAE_TALK_BUTTON_COMPACT_SX : BOJOGAE_TALK_BUTTON_SX;
   const mergedSx = Array.isArray(sx) ? [baseSx, ...sx] : sx ? [baseSx, sx] : baseSx;
+  const resolvedReason =
+    disabledReason ?? (loading ? "정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." : undefined);
   return (
     <Button
       variant="outlined"
@@ -45,7 +48,8 @@ export default function BojogaeTalkButton({
           icon || <TalkMessageCircleIcon size={compact ? 13 : 14} />
         )
       }
-      data-disabled-reason="정보를 불러오고 있습니다. 조회가 끝난 후 다시 시도해 주세요." disabled={disabled || loading}
+      data-disabled-reason={resolvedReason}
+      disabled={disabled || loading}
       sx={mergedSx}
       {...props}
     >

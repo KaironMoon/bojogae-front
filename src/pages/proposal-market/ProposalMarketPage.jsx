@@ -1316,7 +1316,7 @@ function FourAxisHighlightStrip({
             sx={{
               p: 1.35,
               minWidth: 0,
-              borderRadius: 2.5,
+              borderRadius: "14px",
               borderColor: isSelected ? `${card.palette}.main` : "divider",
               borderWidth: isSelected ? 2 : 1,
               bgcolor: card.bg,
@@ -1530,7 +1530,7 @@ function CaregiverFullsetComparison({
               variant="outlined"
               sx={{
                 p: { xs: 1.5, md: 2 },
-                borderRadius: 2.5,
+                borderRadius: "14px",
                 borderWidth: isCardHighlighted ? 2 : 1,
                 borderColor: isCardHighlighted ? "success.main" : isCheapest ? "primary.main" : isBestBenefit ? "success.main" : "divider",
                 bgcolor: isCardHighlighted ? "rgba(16, 185, 129, 0.05)" : isCheapest ? "rgba(25, 118, 210, 0.02)" : "background.paper",
@@ -1845,7 +1845,7 @@ function RiderComparisonList({
                 variant="outlined"
                 sx={{
                   p: 1.5,
-                  borderRadius: 2.5,
+                  borderRadius: "14px",
                   borderWidth: isCardHighlighted ? 2 : 1,
                   borderColor: isCardHighlighted ? "success.main" : idx === 0 ? `${activeColorKey}.main` : "divider",
                   bgcolor: isCardHighlighted
@@ -2101,7 +2101,7 @@ function InsurerComparisonCard({
       variant="outlined"
       sx={{
         p: { xs: 1.5, md: 2 },
-        borderRadius: 2.5,
+        borderRadius: "14px",
         borderWidth: isHighlighted ? 2 : 1,
         borderColor: isHighlighted
           ? "success.main"
@@ -3021,7 +3021,7 @@ export default function ProposalMarketPage() {
         variant="outlined"
         sx={{
           p: { xs: 2, md: 3 },
-          borderRadius: 3.5,
+          borderRadius: "18px",
           mb: 2.5,
           background: "linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%)",
         }}
@@ -3088,7 +3088,7 @@ export default function ProposalMarketPage() {
 
       {tab === 0 && (
         <Stack spacing={2.5}>
-          <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
+          <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: "16px" }}>
             <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.25 }}>
               1) 어떤 보장을 찾고 계신가요? (상담 테마 선택)
             </Typography>
@@ -3499,7 +3499,7 @@ export default function ProposalMarketPage() {
                 );
               })()}
 
-              <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
+              <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: "16px" }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 1.5 }}>
                   <Typography variant="subtitle1" fontWeight={800}>
                     1. 보험사별 인수·거절 판정 및 우선 의뢰 가이드
@@ -3616,7 +3616,7 @@ export default function ProposalMarketPage() {
                 )}
               </Paper>
 
-              <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
+              <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: "16px" }}>
                 {(() => {
                   const comparisonMode =
                     recResult.comparison_mode
@@ -3980,7 +3980,7 @@ export default function ProposalMarketPage() {
               </Paper>
 
               {recResult.comparison_mode !== "FULLSET_MATRIX" && recResult.rider_benchmarks?.some((b) => b.items?.length) ? (
-                <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
+                <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: "16px" }}>
                   <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
                     3. 핵심 특약별 회사 간 보험료 · 최대 가입금액 비교
                   </Typography>
@@ -4005,7 +4005,7 @@ export default function ProposalMarketPage() {
 
       {tab === 1 && (
         <Stack spacing={2.5}>
-          <Paper variant="outlined" sx={{ p: 2, borderRadius: 3 }}>
+          <Paper variant="outlined" sx={{ p: 2, borderRadius: "16px" }}>
             <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
               <FormControl size="small" sx={{ minWidth: 120 }}>
                 <InputLabel>집계 기간</InputLabel>
@@ -4082,7 +4082,7 @@ export default function ProposalMarketPage() {
           {trendsLoading ? (
             <Box sx={{ py: 8, display: "grid", placeItems: "center" }}><CircularProgress /></Box>
           ) : trends?.schema_ready === false ? (
-            <Paper variant="outlined" sx={{ p: 4, borderRadius: 3, textAlign: "center" }}>
+            <Paper variant="outlined" sx={{ p: 4, borderRadius: "16px", textAlign: "center" }}>
               <Typography fontWeight={700}>아직 시장 통계 수집이 준비 중입니다.</Typography>
             </Paper>
           ) : (
@@ -4092,7 +4092,7 @@ export default function ProposalMarketPage() {
                   variant="outlined"
                   sx={{
                     p: 1.75,
-                    borderRadius: 3,
+                    borderRadius: "16px",
                     borderColor: "rgba(5, 150, 105, 0.35)",
                     bgcolor: "rgba(5, 150, 105, 0.04)",
                   }}
@@ -4142,7 +4142,7 @@ export default function ProposalMarketPage() {
                     const p25Theme = b.is_whole_policy_basis ? b.p25_monthly_premium : b.p25_theme_premium;
                     const p75Theme = b.is_whole_policy_basis ? b.p75_monthly_premium : b.p75_theme_premium;
                     return (
-                      <Paper key={b.theme_code} variant="outlined" sx={{ p: 2, borderRadius: 3, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                      <Paper key={b.theme_code} variant="outlined" sx={{ p: 2, borderRadius: "16px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                         <Box>
                           <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.75} sx={{ mb: 0.75 }}>
                             <Typography fontWeight={850} variant="subtitle1">{b.label}</Typography>
@@ -4201,7 +4201,7 @@ export default function ProposalMarketPage() {
                 </Box>
               </Box>
 
-              <Paper variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 }, borderRadius: 3 }}>
+              <Paper variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 }, borderRadius: "16px" }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 1.25 }}>
                   <Box>
                     <Typography variant="subtitle1" fontWeight={850}>
@@ -4271,7 +4271,7 @@ export default function ProposalMarketPage() {
 
       {tab === 2 && (
         <Stack spacing={2.5}>
-          <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
+          <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: "16px" }}>
             <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ sm: "center" }} gap={1} sx={{ mb: 1 }}>
               <Typography variant="subtitle1" fontWeight={800}>
                 자주 비교하는 핵심 특약 바로 선택
@@ -4411,7 +4411,7 @@ export default function ProposalMarketPage() {
           {benchLoading ? (
             <Box sx={{ py: 8, display: "grid", placeItems: "center" }}><CircularProgress /></Box>
           ) : (
-            <Paper variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 }, borderRadius: 3 }}>
+            <Paper variant="outlined" sx={{ p: { xs: 1.5, md: 2.5 }, borderRadius: "16px" }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mb: 1 }}>
                 <Typography variant="subtitle1" fontWeight={850}>
                   {isFullsetMode
@@ -4573,6 +4573,7 @@ export default function ProposalMarketPage() {
         autoHideDuration={4200}
         onClose={() => setToast((curr) => ({ ...curr, open: false }))}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        sx={{ bottom: { xs: "calc(76px + env(safe-area-inset-bottom, 0px))", md: 24 } }}
       >
         <Alert
           severity={toast.severity}

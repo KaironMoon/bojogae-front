@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Alert, Dialog, Drawer } from "@mui/material";
 import { useAuth } from "@/auth/AuthContext";
 import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
@@ -49,12 +50,9 @@ export default function TaskStudio() {
   const { user } = useAuth();
   const canUseKone = Boolean(user?.can_use_kone);
   const [koneScheduleDraft, setKoneScheduleDraft] = useState(null);
-  const customerId = new URLSearchParams(window.location.search).get(
-    "customer_id",
-  );
-  const requestedScope = new URLSearchParams(window.location.search).get(
-    "scope",
-  );
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get("customer_id");
+  const requestedScope = searchParams.get("scope");
   const initialScope = ["ALL", "TODAY", "UPCOMING", "OVERDUE", "DONE"].includes(
     requestedScope,
   )
@@ -170,7 +168,7 @@ export default function TaskStudio() {
       kind: "CALL",
       title: "",
       note: "",
-      due_date: data.today,
+      due_date: data?.today || localDateTime().slice(0, 10),
       time: "",
       status: "PENDING",
       location: emptyLocation(),
@@ -353,17 +351,34 @@ export default function TaskStudio() {
       e.preventDefault();
       if (!data) return;
       run(async () => {
-        await crmPost(
+        const created = await crmPost(
           "/tasks",
           payload({
             ...quick,
-            due_date: data.today,
+            due_date: data?.today || localDateTime().slice(0, 10),
             note: "",
             status: "PENDING",
           }),
         );
+        const syncResult =
+          calendarStatus?.connected && created?.id
+            ? await syncAppointmentTaskWithGoogle({
+                taskId: created.id,
+                action: "UPSERT",
+                status: calendarStatus,
+              })
+            : null;
         setQuick({ ...quick, title: "" });
-        setNotice("오늘 할 일을 등록했습니다.");
+        setNotice(
+          syncResult
+            ? formatAppointmentSyncMessage({
+                customerName: created.customer_name || "",
+                kind: created.kind,
+                action: "CREATE",
+                syncResult,
+              })
+            : "오늘 할 일을 등록했습니다.",
+        );
       });
     },
     feedback: !form && feedback,
@@ -458,7 +473,7 @@ export default function TaskStudio() {
         open={Boolean(form && !item)}
         onClose={close}
         maxWidth={false}
-        aria-labelledby=":rnn:"
+        aria-labelledby="task-dialog-title"
         slotProps={{ paper: { className: "task-design task-modal" } }}
       >
         {form && !item && <TaskEditorReference vm={editorVm} />}

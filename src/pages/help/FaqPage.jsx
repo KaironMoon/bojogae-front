@@ -151,9 +151,13 @@ export default function FaqPage() {
       setVideo(null);
       setCategory(c);
       setQuery("");
-      setExpanded(
-        data.items.filter((x) => categoryOf(x) === c).map((x) => x.id),
-      );
+      if (!query.trim()) {
+        setExpanded(
+          data.items.filter((x) => categoryOf(x) === c).map((x) => x.id),
+        );
+      } else {
+        setExpanded([]);
+      }
       setTimeout(
         () =>
           document

@@ -39,6 +39,7 @@ import {
   subscribeUserMenuChanges,
 } from "@/services/user-menu-service";
 import { reportHero, reportHeroBadge, reportHeroIcon } from "@/styles/reportTheme";
+import { isAndroidWebView } from "@/utils/android-webview";
 
 import { MenuBadge, MenuIcon } from "./userMenuIcons";
 
@@ -605,9 +606,12 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
 
       <Box sx={{ flex: 1 }} />
       <Box sx={{ px: 2, py: 1.75, borderTop: "1px solid #eef1f5", textAlign: "center" }}>
-        {user && !user.group_id && (
+        {user && !user.group_id && !isAndroidWebView && (
           <Typography
-            onClick={() => navigate("/profile#plan")}
+            onClick={() => {
+              navigate("/profile#plan");
+              onNavigate?.();
+            }}
             sx={{ color: user?.plan_code && user.plan_code !== "FREE" ? "primary.dark" : "var(--bojogae-muted)", fontSize: 11, fontWeight: 800, mb: 0.5, cursor: "pointer" }}
           >
             개인 {planName(user?.plan_code)} 요금제

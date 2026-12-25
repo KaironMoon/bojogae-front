@@ -50,7 +50,7 @@ export default function MobileCollapsibleInfo({
             flex: 1,
           }}
         >
-          <h1
+          <div
             style={{
               margin: 0,
               fontSize: 15,
@@ -64,7 +64,7 @@ export default function MobileCollapsibleInfo({
             }}
           >
             {title}
-          </h1>
+          </div>
           {typeof badge === "string" ? (
             <span
               style={{

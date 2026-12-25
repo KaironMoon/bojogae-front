@@ -314,6 +314,11 @@ export default function AssistantPage() {
   const [conversations, setConversations] = useState([]);
   const [convSearch, setConvSearch] = useState("");
   const [activeConvId, setActiveConvId] = useState(null);
+  const activeConvIdRef = useRef(null);
+  const selectSeqRef = useRef(0);
+  useEffect(() => {
+    activeConvIdRef.current = activeConvId;
+  }, [activeConvId]);
   const [activeConv, setActiveConv] = useState(null);
   const [messages, setMessages] = useState([]);
 
@@ -357,23 +362,29 @@ export default function AssistantPage() {
   }, [mode]);
 
   const selectConversation = useCallback(async (convId) => {
+    const seq = ++selectSeqRef.current;
     if (!convId) {
+      activeConvIdRef.current = null;
       setActiveConvId(null);
       setActiveConv(null);
       setMessages([]);
+      setLoadingConv(false);
       return;
     }
+    activeConvIdRef.current = convId;
     setActiveConvId(convId);
     setLoadingConv(true);
     try {
       const data = await assistantApi.getConversation(convId);
+      if (seq !== selectSeqRef.current) return;
       setActiveConv(data.conversation);
       setMessages(data.messages || []);
       if (data.quota) setQuota(data.quota);
     } catch (err) {
+      if (seq !== selectSeqRef.current) return;
       notify("error", extractAssistantError(err, "대화를 불러오지 못했습니다."));
     } finally {
-      setLoadingConv(false);
+      if (seq === selectSeqRef.current) setLoadingConv(false);
     }
   }, [notify]);
 
@@ -541,27 +552,33 @@ export default function AssistantPage() {
         ? await assistantApi.sendMessageWithFiles(targetConvId, text, sendFiles)
         : await assistantApi.sendMessageStream(targetConvId, text, {
             onStatus: (ev) => {
-              if (ev?.label) setStreamStatus(ev.label);
+              if (activeConvIdRef.current === targetConvId && ev?.label) {
+                setStreamStatus(ev.label);
+              }
             },
           });
 
-      pendingScrollDownRef.current = true;
-      setMessages((prev) => [
-        ...prev.filter((m) => m.id !== optimisticUserMsg.id),
-        res.user_message,
-        res.assistant_message,
-      ]);
-      setActiveConv(res.conversation);
+      if (activeConvIdRef.current === targetConvId) {
+        pendingScrollDownRef.current = true;
+        setMessages((prev) => [
+          ...prev.filter((m) => m.id !== optimisticUserMsg.id),
+          res.user_message,
+          res.assistant_message,
+        ]);
+        setActiveConv(res.conversation);
+      }
       setConversations((prev) => {
         const rest = prev.filter((c) => c.id !== res.conversation.id);
         return [res.conversation, ...rest];
       });
       if (res.quota) setQuota(res.quota);
     } catch (err) {
-      setMessages((prev) => prev.filter((m) => m.id !== optimisticUserMsg.id));
-      if (overrideText === null) {
-        setDraft(text);
-        if (sendFiles.length) setAttachments(sendFiles);
+      if (activeConvIdRef.current === targetConvId) {
+        setMessages((prev) => prev.filter((m) => m.id !== optimisticUserMsg.id));
+        if (overrideText === null) {
+          setDraft(text);
+          if (sendFiles.length) setAttachments(sendFiles);
+        }
       }
       notify("error", extractAssistantError(err, "답변 생성 중 오류가 발생했습니다."));
     } finally {
@@ -854,7 +871,17 @@ export default function AssistantPage() {
       {!isCompact ? (
         renderSidebar(false)
       ) : (
-        <Drawer anchor="left" open={sidebarOpen} onClose={() => setSidebarOpen(false)}>
+        <Drawer
+          anchor="left"
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          PaperProps={{
+            sx: {
+              top: { xs: 57, md: 65 },
+              height: { xs: "calc(100% - 57px)", md: "calc(100% - 65px)" },
+            },
+          }}
+        >
           {renderSidebar(true)}
         </Drawer>
       )}
@@ -1912,6 +1939,7 @@ export default function AssistantPage() {
         autoHideDuration={2600}
         onClose={() => setToast((prev) => ({ ...prev, open: false }))}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        sx={{ bottom: { xs: "calc(76px + env(safe-area-inset-bottom, 0px))", md: 24 } }}
       >
         <Alert severity={toast.severity} onClose={() => setToast((prev) => ({ ...prev, open: false }))}>
           {toast.message}

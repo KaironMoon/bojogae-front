@@ -906,6 +906,20 @@ export function downloadSummaryCardPng({
   });
 
   const dataUrl = canvas.toDataURL("image/png");
+  if (typeof navigator !== "undefined" && navigator.share && navigator.canShare) {
+    try {
+      const bin = atob(dataUrl.split(",")[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 1) arr[i] = bin.charCodeAt(i);
+      const file = new File([arr], filename, { type: "image/png" });
+      if (navigator.canShare({ files: [file] }) && /Android/i.test(navigator.userAgent || "")) {
+        navigator.share({ files: [file], title: filename }).catch(() => {});
+        return true;
+      }
+    } catch {
+      // Fall back to anchor download
+    }
+  }
   const link = document.createElement("a");
   link.href = dataUrl;
   link.download = filename;

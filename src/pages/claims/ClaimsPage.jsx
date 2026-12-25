@@ -348,12 +348,48 @@ export default function ClaimsPage() {
   function resolveDisplayInsurer(item) {
     if (!item) return item;
     if (!isPet) {
+      if (payload.is_group_silson && item.group_silson_fax?.fax_number) {
+        return {
+          ...item,
+          fax_numbers: [item.group_silson_fax.fax_number],
+          pet_fax_label: item.group_silson_fax.label,
+        };
+      }
+      const treatmentRoute =
+        payload.treatment_type && item.treatment_fax_numbers?.[payload.treatment_type];
+      if (treatmentRoute?.fax_number) {
+        return {
+          ...item,
+          fax_numbers: [treatmentRoute.fax_number],
+          pet_fax_label: treatmentRoute.label,
+        };
+      }
       const route = item.accident_fax_numbers?.[payload.accident_type];
       if (!route) return item;
       return {
         ...item,
         fax_numbers: [route.fax_number],
         pet_fax_label: route.label,
+      };
+    }
+    if (
+      String(item.id) === "19" &&
+      (payload.pet_fax_purpose === "LIABILITY" || payload.accident_type === "배상")
+    ) {
+      return {
+        ...item,
+        fax_numbers: ["05051366700"],
+        pet_fax_label: "재물·배상 공용팩스",
+      };
+    }
+    if (
+      String(item.id) === "24" &&
+      (payload.pet_fax_purpose === "LIABILITY" || payload.accident_type === "배상")
+    ) {
+      return {
+        ...item,
+        fax_numbers: ["0220945973"],
+        pet_fax_label: "재물·배상 전용팩스",
       };
     }
     const purposes = item.fax_purposes || {};
@@ -377,6 +413,24 @@ export default function ClaimsPage() {
       fax_numbers: faxNumber ? [faxNumber] : item.fax_numbers,
       pet_fax_label: petFaxLabel,
     };
+  }
+  const faxSaved = saved?.save_mode === "FAX";
+  const hasInvalidVirtualFax = virtualSelectedInsurers.some((item) => {
+    const raw = (faxNumbers[item.id] || "").trim();
+    if (!raw) return false;
+    const digits = raw.replace(/[ -]/g, "");
+    return !/^[0-9 -]+$/.test(raw) || !/^(?:0[0-9]{8,11}|1[568][0-9]{6})$/.test(digits);
+  });
+  function handleOpenFaxConfirm() {
+    if (hasPendingVirtualFax) {
+      setFaxError("보험사에서 발급받은 가상팩스 번호를 입력한 뒤 발송해 주세요.");
+      return;
+    }
+    if (hasInvalidVirtualFax) {
+      setFaxError("가상팩스 번호 형식을 확인해 주세요. (0으로 시작하는 숫자 9~12자리)");
+      return;
+    }
+    setFaxConfirmationOpen(true);
   }
   const faxMode = results[0]?.faxMode || "DISABLED";
   const totalFaxPages = results.reduce((sum, result) => sum + result.pages, 0);
@@ -647,6 +701,7 @@ export default function ClaimsPage() {
       }
       const nextSelected = Array.isArray(draft.insurer_ids) ? draft.insurer_ids : [];
       const nextIsPet = nextPayload.claim_category === "PET" || draft.sector === "PET";
+      if (nextIsPet) nextPayload.claim_category = "PET";
       const nextSector = nextIsPet ? "PET" : draft.sector || "ALL";
       const nextSource = nextIsPet ? petInsurers : insurers;
       const nextPetConfig =
@@ -661,6 +716,8 @@ export default function ClaimsPage() {
       setFaxNumbers(draft.fax_numbers || {});
       setFiles(restoredFiles);
       setFieldErrors({});
+      setLoadedInsuredName("");
+      setHandledCustomerKey("");
       setActiveDraftId(draft.id);
       setPartyRevision((prev) => ({
         insured: prev.insured + 1,
@@ -880,7 +937,10 @@ export default function ClaimsPage() {
   }, [view, prefillCustomerId, location.state, searchParams, setSearchParams]);
   function field(key, label, options = {}) {
     const formatted = isFormattedClaimField(key),
-      identity = key === "insured_id" || key === "beneficiary_id";
+      identity =
+        key === "insured_id" ||
+        key === "beneficiary_id" ||
+        key === "pet_account_holder_id";
     const id = `claim-${key}`,
       error = fieldErrors[key];
     const props = {
@@ -938,27 +998,56 @@ export default function ClaimsPage() {
           {options.required ? " *" : ""}
         </label>
         {identity ? (
-          <div className="flex items-center gap-1.5">
+          <div
+            className="flex items-center gap-1.5"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) {
+                setFieldErrors((v) => ({
+                  ...v,
+                  [key]: claimInputErrors(
+                    payload,
+                    2,
+                    new Date(),
+                    requiresManualAccount,
+                    selectedPetConfig,
+                  )[key],
+                }));
+              }
+            }}
+          >
             <input
               {...props}
+              onBlur={undefined}
+              placeholder="앞 6자리"
               type="text"
               inputMode="numeric"
-              maxLength={6}
-              pattern="[0-9]{6}"
+              maxLength={14}
               value={digits.slice(0, 6)}
-              onChange={(e) =>
+              onChange={(e) => {
+                const rawDigits = e.target.value.replace(/\D/g, "");
+                if (rawDigits.length > 6) {
+                  update(
+                    key,
+                    `${rawDigits.slice(0, 6)}-${rawDigits.slice(6, 13)}`,
+                  );
+                  const suffixEl = document.getElementById(`${id}-suffix`);
+                  if (suffixEl) suffixEl.focus();
+                  return;
+                }
                 update(
                   key,
-                  e.target.value.replace(/\D/g, "").slice(0, 6) +
+                  rawDigits.slice(0, 6) +
                     (payload[key].includes("-")
                       ? "-" + payload[key].split("-")[1]
                       : ""),
-                )
-              }
+                );
+              }}
             />
             <span className="text-[#8b95a1]">-</span>
             <input
               {...props}
+              onBlur={undefined}
+              placeholder="뒤 7자리"
               id={`${id}-suffix`}
               name={`${key}_suffix`}
               aria-label={`${label} 뒤 7자리`}
@@ -1257,16 +1346,24 @@ export default function ClaimsPage() {
 
   function reuse(detail, attachments) {
     invalidate();
+    setActiveDraftId(null);
     const claim = { ...detail.claim };
-    for (const party of ["insured", "beneficiary"]) {
-      claim[`${party}_id`] = formatClaimInput(
-        `${party}_id`,
-        String(claim[`${party}_id`] || "").replace(/\D/g, ""),
-      );
+    for (const key of ["insured_id", "beneficiary_id", "pet_account_holder_id"]) {
+      if (claim[key]) {
+        claim[key] = formatClaimInput(key, String(claim[key]).replace(/\D/g, ""));
+      }
+    }
+    for (const key of Object.keys(claim)) {
+      if (key.endsWith("_phone") && claim[key]) {
+        claim[key] = formatClaimInput(key, claim[key]);
+      }
     }
     setPayload({
       ...EMPTY,
       ...claim,
+      automatic_debit_insurer_ids: Array.isArray(claim.automatic_debit_insurer_ids)
+        ? claim.automatic_debit_insurer_ids
+        : [],
       pet_birth_date: claim.pet_birth_date || "",
       pet_treatment_date: claim.pet_treatment_date || "",
       consent: false,
@@ -1278,6 +1375,10 @@ export default function ClaimsPage() {
       insured_guardian_enabled: Boolean(claim.insured_guardian_name),
       beneficiary_guardian_enabled: Boolean(claim.beneficiary_guardian_name),
     });
+    setPartyRevision((prev) => ({
+      insured: prev.insured + 1,
+      beneficiary: prev.beneficiary + 1,
+    }));
     setSector(claim.claim_category === "PET" ? "PET" : "ALL");
     setSelected(detail.deliveries.map((item) => item.insurer_id));
     // A virtual number may belong to a previous claim or have expired.
@@ -1311,6 +1412,27 @@ export default function ClaimsPage() {
   }
   function addAttachments(added) {
     if (busy) return;
+    const allowedMime = new Set([
+      "application/pdf",
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+    ]);
+    const allowedExt = /\.(pdf|png|jpe?g|webp)$/i;
+    const invalid = added.filter(
+      (f) => !f.size || (!allowedMime.has(f.type) && !allowedExt.test(f.name || "")),
+    );
+    if (invalid.length) {
+      setError(
+        `지원하지 않거나 비어 있는 파일이 제외되었습니다: ${invalid
+          .map((f) => f.name)
+          .join(", ")} (PDF·PNG·JPG·WEBP만 가능)`,
+      );
+      added = added.filter(
+        (f) => f.size > 0 && (allowedMime.has(f.type) || allowedExt.test(f.name || "")),
+      );
+      if (!added.length) return;
+    }
 
     if (
       [...files, ...added].length > 50 ||
@@ -1869,16 +1991,6 @@ export default function ClaimsPage() {
             />
           }
         />
-        <FormControlLabel
-          label="[필수] 청구를 위한 개인(신용)·민감정보 동의서를 확인했습니다."
-          control={
-            <Checkbox
-              checked={payload.consent}
-              disabled={busy}
-              onChange={(e) => update("consent", e.target.checked)}
-            />
-          }
-        />
         {!payload.beneficiary_same && (
           <>
             <Button
@@ -2392,11 +2504,17 @@ export default function ClaimsPage() {
               ? "현재 테스트 번호로만 발송하며 꼬막은 차감되지 않습니다."
               : `선택 보험사 ${selected.length}곳 전체 발송 · 총 ${totalFaxPages}장 · 합계 ${totalFaxCost}꼬막`}
         </Alert>
+        <Alert severity="info" variant="outlined">
+          사망·후유장해·진단 보험금은 대부분 보험사에서 팩스 접수가 불가하며 원본 제출이 필요합니다.
+          {!isPet &&
+            selectedInsurers.some((item) => item.kind === "LIFE") &&
+            " 생명보험사 공식 양식에는 설계사 보상안내 연락처 칸이 없으므로 필요 시 팩스 전달 메모에 기재해 주세요."}
+        </Alert>
         <ClaimFaxDestinations
           onPreview={setPreviewId}
           insurers={selectedInsurers.map(resolveDisplayInsurer)}
           numbers={faxNumbers}
-          disabled={busy || Boolean(saved)}
+          disabled={busy || faxSaved}
           onChange={(id, value) => {
             requestKey.current = null;
             setFaxNumbers((previous) => ({ ...previous, [id]: value }));
@@ -2418,16 +2536,16 @@ export default function ClaimsPage() {
                   >
                     <Button
                       variant="contained"
-                      aria-busy={Boolean(busy)} data-disabled-reason={saved ? '이미 저장된 청구입니다.' : !results.length || results.length !== selected.length ? '선택한 보험사의 서류를 모두 준비해 주세요.' : downloadOnlyInsurers.length ? '다운로드 전용 보험사가 포함되어 있어 팩스로 발송할 수 없습니다.' : '현재 팩스 발송 서비스를 이용할 수 없습니다.'}
+                      aria-busy={Boolean(busy)} data-disabled-reason={faxSaved ? '이미 팩스 발송 접수된 청구입니다.' : !results.length || results.length !== selected.length ? '선택한 보험사의 서류를 모두 준비해 주세요.' : downloadOnlyInsurers.length ? '다운로드 전용 보험사가 포함되어 있어 팩스로 발송할 수 없습니다.' : '현재 팩스 발송 서비스를 이용할 수 없습니다.'}
                       disabled={
                         busy ||
-                        Boolean(saved) ||
+                        faxSaved ||
                         !results.length ||
                         results.length !== selected.length ||
                         downloadOnlyInsurers.length > 0 ||
                         faxUnavailable
                       }
-                      onClick={() => setFaxConfirmationOpen(true)}
+                      onClick={handleOpenFaxConfirm}
                     >
                       PC 웹팩스 발송
                     </Button>
@@ -2708,6 +2826,7 @@ export default function ClaimsPage() {
         <ClaimHistory
           onReuse={reuse}
           insurers={insurers}
+          petInsurers={petInsurers}
           drafts={drafts}
           draftsLoading={draftsLoading}
           activeDraftId={activeDraftId}
@@ -2763,10 +2882,10 @@ export default function ClaimsPage() {
           <Button
             variant="contained"
             color="warning"
-            aria-busy={Boolean(busy)} data-disabled-reason={saved ? '이미 저장된 청구입니다.' : !results.length || results.length !== selected.length ? '선택한 보험사의 서류를 모두 준비해 주세요.' : downloadOnlyInsurers.length ? '다운로드 전용 보험사가 포함되어 있어 팩스로 발송할 수 없습니다.' : '현재 팩스 발송 서비스를 이용할 수 없습니다.'}
+            aria-busy={Boolean(busy)} data-disabled-reason={faxSaved ? '이미 팩스 발송 접수된 청구입니다.' : !results.length || results.length !== selected.length ? '선택한 보험사의 서류를 모두 준비해 주세요.' : downloadOnlyInsurers.length ? '다운로드 전용 보험사가 포함되어 있어 팩스로 발송할 수 없습니다.' : '현재 팩스 발송 서비스를 이용할 수 없습니다.'}
             disabled={
               busy ||
-              Boolean(saved) ||
+              faxSaved ||
               !results.length ||
               results.length !== selected.length ||
               downloadOnlyInsurers.length > 0 ||

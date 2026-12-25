@@ -54,7 +54,7 @@ export function JargonTooltip({ termKey, children = null, size = 14 }) {
   const desc = JARGON_GLOSSARY[termKey];
   if (!desc) return children;
   return (
-    <Tooltip title={desc} arrow placement="top">
+    <Tooltip title={desc} arrow placement="top" enterTouchDelay={0}>
       <Box
         component="span"
         sx={{
@@ -266,13 +266,13 @@ export function PinnedCompareBar({ items = [], onOpenCompare, onRemove, onClear 
       elevation={6}
       sx={{
         position: "fixed",
-        bottom: { xs: 72, md: 20 },
+        bottom: { xs: "calc(72px + env(safe-area-inset-bottom, 0px))", md: 20 },
         left: "50%",
         transform: "translateX(-50%)",
         zIndex: 1200,
         px: 2,
         py: 1.1,
-        borderRadius: 999,
+        borderRadius: { xs: "16px", md: "999px" },
         border: "1.5px solid",
         borderColor: "primary.main",
         bgcolor: "background.paper",

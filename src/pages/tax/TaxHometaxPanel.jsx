@@ -18,6 +18,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   TextField,
@@ -350,6 +351,7 @@ function AgentFileUploadView({
             새로고침
           </Button>
         </Stack>
+        <TableContainer sx={{ overflowX: "auto" }}>
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -390,6 +392,7 @@ function AgentFileUploadView({
             )}
           </TableBody>
         </Table>
+        </TableContainer>
       </Paper>
     </Stack>
   );
@@ -519,6 +522,7 @@ export default function TaxHometaxPanel({
             새로고침
           </Button>
         </Stack>
+        <TableContainer sx={{ overflowX: "auto" }}>
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -559,6 +563,7 @@ export default function TaxHometaxPanel({
             )}
           </TableBody>
         </Table>
+        </TableContainer>
       </Paper>
     </Stack>
   );

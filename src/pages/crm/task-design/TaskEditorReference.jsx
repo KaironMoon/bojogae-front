@@ -16,7 +16,7 @@ export default function TaskEditorReference({ vm }) {
             <div className="flex items-center gap-2">
               <h2
                 className="MuiTypography-root MuiTypography-h6 MuiDialogTitle-root css-2o971p text-base sm:text-lg font-black text-white"
-                id=":rnn:"
+                id="task-dialog-title"
               >
                 업무·방문 일정 등록
               </h2>

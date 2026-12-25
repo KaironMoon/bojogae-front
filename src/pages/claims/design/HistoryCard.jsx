@@ -69,7 +69,7 @@ export default function HistoryCard({ item, vm }) {
                 <div
                   className={`bg-white px-2.5 py-1 rounded-xl border ${d.fax_type === "VIRTUAL" ? "border-purple-200 text-sub" : "border-[#d1d6db]"}`}
                 >
-                  {vm.faxNumber(d)}
+                  {vm.faxNumber(d, item)}
                 </div>
                 {item.original_available && vm.original(item, d)}
               </div>

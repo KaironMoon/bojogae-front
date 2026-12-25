@@ -69,7 +69,7 @@ export default function SnippetStudio({ collection = "snippets" }) {
     [selectedId, setSelectedId] = useState(""),
     [signatureId, setSignatureId] = useState("");
   const [text, setText] = useState(""),
-    [customerName, setCustomerName] = useState("권수경"),
+    [customerName, setCustomerName] = useState("홍길동"),
     [editor, setEditor] = useState(null),
     [removing, setRemoving] = useState(null),
     [guide, setGuide] = useState(false),
@@ -154,7 +154,7 @@ export default function SnippetStudio({ collection = "snippets" }) {
       await navigator.clipboard.writeText(value);
       setNotice("문구를 복사했습니다.");
     } catch (e) {
-      if (e instanceof SignatureProfileError) { window.alert(e.message); setError(e.message); return; }
+      if (e instanceof SignatureProfileError) { setError(e.message); return; }
       setError(
         "복사하지 못했습니다. 브라우저의 클립보드 권한을 확인해 주세요.",
       );
@@ -179,7 +179,6 @@ export default function SnippetStudio({ collection = "snippets" }) {
     try {
       await action();
     } catch (e) {
-      if (e instanceof SignatureProfileError) window.alert(e.message);
       setError(errorText(e));
     } finally {
       setBusy(false);

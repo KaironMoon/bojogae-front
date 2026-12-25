@@ -62,7 +62,10 @@ export default function HistoryDetailReference({ vm }) {
                 주민등록번호
               </div>
               <div className="font-extrabold text-[#121314] mt-0.5">
-                {vm.detail.claim.insured_id}
+                {String(vm.detail.claim.insured_id || "").replace(
+                  /^(\d{6})-?(\d)\d{0,6}$/,
+                  "$1-$2******",
+                )}
               </div>
             </div>
             <div>
@@ -147,7 +150,7 @@ export default function HistoryDetailReference({ vm }) {
           <span>다운로드</span>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             className="px-4 py-2.5 rounded-xl border border-[#d1d6db] text-xs font-bold text-[#4e5968]"
             onClick={vm.close}

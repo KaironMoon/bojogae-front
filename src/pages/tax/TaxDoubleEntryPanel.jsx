@@ -79,19 +79,33 @@ export default function TaxDoubleEntryPanel({
   const limits = doubleEntry?.limit_checks || [];
   const steps = doubleEntry?.hometax_self_filing_steps || [];
 
-  const copyValue = (label, value) => {
-    navigator.clipboard?.writeText(String(value));
-    onNotify("success", `${label}(${Number(value).toLocaleString("ko-KR")})을(를) 복사했습니다.`);
+  const copyValue = async (label, value) => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("unavailable");
+      await navigator.clipboard.writeText(String(value));
+      onNotify("success", `${label}(${Number(value).toLocaleString("ko-KR")})을(를) 복사했습니다.`);
+    } catch {
+      onNotify("warning", "클립보드 복사를 지원하지 않는 환경입니다. 직접 선택해 복사해 주세요.");
+    }
+  };
+
+  const runDownload = async (label, fn) => {
+    try {
+      await fn();
+    } catch (err) {
+      onNotify("error", err?.message || `${label} 다운로드에 실패했습니다.`);
+    }
   };
 
   const renderLimitChecksCard = (title) => (
-    <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3, bgcolor: "#fff", height: "100%" }}>
+    <Paper variant="outlined" sx={{ p: 2.5, borderRadius: "16px", bgcolor: "#fff", height: "100%" }}>
       <Typography variant="subtitle1" fontWeight={800} mb={1.5}>
         {title}
       </Typography>
       <Stack spacing={2}>
         {limits.map((chk) => {
-          const ratio = Math.min(100, Math.round((chk.used_amount / chk.limit_amount) * 100));
+          const limitNum = Number(chk.limit_amount || 0);
+          const ratio = limitNum > 0 ? Math.min(100, Math.round((Number(chk.used_amount || 0) / limitNum) * 100)) : 0;
           return (
             <Box key={chk.key}>
               <Stack direction="row" justifyContent="space-between" mb={0.5}>
@@ -312,7 +326,7 @@ export default function TaxDoubleEntryPanel({
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: "#fff", height: "100%" }}>
+              <Paper variant="outlined" sx={{ p: 3, borderRadius: "16px", bgcolor: "#fff", height: "100%" }}>
                 <Stack spacing={2}>
                   <Typography variant="subtitle1" fontWeight={800}>
                     장부 5년 보관용 PC 백업 (권장)
@@ -324,7 +338,7 @@ export default function TaxDoubleEntryPanel({
                     <Button
                       variant="contained"
                       startIcon={<DescriptionOutlinedIcon />}
-                      onClick={() => apiClient.downloadLedgerXlsx(taxYear)}
+                      onClick={() => runDownload("간편장부 엑셀", () => apiClient.downloadLedgerXlsx(taxYear))}
                       sx={{ bgcolor: "#03C75A", "&:hover": { bgcolor: "#008A60" } }}
                     >
                       홈택스 제출용 간편장부 표준 (.xlsx)
@@ -332,7 +346,7 @@ export default function TaxDoubleEntryPanel({
                     <Button
                       variant="outlined"
                       startIcon={<PictureAsPdfOutlinedIcon />}
-                      onClick={() => apiClient.downloadSummaryPdf(taxYear)}
+                      onClick={() => runDownload("종합소득세 요약 PDF", () => apiClient.downloadSummaryPdf(taxYear))}
                     >
                       종합소득세 요약 (.pdf)
                     </Button>
@@ -356,7 +370,7 @@ export default function TaxDoubleEntryPanel({
                           size="small"
                           variant="outlined"
                           startIcon={<TableChartOutlinedIcon />}
-                          onClick={() => apiClient.downloadAccountingVoucherXlsx(taxYear)}
+                          onClick={() => runDownload("전표 업로드용 엑셀", () => apiClient.downloadAccountingVoucherXlsx(taxYear))}
                           sx={{ alignSelf: "flex-start" }}
                         >
                           더존·세무사랑 전표 업로드용 (.xlsx)

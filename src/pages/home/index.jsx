@@ -125,6 +125,9 @@ export default function Home() {
   const [mobileView, setMobileView] = useState(() => (
     searchParams.get("view") === "dashboard" ? "dashboard" : "launcher"
   ));
+  useEffect(() => {
+    setMobileView(searchParams.get("view") === "dashboard" ? "dashboard" : "launcher");
+  }, [searchParams]);
   const { user } = useAuth();
   const hasPoints = hasPointsAccess(user);
   const taxYear = new Date().getFullYear();
@@ -145,6 +148,7 @@ export default function Home() {
     [indices, setIndices] = useState({ latest: 0, updated: 0 });
   const root = useRef(null);
   useEffect(() => {
+    if (isMobileHome && mobileView === "launcher") return undefined;
     let active = true;
     const load = (name, request, set) =>
       request
@@ -193,7 +197,7 @@ export default function Home() {
     return () => {
       active = false;
     };
-  }, [user, hasPoints, taxYear]);
+  }, [user, hasPoints, taxYear, isMobileHome, mobileView]);
   useEffect(() => {
     const cleanups = [];
     for (const [key, id] of Object.entries(TRACKS)) {
@@ -307,13 +311,16 @@ export default function Home() {
     favoriteCount: prompts ? favorites.length : "—",
     newsCount: data?.latest_posts.length ?? "—",
     number: (key) =>
-      data ? Number(data.summary[key]).toLocaleString("ko-KR") : "—",
+      data?.summary?.[key] != null
+        ? Number(data.summary[key]).toLocaleString("ko-KR")
+        : "—",
     crmLabel: (key, prefix, suffix) =>
       prefix +
       (crm
-        ? (key === "today" || key === "overdue"
-            ? crm[key].total
-            : crm[key]
+        ? Number(
+            key === "today" || key === "overdue"
+              ? crm?.[key]?.total ?? 0
+              : crm?.[key] ?? 0,
           ).toLocaleString("ko-KR")
         : "—") +
       suffix,
@@ -453,7 +460,7 @@ export default function Home() {
       data.latest_posts.map((p) => (
         <Link
           key={p.id}
-          to={`/board/posts/${p.id}`}
+          to={`/boards/${p.board_type || "notices"}/${p.id}`}
           className="block p-3.5 rounded-2xl bg-[#f8fafc] hover:bg-primary-soft/40 border border-[#e6eaee] hover:border-primary transition-all"
         >
           <div className="flex items-center justify-between gap-2">
@@ -551,6 +558,7 @@ export default function Home() {
         onClose={() => setPreview(null)}
         maxWidth="sm"
         fullWidth
+        fullScreen={isMobileHome}
         slotProps={{ paper: { className: "home-design home-preview-dialog" } }}
       >
         {preview && (

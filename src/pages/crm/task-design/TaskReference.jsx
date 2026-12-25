@@ -12,7 +12,6 @@ export default function TaskReference({ vm }) {
 
         <MobileCollapsibleInfo
           title="할 일·방문 일정"
-          badge="자동 이벤트"
           sx={{ mb: 0 }}
           action={(
             <button
@@ -224,7 +223,7 @@ export default function TaskReference({ vm }) {
               onChange={(e) =>
                 vm.setQuick({ ...vm.quick, kind: e.target.value })
               }
-              aria-label="quickInlineType"
+              aria-label="일정 유형"
             >
               <option value="CALL">📞 재통화</option>
               <option value="VISIT">🚗 방문상담</option>
@@ -240,7 +239,7 @@ export default function TaskReference({ vm }) {
               onChange={(e) =>
                 vm.setQuick({ ...vm.quick, customer_id: e.target.value })
               }
-              aria-label="quickInlineCustomer"
+              aria-label="고객 선택"
             >
               <option value="">일반 일정 (고객 미지정)</option>
               {vm.customers.map((c) => (
@@ -262,7 +261,7 @@ export default function TaskReference({ vm }) {
               onChange={(e) =>
                 vm.setQuick({ ...vm.quick, title: e.target.value })
               }
-              aria-label="quickInlineTitle"
+              aria-label="할 일 제목"
               required
             />
 
@@ -274,7 +273,7 @@ export default function TaskReference({ vm }) {
               onChange={(e) =>
                 vm.setQuick({ ...vm.quick, time: e.target.value })
               }
-              aria-label="quickInlineTime"
+              aria-label="시간"
             />
 
             <button
@@ -386,7 +385,7 @@ export default function TaskReference({ vm }) {
                   className="px-3 py-1.5 rounded-xl border-2 border-[#03c75a] bg-white text-xs font-black text-[#121314] outline-none"
                   value={vm.scope}
                   onChange={(e) => vm.setScope(e.target.value)}
-                  aria-label="taskScopeSelect"
+                  aria-label="기간 필터"
                 >
                   <option value="ALL">업무 보기: 전체 일정</option>
                   <option value="TODAY">업무 보기: 오늘 할 일</option>
@@ -479,7 +478,7 @@ export default function TaskReference({ vm }) {
                 maxLength="200"
                 value={vm.query}
                 onChange={(e) => vm.setQuery(e.target.value)}
-                aria-label="taskSearchInput"
+                aria-label="할 일 검색"
               />
             </div>
           </div>

@@ -646,7 +646,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         }
         notify("success", "고객 ARS 안내 문구를 복사했습니다. 카카오톡·문자로 바로 전달해 주세요.");
       } catch {
-        window.prompt("아래 고객 ARS 안내 문구를 복사해 전달해 주세요.", text);
+        notify("warning", "자동 복사에 실패했습니다. ARS 안내창에서 문구를 직접 선택해 복사해 주세요.");
       }
     },
     [notify]
@@ -1963,7 +1963,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
           variant="outlined"
           sx={{
             mb: 2.5,
-            borderRadius: 2.5,
+            borderRadius: "16px",
             bgcolor: "#F0FDF4",
             borderColor: "success.main",
           }}
@@ -1978,7 +1978,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         </Alert>
       )}
 
-      <Paper variant="outlined" sx={{ mb: 2.5, borderRadius: 2.5, overflow: "hidden" }}>
+      <Paper variant="outlined" sx={{ mb: 2.5, borderRadius: "16px", overflow: "hidden" }}>
         <Tabs
           value={activeTabIdx}
           onChange={(_e, nextIdx) => {
@@ -2027,7 +2027,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       />
 
       {loading ? (
-        <Paper variant="outlined" sx={{ p: 6, textAlign: "center", borderRadius: 3 }}>
+        <Paper variant="outlined" sx={{ p: 6, textAlign: "center", borderRadius: "16px" }}>
           <CircularProgress size={32} />
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
             자동화 데이터를 불러오는 중입니다...
@@ -2039,7 +2039,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
             <Box component="form" onSubmit={handleCreateJob}>
               <Stack spacing={isMobile ? 2 : 3}>
                 {isMobile && (
-                  <Paper variant="outlined" sx={{ p: 0.75, borderRadius: 2.5, bgcolor: "#F8FAFC" }}>
+                  <Paper variant="outlined" sx={{ p: 0.75, borderRadius: "16px", bgcolor: "#F8FAFC" }}>
                     <Box
                       sx={{
                         display: "grid",
@@ -2671,7 +2671,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
 
                 {/* MOBILE STEP 3: 직업 선택 분리 */}
                 {showOccupationStep && (
-                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 2.5 }}>
+                  <Paper variant="outlined" sx={{ p: 2, borderRadius: "16px" }}>
                     <Paper
                       variant="outlined"
                       sx={{
@@ -3133,7 +3133,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       bottom: "calc(68px + env(safe-area-inset-bottom, 0px))",
                       zIndex: (theme) => theme.zIndex.appBar - 1,
                       p: 1.25,
-                      borderRadius: 2.5,
+                      borderRadius: "16px",
                       bgcolor: "rgba(255, 255, 255, 0.96)",
                       backdropFilter: "blur(8px)",
                       border: "1px solid",
@@ -3197,7 +3197,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
 
           {section === "history" && (
             <Stack spacing={2}>
-              <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2.5 }}>
+              <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: "16px" }}>
                 <Stack
                   direction={{ xs: "column", md: "row" }}
                   spacing={{ xs: 1.25, md: 2 }}
@@ -3358,14 +3358,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
               </Paper>
 
               {jobsLoading && jobs.length === 0 ? (
-                <Paper variant="outlined" sx={{ p: 5, textAlign: "center", borderRadius: 3 }}>
+                <Paper variant="outlined" sx={{ p: 5, textAlign: "center", borderRadius: "16px" }}>
                   <CircularProgress size={28} />
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
                     고객등록 현황을 불러오는 중입니다...
                   </Typography>
                 </Paper>
               ) : filteredJobs.length === 0 ? (
-                <Paper variant="outlined" sx={{ p: { xs: 3.5, sm: 5 }, textAlign: "center", borderRadius: 3 }}>
+                <Paper variant="outlined" sx={{ p: { xs: 3.5, sm: 5 }, textAlign: "center", borderRadius: "16px" }}>
                   <FactCheckOutlinedIcon color="disabled" sx={{ fontSize: 42, mb: 1 }} />
                   <Typography variant="subtitle1" fontWeight={700}>
                     조건에 해당하는 자동화 신청 이력이 없습니다
@@ -3409,7 +3409,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                       variant="outlined"
                       sx={{
                         p: { xs: 1.5, sm: 2 },
-                        borderRadius: 2.5,
+                        borderRadius: "16px",
                         borderColor: isSelectedFailed ? "error.main" : "divider",
                         bgcolor: isSelectedFailed ? "rgba(211, 47, 47, 0.03)" : "background.paper",
                       }}
@@ -3845,7 +3845,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 <strong>계정 보안 및 잠금 방지 안내:</strong> 모든 포털 비밀번호와 생년월일은 Fernet 대칭 암호화 후 DB에 저장되며, Windows 워커 실행 직전에만 복호화됩니다. <strong>KB손해보험 등은 1차 로그인 5회 연속 실패 시 계정이 잠기므로</strong> 실패 시 자동 재시도를 수행하지 않습니다.
               </Alert>
 
-              <Paper variant="outlined" sx={{ p: { xs: 1.75, sm: 2.25 }, borderRadius: 2.5 }}>
+              <Paper variant="outlined" sx={{ p: { xs: 1.75, sm: 2.25 }, borderRadius: "16px" }}>
                 <Stack spacing={1.5}>
                   <Stack
                     direction={{ xs: "column", sm: "row" }}
@@ -3969,7 +3969,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 </Stack>
               </Paper>
 
-              <Paper variant="outlined" sx={{ px: { xs: 0.5, sm: 2 }, borderRadius: 2.5 }}>
+              <Paper variant="outlined" sx={{ px: { xs: 0.5, sm: 2 }, borderRadius: "16px" }}>
                 <Tabs
                   value={accountCategory}
                   onChange={(_e, val) => setAccountCategory(val)}
@@ -4149,6 +4149,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         onClose={() => !busy && setEditingInsurer(null)}
         maxWidth="xs"
         fullWidth
+        fullScreen={isMobile}
       >
         <Box component="form" onSubmit={handleSaveAccount}>
           <DialogTitle fontWeight={800}>
@@ -4486,6 +4487,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
         onClose={() => setOccupationRequiredModal(null)}
         maxWidth="sm"
         fullWidth
+        fullScreen={isMobile}
       >
         <DialogTitle fontWeight={800}>
           <Stack direction="row" spacing={1} alignItems="center">

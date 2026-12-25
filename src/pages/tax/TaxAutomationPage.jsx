@@ -13,6 +13,10 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   MenuItem,
   Paper,
@@ -59,6 +63,7 @@ export default function TaxAutomationPage() {
   const [partnerExports, setPartnerExports] = useState([]);
   const [ceremonyVault, setCeremonyVault] = useState({ items: [], total_count: 0, total_recognized_amount: 0, event_limit: 200000 });
   const [toast, setToast] = useState({ open: false, severity: "info", message: "" });
+  const [pendingDeleteWh, setPendingDeleteWh] = useState(null);
 
   const [newProfile, setNewProfile] = useState({
     business_name: "",
@@ -244,7 +249,7 @@ export default function TaxAutomationPage() {
         title="설계사 세무자동화"
         description="홈택스·카드사·은행에서 내려받은 엑셀(CSV)과 원천징수영수증 PDF를 올리면 AI가 자동 기장하고 가사/업무 경비를 빠르게 분리해 줍니다."
         actions={
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
             <TextField
               select
               size="small"
@@ -261,12 +266,22 @@ export default function TaxAutomationPage() {
             </TextField>
             <Button
               variant="outlined"
+              disabled={busy}
               startIcon={<DownloadOutlinedIcon />}
-              onClick={() =>
-                overview?.bookkeeping_type === "DOUBLE_ENTRY"
-                  ? agentTaxApi.downloadDoubleEntryXlsx(taxYear)
-                  : agentTaxApi.downloadLedgerXlsx(taxYear)
-              }
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  if (overview?.bookkeeping_type === "DOUBLE_ENTRY") {
+                    await agentTaxApi.downloadDoubleEntryXlsx(taxYear);
+                  } else {
+                    await agentTaxApi.downloadLedgerXlsx(taxYear);
+                  }
+                } catch (err) {
+                  notify("error", extractTaxError(err, "엑셀 다운로드에 실패했습니다."));
+                } finally {
+                  setBusy(false);
+                }
+              }}
             >
               {overview?.bookkeeping_type === "DOUBLE_ENTRY" ? "복식부기 · 세무사 통합 엑셀" : "간편장부 엑셀"}
             </Button>
@@ -330,7 +345,7 @@ export default function TaxAutomationPage() {
           sx={{
             p: 2,
             mb: 2.5,
-            borderRadius: 3,
+            borderRadius: "16px",
             bgcolor: sim.is_refund ? "#F0FDF4" : "#FFFBEB",
             borderColor: sim.is_refund ? "#86EFAC" : "#FCD34D",
           }}
@@ -386,7 +401,7 @@ export default function TaxAutomationPage() {
         </Paper>
       )}
 
-      <Paper variant="outlined" sx={{ borderRadius: 3, mb: 2.5, bgcolor: "#fff" }}>
+      <Paper variant="outlined" sx={{ borderRadius: "16px", mb: 2.5, bgcolor: "#fff" }}>
         <Tabs value={tab} onChange={(_e, v) => setTab(v)} variant="scrollable" scrollButtons="auto">
           <Tab label="1. 내역 파일 업로드 (홈택스·카드·은행)" />
           <Tab label="2. AI 자동 기장 & 가사·업무 분리" />
@@ -433,7 +448,7 @@ export default function TaxAutomationPage() {
 
       {tab === 2 && (
         <Stack spacing={2.5}>
-          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3, bgcolor: "#fff" }}>
+          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: "16px", bgcolor: "#fff" }}>
             <Typography variant="subtitle1" fontWeight={800} mb={1}>
               보험사 3.3% 사업소득 원천징수영수증 PDF 자동 파싱
             </Typography>
@@ -555,10 +570,8 @@ export default function TaxAutomationPage() {
                         <Button
                           size="small"
                           color="error"
-                          onClick={async () => {
-                            await agentTaxApi.deleteWithholding(wh.id);
-                            await loadAll();
-                          }}
+                          disabled={busy}
+                          onClick={() => setPendingDeleteWh(wh)}
                         >
                           삭제
                         </Button>
@@ -625,7 +638,7 @@ export default function TaxAutomationPage() {
             </Table>
           </AdminTableCard>
 
-          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3, bgcolor: "#fff" }}>
+          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: "16px", bgcolor: "#fff" }}>
             <Stack direction="row" spacing={1} alignItems="center" mb={2}>
               <AddBusinessOutlinedIcon color="success" />
               <Typography variant="subtitle1" fontWeight={800}>
@@ -709,10 +722,45 @@ export default function TaxAutomationPage() {
 
       <TaxDisclaimerBanner />
 
+      <Dialog open={Boolean(pendingDeleteWh)} onClose={() => !busy && setPendingDeleteWh(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>원천징수영수증 삭제</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">
+            {pendingDeleteWh ? `${pendingDeleteWh.tax_year}년 ${pendingDeleteWh.payer_name || ""} 원천징수영수증을 삭제할까요?` : ""}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button disabled={busy} onClick={() => setPendingDeleteWh(null)}>취소</Button>
+          <Button
+            color="error"
+            variant="contained"
+            disabled={busy}
+            onClick={async () => {
+              const target = pendingDeleteWh;
+              if (!target) return;
+              setBusy(true);
+              try {
+                await agentTaxApi.deleteWithholding(target.id);
+                setPendingDeleteWh(null);
+                await loadAll();
+                notify("success", "원천징수영수증을 삭제했습니다.");
+              } catch (err) {
+                notify("error", extractTaxError(err, "삭제에 실패했습니다."));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            삭제
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       <Snackbar
         open={toast.open}
         autoHideDuration={4000}
         onClose={() => setToast((p) => ({ ...p, open: false }))}
+        sx={{ bottom: { xs: "calc(76px + env(safe-area-inset-bottom, 0px))", md: 24 } }}
       >
         <Alert severity={toast.severity} onClose={() => setToast((p) => ({ ...p, open: false }))}>
           {toast.message}

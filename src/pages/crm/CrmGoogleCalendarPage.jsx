@@ -17,6 +17,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
@@ -82,6 +83,7 @@ function actionBadge(action) {
 }
 
 export default function CrmGoogleCalendarPage() {
+  const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState(null);
@@ -356,14 +358,14 @@ export default function CrmGoogleCalendarPage() {
                 value="calendar"
                 icon={<CalendarMonthRoundedIcon fontSize="small" />}
                 iconPosition="start"
-                label="달력 보기 (일정 등록·수정·삭제)"
+                label={isMobile ? "달력 보기" : "달력 보기 (일정 등록·수정·삭제)"}
                 sx={{ fontWeight: 800 }}
               />
               <Tab
                 value="settings"
                 icon={<SettingsRoundedIcon fontSize="small" />}
                 iconPosition="start"
-                label="구글 연동 설정 · 미리보기 · 이력"
+                label={isMobile ? "구글 연동 · 이력" : "구글 연동 설정 · 미리보기 · 이력"}
                 sx={{ fontWeight: 800 }}
               />
             </Tabs>

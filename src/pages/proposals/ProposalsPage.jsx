@@ -26,6 +26,7 @@ import { brand } from "@/styles/palette";
 import KkomakIcon from "@/pages/components/KkomakIcon";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
+import ErrorNoticeDialog from "@/components/ErrorNoticeDialog";
 import ReportHelpTour from "@/pages/components/ReportHelpTour";
 import CanvasHelpTour from "@/pages/components/CanvasHelpTour";
 import {
@@ -643,6 +644,7 @@ function ProposalsPage() {
   const [mobileMode, setMobileMode] = useState("create");
   const [mobileStep, setMobileStep] = useState(1);
   const [mobilePromptFilter, setMobilePromptFilter] = useState("");
+  const [confirmDialog, setConfirmDialog] = useState(null);
   const showInlineVideoColumn = isWideForVideoColumn && !videoColumnHidden;
   useEffect(() => {
     if (isMobileProposal && promptQuery) {
@@ -822,7 +824,7 @@ function ProposalsPage() {
   const chosenVersion = versionChoice?.promptId === promptId
     ? activePromptVersions.find((version) => version.id === versionChoice.versionId)
     : null;
-  const selectedPrompt = chosenVersion ? {
+  const selectedPrompt = useMemo(() => (chosenVersion ? {
     ...promptOption,
     title: chosenVersion.title,
     current_version_id: chosenVersion.id,
@@ -832,7 +834,7 @@ function ProposalsPage() {
     simple_template_available: Boolean(chosenVersion.simple_template_available),
     simple_options_configurable: Boolean(chosenVersion.simple_options_configurable),
     simple_option_specs: chosenVersion.simple_option_specs || [],
-  } : promptOption;
+  } : promptOption), [chosenVersion, promptOption]);
   const activeSimpleOptionSpecs = useMemo(() => (
     selectedPrompt?.simple_option_specs?.length
       ? selectedPrompt.simple_option_specs
@@ -1392,8 +1394,12 @@ function ProposalsPage() {
     };
     const handler = (event) => {
       if (disposed) return;
-      const data = JSON.parse(event.data || "{}");
-      setStatusMessage(data.message || STATUS_LABELS[data.status] || "생성 중입니다.");
+      try {
+        const data = JSON.parse(event.data || "{}");
+        setStatusMessage(data.message || STATUS_LABELS[data.status] || "생성 중입니다.");
+      } catch {
+        setStatusMessage("생성 중입니다.");
+      }
       refresh();
     };
     ["status", "uploading", "generating", "thought_summary", "completed", "failed", "cancelled"]
@@ -1715,17 +1721,15 @@ function ProposalsPage() {
     }
   };
 
-  const runAction = async (action, item) => {
+  const executeAction = async (action, item) => {
     setError("");
     try {
       if (action === "cancel") {
-        if (!window.confirm("생성을 취소해도 이미 처리된 비용은 환불되지 않습니다. 취소할까요?")) return;
         await cancelProposal(item.id);
       } else if (action === "retry") {
         const job = await retryProposal(item.id);
         setActiveId(job.id);
       } else if (action === "delete") {
-        if (!window.confirm("이 문서를 목록에서 삭제할까요?")) return;
         await deleteProposal(item.id);
         if (previewItem?.id === item.id) {
           setPreviewItem(null);
@@ -1739,6 +1743,30 @@ function ProposalsPage() {
     } catch {
       setError("요청을 처리하지 못했습니다.");
     }
+  };
+
+  const runAction = async (action, item) => {
+    if (action === "cancel") {
+      setConfirmDialog({
+        title: "생성 취소 확인",
+        message: "생성을 취소해도 이미 처리된 비용은 환불되지 않습니다. 취소할까요?",
+        confirmLabel: "취소하기",
+        confirmColor: "warning",
+        onConfirm: () => executeAction("cancel", item),
+      });
+      return;
+    }
+    if (action === "delete") {
+      setConfirmDialog({
+        title: "문서 삭제 확인",
+        message: "이 문서를 목록에서 삭제할까요?",
+        confirmLabel: "삭제",
+        confirmColor: "error",
+        onConfirm: () => executeAction("delete", item),
+      });
+      return;
+    }
+    await executeAction(action, item);
   };
 
   const toggleReportDetail = async (item) => {
@@ -1817,23 +1845,26 @@ function ProposalsPage() {
   const isRemodelingPrompt = /리모델링/.test(selectedPrompt?.title || "");
 
   useEffect(() => {
-    if (!selectedPrompt) return;
+    if (!selectedPrompt) return undefined;
     const needsGeneratedDocuments = inputSchema.some((field) => field.type === "generated_document") || isRemodelingPrompt;
-    if (!needsGeneratedDocuments || generatedDocumentsLoadedRef.current) return;
+    if (!needsGeneratedDocuments || generatedDocumentsLoadedRef.current) return undefined;
+    let cancelled = false;
     generatedDocumentsLoadedRef.current = true;
     setGeneratedDocumentsLoading(true);
     getProposals(1, 100, false)
       .then((documentResult) => {
+        if (cancelled) return;
         setGeneratedDocumentOptions(
           (documentResult?.items || []).filter((item) => item.status === "COMPLETED"),
         );
       })
       .catch(() => {
-        generatedDocumentsLoadedRef.current = false;
+        if (!cancelled) generatedDocumentsLoadedRef.current = false;
       })
       .finally(() => {
-        setGeneratedDocumentsLoading(false);
+        if (!cancelled) setGeneratedDocumentsLoading(false);
       });
+    return () => { cancelled = true; };
   }, [selectedPrompt, inputSchema, isRemodelingPrompt]);
 
   const canvasGuideSteps = useMemo(() => {
@@ -4881,44 +4912,54 @@ function ProposalsPage() {
       <ProposalLatestNewsWidget userId={user?.id} hidden={isMobileProposal || canvasOpen || helpStep !== null} />
 
       {!isMobileProposal && !canvasOpen && helpStep === null && (
-        <Button
-          variant="contained"
-          aria-label="문서 캔버스 열기"
-          aria-expanded={canvasOpen}
-          aria-controls="document-canvas-panel"
-          onClick={() => setCanvasOpen(true)}
-          sx={{ position: "fixed", right: 0, top: "50%", transform: "translateY(-50%)", zIndex: (theme) => theme.zIndex.drawer - 1, writingMode: "vertical-rl", minWidth: 40, px: 1, py: 2, borderRadius: "12px 0 0 12px", letterSpacing: 2, background: reportGradient,
-            color: reportHero.color, boxShadow: reportHero.boxShadow }}
-        >
-          캔버스
-        </Button>
-      )}
-      {!isMobileProposal && !showInlineVideoColumn && !canvasOpen && helpStep === null && (
-        <Button
-          variant="contained"
-          aria-label="기능 설명 영상 다시 보기"
-          onClick={showVideoColumn}
+        <Box
           sx={{
             position: "fixed",
             right: 0,
-            top: "calc(50% + 72px)",
+            top: "clamp(220px, 52%, calc(100dvh - 180px))",
+            transform: "translateY(-50%)",
             zIndex: (theme) => theme.zIndex.drawer - 1,
-            writingMode: "vertical-rl",
-            minWidth: 40,
-            px: 1,
-            py: 1.75,
-            borderRadius: "12px 0 0 12px",
-            letterSpacing: 2,
-            background: "linear-gradient(180deg, #DC2626 0%, #B91C1C 100%)",
-            color: "#FFFFFF",
-            boxShadow: "0 8px 22px rgba(220, 38, 38, 0.28)",
-            "&:hover": {
-              background: "linear-gradient(180deg, #B91C1C 0%, #991B1B 100%)",
-            },
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-end",
+            gap: 1,
           }}
         >
-          영상가이드
-        </Button>
+          <Button
+            variant="contained"
+            aria-label="문서 캔버스 열기"
+            aria-expanded={canvasOpen}
+            aria-controls="document-canvas-panel"
+            onClick={() => setCanvasOpen(true)}
+            sx={{ writingMode: "vertical-rl", minWidth: 40, px: 1, py: 2, borderRadius: "12px 0 0 12px", letterSpacing: 2, background: reportGradient,
+              color: reportHero.color, boxShadow: reportHero.boxShadow }}
+          >
+            캔버스
+          </Button>
+          {!showInlineVideoColumn && (
+            <Button
+              variant="contained"
+              aria-label="기능 설명 영상 다시 보기"
+              onClick={showVideoColumn}
+              sx={{
+                writingMode: "vertical-rl",
+                minWidth: 40,
+                px: 1,
+                py: 1.75,
+                borderRadius: "12px 0 0 12px",
+                letterSpacing: 2,
+                background: "linear-gradient(180deg, #DC2626 0%, #B91C1C 100%)",
+                color: "#FFFFFF",
+                boxShadow: "0 8px 22px rgba(220, 38, 38, 0.28)",
+                "&:hover": {
+                  background: "linear-gradient(180deg, #B91C1C 0%, #991B1B 100%)",
+                },
+              }}
+            >
+              영상가이드
+            </Button>
+          )}
+        </Box>
       )}
       <Drawer
         anchor="right"
@@ -5198,6 +5239,7 @@ function ProposalsPage() {
         open={Boolean(promptPreviewOption)}
         onClose={closePromptPreview}
         fullWidth
+        fullScreen={isMobileProposal}
         maxWidth={(() => {
           if (!promptPreviewOption) return "xl";
           const slideCount = promptPreviewVariant === "simple"
@@ -5207,7 +5249,7 @@ function ProposalsPage() {
           if (slideCount === 2) return "lg";
           return "xl";
         })()}
-        PaperProps={{ sx: { height: "calc(100dvh - 48px)", maxHeight: "calc(100dvh - 48px)", m: 3, overflow: "hidden" } }}>
+        PaperProps={{ sx: isMobileProposal ? { overflow: "hidden" } : { height: "calc(100dvh - 48px)", maxHeight: "calc(100dvh - 48px)", m: 3, overflow: "hidden" } }}>
         <DialogTitle sx={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
           <Box component="span" sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
             {promptPreviewOption?.title} · {promptPreviewVariant === "simple" ? "간소화 미리보기" : "상세 미리보기"}
@@ -5353,11 +5395,11 @@ function ProposalsPage() {
         })()}
       </Dialog>
 
-      <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} fullWidth maxWidth="sm">
+      <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} fullWidth maxWidth="sm" fullScreen={isMobileProposal}>
         <DialogTitle>{detail?.title}</DialogTitle>
         <DialogContent>
           <Stack spacing={1.5} sx={{ mt: 1 }}>
-            {detail?.files.map((file) => (
+            {detail?.files?.map((file) => (
               <Paper key={file.id} variant="outlined" sx={{ p: 1.5 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
                   <Box sx={{ minWidth: 0 }}>
@@ -5376,7 +5418,7 @@ function ProposalsPage() {
         <DialogActions><Button onClick={() => setDetail(null)}>닫기</Button></DialogActions>
       </Dialog>
 
-      <Dialog open={shareDialogOpen} onClose={closeShareDialog} fullWidth maxWidth="sm">
+      <Dialog open={shareDialogOpen} onClose={closeShareDialog} fullWidth maxWidth="sm" fullScreen={isMobileProposal}>
         <DialogTitle>공유 링크</DialogTitle>
         <DialogContent>
           <Stack spacing={1.5} sx={{ mt: 1 }}>
@@ -5429,17 +5471,9 @@ function ProposalsPage() {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={Boolean(error)} onClose={() => setError("")} fullWidth maxWidth="xs">
-        <DialogTitle>확인이 필요합니다</DialogTitle>
-        <DialogContent>
-          <Alert severity="error" sx={{ mt: 1, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{error}</Alert>
-        </DialogContent>
-        <DialogActions>
-          <Button variant="contained" onClick={() => setError("")} autoFocus>확인</Button>
-        </DialogActions>
-      </Dialog>
+      <ErrorNoticeDialog open={Boolean(error)} message={error} onClose={() => setError("")} />
 
-      <Dialog open={Boolean(failureModal)} onClose={() => setFailureModal(null)} fullWidth maxWidth="sm">
+      <Dialog open={Boolean(failureModal)} onClose={() => setFailureModal(null)} fullWidth maxWidth="sm" fullScreen={isMobileProposal}>
         <DialogTitle>보고서 생성 실패</DialogTitle>
         <DialogContent>
           <Stack spacing={1.5} sx={{ mt: 1 }}>
@@ -5509,6 +5543,28 @@ function ProposalsPage() {
         onSaved={handleProposalCustomerSaved}
         onCustomersLoaded={registerLoadedCustomers}
       />
+      <Dialog open={Boolean(confirmDialog)} onClose={() => setConfirmDialog(null)} fullWidth maxWidth="xs">
+        <DialogTitle sx={{ fontWeight: 800 }}>{confirmDialog?.title || "확인"}</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.6 }}>
+            {confirmDialog?.message || ""}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setConfirmDialog(null)}>닫기</Button>
+          <Button
+            variant="contained"
+            color={confirmDialog?.confirmColor || "primary"}
+            onClick={() => {
+              const fn = confirmDialog?.onConfirm;
+              setConfirmDialog(null);
+              fn?.();
+            }}
+          >
+            {confirmDialog?.confirmLabel || "확인"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

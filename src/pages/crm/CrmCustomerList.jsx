@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useState } from "react";
-import { Button, Checkbox } from "@mui/material";
+import { Button, Checkbox, Menu, MenuItem } from "@mui/material";
 import { Link } from "react-router-dom";
 import Icon from "./ContractDesignIcon";
 import { Directions } from "./CrmShared";
@@ -145,6 +145,7 @@ function CustomerListEntry({
   const address = customerAddressDisplay(c);
   const prefix = residentPrefix(c.resident_number);
   const [copyStatus, setCopyStatus] = useState("");
+  const [moreAnchorEl, setMoreAnchorEl] = useState(null);
   const detail = event => {
     if (!event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
       event.preventDefault();
@@ -232,7 +233,122 @@ function CustomerListEntry({
   const visitTask = (c.next_visit && hasNavigableLocation(c.next_visit.location))
     ? c.next_visit
     : (c.next_task?.kind === "VISIT" && hasNavigableLocation(c.next_task.location) ? c.next_task : null);
-  const actions = <div className="customer-list-actions">
+  const primaryActions = (
+    <>
+      {!c.archived && onQuickAction && (
+        <>
+          <Button className="customer-quick-btn customer-quick-btn--appointment" onClick={() => onQuickAction("appointment", c)}><Icon name="calendar" />약속</Button>
+          <Button className="customer-quick-btn customer-quick-btn--consultation" onClick={() => onQuickAction("consultation", c)}><Icon name="message_plus" />상담</Button>
+        </>
+      )}
+      {c.phone && <Button component="a" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />전화</Button>}
+      <Button component={Link} to={`/crm/customers/${c.id}`} onClick={detail}>상세</Button>
+    </>
+  );
+  const secondaryCardItems = [];
+  if (!c.archived && onQuickAction) {
+    secondaryCardItems.push(
+      <MenuItem
+        key="absence_talk"
+        disabled={Boolean(absenceSendingIds?.[c.id])}
+        onClick={() => { setMoreAnchorEl(null); onQuickAction("absence_talk", c); }}
+      >
+        {absenceSendingIds?.[c.id] ? "전달 중…" : "부재카톡"}
+      </MenuItem>
+    );
+    if (canUsePlanHga && canShowPlanHgaGiftTalkRowAction(c)) {
+      secondaryCardItems.push(
+        <MenuItem key="gift_talk" onClick={() => { setMoreAnchorEl(null); onQuickAction("gift_talk", c); }}>
+          사은품톡
+        </MenuItem>
+      );
+    }
+    secondaryCardItems.push(
+      <MenuItem key="medical" onClick={() => { setMoreAnchorEl(null); onQuickAction("medical", c); }}>
+        {hasMedicalInfo(c) ? "병력 (등록됨)" : "병력"}
+      </MenuItem>,
+      <MenuItem key="design" onClick={() => { setMoreAnchorEl(null); onQuickAction("design", c); }}>
+        설계 의뢰
+      </MenuItem>
+    );
+  }
+  if (!c.archived && canInsurerRegister) {
+    secondaryCardItems.push(
+      <MenuItem
+        key="insurer_register"
+        component={Link}
+        to={`/insurer-registration/apply?customerId=${encodeURIComponent(c.id)}`}
+        state={{ crmCustomer: c }}
+        onClick={() => setMoreAnchorEl(null)}
+      >
+        고객등록
+      </MenuItem>
+    );
+  }
+  if (!c.archived) {
+    secondaryCardItems.push(
+      <MenuItem
+        key="claim"
+        component={Link}
+        to={`/claims/new?customerId=${encodeURIComponent(c.id)}`}
+        state={{ crmCustomer: c }}
+        onClick={() => setMoreAnchorEl(null)}
+      >
+        보험금 청구
+      </MenuItem>
+    );
+  }
+  if (!c.archived && canUsePlanHga && canShowPlanHgaGiftRegisterRowAction(c) && onQuickAction) {
+    secondaryCardItems.push(
+      <MenuItem key="gift_register" onClick={() => { setMoreAnchorEl(null); onQuickAction("gift_register", c); }}>
+        {c.planhga_gift_registered ? "사은품 등록됨" : "사은품 등록"}
+      </MenuItem>
+    );
+  }
+  if (!c.archived && canUseKone && onQuickAction) {
+    secondaryCardItems.push(
+      <MenuItem key="kone_register" onClick={() => { setMoreAnchorEl(null); onQuickAction("kone_register", c); }}>
+        {c.kone_linked ? "K-one 등록됨" : "K-one 등록"}
+      </MenuItem>
+    );
+  }
+  const actions = cards ? (
+    <div className="customer-list-actions">
+      {primaryActions}
+      {secondaryCardItems.length > 0 && (
+        <>
+          <Button
+            className="customer-quick-btn"
+            aria-haspopup="menu"
+            aria-expanded={Boolean(moreAnchorEl)}
+            onClick={(event) => setMoreAnchorEl(event.currentTarget)}
+          >
+            더보기
+          </Button>
+          <Menu
+            anchorEl={moreAnchorEl}
+            open={Boolean(moreAnchorEl)}
+            onClose={() => setMoreAnchorEl(null)}
+            anchorOrigin={{ vertical: "top", horizontal: "right" }}
+            transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+            sx={{ zIndex: (theme) => theme.zIndex.modal + 10 }}
+            slotProps={{ paper: { sx: { maxHeight: "60dvh" } } }}
+          >
+            {secondaryCardItems}
+          </Menu>
+        </>
+      )}
+      {visitTask && (
+        <Directions
+          className="customer-quick-btn customer-quick-btn--visit-directions"
+          label={<><Icon name="navigation" />약속 길찾기</>}
+          location={visitTask.location}
+          title={`${visitTask.due_date || ""} 약속 장소: ${visitTask.location?.address || "지정 위치"}`}
+        />
+      )}
+      <Directions location={c.location || {}} />
+    </div>
+  ) : <div className="customer-list-actions">
     {!c.archived && onQuickAction && <>
       <Button
         className="customer-quick-btn customer-quick-btn--absence-talk"

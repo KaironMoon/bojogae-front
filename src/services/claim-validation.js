@@ -152,7 +152,8 @@ export function claimInputErrors(p, stage = 2, today = new Date(), requiresManua
     text('pet_breed', '반려동물 품종', 50);
     if (p.pet_age && !/^\d{1,3}$/.test(String(p.pet_age).trim())) errors.pet_age = '반려동물 나이는 숫자(세)로 입력해 주세요.';
     validPastDate('pet_birth_date', '반려동물 생년월일', false);
-    if (p.pet_vet_phone && String(p.pet_vet_phone).trim()) phone('pet_vet_phone', '수의사 연락처');
+    const isPetLiability = p.pet_fax_purpose === 'LIABILITY';
+    if (!isPetLiability && p.pet_vet_phone && String(p.pet_vet_phone).trim()) phone('pet_vet_phone', '수의사 연락처');
     if (p.notice_target === 'planner') {
       text('planner_name', '설계사 이름', 40);
       phone('planner_phone', '설계사 연락처');
@@ -160,19 +161,19 @@ export function claimInputErrors(p, stage = 2, today = new Date(), requiresManua
     if (stage === 1) return errors;
     if (!['질병', '상해', '배상', '재물'].includes(p.accident_type)) errors.accident_type = '사고 유형을 선택해 주세요.';
     validPastDate('accident_date', '사고일 / 최초 진료일', true);
-    validPastDate('pet_treatment_date', '치료 일자', false);
-    optionalText('pet_disease_code', '상병코드', 20);
-    optionalText('pet_treatment_amount', '치료비 금액', 30);
+    if (!isPetLiability) validPastDate('pet_treatment_date', '치료 일자', false);
+    if (!isPetLiability) optionalText('pet_disease_code', '상병코드', 20);
+    if (!isPetLiability) optionalText('pet_treatment_amount', '치료비 금액', 30);
     if (p.pet_location_mode === 'DIRECT' && String(p.pet_accident_location || '').length > 50) {
       errors.pet_accident_location = '사고 장소는 50자 이내로 입력해 주세요.';
     }
     if (p.pet_desc_mode !== 'ATTACH') {
       text('accident_description', '사고 경위', petConfig?.desc_max_length || 500);
     }
-    if (String(p.pet_treatment_details || '').length > 500) {
+    if (!isPetLiability && String(p.pet_treatment_details || '').length > 500) {
       errors.pet_treatment_details = '치료 내용은 500자 이내로 입력해 주세요.';
     }
-    if (p.pet_victim_phone && String(p.pet_victim_phone).trim()) phone('pet_victim_phone', '피해자 연락처');
+    if (isPetLiability && p.pet_victim_phone && String(p.pet_victim_phone).trim()) phone('pet_victim_phone', '피해자 연락처');
     if (!p.pet_account_type || p.pet_account_type === '일반') {
       text('bank_name', '은행명', 30);
       text('account_number', '계좌번호', 30);
@@ -255,10 +256,19 @@ export function activeClaimPayload(payload, today = new Date()) {
   const { insured_guardian_enabled: _insuredEnabled, beneficiary_guardian_enabled: _beneficiaryEnabled, ...data } = payload;
   void _insuredEnabled; void _beneficiaryEnabled;
   const clearTraffic = isPet || data.accident_type !== '교통사고';
+  const clearPetMedical = isPet && data.pet_fax_purpose === 'LIABILITY';
   return { ...data,
     beneficiary_same: isPet ? true : data.beneficiary_same,
     pet_birth_date: data.pet_birth_date || null,
-    pet_treatment_date: data.pet_treatment_date || null,
+    pet_treatment_date: clearPetMedical ? null : (data.pet_treatment_date || null),
+    ...(clearPetMedical ? {
+      pet_vet_name: '',
+      pet_vet_phone: '',
+      pet_diagnosis: '',
+      pet_treatment_details: '',
+      pet_disease_code: '',
+      pet_treatment_amount: '',
+    } : {}),
     ...(clearTraffic ? {
       traffic_auto_insured: '',
       traffic_insurer_name: '',

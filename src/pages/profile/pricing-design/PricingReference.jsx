@@ -3,6 +3,7 @@ import TopupLink from "@/pages/profile/TopupLink";
 // Copied from the pricing HTML design; application data and actions are bound separately.
 import MobileCollapsibleInfo from "@/components/MobileCollapsibleInfo";
 
+import { Link } from "react-router-dom";
 import Icon from "./PricingIcon";
 export default function PricingReference({ vm }) {
   return (
@@ -1073,13 +1074,13 @@ export default function PricingReference({ vm }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-3 pt-4 text-xs font-bold">
-            <a href="/refund-requests" className="text-sub underline">
+            <Link to="/refund-requests" className="text-sub underline">
               환불 요청 내역
-            </a>
+            </Link>
             {vm.personal && (
-              <a href="/profile#plan" className="text-primary underline">
+              <Link to="/profile#plan" className="text-primary underline">
                 내 구독 관리
-              </a>
+              </Link>
             )}
           </div>
         </section>

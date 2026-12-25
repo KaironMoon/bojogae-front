@@ -153,7 +153,7 @@ export default function BoardPostPage({ admin = false, embedded = false }) { // 
       await navigator.clipboard.writeText(link);
       setNotice("공유 링크를 복사했습니다.");
     } catch {
-      window.prompt("아래 링크를 복사해주세요.", link);
+      setError(`링크를 자동 복사하지 못했습니다. 직접 복사해 주세요: ${link}`);
     }
   }
 

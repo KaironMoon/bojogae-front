@@ -26,6 +26,11 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
   const isMobileViewport = useMediaQuery(theme.breakpoints.down("md"));
   const location = useLocation();
   const isAssistantMobile = isMobileViewport && location.pathname.startsWith("/assistant");
+  const hasMobileStickyFooter =
+    location.pathname.startsWith("/claims/new") ||
+    location.pathname.startsWith("/assistant") ||
+    location.pathname.startsWith("/insurer-registration") ||
+    location.pathname.startsWith("/proposal-trends");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (publicAccess && loading) {
@@ -42,7 +47,7 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
       sx={{
         display: "flex",
         flexDirection: "column",
-        minHeight: "100vh",
+        minHeight: ["100vh", "100dvh"],
         backgroundColor: theme.palette.background.default,
       }}
     >
@@ -58,7 +63,7 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
           borderBottom: "1px solid var(--bojogae-line)",
         }}
       >
-        <PageHeader onMenuClick={() => setMobileMenuOpen(true)} />
+        <PageHeader onMenuClick={() => setMobileMenuOpen((prev) => !prev)} />
       </AppBar>
       <Box sx={{ display: "flex", flexGrow: 1 }}>
         <Box sx={{ display: { xs: "none", lg: "block" }, backgroundColor: theme.palette.background.leftMenu, minHeight: "100%", flexShrink: 0 }}>
@@ -99,7 +104,12 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
               sx={{
                 position: "fixed",
                 right: { xs: 16, sm: 28 },
-                bottom: { xs: "calc(76px + env(safe-area-inset-bottom, 0px))", md: 28 },
+                bottom: {
+                  xs: hasMobileStickyFooter
+                    ? "calc(140px + env(safe-area-inset-bottom, 0px))"
+                    : "calc(76px + env(safe-area-inset-bottom, 0px))",
+                  md: 28,
+                },
                 zIndex: theme.zIndex.modal - 1,
                 pointerEvents: "none",
                 "& > *": { pointerEvents: "auto" },
@@ -117,7 +127,7 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
           <PageFooter />
         </>
       )}
-      <Box sx={{ display: { xs: publicAccess ? "none" : "block", md: "none" }, height: isAssistantMobile ? "calc(60px + env(safe-area-inset-bottom, 0px))" : 68 }} aria-hidden="true" />
+      <Box sx={{ display: { xs: publicAccess ? "none" : "block", md: "none" }, height: isAssistantMobile ? "calc(60px + env(safe-area-inset-bottom, 0px))" : "calc(68px + env(safe-area-inset-bottom, 0px))" }} aria-hidden="true" />
       <MobileBottomNav
         hidden={publicAccess}
         menuOpen={compactMenu && mobileMenuOpen}

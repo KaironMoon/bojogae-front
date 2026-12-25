@@ -66,7 +66,7 @@ export default function DetailReference({ vm }) {
         </div>
       </div>
 
-      <div className="MuiDialogContent-root css-1ix8a p-4 sm:p-6 space-y-4 max-h-[78vh] overflow-y-auto bg-[#f4f6f8]">
+      <div className="MuiDialogContent-root css-1ix8a p-4 sm:p-6 space-y-4 overflow-y-auto bg-[#f4f6f8]" style={{ maxHeight: "82dvh" }}>
         {vm.feedback}
 
         <div className="bg-white p-4 rounded-2xl border border-[#e6eaee] space-y-3.5">
@@ -287,7 +287,7 @@ export default function DetailReference({ vm }) {
               </span>
               <Icon
                 name="chevron-down"
-                className="w-4 h-4 text-[#8b95a1] transition-transform"
+                className={`w-4 h-4 text-[#8b95a1] transition-transform ${vm.sourcesOpen ? "rotate-180" : ""}`}
               />
             </button>
           </h3>
