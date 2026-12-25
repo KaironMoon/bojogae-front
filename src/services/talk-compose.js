@@ -31,13 +31,16 @@ export {
   talkComposeError,
 };
 
+// 모든 "보조개톡으로 보내기" 버튼의 기본 덮어쓰기 정책 (false: 기존 작성 문구 있으면 확인창 표시)
+export const DEFAULT_TALK_COMPOSE_REPLACE_DRAFT = false;
+
 export async function createTalkComposeHandoff({
   text,
   title = "",
   customerIds = [],
   friendNames = [],
   attachmentIds = [],
-  replaceDraft = false,
+  replaceDraft = DEFAULT_TALK_COMPOSE_REPLACE_DRAFT,
 }) {
   const normalized = normalizeTalkComposeText(text);
   if (!normalized.trim()) {

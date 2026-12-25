@@ -328,7 +328,6 @@ export default function PlanHgaGiftTalkDialog({
         title: giftData?.default_title || DEFAULT_PLANHGA_GIFT_TITLE,
         customerIds: [customer.id],
         attachmentIds,
-        replaceDraft: true,
       });
       launchBojogaeTalk(handoff.launch_url);
       maybeRecordConsultation();

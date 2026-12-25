@@ -551,7 +551,6 @@ export function CustomersPage() {
         title: preset?.title || "부재 안내",
         customerIds: [customer.id],
         attachmentIds,
-        replaceDraft: true,
       });
       launchBojogaeTalk(handoff.launch_url);
       const imageSummary = attachmentIds.length ? `와 이미지 ${attachmentIds.length}장` : "";

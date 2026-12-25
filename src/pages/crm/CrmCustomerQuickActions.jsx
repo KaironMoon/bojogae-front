@@ -1349,7 +1349,6 @@ export function DesignRequestDialog({ customer, onClose, onSaved }) {
         text: maskedDraft,
         title: `${customerName}님 설계 의뢰`,
         friendNames: uniqueFriendNames,
-        replaceDraft: true,
       });
       launchBojogaeTalk(handoff.launch_url);
       if (currentSignature(maskedDraft) !== lastSavedSignature) {
