@@ -3,7 +3,7 @@ import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { normalizeSignatureImage } from '../../services/signature-image';
 
 // eslint-disable-next-line react/prop-types
-export default function SignaturePad({ label, value, onChange, disabled }) {
+export default function SignaturePad({ label, value, onChange, disabled, canvasHeight = 170, maxWidth = 480 }) {
   const ref = useRef(null);
   const drawing = useRef(false);
   const lastPoint = useRef(null);
@@ -57,7 +57,7 @@ export default function SignaturePad({ label, value, onChange, disabled }) {
     if (ref.current.hasPointerCapture(event.pointerId)) ref.current.releasePointerCapture(event.pointerId);
     if (moved.current) onChange(ref.current.toDataURL('image/png'));
   }
-  return <Box className="claim-signature-pad" sx={{ width: '100%', maxWidth: 480 }}>
+  return <Box className="claim-signature-pad" sx={{ width: '100%', maxWidth }}>
     <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.5} sx={{ mb: 0.5 }}>
       <Typography variant="body2" fontWeight={700}>{label}</Typography>
       <Stack direction="row" spacing={1} flexWrap="wrap">
@@ -73,11 +73,11 @@ export default function SignaturePad({ label, value, onChange, disabled }) {
       </Stack>
     </Stack>
     {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
-    <Box sx={{ border: '1px solid', borderColor: value ? 'primary.main' : 'divider',
+    <Box sx={{ border: '1.5px solid', borderColor: value ? 'primary.main' : 'divider',
       borderRadius: 1.5, bgcolor: 'white', overflow: 'hidden' }}>
     {/* Native attributes set the drawing buffer; Box consumes width/height as CSS only. */}
-    <canvas ref={ref} width={600} height={170} role="img" aria-label={`${label} 입력 영역`}
-      style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '600 / 170', touchAction: 'none', cursor: disabled || uploading ? 'default' : 'crosshair' }}
+    <canvas ref={ref} width={600} height={canvasHeight} role="img" aria-label={`${label} 입력 영역`}
+      style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: `600 / ${canvasHeight}`, touchAction: 'none', cursor: disabled || uploading ? 'default' : 'crosshair' }}
       onPointerDown={event => {
         if (disabled || uploading) return;
         setError('');

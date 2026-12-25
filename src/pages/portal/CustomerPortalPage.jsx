@@ -184,7 +184,7 @@ export default function CustomerPortalPage() {
   // Referral copy feedback
   const [refCopied, setRefCopied] = useState(false);
   const [installSignal, setInstallSignal] = useState(0);
-  const [consentOpen, setConsentOpen] = useState(false);
+  const [consentDialogMode, setConsentDialogMode] = useState(null);
   const consentAutoOpenedRef = useRef(false);
 
   const loadDashboard = useCallback(async () => {
@@ -416,7 +416,7 @@ export default function CustomerPortalPage() {
       return;
     }
     consentAutoOpenedRef.current = true;
-    setConsentOpen(true);
+    setConsentDialogMode("default");
   }, [dashboard, searchParams]);
 
   const handleAddClaimFiles = (docKind, fileList) => {
@@ -723,20 +723,7 @@ export default function CustomerPortalPage() {
           )}
         </Box>
 
-        <PortalConsentDialog
-        open={consentOpen}
-        token={token}
-        customerName={dashboard.customer?.name || ""}
-        agentName={agent?.display_name || ""}
-        themeColor={themeColor}
-        initialConsent={dashboard.consent || null}
-        onClose={() => setConsentOpen(false)}
-        onUpdated={async () => {
-          await loadDashboard();
-        }}
-      />
-
-      <PortalInstallPrompt
+        <PortalInstallPrompt
           agentName={agent?.display_name}
           themeColor={themeColor}
           storageKey={`bj-install-c-${token}`}
@@ -800,7 +787,7 @@ export default function CustomerPortalPage() {
                   clickable
                   icon={<VerifiedUserRoundedIcon sx={{ color: "#fff !important", fontSize: 14 }} />}
                   label="보험업무 동의 완료"
-                  onClick={() => setConsentOpen(true)}
+                  onClick={() => setConsentDialogMode("default")}
                   sx={{ bgcolor: "rgba(34,197,94,0.45)", color: "#fff", fontWeight: 700, height: 24 }}
                 />
               )}
@@ -939,7 +926,7 @@ export default function CustomerPortalPage() {
                 <Button
                   fullWidth
                   variant="contained"
-                  onClick={() => setConsentOpen(true)}
+                  onClick={() => setConsentDialogMode("default")}
                   sx={{ bgcolor: themeColor, borderRadius: 2.5, fontWeight: 800 }}
                 >
                   1분 전자동의 진행하기
@@ -1507,12 +1494,24 @@ export default function CustomerPortalPage() {
                   size="small"
                   variant={dashboard.consent?.is_completed ? "outlined" : "contained"}
                   color={dashboard.consent?.is_completed ? "success" : "primary"}
-                  onClick={() => setConsentOpen(true)}
+                  onClick={() => setConsentDialogMode("default")}
                   sx={{ flexShrink: 0, fontWeight: 800, borderRadius: 2 }}
                 >
                   {dashboard.consent?.is_completed ? "동의 증빙 보기" : "전자동의 진행"}
                 </Button>
               </Stack>
+              {dashboard.consent?.is_completed && (
+                <Box sx={{ mt: 1, pt: 1, borderTop: "1px dashed #e2e8f0", display: "flex", justifyContent: "flex-end" }}>
+                  <Button
+                    size="small"
+                    color="inherit"
+                    onClick={() => setConsentDialogMode("revoke")}
+                    sx={{ color: "text.secondary", fontSize: 12, fontWeight: 600, py: 0.25 }}
+                  >
+                    동의 변경 · 철회
+                  </Button>
+                </Box>
+              )}
             </Box>
           </>
         )}
@@ -1751,13 +1750,14 @@ export default function CustomerPortalPage() {
       />
 
       <PortalConsentDialog
-        open={consentOpen}
+        open={Boolean(consentDialogMode)}
+        mode={consentDialogMode || "default"}
         token={token}
         customerName={dashboard.customer?.name || ""}
         agentName={agent?.display_name || ""}
         themeColor={themeColor}
         initialConsent={dashboard.consent || null}
-        onClose={() => setConsentOpen(false)}
+        onClose={() => setConsentDialogMode(null)}
         onUpdated={async () => {
           await loadDashboard();
         }}

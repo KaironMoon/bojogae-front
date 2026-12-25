@@ -97,6 +97,7 @@ function formatDateTime(iso) {
 
 export default function PortalConsentDialog({
   open,
+  mode = "default",
   token,
   customerName = "",
   agentName = "",
@@ -247,18 +248,40 @@ export default function PortalConsentDialog({
   };
 
   const isCompleted = Boolean(detail?.is_completed);
+  const isRevokeMode = mode === "revoke";
+
+  const dialogTitle = isRevokeMode
+    ? "전자동의 변경 · 철회"
+    : isCompleted
+      ? "전자동의 완료 증빙"
+      : "보험업무 전용 통합 전자동의";
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" scroll="paper">
-      <DialogTitle sx={{ pb: 1, pr: 6 }}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth={false}
+      scroll="paper"
+      PaperProps={{
+        sx: {
+          m: { xs: 1, sm: 2.5 },
+          width: { xs: "calc(100% - 16px)", sm: "calc(100% - 40px)" },
+          maxWidth: 680,
+          maxHeight: { xs: "calc(100dvh - 16px)", sm: "calc(100dvh - 40px)" },
+          borderRadius: 3,
+        },
+      }}
+    >
+      <DialogTitle sx={{ px: { xs: 1.75, sm: 2.5 }, py: 1.5, pr: 5.5 }}>
         <Stack direction="row" spacing={1} alignItems="center">
-          {isCompleted ? (
+          {!isRevokeMode && isCompleted ? (
             <CheckCircleRoundedIcon color="success" />
           ) : (
-            <VerifiedUserRoundedIcon sx={{ color: themeColor }} />
+            <VerifiedUserRoundedIcon sx={{ color: isRevokeMode ? "warning.main" : themeColor }} />
           )}
           <Typography variant="subtitle1" fontWeight={900}>
-            {isCompleted ? "전자동의 완료 증빙" : "보험업무 전용 통합 전자동의"}
+            {dialogTitle}
           </Typography>
         </Stack>
         <IconButton
@@ -271,11 +294,100 @@ export default function PortalConsentDialog({
         </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers>
+      <DialogContent dividers sx={{ px: { xs: 1.5, sm: 2.5 }, py: { xs: 1.5, sm: 2 } }}>
         {loading && !detail ? (
           <Box sx={{ py: 5, display: "grid", placeItems: "center" }}>
             <CircularProgress size={26} />
           </Box>
+        ) : isRevokeMode ? (
+          <Stack spacing={1.5}>
+            {successMsg && <Alert severity="success">{successMsg}</Alert>}
+            {error && <Alert severity="error">{error}</Alert>}
+
+            {!isCompleted ? (
+              <Alert severity="info">
+                현재 유효한 통합 전자동의가 없습니다. 철회가 완료되었거나 아직 동의하지 않으셨습니다.
+              </Alert>
+            ) : (
+              <>
+                <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2.5, bgcolor: "#f8fafc" }}>
+                  <Typography variant="body2" fontWeight={800}>
+                    현재 동의 상태: {detail.signer_name}님 완료
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
+                    동의 일시: {formatDateTime(detail.consented_at)} · 버전 {detail.version}
+                  </Typography>
+                </Paper>
+
+                {detail.agreed_care_alerts && (
+                  <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2.5 }}>
+                    <Typography variant="body2" fontWeight={800}>
+                      선택 항목만 철회
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.35, mb: 1.25 }}>
+                      상령일·면책종료·제안서·청구 안내 수신(선택) 동의만 철회합니다. 보험 상담·계약관리·청구 동의는 그대로 유지됩니다.
+                    </Typography>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="warning"
+                      disabled={revoking}
+                      onClick={() => handleRevoke("CARE_ALERTS")}
+                    >
+                      {revoking ? "처리 중..." : "안내 수신(선택) 철회"}
+                    </Button>
+                  </Paper>
+                )}
+
+                <Divider />
+
+                <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2.5, bgcolor: "#fef2f2", borderColor: "#fecaca" }}>
+                  <Typography variant="body2" fontWeight={800} color="error.main">
+                    전체 전자동의 철회
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.35, mb: 1.25 }}>
+                    전체 동의를 철회하면 설계사 CRM의 동의 상태가 &lsquo;미동의&rsquo;로 변경되며, 맞춤형 상담·보장분석·서류 접수 지원이 제한될 수 있습니다.
+                  </Typography>
+                  {!confirmRevokeAll ? (
+                    <Button
+                      size="small"
+                      color="error"
+                      variant="outlined"
+                      disabled={revoking}
+                      onClick={() => setConfirmRevokeAll(true)}
+                    >
+                      전체 전자동의 철회
+                    </Button>
+                  ) : (
+                    <Stack spacing={1}>
+                      <TextField
+                        size="small"
+                        fullWidth
+                        placeholder="철회 사유 (선택)"
+                        value={revokeReason}
+                        onChange={(e) => setRevokeReason(e.target.value)}
+                        sx={{ bgcolor: "#fff" }}
+                      />
+                      <Stack direction="row" spacing={1}>
+                        <Button
+                          size="small"
+                          variant="contained"
+                          color="error"
+                          disabled={revoking}
+                          onClick={() => handleRevoke("ALL")}
+                        >
+                          {revoking ? "처리 중..." : "철회 확정"}
+                        </Button>
+                        <Button size="small" variant="outlined" onClick={() => setConfirmRevokeAll(false)}>
+                          취소
+                        </Button>
+                      </Stack>
+                    </Stack>
+                  )}
+                </Paper>
+              </>
+            )}
+          </Stack>
         ) : isCompleted ? (
           <Stack spacing={1.5}>
             {successMsg && <Alert severity="success">{successMsg}</Alert>}
@@ -358,69 +470,15 @@ export default function PortalConsentDialog({
                   <img
                     src={detail.signature_data_url}
                     alt="고객 자필 전자서명"
-                    style={{ maxHeight: 110, maxWidth: "100%", objectFit: "contain" }}
+                    style={{ maxHeight: 170, maxWidth: "100%", objectFit: "contain" }}
                   />
                 </Paper>
               </Box>
             )}
 
-            <Divider />
-
-            <Stack spacing={1}>
-              {detail.agreed_care_alerts && (
-                <Button
-                  size="small"
-                  variant="outlined"
-                  color="warning"
-                  disabled={revoking}
-                  onClick={() => handleRevoke("CARE_ALERTS")}
-                  sx={{ alignSelf: "flex-start" }}
-                >
-                  안내 수신(선택) 동의 철회
-                </Button>
-              )}
-
-              {!confirmRevokeAll ? (
-                <Button
-                  size="small"
-                  color="error"
-                  variant="text"
-                  disabled={revoking}
-                  onClick={() => setConfirmRevokeAll(true)}
-                  sx={{ alignSelf: "flex-start", px: 0.5 }}
-                >
-                  전체 전자동의 철회하기
-                </Button>
-              ) : (
-                <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, bgcolor: "#fef2f2", borderColor: "#fecaca" }}>
-                  <Typography variant="caption" fontWeight={800} color="error.main" display="block" sx={{ mb: 0.75 }}>
-                    전체 동의를 철회하면 설계사 CRM 동의 상태가 &lsquo;미동의&rsquo;로 변경됩니다.
-                  </Typography>
-                  <TextField
-                    size="small"
-                    fullWidth
-                    placeholder="철회 사유 (선택)"
-                    value={revokeReason}
-                    onChange={(e) => setRevokeReason(e.target.value)}
-                    sx={{ mb: 1, bgcolor: "#fff" }}
-                  />
-                  <Stack direction="row" spacing={1}>
-                    <Button
-                      size="small"
-                      variant="contained"
-                      color="error"
-                      disabled={revoking}
-                      onClick={() => handleRevoke("ALL")}
-                    >
-                      {revoking ? "처리 중..." : "철회 확정"}
-                    </Button>
-                    <Button size="small" variant="outlined" onClick={() => setConfirmRevokeAll(false)}>
-                      취소
-                    </Button>
-                  </Stack>
-                </Paper>
-              )}
-            </Stack>
+            <Typography variant="caption" color="text.secondary" sx={{ textAlign: "center", pt: 0.5 }}>
+              동의 변경·철회는 &lsquo;내 보험 지갑&rsquo; 하단의 [동의 변경 · 철회] 메뉴에서 언제든 이용하실 수 있습니다.
+            </Typography>
           </Stack>
         ) : (
           <Box component="form" id="portal-consent-form" onSubmit={handleSubmit}>
@@ -468,7 +526,8 @@ export default function PortalConsentDialog({
                       key={c.key}
                       variant="outlined"
                       sx={{
-                        p: 1.25,
+                        px: { xs: 1, sm: 1.5 },
+                        py: 1.15,
                         borderRadius: 2.5,
                         borderColor: agrees[c.key] ? themeColor : undefined,
                         bgcolor: agrees[c.key] ? "rgba(21,101,192,0.03)" : "#fff",
@@ -476,14 +535,14 @@ export default function PortalConsentDialog({
                     >
                       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={0.5}>
                         <FormControlLabel
-                          sx={{ alignItems: "flex-start", mr: 0, flex: 1 }}
+                          sx={{ alignItems: "flex-start", ml: 0, mr: 0, flex: 1 }}
                           control={
                             <Checkbox
                               checked={Boolean(agrees[c.key])}
                               onChange={(e) =>
                                 setAgrees((prev) => ({ ...prev, [c.key]: e.target.checked }))
                               }
-                              sx={{ pt: 0.25 }}
+                              sx={{ p: 0.5, mr: 0.5 }}
                             />
                           }
                           label={
@@ -508,7 +567,7 @@ export default function PortalConsentDialog({
                         )}
                       </Stack>
                       <Collapse in={expanded}>
-                        <Box sx={{ mt: 1, ml: 4, pl: 1, borderLeft: "2px solid #cbd5e1" }}>
+                        <Box sx={{ mt: 1, ml: { xs: 1.25, sm: 3.5 }, pl: 1, borderLeft: "2px solid #cbd5e1" }}>
                           {(c.details || []).map((line, idx) => (
                             <Typography key={idx} variant="caption" color="text.secondary" display="block" sx={{ mb: 0.35, lineHeight: 1.45 }}>
                               • {line}
@@ -536,6 +595,8 @@ export default function PortalConsentDialog({
                 value={signature}
                 onChange={setSignature}
                 disabled={submitting}
+                canvasHeight={280}
+                maxWidth="100%"
               />
 
               <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.45 }}>
@@ -546,18 +607,30 @@ export default function PortalConsentDialog({
         )}
       </DialogContent>
 
-      <DialogActions sx={{ px: 2.5, py: 1.5 }}>
-        <Button onClick={onClose}>닫기</Button>
-        {!isCompleted && (
+      <DialogActions sx={{ px: { xs: 1.5, sm: 2.5 }, py: 1.25 }}>
+        {isRevokeMode ? (
+          <Button onClick={onClose}>닫기</Button>
+        ) : isCompleted ? (
           <Button
-            type="submit"
-            form="portal-consent-form"
+            onClick={onClose}
             variant="contained"
-            disabled={submitting}
-            sx={{ bgcolor: themeColor, fontWeight: 800, borderRadius: 2 }}
+            sx={{ bgcolor: themeColor, fontWeight: 800, borderRadius: 2, minWidth: 96 }}
           >
-            {submitting ? "저장 중..." : "통합 전자동의 완료 및 증빙 저장"}
+            확인
           </Button>
+        ) : (
+          <>
+            <Button onClick={onClose}>닫기</Button>
+            <Button
+              type="submit"
+              form="portal-consent-form"
+              variant="contained"
+              disabled={submitting}
+              sx={{ bgcolor: themeColor, fontWeight: 800, borderRadius: 2 }}
+            >
+              {submitting ? "저장 중..." : "통합 전자동의 완료 및 증빙 저장"}
+            </Button>
+          </>
         )}
       </DialogActions>
     </Dialog>

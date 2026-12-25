@@ -166,8 +166,23 @@ export default function PortalConsentReceiptDialog({
   const hasPortalRecord = Boolean(data?.consent_id);
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" scroll="paper">
-      <DialogTitle>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth={false}
+      scroll="paper"
+      PaperProps={{
+        sx: {
+          m: { xs: 1, sm: 2.5 },
+          width: { xs: "calc(100% - 16px)", sm: "calc(100% - 48px)" },
+          maxWidth: 780,
+          maxHeight: { xs: "calc(100dvh - 16px)", sm: "calc(100dvh - 48px)" },
+          borderRadius: 3,
+        },
+      }}
+    >
+      <DialogTitle sx={{ px: { xs: 1.75, sm: 2.5 }, py: 1.5 }}>
         <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap>
           <Stack direction="row" spacing={1} alignItems="center">
             <VerifiedUserRoundedIcon color="primary" />
@@ -179,7 +194,7 @@ export default function PortalConsentReceiptDialog({
         </Stack>
       </DialogTitle>
 
-      <DialogContent dividers>
+      <DialogContent dividers sx={{ px: { xs: 1.5, sm: 2.5 }, py: { xs: 1.5, sm: 2 } }}>
         {loading && (
           <Box sx={{ py: 6, display: "grid", placeItems: "center" }}>
             <CircularProgress size={28} />
@@ -276,7 +291,7 @@ export default function PortalConsentReceiptDialog({
                   <img
                     src={data.signature_data_url}
                     alt="고객 자필 전자서명"
-                    style={{ maxHeight: 130, maxWidth: "100%", objectFit: "contain" }}
+                    style={{ maxHeight: 170, maxWidth: "100%", objectFit: "contain" }}
                   />
                 </Paper>
               </Box>
