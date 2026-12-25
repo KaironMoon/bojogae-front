@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceWalletRounded";
 import AddToHomeScreenRoundedIcon from "@mui/icons-material/AddToHomeScreenRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
@@ -10,12 +10,15 @@ import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import EmergencyRoundedIcon from "@mui/icons-material/EmergencyRounded";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import MedicalServicesRoundedIcon from "@mui/icons-material/MedicalServicesRounded";
+import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
+import NotificationsOffRoundedIcon from "@mui/icons-material/NotificationsOffRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
 import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
 import VerifiedUserRoundedIcon from "@mui/icons-material/VerifiedUserRounded";
 import {
   Alert,
+  Avatar,
   Box,
   Button,
   Checkbox,
@@ -42,6 +45,10 @@ import {
   customerPortalEngageProposal,
   customerPortalMarkPwaInstalled,
   customerPortalPrecheckClaim,
+  customerPortalPushConfig,
+  customerPortalPushState,
+  customerPortalPushSubscribe,
+  customerPortalPushUnsubscribe,
   customerPortalRequestCoverageReview,
   customerPortalSubmitClaim,
   customerPortalUploadFamilyDoc,
@@ -50,7 +57,14 @@ import {
   portalError,
   portalManifestUrl,
 } from "@/services/customer-portal-service";
-import { getClaimChecklistByVisitType, isStandalonePwa, useDynamicPortalManifest } from "@/utils/portal-pwa";
+import {
+  getClaimChecklistByVisitType,
+  isIosSafari,
+  isStandalonePwa,
+  supportsCustomerWebPush,
+  urlBase64ToUint8Array,
+  useDynamicPortalManifest,
+} from "@/utils/portal-pwa";
 import PortalBookingPanel from "./PortalBookingPanel";
 import PortalInstallPrompt from "./PortalInstallPrompt";
 import "./portal.css";
@@ -89,13 +103,27 @@ function formatWon(value) {
   return `${num.toLocaleString("ko-KR")}원`;
 }
 
+const VALID_PORTAL_TABS = new Set(["home", "claim", "wallet", "care"]);
+
 export default function CustomerPortalPage() {
   const { token } = useParams();
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get("tab") || "home";
   const [bootstrap, setBootstrap] = useState(null);
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState("home");
+  const [tab, setTab] = useState(VALID_PORTAL_TABS.has(initialTab) ? initialTab : "home");
+  const [pushState, setPushState] = useState({
+    checked: false,
+    supported: false,
+    configured: false,
+    publicKey: null,
+    subscribed: false,
+    permission: "default",
+    busy: false,
+    message: "",
+  });
 
   // Verification form
   const [verifier, setVerifier] = useState("");
@@ -203,10 +231,113 @@ export default function CustomerPortalPage() {
   const themeColor = agent?.theme_color || "#1565c0";
 
   useDynamicPortalManifest({
-    manifestUrl: token ? portalManifestUrl("c", token) : null,
+    manifestUrl: token ? portalManifestUrl("c", token, agent?.avatar_version || "") : null,
     title: agent ? `${agent.display_name} 설계사 · 내 보험비서` : "내 보험비서",
     themeColor,
+    iconUrl: agent?.avatar_icon_urls?.["64"] ? portalAssetUrl(agent.avatar_icon_urls["64"]) : null,
+    appleTouchIconUrl: agent?.avatar_icon_urls?.["180"] ? portalAssetUrl(agent.avatar_icon_urls["180"]) : null,
   });
+
+  useEffect(() => {
+    if (!bootstrap?.authenticated || !token) return undefined;
+    let active = true;
+    const supported = supportsCustomerWebPush();
+    if (!supported) {
+      Promise.resolve().then(() => {
+        if (active) setPushState((s) => ({ ...s, checked: true, supported: false }));
+      });
+      return () => {
+        active = false;
+      };
+    }
+    (async () => {
+      try {
+        const cfg = await customerPortalPushConfig(token);
+        const reg = await navigator.serviceWorker.getRegistration("/");
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
+        let serverSubscribed = false;
+        if (sub?.endpoint) {
+          const st = await customerPortalPushState(token, sub.endpoint).catch(() => ({ subscribed: false }));
+          serverSubscribed = Boolean(st?.subscribed);
+        }
+        if (active) {
+          setPushState((s) => ({
+            ...s,
+            checked: true,
+            supported: true,
+            configured: Boolean(cfg?.enabled && cfg?.public_key),
+            publicKey: cfg?.public_key || null,
+            permission: Notification.permission,
+            subscribed: Boolean(sub && serverSubscribed && Notification.permission === "granted"),
+          }));
+        }
+      } catch {
+        if (active) setPushState((s) => ({ ...s, checked: true, supported: true, configured: false }));
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [bootstrap?.authenticated, token]);
+
+  const handleEnablePush = async () => {
+    if (!pushState.publicKey || !token) return;
+    setPushState((s) => ({ ...s, busy: true, message: "" }));
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setPushState((s) => ({
+          ...s,
+          busy: false,
+          permission,
+          message: "브라우저 알림 권한이 허용되지 않았습니다. 사이트 설정에서 알림을 허용해 주세요.",
+        }));
+        return;
+      }
+      const reg = await navigator.serviceWorker.register("/push-service-worker.js", { scope: "/" });
+      await navigator.serviceWorker.ready;
+      const existing = await reg.pushManager.getSubscription();
+      const sub = existing || (await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(pushState.publicKey),
+      }));
+      await customerPortalPushSubscribe(token, sub.toJSON());
+      setPushState((s) => ({
+        ...s,
+        busy: false,
+        permission: "granted",
+        subscribed: true,
+        message: "알림이 켜졌어요! 이제 새 제안서·청구 완료 소식을 바로 알려드릴게요.",
+      }));
+    } catch (err) {
+      setPushState((s) => ({
+        ...s,
+        busy: false,
+        message: portalError(err),
+      }));
+    }
+  };
+
+  const handleDisablePush = async () => {
+    if (!token) return;
+    setPushState((s) => ({ ...s, busy: true, message: "" }));
+    try {
+      const reg = await navigator.serviceWorker.getRegistration("/");
+      const sub = reg ? await reg.pushManager.getSubscription() : null;
+      if (sub) {
+        await customerPortalPushUnsubscribe(token, sub.endpoint).catch(() => {});
+        await sub.unsubscribe().catch(() => {});
+      }
+      setPushState((s) => ({
+        ...s,
+        busy: false,
+        subscribed: false,
+        message: "알림을 껐습니다. 언제든 다시 켜실 수 있습니다.",
+      }));
+    } catch (err) {
+      setPushState((s) => ({ ...s, busy: false, message: portalError(err) }));
+    }
+  };
 
   const checklist = useMemo(() => getClaimChecklistByVisitType(visitType), [visitType]);
 
@@ -442,12 +573,30 @@ export default function CustomerPortalPage() {
                 />
               )}
             </Stack>
-            <Typography variant="h5" fontWeight={900}>
-              {bootstrap?.customer_masked_name}님의 내 보험비서
-            </Typography>
-            <Typography variant="body2" sx={{ opacity: 0.9, mt: 0.5 }}>
-              담당: {agent?.display_name} {agent?.affiliation ? `(${agent.affiliation})` : ""}
-            </Typography>
+            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mt: 0.5 }}>
+              <Avatar
+                src={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : undefined}
+                alt={agent?.display_name || "설계사"}
+                sx={{
+                  width: 52,
+                  height: 52,
+                  bgcolor: "rgba(255,255,255,0.22)",
+                  border: "2px solid rgba(255,255,255,0.5)",
+                  fontWeight: 900,
+                  flexShrink: 0,
+                }}
+              >
+                {(agent?.display_name || "보").slice(0, 1)}
+              </Avatar>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="h5" fontWeight={900}>
+                  {bootstrap?.customer_masked_name}님의 내 보험비서
+                </Typography>
+                <Typography variant="body2" sx={{ opacity: 0.9, mt: 0.25 }}>
+                  담당: {agent?.display_name} {agent?.affiliation ? `(${agent.affiliation})` : ""}
+                </Typography>
+              </Box>
+            </Stack>
           </Box>
 
           <Box component="form" onSubmit={handleVerify} className="bj-portal-card">
@@ -525,18 +674,34 @@ export default function CustomerPortalPage() {
           className="bj-portal-hero"
           sx={{ background: `linear-gradient(135deg, ${themeColor} 0%, #0f172a 130%)`, py: 2 }}
         >
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Box>
-              <Typography variant="caption" sx={{ opacity: 0.85, fontWeight: 700 }}>
-                {agent?.affiliation || "보조개 고객 포털"}
-              </Typography>
-              <Typography variant="h6" fontWeight={900}>
-                {dashboard.customer?.name}님, 안녕하세요
-              </Typography>
-              <Typography variant="caption" sx={{ opacity: 0.9 }}>
-                담당 설계사: {agent?.display_name}
-              </Typography>
-            </Box>
+          <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+            <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
+              <Avatar
+                src={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : undefined}
+                alt={agent?.display_name || "설계사"}
+                sx={{
+                  width: 48,
+                  height: 48,
+                  bgcolor: "rgba(255,255,255,0.22)",
+                  border: "2px solid rgba(255,255,255,0.45)",
+                  fontWeight: 900,
+                  flexShrink: 0,
+                }}
+              >
+                {(agent?.display_name || "보").slice(0, 1)}
+              </Avatar>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="caption" sx={{ opacity: 0.85, fontWeight: 700 }} display="block" noWrap>
+                  {agent?.affiliation || "보조개 고객 포털"}
+                </Typography>
+                <Typography variant="h6" fontWeight={900} noWrap>
+                  {dashboard.customer?.name}님, 안녕하세요
+                </Typography>
+                <Typography variant="caption" sx={{ opacity: 0.9 }}>
+                  담당 설계사: {agent?.display_name}
+                </Typography>
+              </Box>
+            </Stack>
             <Stack spacing={0.75} alignItems="flex-end" sx={{ flexShrink: 0 }}>
               <Button
                 size="small"
@@ -548,6 +713,17 @@ export default function CustomerPortalPage() {
               >
                 긴급 SOS
               </Button>
+              {pushState.subscribed && (
+                <Chip
+                  size="small"
+                  clickable
+                  disabled={pushState.busy}
+                  icon={<NotificationsActiveRoundedIcon sx={{ color: "#fff !important", fontSize: 14 }} />}
+                  label="알림 켜짐"
+                  onClick={handleDisablePush}
+                  sx={{ bgcolor: "rgba(34,197,94,0.4)", color: "#fff", fontWeight: 700, height: 24 }}
+                />
+              )}
               {!isStandalonePwa() && (
                 <Chip
                   size="small"
@@ -590,6 +766,63 @@ export default function CustomerPortalPage() {
             </button>
           </div>
         </Box>
+
+        {/* Customer Push Notification Opt-In Banner */}
+        {pushState.checked && pushState.supported && pushState.configured && !pushState.subscribed && (
+          <Alert
+            severity="info"
+            icon={<NotificationsActiveRoundedIcon />}
+            sx={{ mb: 1.5, borderRadius: 3, alignItems: "center" }}
+            action={
+              <Button
+                size="small"
+                variant="contained"
+                disabled={pushState.busy}
+                onClick={handleEnablePush}
+                sx={{ borderRadius: 2, fontWeight: 800, whiteSpace: "nowrap", bgcolor: themeColor }}
+              >
+                {pushState.busy ? "설정 중..." : "알림 켜기"}
+              </Button>
+            }
+          >
+            <Typography variant="body2" fontWeight={800}>
+              새 제안서·청구 완료 알림 받기
+            </Typography>
+            <Typography variant="caption" color="text.secondary" display="block">
+              알림을 허용하시면 제안서 도착·청구 진행·답변 등록 시 바로 알려드려요.
+            </Typography>
+          </Alert>
+        )}
+        {pushState.checked && !pushState.supported && isIosSafari() && !isStandalonePwa() && (
+          <Alert
+            severity="info"
+            icon={<NotificationsOffRoundedIcon />}
+            sx={{ mb: 1.5, borderRadius: 3, alignItems: "center" }}
+            action={
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() => setInstallSignal((n) => n + 1)}
+                sx={{ borderRadius: 2, fontWeight: 800, whiteSpace: "nowrap" }}
+              >
+                추가 방법
+              </Button>
+            }
+          >
+            <Typography variant="caption" fontWeight={700} display="block">
+              홈 화면에 추가 후 열어주시면 아이폰에서도 푸시 알림을 받으실 수 있어요.
+            </Typography>
+          </Alert>
+        )}
+        {pushState.message && (
+          <Alert
+            severity={pushState.subscribed ? "success" : "info"}
+            onClose={() => setPushState((s) => ({ ...s, message: "" }))}
+            sx={{ mb: 1.5, borderRadius: 3 }}
+          >
+            {pushState.message}
+          </Alert>
+        )}
 
         {/* TAB: HOME */}
         {tab === "home" && (

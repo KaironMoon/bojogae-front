@@ -97,6 +97,79 @@ export function formatDwellDuration(seconds) {
   return sec ? `${min}분 ${sec}초` : `${min}분`;
 }
 
+export function buildPortalInviteDraft({
+  customerName = "",
+  portalUrl = "",
+  agentName = "",
+} = {}) {
+  const name = String(customerName || "").trim() || "고객";
+  const agent = String(agentName || "").trim();
+  const url = String(portalUrl || "").trim();
+  const senderLabel = agent ? `담당 설계사 ${agent}` : "담당 설계사";
+  const title = `${name}님 고객 포털 초대`;
+  const presets = [
+    {
+      id: "default",
+      label: "기본 초대",
+      title,
+      text: [
+        `${name}님, 안녕하세요! ${senderLabel}입니다.`,
+        "계약·보장 확인, 사진 보험금 청구, 상담 예약·서류 확인을 한 곳에서 편하게 보실 수 있는 전용 포털 링크를 보내드립니다.",
+        "",
+        url,
+        "",
+        "휴대폰에서 열어보신 뒤 '홈 화면에 추가'를 눌러두시면 앱처럼 바로 이용하실 수 있습니다.",
+        "본인확인은 휴대폰 뒷자리 4자리(또는 생년월일 6자리)로 간편하게 가능합니다.",
+      ].join("\n"),
+    },
+    {
+      id: "short",
+      label: "간단 안내",
+      title: `${name}님 고객 포털 안내`,
+      text: [
+        `${name}님 전용 내 보험비서(고객 포털) 링크입니다.`,
+        "계약·보장 조회와 보험금 청구 서류 제출을 간편하게 이용하세요.",
+        url,
+      ].join("\n"),
+    },
+    {
+      id: "claim",
+      label: "청구·서류 접수용",
+      title: `${name}님 보험금 청구 서류 접수 안내`,
+      text: [
+        `${name}님, 안녕하세요! ${senderLabel}입니다.`,
+        "병원 영수증·세부내역서 등 보험금 청구 서류는 아래 전용 링크에서 사진으로 바로 올려주시면 확인 후 신속히 접수 도와드리겠습니다.",
+        "",
+        url,
+        "",
+        "본인확인은 휴대폰 뒷자리 4자리(또는 생년월일 6자리)로 진행됩니다.",
+      ].join("\n"),
+    },
+  ];
+  return {
+    title,
+    text: presets[0].text,
+    presets,
+  };
+}
+
+export function supportsCustomerWebPush() {
+  return (
+    typeof window !== "undefined" &&
+    window.isSecureContext &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window &&
+    "Notification" in window
+  );
+}
+
+export function urlBase64ToUint8Array(value) {
+  const padding = "=".repeat((4 - (value.length % 4)) % 4);
+  const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = window.atob(base64);
+  return Uint8Array.from([...raw].map((character) => character.charCodeAt(0)));
+}
+
 export function registerPortalServiceWorker() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator) || !window.isSecureContext) {
     return;
@@ -104,7 +177,13 @@ export function registerPortalServiceWorker() {
   navigator.serviceWorker.register("/push-service-worker.js", { scope: "/" }).catch(() => {});
 }
 
-export function useDynamicPortalManifest({ manifestUrl, title, themeColor }) {
+export function useDynamicPortalManifest({
+  manifestUrl,
+  title,
+  themeColor,
+  iconUrl,
+  appleTouchIconUrl,
+}) {
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
     const prevTitle = document.title;
@@ -114,6 +193,11 @@ export function useDynamicPortalManifest({ manifestUrl, title, themeColor }) {
     const prevThemeColor = themeMeta?.getAttribute("content") || "#1565c0";
     const appleTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     const prevAppleTitle = appleTitleMeta?.getAttribute("content") || "보조개 보험비서";
+
+    const iconLinks = Array.from(document.querySelectorAll('link[rel~="icon"]'));
+    const prevIconHrefs = iconLinks.map((el) => el.getAttribute("href"));
+    const appleIconLink = document.querySelector('link[rel="apple-touch-icon"]');
+    const prevAppleIconHref = appleIconLink?.getAttribute("href") || "/apple-touch-icon.png";
 
     if (title) {
       document.title = title;
@@ -125,6 +209,13 @@ export function useDynamicPortalManifest({ manifestUrl, title, themeColor }) {
     if (themeColor && themeMeta) {
       themeMeta.setAttribute("content", themeColor);
     }
+    if (iconUrl) {
+      iconLinks.forEach((el) => el.setAttribute("href", iconUrl));
+    }
+    const nextAppleIcon = appleTouchIconUrl || iconUrl;
+    if (nextAppleIcon && appleIconLink) {
+      appleIconLink.setAttribute("href", nextAppleIcon);
+    }
     registerPortalServiceWorker();
 
     return () => {
@@ -132,6 +223,10 @@ export function useDynamicPortalManifest({ manifestUrl, title, themeColor }) {
       if (manifestLink) manifestLink.setAttribute("href", prevManifestHref);
       if (themeMeta) themeMeta.setAttribute("content", prevThemeColor);
       if (appleTitleMeta) appleTitleMeta.setAttribute("content", prevAppleTitle);
+      iconLinks.forEach((el, idx) => {
+        if (prevIconHrefs[idx] != null) el.setAttribute("href", prevIconHrefs[idx]);
+      });
+      if (appleIconLink) appleIconLink.setAttribute("href", prevAppleIconHref);
     };
-  }, [manifestUrl, title, themeColor]);
+  }, [manifestUrl, title, themeColor, iconUrl, appleTouchIconUrl]);
 }

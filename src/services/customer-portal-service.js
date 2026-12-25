@@ -24,6 +24,8 @@ const PORTAL_ERRORS = {
   portal_referral_not_found: "소개 내역을 찾을 수 없습니다.",
   portal_coverage_check_not_found: "확인 요청 내역을 찾을 수 없습니다.",
   portal_file_not_found: "첨부 파일을 찾을 수 없습니다.",
+  portal_avatar_invalid: "JPG, PNG, WEBP 형식의 이미지 파일만 등록할 수 있습니다.",
+  portal_avatar_too_large: "프로필 사진은 10MB 이하 파일만 등록할 수 있습니다.",
 };
 
 export function portalError(error) {
@@ -35,8 +37,10 @@ export function portalError(error) {
   return error?.message || "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 }
 
-export const portalManifestUrl = (kind, id) =>
-  `${api.baseUrl}${PUBLIC_BASE}/${kind}/${encodeURIComponent(id)}/manifest.webmanifest`;
+export const portalManifestUrl = (kind, id, version = "") => {
+  const base = `${api.baseUrl}${PUBLIC_BASE}/${kind}/${encodeURIComponent(id)}/manifest.webmanifest`;
+  return version ? `${base}?v=${encodeURIComponent(version)}` : base;
+};
 
 export const portalAssetUrl = (path) =>
   !path || /^https?:\/\//i.test(path) ? path : `${api.baseUrl}${path}`;
@@ -45,6 +49,12 @@ export const portalAssetUrl = (path) =>
 export const crmPortalOverview = async () => (await api.get(`${CRM_BASE}/overview`)).data;
 export const crmPortalGetProfile = async () => (await api.get(`${CRM_BASE}/profile`)).data;
 export const crmPortalUpdateProfile = async (payload) => (await api.put(`${CRM_BASE}/profile`, payload)).data;
+export const crmPortalUploadAvatar = async (file) => {
+  const form = new FormData();
+  form.append("file", file);
+  return (await api.post(`${CRM_BASE}/profile/avatar`, form, { timeout: 60000 })).data;
+};
+export const crmPortalDeleteAvatar = async () => (await api.delete(`${CRM_BASE}/profile/avatar`)).data;
 export const crmPortalListAlerts = async (limit = 50) => (await api.get(`${CRM_BASE}/alerts`, { limit })).data;
 export const crmPortalMarkAlertsRead = async (alertIds = null) =>
   (await api.post(`${CRM_BASE}/alerts/read`, { alert_ids: alertIds })).data;
@@ -148,3 +158,15 @@ export const customerPortalCoverageCheck = async (token, question) =>
 
 export const customerPortalRequestCoverageReview = async (token, checkId) =>
   (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/coverage-check/${checkId}/request-review`)).data;
+
+export const customerPortalPushConfig = async (token) =>
+  (await api.get(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/push/configuration`)).data;
+
+export const customerPortalPushState = async (token, endpoint) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/push/state`, { endpoint })).data;
+
+export const customerPortalPushSubscribe = async (token, subscriptionJson) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/push/subscribe`, subscriptionJson)).data;
+
+export const customerPortalPushUnsubscribe = async (token, endpoint) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/push/unsubscribe`, { endpoint })).data;

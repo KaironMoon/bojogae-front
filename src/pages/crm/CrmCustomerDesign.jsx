@@ -31,6 +31,7 @@ import {
   normalizeMedications,
 } from "./CrmCustomerQuickActions";
 import CrmTalkComposeDialog from "./CrmTalkComposeDialog";
+import { PortalCustomerInviteDialog } from "./PortalCustomerInviteButton";
 import { buildCustomerTalkDraft } from "./crm-talk-drafts";
 import {
   CustomerConsentPanel,
@@ -150,6 +151,8 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [visitNotice, setVisitNotice] = useState("");
   const [confirmDeleteVisitId, setConfirmDeleteVisitId] = useState(null);
   const [talkOpen, setTalkOpen] = useState(false);
+  const [portalInviteOpen, setPortalInviteOpen] = useState(false);
+  const [portalNotice, setPortalNotice] = useState("");
   const [giftTalkOpen, setGiftTalkOpen] = useState(false);
   const [giftRegisterOpen, setGiftRegisterOpen] = useState(false);
   const [giftRegistered, setGiftRegistered] = useState(Boolean(customer?.planhga_gift_registered));
@@ -296,6 +299,17 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
         <Link to="/proposals"><Icon name="sparkles" /><span>AI 보고서 생성</span></Link>
         <Link to="/claims/new"><Icon name="receipt" /><span>보험금 청구서</span></Link>
         <button type="button" aria-busy={Boolean(busy)} data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다." disabled={busy || customer.archived} onClick={() => setTalkOpen(true)}><Icon name="message" /><span>보조개톡 발송</span></button>
+        <button
+          type="button"
+          className="customer-popup-portal-launcher"
+          aria-busy={Boolean(busy)}
+          data-disabled-reason="보관된 항목은 복원한 후 사용할 수 있습니다."
+          disabled={busy || customer.archived}
+          onClick={() => setPortalInviteOpen(true)}
+        >
+          <Icon name="smartphone" />
+          <span>고객 포털 링크</span>
+        </button>
         {canUsePlanHga && !customer.archived && (
           <button
             type="button"
@@ -335,6 +349,11 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
         <Directions label={<><Icon name="navigation" /><span>방문 길찾기</span></>} location={data?.location || customer.location || {}} />
         <button type="button" className="customer-popup-design-launcher" onClick={() => setDesignRequestOpen(true)}><Icon name="sparkles" /><span>설계 의뢰</span></button>
       </div>
+      {portalNotice && (
+        <p role="status" style={{ fontSize: 12, color: "#0369a1", fontWeight: 700, margin: "4px 0 0" }}>
+          {portalNotice}
+        </p>
+      )}
       <section><div className="customer-popup-section-heading"><h3><Icon name="folder" />소속 고객 그룹 (클릭하여 배정/해제)</h3><small>즉시 반영</small></div><div className="customer-popup-group-toggles">{groups.map(g => <button type="button" key={g.id} aria-busy={Boolean(busy)} data-disabled-reason={customer.archived ? "보관된 항목은 복원한 후 사용할 수 있습니다." : '고객 정보를 먼저 불러와 주세요.'} disabled={busy || customer.archived || !data} aria-pressed={g.customers.some(c => c.id === customer.id)} onClick={() => toggleGroup(g)}><span aria-hidden="true">●</span> {g.name} <span aria-hidden="true">{g.customers.some(c => c.id === customer.id) ? "✓" : "+"}</span></button>)}{!groups.length && <p>등록된 고객 그룹이 없습니다.</p>}</div></section>
       {!data ? <p role="status">고객 정보를 불러오는 중입니다.</p> : <>
         <section><div className="customer-popup-section-heading customer-popup-section-heading-lined"><h3><Icon name="user_check" />기본 인적사항 · 연락처 · 상담단계 수정</h3><small>수정 후 하단 [저장] 클릭</small></div><div className="crm-customer-form-grid crm-customer-identity-grid">
@@ -581,6 +600,20 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
     />}
     <footer className="customer-popup-drawer-footer"><button type="button" aria-busy={busy} disabled={busy} onClick={onDelete} className="customer-popup-delete"><Icon name="trash" />고객 삭제</button><div><button type="button" aria-busy={busy} disabled={busy} onClick={onClose}>닫기</button><button type="button" aria-busy={Boolean(busy)} data-disabled-reason={customer.archived ? "보관된 고객입니다. 복원 후 수정할 수 있습니다." : !data ? "고객 정보를 불러오지 못했습니다." : "고객명을 입력해 주세요."} data-focus-field={customer.archived ? undefined : "name"} disabled={busy || customer.archived || !data || !data.name.trim()} onClick={save} className="customer-popup-primary"><Icon name="check" />{busy ? "처리 중…" : "변경사항 저장"}</button></div></footer>
   </Drawer>
+  <PortalCustomerInviteDialog
+    open={portalInviteOpen}
+    customer={{ ...customer, ...(data || {}) }}
+    onClose={() => setPortalInviteOpen(false)}
+    onSent={(msg) => setPortalNotice(msg)}
+    onConsultationLogged={async () => {
+      try {
+        const refreshed = await crmGet(`/customers/${customer.id}`);
+        setHistory(refreshed.consultations || []);
+      } catch {
+        /* ignore background refresh error */
+      }
+    }}
+  />
   <CrmTalkComposeDialog
     open={talkOpen}
     onClose={() => setTalkOpen(false)}

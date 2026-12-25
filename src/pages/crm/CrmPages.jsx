@@ -11,7 +11,7 @@ import {
 import { CustomerWorkspace, CustomerField } from "./CustomerReference";
 import CrmCustomerList from "./CrmCustomerList";
 import CustomerDocuments from "./CustomerDocuments";
-import PortalCustomerInviteButton from "./PortalCustomerInviteButton";
+import PortalCustomerInviteButton, { PortalCustomerInviteDialog } from "./PortalCustomerInviteButton";
 import { useCustomerSelection } from "./use-customer-selection";
 import useMediaQuery from "@mui/material/useMediaQuery";
 /* eslint-disable react/prop-types */
@@ -219,6 +219,7 @@ export function CustomersPage() {
   const [koneRegisterCustomer, setKoneRegisterCustomer] = useState(null);
   const [koneScheduleDraft, setKoneScheduleDraft] = useState(null);
   const [giftTalkCustomer, setGiftTalkCustomer] = useState(null);
+  const [portalLinkCustomer, setPortalLinkCustomer] = useState(null);
   const [giftRegisterCustomer, setGiftRegisterCustomer] = useState(null);
   const [quickAction, setQuickAction] = useState(null);
   const [quickPlanHgaPush, setQuickPlanHgaPush] = useState(null);
@@ -584,6 +585,10 @@ export function CustomersPage() {
     }
     if (type === "kone_register") {
       setKoneRegisterCustomer(customer);
+      return;
+    }
+    if (type === "portal_link") {
+      setPortalLinkCustomer(customer);
       return;
     }
     setQuickAction({ type, customer });
@@ -1165,6 +1170,13 @@ export function CustomersPage() {
       <CustomerDesignDrawer customer={detail} onClose={() => { setDetail(null); resource.reload(); groups.reload(); categoriesRes.reload(); duplicateAliases.reload(); }} onSaved={() => { setDetail(null); resource.reload(); groups.reload(); categoriesRes.reload(); duplicateAliases.reload(); }} onDelete={() => setDeleteTargets([detail])}
         onPrevious={resource.data?.items.indexOf(detail) > 0 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) - 1]) : undefined}
         onNext={detail && resource.data?.items.indexOf(detail) < resource.data?.items.length - 1 ? () => setDetail(resource.data.items[resource.data.items.indexOf(detail) + 1]) : undefined} />
+      <PortalCustomerInviteDialog
+        open={Boolean(portalLinkCustomer)}
+        customer={portalLinkCustomer}
+        onClose={() => setPortalLinkCustomer(null)}
+        onSent={(msg) => setActionNotice(msg)}
+        onConsultationLogged={() => resource.reload()}
+      />
       <CrmTalkComposeDialog
         open={Boolean(talkTargets?.length)}
         onClose={() => setTalkTargets(null)}

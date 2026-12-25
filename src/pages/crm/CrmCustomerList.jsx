@@ -239,6 +239,7 @@ function CustomerListEntry({
         <>
           <Button className="customer-quick-btn customer-quick-btn--appointment" onClick={() => onQuickAction("appointment", c)}><Icon name="calendar" />약속</Button>
           <Button className="customer-quick-btn customer-quick-btn--consultation" onClick={() => onQuickAction("consultation", c)}><Icon name="message_plus" />상담</Button>
+          <Button className="customer-quick-btn customer-quick-btn--portal" title="고객 전용 포털 링크 발급 · 보조개톡 발송" onClick={() => onQuickAction("portal_link", c)}><Icon name="smartphone" />포털</Button>
         </>
       )}
       {c.phone && <Button component="a" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />전화</Button>}
@@ -370,6 +371,7 @@ function CustomerListEntry({
       <Button className="customer-quick-btn customer-quick-btn--appointment" onClick={() => onQuickAction("appointment", c)}><Icon name="calendar" />약속</Button>
       <Button className={`customer-quick-btn customer-quick-btn--medical${hasMedicalInfo(c) ? " has-data" : ""}`} title={c.medical_history || "병력·복약 이력 등록"} onClick={() => onQuickAction("medical", c)}><Icon name="document" />병력</Button>
       <Button className="customer-quick-btn customer-quick-btn--consultation" onClick={() => onQuickAction("consultation", c)}><Icon name="message_plus" />상담</Button>
+      <Button className="customer-quick-btn customer-quick-btn--portal" title="고객 전용 포털 링크 발급 · 보조개톡 발송" onClick={() => onQuickAction("portal_link", c)}><Icon name="smartphone" />포털 링크</Button>
       <Button className="customer-quick-btn customer-quick-btn--design" onClick={() => onQuickAction("design", c)}><Icon name="sparkles" />설계 의뢰</Button>
     </>}
     {!c.archived && canInsurerRegister && (

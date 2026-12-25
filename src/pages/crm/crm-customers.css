@@ -2810,6 +2810,16 @@ button.crm-customer-address-status { cursor:pointer; }
   background-color: #dcfce7 !important;
   border-color: #22c55e !important;
 }
+.customer-quick-btn--portal.MuiButton-root {
+  border: 1px solid #7dd3fc !important;
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+  font-weight: 800 !important;
+}
+.customer-quick-btn--portal.MuiButton-root:hover:not(:disabled) {
+  background-color: #bae6fd !important;
+  border-color: #38bdf8 !important;
+}
 
 /* Google Contacts Bulk Import Panel */
 .crm-google-import-options {

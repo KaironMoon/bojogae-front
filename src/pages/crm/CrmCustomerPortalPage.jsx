@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import AddPhotoAlternateRoundedIcon from "@mui/icons-material/AddPhotoAlternateRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -11,6 +12,7 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
 import {
   Alert,
+  Avatar,
   Box,
   Button,
   Chip,
@@ -31,12 +33,15 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 import { Page, Panel, Empty } from "./CrmShared";
+import { PortalCustomerInviteDialog } from "./PortalCustomerInviteButton";
 import { dateTime } from "./crm-utils";
 import {
   crmPortalClaimFileUrl,
   crmPortalClaimToDraft,
   crmPortalCreateLink,
+  crmPortalDeleteAvatar,
   crmPortalGetClaim,
   crmPortalListAlerts,
   crmPortalListBookings,
@@ -54,6 +59,8 @@ import {
   crmPortalUpdateClaimStatus,
   crmPortalUpdateProfile,
   crmPortalUpdateReferralStatus,
+  crmPortalUploadAvatar,
+  portalAssetUrl,
   portalError,
 } from "@/services/customer-portal-service";
 import { formatDwellDuration } from "@/utils/portal-pwa";
@@ -158,8 +165,9 @@ export default function CrmCustomerPortalPage() {
   const [claimStatusDraft, setClaimStatusDraft] = useState("REVIEWING");
   const [claimNoteDraft, setClaimNoteDraft] = useState("");
 
-  // Create link picker
+  // Create link picker & invite dialog
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [inviteDialog, setInviteDialog] = useState(null);
 
   // Coverage reply drafts
   const [replyDrafts, setReplyDrafts] = useState({});
@@ -290,9 +298,8 @@ export default function CrmCustomerPortalPage() {
     setBusy(true);
     try {
       const link = await crmPortalCreateLink(customer.id);
-      const url = `${window.location.origin}/c/${link.token}`;
-      await copyText(url, `${customer.name}님 포털 초대 링크를 생성하고 복사했습니다.`);
       await loadAll();
+      setInviteDialog({ customer, link });
     } catch (err) {
       notify("error", portalError(err));
     } finally {
@@ -314,6 +321,35 @@ export default function CrmCustomerPortalPage() {
     }
   };
 
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    try {
+      await crmPortalUploadAvatar(file);
+      notify("success", "프로필 사진을 등록했습니다. 고객이 홈 화면에 추가할 때 앱 아이콘과 파비콘으로 적용됩니다.");
+      await loadAll();
+    } catch (err) {
+      notify("error", portalError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAvatarReset = async () => {
+    setBusy(true);
+    try {
+      await crmPortalDeleteAvatar();
+      notify("success", "기본 보조개 아이콘으로 복원했습니다.");
+      await loadAll();
+    } catch (err) {
+      notify("error", portalError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const stats = overview?.stats || {};
   const publicCardUrl = overview?.profile?.slug ? `${window.location.origin}/m/${overview.profile.slug}` : "";
 
@@ -323,6 +359,9 @@ export default function CrmCustomerPortalPage() {
       description="디지털 명함, 고객 전용 앱 링크(PWA), 제안서 열람 레이더, 모바일 보험금 청구 접수, 예약·지인소개·AI 확인을 한곳에서 관리합니다."
       actions={
         <>
+          <Button variant="contained" color="secondary" startIcon={<PersonAddAlt1RoundedIcon />} onClick={() => setPickerOpen(true)}>
+            고객 링크 발급·톡 발송
+          </Button>
           {publicCardUrl && (
             <>
               <Button variant="outlined" startIcon={<ContentCopyRoundedIcon />} onClick={() => copyText(publicCardUrl, "내 디지털 명함 주소를 복사했습니다.")}>
@@ -538,6 +577,9 @@ export default function CrmCustomerPortalPage() {
                               {lk.pwa_installed_at && (
                                 <Chip size="small" color="success" icon={<PhoneIphoneRoundedIcon />} label="홈화면 설치됨" />
                               )}
+                              {lk.push_enabled && (
+                                <Chip size="small" color="success" variant="outlined" label="푸시 알림 ON" />
+                              )}
                               {lk.last_verified_at && (
                                 <Chip size="small" color="info" variant="outlined" label="본인확인 완료" />
                               )}
@@ -547,6 +589,17 @@ export default function CrmCustomerPortalPage() {
                             </Typography>
                           </Box>
                           <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                            <BojogaeTalkButton
+                              compact
+                              onClick={() =>
+                                setInviteDialog({
+                                  customer: { id: lk.customer_id, name: lk.customer_name },
+                                  link: lk,
+                                })
+                              }
+                            >
+                              보조개톡 발송
+                            </BojogaeTalkButton>
                             <Button size="small" variant="contained" startIcon={<ContentCopyRoundedIcon />} onClick={() => copyText(url, "고객 전용 링크를 복사했습니다.")}>
                               링크 복사
                             </Button>
@@ -705,7 +758,83 @@ export default function CrmCustomerPortalPage() {
 
           {/* TAB 6: SETTINGS */}
           {tab === "settings" && (
-            <SectionPanel title="내 디지털 명함 & 고객 포털 브랜딩 설정">
+            <Stack spacing={2}>
+              <SectionPanel title="프로필 사진 & 홈 화면 앱 아이콘 (파비콘)">
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={2.5} alignItems={{ sm: "center" }}>
+                  <Stack direction="row" spacing={2} alignItems="center">
+                    <Avatar
+                      src={overview?.profile?.avatar_url ? portalAssetUrl(overview.profile.avatar_url) : undefined}
+                      alt={profileForm.display_name || "설계사"}
+                      sx={{ width: 72, height: 72, bgcolor: profileForm.theme_color || "#1565c0", fontWeight: 900, fontSize: 26 }}
+                    >
+                      {(profileForm.display_name || "보").slice(0, 1)}
+                    </Avatar>
+                    <Box sx={{ textAlign: "center" }}>
+                      <Box
+                        sx={{
+                          width: 56,
+                          height: 56,
+                          borderRadius: 3.5,
+                          overflow: "hidden",
+                          border: "1px solid #e2e8f0",
+                          boxShadow: "0 4px 12px rgba(15,23,42,0.12)",
+                          mx: "auto",
+                          bgcolor: "#fff",
+                          display: "grid",
+                          placeItems: "center",
+                        }}
+                      >
+                        <img
+                          src={overview?.profile?.avatar_url ? portalAssetUrl(overview.profile.avatar_url) : "/bojogae-icon.png"}
+                          alt="홈 화면 아이콘 미리보기"
+                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                        />
+                      </Box>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, fontSize: 10.5, maxWidth: 88 }} noWrap>
+                        {profileForm.app_short_name || `${(profileForm.display_name || "보조개").slice(0, 6)} 보험비서`}
+                      </Typography>
+                    </Box>
+                  </Stack>
+                  <Box sx={{ flex: 1 }}>
+                    <Typography variant="body2" fontWeight={700}>
+                      등록한 프로필 사진이 고객 휴대폰의 홈 화면 앱 아이콘 · 브라우저 파비콘 · 카톡 공유 썸네일에 자동 적용됩니다.
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, mb: 1.25 }}>
+                      JPG · PNG · WEBP, 최대 10MB (정사각형 인물 사진 권장, 얼굴 위주로 자동 크롭됩니다)
+                    </Typography>
+                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                      <Button
+                        variant="contained"
+                        size="small"
+                        component="label"
+                        startIcon={<AddPhotoAlternateRoundedIcon />}
+                        disabled={busy}
+                      >
+                        프로필 사진 등록/변경
+                        <input
+                          type="file"
+                          hidden
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleAvatarUpload}
+                        />
+                      </Button>
+                      {overview?.profile?.has_avatar && (
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          color="inherit"
+                          disabled={busy}
+                          onClick={handleAvatarReset}
+                        >
+                          기본 아이콘으로 복원
+                        </Button>
+                      )}
+                    </Stack>
+                  </Box>
+                </Stack>
+              </SectionPanel>
+
+              <SectionPanel title="내 디지털 명함 & 고객 포털 브랜딩 설정">
               <Box component="form" onSubmit={handleSaveProfile}>
                 <Stack spacing={2} maxWidth={680}>
                   <TextField
@@ -810,6 +939,7 @@ export default function CrmCustomerPortalPage() {
                 </Stack>
               </Box>
             </SectionPanel>
+            </Stack>
           )}
         </>
       )}
@@ -907,6 +1037,15 @@ export default function CrmCustomerPortalPage() {
           />
         </Suspense>
       )}
+
+      <PortalCustomerInviteDialog
+        open={Boolean(inviteDialog)}
+        customer={inviteDialog?.customer}
+        initialLink={inviteDialog?.link}
+        agentName={profileForm.display_name}
+        onClose={() => setInviteDialog(null)}
+        onSent={(msg) => notify("success", msg)}
+      />
 
       <Snackbar
         open={toast.open}

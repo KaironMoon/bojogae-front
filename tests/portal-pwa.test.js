@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   buildKakaoExternalOpenUrl,
+  buildPortalInviteDraft,
   formatDwellDuration,
   getClaimChecklistByVisitType,
   isAndroidDevice,
@@ -54,4 +55,26 @@ test("formatDwellDuration formats seconds and minutes", () => {
   assert.equal(formatDwellDuration(45), "45초");
   assert.equal(formatDwellDuration(120), "2분");
   assert.equal(formatDwellDuration(135), "2분 15초");
+});
+
+test("buildPortalInviteDraft includes customer name, agent name, and url across presets", () => {
+  const url = "https://bojogae.net/c/token123";
+  const draft = buildPortalInviteDraft({
+    customerName: "김성춘",
+    portalUrl: url,
+    agentName: "홍길동",
+  });
+  assert.equal(draft.presets.length, 3);
+  assert.equal(draft.title, "김성춘님 고객 포털 초대");
+  assert.equal(draft.text.includes("김성춘님"), true);
+  assert.equal(draft.text.includes("홍길동"), true);
+  assert.equal(draft.text.includes(url), true);
+  for (const preset of draft.presets) {
+    assert.equal(preset.text.includes("김성춘님"), true);
+    assert.equal(preset.text.includes(url), true);
+  }
+  const fallback = buildPortalInviteDraft({ portalUrl: url });
+  assert.equal(fallback.title, "고객님 고객 포털 초대");
+  assert.equal(fallback.text.includes("고객님"), true);
+  assert.equal(fallback.text.includes(url), true);
 });

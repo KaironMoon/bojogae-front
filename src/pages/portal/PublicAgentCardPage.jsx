@@ -7,6 +7,7 @@ import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
 import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
 import {
   Alert,
+  Avatar,
   Box,
   Chip,
   CircularProgress,
@@ -14,6 +15,7 @@ import {
   Typography,
 } from "@mui/material";
 import {
+  portalAssetUrl,
   portalError,
   portalManifestUrl,
   publicPortalAgentCard,
@@ -58,9 +60,11 @@ export default function PublicAgentCardPage() {
   const themeColor = agent?.theme_color || "#1565c0";
 
   useDynamicPortalManifest({
-    manifestUrl: slug ? portalManifestUrl("m", slug) : null,
+    manifestUrl: slug ? portalManifestUrl("m", slug, agent?.avatar_version || "") : null,
     title: agent ? `${agent.display_name} 설계사 · 내 보험비서` : "담당 설계사 디지털 명함",
     themeColor,
+    iconUrl: agent?.avatar_icon_urls?.["64"] ? portalAssetUrl(agent.avatar_icon_urls["64"]) : null,
+    appleTouchIconUrl: agent?.avatar_icon_urls?.["180"] ? portalAssetUrl(agent.avatar_icon_urls["180"]) : null,
   });
 
   const handleShareCard = async () => {
@@ -135,14 +139,33 @@ export default function PublicAgentCardPage() {
               />
             )}
           </Stack>
-          <Typography variant="h5" fontWeight={900}>
-            {agent.display_name}
-          </Typography>
-          {agent.affiliation && (
-            <Typography variant="body2" sx={{ opacity: 0.9, mt: 0.25 }}>
-              {agent.affiliation}
-            </Typography>
-          )}
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mt: 0.5 }}>
+            <Avatar
+              src={agent.avatar_url ? portalAssetUrl(agent.avatar_url) : undefined}
+              alt={agent.display_name}
+              sx={{
+                width: 60,
+                height: 60,
+                bgcolor: "rgba(255,255,255,0.22)",
+                border: "2px solid rgba(255,255,255,0.5)",
+                fontWeight: 900,
+                fontSize: 22,
+                flexShrink: 0,
+              }}
+            >
+              {(agent.display_name || "보").slice(0, 1)}
+            </Avatar>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h5" fontWeight={900}>
+                {agent.display_name}
+              </Typography>
+              {agent.affiliation && (
+                <Typography variant="body2" sx={{ opacity: 0.9, mt: 0.25 }}>
+                  {agent.affiliation}
+                </Typography>
+              )}
+            </Box>
+          </Stack>
           {agent.bio && (
             <Typography variant="body2" sx={{ opacity: 0.92, mt: 1.5, lineHeight: 1.55, whiteSpace: "pre-line" }}>
               {agent.bio}

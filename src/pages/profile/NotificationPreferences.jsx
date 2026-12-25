@@ -5,6 +5,7 @@ import api from '@/services/api-caller';
 import ProfileIcon from './design/ProfileIcon';
 
 const labels = {
+  CUSTOMER_PORTAL: '고객 포털 알림 (예약·청구·열람)',
   FAX: "보험금 청구 팩스 결과",
   INSURER_REG: '고객등록 OTP·완료·오류',
   REPORT: '보고서 완료·실패', BILLING: '정기결제 실패', APPROVAL: '승인 요청·처리 결과',
@@ -12,6 +13,7 @@ const labels = {
 };
 
 const details = {
+ CUSTOMER_PORTAL:['bell-ring','고객 상담 예약, 모바일 보험금 청구 접수, 제안서 열람·지인 소개 알림'],
  FAX:["file-check-2","보험금 청구 팩스 전송 완료·실패 및 결과 확인 안내"],
  INSURER_REG:['id-card','보험사 고객등록 SMS 인증번호(OTP) 요청, 등록 완료 및 오류 발생 시 즉시 알림'],
  REPORT:['file-check-2','AI 리포트 생성 완료 또는 오류 발생 시 즉시 알림'],

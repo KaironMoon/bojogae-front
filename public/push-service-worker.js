@@ -18,9 +18,13 @@ self.addEventListener("push", (event) => {
   }
   if (payload.expires_at && Date.parse(payload.expires_at) <= Date.now()) return;
   const isOtp = payload.event_type === "INSURER_OTP_REQUIRED";
+  const icon =
+    typeof payload.icon === "string" && payload.icon.startsWith("/")
+      ? payload.icon
+      : "/bojogae-icon.png";
   event.waitUntil(self.registration.showNotification(payload.title || "BOJOGAE", {
     body: payload.body || "새로운 알림이 도착했습니다.",
-    icon: "/bojogae-icon.png",
+    icon,
     badge: "/favicon-32.png",
     tag: payload.tag || "bojogae-notification",
     renotify: isOtp,
