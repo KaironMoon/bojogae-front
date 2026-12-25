@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import {
   buildKakaoExternalOpenUrl,
   buildPortalInviteDraft,
+  clampCropOffset,
+  computeSquareCropRect,
   formatDwellDuration,
   getClaimChecklistByVisitType,
   isAndroidDevice,
@@ -77,4 +79,55 @@ test("buildPortalInviteDraft includes customer name, agent name, and url across 
   assert.equal(fallback.title, "고객님 고객 포털 초대");
   assert.equal(fallback.text.includes("고객님"), true);
   assert.equal(fallback.text.includes(url), true);
+});
+
+test("clampCropOffset and computeSquareCropRect keep crop inside image bounds", () => {
+  const portrait = clampCropOffset({
+    naturalWidth: 600,
+    naturalHeight: 1200,
+    viewportSize: 300,
+    zoom: 1,
+    offsetX: 999,
+    offsetY: 999,
+  });
+  assert.equal(portrait.maxOffsetX, 0);
+  assert.equal(portrait.offsetX, 0);
+  assert.equal(portrait.maxOffsetY, 150);
+  assert.equal(portrait.offsetY, 150);
+
+  const topRect = computeSquareCropRect({
+    naturalWidth: 600,
+    naturalHeight: 1200,
+    viewportSize: 300,
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 150,
+  });
+  assert.equal(topRect.sy, 0);
+  assert.equal(topRect.sSize, 600);
+
+  const bottomRect = computeSquareCropRect({
+    naturalWidth: 600,
+    naturalHeight: 1200,
+    viewportSize: 300,
+    zoom: 1,
+    offsetX: 0,
+    offsetY: -150,
+  });
+  assert.equal(bottomRect.sy, 600);
+  assert.equal(bottomRect.sy + bottomRect.sSize, 1200);
+
+  const zoomedLandscape = computeSquareCropRect({
+    naturalWidth: 1200,
+    naturalHeight: 600,
+    viewportSize: 300,
+    zoom: 2,
+    offsetX: -500,
+    offsetY: 500,
+  });
+  assert.equal(zoomedLandscape.sSize, 300);
+  assert.ok(zoomedLandscape.sx >= 0 && zoomedLandscape.sx + zoomedLandscape.sSize <= 1200);
+  assert.ok(zoomedLandscape.sy >= 0 && zoomedLandscape.sy + zoomedLandscape.sSize <= 600);
+  assert.equal(zoomedLandscape.sy, 0);
+  assert.equal(zoomedLandscape.sx, 900);
 });

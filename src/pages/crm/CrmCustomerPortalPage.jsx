@@ -5,11 +5,17 @@ import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
+import EventAvailableRoundedIcon from "@mui/icons-material/EventAvailableRounded";
+import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
+import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PersonAddAlt1RoundedIcon from "@mui/icons-material/PersonAddAlt1Rounded";
 import PhoneIphoneRoundedIcon from "@mui/icons-material/PhoneIphoneRounded";
+import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
+import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import {
   Alert,
   Avatar,
@@ -21,6 +27,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   FormControlLabel,
   Grid,
   MenuItem,
@@ -35,6 +42,7 @@ import {
 } from "@mui/material";
 import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 import { Page, Panel, Empty } from "./CrmShared";
+import PortalAvatarCropDialog from "./PortalAvatarCropDialog";
 import { PortalCustomerInviteDialog } from "./PortalCustomerInviteButton";
 import { dateTime } from "./crm-utils";
 import {
@@ -165,9 +173,11 @@ export default function CrmCustomerPortalPage() {
   const [claimStatusDraft, setClaimStatusDraft] = useState("REVIEWING");
   const [claimNoteDraft, setClaimNoteDraft] = useState("");
 
-  // Create link picker & invite dialog
+  // Create link picker, invite dialog & avatar crop
   const [pickerOpen, setPickerOpen] = useState(false);
   const [inviteDialog, setInviteDialog] = useState(null);
+  const [cropFile, setCropFile] = useState(null);
+  const [setupBannerDismissed, setSetupBannerDismissed] = useState(false);
 
   // Coverage reply drafts
   const [replyDrafts, setReplyDrafts] = useState({});
@@ -321,14 +331,28 @@ export default function CrmCustomerPortalPage() {
     }
   };
 
-  const handleAvatarUpload = async (e) => {
+  const handleAvatarUpload = (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (!allowed.has((file.type || "").toLowerCase())) {
+      notify("warning", "JPG, PNG, WEBP 형식의 이미지 파일만 등록할 수 있습니다.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      notify("warning", "프로필 사진은 10MB 이하 파일만 등록할 수 있습니다.");
+      return;
+    }
+    setCropFile(file);
+  };
+
+  const handleAvatarCropConfirm = async (croppedFile) => {
     setBusy(true);
     try {
-      await crmPortalUploadAvatar(file);
-      notify("success", "프로필 사진을 등록했습니다. 고객이 홈 화면에 추가할 때 앱 아이콘과 파비콘으로 적용됩니다.");
+      await crmPortalUploadAvatar(croppedFile);
+      setCropFile(null);
+      notify("success", "얼굴 영역으로 프로필 사진과 홈 화면 앱 아이콘을 적용했습니다.");
       await loadAll();
     } catch (err) {
       notify("error", portalError(err));
@@ -362,6 +386,14 @@ export default function CrmCustomerPortalPage() {
           <Button variant="contained" color="secondary" startIcon={<PersonAddAlt1RoundedIcon />} onClick={() => setPickerOpen(true)}>
             고객 링크 발급·톡 발송
           </Button>
+          <Button
+            variant={tab === "settings" ? "contained" : "outlined"}
+            color="primary"
+            startIcon={<SettingsRoundedIcon />}
+            onClick={() => changeTab(null, "settings")}
+          >
+            명함·포털 설정
+          </Button>
           {publicCardUrl && (
             <>
               <Button variant="outlined" startIcon={<ContentCopyRoundedIcon />} onClick={() => copyText(publicCardUrl, "내 디지털 명함 주소를 복사했습니다.")}>
@@ -379,6 +411,68 @@ export default function CrmCustomerPortalPage() {
       }
     >
       {error && <Alert severity="warning" sx={{ mb: 2 }}>{error}</Alert>}
+
+      {!loading && overview?.profile && !overview.profile.has_avatar && tab !== "settings" && !setupBannerDismissed && (
+        <Paper
+          variant="outlined"
+          sx={{
+            mb: 2,
+            p: { xs: 1.5, sm: 2 },
+            borderRadius: 2.5,
+            borderColor: "primary.light",
+            background: "linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%)",
+          }}
+        >
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1.5}
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            justifyContent="space-between"
+          >
+            <Stack direction="row" spacing={1.25} alignItems="center">
+              <Box
+                sx={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 2,
+                  bgcolor: "primary.main",
+                  color: "#fff",
+                  display: "grid",
+                  placeItems: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <SettingsRoundedIcon fontSize="small" />
+              </Box>
+              <Box>
+                <Typography variant="subtitle2" fontWeight={800}>
+                  아직 내 프로필 사진(앱 아이콘)이 등록되지 않았습니다
+                </Typography>
+                <Typography variant="caption" color="text.secondary" display="block">
+                  내 프로필 사진과 명함 정보를 설정하면, 고객 휴대폰 홈 화면에 내 얼굴 아이콘으로 앱이 설치됩니다.
+                </Typography>
+              </Box>
+            </Stack>
+            <Stack direction="row" spacing={0.75} alignItems="center" sx={{ flexShrink: 0 }}>
+              <Button
+                size="small"
+                variant="contained"
+                startIcon={<SettingsRoundedIcon />}
+                onClick={() => changeTab(null, "settings")}
+              >
+                명함 · 사진 설정하러 가기
+              </Button>
+              <Button
+                size="small"
+                color="inherit"
+                onClick={() => setSetupBannerDismissed(true)}
+              >
+                닫기
+              </Button>
+            </Stack>
+          </Stack>
+        </Paper>
+      )}
 
       <Grid container spacing={1.5} sx={{ mb: 2 }}>
         {[
@@ -400,15 +494,93 @@ export default function CrmCustomerPortalPage() {
         ))}
       </Grid>
 
-      <Paper variant="outlined" sx={{ borderRadius: 2.5, mb: 2, px: 1 }}>
-        <Tabs value={tab} onChange={changeTab} variant="scrollable" scrollButtons="auto">
-          <Tab value="alerts" label={`실시간 알림 (${stats.unread_alerts || 0})`} />
-          <Tab value="claims" label={`모바일 청구 (${claims.length})`} />
-          <Tab value="radar" label={`열람 레이더 (${engagements.length})`} />
-          <Tab value="links" label={`연결 고객 (${links.length})`} />
-          <Tab value="care" label={`예약·소개·AI (${bookings.length + referrals.length + checks.length})`} />
-          <Tab value="settings" label="명함·포털 설정" />
-        </Tabs>
+      <Paper variant="outlined" sx={{ borderRadius: 2.5, mb: 2, px: 1, py: { xs: 0.75, md: 0 } }}>
+        <Stack
+          direction={{ xs: "column", md: "row" }}
+          alignItems={{ md: "center" }}
+          justifyContent="space-between"
+          spacing={{ xs: 1, md: 1.5 }}
+        >
+          <Tabs
+            value={tab === "settings" ? false : tab}
+            onChange={changeTab}
+            variant="scrollable"
+            scrollButtons="auto"
+            sx={{ minHeight: 50, flex: 1 }}
+          >
+            <Tab
+              value="alerts"
+              icon={<NotificationsActiveRoundedIcon fontSize="small" />}
+              iconPosition="start"
+              label={`실시간 알림 (${stats.unread_alerts || 0})`}
+              sx={{ minHeight: 50, fontWeight: 700 }}
+            />
+            <Tab
+              value="claims"
+              icon={<ReceiptLongRoundedIcon fontSize="small" />}
+              iconPosition="start"
+              label={`모바일 청구 (${claims.length})`}
+              sx={{ minHeight: 50, fontWeight: 700 }}
+            />
+            <Tab
+              value="radar"
+              icon={<VisibilityRoundedIcon fontSize="small" />}
+              iconPosition="start"
+              label={`열람 레이더 (${engagements.length})`}
+              sx={{ minHeight: 50, fontWeight: 700 }}
+            />
+            <Tab
+              value="links"
+              icon={<GroupRoundedIcon fontSize="small" />}
+              iconPosition="start"
+              label={`연결 고객 (${links.length})`}
+              sx={{ minHeight: 50, fontWeight: 700 }}
+            />
+            <Tab
+              value="care"
+              icon={<EventAvailableRoundedIcon fontSize="small" />}
+              iconPosition="start"
+              label={`예약·소개·AI (${bookings.length + referrals.length + checks.length})`}
+              sx={{ minHeight: 50, fontWeight: 700 }}
+            />
+          </Tabs>
+
+          <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", md: "block" }, my: 1 }} />
+
+          <Box sx={{ px: { xs: 0.5, md: 0 }, pb: { xs: 0.5, md: 0 }, pr: { md: 0.5 }, flexShrink: 0 }}>
+            <Button
+              size="small"
+              variant={tab === "settings" ? "contained" : "outlined"}
+              color="primary"
+              startIcon={<SettingsRoundedIcon fontSize="small" />}
+              onClick={() => changeTab(null, "settings")}
+              sx={{
+                borderRadius: 2,
+                fontWeight: 800,
+                px: 1.5,
+                py: 0.75,
+                whiteSpace: "nowrap",
+                width: { xs: "100%", md: "auto" },
+              }}
+            >
+              <span>명함 · 포털 설정</span>
+              {!overview?.profile?.has_avatar && (
+                <Chip
+                  size="small"
+                  label="사진 미등록"
+                  sx={{
+                    ml: 1,
+                    height: 20,
+                    fontSize: 10.5,
+                    fontWeight: 800,
+                    bgcolor: tab === "settings" ? "rgba(255,255,255,0.22)" : "#fef3c7",
+                    color: tab === "settings" ? "#fff" : "#b45309",
+                  }}
+                />
+              )}
+            </Button>
+          </Box>
+        </Stack>
       </Paper>
 
       {loading && !overview ? (
@@ -1037,6 +1209,16 @@ export default function CrmCustomerPortalPage() {
           />
         </Suspense>
       )}
+
+      <PortalAvatarCropDialog
+        open={Boolean(cropFile)}
+        file={cropFile}
+        appShortName={profileForm.app_short_name || `${(profileForm.display_name || "보조개").slice(0, 6)} 보험비서`}
+        themeColor={profileForm.theme_color || "#1565c0"}
+        busy={busy}
+        onClose={() => setCropFile(null)}
+        onConfirm={handleAvatarCropConfirm}
+      />
 
       <PortalCustomerInviteDialog
         open={Boolean(inviteDialog)}

@@ -97,6 +97,76 @@ export function formatDwellDuration(seconds) {
   return sec ? `${min}분 ${sec}초` : `${min}분`;
 }
 
+export function clampCropOffset({
+  naturalWidth,
+  naturalHeight,
+  viewportSize,
+  zoom = 1,
+  offsetX = 0,
+  offsetY = 0,
+}) {
+  const w = Math.max(1, Number(naturalWidth) || 1);
+  const h = Math.max(1, Number(naturalHeight) || 1);
+  const vp = Math.max(1, Number(viewportSize) || 1);
+  const z = Math.max(1, Number(zoom) || 1);
+  const coverScale = vp / Math.min(w, h);
+  const displayW = w * coverScale * z;
+  const displayH = h * coverScale * z;
+  const maxOffsetX = Math.max(0, (displayW - vp) / 2);
+  const maxOffsetY = Math.max(0, (displayH - vp) / 2);
+  const clamp = (val, min, max) => Math.min(max, Math.max(min, Number(val) || 0));
+  return {
+    offsetX: clamp(offsetX, -maxOffsetX, maxOffsetX),
+    offsetY: clamp(offsetY, -maxOffsetY, maxOffsetY),
+    maxOffsetX,
+    maxOffsetY,
+    displayW,
+    displayH,
+    coverScale,
+  };
+}
+
+export function computeSquareCropRect({
+  naturalWidth,
+  naturalHeight,
+  viewportSize,
+  zoom = 1,
+  offsetX = 0,
+  offsetY = 0,
+}) {
+  const w = Math.max(1, Number(naturalWidth) || 1);
+  const h = Math.max(1, Number(naturalHeight) || 1);
+  const vp = Math.max(1, Number(viewportSize) || 1);
+  const z = Math.max(1, Number(zoom) || 1);
+  const clamped = clampCropOffset({
+    naturalWidth: w,
+    naturalHeight: h,
+    viewportSize: vp,
+    zoom: z,
+    offsetX,
+    offsetY,
+  });
+  const totalScale = clamped.coverScale * z;
+  const drawX = (vp - clamped.displayW) / 2 + clamped.offsetX;
+  const drawY = (vp - clamped.displayH) / 2 + clamped.offsetY;
+  const sSize = Math.min(w, h, vp / totalScale);
+  const sx = Math.max(0, Math.min(w - sSize, -drawX / totalScale));
+  const sy = Math.max(0, Math.min(h - sSize, -drawY / totalScale));
+  return {
+    sx,
+    sy,
+    sSize,
+    drawX,
+    drawY,
+    displayW: clamped.displayW,
+    displayH: clamped.displayH,
+    offsetX: clamped.offsetX,
+    offsetY: clamped.offsetY,
+    maxOffsetX: clamped.maxOffsetX,
+    maxOffsetY: clamped.maxOffsetY,
+  };
+}
+
 export function buildPortalInviteDraft({
   customerName = "",
   portalUrl = "",
