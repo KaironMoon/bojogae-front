@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { crmError, crmGet, crmPost } from "@/services/crm-service";
 import { CustomerPopupHeader } from "./CustomerReference";
+import PortalConsentReceiptDialog from "./PortalConsentReceiptDialog";
 
 export const RRN_FULL_REGEX =
   /(?<![0-9])([0-9]{6})[ \t]*[-‐‑–—]?[ \t]*[0-9]{7}(?![0-9])/g;
@@ -166,6 +167,7 @@ export function CustomerConsentPanel({
   const [linkResult, setLinkResult] = useState(null);
   const [linkError, setLinkError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [receiptOpen, setReceiptOpen] = useState(false);
 
   const meta = CONSENT_STATUS_META[status] || CONSENT_STATUS_META.NONE;
   const customerId = customer?.id;
@@ -221,6 +223,15 @@ export function CustomerConsentPanel({
           >
             🖨️ 동의서 인쇄·PDF
           </button>
+          {customerId && status === "ELECTRONIC" && (
+            <button
+              type="button"
+              className="crm-quick-chip"
+              onClick={() => setReceiptOpen(true)}
+            >
+              📄 전자동의 증빙
+            </button>
+          )}
         </div>
       </div>
 
@@ -284,6 +295,15 @@ export function CustomerConsentPanel({
       )}
 
       {linkError && <p className="crm-consent-error">{linkError}</p>}
+
+      {customerId && (
+        <PortalConsentReceiptDialog
+          open={receiptOpen}
+          customerId={customerId}
+          customerName={customer?.name || ""}
+          onClose={() => setReceiptOpen(false)}
+        />
+      )}
     </div>
   );
 }

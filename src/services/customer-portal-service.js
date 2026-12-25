@@ -26,6 +26,9 @@ const PORTAL_ERRORS = {
   portal_file_not_found: "첨부 파일을 찾을 수 없습니다.",
   portal_avatar_invalid: "JPG, PNG, WEBP 형식의 이미지 파일만 등록할 수 있습니다.",
   portal_avatar_too_large: "프로필 사진은 10MB 이하 파일만 등록할 수 있습니다.",
+  portal_signer_name_required: "동의자 성명을 입력해 주세요.",
+  portal_signature_required: "하단 서명란에 손가락으로 자필 서명을 남겨 주세요.",
+  portal_consent_not_found: "기록된 전자동의 내역을 찾을 수 없습니다.",
 };
 
 export function portalError(error) {
@@ -96,6 +99,8 @@ export const crmPortalUpdateReferralStatus = async (referralId, status, note = "
 export const crmPortalListCoverageChecks = async () => (await api.get(`${CRM_BASE}/coverage-checks`)).data;
 export const crmPortalReplyCoverageCheck = async (checkId, reply) =>
   (await api.post(`${CRM_BASE}/coverage-checks/${checkId}/reply`, { reply })).data;
+export const crmPortalGetCustomerConsent = async (customerId) =>
+  (await api.get(`${CRM_BASE}/customers/${customerId}/consent`)).data;
 
 // --- Public Agent Card & Customer Portal API ---
 export const publicPortalAgentCard = async (slug, ref = "") =>
@@ -170,3 +175,12 @@ export const customerPortalPushSubscribe = async (token, subscriptionJson) =>
 
 export const customerPortalPushUnsubscribe = async (token, endpoint) =>
   (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/push/unsubscribe`, { endpoint })).data;
+
+export const customerPortalGetConsent = async (token) =>
+  (await api.get(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/consent`)).data;
+
+export const customerPortalSubmitConsent = async (token, payload) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/consent`, payload)).data;
+
+export const customerPortalRevokeConsent = async (token, scope = "CARE_ALERTS", reason = "") =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/consent/revoke`, { scope, reason })).data;

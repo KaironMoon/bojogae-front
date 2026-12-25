@@ -66,7 +66,7 @@ test("buildPortalInviteDraft includes customer name, agent name, and url across 
     portalUrl: url,
     agentName: "홍길동",
   });
-  assert.equal(draft.presets.length, 3);
+  assert.equal(draft.presets.length, 4);
   assert.equal(draft.title, "김성춘님 고객 포털 초대");
   assert.equal(draft.text.includes("김성춘님"), true);
   assert.equal(draft.text.includes("홍길동"), true);
@@ -75,6 +75,10 @@ test("buildPortalInviteDraft includes customer name, agent name, and url across 
     assert.equal(preset.text.includes("김성춘님"), true);
     assert.equal(preset.text.includes(url), true);
   }
+  const consentPreset = draft.presets.find((p) => p.id === "consent");
+  assert.ok(consentPreset);
+  assert.equal(consentPreset.text.includes("?consent=1"), true);
+  assert.equal(consentPreset.text.includes("보험 관련 업무"), true);
   const fallback = buildPortalInviteDraft({ portalUrl: url });
   assert.equal(fallback.title, "고객님 고객 포털 초대");
   assert.equal(fallback.text.includes("고객님"), true);

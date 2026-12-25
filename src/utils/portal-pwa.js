@@ -176,6 +176,7 @@ export function buildPortalInviteDraft({
   const agent = String(agentName || "").trim();
   const url = String(portalUrl || "").trim();
   const senderLabel = agent ? `담당 설계사 ${agent}` : "담당 설계사";
+  const consentUrl = url ? (url.includes("?") ? `${url}&consent=1` : `${url}?consent=1`) : "";
   const title = `${name}님 고객 포털 초대`;
   const presets = [
     {
@@ -213,6 +214,20 @@ export function buildPortalInviteDraft({
         url,
         "",
         "본인확인은 휴대폰 뒷자리 4자리(또는 생년월일 6자리)로 진행됩니다.",
+      ].join("\n"),
+    },
+    {
+      id: "consent",
+      label: "전자동의 요청",
+      title: `${name}님 보험업무 정보활용 전자동의 안내`,
+      text: [
+        `${name}님, 안녕하세요! ${senderLabel}입니다.`,
+        "보조개(BOJOGAE)에 저장되는 고객님 정보는 상담·보장분석·설계의뢰·계약관리·보험금 청구 등 보험 관련 업무에만 안전하게 활용됩니다.",
+        "",
+        "아래 링크에서 1분 만에 내용 확인 및 자필 전자동의를 완료하실 수 있습니다.",
+        consentUrl,
+        "",
+        "본인확인은 휴대폰 뒷자리 4자리(또는 생년월일 6자리)로 간편하게 진행됩니다.",
       ].join("\n"),
     },
   ];

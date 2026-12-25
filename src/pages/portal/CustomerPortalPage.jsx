@@ -72,6 +72,7 @@ import {
   useDynamicPortalManifest,
 } from "@/utils/portal-pwa";
 import PortalBookingPanel from "./PortalBookingPanel";
+import PortalConsentDialog from "./PortalConsentDialog";
 import PortalInstallPrompt from "./PortalInstallPrompt";
 import PortalMultiCameraDialog from "./PortalMultiCameraDialog";
 import "./portal.css";
@@ -139,6 +140,7 @@ export default function CustomerPortalPage() {
 
   // Proposal viewer modal
   const [viewingProposal, setViewingProposal] = useState(null);
+  const [proposalViewMode, setProposalViewMode] = useState("mobile");
   const [reactionNote, setReactionNote] = useState("");
   const [reactionSent, setReactionSent] = useState("");
   const sessionKeyRef = useRef("");
@@ -182,6 +184,8 @@ export default function CustomerPortalPage() {
   // Referral copy feedback
   const [refCopied, setRefCopied] = useState(false);
   const [installSignal, setInstallSignal] = useState(0);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const consentAutoOpenedRef = useRef(false);
 
   const loadDashboard = useCallback(async () => {
     if (!token) return;
@@ -372,6 +376,7 @@ export default function CustomerPortalPage() {
 
   const handleOpenProposal = (prop) => {
     sessionKeyRef.current = `${prop.id}-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+    setProposalViewMode("mobile");
     setReactionNote("");
     setReactionSent("");
     setViewingProposal(prop);
@@ -400,6 +405,19 @@ export default function CustomerPortalPage() {
       claimPreviewUrlsRef.current = [];
     };
   }, []);
+
+  useEffect(() => {
+    if (
+      consentAutoOpenedRef.current ||
+      !dashboard ||
+      searchParams.get("consent") !== "1" ||
+      dashboard.consent?.is_completed
+    ) {
+      return;
+    }
+    consentAutoOpenedRef.current = true;
+    setConsentOpen(true);
+  }, [dashboard, searchParams]);
 
   const handleAddClaimFiles = (docKind, fileList) => {
     const incoming = Array.from(fileList || []);
@@ -677,7 +695,7 @@ export default function CustomerPortalPage() {
                 }
                 label={
                   <Typography variant="caption" color="text.secondary">
-                    [필수] 본인확인 및 내 보험·청구 서류 조회를 위한 개인정보 수집·이용에 동의합니다.
+                    [필수] 본인확인 및 내 보험·청구 서류 조회를 위한 최소 개인정보 확인에 동의합니다.
                   </Typography>
                 }
               />
@@ -705,7 +723,20 @@ export default function CustomerPortalPage() {
           )}
         </Box>
 
-        <PortalInstallPrompt
+        <PortalConsentDialog
+        open={consentOpen}
+        token={token}
+        customerName={dashboard.customer?.name || ""}
+        agentName={agent?.display_name || ""}
+        themeColor={themeColor}
+        initialConsent={dashboard.consent || null}
+        onClose={() => setConsentOpen(false)}
+        onUpdated={async () => {
+          await loadDashboard();
+        }}
+      />
+
+      <PortalInstallPrompt
           agentName={agent?.display_name}
           themeColor={themeColor}
           storageKey={`bj-install-c-${token}`}
@@ -763,6 +794,16 @@ export default function CustomerPortalPage() {
               >
                 긴급 SOS
               </Button>
+              {dashboard.consent?.is_completed && (
+                <Chip
+                  size="small"
+                  clickable
+                  icon={<VerifiedUserRoundedIcon sx={{ color: "#fff !important", fontSize: 14 }} />}
+                  label="보험업무 동의 완료"
+                  onClick={() => setConsentOpen(true)}
+                  sx={{ bgcolor: "rgba(34,197,94,0.45)", color: "#fff", fontWeight: 700, height: 24 }}
+                />
+              )}
               {pushState.subscribed && (
                 <Chip
                   size="small"
@@ -877,6 +918,35 @@ export default function CustomerPortalPage() {
         {/* TAB: HOME */}
         {tab === "home" && (
           <>
+            {!dashboard.consent?.is_completed && (
+              <Box
+                className="bj-portal-card"
+                sx={{
+                  border: `1.5px solid ${themeColor}`,
+                  bgcolor: "#f0f7ff",
+                }}
+              >
+                <Stack direction="row" spacing={1} alignItems="center" mb={0.75}>
+                  <VerifiedUserRoundedIcon sx={{ color: themeColor }} />
+                  <Typography variant="subtitle2" fontWeight={900}>
+                    보험 관련 업무 전용 전자동의 요청
+                  </Typography>
+                </Stack>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25, lineHeight: 1.5 }}>
+                  보조개에 저장되는 고객님 정보는 상담·보장분석·설계의뢰·계약관리·보험금 청구 등{" "}
+                  <strong>보험 관련 업무에만</strong> 안전하게 활용됩니다. 1분 만에 자필 전자동의를 완료해 주세요.
+                </Typography>
+                <Button
+                  fullWidth
+                  variant="contained"
+                  onClick={() => setConsentOpen(true)}
+                  sx={{ bgcolor: themeColor, borderRadius: 2.5, fontWeight: 800 }}
+                >
+                  1분 전자동의 진행하기
+                </Button>
+              </Box>
+            )}
+
             {dashboard.referral?.show_golden_banner && (
               <Box className="bj-portal-golden-card">
                 <Stack direction="row" spacing={1} alignItems="center" mb={0.75}>
@@ -1414,6 +1484,36 @@ export default function CustomerPortalPage() {
                 </Button>
               </Stack>
             </Box>
+
+            <Box className="bj-portal-card">
+              <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                <Box sx={{ minWidth: 0 }}>
+                  <Stack direction="row" spacing={0.75} alignItems="center" mb={0.25}>
+                    <VerifiedUserRoundedIcon
+                      fontSize="small"
+                      color={dashboard.consent?.is_completed ? "success" : "primary"}
+                    />
+                    <Typography variant="subtitle2" fontWeight={800}>
+                      개인·민감정보 보험업무 활용 동의
+                    </Typography>
+                  </Stack>
+                  <Typography variant="caption" color="text.secondary">
+                    {dashboard.consent?.is_completed
+                      ? `동의 완료 (${String(dashboard.consent.consented_at || "").slice(0, 10)}) · ${dashboard.consent.signer_name}`
+                      : "보조개 저장 정보의 보험업무 한정 활용 전자동의가 필요합니다."}
+                  </Typography>
+                </Box>
+                <Button
+                  size="small"
+                  variant={dashboard.consent?.is_completed ? "outlined" : "contained"}
+                  color={dashboard.consent?.is_completed ? "success" : "primary"}
+                  onClick={() => setConsentOpen(true)}
+                  sx={{ flexShrink: 0, fontWeight: 800, borderRadius: 2 }}
+                >
+                  {dashboard.consent?.is_completed ? "동의 증빙 보기" : "전자동의 진행"}
+                </Button>
+              </Stack>
+            </Box>
           </>
         )}
 
@@ -1534,14 +1634,39 @@ export default function CustomerPortalPage() {
 
       {/* Proposal Viewer Modal with Reaction Bar */}
       <Dialog open={Boolean(viewingProposal)} onClose={() => setViewingProposal(null)} fullScreen>
-        <DialogTitle>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography variant="subtitle1" fontWeight={800} noWrap>{viewingProposal?.title}</Typography>
-            <Button onClick={() => setViewingProposal(null)}>닫기</Button>
+        <DialogTitle sx={{ py: 1, px: 1.5 }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+            <Typography variant="subtitle1" fontWeight={800} noWrap sx={{ flex: 1 }}>
+              {viewingProposal?.title}
+            </Typography>
+            {viewingProposal?.share_uuid && (
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() => setProposalViewMode((m) => (m === "mobile" ? "a4" : "mobile"))}
+                sx={{ whiteSpace: "nowrap", fontWeight: 700 }}
+              >
+                {proposalViewMode === "mobile" ? "원본 A4" : "모바일 카드"}
+              </Button>
+            )}
+            <Button size="small" onClick={() => setViewingProposal(null)}>닫기</Button>
           </Stack>
         </DialogTitle>
-        <DialogContent dividers sx={{ bgcolor: "#f1f5f9", p: 1.5 }}>
-          {(viewingProposal?.page_urls || []).length > 0 ? (
+        <DialogContent
+          dividers
+          sx={
+            proposalViewMode === "mobile" && viewingProposal?.share_uuid
+              ? { bgcolor: "#e8eef6", p: 0, overflow: "hidden", flex: 1 }
+              : { bgcolor: "#f1f5f9", p: 1.5 }
+          }
+        >
+          {proposalViewMode === "mobile" && viewingProposal?.share_uuid ? (
+            <iframe
+              title={viewingProposal.title}
+              src={`/s/${viewingProposal.share_uuid}?embed=portal`}
+              style={{ width: "100%", height: "100%", border: 0, display: "block" }}
+            />
+          ) : (viewingProposal?.page_urls || []).length > 0 ? (
             <Stack spacing={1} alignItems="center">
               {viewingProposal.page_urls.map((url, idx) => (
                 <img key={url} src={portalAssetUrl(url)} alt={`${viewingProposal.title} ${idx + 1}페이지`} style={{ width: "100%", maxWidth: 680, borderRadius: 6, border: "1px solid #cbd5e1" }} />
@@ -1622,6 +1747,19 @@ export default function CustomerPortalPage() {
         onFallbackFilePick={() => {
           setCameraOpen(false);
           window.setTimeout(() => fallbackCameraInputRef.current?.click(), 120);
+        }}
+      />
+
+      <PortalConsentDialog
+        open={consentOpen}
+        token={token}
+        customerName={dashboard.customer?.name || ""}
+        agentName={agent?.display_name || ""}
+        themeColor={themeColor}
+        initialConsent={dashboard.consent || null}
+        onClose={() => setConsentOpen(false)}
+        onUpdated={async () => {
+          await loadDashboard();
         }}
       />
 

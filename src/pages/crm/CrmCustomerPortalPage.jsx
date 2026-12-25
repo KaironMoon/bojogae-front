@@ -43,6 +43,7 @@ import {
 import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 import { Page, Panel, Empty } from "./CrmShared";
 import PortalAvatarCropDialog from "./PortalAvatarCropDialog";
+import PortalConsentReceiptDialog from "./PortalConsentReceiptDialog";
 import { PortalCustomerInviteDialog } from "./PortalCustomerInviteButton";
 import { dateTime } from "./crm-utils";
 import {
@@ -176,6 +177,7 @@ export default function CrmCustomerPortalPage() {
   // Create link picker, invite dialog & avatar crop
   const [pickerOpen, setPickerOpen] = useState(false);
   const [inviteDialog, setInviteDialog] = useState(null);
+  const [consentReceiptCustomer, setConsentReceiptCustomer] = useState(null);
   const [cropFile, setCropFile] = useState(null);
   const [setupBannerDismissed, setSetupBannerDismissed] = useState(false);
 
@@ -755,6 +757,35 @@ export default function CrmCustomerPortalPage() {
                               {lk.last_verified_at && (
                                 <Chip size="small" color="info" variant="outlined" label="본인확인 완료" />
                               )}
+                              {lk.consent_status === "ACTIVE" ? (
+                                <Chip
+                                  size="small"
+                                  clickable
+                                  color="success"
+                                  label="전자동의 완료"
+                                  onClick={() =>
+                                    setConsentReceiptCustomer({
+                                      id: lk.customer_id,
+                                      name: lk.customer_name,
+                                    })
+                                  }
+                                />
+                              ) : lk.consent_status === "REVOKED" ? (
+                                <Chip
+                                  size="small"
+                                  clickable
+                                  color="warning"
+                                  label="동의 철회됨"
+                                  onClick={() =>
+                                    setConsentReceiptCustomer({
+                                      id: lk.customer_id,
+                                      name: lk.customer_name,
+                                    })
+                                  }
+                                />
+                              ) : (
+                                <Chip size="small" variant="outlined" color="warning" label="동의 미완료" />
+                              )}
                             </Stack>
                             <Typography variant="caption" color="text.secondary" sx={{ wordBreak: "break-all" }}>
                               {url}
@@ -778,6 +809,21 @@ export default function CrmCustomerPortalPage() {
                             <Button size="small" variant="outlined" startIcon={<ShareRoundedIcon />} onClick={() => copyText(`[${profileForm.display_name || "담당 설계사"} 내 보험비서]\n보장분석·보험금 청구·내 계약 조회를 한 번에 이용하세요!\n${url}`, "카톡 발송 문구와 링크를 복사했습니다.")}>
                               카톡 문구
                             </Button>
+                            {(lk.consent_status === "ACTIVE" || lk.consent_status === "REVOKED") && (
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                color="success"
+                                onClick={() =>
+                                  setConsentReceiptCustomer({
+                                    id: lk.customer_id,
+                                    name: lk.customer_name,
+                                  })
+                                }
+                              >
+                                동의 증빙
+                              </Button>
+                            )}
                             <Button size="small" variant="outlined" onClick={async () => { await crmPortalRotateLink(lk.id); notify("success", "보안 토큰을 재발급했습니다."); await loadAll(); }}>
                               재발급
                             </Button>
@@ -1227,6 +1273,13 @@ export default function CrmCustomerPortalPage() {
         agentName={profileForm.display_name}
         onClose={() => setInviteDialog(null)}
         onSent={(msg) => notify("success", msg)}
+      />
+
+      <PortalConsentReceiptDialog
+        open={Boolean(consentReceiptCustomer)}
+        customerId={consentReceiptCustomer?.id}
+        customerName={consentReceiptCustomer?.name}
+        onClose={() => setConsentReceiptCustomer(null)}
       />
 
       <Snackbar
