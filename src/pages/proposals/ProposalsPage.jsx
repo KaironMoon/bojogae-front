@@ -3,6 +3,7 @@ import ProposalApplicationDialog, {
   applicationCompletedButtonStyle,
 } from "./ProposalApplicationDialog";
 import ProposalFeatureAnnouncementDialog from "./ProposalFeatureAnnouncementDialog";
+import PortalEngagementBanner from "./PortalEngagementBanner";
 import ProposalLatestNewsWidget from "./ProposalLatestNewsWidget";
 import ProposalPopupNoticeDialog from "./ProposalPopupNoticeDialog";
 import ProposalVideoGuideColumn from "./ProposalVideoGuideColumn";
@@ -5436,6 +5437,7 @@ function ProposalsPage() {
               </Alert>
             )}
             {shareSaveError && <Alert severity="warning" variant="outlined">{shareSaveError}</Alert>}
+            {previewItem?.id && <PortalEngagementBanner generationId={previewItem.id} />}
             <TextField
               label="공유 요약 (100자 내외, 수정 가능)"
               value={shareDraft}

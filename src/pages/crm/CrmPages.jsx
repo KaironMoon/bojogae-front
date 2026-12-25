@@ -11,6 +11,7 @@ import {
 import { CustomerWorkspace, CustomerField } from "./CustomerReference";
 import CrmCustomerList from "./CrmCustomerList";
 import CustomerDocuments from "./CustomerDocuments";
+import PortalCustomerInviteButton from "./PortalCustomerInviteButton";
 import { useCustomerSelection } from "./use-customer-selection";
 import useMediaQuery from "@mui/material/useMediaQuery";
 /* eslint-disable react/prop-types */
@@ -1671,6 +1672,7 @@ export function CustomerDetailPage() {
               >
                 보조개톡·문자
               </BojogaeTalkButton>
+              <PortalCustomerInviteButton customer={c} disabled={c.archived} />
               {canUsePlanHga && !c.archived && (
                 <Button
                   size="small"

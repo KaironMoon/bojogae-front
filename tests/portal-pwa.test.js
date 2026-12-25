@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  buildKakaoExternalOpenUrl,
+  formatDwellDuration,
+  getClaimChecklistByVisitType,
+  isAndroidDevice,
+  isIosSafari,
+  isKakaoInAppBrowser,
+} from "../src/utils/portal-pwa.js";
+
+test("isKakaoInAppBrowser detects KakaoTalk webview", () => {
+  assert.equal(isKakaoInAppBrowser("Mozilla/5.0 KAKAOTALK 11.2.0"), true);
+  assert.equal(isKakaoInAppBrowser("Mozilla/5.0 Chrome/120.0"), false);
+});
+
+test("isIosSafari distinguishes Safari from Chrome and KakaoTalk on iOS", () => {
+  assert.equal(
+    isIosSafari("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Version/17.5 Mobile/15E148 Safari/604.1"),
+    true,
+  );
+  assert.equal(
+    isIosSafari("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 CriOS/125.0 Safari/604.1"),
+    false,
+  );
+  assert.equal(
+    isIosSafari("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 KAKAOTALK 11.0"),
+    false,
+  );
+});
+
+test("isAndroidDevice detects Android user agent", () => {
+  assert.equal(isAndroidDevice("Mozilla/5.0 (Linux; Android 14; SM-S928N)"), true);
+  assert.equal(isAndroidDevice("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5)"), false);
+});
+
+test("buildKakaoExternalOpenUrl wraps target with autoInstall=1", () => {
+  const result = buildKakaoExternalOpenUrl("https://bojogae.net/c/abc123");
+  assert.equal(result.startsWith("kakaotalk://web/openExternal?url="), true);
+  const decoded = decodeURIComponent(result.split("?url=")[1]);
+  assert.equal(decoded, "https://bojogae.net/c/abc123?autoInstall=1");
+});
+
+test("getClaimChecklistByVisitType returns required docs and falls back", () => {
+  const surgery = getClaimChecklistByVisitType("SURGERY");
+  assert.equal(surgery.required.some((d) => d.kind === "SURGERY_CERT"), true);
+  const fallback = getClaimChecklistByVisitType("UNKNOWN_TYPE");
+  assert.equal(fallback.label, "통원 치료 (실손·정액)");
+});
+
+test("formatDwellDuration formats seconds and minutes", () => {
+  assert.equal(formatDwellDuration(0), "0초");
+  assert.equal(formatDwellDuration(45), "45초");
+  assert.equal(formatDwellDuration(120), "2분");
+  assert.equal(formatDwellDuration(135), "2분 15초");
+});

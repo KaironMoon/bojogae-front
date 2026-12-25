@@ -1,0 +1,26 @@
+{
+  "name": "보조개 · 내 보험비서",
+  "short_name": "보조개",
+  "description": "담당 보험설계사와 바로 연결되는 내 보험 관리·청구 비서",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#1565c0",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/bojogae-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/bojogae-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

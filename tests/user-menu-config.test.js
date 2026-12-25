@@ -189,7 +189,7 @@ test("mergeUserMenuConfig, moveMenuNode, promoteChildToTop, and isChildEligibleF
   tree = moveMenuNode(tree, { scope: "top", key: "crm_tasks" }, { kind: "group-inside", groupKey: "customers" });
   assert.equal(tree.some((i) => i.key === "crm_tasks"), false);
   const customers = tree.find((i) => i.key === "customers");
-  assert.deepEqual(customers.children.map((c) => c.key), ["crm_customers", "crm_contracts", "crm_documents", "crm_tasks"]);
+  assert.deepEqual(customers.children.map((c) => c.key), ["crm_customers", "crm_contracts", "crm_documents", "crm_portal", "crm_tasks"]);
 
   // 1차 leaf (insurers) -> before specific child inside claims
   tree = moveMenuNode(
@@ -216,6 +216,7 @@ test("mergeUserMenuConfig, moveMenuNode, promoteChildToTop, and isChildEligibleF
     "crm_customers",
     "crm_contracts",
     "crm_documents",
+    "crm_portal",
     "crm_tasks",
     "claims_new",
   ]);
@@ -235,6 +236,7 @@ test("mergeUserMenuConfig, moveMenuNode, promoteChildToTop, and isChildEligibleF
     "crm_customers",
     "crm_contracts",
     "crm_documents",
+    "crm_portal",
     "claims_new",
   ]);
 

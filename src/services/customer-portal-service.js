@@ -1,0 +1,150 @@
+import api from "@/services/api-caller";
+
+const CRM_BASE = "/api/v1/crm/portal";
+const PUBLIC_BASE = "/api/v1/portal";
+
+const PORTAL_ERRORS = {
+  portal_schema_required: "고객 포털 DB 준비가 필요합니다. 160_customer_portal.sql 적용 여부를 확인해 주세요.",
+  portal_agent_not_found: "설계사 명함 페이지를 찾을 수 없습니다.",
+  portal_slug_taken: "이미 사용 중인 명함 주소입니다. 다른 영문 주소를 입력해 주세요.",
+  portal_link_not_found: "유효하지 않거나 만료된 고객 포털 링크입니다.",
+  portal_consent_required: "개인정보 수집·이용 동의가 필요합니다.",
+  portal_verification_failed: "본인확인 정보가 일치하지 않습니다. 휴대폰 뒷자리 4자리 또는 생년월일 6자리를 다시 확인해 주세요.",
+  portal_auth_required: "본인확인 후 이용해 주세요.",
+  portal_claim_not_found: "청구 접수 건을 찾을 수 없습니다.",
+  portal_claim_files_required: "청구 서류 사진 또는 PDF를 1개 이상 첨부해 주세요.",
+  portal_claim_too_many_files: "서류는 최대 20개까지 첨부할 수 있습니다.",
+  portal_claim_file_size: "첨부 파일 용량이 허용 범위를 초과했습니다.",
+  portal_unsupported_file_type: "JPG, PNG, WEBP 이미지 또는 PDF 파일만 첨부할 수 있습니다.",
+  portal_invalid_signature: "전자서명 이미지 형식이 올바르지 않습니다. 다시 서명해 주세요.",
+  portal_document_not_found: "문서를 찾을 수 없거나 접근 권한이 없습니다.",
+  portal_document_customer_required: "먼저 CRM 고객을 연결해야 고객 포털에 공개할 수 있습니다.",
+  portal_booking_slot_taken: "방금 다른 고객이 예약한 시간입니다. 다른 시간을 선택해 주세요.",
+  portal_booking_not_found: "예약 내역을 찾을 수 없습니다.",
+  portal_referral_not_found: "소개 내역을 찾을 수 없습니다.",
+  portal_coverage_check_not_found: "확인 요청 내역을 찾을 수 없습니다.",
+  portal_file_not_found: "첨부 파일을 찾을 수 없습니다.",
+};
+
+export function portalError(error) {
+  const detail = error?.response?.data?.detail;
+  if (typeof detail === "string" && PORTAL_ERRORS[detail]) {
+    return PORTAL_ERRORS[detail];
+  }
+  if (typeof detail === "string" && detail) return detail;
+  return error?.message || "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+}
+
+export const portalManifestUrl = (kind, id) =>
+  `${api.baseUrl}${PUBLIC_BASE}/${kind}/${encodeURIComponent(id)}/manifest.webmanifest`;
+
+export const portalAssetUrl = (path) =>
+  !path || /^https?:\/\//i.test(path) ? path : `${api.baseUrl}${path}`;
+
+// --- CRM Agent Hub API ---
+export const crmPortalOverview = async () => (await api.get(`${CRM_BASE}/overview`)).data;
+export const crmPortalGetProfile = async () => (await api.get(`${CRM_BASE}/profile`)).data;
+export const crmPortalUpdateProfile = async (payload) => (await api.put(`${CRM_BASE}/profile`, payload)).data;
+export const crmPortalListAlerts = async (limit = 50) => (await api.get(`${CRM_BASE}/alerts`, { limit })).data;
+export const crmPortalMarkAlertsRead = async (alertIds = null) =>
+  (await api.post(`${CRM_BASE}/alerts/read`, { alert_ids: alertIds })).data;
+
+export const crmPortalListLinks = async () => (await api.get(`${CRM_BASE}/links`)).data;
+export const crmPortalCreateLink = async (customerId, passcode = null) =>
+  (await api.post(`${CRM_BASE}/links`, { customer_id: customerId, passcode })).data;
+export const crmPortalRotateLink = async (linkId) => (await api.post(`${CRM_BASE}/links/${linkId}/rotate`)).data;
+export const crmPortalRevokeLink = async (linkId) => api.delete(`${CRM_BASE}/links/${linkId}`);
+
+export const crmPortalListEngagements = async (generationId = null, limit = 100) =>
+  (await api.get(`${CRM_BASE}/proposals/engagements`, {
+    ...(generationId ? { generation_id: generationId } : {}),
+    limit,
+  })).data;
+
+export const crmPortalListClaims = async (params = {}) => (await api.get(`${CRM_BASE}/claims`, params)).data;
+export const crmPortalGetClaim = async (submissionId) => (await api.get(`${CRM_BASE}/claims/${submissionId}`)).data;
+export const crmPortalClaimFileUrl = (submissionId, fileId) =>
+  `${api.baseUrl}${CRM_BASE}/claims/${submissionId}/files/${fileId}`;
+export const crmPortalUpdateClaimStatus = async (submissionId, status, statusNote = "") =>
+  (await api.patch(`${CRM_BASE}/claims/${submissionId}/status`, { status, status_note: statusNote })).data;
+export const crmPortalClaimToDraft = async (submissionId) =>
+  (await api.post(`${CRM_BASE}/claims/${submissionId}/to-draft`)).data;
+
+export const crmPortalDocumentVisibility = async (customerId = null) =>
+  (await api.get(`${CRM_BASE}/documents/visibility`, customerId ? { customer_id: customerId } : undefined)).data;
+export const crmPortalSetDocumentVisibility = async (docId, visible, customerId = null) =>
+  (await api.put(`${CRM_BASE}/documents/${docId}/visibility`, { visible, customer_id: customerId })).data;
+
+export const crmPortalListBookings = async () => (await api.get(`${CRM_BASE}/bookings`)).data;
+export const crmPortalUpdateBookingStatus = async (bookingId, status) =>
+  (await api.patch(`${CRM_BASE}/bookings/${bookingId}/status`, { status })).data;
+
+export const crmPortalListReferrals = async () => (await api.get(`${CRM_BASE}/referrals`)).data;
+export const crmPortalUpdateReferralStatus = async (referralId, status, note = "") =>
+  (await api.patch(`${CRM_BASE}/referrals/${referralId}/status`, { status, note })).data;
+
+export const crmPortalListCoverageChecks = async () => (await api.get(`${CRM_BASE}/coverage-checks`)).data;
+export const crmPortalReplyCoverageCheck = async (checkId, reply) =>
+  (await api.post(`${CRM_BASE}/coverage-checks/${checkId}/reply`, { reply })).data;
+
+// --- Public Agent Card & Customer Portal API ---
+export const publicPortalAgentCard = async (slug, ref = "") =>
+  (await api.get(`${PUBLIC_BASE}/m/${encodeURIComponent(slug)}`, ref ? { ref } : undefined)).data;
+export const publicPortalAgentSlots = async (slug, days = 14) =>
+  (await api.get(`${PUBLIC_BASE}/m/${encodeURIComponent(slug)}/slots`, { days })).data;
+export const publicPortalCreateBooking = async (slug, payload) =>
+  (await api.post(`${PUBLIC_BASE}/m/${encodeURIComponent(slug)}/bookings`, payload)).data;
+
+export const customerPortalBootstrap = async (token) =>
+  (await api.get(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}`)).data;
+export const customerPortalVerify = async (token, verifier, consentAgreed) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/verify`, {
+    verifier,
+    consent_agreed: consentAgreed,
+  })).data;
+export const customerPortalMarkPwaInstalled = async (token) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/pwa-installed`)).data;
+export const customerPortalDashboard = async (token) =>
+  (await api.get(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/dashboard`)).data;
+export const customerPortalEngageProposal = async (token, generationId, payload) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/proposals/${generationId}/engage`, payload)).data;
+
+export const customerPortalPrecheckClaim = async (token, visitType, files, docKinds) => {
+  const form = new FormData();
+  form.append("visit_type", visitType);
+  form.append("doc_kinds", JSON.stringify(docKinds));
+  files.forEach((f) => form.append("files", f));
+  return (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/claims/precheck`, form, { timeout: 60000 })).data;
+};
+
+export const customerPortalSubmitClaim = async (token, payload, files, docKinds) => {
+  const form = new FormData();
+  Object.entries(payload).forEach(([k, v]) => form.append(k, String(v ?? "")));
+  form.append("doc_kinds", JSON.stringify(docKinds));
+  files.forEach((f) => form.append("files", f));
+  return (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/claims`, form, { timeout: 120000 })).data;
+};
+
+export const customerPortalClaimFileUrl = (token, submissionId, fileId) =>
+  `${api.baseUrl}${PUBLIC_BASE}/c/${encodeURIComponent(token)}/claims/${submissionId}/files/${fileId}`;
+
+export const customerPortalDocumentUrl = (token, docId) =>
+  `${api.baseUrl}${PUBLIC_BASE}/c/${encodeURIComponent(token)}/documents/${docId}/file`;
+
+export const customerPortalUploadFamilyDoc = async (token, { file, familyRelation, familyMemberName, memo }) => {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("family_relation", familyRelation || "가족");
+  form.append("family_member_name", familyMemberName || "");
+  form.append("memo", memo || "");
+  return (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/family-documents`, form, { timeout: 120000 })).data;
+};
+
+export const customerPortalCreateBooking = async (token, payload) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/bookings`, payload)).data;
+
+export const customerPortalCoverageCheck = async (token, question) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/coverage-check`, { question }, { timeout: 60000 })).data;
+
+export const customerPortalRequestCoverageReview = async (token, checkId) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/coverage-check/${checkId}/request-review`)).data;

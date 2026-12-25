@@ -33,6 +33,7 @@ import ClaimPdfResult from "./ClaimPdfResult";
 import ClaimPdfPreview from "./ClaimPdfPreview";
 import ClaimHistory from "./ClaimHistory";
 import ClaimDraftsPanel from "./ClaimDraftsPanel";
+import { crmPortalClaimToDraft, crmPortalListClaims, portalError } from "@/services/customer-portal-service";
 import ClaimFaxDestinations from "./ClaimFaxDestinations";
 import ClaimCustomerDialog from "./ClaimCustomerDialog";
 import ClaimCustomerQuickRegisterDialog from "./ClaimCustomerQuickRegisterDialog";
@@ -870,6 +871,36 @@ export default function ClaimsPage() {
   loadCustomerRef.current = loadCustomer;
 
   const prefillCustomerId = searchParams.get("customerId");
+  const resumeDraftIdParam = searchParams.get("draftId");
+  const autoResumedDraftRef = useRef("");
+  const [portalPendingClaims, setPortalPendingClaims] = useState([]);
+
+  useEffect(() => {
+    if (view !== "create") return undefined;
+    let active = true;
+    crmPortalListClaims({ status: "SUBMITTED" })
+      .then((res) => {
+        if (active) setPortalPendingClaims(res?.items || []);
+      })
+      .catch(() => {
+        if (active) setPortalPendingClaims([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [view]);
+
+  useEffect(() => {
+    if (view !== "create" || !resumeDraftIdParam) return;
+    if (!/^[1-9]\d*$/.test(resumeDraftIdParam)) return;
+    if (autoResumedDraftRef.current === resumeDraftIdParam) return;
+    autoResumedDraftRef.current = resumeDraftIdParam;
+    resumeDraft(Number(resumeDraftIdParam));
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("draftId");
+    setSearchParams(nextParams, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, resumeDraftIdParam]);
   useEffect(() => {
     if (view !== "create" || !prefillCustomerId) return undefined;
     if (!/^[1-9]\d*$/.test(prefillCustomerId)) return undefined;
@@ -2614,18 +2645,53 @@ export default function ClaimsPage() {
         </Typography>
       </Stack>
     ),
-    draftsPanel:
-      drafts.length > 0 || draftsLoading ? (
-        <ClaimDraftsPanel
-          drafts={drafts}
-          loading={draftsLoading}
-          busy={busy || draftSaving}
-          activeDraftId={activeDraftId}
-          onResume={resumeDraft}
-          onDelete={(item) => setPendingDeleteDraft(item)}
-          compact
-        />
-      ) : null,
+    draftsPanel: (
+      <>
+        {portalPendingClaims.length > 0 && (
+          <Alert
+            severity="info"
+            sx={{ mb: 1.5 }}
+            action={
+              <Stack direction="row" spacing={1}>
+                <Button
+                  size="small"
+                  color="inherit"
+                  variant="outlined"
+                  onClick={async () => {
+                    const target = portalPendingClaims[0];
+                    try {
+                      const res = await crmPortalClaimToDraft(target.id);
+                      setPortalPendingClaims((prev) => prev.filter((item) => item.id !== target.id));
+                      await resumeDraft(res.draft_id);
+                    } catch (err) {
+                      setError(portalError(err));
+                    }
+                  }}
+                >
+                  바로 불러오기
+                </Button>
+                <Button size="small" color="inherit" component={Link} to="/crm/portal?tab=claims">
+                  목록
+                </Button>
+              </Stack>
+            }
+          >
+            고객 포털로 접수된 신규 청구 {portalPendingClaims.length}건이 있습니다. (최근: {portalPendingClaims[0].customer_name || "고객"})
+          </Alert>
+        )}
+        {drafts.length > 0 || draftsLoading ? (
+          <ClaimDraftsPanel
+            drafts={drafts}
+            loading={draftsLoading}
+            busy={busy || draftSaving}
+            activeDraftId={activeDraftId}
+            onResume={resumeDraft}
+            onDelete={(item) => setPendingDeleteDraft(item)}
+            compact
+          />
+        ) : null}
+      </>
+    ),
     feedback: (
       <>
         {prefillingCustomer && (

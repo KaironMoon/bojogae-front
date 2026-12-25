@@ -43,6 +43,11 @@ import {
   crmError,
   crmGet,
 } from "@/services/crm-service";
+import {
+  crmPortalDocumentVisibility,
+  crmPortalSetDocumentVisibility,
+  portalError,
+} from "@/services/customer-portal-service";
 
 const ClaimPdfPreview = lazy(() => import("@/pages/claims/ClaimPdfPreview"));
 const CrmCustomerPickerDialog = lazy(() =>
@@ -79,6 +84,7 @@ export default function CustomerDocumentVaultPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [customerFilterName, setCustomerFilterName] = useState("");
+  const [portalVisibility, setPortalVisibility] = useState({});
   const [toast, setToast] = useState({ open: false, severity: "success", message: "" });
 
   // Preview dialog state
@@ -128,6 +134,9 @@ export default function CustomerDocumentVaultPage() {
       if (customerIdParam) params.customer_id = Number(customerIdParam);
       const res = await crmDocumentVaultList(params);
       setData(res);
+      crmPortalDocumentVisibility(customerIdParam ? Number(customerIdParam) : null)
+        .then((v) => setPortalVisibility(v?.visibility || {}))
+        .catch(() => {});
     } catch (err) {
       setError(crmError(err));
     } finally {
@@ -471,16 +480,35 @@ export default function CustomerDocumentVaultPage() {
                         <Chip size="small" variant="outlined" color="warning" label={doc.insurer_name} />
                       )}
                       {doc.customer_id ? (
-                        <Chip
-                          size="small"
-                          color="success"
-                          variant="outlined"
-                          icon={<PersonOutlineIcon />}
-                          label={doc.customer_name || `고객 #${doc.customer_id}`}
-                          component={Link}
-                          to={`/crm/customers/${doc.customer_id}`}
-                          clickable
-                        />
+                        <>
+                          <Chip
+                            size="small"
+                            color="success"
+                            variant="outlined"
+                            icon={<PersonOutlineIcon />}
+                            label={doc.customer_name || `고객 #${doc.customer_id}`}
+                            component={Link}
+                            to={`/crm/customers/${doc.customer_id}`}
+                            clickable
+                          />
+                          <Chip
+                            size="small"
+                            color={portalVisibility[doc.id] ? "primary" : "default"}
+                            variant={portalVisibility[doc.id] ? "filled" : "outlined"}
+                            label={portalVisibility[doc.id] ? "포털 공개 중" : "포털 비공개"}
+                            clickable
+                            onClick={async () => {
+                              const nextVisible = !portalVisibility[doc.id];
+                              try {
+                                await crmPortalSetDocumentVisibility(doc.id, nextVisible, doc.customer_id);
+                                setPortalVisibility((prev) => ({ ...prev, [doc.id]: nextVisible }));
+                                notify("success", nextVisible ? "고객 포털에 문서를 공개했습니다." : "고객 포털 공개를 해제했습니다.");
+                              } catch (err) {
+                                notify("error", portalError(err));
+                              }
+                            }}
+                          />
+                        </>
                       ) : doc.customer_name ? (
                         <Chip
                           size="small"

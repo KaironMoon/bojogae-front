@@ -77,6 +77,9 @@ const AdminPoliciesPage = lazyWithRetry(() => import("../pages/admin/AdminPolici
 const CustomersPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomersPage })));
 const CustomerDetailPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.CustomerDetailPage })));
 const CustomerDocumentVaultPage = lazyWithRetry(() => import('../pages/crm/CustomerDocumentVaultPage'));
+const CrmCustomerPortalPage = lazyWithRetry(() => import('../pages/crm/CrmCustomerPortalPage'));
+const PublicAgentCardPage = lazyWithRetry(() => import('../pages/portal/PublicAgentCardPage'));
+const CustomerPortalPage = lazyWithRetry(() => import('../pages/portal/CustomerPortalPage'));
 const ContractsPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractsPage })));
 const ContractDetailPage = lazyWithRetry(() => import('../pages/crm/CrmPages').then((m) => ({ default: m.ContractDetailPage })));
 const TasksPage = lazyWithRetry(() => import('../pages/crm/TaskStudio'));
@@ -122,6 +125,8 @@ const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
   { path: "/talk/login", element: <LazyPage><TalkLoginPage /></LazyPage> },
+  { path: "/m/:slug", element: <LazyPage><PublicAgentCardPage /></LazyPage> },
+  { path: "/c/:token", element: <LazyPage><CustomerPortalPage /></LazyPage> },
   {
     element: <PageLayout publicAccess />,
     children: [{ path: "/talk/download", element: <LazyPage><TalkDownloadPage /></LazyPage> }],
@@ -202,6 +207,7 @@ const router = createBrowserRouter([
               { path: '/crm/customers', element: <LazyPage><CustomersPage /></LazyPage> },
               { path: '/crm/customers/:customerId', element: <LazyPage><CustomerDetailPage /></LazyPage> },
               { path: '/crm/documents', element: <LazyPage><CustomerDocumentVaultPage /></LazyPage> },
+              { path: '/crm/portal', element: <LazyPage><CrmCustomerPortalPage /></LazyPage> },
               { path: '/crm/contracts', element: <LazyPage><ContractsPage /></LazyPage> },
               { path: '/crm/contracts/:contractId', element: <LazyPage><ContractDetailPage /></LazyPage> },
               { path: '/crm/tasks', element: <LazyPage><TasksPage /></LazyPage> },

@@ -1,0 +1,1206 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceWalletRounded";
+import AddToHomeScreenRoundedIcon from "@mui/icons-material/AddToHomeScreenRounded";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import CallRoundedIcon from "@mui/icons-material/CallRounded";
+import CardGiftcardRoundedIcon from "@mui/icons-material/CardGiftcardRounded";
+import ChatRoundedIcon from "@mui/icons-material/ChatRounded";
+import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
+import EmergencyRoundedIcon from "@mui/icons-material/EmergencyRounded";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import MedicalServicesRoundedIcon from "@mui/icons-material/MedicalServicesRounded";
+import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
+import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
+import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
+import VerifiedUserRoundedIcon from "@mui/icons-material/VerifiedUserRounded";
+import {
+  Alert,
+  Box,
+  Button,
+  Checkbox,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControlLabel,
+  MenuItem,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import SignaturePad from "@/pages/claims/SignaturePad";
+import {
+  customerPortalBootstrap,
+  customerPortalCoverageCheck,
+  customerPortalCreateBooking,
+  customerPortalDashboard,
+  customerPortalDocumentUrl,
+  customerPortalEngageProposal,
+  customerPortalMarkPwaInstalled,
+  customerPortalPrecheckClaim,
+  customerPortalRequestCoverageReview,
+  customerPortalSubmitClaim,
+  customerPortalUploadFamilyDoc,
+  customerPortalVerify,
+  portalAssetUrl,
+  portalError,
+  portalManifestUrl,
+} from "@/services/customer-portal-service";
+import { getClaimChecklistByVisitType, isStandalonePwa, useDynamicPortalManifest } from "@/utils/portal-pwa";
+import PortalBookingPanel from "./PortalBookingPanel";
+import PortalInstallPrompt from "./PortalInstallPrompt";
+import "./portal.css";
+
+const VERIFY_LABELS = {
+  PHONE_LAST4: "휴대폰 뒷자리 4자리",
+  BIRTH_6: "생년월일 6자리 (예: 850307)",
+  PIN: "설계사가 안내한 숫자 4자리 PIN",
+  NAME: "본인 성명",
+};
+
+const TRACKER_STEPS = [
+  { key: "SUBMITTED", label: "서류 접수" },
+  { key: "REVIEWING", label: "설계사 확인" },
+  { key: "SENT_TO_INSURER", label: "보험사 발송" },
+  { key: "PAID", label: "지급 완료" },
+];
+
+function trackerStepClass(currentStatus, stepKey) {
+  if (currentStatus === "SUPPLEMENT_REQUIRED") {
+    if (stepKey === "SUBMITTED") return "done";
+    if (stepKey === "REVIEWING") return "warn";
+    return "";
+  }
+  const order = ["SUBMITTED", "REVIEWING", "SENT_TO_INSURER", "PAID"];
+  const currentIdx = order.indexOf(currentStatus);
+  const stepIdx = order.indexOf(stepKey);
+  if (stepIdx < currentIdx) return "done";
+  if (stepIdx === currentIdx) return currentStatus === "PAID" ? "done" : "current";
+  return "";
+}
+
+function formatWon(value) {
+  const num = Number(value || 0);
+  if (!num) return "—";
+  return `${num.toLocaleString("ko-KR")}원`;
+}
+
+export default function CustomerPortalPage() {
+  const { token } = useParams();
+  const [bootstrap, setBootstrap] = useState(null);
+  const [dashboard, setDashboard] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [tab, setTab] = useState("home");
+
+  // Verification form
+  const [verifier, setVerifier] = useState("");
+  const [consentAgreed, setConsentAgreed] = useState(true);
+  const [verifying, setVerifying] = useState(false);
+
+  // Proposal viewer modal
+  const [viewingProposal, setViewingProposal] = useState(null);
+  const [reactionNote, setReactionNote] = useState("");
+  const [reactionSent, setReactionSent] = useState("");
+  const sessionKeyRef = useRef("");
+
+  // SOS dialog
+  const [sosOpen, setSosOpen] = useState(false);
+
+  // Claim wizard
+  const [visitType, setVisitType] = useState("OUTPATIENT");
+  const [accidentType, setAccidentType] = useState("질병");
+  const [accidentDate, setAccidentDate] = useState("");
+  const [hospitalName, setHospitalName] = useState("");
+  const [diagnosisSummary, setDiagnosisSummary] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [bankAccount, setBankAccount] = useState("");
+  const [accountHolder, setAccountHolder] = useState("");
+  const [signature, setSignature] = useState("");
+  const [claimConsent, setClaimConsent] = useState(false);
+  const [claimFiles, setClaimFiles] = useState([]); // { file, docKind }
+  const [precheck, setPrecheck] = useState(null);
+  const [prechecking, setPrechecking] = useState(false);
+  const [submittingClaim, setSubmittingClaim] = useState(false);
+  const [claimMsg, setClaimMsg] = useState({ type: "", text: "" });
+
+  // Family upload
+  const [familyRel, setFamilyRel] = useState("배우자");
+  const [familyName, setFamilyName] = useState("");
+  const [familyMemo, setFamilyMemo] = useState("");
+  const [familyFile, setFamilyFile] = useState(null);
+  const [uploadingFamily, setUploadingFamily] = useState(false);
+  const [familyMsg, setFamilyMsg] = useState("");
+
+  // Coverage check
+  const [covQuestion, setCovQuestion] = useState("");
+  const [covBusy, setCovBusy] = useState(false);
+  const [covMsg, setCovMsg] = useState("");
+
+  // Referral copy feedback
+  const [refCopied, setRefCopied] = useState(false);
+  const [installSignal, setInstallSignal] = useState(0);
+
+  const loadDashboard = useCallback(async () => {
+    if (!token) return;
+    const data = await customerPortalDashboard(token);
+    setDashboard(data);
+    setAccountHolder((prev) => prev || data?.customer?.name || "");
+  }, [token]);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    customerPortalBootstrap(token)
+      .then(async (boot) => {
+        if (!active) return;
+        setBootstrap(boot);
+        if (boot.authenticated) {
+          await loadDashboard();
+        }
+      })
+      .catch((err) => {
+        if (active) setError(portalError(err));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, loadDashboard]);
+
+  // Proposal viewer heartbeat
+  useEffect(() => {
+    if (!viewingProposal || !token) return undefined;
+    const key = sessionKeyRef.current || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    sessionKeyRef.current = key;
+    customerPortalEngageProposal(token, viewingProposal.id, {
+      session_key: key,
+      event: "OPEN",
+      page_no: 1,
+      delta_seconds: 0,
+    }).catch(() => {});
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "hidden") return;
+      customerPortalEngageProposal(token, viewingProposal.id, {
+        session_key: key,
+        event: "HEARTBEAT",
+        page_no: 1,
+        delta_seconds: 15,
+      }).catch(() => {});
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [viewingProposal, token]);
+
+  const agent = dashboard?.agent || bootstrap?.agent;
+  const themeColor = agent?.theme_color || "#1565c0";
+
+  useDynamicPortalManifest({
+    manifestUrl: token ? portalManifestUrl("c", token) : null,
+    title: agent ? `${agent.display_name} 설계사 · 내 보험비서` : "내 보험비서",
+    themeColor,
+  });
+
+  const checklist = useMemo(() => getClaimChecklistByVisitType(visitType), [visitType]);
+
+  const handleVerify = async (e) => {
+    e.preventDefault();
+    if (!consentAgreed) {
+      setError("개인정보 수집·이용에 동의해 주세요.");
+      return;
+    }
+    setVerifying(true);
+    setError("");
+    try {
+      await customerPortalVerify(token, verifier.trim(), consentAgreed);
+      setBootstrap((prev) => (prev ? { ...prev, authenticated: true } : prev));
+      await loadDashboard();
+    } catch (err) {
+      setError(portalError(err));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleOpenProposal = (prop) => {
+    sessionKeyRef.current = `${prop.id}-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+    setReactionNote("");
+    setReactionSent("");
+    setViewingProposal(prop);
+  };
+
+  const handleProposalReaction = async (reaction) => {
+    if (!viewingProposal) return;
+    try {
+      await customerPortalEngageProposal(token, viewingProposal.id, {
+        session_key: sessionKeyRef.current || `${viewingProposal.id}-${Date.now()}`,
+        event: "REACTION",
+        page_no: 1,
+        delta_seconds: 0,
+        reaction,
+        reaction_note: reactionNote.trim(),
+      });
+      setReactionSent("담당 설계사에게 의견이 바로 전달되었습니다!");
+    } catch (err) {
+      setReactionSent(portalError(err));
+    }
+  };
+
+  const handleAddClaimFiles = (docKind, fileList) => {
+    const added = Array.from(fileList || []).map((file) => ({ file, docKind }));
+    if (!added.length) return;
+    setClaimFiles((prev) => [...prev, ...added].slice(0, 20));
+    setPrecheck(null);
+  };
+
+  const handleRunPrecheck = async () => {
+    if (!claimFiles.length) return;
+    setPrechecking(true);
+    try {
+      const res = await customerPortalPrecheckClaim(
+        token,
+        visitType,
+        claimFiles.map((item) => item.file),
+        claimFiles.map((item) => item.docKind),
+      );
+      setPrecheck(res);
+    } catch (err) {
+      setClaimMsg({ type: "error", text: portalError(err) });
+    } finally {
+      setPrechecking(false);
+    }
+  };
+
+  const handleSubmitClaim = async (e) => {
+    e.preventDefault();
+    if (!claimFiles.length) {
+      setClaimMsg({ type: "warning", text: "청구 서류 사진 또는 PDF를 1개 이상 추가해 주세요." });
+      return;
+    }
+    if (!claimConsent) {
+      setClaimMsg({ type: "warning", text: "청구 서류 전송 및 개인정보 처리에 동의해 주세요." });
+      return;
+    }
+    setSubmittingClaim(true);
+    setClaimMsg({ type: "", text: "" });
+    try {
+      await customerPortalSubmitClaim(
+        token,
+        {
+          visit_type: visitType,
+          accident_type: accidentType,
+          accident_date: accidentDate,
+          hospital_name: hospitalName,
+          diagnosis_summary: diagnosisSummary,
+          bank_name: bankName,
+          bank_account: bankAccount,
+          account_holder: accountHolder,
+          signature_data_url: signature,
+          consent_agreed: true,
+        },
+        claimFiles.map((item) => item.file),
+        claimFiles.map((item) => item.docKind),
+      );
+      setClaimFiles([]);
+      setPrecheck(null);
+      setSignature("");
+      setHospitalName("");
+      setDiagnosisSummary("");
+      setClaimConsent(false);
+      setClaimMsg({ type: "success", text: "보험금 청구 서류가 안전하게 접수되었습니다! 담당 설계사가 바로 확인해 드립니다." });
+      await loadDashboard();
+    } catch (err) {
+      setClaimMsg({ type: "error", text: portalError(err) });
+    } finally {
+      setSubmittingClaim(false);
+    }
+  };
+
+  const handleFamilyUpload = async (e) => {
+    e.preventDefault();
+    if (!familyFile) return;
+    setUploadingFamily(true);
+    setFamilyMsg("");
+    try {
+      await customerPortalUploadFamilyDoc(token, {
+        file: familyFile,
+        familyRelation: familyRel,
+        familyMemberName: familyName,
+        memo: familyMemo,
+      });
+      setFamilyFile(null);
+      setFamilyName("");
+      setFamilyMemo("");
+      setFamilyMsg("가족 증권이 담당 설계사 문서함에 안전하게 전달되었습니다.");
+      await loadDashboard();
+    } catch (err) {
+      setFamilyMsg(portalError(err));
+    } finally {
+      setUploadingFamily(false);
+    }
+  };
+
+  const handleCoverageCheck = async (e) => {
+    e.preventDefault();
+    if (!covQuestion.trim()) return;
+    setCovBusy(true);
+    setCovMsg("");
+    try {
+      await customerPortalCoverageCheck(token, covQuestion.trim());
+      setCovQuestion("");
+      await loadDashboard();
+    } catch (err) {
+      setCovMsg(portalError(err));
+    } finally {
+      setCovBusy(false);
+    }
+  };
+
+  const handleRequestCovReview = async (checkId) => {
+    try {
+      await customerPortalRequestCoverageReview(token, checkId);
+      setCovMsg("담당 설계사에게 직접 확인 요청을 보냈습니다.");
+      await loadDashboard();
+    } catch (err) {
+      setCovMsg(portalError(err));
+    }
+  };
+
+  const handleShareReferral = async () => {
+    const refUrl = `${window.location.origin}${dashboard?.referral?.path || ""}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${agent?.display_name} 설계사 소개`,
+          text: `제가 믿고 맡기는 ${agent?.display_name} 담당 설계사님을 소개해 드려요! 보험 점검이나 청구할 때 정말 든든합니다.`,
+          url: refUrl,
+        });
+        return;
+      } catch {
+        // clipboard fallback
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(refUrl);
+      setRefCopied(true);
+      window.setTimeout(() => setRefCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
+  if (loading) {
+    return (
+      <Box sx={{ minHeight: "100dvh", display: "grid", placeItems: "center", bgcolor: "#f4f7fb" }}>
+        <CircularProgress size={30} />
+      </Box>
+    );
+  }
+
+  if (!bootstrap && error) {
+    return (
+      <Box className="bj-portal-shell">
+        <Box className="bj-portal-container" sx={{ pt: 8 }}>
+          <Alert severity="warning">{error}</Alert>
+        </Box>
+      </Box>
+    );
+  }
+
+  // Unverified Gate
+  if (!bootstrap?.authenticated || !dashboard) {
+    const hint = (bootstrap?.verify_modes || ["PHONE_LAST4"]).map((m) => VERIFY_LABELS[m] || m).join(" 또는 ");
+    return (
+      <Box className="bj-portal-shell" style={{ "--portal-theme": themeColor }}>
+        <Box className="bj-portal-container" sx={{ pt: 4 }}>
+          <Box
+            className="bj-portal-hero"
+            sx={{ background: `linear-gradient(135deg, ${themeColor} 0%, #0f172a 130%)` }}
+          >
+            <Stack direction="row" spacing={0.75} alignItems="center" justifyContent="space-between" mb={1}>
+              <Chip
+                size="small"
+                icon={<VerifiedUserRoundedIcon sx={{ color: "#fff !important", fontSize: 16 }} />}
+                label="고객 전용 보안 포털"
+                sx={{ bgcolor: "rgba(255,255,255,0.2)", color: "#fff", fontWeight: 700 }}
+              />
+              {!isStandalonePwa() && (
+                <Chip
+                  size="small"
+                  clickable
+                  icon={<AddToHomeScreenRoundedIcon sx={{ color: "#fff !important", fontSize: 15 }} />}
+                  label="홈 화면 추가"
+                  onClick={() => setInstallSignal((n) => n + 1)}
+                  sx={{ bgcolor: "rgba(255,255,255,0.22)", color: "#fff", fontWeight: 700 }}
+                />
+              )}
+            </Stack>
+            <Typography variant="h5" fontWeight={900}>
+              {bootstrap?.customer_masked_name}님의 내 보험비서
+            </Typography>
+            <Typography variant="body2" sx={{ opacity: 0.9, mt: 0.5 }}>
+              담당: {agent?.display_name} {agent?.affiliation ? `(${agent.affiliation})` : ""}
+            </Typography>
+          </Box>
+
+          <Box component="form" onSubmit={handleVerify} className="bj-portal-card">
+            <Typography variant="subtitle1" fontWeight={800}>
+              간편 본인확인
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
+              소중한 보험 정보 보호를 위해 1회만 확인합니다. (30일 유지)
+            </Typography>
+            {error && <Alert severity="error" sx={{ mb: 1.5 }}>{error}</Alert>}
+            <Stack spacing={1.5}>
+              <TextField
+                label={hint}
+                size="medium"
+                fullWidth
+                required
+                value={verifier}
+                onChange={(e) => setVerifier(e.target.value)}
+                placeholder="숫자만 입력해 주세요"
+                inputProps={{ autoComplete: "off" }}
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={consentAgreed}
+                    onChange={(e) => setConsentAgreed(e.target.checked)}
+                  />
+                }
+                label={
+                  <Typography variant="caption" color="text.secondary">
+                    [필수] 본인확인 및 내 보험·청구 서류 조회를 위한 개인정보 수집·이용에 동의합니다.
+                  </Typography>
+                }
+              />
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                disabled={verifying || !verifier.trim()}
+                sx={{ bgcolor: themeColor, borderRadius: 3, fontWeight: 800, py: 1.3 }}
+              >
+                {verifying ? "확인 중..." : "내 보험비서 열기"}
+              </Button>
+            </Stack>
+          </Box>
+
+          {agent?.phone && (
+            <Box className="bj-portal-card" sx={{ textAlign: "center" }}>
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.75 }}>
+                본인확인이 잘 안 되시나요?
+              </Typography>
+              <Button component="a" href={`tel:${agent.phone}`} variant="outlined" startIcon={<CallRoundedIcon />} size="small">
+                {agent.display_name} 설계사에게 전화하기
+              </Button>
+            </Box>
+          )}
+        </Box>
+
+        <PortalInstallPrompt
+          agentName={agent?.display_name}
+          themeColor={themeColor}
+          storageKey={`bj-install-c-${token}`}
+          openSignal={installSignal}
+          onInstalled={() => customerPortalMarkPwaInstalled(token).catch(() => {})}
+        />
+      </Box>
+    );
+  }
+
+  return (
+    <Box className="bj-portal-shell" style={{ "--portal-theme": themeColor }}>
+      <Box className="bj-portal-container">
+        {/* Shared Compact Agent Header */}
+        <Box
+          className="bj-portal-hero"
+          sx={{ background: `linear-gradient(135deg, ${themeColor} 0%, #0f172a 130%)`, py: 2 }}
+        >
+          <Stack direction="row" justifyContent="space-between" alignItems="center">
+            <Box>
+              <Typography variant="caption" sx={{ opacity: 0.85, fontWeight: 700 }}>
+                {agent?.affiliation || "보조개 고객 포털"}
+              </Typography>
+              <Typography variant="h6" fontWeight={900}>
+                {dashboard.customer?.name}님, 안녕하세요
+              </Typography>
+              <Typography variant="caption" sx={{ opacity: 0.9 }}>
+                담당 설계사: {agent?.display_name}
+              </Typography>
+            </Box>
+            <Stack spacing={0.75} alignItems="flex-end" sx={{ flexShrink: 0 }}>
+              <Button
+                size="small"
+                variant="contained"
+                color="error"
+                onClick={() => setSosOpen(true)}
+                startIcon={<EmergencyRoundedIcon />}
+                sx={{ borderRadius: 99, fontWeight: 800, boxShadow: "none", flexShrink: 0 }}
+              >
+                긴급 SOS
+              </Button>
+              {!isStandalonePwa() && (
+                <Chip
+                  size="small"
+                  clickable
+                  icon={<AddToHomeScreenRoundedIcon sx={{ color: "#fff !important", fontSize: 14 }} />}
+                  label="홈 화면 추가"
+                  onClick={() => setInstallSignal((n) => n + 1)}
+                  sx={{ bgcolor: "rgba(255,255,255,0.2)", color: "#fff", fontWeight: 700, height: 24 }}
+                />
+              )}
+            </Stack>
+          </Stack>
+
+          <div className="bj-portal-action-grid">
+            {agent?.phone ? (
+              <a className="bj-portal-hero-btn" href={`tel:${agent.phone}`}>
+                <CallRoundedIcon fontSize="small" />
+                전화 연결
+              </a>
+            ) : (
+              <div className="bj-portal-hero-btn" style={{ opacity: 0.5 }}>
+                <CallRoundedIcon fontSize="small" />
+                전화
+              </div>
+            )}
+            {agent?.kakao_open_chat_url ? (
+              <a className="bj-portal-hero-btn" href={agent.kakao_open_chat_url} target="_blank" rel="noopener noreferrer">
+                <ChatRoundedIcon fontSize="small" />
+                카톡 문의
+              </a>
+            ) : (
+              <button type="button" className="bj-portal-hero-btn" onClick={() => setTab("care")}>
+                <ChatRoundedIcon fontSize="small" />
+                상담 예약
+              </button>
+            )}
+            <button type="button" className="bj-portal-hero-btn" onClick={() => setTab("claim")}>
+              <MedicalServicesRoundedIcon fontSize="small" />
+              보험금 청구
+            </button>
+          </div>
+        </Box>
+
+        {/* TAB: HOME */}
+        {tab === "home" && (
+          <>
+            {dashboard.referral?.show_golden_banner && (
+              <Box className="bj-portal-golden-card">
+                <Stack direction="row" spacing={1} alignItems="center" mb={0.75}>
+                  <CardGiftcardRoundedIcon color="warning" />
+                  <Typography variant="subtitle2" fontWeight={900}>
+                    보험금 지급이 완료되었어요!
+                  </Typography>
+                </Stack>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25 }}>
+                  도움이 되셨다면 가족·지인에게 {agent?.display_name} 설계사님을 소개해 주세요.
+                </Typography>
+                <Button
+                  fullWidth
+                  variant="contained"
+                  color="warning"
+                  startIcon={<ShareRoundedIcon />}
+                  onClick={handleShareReferral}
+                  sx={{ borderRadius: 2.5, fontWeight: 800 }}
+                >
+                  {refCopied ? "추천 링크 복사 완료!" : "지인에게 설계사 소개하기"}
+                </Button>
+              </Box>
+            )}
+
+            {(dashboard.briefings || []).length > 0 && (
+              <Box className="bj-portal-card">
+                <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1 }}>
+                  다가오는 내 보험 주요 일정
+                </Typography>
+                <Stack spacing={1}>
+                  {dashboard.briefings.slice(0, 3).map((ev, idx) => (
+                    <Box key={`${ev.kind}-${ev.date}-${idx}`} sx={{ p: 1.25, borderRadius: 2.5, bgcolor: "#f8fafc", border: "1px solid #e2e8f0" }}>
+                      <Stack direction="row" spacing={0.75} alignItems="center" mb={0.25}>
+                        <Chip size="small" color={ev.d_day <= 14 ? "warning" : "primary"} label={`D-${ev.d_day}`} sx={{ height: 20, fontWeight: 800 }} />
+                        <Typography variant="body2" fontWeight={800}>{ev.label}</Typography>
+                        <Typography variant="caption" color="text.secondary">{ev.date}</Typography>
+                      </Stack>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        {ev.product_name} · {ev.message}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              </Box>
+            )}
+
+            <Box className="bj-portal-card">
+              <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
+                <Typography variant="subtitle2" fontWeight={800}>최근 제안서</Typography>
+                <Button size="small" onClick={() => setTab("proposals")}>전체 보기</Button>
+              </Stack>
+              {(dashboard.proposals || []).length === 0 ? (
+                <Typography variant="body2" color="text.secondary">아직 공유된 제안서가 없습니다.</Typography>
+              ) : (
+                <Stack spacing={1}>
+                  {dashboard.proposals.slice(0, 2).map((prop) => (
+                    <Paper
+                      key={prop.id}
+                      variant="outlined"
+                      sx={{ p: 1.5, borderRadius: 2.5, cursor: "pointer" }}
+                      onClick={() => handleOpenProposal(prop)}
+                    >
+                      <Typography variant="body2" fontWeight={800}>{prop.title}</Typography>
+                      <Typography variant="caption" color="text.secondary">{prop.summary || "눌러서 맞춤 제안서 확인하기"}</Typography>
+                    </Paper>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+
+            <Box className="bj-portal-card">
+              <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
+                <Typography variant="subtitle2" fontWeight={800}>내 보험 요약</Typography>
+                <Button size="small" onClick={() => setTab("wallet")}>지갑 열기</Button>
+              </Stack>
+              <Typography variant="body2" fontWeight={800} color="primary.main">
+                보유 계약 {dashboard.wallet?.contracts?.length || 0}건 · 월 {formatWon(dashboard.wallet?.monthly_premium_total)}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                공개 문서 {dashboard.wallet?.documents?.length || 0}건 보관 중
+              </Typography>
+            </Box>
+          </>
+        )}
+
+        {/* TAB: PROPOSALS */}
+        {tab === "proposals" && (
+          <Box className="bj-portal-card">
+            <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.25 }}>
+              전달받은 맞춤 제안서
+            </Typography>
+            {(dashboard.proposals || []).length === 0 ? (
+              <Alert severity="info">설계사가 연결한 제안서가 아직 없습니다.</Alert>
+            ) : (
+              <Stack spacing={1.25}>
+                {dashboard.proposals.map((prop) => (
+                  <Paper key={prop.id} variant="outlined" sx={{ p: 1.5, borderRadius: 3 }}>
+                    <Typography variant="subtitle2" fontWeight={800}>{prop.title}</Typography>
+                    {prop.summary && (
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.4 }}>
+                        {prop.summary}
+                      </Typography>
+                    )}
+                    <Stack direction="row" spacing={1} mt={1.25}>
+                      <Button
+                        size="small"
+                        variant="contained"
+                        onClick={() => handleOpenProposal(prop)}
+                        sx={{ bgcolor: themeColor, borderRadius: 2 }}
+                      >
+                        제안서 열기 ({prop.page_count || 0}p)
+                      </Button>
+                    </Stack>
+                  </Paper>
+                ))}
+              </Stack>
+            )}
+          </Box>
+        )}
+
+        {/* TAB: CLAIMS */}
+        {tab === "claim" && (
+          <>
+            <Box component="form" onSubmit={handleSubmitClaim} className="bj-portal-card">
+              <Typography variant="subtitle1" fontWeight={800}>
+                모바일 보험금 청구 접수
+              </Typography>
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+                사진만 찍어 올리면 AI가 누락·흐림 여부를 미리 점검해 드려요.
+              </Typography>
+              {claimMsg.text && <Alert severity={claimMsg.type || "info"} sx={{ mb: 1.5 }}>{claimMsg.text}</Alert>}
+
+              <Stack spacing={1.5}>
+                <TextField
+                  select
+                  size="small"
+                  label="치료 유형"
+                  value={visitType}
+                  onChange={(e) => {
+                    setVisitType(e.target.value);
+                    setPrecheck(null);
+                  }}
+                >
+                  <MenuItem value="OUTPATIENT">통원 치료 (실손·정액)</MenuItem>
+                  <MenuItem value="INPATIENT">입원 치료</MenuItem>
+                  <MenuItem value="SURGERY">수술·시술 (용종 제거 등)</MenuItem>
+                  <MenuItem value="DENTAL">치아 치료</MenuItem>
+                  <MenuItem value="PET">반려동물 (펫보험)</MenuItem>
+                </TextField>
+
+                {/* Checklist upload buttons */}
+                <Box sx={{ p: 1.25, borderRadius: 2.5, bgcolor: "#f8fafc", border: "1px solid #e2e8f0" }}>
+                  <Typography variant="caption" fontWeight={800} display="block" sx={{ mb: 1 }}>
+                    서류 체크리스트 (각 항목 눌러서 촬영·첨부)
+                  </Typography>
+                  <Stack spacing={1}>
+                    {[...checklist.required.map((r) => ({ ...r, req: true })), ...checklist.optional.map((o) => ({ ...o, req: false }))].map((item) => {
+                      const count = claimFiles.filter((f) => f.docKind === item.kind).length;
+                      return (
+                        <Stack key={item.kind} direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="body2" fontWeight={700}>
+                              {item.req ? "[필수] " : "[선택] "}
+                              {item.label} {count > 0 ? `(${count})` : ""}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">{item.hint}</Typography>
+                          </Box>
+                          <Button component="label" size="small" variant={count > 0 ? "contained" : "outlined"} color={count > 0 ? "success" : "primary"} sx={{ flexShrink: 0 }}>
+                            {count > 0 ? "추가" : "촬영·첨부"}
+                            <input
+                              hidden
+                              type="file"
+                              accept="image/*,application/pdf"
+                              multiple
+                              onChange={(e) => {
+                                handleAddClaimFiles(item.kind, e.target.files);
+                                e.target.value = "";
+                              }}
+                            />
+                          </Button>
+                        </Stack>
+                      );
+                    })}
+                  </Stack>
+                </Box>
+
+                {claimFiles.length > 0 && (
+                  <Box>
+                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap mb={1}>
+                      {claimFiles.map((entry, idx) => (
+                        <Chip
+                          key={`${entry.file.name}-${idx}`}
+                          size="small"
+                          label={`${entry.file.name}`}
+                          onDelete={() => setClaimFiles((prev) => prev.filter((_, i) => i !== idx))}
+                        />
+                      ))}
+                    </Stack>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={<AutoAwesomeRoundedIcon />}
+                      onClick={handleRunPrecheck}
+                      disabled={prechecking}
+                    >
+                      {prechecking ? "AI 서류 사전 검수 중..." : "AI 서류 사전 검수하기"}
+                    </Button>
+                  </Box>
+                )}
+
+                {precheck && (
+                  <Alert severity={precheck.ok ? "success" : "warning"}>
+                    <Typography variant="body2" fontWeight={800}>{precheck.summary}</Typography>
+                    {(precheck.warnings || []).map((w, i) => (
+                      <Typography key={i} variant="caption" display="block">• {w}</Typography>
+                    ))}
+                  </Alert>
+                )}
+
+                <Stack direction="row" spacing={1}>
+                  <TextField select size="small" label="사고 구분" value={accidentType} onChange={(e) => setAccidentType(e.target.value)} sx={{ width: 130 }}>
+                    <MenuItem value="질병">질병</MenuItem>
+                    <MenuItem value="상해">상해</MenuItem>
+                    <MenuItem value="교통사고">교통사고</MenuItem>
+                    <MenuItem value="배상">배상</MenuItem>
+                  </TextField>
+                  <TextField
+                    size="small"
+                    type="date"
+                    label="진료·사고일"
+                    fullWidth
+                    InputLabelProps={{ shrink: true }}
+                    value={accidentDate}
+                    onChange={(e) => setAccidentDate(e.target.value)}
+                  />
+                </Stack>
+                <TextField size="small" label="병원명" value={hospitalName} onChange={(e) => setHospitalName(e.target.value)} placeholder="예: 서울대학교병원" />
+                <TextField size="small" label="진단명 / 증상 메모" multiline minRows={2} value={diagnosisSummary} onChange={(e) => setDiagnosisSummary(e.target.value)} />
+
+                <Stack direction="row" spacing={1}>
+                  <TextField size="small" label="은행명 (선택)" value={bankName} onChange={(e) => setBankName(e.target.value)} sx={{ width: 130 }} />
+                  <TextField size="small" label="계좌번호 (선택·암호화 저장)" fullWidth value={bankAccount} onChange={(e) => setBankAccount(e.target.value)} />
+                </Stack>
+                <TextField size="small" label="예금주" value={accountHolder} onChange={(e) => setAccountHolder(e.target.value)} />
+
+                <SignaturePad label="청구인 전자서명 (손가락으로 서명)" value={signature} onChange={setSignature} disabled={submittingClaim} />
+
+                <FormControlLabel
+                  control={<Checkbox checked={claimConsent} onChange={(e) => setClaimConsent(e.target.checked)} />}
+                  label={
+                    <Typography variant="caption" color="text.secondary">
+                      [필수] 민감 의료·청구 서류를 담당 설계사에게 암호화 전송하는 것에 동의합니다.
+                    </Typography>
+                  }
+                />
+
+                <Button
+                  type="submit"
+                  variant="contained"
+                  size="large"
+                  disabled={submittingClaim}
+                  sx={{ bgcolor: themeColor, borderRadius: 3, fontWeight: 800, py: 1.25 }}
+                >
+                  {submittingClaim ? "안전하게 전송 중..." : "보험금 청구 서류 제출하기"}
+                </Button>
+              </Stack>
+            </Box>
+
+            <Box className="bj-portal-card">
+              <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.25 }}>
+                내 청구 진행 현황
+              </Typography>
+              {(dashboard.claims || []).length === 0 ? (
+                <Typography variant="body2" color="text.secondary">접수된 모바일 청구가 없습니다.</Typography>
+              ) : (
+                <Stack spacing={1.25}>
+                  {dashboard.claims.map((sub) => (
+                    <Paper key={sub.id} variant="outlined" sx={{ p: 1.5, borderRadius: 3 }}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center">
+                        <Typography variant="subtitle2" fontWeight={800}>
+                          {sub.visit_type_label} · {sub.hospital_name || "병원 미입력"}
+                        </Typography>
+                        <Chip
+                          size="small"
+                          color={sub.status === "PAID" ? "success" : sub.status === "SUPPLEMENT_REQUIRED" ? "warning" : "primary"}
+                          label={sub.status_label}
+                        />
+                      </Stack>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        접수일 {new Date(sub.created_at).toLocaleDateString("ko-KR")} · 첨부 {sub.files?.length || 0}건
+                      </Typography>
+                      <div className="bj-portal-tracker">
+                        {TRACKER_STEPS.map((step) => (
+                          <div key={step.key} className={`bj-portal-tracker-step ${trackerStepClass(sub.status, step.key)}`}>
+                            {step.label}
+                          </div>
+                        ))}
+                      </div>
+                      {sub.status_note && (
+                        <Alert severity={sub.status === "SUPPLEMENT_REQUIRED" ? "warning" : "info"} sx={{ mt: 1, py: 0.25 }}>
+                          <Typography variant="caption">{sub.status_note}</Typography>
+                        </Alert>
+                      )}
+                      {sub.show_referral_prompt && (
+                        <Button size="small" variant="outlined" color="warning" startIcon={<ShareRoundedIcon />} onClick={handleShareReferral} sx={{ mt: 1 }}>
+                          도움되셨다면 지인에게 소개하기
+                        </Button>
+                      )}
+                    </Paper>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+          </>
+        )}
+
+        {/* TAB: WALLET */}
+        {tab === "wallet" && (
+          <>
+            <Box className="bj-portal-card">
+              <Typography variant="subtitle1" fontWeight={800}>내 보험 지갑</Typography>
+              <Typography variant="h6" fontWeight={900} color="primary.main" sx={{ mt: 0.5, mb: 1.5 }}>
+                월 합계 {formatWon(dashboard.wallet?.monthly_premium_total)} ({dashboard.wallet?.contracts?.length || 0}건)
+              </Typography>
+              {(dashboard.wallet?.contracts || []).length === 0 ? (
+                <Typography variant="body2" color="text.secondary">등록된 보유 계약이 아직 없습니다.</Typography>
+              ) : (
+                <Stack spacing={1}>
+                  {dashboard.wallet.contracts.map((ct) => (
+                    <Paper key={ct.id} variant="outlined" sx={{ p: 1.25, borderRadius: 2.5 }}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center">
+                        <Typography variant="caption" fontWeight={800} color="primary.main">{ct.insurer}</Typography>
+                        <Chip size="small" label={ct.status || "유지"} sx={{ height: 20 }} />
+                      </Stack>
+                      <Typography variant="body2" fontWeight={800}>{ct.product_name}</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        월 {formatWon(ct.premium_monthly)} {ct.establishment_date ? `· 가입일 ${ct.establishment_date}` : ""}
+                      </Typography>
+                    </Paper>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+
+            <Box className="bj-portal-card">
+              <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>보장분석·증권 문서함</Typography>
+              {(dashboard.wallet?.documents || []).length === 0 ? (
+                <Typography variant="body2" color="text.secondary">담당 설계사가 공개한 문서가 아직 없습니다.</Typography>
+              ) : (
+                <Stack spacing={1}>
+                  {dashboard.wallet.documents.map((doc) => (
+                    <Paper key={doc.id} variant="outlined" sx={{ p: 1.25, borderRadius: 2.5 }}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="body2" fontWeight={800} noWrap>{doc.title}</Typography>
+                          <Typography variant="caption" color="text.secondary">{doc.original_filename}</Typography>
+                        </Box>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          component="a"
+                          href={customerPortalDocumentUrl(token, doc.id)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{ flexShrink: 0 }}
+                        >
+                          열기
+                        </Button>
+                      </Stack>
+                    </Paper>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+
+            <Box component="form" onSubmit={handleFamilyUpload} className="bj-portal-card">
+              <Typography variant="subtitle1" fontWeight={800}>
+                + 우리 가족 보험 증권도 같이 정리받기
+              </Typography>
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.25 }}>
+                배우자·자녀·부모님 증권 사진이나 PDF를 올리면 설계사 문서함에 자동 저장됩니다.
+              </Typography>
+              {familyMsg && <Alert severity="success" sx={{ mb: 1 }}>{familyMsg}</Alert>}
+              <Stack spacing={1.25}>
+                <Stack direction="row" spacing={1}>
+                  <TextField select size="small" label="관계" value={familyRel} onChange={(e) => setFamilyRel(e.target.value)} sx={{ width: 120 }}>
+                    <MenuItem value="배우자">배우자</MenuItem>
+                    <MenuItem value="자녀">자녀</MenuItem>
+                    <MenuItem value="부모님">부모님</MenuItem>
+                    <MenuItem value="형제자매">형제자매</MenuItem>
+                    <MenuItem value="본인">본인 추가</MenuItem>
+                  </TextField>
+                  <TextField size="small" label="가족 이름 (선택)" fullWidth value={familyName} onChange={(e) => setFamilyName(e.target.value)} />
+                </Stack>
+                <TextField size="small" label="요청 메모 (선택)" value={familyMemo} onChange={(e) => setFamilyMemo(e.target.value)} placeholder="예: 실손 중복 여부 같이 봐주세요" />
+                <Button component="label" variant="outlined" startIcon={<UploadFileRoundedIcon />}>
+                  {familyFile ? familyFile.name : "증권 PDF / 사진 선택"}
+                  <input hidden type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => setFamilyFile(e.target.files?.[0] || null)} />
+                </Button>
+                <Button type="submit" variant="contained" disabled={uploadingFamily || !familyFile} sx={{ bgcolor: themeColor, borderRadius: 2.5, fontWeight: 800 }}>
+                  {uploadingFamily ? "업로드 중..." : "가족 증권 안전 전송"}
+                </Button>
+              </Stack>
+            </Box>
+          </>
+        )}
+
+        {/* TAB: CARE & BOOKING */}
+        {tab === "care" && (
+          <>
+            <Box component="form" onSubmit={handleCoverageCheck} className="bj-portal-card">
+              <Stack direction="row" spacing={0.75} alignItems="center" mb={0.5}>
+                <AutoAwesomeRoundedIcon color="primary" fontSize="small" />
+                <Typography variant="subtitle1" fontWeight={800}>
+                  &ldquo;나도 보험금 받을 수 있을까?&rdquo; 간편 확인
+                </Typography>
+              </Stack>
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.25 }}>
+                병원 다녀오신 내용을 적으시면 보유 계약 기준으로 참고 안내를 드립니다.
+              </Typography>
+              {covMsg && <Alert severity="info" sx={{ mb: 1 }}>{covMsg}</Alert>}
+              <Stack spacing={1}>
+                <TextField
+                  size="small"
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  value={covQuestion}
+                  onChange={(e) => setCovQuestion(e.target.value)}
+                  placeholder="예: 어제 내시경으로 용종 2개 떼어냈는데 청구 가능할까요?"
+                />
+                <Button type="submit" variant="contained" disabled={covBusy || covQuestion.trim().length < 2} sx={{ bgcolor: themeColor, borderRadius: 2.5, fontWeight: 800 }}>
+                  {covBusy ? "확인 중..." : "보장 참고 안내 받기"}
+                </Button>
+              </Stack>
+
+              {(dashboard.coverage_checks || []).length > 0 && (
+                <Stack spacing={1.25} sx={{ mt: 2 }}>
+                  {dashboard.coverage_checks.map((chk) => (
+                    <Paper key={chk.id} variant="outlined" sx={{ p: 1.25, borderRadius: 2.5, bgcolor: "#f8fafc" }}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
+                        <Chip size="small" color={chk.likelihood_label === "LIKELY" ? "success" : "primary"} label={chk.likelihood_text} />
+                        <Typography variant="caption" color="text.secondary">{new Date(chk.created_at).toLocaleDateString("ko-KR")}</Typography>
+                      </Stack>
+                      <Typography variant="body2" fontWeight={800}>Q. {chk.question}</Typography>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, whiteSpace: "pre-line", lineHeight: 1.5 }}>
+                        {chk.ai_answer}
+                      </Typography>
+                      {chk.agent_reply ? (
+                        <Alert severity="success" sx={{ mt: 1 }}>
+                          <Typography variant="caption" fontWeight={800} display="block">담당 설계사 답변</Typography>
+                          <Typography variant="caption">{chk.agent_reply}</Typography>
+                        </Alert>
+                      ) : chk.agent_review_requested ? (
+                        <Chip size="small" color="info" variant="outlined" label="설계사 직접 확인 대기 중" sx={{ mt: 1 }} />
+                      ) : (
+                        <Button size="small" sx={{ mt: 0.75 }} onClick={() => handleRequestCovReview(chk.id)}>
+                          담당 설계사에게 직접 확인 요청하기
+                        </Button>
+                      )}
+                    </Paper>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+
+            <Box className="bj-portal-golden-card">
+              <Typography variant="subtitle2" fontWeight={900}>
+                지인에게 {agent?.display_name} 설계사 소개하기
+              </Typography>
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, mb: 1.25 }}>
+                아래 링크로 가족·지인이 상담을 신청하면 추천인으로 자동 기록됩니다.
+              </Typography>
+              <Button
+                fullWidth
+                variant="contained"
+                color="warning"
+                startIcon={<ShareRoundedIcon />}
+                onClick={handleShareReferral}
+                sx={{ borderRadius: 2.5, fontWeight: 800 }}
+              >
+                {refCopied ? "내 추천 링크 복사됨!" : "추천 링크 복사 · 공유하기"}
+              </Button>
+            </Box>
+
+            {agent?.booking_enabled && (
+              <PortalBookingPanel
+                slug={agent.slug}
+                themeColor={themeColor}
+                defaultName={dashboard.customer?.name || ""}
+                defaultPhone={dashboard.customer?.phone || ""}
+                onSubmitBooking={(payload) => customerPortalCreateBooking(token, payload)}
+                onSuccess={loadDashboard}
+              />
+            )}
+          </>
+        )}
+      </Box>
+
+      {/* Bottom Tab Navigation */}
+      <nav className="bj-portal-bottom-nav" aria-label="고객 포털 메뉴">
+        <div className="bj-portal-bottom-nav-inner">
+          {[
+            { key: "home", label: "홈", icon: <HomeRoundedIcon fontSize="small" /> },
+            { key: "proposals", label: "보고서", icon: <DescriptionRoundedIcon fontSize="small" /> },
+            { key: "claim", label: "청구", icon: <ReceiptLongRoundedIcon fontSize="small" /> },
+            { key: "wallet", label: "내 보험", icon: <AccountBalanceWalletRoundedIcon fontSize="small" /> },
+            { key: "care", label: "케어·예약", icon: <AutoAwesomeRoundedIcon fontSize="small" /> },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`bj-portal-tab-btn ${tab === item.key ? "active" : ""}`}
+              onClick={() => setTab(item.key)}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {/* Proposal Viewer Modal with Reaction Bar */}
+      <Dialog open={Boolean(viewingProposal)} onClose={() => setViewingProposal(null)} fullScreen>
+        <DialogTitle>
+          <Stack direction="row" justifyContent="space-between" alignItems="center">
+            <Typography variant="subtitle1" fontWeight={800} noWrap>{viewingProposal?.title}</Typography>
+            <Button onClick={() => setViewingProposal(null)}>닫기</Button>
+          </Stack>
+        </DialogTitle>
+        <DialogContent dividers sx={{ bgcolor: "#f1f5f9", p: 1.5 }}>
+          {(viewingProposal?.page_urls || []).length > 0 ? (
+            <Stack spacing={1} alignItems="center">
+              {viewingProposal.page_urls.map((url, idx) => (
+                <img key={url} src={portalAssetUrl(url)} alt={`${viewingProposal.title} ${idx + 1}페이지`} style={{ width: "100%", maxWidth: 680, borderRadius: 6, border: "1px solid #cbd5e1" }} />
+              ))}
+            </Stack>
+          ) : (
+            <Alert severity="info">제안서 이미지를 준비 중입니다. 잠시 후 다시 확인해 주세요.</Alert>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ flexDirection: "column", alignItems: "stretch", p: 1.5, gap: 1 }}>
+          {reactionSent && <Alert severity="success" sx={{ py: 0 }}>{reactionSent}</Alert>}
+          <TextField
+            size="small"
+            fullWidth
+            placeholder="궁금한 점이나 요청 사항 (선택)"
+            value={reactionNote}
+            onChange={(e) => setReactionNote(e.target.value)}
+          />
+          <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+            <Button size="small" variant="contained" onClick={() => handleProposalReaction("WANT_CONSULT")} sx={{ bgcolor: themeColor }}>이대로 상담 원해요</Button>
+            <Button size="small" variant="outlined" onClick={() => handleProposalReaction("LOWER_PREMIUM")}>보험료 낮춰보고 싶어요</Button>
+            <Button size="small" variant="outlined" onClick={() => handleProposalReaction("HAS_QUESTION")}>질문 있어요</Button>
+          </Stack>
+        </DialogActions>
+      </Dialog>
+
+      {/* Emergency SOS Dialog */}
+      <Dialog open={sosOpen} onClose={() => setSosOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle fontWeight={900} color="error.main">긴급 사고 대응 SOS</DialogTitle>
+        <DialogContent dividers>
+          {dashboard.sos?.agent_phone && (
+            <Button fullWidth variant="contained" color="error" component="a" href={`tel:${dashboard.sos.agent_phone}`} startIcon={<CallRoundedIcon />} sx={{ mb: 2, fontWeight: 800 }}>
+              {dashboard.sos.agent_name} 설계사 직통 연결
+            </Button>
+          )}
+          <Typography variant="caption" fontWeight={800} display="block" sx={{ mb: 0.75 }}>
+            보험사 24시간 긴급출동·사고접수
+          </Typography>
+          <Stack spacing={0.75} sx={{ mb: 2 }}>
+            {(dashboard.sos?.contacts || []).slice(0, 8).map((c) => (
+              <Button
+                key={c.insurer}
+                component="a"
+                href={`tel:${c.phone}`}
+                variant={c.is_my_insurer ? "contained" : "outlined"}
+                color={c.is_my_insurer ? "primary" : "inherit"}
+                size="small"
+                sx={{ justifyContent: "space-between", fontWeight: 700 }}
+              >
+                <span>{c.is_my_insurer ? "★ " : ""}{c.insurer}</span>
+                <span>{c.phone}</span>
+              </Button>
+            ))}
+          </Stack>
+          <Typography variant="caption" fontWeight={800} display="block" sx={{ mb: 0.5 }}>
+            사고 직후 현장 체크리스트
+          </Typography>
+          {(dashboard.sos?.checklist || []).map((line, i) => (
+            <Typography key={i} variant="caption" color="text.secondary" display="block" sx={{ mb: 0.35 }}>
+              {i + 1}. {line}
+            </Typography>
+          ))}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setSosOpen(false)}>닫기</Button>
+        </DialogActions>
+      </Dialog>
+
+      <PortalInstallPrompt
+        agentName={agent?.display_name}
+        themeColor={themeColor}
+        storageKey={`bj-install-c-${token}`}
+        openSignal={installSignal}
+        onInstalled={() => customerPortalMarkPwaInstalled(token).catch(() => {})}
+      />
+    </Box>
+  );
+}
