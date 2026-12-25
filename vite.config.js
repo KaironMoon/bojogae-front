@@ -111,6 +111,16 @@ export default defineConfig({
   server: {
     port: 3301,
     strictPort: true,
+    proxy: {
+      "/s/": {
+        target: "http://localhost:33801",
+        changeOrigin: false,
+      },
+      "/api/": {
+        target: "http://localhost:33801",
+        changeOrigin: false,
+      },
+    },
     fs: {
       allow: [...new Set(allowedFsRoots)],
     },

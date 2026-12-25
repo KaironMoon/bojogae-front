@@ -4,6 +4,7 @@ import ProposalApplicationDialog, {
 } from "./ProposalApplicationDialog";
 import ProposalFeatureAnnouncementDialog from "./ProposalFeatureAnnouncementDialog";
 import PortalEngagementBanner from "./PortalEngagementBanner";
+import { crmPortalGetProfile } from "@/services/customer-portal-service";
 import ProposalLatestNewsWidget from "./ProposalLatestNewsWidget";
 import ProposalPopupNoticeDialog from "./ProposalPopupNoticeDialog";
 import ProposalVideoGuideColumn from "./ProposalVideoGuideColumn";
@@ -624,6 +625,7 @@ function ProposalsPage() {
   const [shareSaving, setShareSaving] = useState(false);
   const [shareSaveError, setShareSaveError] = useState("");
   const [sharePreparing, setSharePreparing] = useState(false);
+  const [shareAgentProfile, setShareAgentProfile] = useState(null);
   const [openedDocument, setOpenedDocument] = useState(null);
   const [previewZoom, setPreviewZoom] = useState(1);
   const [canvasStageWidth, setCanvasStageWidth] = useState(0);
@@ -2133,6 +2135,9 @@ function ProposalsPage() {
       setShareDraft(item.summary || "");
       setShareSaveError("");
       setShareDialogOpen(true);
+      crmPortalGetProfile()
+        .then((profile) => setShareAgentProfile(profile || null))
+        .catch(() => setShareAgentProfile(null));
     } catch (cause) {
       setError(cause?.response?.status === 409
         ? "다른 창에서 문서가 변경되었습니다. 문서를 다시 열어 주세요."
@@ -5429,13 +5434,52 @@ function ProposalsPage() {
               </Alert>
             ) : previewItem?.share_status === "READY" ? (
               <Alert severity="success" variant="outlined">
-                공유용 이미지 준비가 완료됐어요.
+                모바일 카드 덱 &amp; 공유용 이미지 준비가 완료됐어요. 카카오톡으로 링크를 보내면 고객이 스마트폰에서 카드처럼 넘겨보고 바로 상담을 요청할 수 있어요.
               </Alert>
             ) : (
               <Alert severity="info" variant="outlined" icon={<CircularProgress size={18} thickness={5} />}>
                 공유용 이미지를 생성하고 있어요. 이미지가 생성되는 데 30초가량 걸릴 수 있습니다. 링크는 지금 복사해도 되고, 상대방이 열어보는 시점엔 이미지가 채워져 있을 가능성이 높아요.
               </Alert>
             )}
+            <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, bgcolor: "#f8fafc", borderColor: "#cbd5e1" }}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="caption" fontWeight={800} color="primary.main" display="block">
+                    모바일 스와이프 카드 덱 + 내 디지털 명함 자동 연결
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {shareAgentProfile?.slug && shareAgentProfile?.is_public !== false
+                      ? `연결된 명함: /m/${shareAgentProfile.slug} (${shareAgentProfile.display_name || "담당 설계사"})`
+                      : "CRM 포털에서 디지털 명함(/m/주소)을 설정하면 제안서와 자동 연결됩니다."}
+                  </Typography>
+                </Box>
+                <Stack direction="row" spacing={0.5}>
+                  {shareAgentProfile?.slug && shareAgentProfile?.is_public !== false ? (
+                    <Button
+                      size="small"
+                      variant="text"
+                      onClick={() => window.open(`${window.location.origin}/m/${shareAgentProfile.slug}`, "_blank", "noopener,noreferrer")}
+                    >
+                      내 명함 열기
+                    </Button>
+                  ) : (
+                    <Button size="small" variant="text" component={Link} to="/crm/portal" onClick={closeShareDialog}>
+                      명함 설정
+                    </Button>
+                  )}
+                  {previewItem?.share_uuid && (
+                    <Button
+                      size="small"
+                      variant="text"
+                      color="inherit"
+                      onClick={() => window.open(`${window.location.origin}/s/${previewItem.share_uuid}?view=a4`, "_blank", "noopener,noreferrer")}
+                    >
+                      원본 A4
+                    </Button>
+                  )}
+                </Stack>
+              </Stack>
+            </Paper>
             {shareSaveError && <Alert severity="warning" variant="outlined">{shareSaveError}</Alert>}
             {previewItem?.id && <PortalEngagementBanner generationId={previewItem.id} />}
             <TextField
@@ -5456,8 +5500,17 @@ function ProposalsPage() {
             />
           </Stack>
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ flexWrap: "wrap", gap: 0.75 }}>
           <Button onClick={closeShareDialog}>닫기</Button>
+          {previewItem?.share_uuid && (
+            <Button
+              variant="outlined"
+              startIcon={<OpenInNewRoundedIcon fontSize="small" />}
+              onClick={() => window.open(`${window.location.origin}/s/${previewItem.share_uuid}`, "_blank", "noopener,noreferrer")}
+            >
+              모바일 화면 미리보기
+            </Button>
+          )}
           <Button
             variant="contained"
             data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={shareSaving}
