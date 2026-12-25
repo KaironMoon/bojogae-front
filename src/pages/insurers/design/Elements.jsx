@@ -22,7 +22,49 @@ export function FooterPortalLink({href,children,...props}) {
 export function Logo({ insurer, large = false }) {
   const [failed, setFailed] = useState(null),
     logo = insurer.logo,
+    useYebyeolMark =
+      insurer.id === "non-life-mg" &&
+      (!logo?.path || logo.path === "/insurer-assets/non-life-mg.png"),
     valid = logo?.path && failed !== logo.path;
+  if (useYebyeolMark) {
+    return (
+      <div className={`reference-logo ${large ? "reference-logo-large" : ""}`}>
+        <svg
+          viewBox="0 0 180 44"
+          role="img"
+          aria-label={`${insurer.name} 로고`}
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <rect x="2" y="6" width="32" height="32" rx="9" fill="#0F2B5B" />
+          <path
+            d="M18 12l2.6 6.2 6.4.6-4.9 4.2 1.5 6.2-5.6-3.4-5.6 3.4 1.5-6.2-4.9-4.2 6.4-.6z"
+            fill="#10B981"
+          />
+          <text
+            x="42"
+            y="24"
+            fontFamily="Pretendard, sans-serif"
+            fontSize="16"
+            fontWeight="900"
+            fill="#0F2B5B"
+            letterSpacing="-0.5"
+          >
+            예별손해보험
+          </text>
+          <text
+            x="42"
+            y="36"
+            fontFamily="Pretendard, sans-serif"
+            fontSize="9.5"
+            fontWeight="700"
+            fill="#64748B"
+          >
+            구 MG손해보험
+          </text>
+        </svg>
+      </div>
+    );
+  }
   return (
     <div
       className={`reference-logo ${large ? "reference-logo-large" : ""} ${valid ? "" : "reference-logo-empty"}`}

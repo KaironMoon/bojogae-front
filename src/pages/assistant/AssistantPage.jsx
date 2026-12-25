@@ -995,6 +995,8 @@ export default function AssistantPage() {
             direction="row"
             spacing={isCompact ? 0.75 : 1}
             alignItems="center"
+            flexWrap="wrap"
+            useFlexGap
             sx={{ width: { xs: "100%", md: "auto" } }}
           >
             <Button
@@ -1003,7 +1005,13 @@ export default function AssistantPage() {
               variant={mode === "chat" ? "contained" : "outlined"}
               startIcon={<ForumOutlinedIcon sx={{ fontSize: "16px !important" }} />}
               onClick={() => setMode("chat")}
-              sx={{ py: isCompact ? 0.55 : undefined, fontSize: isCompact ? 12.5 : undefined, fontWeight: 700 }}
+              sx={{
+                py: isCompact ? 0.55 : undefined,
+                fontSize: isCompact ? 12.5 : undefined,
+                fontWeight: 700,
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
             >
               AI 채팅
             </Button>
@@ -1018,6 +1026,7 @@ export default function AssistantPage() {
                 fontSize: isCompact ? 12.5 : undefined,
                 fontWeight: 700,
                 whiteSpace: "nowrap",
+                flexShrink: 0,
               }}
             >
               {isCompact ? "안부 · 위클리 카톡" : "오늘의 안부 · 위클리 카톡"}
@@ -1028,7 +1037,14 @@ export default function AssistantPage() {
                 variant="outlined"
                 startIcon={<AutoAwesomeOutlinedIcon />}
                 onClick={() => setSamplesOpen(true)}
-                sx={{ borderColor: "#A7F3D0", color: "#006E43", bgcolor: "#ECFDF5", fontWeight: 700 }}
+                sx={{
+                  borderColor: "#A7F3D0",
+                  color: "#006E43",
+                  bgcolor: "#ECFDF5",
+                  fontWeight: 700,
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
               >
                 예시 질문
               </Button>

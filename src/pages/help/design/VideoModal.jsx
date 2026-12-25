@@ -1,7 +1,23 @@
 /* eslint-disable react/prop-types */
 // Markup copied from the FAQ design reference; live answers come from the API.
+import { useEffect, useState } from "react";
 import Icon from "./FaqIcon";
 export default function VideoModal({ vm }) {
+  const [thumbStage, setThumbStage] = useState(0);
+  useEffect(() => {
+    setThumbStage(0);
+  }, [vm.video.videoId, vm.video.thumbUrl]);
+  const fallbackSrc = vm.video.videoId
+    ? `https://i.ytimg.com/vi/${vm.video.videoId}/hqdefault.jpg`
+    : "";
+  const thumbSrc =
+    thumbStage === 0 ? vm.video.thumbUrl : thumbStage === 1 ? fallbackSrc : "";
+  const handleThumbError = () => {
+    setThumbStage((stage) => {
+      if (stage === 0 && fallbackSrc && fallbackSrc !== vm.video.thumbUrl) return 1;
+      return 2;
+    });
+  };
   return (
     <div className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-[#e6eaee] overflow-hidden flex flex-col max-h-[93vh]">
       <div className="bg-[#121314] text-white px-6 py-4 flex items-center justify-between shrink-0">
@@ -47,13 +63,22 @@ export default function VideoModal({ vm }) {
       </div>
 
       <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4 bg-[#f8fafc] text-xs">
-        <div className="rounded-2xl overflow-hidden bg-[#0f172a] border-2 border-[#121314] shadow-xl relative aspect-video group">
-          <img
-            id="vModalThumbImg"
-            src={vm.video.thumbUrl}
-            alt={vm.video.title}
-            className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-300"
-          />
+        <div
+          className="rounded-2xl overflow-hidden bg-[#0f172a] border-2 border-[#121314] shadow-xl relative aspect-video group"
+          style={{
+            background:
+              "linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #065f46 100%)",
+          }}
+        >
+          {thumbSrc && (
+            <img
+              id="vModalThumbImg"
+              src={thumbSrc}
+              alt={vm.video.title}
+              onError={handleThumbError}
+              className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-300"
+            />
+          )}
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/30 flex flex-col items-center justify-center p-6 text-center">
             <a

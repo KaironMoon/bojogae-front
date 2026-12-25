@@ -36,6 +36,7 @@
 .task-design #quickInlineTitle{min-width:100px}
 .task-design textarea{resize:vertical}
 @media(max-width:767px){.task-design #quickInlineCustomer{max-width:100%}.task-design form:has(#quickInlineTitle){flex-wrap:wrap}.task-design #quickInlineTitle{flex-basis:100%}}
+@media(min-width:1024px){.task-design #autoEventsGridContainer{grid-template-columns:repeat(auto-fill,minmax(285px,1fr))}}
 @media(prefers-reduced-motion:reduce){.task-design .ns-hero-cta::after{animation:none}}
 
 .task-design .ns-card.bg-gradient-to-br{background:linear-gradient(135deg,#ecfdf5,#f8fafc,#f5f3ff);border-color:rgb(3 199 90 / .35)}

@@ -56,7 +56,7 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                     <div className="lg:col-span-7 MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation0 css-1d1px1e ns-card p-6 bg-white">
                         <div className="MuiStack-root css-ctinhq space-y-5">
 
-                            <div className="flex items-center justify-between pb-3 border-b border-[#f4f6f8]">
+                            <div className="flex items-center justify-between pb-3 border-b border-[#f4f6f8]" style={{ gap: 8 }}>
                                 <div className="flex items-center gap-2.5">
                                     <span className="w-8 h-8 rounded-xl bg-primary-soft text-primary flex items-center justify-center">
                                         <ProfileIcon name="id-card" className="w-4 h-4" />
@@ -66,7 +66,12 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                                         <p className="text-xs font-semibold text-[#8b95a1]">리포트 하단 푸터 및 고객 안내용 프로필 정보입니다.</p>
                                     </div>
                                 </div>
-                                <span className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] text-[#4e5968] text-[11px] font-extrabold">* 필수 입력</span>
+                                <span
+                                    className="px-2.5 py-1 rounded-lg bg-[#f4f6f8] text-[#4e5968] text-[11px] font-extrabold"
+                                    style={{ whiteSpace: "nowrap", flexShrink: 0 }}
+                                >
+                                    * 필수 입력
+                                </span>
                             </div>
 
                             

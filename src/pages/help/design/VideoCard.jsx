@@ -1,7 +1,20 @@
 /* eslint-disable react/prop-types */
 // Markup copied from the FAQ design reference; live answers come from the API.
+import { useState } from "react";
 import Icon from "./FaqIcon";
 export default function VideoCard({ v, vm }) {
+  const [thumbStage, setThumbStage] = useState(0);
+  const fallbackSrc = v.videoId
+    ? `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
+    : "";
+  const thumbSrc =
+    thumbStage === 0 ? v.thumbUrl : thumbStage === 1 ? fallbackSrc : "";
+  const handleThumbError = () => {
+    setThumbStage((stage) => {
+      if (stage === 0 && fallbackSrc && fallbackSrc !== v.thumbUrl) return 1;
+      return 2;
+    });
+  };
   return (
     <div className="yt-card rounded-2xl border border-[#e6eaee] bg-white overflow-hidden flex flex-col justify-between group">
       <a
@@ -9,21 +22,55 @@ export default function VideoCard({ v, vm }) {
         target="_blank"
         rel="noopener noreferrer"
         className="block relative aspect-video bg-[#0f172a] overflow-hidden cursor-pointer"
+        style={{
+          background:
+            "linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #065f46 100%)",
+        }}
       >
-        <img
-          src={`${v.thumbUrl}`}
-          alt={`${v.title}`}
-          loading="lazy"
-          className="yt-thumb-img w-full h-full object-cover transition-transform duration-300"
-        />
-
-        <div className="yt-play-overlay opacity-0 group-hover:opacity-100 transition-opacity bg-black/45 absolute inset-0 flex flex-col items-center justify-center gap-1.5">
-          <div className="w-12 h-12 rounded-full bg-[#ff0033] text-white flex items-center justify-center shadow-xl">
-            <Icon name="play" className="w-5 h-5 fill-current ml-0.5" />
+        {thumbSrc ? (
+          <img
+            src={thumbSrc}
+            alt={`${v.title}`}
+            loading="lazy"
+            onError={handleThumbError}
+            className="yt-thumb-img w-full h-full object-cover transition-transform duration-300"
+          />
+        ) : (
+          <div
+            className="w-full h-full flex flex-col items-center justify-center p-4 text-center"
+            style={{ gap: 6 }}
+          >
+            <div className="w-12 h-12 rounded-full bg-[#ff0033] text-white flex items-center justify-center shadow-xl">
+              <Icon name="play" className="w-5 h-5 fill-current ml-0.5" />
+            </div>
+            <span
+              className="text-white font-black text-xs leading-snug"
+              style={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {v.title}
+            </span>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full bg-black/80 text-white text-[10.5px] font-black">
-            YouTube 바로 재생 ↗
-          </span>
+        )}
+
+        <div
+          className="yt-play-overlay opacity-0 group-hover:opacity-100 transition-opacity bg-black/45 absolute inset-0 flex flex-col items-center justify-center gap-1.5"
+          style={thumbSrc ? undefined : { opacity: 0.92, background: "transparent" }}
+        >
+          {thumbSrc && (
+            <>
+              <div className="w-12 h-12 rounded-full bg-[#ff0033] text-white flex items-center justify-center shadow-xl">
+                <Icon name="play" className="w-5 h-5 fill-current ml-0.5" />
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-black/80 text-white text-[10.5px] font-black">
+                YouTube 바로 재생 ↗
+              </span>
+            </>
+          )}
         </div>
 
         <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-white text-[10px] font-black">

@@ -42,7 +42,10 @@ export default function TaskEvents({ items, busy, onAdd, onCopy, onTalk, onGuide
                 {e.date}
               </span>
             </div>
-            <div className="flex items-center justify-between">
+            <div
+              className="flex items-center justify-between"
+              style={{ flexWrap: "wrap", gap: "6px 8px" }}
+            >
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="w-6 h-6 rounded-lg bg-[#121314] text-white font-black text-xs flex items-center justify-center shrink-0">
                   {e.customer_name[0]}
@@ -50,7 +53,10 @@ export default function TaskEvents({ items, busy, onAdd, onCopy, onTalk, onGuide
                 <span className="text-[14px] font-black text-[#121314] truncate">
                   {e.customer_name}
                 </span>
-                <span className="text-[11px] font-bold text-[#64748b]">
+                <span
+                  className="text-[11px] font-bold text-[#64748b]"
+                  style={{ whiteSpace: "nowrap" }}
+                >
                   고객
                 </span>
               </div>
