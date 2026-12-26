@@ -7,7 +7,8 @@ export function resolveInitialCreationMode(searchParams, storedMode = null) {
     const hasManualParam = Boolean(
       searchParams.get?.("promptId")
       || searchParams.get?.("promptQuery")
-      || searchParams.get?.("tab"),
+      || searchParams.get?.("tab")
+      || searchParams.get?.("pensionIntakeId"),
     );
     if (hasManualParam) return "manual";
   }

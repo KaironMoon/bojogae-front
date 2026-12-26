@@ -108,6 +108,7 @@ export default function PromptAutoRecommendPanel({
   filesDirty = false,
   selectedCustomerId = null,
   onSelectCustomer = null,
+  onQuickSelectPrompt = null,
 }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
@@ -138,6 +139,19 @@ export default function PromptAutoRecommendPanel({
   const hasAutoRecommendedCustomer = hasResult && Number.isInteger(result.recommended_customer_id);
   const costMeta = hasResult ? formatRecommendCost(result.usage) : "";
   const promptById = new Map(promptOptions.map((option) => [option.id, option]));
+  const filelessPrompts = promptOptions.filter((option) => {
+    const schema = option?.input_schema || [];
+    const groups = new Set();
+    const hasTextGroup = schema.some((f) => f.type === "text" && f.required_group);
+    const hasFileGroup = schema.some((f) => f.type === "file" && f.required_group);
+    if (hasTextGroup && hasFileGroup) {
+      schema.forEach((f) => {
+        if (f.required_group) groups.add(f.required_group);
+      });
+      return groups.size > 0;
+    }
+    return false;
+  });
   const showEmptyFallback = hasResult && !recommendations.length;
 
   const isPrimaryGreen = !hasResult || filesDirty;
@@ -344,6 +358,45 @@ export default function PromptAutoRecommendPanel({
               직접 선택
             </Button>
           </Stack>
+          {onQuickSelectPrompt && filelessPrompts.length > 0 && (
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1}
+              alignItems={{ xs: "flex-start", sm: "center" }}
+              sx={{
+                pt: 1.25,
+                borderTop: "1px dashed",
+                borderColor: "divider",
+              }}
+            >
+              <Typography variant="caption" fontWeight={850} color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
+                파일 없이 1분 만에 바로 만들기:
+              </Typography>
+              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                {filelessPrompts.map((option) => (
+                  <Button
+                    key={option.id}
+                    size="small"
+                    variant="outlined"
+                    disabled={disabled || loading}
+                    startIcon={<AutoAwesomeRoundedIcon sx={{ fontSize: 15 }} />}
+                    onClick={() => onQuickSelectPrompt(option)}
+                    sx={{
+                      borderRadius: "999px",
+                      fontSize: 12,
+                      fontWeight: 850,
+                      borderColor: "#6EE7B7",
+                      color: "#047857",
+                      bgcolor: "#ECFDF5",
+                      "&:hover": { bgcolor: "#D1FAE5", borderColor: "#10B981" },
+                    }}
+                  >
+                    {option.title.replace(/^\[개발자전용\]\s*/, "")} · 무료 퀵 진단
+                  </Button>
+                ))}
+              </Stack>
+            </Stack>
+          )}
         </Stack>
       </Paper>
 

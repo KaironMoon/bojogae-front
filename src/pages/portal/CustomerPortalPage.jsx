@@ -18,6 +18,7 @@ import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsAct
 import NotificationsOffRoundedIcon from "@mui/icons-material/NotificationsOffRounded";
 import PictureAsPdfRoundedIcon from "@mui/icons-material/PictureAsPdfRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
+import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
 import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
 import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
 import VerifiedUserRoundedIcon from "@mui/icons-material/VerifiedUserRounded";
@@ -82,6 +83,7 @@ import PortalChatView from "./PortalChatView";
 import PortalConsentDialog from "./PortalConsentDialog";
 import PortalInstallPrompt from "./PortalInstallPrompt";
 import PortalMultiCameraDialog from "./PortalMultiCameraDialog";
+import PortalPensionIntakeDialog from "./PortalPensionIntakeDialog";
 import "./portal.css";
 
 const VERIFY_LABELS = {
@@ -202,6 +204,8 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
   const [installSignal, setInstallSignal] = useState(0);
   const [consentDialogMode, setConsentDialogMode] = useState(null);
   const consentAutoOpenedRef = useRef(false);
+  const [pensionDialogOpen, setPensionDialogOpen] = useState(false);
+  const pensionAutoOpenedRef = useRef(false);
   const [chatUnread, setChatUnread] = useState(0);
 
   const loadDashboard = useCallback(async () => {
@@ -687,6 +691,19 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
     consentAutoOpenedRef.current = true;
     setConsentDialogMode("default");
   }, [dashboard, searchParams]);
+
+  useEffect(() => {
+    if (
+      previewMode ||
+      pensionAutoOpenedRef.current ||
+      !dashboard?.pension_intake_enabled ||
+      searchParams.get("action") !== "pension"
+    ) {
+      return;
+    }
+    pensionAutoOpenedRef.current = true;
+    setPensionDialogOpen(true);
+  }, [dashboard, previewMode, searchParams]);
 
   const handleAddClaimFiles = (docKind, fileList) => {
     const incoming = Array.from(fileList || []);
@@ -1390,6 +1407,70 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
                 </Button>
               </Stack>
             </Box>
+
+            {dashboard.pension_intake_enabled === true && !previewMode && (
+              <Box
+                className="bj-portal-card"
+                onClick={() => setPensionDialogOpen(true)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setPensionDialogOpen(true);
+                  }
+                }}
+                sx={{
+                  cursor: "pointer",
+                  border: "1.5px solid #93c5fd",
+                  background: "linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%)",
+                }}
+              >
+                <Stack direction="row" spacing={1.25} alignItems="center" justifyContent="space-between">
+                  <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
+                    <Box
+                      sx={{
+                        width: 42,
+                        height: 42,
+                        borderRadius: 2.5,
+                        bgcolor: themeColor,
+                        color: "#fff",
+                        display: "grid",
+                        placeItems: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <SavingsRoundedIcon fontSize="small" />
+                    </Box>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <Typography variant="subtitle2" fontWeight={900} sx={{ color: "#0f172a" }}>
+                          1분 은퇴·연금 자료 보내기
+                        </Typography>
+                        {(dashboard.pension_intakes || []).length > 0 && (
+                          <Chip
+                            size="small"
+                            color="primary"
+                            label={`최근 제출 ${dashboard.pension_intakes.length}건`}
+                            sx={{ height: 19, fontSize: 10.5, fontWeight: 800 }}
+                          />
+                        )}
+                      </Stack>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.2 }}>
+                        국민·퇴직·개인연금 캡처나 엑셀/PDF를 올리면 통합 브리핑을 준비해 드려요
+                      </Typography>
+                    </Box>
+                  </Stack>
+                  <Button
+                    size="small"
+                    variant="contained"
+                    sx={{ bgcolor: themeColor, borderRadius: 2.5, fontWeight: 800, flexShrink: 0, boxShadow: "none" }}
+                  >
+                    보내기
+                  </Button>
+                </Stack>
+              </Box>
+            )}
 
             <Box className="bj-portal-card">
               <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
@@ -2219,6 +2300,20 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
           await loadDashboard();
         }}
       />
+
+      {dashboard.pension_intake_enabled === true && !previewMode && (
+        <PortalPensionIntakeDialog
+          open={pensionDialogOpen}
+          token={token}
+          customer={dashboard.customer}
+          agentName={agent?.display_name || "담당 설계사"}
+          themeColor={themeColor}
+          onClose={() => setPensionDialogOpen(false)}
+          onSubmitted={async () => {
+            await loadDashboard();
+          }}
+        />
+      )}
 
       {!previewMode && (
         <PortalInstallPrompt

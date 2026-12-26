@@ -4,11 +4,17 @@ import ProposalApplicationDialog, {
 } from "./ProposalApplicationDialog";
 import ProposalFeatureAnnouncementDialog from "./ProposalFeatureAnnouncementDialog";
 import PortalEngagementBanner from "./PortalEngagementBanner";
-import { crmPortalGetProfile } from "@/services/customer-portal-service";
+import {
+  crmPortalDownloadPensionIntakeFile,
+  crmPortalGetPensionIntake,
+  crmPortalGetProfile,
+  crmPortalMarkPensionIntakeLinked,
+} from "@/services/customer-portal-service";
 import ProposalLatestNewsWidget from "./ProposalLatestNewsWidget";
 import ProposalPopupNoticeDialog from "./ProposalPopupNoticeDialog";
 import ProposalVideoGuideColumn from "./ProposalVideoGuideColumn";
 import PromptAutoRecommendPanel from "./PromptAutoRecommendPanel";
+import PensionQuickHelper, { buildQuickSummaryMemo, isPensionBriefingPrompt } from "./PensionQuickHelper";
 import {
   areAutoRecommendFilesDirty,
   buildHydratedPromptState,
@@ -541,6 +547,9 @@ function ProposalsPage() {
   });
   const [customerAutoMatched, setCustomerAutoMatched] = useState(false);
   const pendingAutoApplyRef = useRef(null);
+  const appliedPensionIntakeRef = useRef("");
+  const [pensionIntakeBanner, setPensionIntakeBanner] = useState(null);
+  const [pensionMode, setPensionMode] = useState("quick");
   const autoRecommendAbortRef = useRef(null);
   const customerMatchAbortRef = useRef(null);
   const lastCustomerMatchKeyRef = useRef("");
@@ -891,12 +900,12 @@ function ProposalsPage() {
   useEffect(() => {
     const pending = pendingAutoApplyRef.current;
     if (pending && pending.promptId === promptId) {
-      setInputValues({});
-      setFieldUploads(pending.fieldUploads);
-      setFiles(pending.files);
+      setInputValues(pending.inputValues || {});
+      setFieldUploads(pending.fieldUploads || {});
+      setFiles(pending.files || []);
       setFieldDocuments({});
-      setReportVariant(pending.reportVariant);
-      setSimpleOptions(pending.simpleOptions);
+      setReportVariant(pending.reportVariant || "detailed");
+      setSimpleOptions(pending.simpleOptions || buildDefaultSimpleOptions(activeSimpleOptionSpecs));
       if (pending.suggestedTitle) {
         setTitle(pending.suggestedTitle);
         setTitleTouched(false);
@@ -1135,6 +1144,14 @@ function ProposalsPage() {
     () => promptOptions.find((option) => option.id === promptId)?.point_cost || 0,
     [promptId, promptOptions],
   );
+  const isPensionPromptSelected = useMemo(
+    () => isPensionBriefingPrompt(selectedPrompt),
+    [selectedPrompt],
+  );
+  const isPensionQuickFree = Boolean(
+    customInputs && isPensionPromptSelected && pensionMode === "quick",
+  );
+  const effectivePointCost = isPensionQuickFree ? 0 : selectedPointCost;
 
   useEffect(() => {
     if (!filteredPromptOptions.some((option) => option.id === promptId)) {
@@ -1273,6 +1290,81 @@ function ProposalsPage() {
     setPromptId(requestedPrompt?.id || promptsForTab(promptOptions, initialTab)[0]?.id || "");
     setRemodelingGuideArmed(false);
   }, [promptOptions, searchParams]);
+
+  useEffect(() => {
+    const intakeIdRaw = searchParams.get("pensionIntakeId");
+    if (!intakeIdRaw || !promptOptions.length) return;
+    if (appliedPensionIntakeRef.current === intakeIdRaw) return;
+    const pensionPrompt = promptOptions.find((opt) => isPensionBriefingPrompt(opt));
+    if (!pensionPrompt) return;
+    appliedPensionIntakeRef.current = intakeIdRaw;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const intake = await crmPortalGetPensionIntake(Number(intakeIdRaw));
+        if (cancelled || !intake) return;
+        const downloaded = await Promise.all(
+          (intake.files || []).map((f) =>
+            crmPortalDownloadPensionIntakeFile(intake.id, f.id, f.filename, f.content_type).catch(() => null),
+          ),
+        );
+        const validFiles = downloaded.filter(Boolean);
+        const incomeLabel = intake.income_bracket === "under_55m"
+          ? "총급여 5,500만 / 종합소득 4,500만 이하 (16.5%)"
+          : intake.income_bracket === "over_55m"
+            ? "총급여 5,500만 / 종합소득 4,500만 초과 (13.2%)"
+            : "모름 (13.2% 기준)";
+        const memoParts = [`${intake.household_type || "부부"} 가구.`];
+        if (intake.memo) memoParts.push(intake.memo);
+        const nextValues = {
+          customer_name: intake.customer_name || "",
+          birth_year: intake.birth_year ? String(intake.birth_year) : "",
+          retire_age: String(intake.retire_age || 60),
+          target_monthly_cost: String(intake.target_monthly_cost_man || 300),
+          income_bracket: incomeLabel,
+          quick_pension_info: memoParts.join(" "),
+        };
+        const nextFieldUploads = validFiles.length ? { pension_docs: validFiles } : {};
+        const suggestedTitle = `${intake.customer_name || "고객"} 은퇴·연금 통합 브리핑`;
+
+        setCustomerId(intake.customer_id || null);
+        setPromptTab("recommended");
+        setSelectedCategoryId(pensionPrompt.categories?.[0]?.id ?? null);
+        pendingAutoApplyRef.current = {
+          promptId: pensionPrompt.id,
+          inputValues: nextValues,
+          fieldUploads: nextFieldUploads,
+          files: [],
+          reportVariant: "detailed",
+          simpleOptions: buildDefaultSimpleOptions(pensionPrompt.simple_option_specs || SIMPLE_SECTION_OPTIONS),
+          suggestedTitle,
+        };
+        if (promptId === pensionPrompt.id) {
+          setInputValues(nextValues);
+          setFieldUploads(nextFieldUploads);
+          setFiles([]);
+          setTitle(suggestedTitle);
+          setTitleTouched(false);
+          pendingAutoApplyRef.current = null;
+          submissionKey.current = null;
+        } else {
+          setPromptId(pensionPrompt.id);
+        }
+        setPensionIntakeBanner({
+          id: intake.id,
+          customerName: intake.customer_name || "고객",
+          fileCount: validFiles.length,
+        });
+        setPensionMode(validFiles.length > 0 ? "precision" : "quick");
+      } catch {
+        // Ignore invalid or unauthorized intakeId
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [promptOptions, searchParams, promptId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1569,47 +1661,80 @@ function ProposalsPage() {
         : []
     ));
     const values = {};
-    for (const field of inputSchema) {
-      if (field.type === "file") {
-        const count = (fieldUploads[field.key] || []).length;
-        if ((field.required && !count) || count > field.max_files) {
-          setError(`${field.label}: ${fileTypeLabel(field)} 파일을 ${field.required ? "1" : "0"}~${field.max_files}개 선택해 주세요.`);
+    const effectiveTitle = title.trim() || (
+      isPensionQuickFree
+        ? `${String(inputValues.customer_name || "").trim() || "고객님"} 은퇴·연금 퀵 브리핑`
+        : ""
+    );
+    if (isPensionQuickFree) {
+      if (!String(inputValues.birth_year || "").trim()) {
+        setError("출생연도 (4자리) 항목을 입력해 주세요.");
+        return;
+      }
+      if (!String(inputValues.target_monthly_cost || "").trim()) {
+        setError("은퇴 후 희망 월 생활비 (만원) 항목을 입력해 주세요.");
+        return;
+      }
+      for (const field of inputSchema) {
+        if (field.type === "file" || field.type === "generated_document") continue;
+        const raw = inputValues[field.key] ?? "";
+        if (raw === "") continue;
+        values[field.key] = field.type === "number" ? Number(raw) : raw;
+        if (field.type === "number" && !Number.isFinite(values[field.key])) {
+          setError(`${field.label}: 올바른 숫자를 입력해 주세요.`);
           return;
         }
-      } else if (field.type === "generated_document") {
-        const count = (fieldDocuments[field.key] || []).length;
-        if ((field.required && !count) || count > field.max_files) {
-          setError(`${field.label}: 기존 생성 문서를 ${field.required ? "1" : "0"}~${field.max_files}개 선택해 주세요.`);
-          return;
-        }
-      } else {
-        const value = inputValues[field.key] ?? "";
-        if (field.required && !String(value).trim()) {
-          setError(`${field.label} 항목을 입력해 주세요.`);
-          return;
-        }
-        if (value !== "") {
-          values[field.key] = field.type === "number" ? Number(value) : value;
-          if (field.type === "number" && !Number.isFinite(values[field.key])) {
-            setError(`${field.label}: 올바른 숫자를 입력해 주세요.`);
+      }
+      if (!String(values.quick_pension_info || "").trim()) {
+        values.quick_pension_info = buildQuickSummaryMemo(inputValues);
+      }
+    } else {
+      for (const field of inputSchema) {
+        if (field.type === "file") {
+          const count = (fieldUploads[field.key] || []).length;
+          if ((field.required && !count) || count > field.max_files) {
+            setError(`${field.label}: ${fileTypeLabel(field)} 파일을 ${field.required ? "1" : "0"}~${field.max_files}개 선택해 주세요.`);
             return;
+          }
+        } else if (field.type === "generated_document") {
+          const count = (fieldDocuments[field.key] || []).length;
+          if ((field.required && !count) || count > field.max_files) {
+            setError(`${field.label}: 기존 생성 문서를 ${field.required ? "1" : "0"}~${field.max_files}개 선택해 주세요.`);
+            return;
+          }
+        } else {
+          const value = inputValues[field.key] ?? "";
+          if (field.required && !String(value).trim()) {
+            setError(`${field.label} 항목을 입력해 주세요.`);
+            return;
+          }
+          if (value !== "") {
+            values[field.key] = field.type === "number" ? Number(value) : value;
+            if (field.type === "number" && !Number.isFinite(values[field.key])) {
+              setError(`${field.label}: 올바른 숫자를 입력해 주세요.`);
+              return;
+            }
           }
         }
       }
     }
-    if (selectedFiles.length + selectedDocuments.length > maxInputFiles) {
+    const submitFiles = isPensionQuickFree ? [] : selectedFiles;
+    const submitFileFields = isPensionQuickFree ? [] : fileFields;
+    const submitDocuments = isPensionQuickFree ? [] : selectedDocuments;
+    const submitDocumentFields = isPensionQuickFree ? [] : documentFields;
+    if (submitFiles.length + submitDocuments.length > maxInputFiles) {
       setError(`전체 입력 자료(파일·기존 생성 문서)는 최대 ${maxInputFiles}개까지 선택할 수 있습니다.`);
       return;
     }
-    if (!promptId || !title.trim() || (!customInputs && selectedFiles.length === 0)) {
+    if (!promptId || !effectiveTitle || (!customInputs && submitFiles.length === 0)) {
       setError("프롬프트, 문서 제목, 첨부파일을 모두 입력해 주세요.");
       return;
     }
     setWorking(true);
     setError("");
     try {
-      const resolvedPdfStates = await pdfPasswords.ensureChecked(selectedFiles);
-      for (const file of selectedFiles) {
+      const resolvedPdfStates = await pdfPasswords.ensureChecked(submitFiles);
+      for (const file of submitFiles) {
         const state = resolvedPdfStates.get(file) || pdfPasswords.stateFor(file);
         if (state.error || (state.encrypted && !state.password)) {
           setError(state.error || `${file.name}: PDF 암호를 입력해 주세요.`);
@@ -1618,16 +1743,17 @@ function ProposalsPage() {
       }
       submissionKey.current ||= createIdempotencyKey();
       const buildPayload = (promptVersionId) => ({
-        title: title.trim(),
+        title: effectiveTitle,
         customerId,
         promptId,
-        files: selectedFiles,
+        files: submitFiles,
         inputValues: values,
-        fileFields,
-        pdfPasswords: selectedFiles.map((file) => (resolvedPdfStates.get(file) || pdfPasswords.stateFor(file)).password || ""),
-        attachedGenerationIds: selectedDocuments.map((doc) => doc.id),
-        attachedGenerationFields: documentFields,
+        fileFields: submitFileFields,
+        pdfPasswords: submitFiles.map((file) => (resolvedPdfStates.get(file) || pdfPasswords.stateFor(file)).password || ""),
+        attachedGenerationIds: submitDocuments.map((doc) => doc.id),
+        attachedGenerationFields: submitDocumentFields,
         promptVersionId,
+        quickMode: isPensionQuickFree,
         reportVariant: selectedPrompt?.simple_template_available ? reportVariant : "detailed",
         simpleOptions:
           selectedPrompt?.simple_template_available
@@ -1646,10 +1772,14 @@ function ProposalsPage() {
         }
         throw requestError;
       }
+      if (pensionIntakeBanner?.id && job?.id) {
+        crmPortalMarkPensionIntakeLinked(pensionIntakeBanner.id, job.id).catch(() => {});
+        setPensionIntakeBanner(null);
+      }
       submissionKey.current = null;
       setActiveId(job.id);
-      setStatusItem(null);
-      setStatusMessage("");
+      setStatusItem(job.status === "COMPLETED" ? job : null);
+      setStatusMessage(job.status === "COMPLETED" ? "무료 퀵 진단 보고서가 완성되었습니다." : "");
       setFiles([]);
       setFilesDragging(false);
       setInputValues({});
@@ -2192,6 +2322,35 @@ function ProposalsPage() {
     }
   };
 
+  const handleQuickSelectPrompt = (option) => {
+    if (!option?.id) return;
+    clearReportSelection();
+    setError("");
+    setSelectedAutoRecommendation(null);
+    setAutoStage("upload");
+    pendingAutoApplyRef.current = null;
+    setPromptTab("recommended");
+    setSelectedCategoryId(null);
+    if (promptQuery) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("promptQuery");
+      setSearchParams(nextParams, { replace: true });
+    }
+    setInputValues({});
+    setFieldUploads({});
+    setFieldDocuments({});
+    setFiles([]);
+    setRemodelingGuideArmed(/리모델링/.test(option.title || ""));
+    setPromptId(option.id);
+    setCreationMode("manual");
+    persistCreationMode("manual");
+    submissionKey.current = null;
+    if (isMobileProposal) {
+      setMobileStep(3);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const addAutoFiles = (incoming) => {
     if (!incoming.length) return;
     const nextFiles = [...autoFiles, ...incoming];
@@ -2596,6 +2755,7 @@ function ProposalsPage() {
                   onAnalyze={runAutoRecommend}
                   onSelectRecommendation={applyAutoRecommendation}
                   onSwitchToManual={() => switchCreationMode("manual")}
+                  onQuickSelectPrompt={handleQuickSelectPrompt}
                   onOpenPreview={openPromptPreview}
                   filesDirty={autoFilesDirty}
                   selectedCustomerId={customerId}
@@ -2972,7 +3132,13 @@ function ProposalsPage() {
                                 <PromptCardDescription key={`${option.id}:${option.description}`} description={option.description} />
                               )}
                               <Stack direction="row" alignItems="center" gap={0.6} flexWrap="wrap" sx={{ mt: 0.75 }}>
-                                <Chip icon={<KkomakIcon size={16} />} label={`${option.point_cost.toLocaleString()}꼬막`} size="small" color="warning" variant="outlined" />
+                                <Chip
+                                  icon={<KkomakIcon size={16} />}
+                                  label={isPensionBriefingPrompt(option) ? `퀵 무료 · 정밀 ${option.point_cost.toLocaleString()}꼬막` : `${option.point_cost.toLocaleString()}꼬막`}
+                                  size="small"
+                                  color={isPensionBriefingPrompt(option) ? "success" : "warning"}
+                                  variant="outlined"
+                                />
                                 {option.simple_template_available && (
                                   <Chip label="간소화 BETA" size="small" color="success" variant="outlined" />
                                 )}
@@ -3053,8 +3219,10 @@ function ProposalsPage() {
                         <Box sx={{ minWidth: 0 }}>
                           <Typography variant="caption" sx={{ color: "#006E43", fontWeight: 800, display: "block" }}>
                             {creationMode === "auto" && selectedAutoRecommendation
-                              ? `AI 추천 선택됨 (일치도 ${selectedAutoRecommendation.match_percent}%) · ${selectedPointCost.toLocaleString()}꼬막`
-                              : `선택된 프롬프트 · ${selectedPointCost.toLocaleString()}꼬막`}
+                              ? `AI 추천 선택됨 (일치도 ${selectedAutoRecommendation.match_percent}%) · ${effectivePointCost.toLocaleString()}꼬막`
+                              : isPensionQuickFree
+                                ? "1분 무료 퀵 진단 모드 · 0꼬막 (AI 미사용)"
+                                : `선택된 프롬프트 · ${selectedPointCost.toLocaleString()}꼬막`}
                           </Typography>
                           <Typography variant="subtitle2" fontWeight={850} noWrap>
                             {selectedPrompt.title} v{selectedPrompt.current_version_no}
@@ -3190,7 +3358,37 @@ function ProposalsPage() {
                       </Paper>
                     )}
 
-                    {customInputs ? (
+                    {customInputs && isPensionBriefingPrompt(selectedPrompt) && (
+                      <>
+                        {pensionIntakeBanner && (
+                          <Alert
+                            severity="info"
+                            onClose={() => setPensionIntakeBanner(null)}
+                            sx={{ mb: 1.5, borderRadius: "12px" }}
+                          >
+                            <strong>{pensionIntakeBanner.customerName}</strong> 고객이 포털로 제출한 은퇴·연금 설문
+                            {pensionIntakeBanner.fileCount > 0 ? ` 및 첨부파일 ${pensionIntakeBanner.fileCount}건` : ""}을 자동으로 불러왔어요. 내용만 확인하고 바로 생성하세요.
+                          </Alert>
+                        )}
+                        <PensionQuickHelper
+                          mode={pensionMode}
+                          onModeChange={(next) => {
+                            setPensionMode(next);
+                            setError("");
+                            submissionKey.current = null;
+                          }}
+                          precisionPointCost={selectedPointCost}
+                          values={inputValues}
+                          disabled={working}
+                          onPatchValues={(patch) => {
+                            setInputValues((current) => ({ ...current, ...patch }));
+                            clearReportSelection();
+                            submissionKey.current = null;
+                          }}
+                        />
+                      </>
+                    )}
+                    {isPensionQuickFree ? null : customInputs ? (
                       <PromptInputForm
                         maxInputFiles={maxInputFiles}
                         fields={inputSchema}
@@ -3369,17 +3567,19 @@ function ProposalsPage() {
                         onClick={submit}
                         aria-busy={Boolean(working)} data-focus-field={!promptId ? "prompt" : undefined}
             data-disabled-reason={!pointBalanceLoaded ? "보유 꼬막을 확인하고 있습니다." : !filteredPromptOptions.length ? "선택 가능한 프롬프트가 없습니다." : !promptId ? "프롬프트를 선택해 주세요." : "보유 꼬막이 부족합니다."}
-                        disabled={working || !pointBalanceLoaded || !promptId || !filteredPromptOptions.length || pointBalance.total_points < selectedPointCost}
+                        disabled={working || (!isPensionQuickFree && !pointBalanceLoaded) || !promptId || !filteredPromptOptions.length || (!isPensionQuickFree && pointBalance.total_points < effectivePointCost)}
                         startIcon={working ? <CircularProgress size={16} color="inherit" /> : <AutoAwesomeRoundedIcon />}
                         sx={{ ...reportHero, borderRadius: 2.5, fontWeight: 900, minHeight: 44, fontSize: 14.5 }}
                       >
                         {working
-                          ? "등록 중..."
-                          : !pointBalanceLoaded
-                            ? "꼬막 잔액 확인 중..."
-                            : pointBalance.total_points < selectedPointCost
-                              ? `꼬막 부족 (${selectedPointCost.toLocaleString()}꼬막 필요)`
-                              : `보고서 생성 · ${selectedPointCost.toLocaleString()}꼬막`}
+                          ? "생성 중..."
+                          : isPensionQuickFree
+                            ? "⚡ 무료 퀵 진단 만들기 · 0꼬막"
+                            : !pointBalanceLoaded
+                              ? "꼬막 잔액 확인 중..."
+                              : pointBalance.total_points < effectivePointCost
+                                ? `꼬막 부족 (${effectivePointCost.toLocaleString()}꼬막 필요)`
+                                : `보고서 생성 · ${effectivePointCost.toLocaleString()}꼬막`}
                       </Button>
                     </Stack>
                   </Paper>
@@ -3951,6 +4151,7 @@ function ProposalsPage() {
                 onAnalyze={runAutoRecommend}
                 onSelectRecommendation={applyAutoRecommendation}
                 onSwitchToManual={() => switchCreationMode("manual")}
+                onQuickSelectPrompt={handleQuickSelectPrompt}
                 onOpenPreview={openPromptPreview}
                 filesDirty={autoFilesDirty}
                 selectedCustomerId={customerId}
@@ -4149,7 +4350,13 @@ function ProposalsPage() {
                         <PromptCardDescription key={`${option.id}:${option.description}`} description={option.description} />
                       )}
                       <Stack direction="row" alignItems="center" gap={0.6} flexWrap="wrap" sx={{ mt: 0.75, overflowX: { xs: "auto", sm: "visible" }, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, "& .MuiChip-root": { flexShrink: 0 } }}>
-                          <Chip icon={<KkomakIcon size={18} />} label={`${option.point_cost.toLocaleString()}꼬막`} size="small" color="warning" variant="outlined" />
+                          <Chip
+                            icon={<KkomakIcon size={18} />}
+                            label={isPensionBriefingPrompt(option) ? `퀵 무료 · 정밀 ${option.point_cost.toLocaleString()}꼬막` : `${option.point_cost.toLocaleString()}꼬막`}
+                            size="small"
+                            color={isPensionBriefingPrompt(option) ? "success" : "warning"}
+                            variant="outlined"
+                          />
                           {option.simple_template_available && (
                             <Chip label="간소화 BETA" size="small" color="success" variant="outlined" />
                           )}
@@ -4375,7 +4582,37 @@ function ProposalsPage() {
                 </FormControl>
               </Paper>
             )}
-            {customInputs ? <PromptInputForm maxInputFiles={maxInputFiles} fields={inputSchema} values={inputValues} uploads={fieldUploads} pdfPasswords={pdfPasswords}
+            {customInputs && isPensionBriefingPrompt(selectedPrompt) && (
+              <Box sx={{ mb: 1.5 }}>
+                {pensionIntakeBanner && (
+                  <Alert
+                    severity="info"
+                    onClose={() => setPensionIntakeBanner(null)}
+                    sx={{ mb: 1.25, borderRadius: "12px" }}
+                  >
+                    <strong>{pensionIntakeBanner.customerName}</strong> 고객이 포털로 제출한 은퇴·연금 설문
+                    {pensionIntakeBanner.fileCount > 0 ? ` 및 첨부파일 ${pensionIntakeBanner.fileCount}건` : ""}을 자동으로 불러왔어요.
+                  </Alert>
+                )}
+                <PensionQuickHelper
+                  mode={pensionMode}
+                  onModeChange={(next) => {
+                    setPensionMode(next);
+                    setError("");
+                    submissionKey.current = null;
+                  }}
+                  precisionPointCost={selectedPointCost}
+                  values={inputValues}
+                  disabled={working}
+                  onPatchValues={(patch) => {
+                    setInputValues((current) => ({ ...current, ...patch }));
+                    clearReportSelection();
+                    submissionKey.current = null;
+                  }}
+                />
+              </Box>
+            )}
+            {isPensionQuickFree ? null : customInputs ? <PromptInputForm maxInputFiles={maxInputFiles} fields={inputSchema} values={inputValues} uploads={fieldUploads} pdfPasswords={pdfPasswords}
               documents={fieldDocuments} documentOptions={generatedDocumentOptions} documentOptionsLoading={generatedDocumentsLoading} disabled={working}
               onValue={(key, value) => {
                 setInputValues((current) => ({ ...current, [key]: value }));
@@ -4560,19 +4797,21 @@ function ProposalsPage() {
             onClick={submit}
             aria-busy={Boolean(working)} data-focus-field={!promptId ? "prompt" : undefined}
             data-disabled-reason={!pointBalanceLoaded ? "보유 꼬막을 확인하고 있습니다." : !filteredPromptOptions.length ? "선택 가능한 프롬프트가 없습니다." : !promptId ? "프롬프트를 선택해 주세요." : "보유 꼬막이 부족합니다."}
-            disabled={working || !pointBalanceLoaded || !promptId || !filteredPromptOptions.length || pointBalance.total_points < selectedPointCost}
+            disabled={working || (!isPensionQuickFree && !pointBalanceLoaded) || !promptId || !filteredPromptOptions.length || (!isPensionQuickFree && pointBalance.total_points < effectivePointCost)}
             sx={{ ...reportHero, flexShrink: 0, py: 1.5, fontSize: 16, fontWeight: 900, borderRadius: "16px", gap: 1 }}>
             <Box component="span" sx={reportHeroIcon}>
               {working ? <CircularProgress size={18} color="inherit" /> : <AutoAwesomeRoundedIcon sx={{ fontSize: 17 }} />}
             </Box>
             <Box component="span" sx={{ display: "grid", justifyItems: "start" }}>
               {working
-                ? "등록 중..."
-                : !pointBalanceLoaded
-                  ? "꼬막 잔액 확인 중..."
-                  : pointBalance.total_points < selectedPointCost
-                    ? `꼬막 부족 (${selectedPointCost.toLocaleString()}꼬막 필요)`
-                    : `보고서 생성 · ${selectedPointCost.toLocaleString()}꼬막`}
+                ? "생성 중..."
+                : isPensionQuickFree
+                  ? "⚡ 무료 퀵 진단 바로 만들기 · 0꼬막 (1초 완성)"
+                  : !pointBalanceLoaded
+                    ? "꼬막 잔액 확인 중..."
+                    : pointBalance.total_points < effectivePointCost
+                      ? `꼬막 부족 (${effectivePointCost.toLocaleString()}꼬막 필요)`
+                      : `보고서 생성 · ${effectivePointCost.toLocaleString()}꼬막`}
               <Box component="span" aria-hidden="true" sx={reportHeroBadge}>CORE FEATURE</Box>
             </Box>
           </Button>

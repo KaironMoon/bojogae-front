@@ -37,6 +37,11 @@ const PORTAL_ERRORS = {
   portal_chat_message_not_found: "해당 채팅 메시지를 찾을 수 없습니다.",
   portal_chat_forbidden: "본인이 보낸 메시지만 수정하거나 삭제할 수 있습니다.",
   portal_chat_already_deleted: "이미 삭제된 메시지입니다.",
+  portal_feature_disabled: "현재 준비 중인 기능입니다.",
+  portal_pension_input_required: "첨부 파일(캡처·엑셀·PDF) 또는 간단 메모를 하나 이상 입력해 주세요.",
+  portal_pension_too_many_files: "연금 자료 파일은 최대 5개까지 첨부할 수 있습니다.",
+  portal_pension_unsupported_file: "사진(JPG·PNG·WEBP), PDF 또는 엑셀(.xlsx·.xls) 파일만 첨부할 수 있습니다.",
+  portal_pension_intake_not_found: "은퇴·연금 접수 내역을 찾을 수 없습니다.",
 };
 
 export function portalError(error) {
@@ -127,6 +132,26 @@ export const crmPortalUpdateChatMessage = async (customerId, messageId, body) =>
   (await api.patch(`${CRM_BASE}/chat/${customerId}/messages/${messageId}`, { body })).data;
 export const crmPortalDeleteChatMessage = async (customerId, messageId) =>
   (await api.delete(`${CRM_BASE}/chat/${customerId}/messages/${messageId}`)).data;
+
+export const crmPortalListPensionIntakes = async (customerId = null) =>
+  (await api.get(`${CRM_BASE}/pension-intakes`, customerId ? { customer_id: customerId } : undefined)).data;
+
+export const crmPortalGetPensionIntake = async (intakeId) =>
+  (await api.get(`${CRM_BASE}/pension-intakes/${intakeId}`)).data;
+
+export const crmPortalDownloadPensionIntakeFile = async (intakeId, fileId, filename, contentType = "") => {
+  const res = await api.get(`${CRM_BASE}/pension-intakes/${intakeId}/files/${fileId}`, undefined, {
+    responseType: "blob",
+    timeout: 60000,
+  });
+  const blob = res.data;
+  return new File([blob], filename || `pension_doc_${fileId}`, {
+    type: contentType || blob?.type || "application/octet-stream",
+  });
+};
+
+export const crmPortalMarkPensionIntakeLinked = async (intakeId, generationId) =>
+  (await api.patch(`${CRM_BASE}/pension-intakes/${intakeId}/linked`, { generation_id: generationId })).data;
 
 // --- Public Agent Card & Customer Portal API ---
 export const publicPortalAgentCard = async (slug, ref = "") =>
@@ -231,3 +256,16 @@ export const customerPortalUpdateChatMessage = async (token, messageId, body) =>
 
 export const customerPortalDeleteChatMessage = async (token, messageId) =>
   (await api.delete(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/chat/messages/${messageId}`)).data;
+
+export const customerPortalSubmitPensionIntake = async (token, formFields = {}, files = []) => {
+  const form = new FormData();
+  Object.entries(formFields).forEach(([k, v]) => {
+    if (v !== undefined && v !== null) form.append(k, String(v));
+  });
+  files.forEach((f) => form.append("files", f));
+  return (
+    await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/pension-intakes`, form, {
+      timeout: 120000,
+    })
+  ).data;
+};

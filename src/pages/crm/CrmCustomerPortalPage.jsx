@@ -14,6 +14,7 @@ import PersonAddAlt1RoundedIcon from "@mui/icons-material/PersonAddAlt1Rounded";
 import PhoneIphoneRoundedIcon from "@mui/icons-material/PhoneIphoneRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
@@ -60,6 +61,7 @@ import {
   crmPortalListCoverageChecks,
   crmPortalListEngagements,
   crmPortalListLinks,
+  crmPortalListPensionIntakes,
   crmPortalListReferrals,
   crmPortalMarkAlertsRead,
   crmPortalOverview,
@@ -80,7 +82,7 @@ const CrmCustomerPickerDialog = lazy(() =>
   import("@/pages/insurer-automation/CrmCustomerPickerDialog"),
 );
 
-const TAB_KEYS = ["alerts", "chat", "claims", "radar", "links", "care", "settings"];
+const TAB_KEYS = ["alerts", "chat", "claims", "radar", "links", "pension", "care", "settings"];
 
 function SectionPanel({ title, actions, children }) { // eslint-disable-line react/prop-types
   return (
@@ -154,6 +156,7 @@ export default function CrmCustomerPortalPage() {
   const [bookings, setBookings] = useState([]);
   const [referrals, setReferrals] = useState([]);
   const [checks, setChecks] = useState([]);
+  const [pensionIntakes, setPensionIntakes] = useState([]);
 
   // Profile form
   const [profileForm, setProfileForm] = useState({
@@ -197,7 +200,7 @@ export default function CrmCustomerPortalPage() {
     setLoading(true);
     setError("");
     try {
-      const [ov, al, cl, en, lk, bk, rf, ck] = await Promise.all([
+      const [ov, al, cl, en, lk, bk, rf, ck, pi] = await Promise.all([
         crmPortalOverview(),
         crmPortalListAlerts(60),
         crmPortalListClaims(),
@@ -206,6 +209,7 @@ export default function CrmCustomerPortalPage() {
         crmPortalListBookings(),
         crmPortalListReferrals(),
         crmPortalListCoverageChecks(),
+        crmPortalListPensionIntakes().catch(() => ({ items: [] })),
       ]);
       setOverview(ov);
       if (ov?.profile) {
@@ -231,6 +235,7 @@ export default function CrmCustomerPortalPage() {
       setBookings(bk?.items || []);
       setReferrals(rf?.items || []);
       setChecks(ck?.items || []);
+      setPensionIntakes(pi?.items || []);
     } catch (err) {
       setError(portalError(err));
     } finally {
@@ -585,6 +590,13 @@ export default function CrmCustomerPortalPage() {
               label={`예약·소개·AI (${bookings.length + referrals.length + checks.length})`}
               sx={{ minHeight: 50, fontWeight: 700 }}
             />
+            <Tab
+              value="pension"
+              icon={<SavingsRoundedIcon fontSize="small" />}
+              iconPosition="start"
+              label={`은퇴·연금 접수 (${pensionIntakes.length})`}
+              sx={{ minHeight: 50, fontWeight: 700 }}
+            />
           </Tabs>
 
           <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", md: "block" }, my: 1 }} />
@@ -890,6 +902,15 @@ export default function CrmCustomerPortalPage() {
                             <Button size="small" variant="outlined" startIcon={<ShareRoundedIcon />} onClick={() => copyText(`[${profileForm.display_name || "담당 설계사"} 내 보험비서 · 1:1 상담]\n1:1 실시간 채팅 상담(사진·서류 전송)·보장분석·보험금 청구·내 계약 조회를 한 번에 이용하세요!\n${url}`, "카톡 발송 문구와 링크를 복사했습니다.")}>
                               카톡 문구
                             </Button>
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              color="secondary"
+                              startIcon={<SavingsRoundedIcon fontSize="small" />}
+                              onClick={() => copyText(`${url}?action=pension`, "은퇴·연금 자료 요청 링크를 복사했습니다.")}
+                            >
+                              연금 자료 요청 링크
+                            </Button>
                             {(lk.consent_status === "ACTIVE" || lk.consent_status === "REVOKED") && (
                               <Button
                                 size="small"
@@ -916,6 +937,83 @@ export default function CrmCustomerPortalPage() {
                       </Paper>
                     );
                   })}
+                </Stack>
+              )}
+            </SectionPanel>
+          )}
+
+          {/* TAB 4B: PENSION INTAKES */}
+          {tab === "pension" && (
+            <SectionPanel
+              title="은퇴·연금 자료 접수"
+              actions={
+                <Button size="small" variant="outlined" onClick={() => changeTab(null, "links")}>
+                  연금 요청 링크 보내기
+                </Button>
+              }
+            >
+              {pensionIntakes.length === 0 ? (
+                <EmptyNotice
+                  text="아직 접수된 은퇴·연금 자료가 없습니다."
+                  hint="[연결 고객] 탭에서 '연금 자료 요청 링크'를 복사해 고객에게 보내면, 제출된 설문·캡처·엑셀이 이곳에 표시됩니다."
+                />
+              ) : (
+                <Stack spacing={1.25}>
+                  {pensionIntakes.map((item) => (
+                    <Paper key={item.id} variant="outlined" sx={{ p: 1.75, borderRadius: 2.5 }}>
+                      <Stack
+                        direction={{ xs: "column", md: "row" }}
+                        justifyContent="space-between"
+                        alignItems={{ md: "center" }}
+                        spacing={1.25}
+                      >
+                        <Box sx={{ minWidth: 0, flex: 1 }}>
+                          <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Typography variant="subtitle2" fontWeight={900}>
+                              {item.customer_name || `고객 #${item.customer_id}`}
+                            </Typography>
+                            <Chip size="small" color="primary" variant="outlined" label={`${item.household_type} 가구`} />
+                            <Chip size="small" variant="outlined" label={`${item.retire_age}세 은퇴`} />
+                            <Chip size="small" variant="outlined" label={`월 ${item.target_monthly_cost_man}만 원`} />
+                            {item.linked_generation_id ? (
+                              <Chip size="small" color="success" label="브리핑 연결됨" />
+                            ) : (
+                              <Chip size="small" color="warning" variant="outlined" label="브리핑 미생성" />
+                            )}
+                          </Stack>
+                          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+                            출생연도: {item.birth_year ? `${item.birth_year}년` : "미입력"} · {item.income_bracket_label} · 접수일: {dateTime(item.created_at)}
+                          </Typography>
+                          {item.memo && (
+                            <Typography
+                              variant="body2"
+                              sx={{ mt: 0.75, p: 1, borderRadius: 1.5, bgcolor: "#f8fafc", whiteSpace: "pre-wrap" }}
+                            >
+                              {item.memo}
+                            </Typography>
+                          )}
+                          {(item.files || []).length > 0 && (
+                            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
+                              {item.files.map((f) => (
+                                <Chip key={f.id} size="small" variant="outlined" label={f.filename} />
+                              ))}
+                            </Stack>
+                          )}
+                        </Box>
+                        <Stack direction="row" spacing={0.75} flexShrink={0}>
+                          <Button
+                            size="small"
+                            variant="contained"
+                            startIcon={<AutoAwesomeRoundedIcon fontSize="small" />}
+                            onClick={() => navigate(`/proposals?pensionIntakeId=${item.id}`)}
+                            sx={{ fontWeight: 800, whiteSpace: "nowrap" }}
+                          >
+                            1클릭으로 은퇴·연금 브리핑 만들기
+                          </Button>
+                        </Stack>
+                      </Stack>
+                    </Paper>
+                  ))}
                 </Stack>
               )}
             </SectionPanel>
