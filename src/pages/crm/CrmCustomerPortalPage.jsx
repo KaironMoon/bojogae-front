@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AddPhotoAlternateRoundedIcon from "@mui/icons-material/AddPhotoAlternateRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import ChatRoundedIcon from "@mui/icons-material/ChatRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
@@ -42,6 +43,7 @@ import {
 } from "@mui/material";
 import BojogaeTalkButton from "@/components/BojogaeTalkButton";
 import { Page, Panel, Empty } from "./CrmShared";
+import CrmPortalChatPanel from "./CrmPortalChatPanel";
 import PortalAvatarCropDialog from "./PortalAvatarCropDialog";
 import PortalConsentReceiptDialog from "./PortalConsentReceiptDialog";
 import { PortalCustomerInviteDialog } from "./PortalCustomerInviteButton";
@@ -78,7 +80,7 @@ const CrmCustomerPickerDialog = lazy(() =>
   import("@/pages/insurer-automation/CrmCustomerPickerDialog"),
 );
 
-const TAB_KEYS = ["alerts", "claims", "radar", "links", "care", "settings"];
+const TAB_KEYS = ["alerts", "chat", "claims", "radar", "links", "care", "settings"];
 
 function SectionPanel({ title, actions, children }) { // eslint-disable-line react/prop-types
   return (
@@ -176,10 +178,13 @@ export default function CrmCustomerPortalPage() {
 
   // Create link picker, invite dialog & avatar crop
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerCallback, setPickerCallback] = useState(null);
   const [inviteDialog, setInviteDialog] = useState(null);
   const [consentReceiptCustomer, setConsentReceiptCustomer] = useState(null);
   const [cropFile, setCropFile] = useState(null);
   const [setupBannerDismissed, setSetupBannerDismissed] = useState(false);
+  const [liveUnreadChat, setLiveUnreadChat] = useState(null);
+  const chatCustomerIdParam = searchParams.get("customerId");
 
   // Coverage reply drafts
   const [replyDrafts, setReplyDrafts] = useState({});
@@ -306,17 +311,30 @@ export default function CrmCustomerPortalPage() {
 
   const handleCreateLinkForCustomer = async (customer) => {
     setPickerOpen(false);
+    const pendingCb = pickerCallback;
+    setPickerCallback(null);
     if (!customer?.id) return;
     setBusy(true);
     try {
       const link = await crmPortalCreateLink(customer.id);
       await loadAll();
-      setInviteDialog({ customer, link });
+      if (pendingCb) {
+        pendingCb(customer, link);
+      } else {
+        setInviteDialog({ customer, link });
+      }
     } catch (err) {
       notify("error", portalError(err));
     } finally {
       setBusy(false);
     }
+  };
+
+  const openChatForCustomer = (customerId) => {
+    const p = new URLSearchParams(searchParams);
+    p.set("tab", "chat");
+    if (customerId) p.set("customerId", String(customerId));
+    setSearchParams(p, { replace: true });
   };
 
   const handleSaveProfile = async (e) => {
@@ -377,6 +395,7 @@ export default function CrmCustomerPortalPage() {
   };
 
   const stats = overview?.stats || {};
+  const unreadChatCount = liveUnreadChat !== null ? liveUnreadChat : (stats.unread_chat_messages ?? 0);
   const publicCardUrl = overview?.profile?.slug ? `${window.location.origin}/m/${overview.profile.slug}` : "";
 
   return (
@@ -478,17 +497,21 @@ export default function CrmCustomerPortalPage() {
 
       <Grid container spacing={1.5} sx={{ mb: 2 }}>
         {[
-          { label: "미확인 알림", value: stats.unread_alerts ?? 0, color: "error.main" },
-          { label: "연결 고객", value: stats.linked_customers ?? 0, color: "primary.main" },
-          { label: "홈화면 설치", value: stats.pwa_installed ?? 0, color: "success.main" },
-          { label: "제안서 열람", value: stats.proposal_views ?? 0, color: "info.main" },
-          { label: "대기 청구", value: stats.pending_claims ?? 0, color: "warning.main" },
-          { label: "예정 예약", value: stats.upcoming_bookings ?? 0, color: "secondary.main" },
-          { label: "지인 소개", value: stats.referrals_count ?? 0, color: "success.dark" },
-          { label: "AI 확인대기", value: stats.pending_checks ?? 0, color: "primary.dark" },
+          { label: "미확인 알림", value: stats.unread_alerts ?? 0, color: "error.main", tabTarget: "alerts" },
+          { label: "미읽은 채팅", value: unreadChatCount, color: "#d97706", tabTarget: "chat" },
+          { label: "연결 고객", value: stats.linked_customers ?? 0, color: "primary.main", tabTarget: "links" },
+          { label: "홈화면 설치", value: stats.pwa_installed ?? 0, color: "success.main", tabTarget: "links" },
+          { label: "제안서 열람", value: stats.proposal_views ?? 0, color: "info.main", tabTarget: "radar" },
+          { label: "대기 청구", value: stats.pending_claims ?? 0, color: "warning.main", tabTarget: "claims" },
+          { label: "예정 예약", value: stats.upcoming_bookings ?? 0, color: "secondary.main", tabTarget: "care" },
+          { label: "AI 확인대기", value: stats.pending_checks ?? 0, color: "primary.dark", tabTarget: "care" },
         ].map((kpi) => (
           <Grid item xs={6} sm={3} md={1.5} key={kpi.label}>
-            <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2.5, textAlign: "center" }}>
+            <Paper
+              variant="outlined"
+              onClick={() => changeTab(null, kpi.tabTarget)}
+              sx={{ p: 1.5, borderRadius: 2.5, textAlign: "center", cursor: "pointer", "&:hover": { borderColor: "primary.light", bgcolor: "#f8fafc" } }}
+            >
               <Typography variant="caption" color="text.secondary" fontWeight={700}>{kpi.label}</Typography>
               <Typography variant="h6" fontWeight={900} sx={{ color: kpi.color, mt: 0.25 }}>{kpi.value}</Typography>
             </Paper>
@@ -515,6 +538,13 @@ export default function CrmCustomerPortalPage() {
               icon={<NotificationsActiveRoundedIcon fontSize="small" />}
               iconPosition="start"
               label={`실시간 알림 (${stats.unread_alerts || 0})`}
+              sx={{ minHeight: 50, fontWeight: 700 }}
+            />
+            <Tab
+              value="chat"
+              icon={<ChatRoundedIcon fontSize="small" />}
+              iconPosition="start"
+              label={`1:1 채팅${unreadChatCount > 0 ? ` (${unreadChatCount})` : ""}`}
               sx={{ minHeight: 50, fontWeight: 700 }}
             />
             <Tab
@@ -632,6 +662,32 @@ export default function CrmCustomerPortalPage() {
                 </Stack>
               )}
             </SectionPanel>
+          )}
+
+          {/* TAB 1B: 1:1 CHAT */}
+          {tab === "chat" && (
+            <CrmPortalChatPanel
+              initialCustomerId={chatCustomerIdParam ? Number(chatCustomerIdParam) : null}
+              themeColor={profileForm.theme_color || "#1565c0"}
+              onSelectCustomerId={(cid) => {
+                const p = new URLSearchParams(searchParams);
+                p.set("tab", "chat");
+                p.set("customerId", String(cid));
+                setSearchParams(p, { replace: true });
+              }}
+              onStartNewChat={(cb) => {
+                setPickerCallback(() => cb);
+                setPickerOpen(true);
+              }}
+              onInviteCustomer={(cust) => {
+                const existing = links.find((l) => l.customer_id === cust.id) || null;
+                setInviteDialog({ customer: cust, link: existing });
+              }}
+              onThreadsUpdated={(items) => {
+                const total = (items || []).reduce((acc, it) => acc + Number(it.unread_count || 0), 0);
+                setLiveUnreadChat(total);
+              }}
+            />
           )}
 
           {/* TAB 2: CLAIMS */}
@@ -792,6 +848,21 @@ export default function CrmCustomerPortalPage() {
                             </Typography>
                           </Box>
                           <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                            <Button
+                              size="small"
+                              variant="contained"
+                              startIcon={<ChatRoundedIcon fontSize="small" />}
+                              onClick={() => openChatForCustomer(lk.customer_id)}
+                              sx={{
+                                bgcolor: "#fee500",
+                                color: "#191919",
+                                fontWeight: 800,
+                                boxShadow: "none",
+                                "&:hover": { bgcolor: "#facc15", boxShadow: "none" },
+                              }}
+                            >
+                              1:1 채팅
+                            </Button>
                             <BojogaeTalkButton
                               compact
                               onClick={() =>
@@ -1250,7 +1321,10 @@ export default function CrmCustomerPortalPage() {
         <Suspense fallback={null}>
           <CrmCustomerPickerDialog
             open={pickerOpen}
-            onClose={() => setPickerOpen(false)}
+            onClose={() => {
+              setPickerOpen(false);
+              setPickerCallback(null);
+            }}
             onSelect={handleCreateLinkForCustomer}
           />
         </Suspense>

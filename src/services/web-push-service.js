@@ -75,9 +75,27 @@ export async function disableBrowserPush() {
   return getBrowserPushState();
 }
 
+export const PORTAL_PUSH_ACTIVE_KEY = "bojogae.portalPushActive.v1";
+
+export function isCustomerPortalPath(pathname) {
+  const path = typeof pathname === "string"
+    ? pathname
+    : (typeof window !== "undefined" ? window.location?.pathname || "" : "");
+  return path.startsWith("/c/") || path.startsWith("/m/") || path.startsWith("/s/");
+}
+
+export function hasLocalPortalPushOptIn() {
+  try {
+    return typeof window !== "undefined" && window.localStorage?.getItem(PORTAL_PUSH_ACTIVE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export async function clearLocalBrowserPush() {
   if (hasAppPush()) return disableAppPush(false);
   if (!supportsBrowserPush()) return;
+  if (isCustomerPortalPath() || hasLocalPortalPushOptIn()) return;
   const registration = await navigator.serviceWorker.getRegistration('/');
   const subscription = registration ? await registration.pushManager.getSubscription() : null;
   if (subscription) await subscription.unsubscribe();
@@ -86,6 +104,7 @@ export async function clearLocalBrowserPush() {
 }
 
 export async function reconcileBrowserPushUser(user) {
+  if (isCustomerPortalPath()) return;
   if (hasAppPush()) return reconcileAppPush(user);
   if (!supportsBrowserPush()) return;
   if (!user || user.status !== 'ACTIVE') return clearLocalBrowserPush();
@@ -93,5 +112,7 @@ export async function reconcileBrowserPushUser(user) {
   const subscription = registration ? await registration.pushManager.getSubscription() : null;
   if (!subscription) return;
   const { data } = await apiCaller.post('/api/v1/web-push/subscriptions/state', { endpoint: subscription.endpoint });
-  if (!data.subscribed) await subscription.unsubscribe();
+  if (!data.subscribed && !data.has_portal_subscription && !hasLocalPortalPushOptIn()) {
+    await subscription.unsubscribe();
+  }
 }

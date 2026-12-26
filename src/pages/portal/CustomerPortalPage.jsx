@@ -49,6 +49,7 @@ import {
   customerPortalDashboard,
   customerPortalDocumentUrl,
   customerPortalEngageProposal,
+  customerPortalListChatMessages,
   customerPortalMarkPwaInstalled,
   customerPortalPrecheckClaim,
   customerPortalPushConfig,
@@ -56,6 +57,7 @@ import {
   customerPortalPushSubscribe,
   customerPortalPushUnsubscribe,
   customerPortalRequestCoverageReview,
+  customerPortalSendChatMessage,
   customerPortalSubmitClaim,
   customerPortalUploadFamilyDoc,
   customerPortalVerify,
@@ -63,6 +65,7 @@ import {
   portalError,
   portalManifestUrl,
 } from "@/services/customer-portal-service";
+import { PORTAL_PUSH_ACTIVE_KEY } from "@/services/web-push-service";
 import {
   getClaimChecklistByVisitType,
   isIosSafari,
@@ -72,6 +75,7 @@ import {
   useDynamicPortalManifest,
 } from "@/utils/portal-pwa";
 import PortalBookingPanel from "./PortalBookingPanel";
+import PortalChatView from "./PortalChatView";
 import PortalConsentDialog from "./PortalConsentDialog";
 import PortalInstallPrompt from "./PortalInstallPrompt";
 import PortalMultiCameraDialog from "./PortalMultiCameraDialog";
@@ -111,7 +115,14 @@ function formatWon(value) {
   return `${num.toLocaleString("ko-KR")}원`;
 }
 
-const VALID_PORTAL_TABS = new Set(["home", "claim", "wallet", "care"]);
+const VALID_PORTAL_TABS = new Set(["home", "chat", "proposals", "claim", "wallet", "care"]);
+
+const CUSTOMER_CHAT_QUICK_REPLIES = [
+  "안녕하세요! 궁금한 점이 있어요 😊",
+  "보험금 청구 서류 문의드려요",
+  "내 보장 내용 같이 봐주세요",
+  "통화 가능하신 시간 여쭤봐요",
+];
 
 export default function CustomerPortalPage() {
   const { token } = useParams();
@@ -186,13 +197,47 @@ export default function CustomerPortalPage() {
   const [installSignal, setInstallSignal] = useState(0);
   const [consentDialogMode, setConsentDialogMode] = useState(null);
   const consentAutoOpenedRef = useRef(false);
+  const [chatUnread, setChatUnread] = useState(0);
 
   const loadDashboard = useCallback(async () => {
     if (!token) return;
     const data = await customerPortalDashboard(token);
     setDashboard(data);
+    setChatUnread(Number(data?.chat?.unread_count || 0));
     setAccountHolder((prev) => prev || data?.customer?.name || "");
   }, [token]);
+
+  const fetchCustomerChatMessages = useCallback(
+    async ({ afterId, beforeId, limit, markRead } = {}) => {
+      const params = { limit: limit || 80, mark_read: markRead !== false };
+      if (afterId) params.after_id = afterId;
+      if (beforeId) params.before_id = beforeId;
+      return customerPortalListChatMessages(token, params);
+    },
+    [token],
+  );
+
+  const sendCustomerChatMessage = useCallback(
+    async ({ body, files }) => customerPortalSendChatMessage(token, { body, files }),
+    [token],
+  );
+
+  // Periodically refresh unread chat count when not on the chat tab
+  useEffect(() => {
+    if (!bootstrap?.authenticated || !token || tab === "chat") return undefined;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadDashboard().catch(() => {});
+      }
+    }, 20000);
+    return () => window.clearInterval(timer);
+  }, [bootstrap?.authenticated, token, tab, loadDashboard]);
+
+  useEffect(() => {
+    if (tab === "chat") {
+      setChatUnread(0);
+    }
+  }, [tab]);
 
   useEffect(() => {
     let active = true;
@@ -252,47 +297,124 @@ export default function CustomerPortalPage() {
     appleTouchIconUrl: agent?.avatar_icon_urls?.["180"] ? portalAssetUrl(agent.avatar_icon_urls["180"]) : null,
   });
 
-  useEffect(() => {
-    if (!bootstrap?.authenticated || !token) return undefined;
-    let active = true;
+  const checkCustomerPushState = useCallback(async (isActiveRef = { current: true }) => {
+    if (!bootstrap?.authenticated || !token) return;
     const supported = supportsCustomerWebPush();
     if (!supported) {
-      Promise.resolve().then(() => {
-        if (active) setPushState((s) => ({ ...s, checked: true, supported: false }));
-      });
-      return () => {
-        active = false;
-      };
-    }
-    (async () => {
-      try {
-        const cfg = await customerPortalPushConfig(token);
-        const reg = await navigator.serviceWorker.getRegistration("/");
-        const sub = reg ? await reg.pushManager.getSubscription() : null;
-        let serverSubscribed = false;
-        if (sub?.endpoint) {
-          const st = await customerPortalPushState(token, sub.endpoint).catch(() => ({ subscribed: false }));
-          serverSubscribed = Boolean(st?.subscribed);
-        }
-        if (active) {
-          setPushState((s) => ({
-            ...s,
-            checked: true,
-            supported: true,
-            configured: Boolean(cfg?.enabled && cfg?.public_key),
-            publicKey: cfg?.public_key || null,
-            permission: Notification.permission,
-            subscribed: Boolean(sub && serverSubscribed && Notification.permission === "granted"),
-          }));
-        }
-      } catch {
-        if (active) setPushState((s) => ({ ...s, checked: true, supported: true, configured: false }));
+      if (isActiveRef.current) {
+        setPushState((s) => ({ ...s, checked: true, supported: false }));
       }
-    })();
-    return () => {
-      active = false;
+      return;
+    }
+    const enabledKey = `bj-portal-push-enabled:${token}`;
+    const disabledKey = `bj-portal-push-disabled:${token}`;
+    const readFlag = (key) => {
+      try {
+        return window.localStorage.getItem(key) === "1";
+      } catch {
+        return false;
+      }
     };
+    const writeFlag = (key, val) => {
+      try {
+        if (val) window.localStorage.setItem(key, "1");
+        else window.localStorage.removeItem(key);
+      } catch {
+        // ignore storage errors
+      }
+    };
+    try {
+      const cfg = await customerPortalPushConfig(token);
+      const configured = Boolean(cfg?.enabled && cfg?.public_key);
+      let reg = await navigator.serviceWorker.getRegistration("/");
+      if (!reg) {
+        reg = await navigator.serviceWorker
+          .register("/push-service-worker.js", { scope: "/" })
+          .catch(() => null);
+      }
+      if (reg) {
+        await navigator.serviceWorker.ready.catch(() => {});
+      }
+      let sub = reg ? await reg.pushManager.getSubscription() : null;
+      let serverSubscribed = false;
+      if (sub?.endpoint) {
+        const st = await customerPortalPushState(token, sub.endpoint).catch(() => ({ subscribed: false }));
+        serverSubscribed = Boolean(st?.subscribed);
+      }
+
+      const explicitlyDisabled = readFlag(disabledKey);
+      const previouslyEnabled = readFlag(enabledKey);
+
+      // If browser permission is granted and the user didn't explicitly disable notifications,
+      // automatically recover / sync the subscription so reopening the app never loses alerts.
+      if (
+        configured &&
+        Notification.permission === "granted" &&
+        !explicitlyDisabled &&
+        (!sub || !serverSubscribed) &&
+        (previouslyEnabled || Boolean(sub))
+      ) {
+        try {
+          if (!reg) {
+            reg = await navigator.serviceWorker.register("/push-service-worker.js", { scope: "/" });
+            await navigator.serviceWorker.ready;
+          }
+          if (!sub && reg) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(cfg.public_key),
+            });
+          }
+          if (sub) {
+            await customerPortalPushSubscribe(token, sub.toJSON());
+            serverSubscribed = true;
+            writeFlag(enabledKey, true);
+            writeFlag(PORTAL_PUSH_ACTIVE_KEY, true);
+          }
+        } catch {
+          // Silent auto-recovery failure falls back to showing the opt-in banner.
+        }
+      }
+
+      const subscribed = Boolean(sub && serverSubscribed && Notification.permission === "granted");
+      if (subscribed) {
+        writeFlag(enabledKey, true);
+        writeFlag(disabledKey, false);
+        writeFlag(PORTAL_PUSH_ACTIVE_KEY, true);
+      }
+      if (isActiveRef.current) {
+        setPushState((s) => ({
+          ...s,
+          checked: true,
+          supported: true,
+          configured,
+          publicKey: cfg?.public_key || null,
+          permission: Notification.permission,
+          subscribed,
+        }));
+      }
+    } catch {
+      if (isActiveRef.current) {
+        setPushState((s) => ({ ...s, checked: true, supported: true, configured: false }));
+      }
+    }
   }, [bootstrap?.authenticated, token]);
+
+  useEffect(() => {
+    if (!bootstrap?.authenticated || !token) return undefined;
+    const activeRef = { current: true };
+    checkCustomerPushState(activeRef);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        checkCustomerPushState(activeRef);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      activeRef.current = false;
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [bootstrap?.authenticated, token, checkCustomerPushState]);
 
   const handleEnablePush = async () => {
     if (!pushState.publicKey || !token) return;
@@ -316,12 +438,19 @@ export default function CustomerPortalPage() {
         applicationServerKey: urlBase64ToUint8Array(pushState.publicKey),
       }));
       await customerPortalPushSubscribe(token, sub.toJSON());
+      try {
+        window.localStorage.setItem(`bj-portal-push-enabled:${token}`, "1");
+        window.localStorage.removeItem(`bj-portal-push-disabled:${token}`);
+        window.localStorage.setItem(PORTAL_PUSH_ACTIVE_KEY, "1");
+      } catch {
+        // ignore storage errors
+      }
       setPushState((s) => ({
         ...s,
         busy: false,
         permission: "granted",
         subscribed: true,
-        message: "알림이 켜졌어요! 이제 새 제안서·청구 완료 소식을 바로 알려드릴게요.",
+        message: "알림이 켜졌어요! 이제 새 메시지·제안서·청구 완료 소식을 바로 알려드릴게요.",
       }));
     } catch (err) {
       setPushState((s) => ({
@@ -334,13 +463,21 @@ export default function CustomerPortalPage() {
 
   const handleDisablePush = async () => {
     if (!token) return;
+    if (!window.confirm("푸시 알림을 끄시겠습니까? 새 메시지·제안서·청구 안내를 바로 받지 못할 수 있습니다.")) {
+      return;
+    }
     setPushState((s) => ({ ...s, busy: true, message: "" }));
     try {
       const reg = await navigator.serviceWorker.getRegistration("/");
       const sub = reg ? await reg.pushManager.getSubscription() : null;
-      if (sub) {
+      if (sub?.endpoint) {
         await customerPortalPushUnsubscribe(token, sub.endpoint).catch(() => {});
-        await sub.unsubscribe().catch(() => {});
+      }
+      try {
+        window.localStorage.setItem(`bj-portal-push-disabled:${token}`, "1");
+        window.localStorage.removeItem(`bj-portal-push-enabled:${token}`);
+      } catch {
+        // ignore storage errors
       }
       setPushState((s) => ({
         ...s,
@@ -738,8 +875,22 @@ export default function CustomerPortalPage() {
 
   return (
     <Box className="bj-portal-shell" style={{ "--portal-theme": themeColor }}>
-      <Box className="bj-portal-container">
-        {/* Shared Compact Agent Header */}
+      <Box
+        className="bj-portal-container"
+        sx={
+          tab === "chat"
+            ? {
+                pt: 1.25,
+                pb: 1.25,
+                height: "calc(100dvh - 68px - env(safe-area-inset-bottom, 0px))",
+                display: "flex",
+                flexDirection: "column",
+              }
+            : undefined
+        }
+      >
+        {/* Shared Compact Agent Header (hidden on full-height 1:1 Chat tab) */}
+        {tab !== "chat" && (
         <Box
           className="bj-portal-hero"
           sx={{ background: `linear-gradient(135deg, ${themeColor} 0%, #0f172a 130%)`, py: 2 }}
@@ -829,23 +980,27 @@ export default function CustomerPortalPage() {
                 전화
               </div>
             )}
-            {agent?.kakao_open_chat_url ? (
-              <a className="bj-portal-hero-btn" href={agent.kakao_open_chat_url} target="_blank" rel="noopener noreferrer">
-                <ChatRoundedIcon fontSize="small" />
-                카톡 문의
-              </a>
-            ) : (
-              <button type="button" className="bj-portal-hero-btn" onClick={() => setTab("care")}>
-                <ChatRoundedIcon fontSize="small" />
-                상담 예약
-              </button>
-            )}
+            <button
+              type="button"
+              className="bj-portal-hero-btn"
+              onClick={() => setTab("chat")}
+              style={{ position: "relative" }}
+            >
+              <ChatRoundedIcon fontSize="small" sx={{ color: "#fee500" }} />
+              1:1 채팅
+              {chatUnread > 0 && (
+                <span className="bj-portal-tab-badge" style={{ top: 5, right: 8 }}>
+                  {chatUnread > 99 ? "99+" : chatUnread}
+                </span>
+              )}
+            </button>
             <button type="button" className="bj-portal-hero-btn" onClick={() => setTab("claim")}>
               <MedicalServicesRoundedIcon fontSize="small" />
               보험금 청구
             </button>
           </div>
         </Box>
+        )}
 
         {/* Customer Push Notification Opt-In Banner */}
         {pushState.checked && pushState.supported && pushState.configured && !pushState.subscribed && (
@@ -866,10 +1021,10 @@ export default function CustomerPortalPage() {
             }
           >
             <Typography variant="body2" fontWeight={800}>
-              새 제안서·청구 완료 알림 받기
+              새 채팅·제안서·청구 알림 받기
             </Typography>
             <Typography variant="caption" color="text.secondary" display="block">
-              알림을 허용하시면 제안서 도착·청구 진행·답변 등록 시 바로 알려드려요.
+              알림을 허용하시면 설계사 1:1 메시지·제안서 도착·청구 진행 시 바로 알려드려요.
             </Typography>
           </Alert>
         )}
@@ -982,6 +1137,81 @@ export default function CustomerPortalPage() {
               </Box>
             )}
 
+            {/* Friendly Kakao-style 1:1 Chat Entry Card */}
+            <Box
+              className="bj-portal-chat-home-card"
+              onClick={() => setTab("chat")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setTab("chat");
+                }
+              }}
+            >
+              <Stack direction="row" spacing={1.25} alignItems="center" justifyContent="space-between">
+                <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
+                  <Box sx={{ position: "relative", flexShrink: 0 }}>
+                    <Avatar
+                      src={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : undefined}
+                      alt={agent?.display_name || "설계사"}
+                      sx={{ width: 44, height: 44, bgcolor: themeColor, fontWeight: 900, border: "2px solid #ffffff" }}
+                    >
+                      {(agent?.display_name || "보").slice(0, 1)}
+                    </Avatar>
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        right: -1,
+                        bottom: -1,
+                        width: 12,
+                        height: 12,
+                        borderRadius: "50%",
+                        bgcolor: "#22c55e",
+                        border: "2px solid #fff",
+                      }}
+                    />
+                  </Box>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Stack direction="row" spacing={0.75} alignItems="center">
+                      <Typography variant="subtitle2" fontWeight={900} sx={{ color: "#191919" }} noWrap>
+                        {agent?.display_name} 설계사님과 1:1 채팅
+                      </Typography>
+                      {chatUnread > 0 && (
+                        <Chip
+                          size="small"
+                          color="error"
+                          label={`새 메시지 ${chatUnread}`}
+                          sx={{ height: 19, fontSize: 10.5, fontWeight: 800 }}
+                        />
+                      )}
+                    </Stack>
+                    <Typography variant="caption" sx={{ color: "#475569", mt: 0.2 }} noWrap display="block">
+                      {dashboard.chat?.last_message_preview
+                        ? `${dashboard.chat.last_message_sender === "CUSTOMER" ? "나: " : ""}${dashboard.chat.last_message_preview}`
+                        : "카톡처럼 편하게 대화하고 사진·파일도 바로 보내세요"}
+                    </Typography>
+                  </Box>
+                </Stack>
+                <Button
+                  size="small"
+                  variant="contained"
+                  sx={{
+                    bgcolor: "#fee500",
+                    color: "#191919",
+                    fontWeight: 900,
+                    borderRadius: 2.5,
+                    boxShadow: "none",
+                    flexShrink: 0,
+                    "&:hover": { bgcolor: "#facc15", boxShadow: "none" },
+                  }}
+                >
+                  대화하기
+                </Button>
+              </Stack>
+            </Box>
+
             <Box className="bj-portal-card">
               <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
                 <Typography variant="subtitle2" fontWeight={800}>최근 제안서</Typography>
@@ -1019,6 +1249,39 @@ export default function CustomerPortalPage() {
               </Typography>
             </Box>
           </>
+        )}
+
+        {/* TAB: 1:1 CHAT */}
+        {tab === "chat" && (
+          <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+            <PortalChatView
+              mode="customer"
+              roomKey={`customer-${token}`}
+              peerName={`${agent?.display_name || "담당"} 설계사`}
+              peerSublabel={`${agent?.affiliation || "내 보험비서"} · 사진·파일 바로 전송`}
+              peerAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
+              themeColor={themeColor}
+              fetchMessages={fetchCustomerChatMessages}
+              sendMessage={sendCustomerChatMessage}
+              onActivity={() => setChatUnread(0)}
+              quickReplies={CUSTOMER_CHAT_QUICK_REPLIES}
+              height="100%"
+              minHeight="360px"
+              headerActions={
+                agent?.phone ? (
+                  <IconButton
+                    size="small"
+                    component="a"
+                    href={`tel:${agent.phone}`}
+                    aria-label="설계사에게 전화하기"
+                    sx={{ bgcolor: "#f1f5f9", color: themeColor }}
+                  >
+                    <CallRoundedIcon fontSize="small" />
+                  </IconButton>
+                ) : null
+              }
+            />
+          </Box>
         )}
 
         {/* TAB: PROPOSALS */}
@@ -1615,6 +1878,7 @@ export default function CustomerPortalPage() {
         <div className="bj-portal-bottom-nav-inner">
           {[
             { key: "home", label: "홈", icon: <HomeRoundedIcon fontSize="small" /> },
+            { key: "chat", label: "채팅", icon: <ChatRoundedIcon fontSize="small" />, badge: chatUnread },
             { key: "proposals", label: "보고서", icon: <DescriptionRoundedIcon fontSize="small" /> },
             { key: "claim", label: "청구", icon: <ReceiptLongRoundedIcon fontSize="small" /> },
             { key: "wallet", label: "내 보험", icon: <AccountBalanceWalletRoundedIcon fontSize="small" /> },
@@ -1628,6 +1892,11 @@ export default function CustomerPortalPage() {
             >
               {item.icon}
               <span>{item.label}</span>
+              {item.badge > 0 && (
+                <span className="bj-portal-tab-badge">
+                  {item.badge > 99 ? "99+" : item.badge}
+                </span>
+              )}
             </button>
           ))}
         </div>

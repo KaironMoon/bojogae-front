@@ -29,6 +29,11 @@ const PORTAL_ERRORS = {
   portal_signer_name_required: "동의자 성명을 입력해 주세요.",
   portal_signature_required: "하단 서명란에 손가락으로 자필 서명을 남겨 주세요.",
   portal_consent_not_found: "기록된 전자동의 내역을 찾을 수 없습니다.",
+  portal_chat_empty: "메시지 내용이나 사진·파일을 하나 이상 입력해 주세요.",
+  portal_chat_too_long: "메시지는 한 번에 최대 4,000자까지 보낼 수 있습니다.",
+  portal_chat_too_many_files: "한 번에 최대 10개의 사진·파일을 첨부할 수 있습니다.",
+  portal_chat_file_size: "첨부 파일 용량이 허용 범위(파일당 20MB, 합계 50MB)를 초과했습니다.",
+  portal_chat_unsupported_file: "사진(JPG·PNG·WEBP·GIF) 또는 문서(PDF·HWP·Word·Excel·PPT·TXT·ZIP) 파일만 전송할 수 있습니다.",
 };
 
 export function portalError(error) {
@@ -101,6 +106,19 @@ export const crmPortalReplyCoverageCheck = async (checkId, reply) =>
   (await api.post(`${CRM_BASE}/coverage-checks/${checkId}/reply`, { reply })).data;
 export const crmPortalGetCustomerConsent = async (customerId) =>
   (await api.get(`${CRM_BASE}/customers/${customerId}/consent`)).data;
+
+export const crmPortalListChatThreads = async () =>
+  (await api.get(`${CRM_BASE}/chat/threads`)).data;
+export const crmPortalListChatMessages = async (customerId, params = {}) =>
+  (await api.get(`${CRM_BASE}/chat/${customerId}/messages`, params)).data;
+export const crmPortalSendChatMessage = async (customerId, { body = "", files = [] } = {}) => {
+  const form = new FormData();
+  form.append("body", body);
+  files.forEach((f) => form.append("files", f));
+  return (await api.post(`${CRM_BASE}/chat/${customerId}/messages`, form, { timeout: 120000 })).data;
+};
+export const crmPortalMarkChatRead = async (customerId) =>
+  (await api.post(`${CRM_BASE}/chat/${customerId}/read`)).data;
 
 // --- Public Agent Card & Customer Portal API ---
 export const publicPortalAgentCard = async (slug, ref = "") =>
@@ -184,3 +202,18 @@ export const customerPortalSubmitConsent = async (token, payload) =>
 
 export const customerPortalRevokeConsent = async (token, scope = "CARE_ALERTS", reason = "") =>
   (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/consent/revoke`, { scope, reason })).data;
+
+export const customerPortalListChatMessages = async (token, params = {}) =>
+  (await api.get(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/chat/messages`, params)).data;
+
+export const customerPortalSendChatMessage = async (token, { body = "", files = [] } = {}) => {
+  const form = new FormData();
+  form.append("body", body);
+  files.forEach((f) => form.append("files", f));
+  return (
+    await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/chat/messages`, form, { timeout: 120000 })
+  ).data;
+};
+
+export const customerPortalMarkChatRead = async (token) =>
+  (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/chat/read`)).data;

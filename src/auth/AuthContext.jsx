@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 import { getCurrentUser, logout as requestLogout } from "@/services/auth-service";
 import { commitPendingSocialLoginProvider } from "@/auth/social-login-storage";
-import { clearLocalBrowserPush, reconcileBrowserPushUser } from '@/services/web-push-service';
+import { clearLocalBrowserPush, isCustomerPortalPath, reconcileBrowserPushUser } from '@/services/web-push-service';
 
 import { signalIdentityChange, stopImpersonation } from "@/services/customer-service";
 
@@ -54,9 +54,9 @@ function AuthProvider({ children }) { // eslint-disable-line react/prop-types
   }, [refreshUser]);
 
   useEffect(() => {
-    if (loading || user?.is_impersonating) return;
+    if (loading || user?.is_impersonating || isCustomerPortalPath()) return;
     const sync = () => {
-      if (document.visibilityState === "hidden") return;
+      if (document.visibilityState === "hidden" || isCustomerPortalPath()) return;
       reconcileBrowserPushUser(user).then(() => {
         if (hasAppPush()) window.dispatchEvent(new Event("bojogae:push-state-changed"));
       }).catch(() => {});
