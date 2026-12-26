@@ -18,6 +18,7 @@ export default function HomeReference({ vm }) {
   const ops = vm.ops || {};
   const hasPoints = Boolean(vm.hasPoints);
   const insurer = ops.insurer;
+  const portal = ops.portal;
   const vault = ops.vault;
   const claims = ops.claims;
   const assistant = ops.assistant;
@@ -62,7 +63,7 @@ export default function HomeReference({ vm }) {
                 {vm.name}님, 오늘은 어떤 보고서를 만들까요?
               </h1>
               <p className="text-xs sm:text-sm font-semibold text-slate-300">
-                제안서 AI 자동 추천과 고객 자동 매칭부터 보험사 19개사 고객등록·보조개 AI까지 한곳에서 바로 실행하세요.
+                제안서 AI 자동 추천과 고객 포털(1:1 상담), A4 보험 지식 21종, 보험사 19개사 고객등록·보조개 AI까지 한곳에서 바로 실행하세요.
               </p>
             </div>
 
@@ -75,6 +76,22 @@ export default function HomeReference({ vm }) {
                 <Icon name="sparkles" className="w-4 h-4" />
                 <span>보고서 만들기 ({vm.promptCount}종)</span>
                 <Icon name="arrow-right" className="w-4 h-4" />
+              </Link>
+
+              <Link
+                data-discover="true"
+                className="home-hero-btn-portal"
+                to={portal?.unreadChatCount > 0 ? "/crm/portal?tab=chat" : "/crm/portal"}
+              >
+                <Icon name="smartphone" className="w-4 h-4" />
+                <span>고객 포털 · 1:1 상담</span>
+                {hasPoints && portal?.unreadChatCount > 0 ? (
+                  <span className="home-hero-btn-tag is-alert">
+                    새 톡 {portal.unreadChatCount}
+                  </span>
+                ) : (
+                  <span className="home-hero-btn-tag is-teal">NEW</span>
+                )}
               </Link>
 
               <Link
@@ -180,6 +197,23 @@ export default function HomeReference({ vm }) {
           </div>
 
           <div className="home-crm-actions">
+            <Link
+              data-discover="true"
+              className="home-crm-chip-btn is-portal"
+              to={portal?.unreadChatCount > 0 ? "/crm/portal?tab=chat" : "/crm/portal"}
+            >
+              <Icon name="message-circle" className="w-3.5 h-3.5" />
+              <span>고객 포털 (1:1 상담)</span>
+              {hasPoints && portal?.unreadChatCount > 0 ? (
+                <span className="home-crm-chip-badge is-alert">
+                  미읽음 {portal.unreadChatCount}
+                </span>
+              ) : hasPoints && portal?.linkedCustomers > 0 ? (
+                <span className="home-crm-chip-badge">
+                  {portal.linkedCustomers.toLocaleString("ko-KR")}명
+                </span>
+              ) : null}
+            </Link>
             <Link data-discover="true" className="home-crm-chip-btn" to="/crm/documents">
               <Icon name="folder-open" className="w-3.5 h-3.5" />
               <span>
@@ -309,7 +343,7 @@ export default function HomeReference({ vm }) {
               <span className="home-ops-header-badge">실시간 집계</span>
             </div>
             <p className="home-ops-subtitle">
-              보험사 고객등록 자동화, 고객 문서함, 보험금 청구 팩스, 보조개 AI, 설계 트렌드, 세무자동화 현황을 한눈에 확인하세요.
+              고객 포털(1:1 상담), 보험사 고객등록 자동화, 고객 문서함, 보험금 청구 팩스, 보조개 AI, 설계 트렌드, 세무자동화 현황을 한눈에 확인하세요.
             </p>
           </div>
           {!hasPoints && (
@@ -319,6 +353,94 @@ export default function HomeReference({ vm }) {
             </Link>
           )}
         </div>
+
+        {/* 고객 포털 (1:1 상담) 대표 스포트라이트 카드 */}
+        <article className="home-ops-portal-card">
+          <div className="home-ops-portal-head">
+            <div className="home-ops-title-wrap">
+              <span className="home-ops-portal-icon">
+                <Icon name="smartphone" className="w-5 h-5" />
+              </span>
+              <div>
+                <div className="home-ops-title-row">
+                  <p className="home-ops-portal-title">고객 포털 · 1:1 상담</p>
+                  <span className="home-ops-portal-new">NEW</span>
+                  {hasPoints && portal?.unreadChatCount > 0 && (
+                    <span className="home-ops-alert-pill">
+                      미읽은 톡 {portal.unreadChatCount}건
+                    </span>
+                  )}
+                </div>
+                <p className="home-ops-portal-sub">
+                  내 얼굴 앱 아이콘(PWA) · 카톡형 실시간 1:1 채팅 · 디지털 명함 · 제안서 열람 레이더 · 모바일 청구 접수
+                </p>
+              </div>
+            </div>
+            <div className="home-ops-portal-actions">
+              <Link to="/crm/portal?tab=chat" className="home-ops-portal-primary">
+                <Icon name="message-circle" className="w-3.5 h-3.5" />
+                <span>1:1 상담방 열기 →</span>
+              </Link>
+              <Link to="/crm/portal" className="home-ops-portal-secondary">
+                포털 허브
+              </Link>
+              <Link to="/crm/portal?tab=settings" className="home-ops-portal-secondary">
+                명함·사진 설정
+              </Link>
+              <a
+                href="/crm/portal/preview"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="home-ops-portal-secondary"
+              >
+                고객 화면 미리보기 ↗
+              </a>
+            </div>
+          </div>
+
+          <div className="home-ops-portal-kpis">
+            <Link
+              to="/crm/portal?tab=chat"
+              className={`home-ops-portal-kpi ${hasPoints && portal?.unreadChatCount > 0 ? "is-alert" : ""}`}
+            >
+              <span className="home-ops-portal-kpi-label">미읽은 1:1 채팅</span>
+              <strong className="home-ops-portal-kpi-val">
+                {hasPoints && portal ? fmtCount(portal.unreadChatCount, "건") : "—"}
+              </strong>
+              <span className="home-ops-portal-kpi-sub">사진·파일 실시간 상담</span>
+            </Link>
+
+            <Link to="/crm/portal?tab=links" className="home-ops-portal-kpi">
+              <span className="home-ops-portal-kpi-label">연결 고객 · 앱 설치</span>
+              <strong className="home-ops-portal-kpi-val">
+                {hasPoints && portal
+                  ? `${portal.linkedCustomers.toLocaleString("ko-KR")}명 · PWA ${portal.pwaInstalled}명`
+                  : "—"}
+              </strong>
+              <span className="home-ops-portal-kpi-sub">내 얼굴 홈 화면 아이콘</span>
+            </Link>
+
+            <Link to="/crm/portal?tab=claims" className="home-ops-portal-kpi">
+              <span className="home-ops-portal-kpi-label">대기 청구 · AI 확인</span>
+              <strong className="home-ops-portal-kpi-val">
+                {hasPoints && portal
+                  ? `청구 ${portal.pendingClaims} · 확인 ${portal.pendingChecks}`
+                  : "—"}
+              </strong>
+              <span className="home-ops-portal-kpi-sub">연속촬영 서류·전자동의서</span>
+            </Link>
+
+            <Link to="/crm/portal?tab=radar" className="home-ops-portal-kpi">
+              <span className="home-ops-portal-kpi-label">제안서 열람 · 예약</span>
+              <strong className="home-ops-portal-kpi-val">
+                {hasPoints && portal
+                  ? `열람 ${portal.proposalViews} · 예약 ${portal.upcomingBookings}`
+                  : "—"}
+              </strong>
+              <span className="home-ops-portal-kpi-sub">체류시간 감지·2단계 예약</span>
+            </Link>
+          </div>
+        </article>
 
         <div className="home-ops-grid">
           {/* 1. 보험사 고객등록 자동화 */}
@@ -696,12 +818,12 @@ export default function HomeReference({ vm }) {
       </section>
 
       <section
-        className="ns-card p-4 sm:p-5 bg-white space-y-3 border-l-4 border-l-[#6b38fb]"
+        className="ns-card p-4 sm:p-5 bg-white space-y-3 home-knowledge-section"
         aria-label="현장 상담용 A4 보험 지식 자료실"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="w-8 h-8 rounded-xl bg-[#f5f3ff] text-[#6b38fb] flex items-center justify-center shrink-0">
+            <span className="home-knowledge-icon">
               <Icon name="book-open" className="w-4 h-4" />
             </span>
             <div>
@@ -709,7 +831,7 @@ export default function HomeReference({ vm }) {
                 <p className="text-sm sm:text-base font-black text-[#121314]">
                   현장 상담용 A4 보험 지식 자료실
                 </p>
-                <span className="px-2 py-0.5 rounded-full bg-[#f5f3ff] text-[#5b21b6] border border-[#ddd6fe] text-[11px] font-black">
+                <span className="home-knowledge-badge">
                   21종 · 즉시 열람 / PDF 인쇄 / 고객 공유
                 </span>
               </div>
@@ -720,31 +842,31 @@ export default function HomeReference({ vm }) {
           </div>
           <Link
             to="/boards/insurance-knowledge"
-            className="text-xs font-extrabold text-[#5b21b6] hover:underline whitespace-nowrap shrink-0"
+            className="home-knowledge-more"
           >
             자료실 전체 보기 →
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <div className="home-knowledge-grid">
           {[
-            { topic: "CORE", label: "실손·항암·연금·종신·달러", sub: "핵심 인쇄물" },
-            { topic: "DISEASE", label: "후유장해·수술·2대·치매", sub: "도표·장해%" },
-            { topic: "LIFE", label: "운전자·태아·치아·펫·청구", sub: "생활·청구" },
-            { topic: "FIRE", label: "화재·공장·영업장·승강기·약국", sub: "화재·배상" },
-            { topic: "CORP", label: "법인·CEO 보험", sub: "상속·퇴직" },
+            { topic: "CORE", label: "실손·항암·연금·종신·달러", sub: "핵심 인쇄물 5편" },
+            { topic: "DISEASE", label: "후유장해·수술·2대·치매", sub: "도표·장해% 4편" },
+            { topic: "LIFE", label: "운전자·태아·치아·펫·청구", sub: "생활·청구 5편" },
+            { topic: "FIRE", label: "화재·공장·영업장·승강기·약국", sub: "화재·배상 6편" },
+            { topic: "CORP", label: "법인·CEO 보험", sub: "상속·퇴직 1편" },
             { topic: "ALL", label: "전체 21편 바로 검색", sub: "Alt+K 단축키" },
           ].map((item) => (
             <button
               key={item.topic}
               type="button"
               onClick={() => openKnowledgeDrawer({ topic: item.topic })}
-              className="p-2.5 rounded-xl bg-[#faf8ff] hover:bg-[#f3eeff] border border-[#e9d5ff] hover:border-[#a78bfa] text-left transition-all cursor-pointer"
+              className="home-knowledge-card"
             >
-              <span className="block text-[12px] font-black text-[#3b0764] leading-snug">
+              <span className="home-knowledge-card-title">
                 {item.label}
               </span>
-              <span className="block text-[10.5px] font-bold text-[#6b38fb] mt-0.5">
+              <span className="home-knowledge-card-sub">
                 {item.sub}
               </span>
             </button>

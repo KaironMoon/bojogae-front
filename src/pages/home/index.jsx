@@ -11,6 +11,7 @@ import { getDashboard } from "@/services/dashboard-service";
 import { getPromptOptions } from "@/services/proposal-service";
 import { promptPreviewImageUrl } from "@/services/prompt-service";
 import { crmDocumentVaultList, crmGet } from "@/services/crm-service";
+import { crmPortalOverview } from "@/services/customer-portal-service";
 import { insurerAutomationApi } from "@/services/insurer-automation-service";
 import { getClaimRequests } from "@/services/claim-service";
 import { getGoogleCalendarStatus } from "@/services/google-calendar-service";
@@ -18,6 +19,7 @@ import { assistantApi } from "@/services/assistant-service";
 import { agentTaxApi } from "@/services/tax-service";
 import { getMarketTrends } from "@/services/proposal-market-service";
 import {
+  summarizeCustomerPortal,
   summarizeInsurerAutomation,
   summarizeMarketTrends,
   summarizeTaxOverview,
@@ -143,6 +145,7 @@ export default function Home() {
     [assistantInfo, setAssistantInfo] = useState(null),
     [taxOverview, setTaxOverview] = useState(null),
     [marketTrends, setMarketTrends] = useState(null),
+    [portalOverview, setPortalOverview] = useState(null),
     [errors, setErrors] = useState({}),
     [preview, setPreview] = useState(null),
     [indices, setIndices] = useState({ latest: 0, updated: 0 });
@@ -177,6 +180,7 @@ export default function Home() {
       loadQuiet(insurerAutomationApi.listAccounts(), setInsurerAccounts);
       loadQuiet(insurerAutomationApi.listJobs({ limit: 100 }), setInsurerJobs);
       loadQuiet(crmDocumentVaultList({ page: 1, page_size: 1 }), setDocVault);
+      loadQuiet(crmPortalOverview(), setPortalOverview);
       loadQuiet(getClaimRequests(1, undefined, { summary: true }), setClaimSummary);
       loadQuiet(getGoogleCalendarStatus(), setCalendarStatus);
       loadQuiet(assistantApi.listConversations(5), setAssistantInfo);
@@ -274,6 +278,7 @@ export default function Home() {
       : null;
   const marketStats = marketTrends ? summarizeMarketTrends(marketTrends) : null;
   const taxStats = taxOverview ? summarizeTaxOverview(taxOverview) : null;
+  const portalStats = portalOverview ? summarizeCustomerPortal(portalOverview) : null;
   const vaultStats = docVault?.summary || null;
   const claimStats = claimSummary?.counts || null;
   const assistantStats = assistantInfo
@@ -296,6 +301,7 @@ export default function Home() {
     insurer: insurerStats,
     market: marketStats,
     tax: taxStats,
+    portal: portalStats,
     vault: vaultStats,
     claims: claimStats,
     assistant: assistantStats,

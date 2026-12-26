@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   formatCompactKrw,
+  summarizeCustomerPortal,
   summarizeInsurerAutomation,
   summarizeMarketTrends,
   summarizeTaxOverview,
@@ -152,6 +153,57 @@ describe("summarizeTaxOverview", () => {
       pendingCount: 7,
       expectedRefundOrPayable: 920_000,
       isRefund: true,
+    });
+  });
+});
+
+describe("summarizeCustomerPortal", () => {
+  it("handles null or undefined overview safely", () => {
+    assert.deepEqual(summarizeCustomerPortal(null), {
+      ready: false,
+      unreadChatCount: 0,
+      unreadAlerts: 0,
+      linkedCustomers: 0,
+      pwaInstalled: 0,
+      proposalViews: 0,
+      pendingClaims: 0,
+      upcomingBookings: 0,
+      pendingChecks: 0,
+      hasProfile: false,
+      hasAvatar: false,
+      attentionCount: 0,
+    });
+    assert.equal(summarizeCustomerPortal(undefined).ready, false);
+  });
+
+  it("extracts profile flags, KPI counts, and attentionCount", () => {
+    const result = summarizeCustomerPortal({
+      profile: { slug: "kim-agent", has_avatar: true },
+      stats: {
+        unread_chat_messages: 3,
+        unread_alerts: 5,
+        linked_customers: 48,
+        pwa_installed: 31,
+        proposal_views: 19,
+        pending_claims: 2,
+        upcoming_bookings: 4,
+        pending_checks: 1,
+      },
+    });
+
+    assert.deepEqual(result, {
+      ready: true,
+      unreadChatCount: 3,
+      unreadAlerts: 5,
+      linkedCustomers: 48,
+      pwaInstalled: 31,
+      proposalViews: 19,
+      pendingClaims: 2,
+      upcomingBookings: 4,
+      pendingChecks: 1,
+      hasProfile: true,
+      hasAvatar: true,
+      attentionCount: 6,
     });
   });
 });

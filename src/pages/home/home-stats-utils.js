@@ -126,3 +126,26 @@ export function summarizeTaxOverview(overview) {
     isRefund: Boolean(sim?.is_refund),
   };
 }
+
+export function summarizeCustomerPortal(overview) {
+  const stats = overview?.stats || {};
+  const profile = overview?.profile || null;
+  const unreadChatCount = Number(stats.unread_chat_messages || 0);
+  const pendingClaims = Number(stats.pending_claims || 0);
+  const pendingChecks = Number(stats.pending_checks || 0);
+
+  return {
+    ready: Boolean(overview),
+    unreadChatCount,
+    unreadAlerts: Number(stats.unread_alerts || 0),
+    linkedCustomers: Number(stats.linked_customers || 0),
+    pwaInstalled: Number(stats.pwa_installed || 0),
+    proposalViews: Number(stats.proposal_views || 0),
+    pendingClaims,
+    upcomingBookings: Number(stats.upcoming_bookings || 0),
+    pendingChecks,
+    hasProfile: Boolean(profile?.slug),
+    hasAvatar: Boolean(profile?.has_avatar),
+    attentionCount: unreadChatCount + pendingClaims + pendingChecks,
+  };
+}

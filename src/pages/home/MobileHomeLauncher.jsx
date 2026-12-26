@@ -22,6 +22,7 @@ import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
 import FolderSharedOutlinedIcon from "@mui/icons-material/FolderSharedOutlined";
+import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
@@ -30,6 +31,7 @@ import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 
 const CORE_FEATURES = [
@@ -159,6 +161,16 @@ const INSIGHT_FEATURES = [
     color: "#7C3AED",
     bg: "#F5F3FF",
   },
+  {
+    key: "help_contact",
+    title: "AI 고객센터",
+    desc: "24시간 AI 상담 · 운영자 문의",
+    to: "/help/contact",
+    icon: SupportAgentOutlinedIcon,
+    color: "#0284C7",
+    bg: "#E0F2FE",
+    badge: { label: "NEW", color: "#0369A1", bg: "#BAE6FD" },
+  },
 ];
 
 const SUPPORT_FEATURES = [
@@ -231,10 +243,18 @@ export default function MobileHomeLauncher({
     supportItems.push({ title: "관리자 대시보드", desc: "통계 · 운영 현황", to: "/admin/dashboard", icon: AdminPanelSettingsOutlinedIcon });
   }
 
+  const portal = stats?.portal || null;
+  const unreadChatCount = hasPoints ? Number(portal?.unreadChatCount || 0) : 0;
+  const pendingPortalClaims = hasPoints ? Number(portal?.pendingClaims || 0) : 0;
   const attentionCount = hasPoints ? Number(stats?.insurer?.needsAttentionCount || 0) : 0;
   const overdueCount = hasPoints ? Number(stats?.crm?.overdue?.total || 0) : 0;
   const todayCount = hasPoints ? Number(stats?.crm?.today?.total || 0) : 0;
-  const showAlerts = attentionCount > 0 || overdueCount > 0 || todayCount > 0;
+  const showAlerts =
+    unreadChatCount > 0 ||
+    pendingPortalClaims > 0 ||
+    attentionCount > 0 ||
+    overdueCount > 0 ||
+    todayCount > 0;
 
   return (
     <Box sx={{ p: 1.75, pb: 3, maxWidth: 640, mx: "auto", minWidth: 0 }}>
@@ -338,8 +358,131 @@ export default function MobileHomeLauncher({
         </Stack>
       </Paper>
 
+      <Paper
+        component={Link}
+        to={unreadChatCount > 0 ? "/crm/portal?tab=chat" : "/crm/portal"}
+        elevation={0}
+        sx={{
+          display: "block",
+          textDecoration: "none",
+          p: 1.75,
+          mb: showAlerts ? 1.25 : 2,
+          borderRadius: "16px",
+          background: "linear-gradient(135deg, #EFF6FF 0%, #ECFEFF 100%)",
+          border: "1px solid #93C5FD",
+          transition: "border-color 140ms ease, transform 140ms ease",
+          "&:hover": { borderColor: "#0284C7", transform: "translateY(-1px)" },
+        }}
+      >
+        <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1.25}>
+          <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
+            <Box
+              sx={{
+                width: 42,
+                height: 42,
+                borderRadius: "13px",
+                background: "linear-gradient(135deg, #0284C7 0%, #0D9488 100%)",
+                color: "#FFFFFF",
+                display: "grid",
+                placeItems: "center",
+                flexShrink: 0,
+              }}
+            >
+              <ForumOutlinedIcon fontSize="small" />
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Stack direction="row" spacing={0.6} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Typography variant="body2" fontWeight={900} color="#0F172A" sx={{ wordBreak: "keep-all" }}>
+                  고객 포털 (1:1 상담)
+                </Typography>
+                <Chip
+                  label="NEW"
+                  size="small"
+                  sx={{
+                    height: 18,
+                    fontSize: 10,
+                    fontWeight: 900,
+                    bgcolor: "#0284C7",
+                    color: "#FFFFFF",
+                    "& .MuiChip-label": { px: 0.7 },
+                  }}
+                />
+                {hasPoints && unreadChatCount > 0 ? (
+                  <Chip
+                    label={`새 톡 ${unreadChatCount}건`}
+                    size="small"
+                    sx={{
+                      height: 18,
+                      fontSize: 10,
+                      fontWeight: 900,
+                      bgcolor: "#E11D48",
+                      color: "#FFFFFF",
+                      "& .MuiChip-label": { px: 0.7 },
+                    }}
+                  />
+                ) : hasPoints && portal?.linkedCustomers > 0 ? (
+                  <Chip
+                    label={`연결 ${portal.linkedCustomers}명`}
+                    size="small"
+                    sx={{
+                      height: 18,
+                      fontSize: 10,
+                      fontWeight: 850,
+                      bgcolor: "#E0F2FE",
+                      color: "#0369A1",
+                      "& .MuiChip-label": { px: 0.7 },
+                    }}
+                  />
+                ) : null}
+              </Stack>
+              <Typography
+                variant="caption"
+                sx={{ display: "block", color: "#334155", mt: 0.3, lineHeight: 1.35, wordBreak: "keep-all" }}
+              >
+                내 얼굴 앱 아이콘 · 실시간 1:1 채팅 · 디지털 명함 · 모바일 청구
+              </Typography>
+            </Box>
+          </Stack>
+          <ChevronRightRoundedIcon sx={{ color: "#0369A1", flexShrink: 0 }} />
+        </Stack>
+      </Paper>
+
       {showAlerts && (
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2.25 }}>
+          {unreadChatCount > 0 && (
+            <Chip
+              component={Link}
+              to="/crm/portal?tab=chat"
+              clickable
+              label={`미읽은 고객 1:1 톡 ${unreadChatCount}건`}
+              size="small"
+              sx={{
+                bgcolor: "#FFF1F2",
+                color: "#BE123C",
+                border: "1px solid #FECDD3",
+                fontWeight: 850,
+                fontSize: 12,
+                height: 30,
+              }}
+            />
+          )}
+          {pendingPortalClaims > 0 && (
+            <Chip
+              component={Link}
+              to="/crm/portal?tab=claims"
+              clickable
+              label={`포털 청구 접수 대기 ${pendingPortalClaims}건`}
+              size="small"
+              sx={{
+                bgcolor: "#EFF6FF",
+                color: "#1D4ED8",
+                border: "1px solid #BFDBFE",
+                fontWeight: 850,
+                fontSize: 12,
+                height: 30,
+              }}
+            />
+          )}
           {attentionCount > 0 && (
             <Chip
               component={Link}

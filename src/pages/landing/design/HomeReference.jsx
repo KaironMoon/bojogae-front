@@ -56,6 +56,12 @@ export default function HomeReference({ vm }) {
 
           <nav className="hidden lg:flex items-center gap-6 text-xs sm:text-sm font-extrabold text-[#4e5968]">
             <a
+              href="#new-highlights"
+              className="hover:text-primary transition-colors flex items-center gap-1"
+            >
+              <span className="landing-nav-new-dot"></span> 신규 기능
+            </a>
+            <a
               href="#features"
               className="hover:text-primary transition-colors"
             >
@@ -72,7 +78,7 @@ export default function HomeReference({ vm }) {
               href="#power-suites"
               className="hover:text-primary transition-colors"
             >
-              보조개톡·청구·CRM
+              올인원 업무
             </a>
             <a
               href="#benefits"
@@ -130,7 +136,7 @@ export default function HomeReference({ vm }) {
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold text-emerald-300">
                 <span className="w-2 h-2 rounded-full bg-[#03c75a] animate-ping"></span>
                 <span>
-                  수십 장의 복잡한 보험 제안서, 1~2분 만에 고객 맞춤 리포트로
+                  AI 제안서 요약부터 고객 포털 1:1 상담 · A4 보험 지식 21종 · 19개사 자동 고객등록까지
                 </span>
               </div>
 
@@ -152,53 +158,75 @@ export default function HomeReference({ vm }) {
               </h1>
 
               <p className="text-sm sm:text-base font-semibold text-slate-300 leading-relaxed">
-                어려운 약관과 복잡한 담보 표에 지친 고객의 마음을 엽니다. AI가
-                핵심만 짚어낸{" "}
-                <strong className="text-white">고객 맞춤형 요약 페이지</strong>
+                AI 고객 맞춤 요약·3사 비교·리모델링(AI 자동 추천·고객 자동 매칭)과{" "}
+                <strong className="text-white">5년치 미청구 보험금·알릴의무 고지 추출</strong>
                 부터{" "}
                 <strong className="text-emerald-300">
-                  5년치 미청구 보험금 찾기, 알릴의무 고지 추출, 40개 보험사 무료
-                  모바일팩스 청구, 보조개톡 카톡 자동화, 상령일·면책종료
-                  고객관리
+                  내 얼굴 앱 아이콘 고객 포털(1:1 상담), 현장 상담용 A4 보험 지식 21종,
+                  손보·생보 19개사 고객등록 자동화, 보조개 AI·설계 트렌드·세무자동화,
+                  40개사 무료 모바일팩스 청구, 보조개톡·구글캘린더 CRM
                 </strong>
                 까지 한곳에서 끝내세요.
               </p>
 
               <div className="flex flex-wrap gap-1.5 pt-1">
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-white flex items-center gap-1">
+                <span className="landing-hero-chip">
                   <Icon
                     name="file-spreadsheet"
                     className="w-3.5 h-3.5 text-emerald-400"
                   />{" "}
-                  제안서 1장 요약·비교
+                  제안서 요약·비교 · AI 자동추천
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-white flex items-center gap-1">
+                <span className="landing-hero-chip is-new-portal">
+                  <Icon
+                    name="smartphone"
+                    className="w-3.5 h-3.5 text-sky-300"
+                  />{" "}
+                  고객 포털 · 1:1 상담 앱
+                  <span className="landing-hero-chip-new">NEW</span>
+                </span>
+                <span className="landing-hero-chip is-new-knowledge">
+                  <Icon
+                    name="book-open"
+                    className="w-3.5 h-3.5 text-purple-300"
+                  />{" "}
+                  A4 보험 지식·상담자료 21종
+                  <span className="landing-hero-chip-new">NEW</span>
+                </span>
+                <span className="landing-hero-chip">
+                  <Icon
+                    name="bot"
+                    className="w-3.5 h-3.5 text-sky-300"
+                  />{" "}
+                  19개사 고객등록·KB보장분석
+                </span>
+                <span className="landing-hero-chip">
                   <Icon
                     name="search-check"
                     className="w-3.5 h-3.5 text-amber-400"
                   />{" "}
                   건강e음 미청구·고지추출
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-white flex items-center gap-1">
+                <span className="landing-hero-chip">
                   <Icon
-                    name="smartphone"
+                    name="receipt"
                     className="w-3.5 h-3.5 text-emerald-400"
                   />{" "}
-                  40개사 청구서·모바일팩스 무료
+                  40개사 모바일팩스 무료 청구
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-white flex items-center gap-1">
+                <span className="landing-hero-chip">
+                  <Icon
+                    name="trending-up"
+                    className="w-3.5 h-3.5 text-purple-300"
+                  />{" "}
+                  보조개 AI · 설계 트렌드 · 세무
+                </span>
+                <span className="landing-hero-chip">
                   <Icon
                     name="message-circle"
                     className="w-3.5 h-3.5 text-yellow-300"
                   />{" "}
-                  보조개톡 무료 자동발송
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-white flex items-center gap-1">
-                  <Icon
-                    name="bell-ring"
-                    className="w-3.5 h-3.5 text-purple-300"
-                  />{" "}
-                  상령일·면책·감액·생일 알림
+                  보조개톡 · 구글캘린더 CRM
                 </span>
               </div>
 
@@ -293,11 +321,11 @@ export default function HomeReference({ vm }) {
                   </span>
                 </div>
 
-                <div className="p-2 bg-[#131b23] border-b border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-extrabold">
+                <div className="landing-hero-tabs">
                   <button
                     type="button"
                     id="heroTab_video"
-                    className={`py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 ${vm.tab === "video" ? "bg-[#03c75a] text-white font-black" : "bg-white/5 hover:bg-white/10 text-slate-300"}`}
+                    className={`landing-hero-tab ${vm.tab === "video" ? "is-active" : ""}`}
                     onClick={() => vm.setTab("video")}
                     aria-pressed={vm.tab === "video"}
                   >
@@ -307,7 +335,7 @@ export default function HomeReference({ vm }) {
                   <button
                     type="button"
                     id="heroTab_onepage"
-                    className={`py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 ${vm.tab === "onepage" ? "bg-[#03c75a] text-white font-black" : "bg-white/5 hover:bg-white/10 text-slate-300"}`}
+                    className={`landing-hero-tab ${vm.tab === "onepage" ? "is-active" : ""}`}
                     onClick={() => vm.setTab("onepage")}
                     aria-pressed={vm.tab === "onepage"}
                   >
@@ -316,7 +344,7 @@ export default function HomeReference({ vm }) {
                   <button
                     type="button"
                     id="heroTab_compare"
-                    className={`py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 ${vm.tab === "compare" ? "bg-[#03c75a] text-white font-black" : "bg-white/5 hover:bg-white/10 text-slate-300"}`}
+                    className={`landing-hero-tab ${vm.tab === "compare" ? "is-active" : ""}`}
                     onClick={() => vm.setTab("compare")}
                     aria-pressed={vm.tab === "compare"}
                   >
@@ -325,11 +353,29 @@ export default function HomeReference({ vm }) {
                   <button
                     type="button"
                     id="heroTab_remodel"
-                    className={`py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 ${vm.tab === "remodel" ? "bg-[#03c75a] text-white font-black" : "bg-white/5 hover:bg-white/10 text-slate-300"}`}
+                    className={`landing-hero-tab ${vm.tab === "remodel" ? "is-active" : ""}`}
                     onClick={() => vm.setTab("remodel")}
                     aria-pressed={vm.tab === "remodel"}
                   >
                     🔄 리모델링 진단
+                  </button>
+                  <button
+                    type="button"
+                    id="heroTab_portal"
+                    className={`landing-hero-tab is-portal ${vm.tab === "portal" ? "is-active" : ""}`}
+                    onClick={() => vm.setTab("portal")}
+                    aria-pressed={vm.tab === "portal"}
+                  >
+                    💬 고객 포털·1:1상담
+                  </button>
+                  <button
+                    type="button"
+                    id="heroTab_knowledge"
+                    className={`landing-hero-tab is-knowledge ${vm.tab === "knowledge" ? "is-active" : ""}`}
+                    onClick={() => vm.setTab("knowledge")}
+                    aria-pressed={vm.tab === "knowledge"}
+                  >
+                    📚 보험지식 21종
                   </button>
                 </div>
 
@@ -633,6 +679,149 @@ export default function HomeReference({ vm }) {
                     </div>
                   </div>
                 </div>
+
+                <div
+                  id="heroPanel_portal"
+                  className="p-4 sm:p-5 space-y-3"
+                  hidden={vm.tab !== "portal"}
+                >
+                  <div className="landing-mockup-card">
+                    <div className="landing-mockup-head">
+                      <div>
+                        <span className="landing-mockup-badge">
+                          NEW · 나만의 고객 전용 앱 (PWA)
+                        </span>
+                        <h4 className="landing-mockup-title">
+                          고객 포털 · 카톡형 실시간 1:1 상담
+                        </h4>
+                      </div>
+                      <span className="landing-mockup-app-pill">
+                        <Icon name="smartphone" className="w-3.5 h-3.5" />
+                        <span>/m/디지털명함</span>
+                      </span>
+                    </div>
+
+                    <div className="landing-chat-box">
+                      <div className="landing-chat-row">
+                        <div className="landing-chat-bubble is-customer">
+                          설계사님, 어제 병원 다녀온 영수증이랑 세부내역서 찍어서 올렸어요! 청구 가능할까요?
+                          <div>
+                            <span className="landing-chat-file-chip">
+                              📎 진료비영수증_2장.jpg · 즉시 업로드
+                            </span>
+                          </div>
+                        </div>
+                        <span className="landing-chat-time">오전 10:12</span>
+                      </div>
+                      <div className="landing-chat-row is-agent">
+                        <span className="landing-chat-time">오전 10:13</span>
+                        <div className="landing-chat-bubble is-agent">
+                          확인했습니다 😊 서류 이상 없고, 바로 청구서 작성해서 팩스 접수해 드릴게요!
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="landing-radar-strip">
+                      <span>📡 실시간 열람 감지 · 제안서 2분 14초 열람 중</span>
+                      <span>푸시 알림 ON</span>
+                    </div>
+
+                    <div className="landing-mockup-chips">
+                      <span className="landing-mockup-chip">🏠 내 얼굴 홈 화면 앱</span>
+                      <span className="landing-mockup-chip">📅 2단계 상담 예약</span>
+                      <span className="landing-mockup-chip">✍️ 자필 전자동의서</span>
+                      <span className="landing-mockup-chip">📸 연속촬영 청구접수</span>
+                    </div>
+
+                    <div className="landing-mockup-foot">
+                      <span className="text-[11px] font-bold text-[#8b95a1]">
+                        별도 앱 개발비 0원 · 즉시 발급
+                      </span>
+                      <button
+                        type="button"
+                        className="landing-mockup-cta"
+                        onClick={() => vm.login("trial")}
+                      >
+                        무료 체험으로 내 포털 만들기 →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  id="heroPanel_knowledge"
+                  className="p-4 sm:p-5 space-y-3"
+                  hidden={vm.tab !== "knowledge"}
+                >
+                  <div className="landing-mockup-card">
+                    <div className="landing-mockup-head">
+                      <div>
+                        <span className="landing-mockup-badge is-purple">
+                          21종 · Alt+K 즉시 열람
+                        </span>
+                        <h4 className="landing-mockup-title">
+                          현장 상담용 A4 보험 지식 자료실
+                        </h4>
+                      </div>
+                      <span className="landing-mockup-app-pill">
+                        <Icon name="book-open" className="w-3.5 h-3.5" />
+                        <span>A4 인쇄 · 공유</span>
+                      </span>
+                    </div>
+
+                    <div className="landing-knowledge-mini-grid">
+                      <div className="landing-knowledge-mini-item">
+                        <span className="landing-knowledge-mini-tag">핵심 전략 · 6P</span>
+                        <strong className="landing-knowledge-mini-title">
+                          5세대 실손 완벽 안내서
+                        </strong>
+                        <span className="landing-knowledge-mini-desc">
+                          중증·비중증 분리, 상한제, 전환 할인 특약 정리
+                        </span>
+                      </div>
+                      <div className="landing-knowledge-mini-item">
+                        <span className="landing-knowledge-mini-tag">최신 개정 · 8P</span>
+                        <strong className="landing-knowledge-mini-title">
+                          최첨단 비급여 항암 리포트
+                        </strong>
+                        <span className="landing-knowledge-mini-desc">
+                          중입자·표적·ADC·면역항암제·로봇수술 심층 분석
+                        </span>
+                      </div>
+                      <div className="landing-knowledge-mini-item">
+                        <span className="landing-knowledge-mini-tag">도해 특화 · 각 7P</span>
+                        <strong className="landing-knowledge-mini-title">
+                          후유장해 % · 1~5종 수술 도해
+                        </strong>
+                        <span className="landing-knowledge-mini-desc">
+                          13개 신체부위 지급률 표 & 수술 중복 지급 시뮬레이션
+                        </span>
+                      </div>
+                      <div className="landing-knowledge-mini-item">
+                        <span className="landing-knowledge-mini-tag">화재·법인 · 7편</span>
+                        <strong className="landing-knowledge-mini-title">
+                          화재·의무 · 법인CEO 절세
+                        </strong>
+                        <span className="landing-knowledge-mini-desc">
+                          특수건물·공장·영업장·약국·대표자 퇴직/상속 전략
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="landing-mockup-foot">
+                      <span className="text-[11px] font-bold text-[#8b95a1]">
+                        PDF 고화질 인쇄 · 카톡/포털 즉시 공유
+                      </span>
+                      <button
+                        type="button"
+                        className="landing-mockup-cta is-purple"
+                        onClick={() => vm.login("trial")}
+                      >
+                        21종 전체 무료 체험 →
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -775,6 +964,257 @@ export default function HomeReference({ vm }) {
         </div>
       </section>
 
+      <section id="new-highlights" className="landing-highlights-section">
+        <div className="landing-highlights-inner">
+          <div className="text-center max-w-3xl mx-auto space-y-2">
+            <span className="px-3 py-1 rounded-full bg-sub-soft text-sub text-xs font-black tracking-wider">
+              2026 MAJOR UPDATE
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-[#121314]">
+              2026 대규모 업데이트 ·{" "}
+              <span className="text-primary">설계사의 모든 업무</span>를 하나의
+              워크스페이스로
+            </h2>
+            <p className="text-xs sm:text-sm font-semibold text-[#4e5968]">
+              고객 전용 1:1 상담 앱과 현장 A4 상담자료 21종부터 19개사 자동
+              고객등록, 보조개 AI, 설계 트렌드, 세무자동화까지 새롭게 통합되었습니다.
+            </p>
+          </div>
+
+          <div className="landing-spotlight-grid">
+            <article className="landing-spotlight-card is-portal">
+              <div className="space-y-3">
+                <div className="landing-spotlight-top">
+                  <span className="landing-spotlight-pill">
+                    <Icon name="smartphone" className="w-3.5 h-3.5" />
+                    <span>고객 포털 · 1:1 상담</span>
+                  </span>
+                  <span className="landing-spotlight-tag">NEW · 대표 기능</span>
+                </div>
+                <h3 className="landing-spotlight-title">
+                  내 얼굴이 앱 아이콘이 되는
+                  <br />
+                  나만의 고객 전용 1:1 상담 포털
+                </h3>
+                <p className="landing-spotlight-desc">
+                  고객 휴대폰 홈 화면에 설계사님 프로필 사진(얼굴 크롭 지원)으로
+                  전용 앱(PWA)이 설치됩니다. 카카오톡 스타일 1:1 채팅부터 제안서
+                  열람 감지, 서류 연속 촬영, 자필 전자동의까지 하나로 끝내세요.
+                </p>
+              </div>
+
+              <div className="landing-pillar-grid">
+                <div className="landing-pillar-item">
+                  <strong className="landing-pillar-title">
+                    ① 카톡형 1:1 실시간 채팅
+                  </strong>
+                  <span className="landing-pillar-desc">
+                    사진·문서 파일 즉시 공유 & 고객/설계사 양방향 푸시 알림
+                  </span>
+                </div>
+                <div className="landing-pillar-item">
+                  <strong className="landing-pillar-title">
+                    ② 디지털 명함 & PWA 설치
+                  </strong>
+                  <span className="landing-pillar-desc">
+                    전용 명함 링크(/m/주소) 공유 시 내 얼굴 아이콘으로 홈화면 설치
+                  </span>
+                </div>
+                <div className="landing-pillar-item">
+                  <strong className="landing-pillar-title">
+                    ③ 열람 레이더 & 2단계 예약
+                  </strong>
+                  <span className="landing-pillar-desc">
+                    제안서 체류시간·재방문 실시간 감지 & 간편 상담 일정 예약
+                  </span>
+                </div>
+                <div className="landing-pillar-item">
+                  <strong className="landing-pillar-title">
+                    ④ 모바일 청구 & 전자동의서
+                  </strong>
+                  <span className="landing-pillar-desc">
+                    연속 카메라 일괄 촬영 접수 & 보험 목적 통합 자필 전자서명
+                  </span>
+                </div>
+              </div>
+
+              <div className="landing-spotlight-foot">
+                <span className="landing-spotlight-note">
+                  ✓ 고객 화면 실시간 미리보기 지원 · 전 회원 무료 개방
+                </span>
+                <button
+                  type="button"
+                  className="landing-spotlight-btn"
+                  onClick={() => vm.login("trial")}
+                >
+                  내 고객 포털 만들기 →
+                </button>
+              </div>
+            </article>
+
+            <article className="landing-spotlight-card is-knowledge">
+              <div className="space-y-3">
+                <div className="landing-spotlight-top">
+                  <span className="landing-spotlight-pill is-purple">
+                    <Icon name="book-open" className="w-3.5 h-3.5" />
+                    <span>현장 상담용 A4 보험 지식</span>
+                  </span>
+                  <span className="landing-spotlight-tag is-purple">
+                    21종 · Alt+K 즉시 열람
+                  </span>
+                </div>
+                <h3 className="landing-spotlight-title">
+                  상담 중 화면 이탈 없이 1초 만에 여는
+                  <br />
+                  프리미엄 A4 보험 지식·상담자료 21종
+                </h3>
+                <p className="landing-spotlight-desc">
+                  어떤 화면에서든 <strong>Alt+K</strong> 단축키로 우측 상담자료
+                  드로어를 열어 고화질 인포그래픽·도표 기반 A4 안내서를 즉시
+                  열람하고, PDF 인쇄·고객 카톡 공유까지 바로 처리합니다.
+                </p>
+              </div>
+
+              <div className="landing-kb-cat-list">
+                <div className="landing-kb-cat-row">
+                  <span className="landing-kb-cat-badge">핵심 전략 (5편)</span>
+                  <span className="landing-kb-cat-text">
+                    5세대 실손 · 비급여 항암 · 연금·은퇴 · 종신·상속 · 달러 연금·종신
+                  </span>
+                </div>
+                <div className="landing-kb-cat-row">
+                  <span className="landing-kb-cat-badge">질병·도해 (4편)</span>
+                  <span className="landing-kb-cat-text">
+                    후유장해 % 인체도해 · 1~5종 수술분류표 · 뇌·심장 순환계 · 치매·간병
+                  </span>
+                </div>
+                <div className="landing-kb-cat-row">
+                  <span className="landing-kb-cat-badge">생활·청구 (5편)</span>
+                  <span className="landing-kb-cat-text">
+                    운전자·일배책 · 태아·어린이 · 치아 · 펫보험 · 고지의무·청구 분쟁
+                  </span>
+                </div>
+                <div className="landing-kb-cat-row">
+                  <span className="landing-kb-cat-badge">화재·의무 (6편)</span>
+                  <span className="landing-kb-cat-text">
+                    주택·특수건물 · 공장·창고 · 영업장·다중이용 · 승강기 의무 · 약국 · 특수사업장
+                  </span>
+                </div>
+                <div className="landing-kb-cat-row">
+                  <span className="landing-kb-cat-badge">법인·CEO (1편)</span>
+                  <span className="landing-kb-cat-text">
+                    법인 대표자 종신·연금·퇴직·가업상속 절세 전략 리포트
+                  </span>
+                </div>
+              </div>
+
+              <div className="landing-spotlight-foot">
+                <span className="landing-spotlight-note">
+                  ✓ 2026 최신 통계·세법·약관 반영 · PDF 다운로드/인쇄 완비
+                </span>
+                <button
+                  type="button"
+                  className="landing-spotlight-btn is-purple"
+                  onClick={() => vm.login("trial")}
+                >
+                  21종 자료실 열어보기 →
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <div className="landing-new-grid">
+            <article className="landing-new-card is-blue">
+              <div className="space-y-3">
+                <div className="landing-new-card-top">
+                  <span className="landing-new-icon">
+                    <Icon name="bot" className="w-5 h-5" />
+                  </span>
+                  <span className="landing-new-badge">19개사 · BETA</span>
+                </div>
+                <h3 className="landing-new-title">보험사 고객등록 자동화</h3>
+                <p className="landing-new-desc">
+                  손보·생보 19개사 원수사 전산에 고객 정보를 자동 등록합니다.
+                  OTP·ARS 실시간 안내와 KB 보장분석 PDF·청구이력 자동 수집 후
+                  고객 문서함에 안전하게 보관됩니다.
+                </p>
+              </div>
+              <div className="landing-new-tags">
+                <span className="landing-new-tag">손보10·생보9</span>
+                <span className="landing-new-tag">OTP·ARS 가이드</span>
+                <span className="landing-new-tag">KB 보장분석 PDF</span>
+              </div>
+            </article>
+
+            <article className="landing-new-card is-purple">
+              <div className="space-y-3">
+                <div className="landing-new-card-top">
+                  <span className="landing-new-icon">
+                    <Icon name="sparkles" className="w-5 h-5" />
+                  </span>
+                  <span className="landing-new-badge">개인 비서 · BETA</span>
+                </div>
+                <h3 className="landing-new-title">보조개 AI 어시스턴트</h3>
+                <p className="landing-new-desc">
+                  병력 기반 인수·상품 추천, 지역 날씨를 반영한 주간 안부 문자
+                  10세트 생성, 내 CRM 고객·계약 즉시 조회 및 파일 첨부 스트리밍
+                  상담을 지원합니다.
+                </p>
+              </div>
+              <div className="landing-new-tags">
+                <span className="landing-new-tag">병력·약관 질문</span>
+                <span className="landing-new-tag">주간문자 10세트</span>
+                <span className="landing-new-tag">CRM 즉시조회</span>
+              </div>
+            </article>
+
+            <article className="landing-new-card is-indigo">
+              <div className="space-y-3">
+                <div className="landing-new-card-top">
+                  <span className="landing-new-icon">
+                    <Icon name="trending-up" className="w-5 h-5" />
+                  </span>
+                  <span className="landing-new-badge">GA 시세 · NEW</span>
+                </div>
+                <h3 className="landing-new-title">설계 트렌드</h3>
+                <p className="landing-new-desc">
+                  최근 90일 GA 현장 설계 데이터를 집계해 비급여 암 통합치료·간병인
+                  인기 상품과 보험료 시세를 실시간 비교합니다. 내 고객 조건 맞춤
+                  필터와 UW 주의 안내까지 제공합니다.
+                </p>
+              </div>
+              <div className="landing-new-tags">
+                <span className="landing-new-tag">90일 시세 집계</span>
+                <span className="landing-new-tag">비통치·간병인</span>
+                <span className="landing-new-tag">고객 맞춤 모드</span>
+              </div>
+            </article>
+
+            <article className="landing-new-card is-amber">
+              <div className="space-y-3">
+                <div className="landing-new-card-top">
+                  <span className="landing-new-icon">
+                    <Icon name="calculator" className="w-5 h-5" />
+                  </span>
+                  <span className="landing-new-badge">장부·환급 · BETA</span>
+                </div>
+                <h3 className="landing-new-title">설계사 세무자동화</h3>
+                <p className="landing-new-desc">
+                  간편장부·복식부기 자동 판별, 홈택스·원천징수 영수증 PDF 집계,
+                  경조사비 증빙 보관함과 예상 환급 시뮬레이션, 더존·세무사랑
+                  전표 엑셀 내보내기까지 지원합니다.
+                </p>
+              </div>
+              <div className="landing-new-tags">
+                <span className="landing-new-tag">간편·복식부기</span>
+                <span className="landing-new-tag">경조사비 증빙</span>
+                <span className="landing-new-tag">예상 환급 계산</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section id="features" className="py-16 sm:py-20 bg-[#0f172a] text-white">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -795,7 +1235,7 @@ export default function HomeReference({ vm }) {
 
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
               <span className="px-3 py-2 rounded-xl bg-white/10 text-xs font-extrabold text-emerald-300 border border-white/10">
-                AI 보고서 생성(01~06): 문서 생성 이용량 적용
+                AI 자동 추천 · CRM 고객 자동 매칭 지원
               </span>
               <span className="px-3 py-2 rounded-xl bg-[#03c75a]/20 text-xs font-black text-white border border-[#03c75a]">
                 🎁 모바일 웹팩스(07) & 보조개톡(08): 전 회원 무료
@@ -912,9 +1352,11 @@ export default function HomeReference({ vm }) {
                 <p className="text-xs sm:text-sm font-semibold text-[#4e5968] leading-relaxed">
                   내고객에 등록된 <strong>카톡대화명</strong>으로 PC 카카오톡
                   친구를 자동 매칭하여, 그룹별 안부 인사·명절 카드·생일
-                  축하·상용구와 내 명함 서명을 원클릭 또는 예약 전송합니다.
+                  축하·<strong>부재카톡·사은품톡·설계매니저 설정</strong>과 내
+                  명함 서명을 원클릭 또는 예약 전송하며, 모바일에서 문구와
+                  사진을 한 장으로 즉시 공유할 수 있습니다.
                 </p>
-                <a href="/talk/download" className="btn-outline inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold">
+                <a href="/talk/download" className="landing-talk-dl-btn inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold">
                   <DownloadRoundedIcon sx={{ fontSize: 17 }} />
                   보조개톡 다운로드
                 </a>
@@ -957,10 +1399,10 @@ export default function HomeReference({ vm }) {
                 </h3>
                 <p className="text-xs sm:text-sm font-semibold text-[#4e5968] leading-relaxed">
                   손해보험·공제 19곳 + 생명보험 21곳 총{" "}
-                  <strong>40개 보험사 공식 청구서 양식</strong>을 지원합니다.
-                  스마트폰에서 [청구내역 → 공유하기]로 모바일팩스 앱을 통해
-                  보내면 <strong>이용량 차감 없이 100% 무료</strong>로
-                  발송됩니다.
+                  <strong>40개 보험사 공식 청구서 양식 및 펫보험 청구</strong>
+                  를 지원합니다. <strong>고객 포털로 접수된 서류도 원클릭으로
+                  청구서 임시저장 변환</strong>되며, 스마트폰 모바일팩스 연동
+                  발송 시 <strong>이용량 차감 없이 100% 무료</strong>입니다.
                 </p>
               </div>
 
@@ -990,38 +1432,37 @@ export default function HomeReference({ vm }) {
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="px-3 py-1 rounded-full bg-sub-soft text-sub text-xs font-black flex items-center gap-1.5">
                     <Icon name="bell-ring" className="w-3.5 h-3.5" />
-                    <span>03 · 내고객 · 내계약 · 할 일 자동 스케줄러</span>
+                    <span>03 · 내고객 · 계약 · 캘린더 · 고객 문서함</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-[#b45309] text-xs font-black">
-                    상령일·면책·감액·생일 자동계산
+                    구글 캘린더 · AI 간편등록
                   </span>
                 </div>
                 <h3 className="text-xl font-black text-[#121314]">
-                  놓치기 쉬운 고객 터치 골든타임을 자동으로 브리핑
+                  고객 AI 간편등록부터 구글 캘린더·문서함 통합 관리
                 </h3>
                 <p className="text-xs sm:text-sm font-semibold text-[#4e5968] leading-relaxed">
-                  고객의 생년월일과 청약 완료된 계약 성립일·보장개시일만 입력해
-                  두세요.{" "}
-                  <strong>
-                    ① 상령일(생일+6개월), ② 암 면책기간(90일) 종료일, ③
-                    감액기간(1~2년) 종료일, ④ 고객 생일
-                  </strong>
-                  을 계산해 [할 일·방문 일정] 상단에 자동으로 띄워줍니다.
+                  <strong>이미지(최대 20MB)·텍스트 AI 간편등록</strong>과{" "}
+                  <strong>고객 문서함 통합 보관</strong>, 암호화 엑셀 내보내기,{" "}
+                  <strong>Google 캘린더 양방향 자동 동기화(드래그 일정
+                  조정)</strong>까지 지원합니다.{" "}
+                  <strong>상령일·90일 면책·1~2년 감액·생일</strong>도 자동
+                  계산해 상단에 브리핑합니다.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-black text-center">
                 <div className="p-2.5 rounded-xl bg-amber-50 text-[#b45309] border border-amber-200">
-                  📈 상령일 도래 알림
+                  📈 상령일·생일 알림
                 </div>
                 <div className="p-2.5 rounded-xl bg-primary-soft text-primary border border-emerald-200">
-                  🛡️ 90일 면책종료
+                  🛡️ 면책·감액 종료
                 </div>
                 <div className="p-2.5 rounded-xl bg-sub-soft text-sub border border-purple-200">
-                  🎉 1~2년 감액종료
+                  📁 고객 문서함 통합
                 </div>
                 <div className="p-2.5 rounded-xl bg-rose-50 text-[#f04452] border border-rose-200">
-                  🎂 생일·주변고객지도
+                  📅 구글 캘린더 연동
                 </div>
               </div>
             </div>
@@ -1034,33 +1475,33 @@ export default function HomeReference({ vm }) {
                       name="landmark"
                       className="w-3.5 h-3.5 text-primary"
                     />
-                    <span>04 · 40개 보험사 전산 · 업무 정보 허브</span>
+                    <span>04 · 40개 보험사 정보 허브 & AI 고객센터</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#4e5968] text-xs font-extrabold">
                     생명 21 · 손해 14 · 공제 5
                   </span>
                 </div>
                 <h3 className="text-xl font-black text-[#121314]">
-                  GA/교차 설계사 전산 포털 & 콜센터·카드납·청구팩스 총집합
+                  원수사 전산·콜센터 허브 & 24시간 AI 고객센터
                 </h3>
                 <p className="text-xs sm:text-sm font-semibold text-[#4e5968] leading-relaxed">
-                  매번 찾느라 시간 뺏기던 40개 보험사별{" "}
+                  40개 보험사별{" "}
                   <strong>
-                    GA/LC 설계사 업무 시스템 바로가기,
-                    고객센터·인콜모니터링·전산헬프데스크·청구팩스 번호 원클릭
-                    복사, 초회/계속분 카드납 제휴 정보, 약관·청구양식 링크
+                    GA/LC 설계사 업무 시스템 바로가기, 콜센터·인콜·헬프데스크·
+                    청구팩스 원클릭 복사, 카드납 제휴 정보
                   </strong>
-                  를 한눈에 제공합니다.
+                  는 물론, 막히는 순간 바로 해결하는{" "}
+                  <strong>24시간 AI 고객센터 상담과 운영자 1:1 상담
+                  이력</strong>까지 제공합니다.
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] flex items-center justify-between text-xs">
+              <div className="p-4 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] flex items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-[#4e5968]">
-                  고객센터 · 인콜 모니터링 · 전산 헬프데스크 · 보험금 청구 팩스
-                  원클릭 복사
+                  보험사 정보·청구팩스 원클릭 복사 + 24시간 AI 상담·운영자 문의
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#121314] text-emerald-400 font-black text-[11px]">
-                  40개사 완비
+                <span className="px-2.5 py-1 rounded-lg bg-[#121314] text-emerald-400 font-black text-[11px] shrink-0">
+                  40개사 · 24H 지원
                 </span>
               </div>
             </div>
@@ -1090,10 +1531,10 @@ export default function HomeReference({ vm }) {
                   가망고객 발굴
                 </div>
                 <div className="text-[11px] font-bold text-primary">
-                  고객관리 / 내고객
+                  디지털 명함 · AI 간편등록
                 </div>
                 <div className="text-[10.5px] text-[#8b95a1]">
-                  부재·보류 DB 그룹 분류
+                  20MB 이미지 자동입력·분류
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-1">
@@ -1104,10 +1545,10 @@ export default function HomeReference({ vm }) {
                   접근·상담약속(TA)
                 </div>
                 <div className="text-[11px] font-bold text-primary">
-                  할 일·방문 일정 & 지도
+                  구글 캘린더 · 2단계 예약
                 </div>
                 <div className="text-[10.5px] text-[#8b95a1]">
-                  주변 고객 지도·길찾기
+                  포털 간편예약·주변고객지도
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-1">
@@ -1115,13 +1556,13 @@ export default function HomeReference({ vm }) {
                   STEP 03
                 </span>
                 <div className="font-black text-[#121314] pt-1">
-                  상담정보 수집(AP)
+                  정보수집·등록(AP)
                 </div>
                 <div className="text-[11px] font-bold text-primary">
-                  미청구 보험금·고지추출
+                  19개사 등록 · 미청구/고지
                 </div>
                 <div className="text-[10.5px] text-[#8b95a1]">
-                  건강e음 기반 오프닝 무기
+                  KB 보장분석·건강e음 추출
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-1">
@@ -1132,10 +1573,10 @@ export default function HomeReference({ vm }) {
                   보장분석·맞춤제안
                 </div>
                 <div className="text-[11px] font-bold text-primary">
-                  보장분석·상품비교·1장요약
+                  AI 추천 · 트렌드 · 지식21
                 </div>
                 <div className="text-[10.5px] text-[#8b95a1]">
-                  2~5개 보험사 정밀비교
+                  90일 시세 & A4 상담자료
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-1">
@@ -1146,10 +1587,10 @@ export default function HomeReference({ vm }) {
                   청약·계약체결(PT)
                 </div>
                 <div className="text-[11px] font-bold text-primary">
-                  리모델링 종합 리포트
+                  리모델링 · 열람 레이더
                 </div>
                 <div className="text-[10.5px] text-[#8b95a1]">
-                  전/후 누적보장 완벽비교
+                  체류시간 감지 후 적시 상담
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-1">
@@ -1157,13 +1598,13 @@ export default function HomeReference({ vm }) {
                   STEP 06
                 </span>
                 <div className="font-black text-[#121314] pt-1">
-                  증권전달·내용확인
+                  증권전달·동의보관
                 </div>
                 <div className="text-[11px] font-bold text-sub">
-                  고객관리 / 내계약
+                  문서함 · 통합 전자동의서
                 </div>
                 <div className="text-[10.5px] text-[#8b95a1]">
-                  면책·감액·상령일 등록
+                  자필서명·면책/감액 알림
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-[#f8fafc] border border-[#e6eaee] space-y-1">
@@ -1171,13 +1612,13 @@ export default function HomeReference({ vm }) {
                   STEP 07
                 </span>
                 <div className="font-black text-[#121314] pt-1">
-                  사후관리·소개창출
+                  사후관리·세무정리
                 </div>
                 <div className="text-[11px] font-bold text-sub">
-                  무료 모바일팩스 & 보조개톡
+                  1:1 포털 · 팩스 · 세무
                 </div>
                 <div className="text-[10.5px] text-[#8b95a1]">
-                  평생 고객 감동 시스템
+                  보조개톡·환급 시뮬레이션
                 </div>
               </div>
             </div>
@@ -1242,11 +1683,11 @@ export default function HomeReference({ vm }) {
                 </div>
                 <div className="p-4 rounded-2xl bg-white border border-rose-200 space-y-1">
                   <div className="font-black text-sm text-[#f04452]">
-                    고지 누락 불안감 & 청구 대행에 뺏기는 시간
+                    19개사 고객등록·상담자료 찾기에 뺏기는 시간
                   </div>
                   <p className="text-[#4e5968] font-semibold leading-relaxed">
-                    5년치 진료기록 일일이 대조하다 실수하고, 보험사마다 다른
-                    청구서 양식 뽑아 팩스 보내느라 진땀.
+                    보험사 전산마다 고객 정보를 반복 입력하고, 실손·항암·화재
+                    안내자료와 고지 기록을 찾아 헤매다 상담 골든타임을 놓침.
                   </p>
                 </div>
               </div>
@@ -1300,11 +1741,11 @@ export default function HomeReference({ vm }) {
                 </div>
                 <div className="p-4 rounded-2xl bg-white border border-emerald-200 space-y-1.5 shadow-2xs">
                   <div className="font-black text-sm text-sub">
-                    ✓ 비대면 카톡 발송 & 무료 모바일팩스
+                    ✓ 고객 포털 1:1 상담 & A4 보험 지식 21종
                   </div>
                   <p className="text-[#4e5968] font-semibold leading-relaxed">
-                    보조개톡 자동발송과 40개 보험사 무료 모바일팩스 청구로 대면
-                    만남을 꺼리던 고객과도 긴밀하게 소통.
+                    내 얼굴 앱 아이콘 고객 포털에서 1:1 채팅·서류·예약을 받고,
+                    Alt+K A4 보험 지식 21종과 19개사 자동 고객등록으로 신뢰를 높입니다.
                   </p>
                 </div>
               </div>
@@ -1418,9 +1859,9 @@ export default function HomeReference({ vm }) {
               부담 없는 요금, 압도적인 가성비
             </h2>
             <p className="text-xs sm:text-sm font-semibold text-[#4e5968]">
-              어떤 요금제를 선택하셔도 8대 실전 무기, 무료 모바일팩스 청구,
-              보조개톡, 고객·계약 관리 기능을 100% 동일하게 이용하실 수
-              있습니다.
+              어떤 요금제를 선택하셔도 8대 실전 무기, 고객 포털(1:1 상담), A4
+              보험 지식 21종, 19개사 고객등록 자동화, 보조개 AI·설계 트렌드·세무,
+              무료 모바일팩스·보조개톡까지 100% 동일하게 이용하실 수 있습니다.
             </p>
           </div>
 
@@ -1605,8 +2046,9 @@ export default function HomeReference({ vm }) {
                       className="w-4 h-4 text-[#03c75a] shrink-0"
                     />
                     <span className="font-bold text-slate-200">
-                      AI 보고서 6종 + 무료 모바일팩스 청구 + 보조개톡 +
-                      내고객·내계약 알림까지 추가 비용 0원!
+                      8대 무기 + 고객 포털(1:1 상담) + A4 보험 지식 21종 + 19개사
+                      고객등록 + 보조개 AI·트렌드·세무 + 무료 모바일팩스·보조개톡
+                      추가 비용 0원!
                     </span>
                   </div>
                   <button
