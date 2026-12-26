@@ -82,6 +82,7 @@ import CrmCustomerExportDialog from "./CrmCustomerExportDialog";
 import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
 import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
 import PlanHgaCustomerImportDialog from "./PlanHgaCustomerImportDialog";
+import PlanHgaContractImportDialog from "./PlanHgaContractImportDialog";
 import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
 import { KoneCustomerRegisterDialog, KoneScheduleRegisterDialog, KoneSetupDialog } from "./KoneDialogs";
 import { proposalFileUrl } from "@/services/proposal-service";
@@ -2566,6 +2567,11 @@ function ContractBatchDialog({ action, contracts, reminder, onClose, onDone }) {
 }
 
 export function ContractsPage() {
+  const { user } = useAuth();
+  const canUsePlanHga = Boolean(user?.can_use_planhga);
+  const [planhgaStatus, setPlanHgaStatus] = useState(null);
+  const [planhgaSetupOpen, setPlanHgaSetupOpen] = useState(false);
+  const [planhgaContractImportOpen, setPlanHgaContractImportOpen] = useState(false);
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -2588,6 +2594,26 @@ export function ContractsPage() {
   const [deleteTargets, setDeleteTargets] = useState(null);
   const [talkBatch, setTalkBatch] = useState(null);
   const [batchNotice, setBatchNotice] = useState("");
+  useEffect(() => {
+    if (!canUsePlanHga) return;
+    let active = true;
+    getPlanHgaStatus()
+      .then((data) => {
+        if (!active) return;
+        setPlanHgaStatus(data);
+        if (data?.configured && !data?.session_active && data?.last_error !== "planhga_invalid_credentials") {
+          ensurePlanHgaSession()
+            .then((res) => {
+              if (active && res?.connection) setPlanHgaStatus(res.connection);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [canUsePlanHga]);
   const customerId = new URLSearchParams(window.location.search).get(
     "customer_id",
   );
@@ -2674,6 +2700,19 @@ export function ContractsPage() {
       description={<>기존 가입 보험과 신규 진행 계약을 함께 관리합니다. <strong>계약일·생년월일을 바탕으로 고객 연락 참고일을 계산합니다.</strong></>}
       actions={
         <>
+          {canUsePlanHga && (
+            <Button
+              variant="outlined"
+              className="crm-contract-import-trigger"
+              startIcon={<DownloadRoundedIcon />}
+              onClick={() => setPlanHgaContractImportOpen(true)}
+            >
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                PlanH 계약 가져오기
+                <PlanHgaBetaBadge />
+              </span>
+            </Button>
+          )}
           <Button variant="outlined" className="crm-contract-import-trigger" startIcon={<ContractDesignIcon name="sheet" />} onClick={() => setImportOpen(true)}>
             엑셀 계약 가져오기
           </Button>
@@ -2775,6 +2814,14 @@ export function ContractsPage() {
         <p className="css-uz2gxn">등록된 항목이 없습니다.</p>
         <p>계약 성립일과 피보험자 생년월일을 등록하면 상령일, 면책·감액기간 종료, 생일 참고일을 확인할 수 있습니다.</p>
         <Stack direction="row" justifyContent="center" gap={1} flexWrap="wrap" mt={2}>
+          {canUsePlanHga && (
+            <Button variant="outlined" startIcon={<DownloadRoundedIcon />} onClick={() => setPlanHgaContractImportOpen(true)}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                PlanH 계약 가져오기
+                <PlanHgaBetaBadge />
+              </span>
+            </Button>
+          )}
           <Button variant="outlined" startIcon={<ContractDesignIcon name="sheet" />} onClick={() => setImportOpen(true)}>엑셀 계약 가져오기</Button>
           <Button className="crm-contract-primary" variant="contained" startIcon={<ContractDesignIcon name="file" />} onClick={() => setForm(true)}>보험 계약 등록하기</Button>
         </Stack>
@@ -2800,6 +2847,31 @@ export function ContractsPage() {
             setPage(1);
             resource.reload();
           }}
+        />
+      )}
+      {canUsePlanHga && (
+        <PlanHgaContractImportDialog
+          open={planhgaContractImportOpen}
+          status={planhgaStatus}
+          onClose={() => setPlanHgaContractImportOpen(false)}
+          onStatusChange={setPlanHgaStatus}
+          onOpenSetup={() => setPlanHgaSetupOpen(true)}
+          onImported={(res) => {
+            const parts = [`PlanH에서 계약 ${res.created_count || 0}건을 가져왔습니다.`];
+            if (res.skipped_duplicates) parts.push(`중복 패스 ${res.skipped_duplicates}건`);
+            if (res.failed_count) parts.push(`실패 ${res.failed_count}건`);
+            setBatchNotice(parts.join(" · "));
+            setPage(1);
+            resource.reload();
+          }}
+        />
+      )}
+      {canUsePlanHga && (
+        <PlanHgaSetupDialog
+          open={planhgaSetupOpen}
+          status={planhgaStatus}
+          onClose={() => setPlanHgaSetupOpen(false)}
+          onStatusChange={setPlanHgaStatus}
         />
       )}
       {schedule && <TaskForm contractTaskLayout customerId={schedule.customerId} contractId={schedule.contract.id}

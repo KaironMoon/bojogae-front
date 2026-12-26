@@ -43,6 +43,7 @@ export function planhgaError(err) {
     planhga_credentials_corrupted: "저장된 PlanHGA 계정 정보를 복호화하지 못했습니다. 계정을 다시 저장해 주세요.",
     planhga_secret_missing: "비밀번호를 입력해 주세요.",
     planhga_date_range_exceeded: "PlanHGA는 최근 120일 이내 분배 고객만 조회할 수 있습니다.",
+    planhga_contract_date_range_exceeded: "계약 조회 기간은 최대 5년 이내로 설정해 주세요.",
     planhga_invalid_business_status: "상담 상태 카테고리를 '대기' 외의 항목으로 선택해 주세요.",
     planhga_memo_too_short: "PlanHGA 메모는 5자 이상 입력해야 저장됩니다.",
     planhga_memo_save_failed: "PlanHGA에 상담 메모를 저장하지 못했습니다.",
@@ -112,6 +113,14 @@ export async function fetchPlanHgaDistributedCustomers(payload = {}) {
 
 export async function importPlanHgaCustomers(items) {
   return (await apiCaller.post("/api/v1/crm/planhga/import-customers", { items }, { timeout: 90000 })).data;
+}
+
+export async function fetchPlanHgaContracts(payload = {}) {
+  return (await apiCaller.post("/api/v1/crm/planhga/contracts/search", payload, { timeout: 60000 })).data;
+}
+
+export async function importPlanHgaContracts(items) {
+  return (await apiCaller.post("/api/v1/crm/planhga/contracts/import", { items }, { timeout: 90000 })).data;
 }
 
 export const DEFAULT_PLANHGA_GIFT_TITLE = "사은품 안내";
