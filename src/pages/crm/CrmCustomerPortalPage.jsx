@@ -400,8 +400,8 @@ export default function CrmCustomerPortalPage() {
 
   return (
     <Page
-      title="고객 포털"
-      description="디지털 명함, 고객 전용 앱 링크(PWA), 제안서 열람 레이더, 모바일 보험금 청구 접수, 예약·지인소개·AI 확인을 한곳에서 관리합니다."
+      title="고객 포털 (1:1 상담)"
+      description="디지털 명함, 고객 전용 앱 링크(PWA), 실시간 1:1 채팅, 제안서 열람 레이더, 모바일 보험금 청구 접수, 예약·지인소개·AI 확인을 한곳에서 관리합니다."
       actions={
         <>
           <Button variant="contained" color="secondary" startIcon={<PersonAddAlt1RoundedIcon />} onClick={() => setPickerOpen(true)}>
@@ -877,7 +877,7 @@ export default function CrmCustomerPortalPage() {
                             <Button size="small" variant="contained" startIcon={<ContentCopyRoundedIcon />} onClick={() => copyText(url, "고객 전용 링크를 복사했습니다.")}>
                               링크 복사
                             </Button>
-                            <Button size="small" variant="outlined" startIcon={<ShareRoundedIcon />} onClick={() => copyText(`[${profileForm.display_name || "담당 설계사"} 내 보험비서]\n보장분석·보험금 청구·내 계약 조회를 한 번에 이용하세요!\n${url}`, "카톡 발송 문구와 링크를 복사했습니다.")}>
+                            <Button size="small" variant="outlined" startIcon={<ShareRoundedIcon />} onClick={() => copyText(`[${profileForm.display_name || "담당 설계사"} 내 보험비서 · 1:1 상담]\n1:1 실시간 채팅 상담(사진·서류 전송)·보장분석·보험금 청구·내 계약 조회를 한 번에 이용하세요!\n${url}`, "카톡 발송 문구와 링크를 복사했습니다.")}>
                               카톡 문구
                             </Button>
                             {(lk.consent_status === "ACTIVE" || lk.consent_status === "REVOKED") && (

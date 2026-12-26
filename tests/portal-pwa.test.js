@@ -81,15 +81,20 @@ test("buildPortalInviteDraft includes customer name, agent name, and url across 
     portalUrl: url,
     agentName: "홍길동",
   });
-  assert.equal(draft.presets.length, 4);
+  assert.equal(draft.presets.length, 5);
   assert.equal(draft.title, "김성춘님 고객 포털 초대");
   assert.equal(draft.text.includes("김성춘님"), true);
   assert.equal(draft.text.includes("홍길동"), true);
+  assert.equal(draft.text.includes("1:1"), true);
   assert.equal(draft.text.includes(url), true);
   for (const preset of draft.presets) {
     assert.equal(preset.text.includes("김성춘님"), true);
     assert.equal(preset.text.includes(url), true);
   }
+  const chatPreset = draft.presets.find((p) => p.id === "chat");
+  assert.ok(chatPreset);
+  assert.equal(chatPreset.text.includes("?tab=chat"), true);
+  assert.equal(chatPreset.text.includes("1:1 상담"), true);
   const consentPreset = draft.presets.find((p) => p.id === "consent");
   assert.ok(consentPreset);
   assert.equal(consentPreset.text.includes("?consent=1"), true);

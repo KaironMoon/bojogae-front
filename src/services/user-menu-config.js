@@ -137,7 +137,7 @@ export const DEFAULT_USER_MENU_ITEMS = [
       { key: "crm_customers", label: "내 고객", default_label: "내 고객", path: "/crm/customers", visible: true, badge: null },
       { key: "crm_contracts", label: "내 계약", default_label: "내 계약", path: "/crm/contracts", visible: true, badge: null },
       { key: "crm_documents", label: "고객 문서함", default_label: "고객 문서함", path: "/crm/documents", visible: true, badge: null },
-      { key: "crm_portal", label: "고객 포털", default_label: "고객 포털", path: "/crm/portal", visible: true, badge: { text: "NEW", tone: "blue" } },
+      { key: "crm_portal", label: "고객 포털 (1:1 상담)", default_label: "고객 포털 (1:1 상담)", path: "/crm/portal", visible: true, badge: { text: "NEW", tone: "blue" } },
     ],
   },
   {
