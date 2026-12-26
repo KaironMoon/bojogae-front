@@ -280,8 +280,8 @@ function PortalCustomerInviteDialogBody({
           </Alert>
         )}
         {link && (
-          <Stack spacing={1.5}>
-            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+          <Stack spacing={{ xs: 1.1, sm: 1.5 }}>
+            <Stack direction="row" spacing={0.6} flexWrap="wrap" useFlexGap>
               <Chip
                 size="small"
                 variant="outlined"
@@ -370,7 +370,8 @@ function PortalCustomerInviteDialogBody({
               <TextField
                 fullWidth
                 multiline
-                minRows={5}
+                minRows={4}
+                size="small"
                 label="보조개톡 발송 문구"
                 value={displayMessage}
                 onChange={(e) => {
@@ -421,23 +422,34 @@ function PortalCustomerInviteDialogBody({
           </Alert>
         )}
       </DialogContent>
-      <DialogActions sx={{ flexWrap: "wrap", gap: 0.75, px: 2.5, py: 1.5 }}>
-        <Button onClick={onClose}>닫기</Button>
+      <DialogActions
+        sx={{
+          flexWrap: "wrap",
+          gap: 0.75,
+          px: { xs: 1.5, sm: 2.5 },
+          py: { xs: 1, sm: 1.5 },
+          justifyContent: "flex-end",
+        }}
+      >
+        <Button size="small" onClick={onClose}>닫기</Button>
         {portalUrl && (
           <>
             <Button
+              size="small"
               variant="outlined"
               onClick={() => handleCopy("link", portalUrl)}
             >
               {copiedKind === "link" ? "링크 복사됨!" : "링크 복사"}
             </Button>
             <Button
+              size="small"
               variant="outlined"
               onClick={() => handleCopy("message", maskedFinalText)}
             >
               {copiedKind === "message" ? "문구 복사됨!" : "문구 복사"}
             </Button>
             <BojogaeTalkButton
+              compact
               loading={sending}
               disabled={!maskedFinalText.trim() || overLimit}
               icon={isMobileShare ? <ShareOutlinedIcon sx={{ fontSize: 16 }} /> : undefined}

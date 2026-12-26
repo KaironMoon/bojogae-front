@@ -39,17 +39,48 @@ a {
     min-width: 560px;
   }
 
-  .MuiDialog-paper {
-    margin: 12px;
-    max-height: calc(100dvh - 24px);
+  .MuiDialog-root .MuiDialog-paper:not(.MuiDialog-paperFullScreen) {
+    margin: 10px !important;
+    width: calc(100% - 20px) !important;
+    max-width: calc(100% - 20px) !important;
+    max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  .MuiDialog-paperFullScreen {
-    margin: 0;
-    max-height: 100dvh;
+  .MuiDialog-root .MuiDialog-paperFullScreen {
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
   }
 
   .MuiTabs-scroller {
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 599.95px) {
+  .MuiDialog-root .MuiDialog-paper:not(.MuiDialog-paperFullScreen) {
+    margin: 6px !important;
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+    max-height: calc(100dvh - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 14px !important;
+  }
+
+  .MuiDialog-root .MuiDialogTitle-root {
+    padding: 10px 12px !important;
+    font-size: 1rem !important;
+    line-height: 1.35 !important;
+  }
+
+  .MuiDialog-root .MuiDialogActions-root {
+    padding: 8px 12px !important;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .MuiDialog-root .MuiDialogActions-root > :not(style) ~ :not(style) {
+    margin-left: 0 !important;
   }
 }

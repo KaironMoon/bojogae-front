@@ -124,5 +124,80 @@ export const lightTheme = createTheme({
       colorSuccess: { color: "#006E43", backgroundColor: "#ECFDF5" },
     } },
     MuiFormLabel: { styleOverrides: { asterisk: { color: "#F04452" } } },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          "@media (max-width: 899.95px)": {
+            margin: 10,
+            width: "calc(100% - 20px)",
+            maxWidth: "calc(100% - 20px)",
+            maxHeight: "calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))",
+          },
+          "@media (max-width: 599.95px)": {
+            margin: 6,
+            width: "calc(100vw - 12px)",
+            maxWidth: "calc(100vw - 12px)",
+            maxHeight: "calc(100dvh - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))",
+            borderRadius: "14px",
+          },
+        },
+        paperFullWidth: {
+          "@media (max-width: 899.95px)": {
+            width: "calc(100% - 20px)",
+          },
+          "@media (max-width: 599.95px)": {
+            width: "calc(100vw - 12px)",
+          },
+        },
+        paperFullScreen: {
+          "@media (max-width: 899.95px)": {
+            margin: 0,
+            width: "100%",
+            maxWidth: "100%",
+            maxHeight: "100dvh",
+            borderRadius: 0,
+          },
+        },
+      },
+    },
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: {
+          "@media (max-width: 599.95px)": {
+            padding: "11px 13px",
+            fontSize: "1.02rem",
+            lineHeight: 1.35,
+          },
+        },
+      },
+    },
+    MuiDialogContent: {
+      styleOverrides: {
+        root: {
+          "@media (max-width: 599.95px)": {
+            padding: "11px 13px",
+          },
+        },
+        dividers: {
+          "@media (max-width: 599.95px)": {
+            padding: "11px 13px",
+          },
+        },
+      },
+    },
+    MuiDialogActions: {
+      styleOverrides: {
+        root: {
+          "@media (max-width: 599.95px)": {
+            padding: "9px 12px",
+            gap: "6px",
+            flexWrap: "wrap",
+            "& > :not(style) ~ :not(style)": {
+              marginLeft: 0,
+            },
+          },
+        },
+      },
+    },
   },
 });
