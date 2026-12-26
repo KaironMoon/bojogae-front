@@ -941,3 +941,118 @@
 .crm-contract-import-muted {
   color: #94a3b8;
 }
+
+/* Contract list sort bar and header sort buttons */
+.crm-contract-sort-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #e6eaee;
+  background: #fff;
+}
+.crm-contract-sort-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #4e5968;
+}
+.crm-contract-sort-select select {
+  height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #d1d6db;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #121314;
+  font: 800 12.5px/1.4 Pretendard, sans-serif;
+  cursor: pointer;
+}
+.crm-contract-sort-select select:focus-visible {
+  outline: 2px solid #03c75a;
+  outline-offset: 1px;
+}
+.crm-contract-sort-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.crm-contract-sort-hint {
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+@media (min-width: 1080px) {
+  .crm-contract-sort-bar--rows .crm-contract-sort-pills {
+    display: none;
+  }
+  .crm-contract-sort-bar--rows .crm-contract-sort-hint {
+    display: inline;
+  }
+}
+.crm-contract-col-sort-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+}
+.crm-contract-col-sep,
+.crm-contract-col-sub {
+  color: #8b95a1;
+  font-weight: 700;
+}
+.crm-contract-sort-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  margin: -3px -6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #4e5968;
+  font: 800 12px/18px Pretendard, system-ui, sans-serif;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .12s, border-color .12s, color .12s;
+}
+.crm-contract-sort-btn:hover {
+  background: #ecfdf5;
+  color: #00b04e;
+}
+.crm-contract-sort-btn:focus-visible {
+  outline: 2px solid #03c75a;
+  outline-offset: 1px;
+}
+.crm-contract-sort-btn[data-active] {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #00b04e;
+}
+.crm-contract-sort-icon {
+  font-size: 12px;
+  line-height: 1;
+  color: #94a3b8;
+}
+.crm-contract-sort-btn[data-active] .crm-contract-sort-icon,
+.crm-contract-sort-btn:hover .crm-contract-sort-icon {
+  color: #00b04e;
+}
+.crm-contract-sort-pills .crm-contract-sort-btn {
+  margin: 0;
+  padding: 4px 8px;
+  border-color: #e6eaee;
+  background: #f8fafc;
+}
+.crm-contract-sort-pills .crm-contract-sort-btn[data-active] {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #00b04e;
+}

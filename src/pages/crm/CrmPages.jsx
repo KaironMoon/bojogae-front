@@ -126,7 +126,15 @@ import CrmImport from "./CrmImport";
 import CrmContractImport from "./CrmContractImport";
 import { formatContractImportResult } from "./crm-contract-import-utils";
 import CrmCustomerGroups from "./CrmCustomerGroups";
-import { ContractListEntry, ContractReminderDetails, ContractReminderDrawer, ContractReminderFilters } from "./CrmContractReminders";
+import { DEFAULT_CONTRACT_SORT } from "./contract-sort-options";
+import {
+  ContractListEntry,
+  ContractReminderDetails,
+  ContractReminderDrawer,
+  ContractReminderFilters,
+  ContractSortBar,
+  ContractSortButton,
+} from "./CrmContractReminders";
 
 function Archive({ kind, value, onClose, onDone }) {
   const [error, setError] = useState("");
@@ -2574,6 +2582,7 @@ export function ContractsPage() {
   const [progress, setProgress] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [sort, setSort] = useState(DEFAULT_CONTRACT_SORT);
   const [selection, setSelection] = useState(null);
   const [batch, setBatch] = useState(null);
   const [deleteTargets, setDeleteTargets] = useState(null);
@@ -2589,6 +2598,7 @@ export function ContractsPage() {
     progress,
     date_from: dateFrom || undefined,
     date_to: dateTo || undefined,
+    sort,
     archived: archived === "all" ? undefined : archived,
     include_archived: archived === "all" || undefined,
     customer_id: customerId || undefined,
@@ -2597,7 +2607,11 @@ export function ContractsPage() {
     reminder: reminder || undefined,
   });
   const navigate = useNavigate();
-  const scope = JSON.stringify([search, status, origin, progress, dateFrom, dateTo, archived, customerId, page, reminder]);
+  const handleSortChange = (nextSort) => {
+    setSort(nextSort);
+    setPage(1);
+  };
+  const scope = JSON.stringify([search, status, origin, progress, dateFrom, dateTo, archived, customerId, sort, page, reminder]);
   const selectable = !resource.loading && !resource.error
     ? (resource.data?.items || []) : [];
   const selected = selection?.data === resource.data && selection?.scope === scope
@@ -2729,8 +2743,25 @@ export function ContractsPage() {
       </div>
       {batchNotice && <Alert severity="info" onClose={() => setBatchNotice("")} sx={{ mb: 1 }}>{batchNotice}</Alert>}
       <section className="crm-contract-list-panel" aria-label="계약 목록">
-      {view === "rows" && resource.data?.items.length > 0 && <div className="crm-contract-column-labels" aria-hidden="true">
-        <span>보험사 · 상품명 · 증권번호</span><span>피보험자 · 생일 · 상령일</span><span>성립일 · 월 보험료</span><span>면책·감액 참고일</span><span>상세 · 일정 관리</span>
+      <ContractSortBar sort={sort} onSort={handleSortChange} view={view} />
+      {view === "rows" && resource.data?.items.length > 0 && <div className="crm-contract-column-labels" role="group" aria-label="계약 열 정렬">
+        <span className="crm-contract-col-sort-group">
+          <ContractSortButton field="insurer" label="보험사" sort={sort} onSort={handleSortChange} />
+          <span className="crm-contract-col-sep" aria-hidden="true">·</span>
+          <ContractSortButton field="product" label="상품명" sort={sort} onSort={handleSortChange} />
+          <span className="crm-contract-col-sub">· 증권번호</span>
+        </span>
+        <span className="crm-contract-col-sort-group">
+          <ContractSortButton field="insured" label="피보험자" sort={sort} onSort={handleSortChange} />
+          <span className="crm-contract-col-sub">· 생일 · 상령일</span>
+        </span>
+        <span className="crm-contract-col-sort-group">
+          <ContractSortButton field="establishment" label="성립일" sort={sort} onSort={handleSortChange} />
+          <span className="crm-contract-col-sep" aria-hidden="true">·</span>
+          <ContractSortButton field="premium" label="월 보험료" sort={sort} onSort={handleSortChange} />
+        </span>
+        <span>면책·감액 참고일</span>
+        <span>상세 · 일정 관리</span>
       </div>}
       <div className={`crm-contract-entries crm-contract-entries--${view}`}>
         {resource.data?.items.map(contract => <ContractListEntry key={contract.id} contract={contract} selected={reminder}

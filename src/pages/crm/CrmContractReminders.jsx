@@ -5,6 +5,12 @@ import { Alert, Button, Checkbox, Chip, Drawer, IconButton, Paper, Typography } 
 import { Link } from "react-router-dom";
 import { crmGet, crmPut, crmError, crmPost } from "@/services/crm-service";
 import { CYCLES, PROGRESS, money } from "./crm-utils";
+import {
+  CONTRACT_SORTS,
+  CONTRACT_SORT_TITLES,
+  contractSortState,
+  nextContractSort,
+} from "./contract-sort-options";
 import CrmTalkComposeDialog from "./CrmTalkComposeDialog";
 import { buildContractTalkDraft, extractContractRecipients } from "./crm-talk-drafts";
 import "./crm-contracts.css";
@@ -289,6 +295,60 @@ function ContractDrawerContent({ contract, onClose, onSchedule, onPrevious, onNe
     contractId={contract.id}
   />
   </>;
+}
+
+export function ContractSortButton({ field, label, sort, onSort }) {
+  const { active, direction } = contractSortState(sort, field);
+  const nextSort = nextContractSort(sort, field);
+  const icon = active ? (direction === "desc" ? "↓" : "↑") : "↕";
+  const title = CONTRACT_SORT_TITLES[field]?.[direction || "idle"] || label;
+  return (
+    <button
+      type="button"
+      className="crm-contract-sort-btn"
+      data-active={active || undefined}
+      aria-pressed={active}
+      title={title}
+      onClick={() => onSort?.(nextSort)}
+    >
+      {label}
+      <span className="crm-contract-sort-icon" aria-hidden="true">{icon}</span>
+    </button>
+  );
+}
+
+const QUICK_SORT_FIELDS = [
+  ["establishment", "성립일"],
+  ["premium", "월 보험료"],
+  ["insurer", "보험사"],
+  ["product", "상품명"],
+  ["insured", "피보험자"],
+  ["created", "등록일"],
+];
+
+export function ContractSortBar({ sort, onSort, view }) {
+  return (
+    <div className={`crm-contract-sort-bar crm-contract-sort-bar--${view}`} role="region" aria-label="계약 정렬">
+      <label className="crm-contract-sort-select">
+        <span>정렬 기준</span>
+        <select
+          aria-label="계약 정렬 기준"
+          value={sort}
+          onChange={event => onSort(event.target.value)}
+        >
+          {Object.entries(CONTRACT_SORTS).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      </label>
+      <div className="crm-contract-sort-pills" role="group" aria-label="빠른 정렬">
+        {QUICK_SORT_FIELDS.map(([field, label]) => (
+          <ContractSortButton key={field} field={field} label={label} sort={sort} onSort={onSort} />
+        ))}
+      </div>
+      <span className="crm-contract-sort-hint">열 제목을 눌러 바로 정렬할 수 있습니다 · 미입력 항목은 하단 표시</span>
+    </div>
+  );
 }
 
 export function ContractListEntry({ contract, selected, onSchedule, onDetails, checked, onCheck }) {
