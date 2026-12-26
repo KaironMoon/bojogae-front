@@ -16,6 +16,19 @@ export function isAndroidDevice(userAgent = globalThis.navigator?.userAgent || "
   return /Android/i.test(String(userAgent));
 }
 
+export function isSamsungInternet(userAgent = globalThis.navigator?.userAgent || "") {
+  return /SamsungBrowser/i.test(String(userAgent));
+}
+
+export function isAndroidChrome(userAgent = globalThis.navigator?.userAgent || "") {
+  const ua = String(userAgent);
+  return (
+    /Android/i.test(ua) &&
+    /Chrome\//i.test(ua) &&
+    !/SamsungBrowser|EdgA|OPR|KAKAOTALK|NAVER|Whale/i.test(ua)
+  );
+}
+
 export function isStandalonePwa(win = globalThis.window) {
   if (!win) return false;
   const displayStandalone = Boolean(win.matchMedia?.("(display-mode: standalone)")?.matches);

@@ -725,6 +725,8 @@ export default function CustomerPortalPage() {
 
         <PortalInstallPrompt
           agentName={agent?.display_name}
+          appShortName={agent?.app_short_name || ""}
+          agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
           themeColor={themeColor}
           storageKey={`bj-install-c-${token}`}
           openSignal={installSignal}
@@ -1765,6 +1767,8 @@ export default function CustomerPortalPage() {
 
       <PortalInstallPrompt
         agentName={agent?.display_name}
+        appShortName={agent?.app_short_name || ""}
+        agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
         themeColor={themeColor}
         storageKey={`bj-install-c-${token}`}
         openSignal={installSignal}

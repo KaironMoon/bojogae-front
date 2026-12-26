@@ -8,9 +8,11 @@ import {
   computeSquareCropRect,
   formatDwellDuration,
   getClaimChecklistByVisitType,
+  isAndroidChrome,
   isAndroidDevice,
   isIosSafari,
   isKakaoInAppBrowser,
+  isSamsungInternet,
 } from "../src/utils/portal-pwa.js";
 
 test("isKakaoInAppBrowser detects KakaoTalk webview", () => {
@@ -36,6 +38,19 @@ test("isIosSafari distinguishes Safari from Chrome and KakaoTalk on iOS", () => 
 test("isAndroidDevice detects Android user agent", () => {
   assert.equal(isAndroidDevice("Mozilla/5.0 (Linux; Android 14; SM-S928N)"), true);
   assert.equal(isAndroidDevice("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5)"), false);
+});
+
+test("isSamsungInternet and isAndroidChrome distinguish Android browsers", () => {
+  const samsungUa = "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36";
+  const chromeUa = "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36";
+  const kakaoUa = "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36 KAKAOTALK 11.2.0";
+  const edgeUa = "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36 EdgA/126.0";
+  assert.equal(isSamsungInternet(samsungUa), true);
+  assert.equal(isAndroidChrome(samsungUa), false);
+  assert.equal(isSamsungInternet(chromeUa), false);
+  assert.equal(isAndroidChrome(chromeUa), true);
+  assert.equal(isAndroidChrome(kakaoUa), false);
+  assert.equal(isAndroidChrome(edgeUa), false);
 });
 
 test("buildKakaoExternalOpenUrl wraps target with autoInstall=1", () => {

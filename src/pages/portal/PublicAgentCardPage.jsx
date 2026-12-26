@@ -278,6 +278,8 @@ export default function PublicAgentCardPage() {
 
       <PortalInstallPrompt
         agentName={agent.display_name}
+        appShortName={agent.app_short_name || ""}
+        agentAvatarUrl={agent.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
         themeColor={themeColor}
         storageKey={`bj-install-m-${agent.slug}`}
         openSignal={installSignal}
