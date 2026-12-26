@@ -56,6 +56,7 @@ export default function PortalChatView({
   quickReplies = [],
   height = "calc(100dvh - 155px)",
   minHeight = "440px",
+  edgeToEdge = false,
 }) {
   const myRole = mode === "agent" ? "AGENT" : "CUSTOMER";
 
@@ -404,7 +405,7 @@ export default function PortalChatView({
 
   return (
     <Box
-      className="bj-chat-root"
+      className={`bj-chat-root${edgeToEdge ? " mobile-edge" : ""}`}
       sx={{ height, minHeight }}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -414,7 +415,7 @@ export default function PortalChatView({
       <div className="bj-chat-header">
         <div className="bj-chat-header-peer">
           {onBack && (
-            <IconButton size="small" onClick={onBack} aria-label="목록으로 돌아가기" sx={{ mr: -0.5 }}>
+            <IconButton size="small" onClick={onBack} aria-label="목록으로 돌아가기" sx={{ mr: -0.5, p: 0.5 }}>
               <ArrowBackRoundedIcon fontSize="small" />
             </IconButton>
           )}
@@ -423,22 +424,22 @@ export default function PortalChatView({
               src={peerAvatarUrl || undefined}
               alt={peerName}
               sx={{
-                width: 38,
-                height: 38,
+                width: { xs: 34, sm: 38 },
+                height: { xs: 34, sm: 38 },
                 bgcolor: themeColor,
                 fontWeight: 900,
-                fontSize: 15,
+                fontSize: 14,
               }}
             >
               {(peerName || "상").slice(0, 1)}
             </Avatar>
             <span className="bj-chat-online-dot" aria-hidden="true" />
           </div>
-          <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ minWidth: 0, flex: 1, overflow: "hidden" }}>
             <Typography variant="subtitle2" fontWeight={900} noWrap sx={{ color: "#0f172a", lineHeight: 1.2 }}>
               {peerName}
             </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap display="block" sx={{ fontSize: 11.5 }}>
+            <Typography variant="caption" color="text.secondary" noWrap display="block" sx={{ fontSize: 11 }}>
               {peerSublabel}
             </Typography>
           </Box>
@@ -548,7 +549,7 @@ export default function PortalChatView({
                       <Avatar
                         src={peerAvatarUrl || undefined}
                         alt={peerName}
-                        sx={{ width: 36, height: 36, bgcolor: themeColor, fontWeight: 900, fontSize: 14 }}
+                        sx={{ width: { xs: 32, sm: 36 }, height: { xs: 32, sm: 36 }, bgcolor: themeColor, fontWeight: 900, fontSize: 13 }}
                       >
                         {(peerName || "상").slice(0, 1)}
                       </Avatar>
@@ -684,7 +685,7 @@ export default function PortalChatView({
             onChange={handleTextareaChange}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            placeholder="메시지를 입력하세요 (사진·파일 첨부 가능)"
+            placeholder="메시지 입력 (사진·파일 첨부 가능)"
             disabled={sending}
           />
 

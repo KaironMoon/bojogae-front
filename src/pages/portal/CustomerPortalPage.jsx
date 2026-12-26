@@ -874,21 +874,11 @@ export default function CustomerPortalPage() {
   }
 
   return (
-    <Box className="bj-portal-shell" style={{ "--portal-theme": themeColor }}>
-      <Box
-        className="bj-portal-container"
-        sx={
-          tab === "chat"
-            ? {
-                pt: 1.25,
-                pb: 1.25,
-                height: "calc(100dvh - 68px - env(safe-area-inset-bottom, 0px))",
-                display: "flex",
-                flexDirection: "column",
-              }
-            : undefined
-        }
-      >
+    <Box
+      className={`bj-portal-shell${tab === "chat" ? " chat-mode" : ""}`}
+      style={{ "--portal-theme": themeColor }}
+    >
+      <Box className={`bj-portal-container${tab === "chat" ? " chat-mode" : ""}`}>
         {/* Shared Compact Agent Header (hidden on full-height 1:1 Chat tab) */}
         {tab !== "chat" && (
         <Box
@@ -1007,7 +997,11 @@ export default function CustomerPortalPage() {
           <Alert
             severity="info"
             icon={<NotificationsActiveRoundedIcon />}
-            sx={{ mb: 1.5, borderRadius: 3, alignItems: "center" }}
+            sx={
+              tab === "chat"
+                ? { m: 0.75, mb: 0.5, py: 0.25, borderRadius: 2, alignItems: "center", flexShrink: 0 }
+                : { mb: 1.5, borderRadius: 3, alignItems: "center" }
+            }
             action={
               <Button
                 size="small"
@@ -1253,12 +1247,12 @@ export default function CustomerPortalPage() {
 
         {/* TAB: 1:1 CHAT */}
         {tab === "chat" && (
-          <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+          <Box sx={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%", display: "flex", flexDirection: "column" }}>
             <PortalChatView
               mode="customer"
               roomKey={`customer-${token}`}
               peerName={`${agent?.display_name || "담당"} 설계사`}
-              peerSublabel={`${agent?.affiliation || "내 보험비서"} · 사진·파일 바로 전송`}
+              peerSublabel={`${agent?.affiliation || "내 보험비서"} · 사진·파일 가능`}
               peerAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
               themeColor={themeColor}
               fetchMessages={fetchCustomerChatMessages}
@@ -1266,7 +1260,8 @@ export default function CustomerPortalPage() {
               onActivity={() => setChatUnread(0)}
               quickReplies={CUSTOMER_CHAT_QUICK_REPLIES}
               height="100%"
-              minHeight="360px"
+              minHeight="0px"
+              edgeToEdge
               headerActions={
                 agent?.phone ? (
                   <IconButton

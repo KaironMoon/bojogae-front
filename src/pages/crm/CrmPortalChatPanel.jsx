@@ -173,18 +173,117 @@ export default function CrmPortalChatPanel({
   const showList = !isMobile || !selectedCustomerId;
   const showChat = !isMobile || Boolean(selectedCustomerId);
 
+  const chatHeaderActions = activeThread ? (
+    <>
+      {onInviteCustomer && (
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() =>
+            onInviteCustomer({
+              id: activeThread.customer_id,
+              name: activeThread.customer_name,
+              phone: activeThread.customer_phone,
+            })
+          }
+          sx={{
+            borderRadius: 1.75,
+            fontWeight: 700,
+            fontSize: { xs: 11, md: 12 },
+            px: { xs: 0.9, md: 1.25 },
+            py: { xs: 0.35, md: 0.5 },
+            minWidth: 0,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {isMobile ? "초대" : "포털 초대"}
+        </Button>
+      )}
+      <Button
+        size="small"
+        variant="text"
+        component={Link}
+        to={`/crm/customers/${activeThread.customer_id}`}
+        endIcon={!isMobile ? <OpenInNewRoundedIcon sx={{ fontSize: 14 }} /> : undefined}
+        sx={{
+          fontWeight: 700,
+          fontSize: { xs: 11, md: 12 },
+          px: { xs: 0.75, md: 1 },
+          py: { xs: 0.35, md: 0.5 },
+          minWidth: 0,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {isMobile ? "상세" : "고객 상세"}
+      </Button>
+    </>
+  ) : null;
+
+  const chatSublabel = activeThread
+    ? isMobile
+      ? activeThread.push_enabled
+        ? "푸시 알림 ON · 사진·파일 가능"
+        : activeThread.link_token
+          ? "포털 연결됨 · 사진·파일 가능"
+          : "포털 초대 후 고객 답장 가능"
+      : activeThread.push_enabled
+        ? "푸시 알림 ON · 메시지 전송 시 고객 휴대폰으로 바로 알려드려요"
+        : activeThread.link_token
+          ? "고객 포털 연결됨 · 사진·파일 전송 가능"
+          : "포털 링크 초대 후 고객도 바로 답장할 수 있어요"
+    : "";
+
+  // On mobile when a chat room is open, fill the exact viewport between top AppBar and bottom nav edge-to-edge.
+  if (isMobile && activeThread) {
+    return (
+      <Box
+        sx={{
+          position: "fixed",
+          top: "57px",
+          left: 0,
+          right: 0,
+          bottom: "calc(60px + env(safe-area-inset-bottom, 0px))",
+          zIndex: (t) => t.zIndex.appBar - 1,
+          bgcolor: "#bacee0",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
+      >
+        <PortalChatView
+          mode="agent"
+          roomKey={`agent-${activeThread.customer_id}`}
+          peerName={activeThread.customer_name}
+          peerSublabel={chatSublabel}
+          themeColor={themeColor}
+          onBack={() => setSelectedCustomerId(null)}
+          fetchMessages={fetchMessages}
+          sendMessage={sendMessage}
+          onActivity={handleActivity}
+          quickReplies={AGENT_QUICK_REPLIES}
+          height="100%"
+          minHeight="0px"
+          edgeToEdge
+          headerActions={chatHeaderActions}
+        />
+      </Box>
+    );
+  }
+
   return (
-    <Box>
-      {error && <Alert severity="warning" sx={{ mb: 1.5 }}>{error}</Alert>}
+    <Box sx={{ mx: { xs: -1.5, md: 0 } }}>
+      {error && <Alert severity="warning" sx={{ mb: 1.5, mx: { xs: 1.5, md: 0 } }}>{error}</Alert>}
 
       <Paper
         variant="outlined"
         sx={{
-          borderRadius: 3,
+          borderRadius: { xs: 0, md: 3 },
+          borderLeft: { xs: 0, md: undefined },
+          borderRight: { xs: 0, md: undefined },
           overflow: "hidden",
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "310px minmax(0, 1fr)" },
-          minHeight: { xs: 520, md: 640 },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "310px minmax(0, 1fr)" },
+          minHeight: { xs: 480, md: 640 },
           bgcolor: "#ffffff",
         }}
       >
@@ -365,57 +464,22 @@ export default function CrmPortalChatPanel({
 
         {/* Right: Active Chat Room */}
         {showChat && (
-          <Box sx={{ p: { xs: 0, md: 1.5 }, bgcolor: "#f1f5f9", display: "flex", flexDirection: "column" }}>
+          <Box sx={{ p: { xs: 0, md: 1.5 }, minWidth: 0, width: "100%", bgcolor: "#f1f5f9", display: "flex", flexDirection: "column" }}>
             {activeThread ? (
               <PortalChatView
                 mode="agent"
                 roomKey={`agent-${activeThread.customer_id}`}
                 peerName={activeThread.customer_name}
-                peerSublabel={
-                  activeThread.push_enabled
-                    ? "푸시 알림 ON · 메시지 전송 시 고객 휴대폰으로 바로 알려드려요"
-                    : activeThread.link_token
-                      ? "고객 포털 연결됨 · 사진·파일 전송 가능"
-                      : "포털 링크 초대 후 고객도 바로 답장할 수 있어요"
-                }
+                peerSublabel={chatSublabel}
                 themeColor={themeColor}
                 onBack={isMobile ? () => setSelectedCustomerId(null) : null}
                 fetchMessages={fetchMessages}
                 sendMessage={sendMessage}
                 onActivity={handleActivity}
                 quickReplies={AGENT_QUICK_REPLIES}
-                height={isMobile ? "calc(100dvh - 220px)" : "610px"}
+                height="610px"
                 minHeight="480px"
-                headerActions={
-                  <>
-                    {onInviteCustomer && (
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() =>
-                          onInviteCustomer({
-                            id: activeThread.customer_id,
-                            name: activeThread.customer_name,
-                            phone: activeThread.customer_phone,
-                          })
-                        }
-                        sx={{ borderRadius: 2, fontWeight: 700, fontSize: 12, whiteSpace: "nowrap" }}
-                      >
-                        포털 초대
-                      </Button>
-                    )}
-                    <Button
-                      size="small"
-                      variant="text"
-                      component={Link}
-                      to={`/crm/customers/${activeThread.customer_id}`}
-                      endIcon={<OpenInNewRoundedIcon sx={{ fontSize: 14 }} />}
-                      sx={{ fontWeight: 700, fontSize: 12, whiteSpace: "nowrap" }}
-                    >
-                      고객 상세
-                    </Button>
-                  </>
-                }
+                headerActions={chatHeaderActions}
               />
             ) : (
               <Box sx={{ m: "auto", textAlign: "center", p: 4 }}>
