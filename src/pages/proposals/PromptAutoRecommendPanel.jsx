@@ -372,7 +372,7 @@ export default function PromptAutoRecommendPanel({
               <Typography variant="caption" fontWeight={850} color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
                 파일 없이 1분 만에 바로 만들기:
               </Typography>
-              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ width: { xs: "100%", sm: "auto" } }}>
                 {filelessPrompts.map((option) => (
                   <Button
                     key={option.id}
@@ -382,7 +382,13 @@ export default function PromptAutoRecommendPanel({
                     startIcon={<AutoAwesomeRoundedIcon sx={{ fontSize: 15 }} />}
                     onClick={() => onQuickSelectPrompt(option)}
                     sx={{
-                      borderRadius: "999px",
+                      borderRadius: { xs: "12px", sm: "999px" },
+                      width: { xs: "100%", sm: "auto" },
+                      justifyContent: { xs: "flex-start", sm: "center" },
+                      textAlign: "left",
+                      whiteSpace: "normal",
+                      lineHeight: 1.35,
+                      py: 0.65,
                       fontSize: 12,
                       fontWeight: 850,
                       borderColor: "#6EE7B7",

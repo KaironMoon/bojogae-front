@@ -14,7 +14,6 @@ import {
   Button,
   Chip,
   Collapse,
-  Grid,
   MenuItem,
   Paper,
   Stack,
@@ -28,6 +27,14 @@ export function isPensionBriefingPrompt(promptOption) {
   const keys = new Set((promptOption?.input_schema || []).map((field) => field.key));
   return keys.has("birth_year") && keys.has("target_monthly_cost") && keys.has("quick_pension_info");
 }
+
+export const QUICK_ONLY_PENSION_KEYS = new Set([
+  "national_monthly",
+  "retirement_balance",
+  "retirement_monthly",
+  "personal_balance",
+  "personal_monthly",
+]);
 
 const LIVING_COST_PRESETS = [
   { label: "1인 최소 136만", value: 136, household: "1인" },
@@ -62,8 +69,6 @@ export const QUICK_EXAMPLES = {
     retirement_monthly: "55",
     personal_balance: "1800",
     personal_monthly: "30",
-    quick_pension_info:
-      "부부 가구. 국민연금 65세 월 138만 예상. 퇴직연금 DC 5,800만(월 55만 적립). 연금저축펀드 1,800만(월 30만 납입).",
   },
   preRetire50: {
     customer_name: "김민수",
@@ -77,8 +82,6 @@ export const QUICK_EXAMPLES = {
     retirement_monthly: "0",
     personal_balance: "11500",
     personal_monthly: "30",
-    quick_pension_info:
-      "부부 가구. 국민연금 65세 월 152만 예상. 직장 DB 예상 퇴직금 1억 4,500만. 연금저축보험 1억 1,500만(월 30만 납입).",
   },
 };
 
@@ -95,6 +98,24 @@ export function buildQuickSummaryMemo(v = {}) {
   if (parts.length === 1) parts.push("간편 입력 퀵 진단.");
   return parts.join(" ");
 }
+
+const pillChipSx = (active, extra = {}) => ({
+  fontWeight: 800,
+  border: "1px solid",
+  borderColor: active ? "#047857" : "#CBD5E1",
+  bgcolor: active ? "#047857" : "#FFFFFF",
+  color: active ? "#FFFFFF" : "#1E293B",
+  "& .MuiChip-label": { px: 1.25 },
+  "&:hover": {
+    bgcolor: active ? "#065F46" : "#F1F5F9",
+    color: active ? "#FFFFFF" : "#0F172A",
+  },
+  "&:active, &:focus-visible": {
+    bgcolor: active ? "#065F46" : "#E2E8F0",
+    color: active ? "#FFFFFF" : "#0F172A",
+  },
+  ...extra,
+});
 
 export default function PensionQuickHelper({
   mode = "quick",
@@ -117,16 +138,10 @@ export default function PensionQuickHelper({
   const estRetireBal = Math.round(parsedSalary * parsedTenure);
   const estRetireMonthly = Math.round(parsedSalary / 12);
 
-  const patchWithMemo = (patch) => {
-    const merged = { ...values, ...patch };
-    onPatchValues({
-      ...patch,
-      quick_pension_info: buildQuickSummaryMemo(merged),
-    });
-  };
+  const patchValues = (patch) => onPatchValues(patch);
 
   const applyEstimate = () => {
-    patchWithMemo({
+    patchValues({
       national_monthly: String(estNational),
       retirement_balance: String(estRetireBal),
       retirement_monthly: String(estRetireMonthly),
@@ -140,6 +155,9 @@ export default function PensionQuickHelper({
     <Paper
       variant="outlined"
       sx={{
+        width: "100%",
+        minWidth: 0,
+        boxSizing: "border-box",
         borderRadius: "16px",
         borderColor: mode === "quick" ? "#6EE7B7" : "#93C5FD",
         bgcolor: mode === "quick" ? "#F0FDF4" : "#F0F7FF",
@@ -150,31 +168,72 @@ export default function PensionQuickHelper({
         value={mode}
         onChange={(_e, next) => onModeChange(next)}
         variant="fullWidth"
+        TabIndicatorProps={{
+          sx: { height: 3, bgcolor: mode === "quick" ? "#047857" : "#1D4ED8" },
+        }}
         sx={{
           bgcolor: "#FFFFFF",
           borderBottom: "1px solid",
           borderColor: "divider",
-          minHeight: 48,
-          "& .MuiTab-root": { minHeight: 48, fontWeight: 850, fontSize: { xs: 12.5, sm: 13.5 } },
+          minHeight: 56,
+          "& .MuiTab-root": {
+            minHeight: 56,
+            minWidth: 0,
+            px: { xs: 0.75, sm: 1.5 },
+            py: 1,
+            textTransform: "none",
+          },
         }}
       >
         <Tab
           value="quick"
-          icon={<BoltRoundedIcon fontSize="small" sx={{ color: mode === "quick" ? "#059669" : undefined }} />}
-          iconPosition="start"
-          label="1분 무료 퀵 진단 (0꼬막 · 1초)"
+          label={(
+            <Stack spacing={0.25} alignItems="center">
+              <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="center">
+                <BoltRoundedIcon sx={{ fontSize: 16, color: mode === "quick" ? "#059669" : "text.secondary" }} />
+                <Typography
+                  component="span"
+                  sx={{ fontSize: { xs: 12.5, sm: 14 }, fontWeight: 900, lineHeight: 1.2, whiteSpace: "nowrap" }}
+                >
+                  1분 무료 퀵 진단
+                </Typography>
+              </Stack>
+              <Typography
+                component="span"
+                sx={{ fontSize: 11, fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap", opacity: 0.85 }}
+              >
+                0꼬막 · 1초 완성
+              </Typography>
+            </Stack>
+          )}
           sx={{ color: mode === "quick" ? "#047857 !important" : "text.secondary" }}
         />
         <Tab
           value="precision"
-          icon={<DescriptionRoundedIcon fontSize="small" sx={{ color: mode === "precision" ? "#1D4ED8" : undefined }} />}
-          iconPosition="start"
-          label={`실제 자료 AI 정밀 (${precisionPointCost}꼬막)`}
+          label={(
+            <Stack spacing={0.25} alignItems="center">
+              <Stack direction="row" spacing={0.4} alignItems="center" justifyContent="center">
+                <DescriptionRoundedIcon sx={{ fontSize: 15, color: mode === "precision" ? "#1D4ED8" : "text.secondary" }} />
+                <Typography
+                  component="span"
+                  sx={{ fontSize: { xs: 12.5, sm: 14 }, fontWeight: 900, lineHeight: 1.2, whiteSpace: "nowrap" }}
+                >
+                  실제 자료 AI 정밀
+                </Typography>
+              </Stack>
+              <Typography
+                component="span"
+                sx={{ fontSize: 11, fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap", opacity: 0.85 }}
+              >
+                {`${precisionPointCost}꼬막 · 정밀 분석`}
+              </Typography>
+            </Stack>
+          )}
           sx={{ color: mode === "precision" ? "#1D4ED8 !important" : "text.secondary" }}
         />
       </Tabs>
 
-      <Box sx={{ p: { xs: 1.5, sm: 2 } }}>
+      <Box sx={{ p: { xs: 1.5, sm: 2 }, minWidth: 0 }}>
         {mode === "precision" ? (
           <Stack spacing={1.25}>
             <Alert severity="info" icon={<AutoAwesomeRoundedIcon fontSize="small" />} sx={{ borderRadius: "12px", py: 0.5 }}>
@@ -197,91 +256,146 @@ export default function PensionQuickHelper({
             </Stack>
           </Stack>
         ) : (
-          <Stack spacing={1.5}>
+          <Stack spacing={1.5} sx={{ minWidth: 0 }}>
             <Stack
               direction={{ xs: "column", sm: "row" }}
               spacing={1}
               justifyContent="space-between"
               alignItems={{ xs: "flex-start", sm: "center" }}
+              sx={{ minWidth: 0 }}
             >
               <Typography variant="caption" fontWeight={850} color="#065F46">
                 ⚡ 꼬막 차감 없이 · AI 대기 없이 숫자만 넣으면 1초 만에 4페이지 브리핑이 완성됩니다.
               </Typography>
-              <Stack direction="row" spacing={0.65} flexWrap="wrap" useFlexGap>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "1fr 1fr", sm: "auto auto" },
+                  gap: 0.75,
+                  width: { xs: "100%", sm: "auto" },
+                }}
+              >
                 <Button
                   size="small"
                   variant="outlined"
                   disabled={disabled}
                   onClick={() => onPatchValues(QUICK_EXAMPLES.office40)}
-                  sx={{ borderRadius: "999px", fontSize: 11.5, fontWeight: 800, bgcolor: "#FFFFFF", py: 0.25 }}
+                  sx={{
+                    borderRadius: "999px",
+                    fontSize: 12,
+                    fontWeight: 800,
+                    bgcolor: "#FFFFFF",
+                    py: 0.45,
+                    px: 1,
+                    minWidth: 0,
+                    whiteSpace: "nowrap",
+                  }}
                 >
-                  연습 예시: 40대 직장인
+                  예시: 40대 직장인
                 </Button>
                 <Button
                   size="small"
                   variant="outlined"
                   disabled={disabled}
                   onClick={() => onPatchValues(QUICK_EXAMPLES.preRetire50)}
-                  sx={{ borderRadius: "999px", fontSize: 11.5, fontWeight: 800, bgcolor: "#FFFFFF", py: 0.25 }}
+                  sx={{
+                    borderRadius: "999px",
+                    fontSize: 12,
+                    fontWeight: 800,
+                    bgcolor: "#FFFFFF",
+                    py: 0.45,
+                    px: 1,
+                    minWidth: 0,
+                    whiteSpace: "nowrap",
+                  }}
                 >
-                  연습 예시: 50대 은퇴 직전
+                  예시: 50대 은퇴직전
                 </Button>
-              </Stack>
+              </Box>
             </Stack>
 
             {/* 1. 기본 정보 */}
-            <Grid container spacing={1}>
-              <Grid item xs={12} sm={4}>
-                <TextField
-                  size="small"
-                  fullWidth
-                  label="고객명 (선택)"
-                  placeholder="비워두면 '고객님'"
-                  value={values.customer_name || ""}
-                  disabled={disabled}
-                  onChange={(e) => patchWithMemo({ customer_name: e.target.value })}
-                  sx={{ bgcolor: "#FFFFFF" }}
-                />
-              </Grid>
-              <Grid item xs={6} sm={4}>
-                <TextField
-                  size="small"
-                  fullWidth
-                  required
-                  type="number"
-                  label="출생연도 (4자리)"
-                  placeholder="예: 1982"
-                  value={values.birth_year || ""}
-                  disabled={disabled}
-                  onChange={(e) => patchWithMemo({ birth_year: e.target.value.slice(0, 4) })}
-                  sx={{ bgcolor: "#FFFFFF" }}
-                />
-              </Grid>
-              <Grid item xs={6} sm={4}>
-                <Stack direction="row" spacing={0.75} alignItems="center" sx={{ height: "100%" }}>
-                  {["부부", "1인"].map((type) => (
-                    <Chip
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" },
+                gap: 1,
+                minWidth: 0,
+              }}
+            >
+              <TextField
+                size="small"
+                fullWidth
+                label="고객명 (선택)"
+                placeholder="비워두면 '고객님'"
+                value={values.customer_name || ""}
+                disabled={disabled}
+                onChange={(e) => patchValues({ customer_name: e.target.value })}
+                sx={{ bgcolor: "#FFFFFF" }}
+              />
+              <TextField
+                size="small"
+                fullWidth
+                required
+                type="number"
+                label="출생연도 (4자리)"
+                placeholder="예: 1982"
+                inputProps={{ inputMode: "numeric" }}
+                value={values.birth_year || ""}
+                disabled={disabled}
+                onChange={(e) => patchValues({ birth_year: e.target.value.slice(0, 4) })}
+                sx={{ bgcolor: "#FFFFFF" }}
+              />
+              <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0.75, minWidth: 0 }}>
+                {["부부", "1인"].map((type) => {
+                  const active = household === type;
+                  return (
+                    <Button
                       key={type}
-                      label={`${type} 가구`}
-                      clickable={!disabled}
+                      type="button"
+                      aria-pressed={active}
                       disabled={disabled}
-                      color={household === type ? "success" : "default"}
-                      variant={household === type ? "filled" : "outlined"}
-                      onClick={() => patchWithMemo({ household_type: type })}
-                      sx={{ flex: 1, height: 38, fontWeight: 800, bgcolor: household === type ? undefined : "#FFFFFF" }}
-                    />
-                  ))}
-                </Stack>
-              </Grid>
-            </Grid>
+                      onClick={() => patchValues({ household_type: type })}
+                      sx={{
+                        height: 40,
+                        minWidth: 0,
+                        px: 1,
+                        borderRadius: "999px",
+                        fontWeight: 800,
+                        fontSize: 13,
+                        whiteSpace: "nowrap",
+                        border: "1px solid",
+                        borderColor: active ? "#047857" : "#CBD5E1",
+                        bgcolor: active ? "#047857" : "#FFFFFF",
+                        color: active ? "#FFFFFF" : "#1E293B",
+                        "&:hover, &:active, &:focus-visible": {
+                          bgcolor: active ? "#065F46" : "#F1F5F9",
+                          color: active ? "#FFFFFF" : "#0F172A",
+                          borderColor: active ? "#065F46" : "#94A3B8",
+                        },
+                      }}
+                    >
+                      {`${type} 가구`}
+                    </Button>
+                  );
+                })}
+              </Box>
+            </Box>
 
             {/* 2. 은퇴 나이 & 희망 월 생활비 */}
-            <Grid container spacing={1.25}>
-              <Grid item xs={12} sm={5}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "5fr 7fr" },
+                gap: 1.25,
+                minWidth: 0,
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
                 <Typography variant="caption" fontWeight={800} color="#334155" display="block" sx={{ mb: 0.5 }}>
                   희망 은퇴 나이
                 </Typography>
-                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap alignItems="center">
+                <Stack direction="row" spacing={0.6} flexWrap="wrap" useFlexGap alignItems="center">
                   {RETIRE_AGE_PRESETS.map((preset) => {
                     const active = String(values.retire_age || "60") === String(preset.value);
                     return (
@@ -291,25 +405,26 @@ export default function PensionQuickHelper({
                         size="small"
                         clickable={!disabled}
                         disabled={disabled}
-                        color={active ? "success" : "default"}
-                        variant={active ? "filled" : "outlined"}
-                        onClick={() => patchWithMemo({ retire_age: String(preset.value) })}
-                        sx={{ fontWeight: 750, bgcolor: active ? undefined : "#FFFFFF" }}
+                        color="default"
+                        variant="outlined"
+                        onClick={() => patchValues({ retire_age: String(preset.value) })}
+                        sx={pillChipSx(active)}
                       />
                     );
                   })}
                   <TextField
                     size="small"
                     type="number"
+                    inputProps={{ inputMode: "numeric" }}
                     value={values.retire_age || "60"}
                     disabled={disabled}
-                    onChange={(e) => patchWithMemo({ retire_age: e.target.value })}
-                    sx={{ width: 72, bgcolor: "#FFFFFF" }}
+                    onChange={(e) => patchValues({ retire_age: e.target.value })}
+                    sx={{ width: 84, bgcolor: "#FFFFFF", "& input": { textAlign: "right" } }}
                     InputProps={{ endAdornment: <Typography variant="caption">세</Typography> }}
                   />
                 </Stack>
-              </Grid>
-              <Grid item xs={12} sm={7}>
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
                 <Typography variant="caption" fontWeight={800} color="#334155" display="block" sx={{ mb: 0.5 }}>
                   희망 월 생활비 (오늘 돈 기준 · 만원)
                 </Typography>
@@ -323,10 +438,10 @@ export default function PensionQuickHelper({
                         size="small"
                         clickable={!disabled}
                         disabled={disabled}
-                        color={active ? "success" : "default"}
-                        variant={active ? "filled" : "outlined"}
-                        onClick={() => patchWithMemo({ target_monthly_cost: String(preset.value), household_type: preset.household })}
-                        sx={{ fontSize: 11, fontWeight: 750, bgcolor: active ? undefined : "#FFFFFF" }}
+                        color="default"
+                        variant="outlined"
+                        onClick={() => patchValues({ target_monthly_cost: String(preset.value), household_type: preset.household })}
+                        sx={pillChipSx(active, { fontSize: 11.5 })}
                       />
                     );
                   })}
@@ -337,17 +452,18 @@ export default function PensionQuickHelper({
                   required
                   type="number"
                   placeholder="예: 297"
+                  inputProps={{ inputMode: "numeric" }}
                   value={values.target_monthly_cost || ""}
                   disabled={disabled}
-                  onChange={(e) => patchWithMemo({ target_monthly_cost: e.target.value })}
+                  onChange={(e) => patchValues({ target_monthly_cost: e.target.value })}
                   InputProps={{ endAdornment: <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>만 원 / 월</Typography> }}
                   sx={{ bgcolor: "#FFFFFF" }}
                 />
-              </Grid>
-            </Grid>
+              </Box>
+            </Box>
 
             {/* 3. 3층 연금 간편 입력 카드 */}
-            <Paper variant="outlined" sx={{ p: 1.25, borderRadius: "12px", bgcolor: "#FFFFFF", borderColor: "#CBD5E1" }}>
+            <Paper variant="outlined" sx={{ p: 1.25, borderRadius: "12px", bgcolor: "#FFFFFF", borderColor: "#CBD5E1", minWidth: 0 }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }} flexWrap="wrap" gap={0.5}>
                 <Typography variant="caption" fontWeight={900} color="#0F294A">
                   3층 연금 숫자 간편 입력 (모르는 칸은 비워두셔도 됩니다)
@@ -367,9 +483,39 @@ export default function PensionQuickHelper({
               <Collapse in={estimatorOpen}>
                 <Box sx={{ p: 1.25, mb: 1.25, borderRadius: "10px", bgcolor: "#F8FAFC", border: "1px dashed #94A3B8" }}>
                   <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-                    <TextField size="small" type="number" label="현재 세전 월급 (만원)" value={salary} disabled={disabled} onChange={(e) => setSalary(e.target.value)} fullWidth sx={{ bgcolor: "#FFFFFF" }} />
-                    <TextField size="small" type="number" label="근속연수 (년)" value={tenure} disabled={disabled} onChange={(e) => setTenure(e.target.value)} fullWidth sx={{ bgcolor: "#FFFFFF" }} />
-                    <TextField size="small" type="number" label="월 개인연금 (만원)" value={monthlyPersonal} disabled={disabled} onChange={(e) => setMonthlyPersonal(e.target.value)} fullWidth sx={{ bgcolor: "#FFFFFF" }} />
+                    <TextField
+                      size="small"
+                      type="number"
+                      label="현재 세전 월급 (만원)"
+                      inputProps={{ inputMode: "numeric" }}
+                      value={salary}
+                      disabled={disabled}
+                      onChange={(e) => setSalary(e.target.value)}
+                      fullWidth
+                      sx={{ bgcolor: "#FFFFFF" }}
+                    />
+                    <TextField
+                      size="small"
+                      type="number"
+                      label="근속연수 (년)"
+                      inputProps={{ inputMode: "numeric" }}
+                      value={tenure}
+                      disabled={disabled}
+                      onChange={(e) => setTenure(e.target.value)}
+                      fullWidth
+                      sx={{ bgcolor: "#FFFFFF" }}
+                    />
+                    <TextField
+                      size="small"
+                      type="number"
+                      label="월 개인연금 (만원)"
+                      inputProps={{ inputMode: "numeric" }}
+                      value={monthlyPersonal}
+                      disabled={disabled}
+                      onChange={(e) => setMonthlyPersonal(e.target.value)}
+                      fullWidth
+                      sx={{ bgcolor: "#FFFFFF" }}
+                    />
                   </Stack>
                   <Stack direction={{ xs: "column", sm: "row" }} spacing={1} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} sx={{ mt: 1 }}>
                     <Typography variant="caption" color="#334155" fontWeight={700}>
@@ -383,88 +529,94 @@ export default function PensionQuickHelper({
                 </Box>
               </Collapse>
 
-              <Grid container spacing={1}>
-                <Grid item xs={12} sm={4}>
-                  <Box sx={{ p: 1, borderRadius: "10px", bgcolor: "#EFF6FF", border: "1px solid #BFDBFE", height: "100%" }}>
-                    <Typography variant="caption" fontWeight={900} color="#1D4ED8" display="block" sx={{ mb: 0.75 }}>
-                      1층 · 국민연금
-                    </Typography>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" },
+                  gap: 1,
+                  minWidth: 0,
+                }}
+              >
+                <Box sx={{ p: 1, borderRadius: "10px", bgcolor: "#EFF6FF", border: "1px solid #BFDBFE", minWidth: 0 }}>
+                  <Typography variant="caption" fontWeight={900} color="#1D4ED8" display="block" sx={{ mb: 0.75 }}>
+                    1층 · 국민연금
+                  </Typography>
+                  <TextField
+                    size="small"
+                    fullWidth
+                    type="number"
+                    label="예상 월 수령액 (만원)"
+                    placeholder="예: 138"
+                    inputProps={{ inputMode: "numeric" }}
+                    value={values.national_monthly || ""}
+                    disabled={disabled}
+                    onChange={(e) => patchValues({ national_monthly: e.target.value })}
+                    sx={{ bgcolor: "#FFFFFF" }}
+                  />
+                </Box>
+                <Box sx={{ p: 1, borderRadius: "10px", bgcolor: "#ECFDF5", border: "1px solid #A7F3D0", minWidth: 0 }}>
+                  <Typography variant="caption" fontWeight={900} color="#047857" display="block" sx={{ mb: 0.75 }}>
+                    2층 · 퇴직연금 / IRP
+                  </Typography>
+                  <Stack spacing={0.75}>
                     <TextField
                       size="small"
                       fullWidth
                       type="number"
-                      label="예상 월 수령액 (만원)"
-                      placeholder="예: 138"
-                      value={values.national_monthly || ""}
+                      label="현재 적립/예상금 (만원)"
+                      placeholder="예: 5800"
+                      inputProps={{ inputMode: "numeric" }}
+                      value={values.retirement_balance || ""}
                       disabled={disabled}
-                      onChange={(e) => patchWithMemo({ national_monthly: e.target.value })}
+                      onChange={(e) => patchValues({ retirement_balance: e.target.value })}
                       sx={{ bgcolor: "#FFFFFF" }}
                     />
-                  </Box>
-                </Grid>
-                <Grid item xs={12} sm={4}>
-                  <Box sx={{ p: 1, borderRadius: "10px", bgcolor: "#ECFDF5", border: "1px solid #A7F3D0", height: "100%" }}>
-                    <Typography variant="caption" fontWeight={900} color="#047857" display="block" sx={{ mb: 0.75 }}>
-                      2층 · 퇴직연금 / IRP
-                    </Typography>
-                    <Stack spacing={0.75}>
-                      <TextField
-                        size="small"
-                        fullWidth
-                        type="number"
-                        label="현재 적립/예상금 (만원)"
-                        placeholder="예: 5800"
-                        value={values.retirement_balance || ""}
-                        disabled={disabled}
-                        onChange={(e) => patchWithMemo({ retirement_balance: e.target.value })}
-                        sx={{ bgcolor: "#FFFFFF" }}
-                      />
-                      <TextField
-                        size="small"
-                        fullWidth
-                        type="number"
-                        label="월 추가 적립액 (만원)"
-                        placeholder="예: 55"
-                        value={values.retirement_monthly || ""}
-                        disabled={disabled}
-                        onChange={(e) => patchWithMemo({ retirement_monthly: e.target.value })}
-                        sx={{ bgcolor: "#FFFFFF" }}
-                      />
-                    </Stack>
-                  </Box>
-                </Grid>
-                <Grid item xs={12} sm={4}>
-                  <Box sx={{ p: 1, borderRadius: "10px", bgcolor: "#F5F3FF", border: "1px solid #DDD6FE", height: "100%" }}>
-                    <Typography variant="caption" fontWeight={900} color="#6D28D9" display="block" sx={{ mb: 0.75 }}>
-                      3층 · 개인연금
-                    </Typography>
-                    <Stack spacing={0.75}>
-                      <TextField
-                        size="small"
-                        fullWidth
-                        type="number"
-                        label="현재 적립금 (만원)"
-                        placeholder="예: 1800"
-                        value={values.personal_balance || ""}
-                        disabled={disabled}
-                        onChange={(e) => patchWithMemo({ personal_balance: e.target.value })}
-                        sx={{ bgcolor: "#FFFFFF" }}
-                      />
-                      <TextField
-                        size="small"
-                        fullWidth
-                        type="number"
-                        label="월 납입액 (만원)"
-                        placeholder="예: 30"
-                        value={values.personal_monthly || ""}
-                        disabled={disabled}
-                        onChange={(e) => patchWithMemo({ personal_monthly: e.target.value })}
-                        sx={{ bgcolor: "#FFFFFF" }}
-                      />
-                    </Stack>
-                  </Box>
-                </Grid>
-              </Grid>
+                    <TextField
+                      size="small"
+                      fullWidth
+                      type="number"
+                      label="월 추가 적립액 (만원)"
+                      placeholder="예: 55"
+                      inputProps={{ inputMode: "numeric" }}
+                      value={values.retirement_monthly || ""}
+                      disabled={disabled}
+                      onChange={(e) => patchValues({ retirement_monthly: e.target.value })}
+                      sx={{ bgcolor: "#FFFFFF" }}
+                    />
+                  </Stack>
+                </Box>
+                <Box sx={{ p: 1, borderRadius: "10px", bgcolor: "#F5F3FF", border: "1px solid #DDD6FE", minWidth: 0 }}>
+                  <Typography variant="caption" fontWeight={900} color="#6D28D9" display="block" sx={{ mb: 0.75 }}>
+                    3층 · 개인연금
+                  </Typography>
+                  <Stack spacing={0.75}>
+                    <TextField
+                      size="small"
+                      fullWidth
+                      type="number"
+                      label="현재 적립금 (만원)"
+                      placeholder="예: 1800"
+                      inputProps={{ inputMode: "numeric" }}
+                      value={values.personal_balance || ""}
+                      disabled={disabled}
+                      onChange={(e) => patchValues({ personal_balance: e.target.value })}
+                      sx={{ bgcolor: "#FFFFFF" }}
+                    />
+                    <TextField
+                      size="small"
+                      fullWidth
+                      type="number"
+                      label="월 납입액 (만원)"
+                      placeholder="예: 30"
+                      inputProps={{ inputMode: "numeric" }}
+                      value={values.personal_monthly || ""}
+                      disabled={disabled}
+                      onChange={(e) => patchValues({ personal_monthly: e.target.value })}
+                      sx={{ bgcolor: "#FFFFFF" }}
+                    />
+                  </Stack>
+                </Box>
+              </Box>
             </Paper>
 
             {/* 4. 소득 구간 */}
@@ -475,11 +627,16 @@ export default function PensionQuickHelper({
               label="연말정산 소득 구간 (세액공제 환급액 계산용)"
               value={values.income_bracket || INCOME_OPTIONS[0]}
               disabled={disabled}
-              onChange={(e) => patchWithMemo({ income_bracket: e.target.value })}
+              onChange={(e) => patchValues({ income_bracket: e.target.value })}
+              SelectProps={{
+                MenuProps: {
+                  PaperProps: { sx: { maxWidth: "calc(100vw - 24px)" } },
+                },
+              }}
               sx={{ bgcolor: "#FFFFFF" }}
             >
               {INCOME_OPTIONS.map((opt) => (
-                <MenuItem key={opt} value={opt} sx={{ fontSize: 13 }}>
+                <MenuItem key={opt} value={opt} sx={{ fontSize: 13, whiteSpace: "normal" }}>
                   {opt}
                 </MenuItem>
               ))}

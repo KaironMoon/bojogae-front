@@ -175,7 +175,7 @@ export default function PortalPensionIntakeDialog({
             {error && <Alert severity="error" sx={{ py: 0.5 }}>{error}</Alert>}
 
             {/* 출생연도 & 가구 유형 */}
-            <Stack direction="row" spacing={1}>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr auto" }, gap: 1, alignItems: "center" }}>
               <TextField
                 label="출생연도"
                 size="small"
@@ -183,10 +183,10 @@ export default function PortalPensionIntakeDialog({
                 placeholder="예: 1978"
                 value={birthYear}
                 onChange={(e) => setBirthYear(e.target.value.slice(0, 4))}
-                inputProps={{ min: 1930, max: 2010 }}
-                sx={{ flex: 1 }}
+                inputProps={{ min: 1930, max: 2010, inputMode: "numeric" }}
+                fullWidth
               />
-              <Stack direction="row" spacing={0.5} alignItems="center" sx={{ flexShrink: 0 }}>
+              <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0.75 }}>
                 {["부부", "1인"].map((type) => (
                   <Chip
                     key={type}
@@ -198,8 +198,8 @@ export default function PortalPensionIntakeDialog({
                     sx={{ fontWeight: 700, height: 38 }}
                   />
                 ))}
-              </Stack>
-            </Stack>
+              </Box>
+            </Box>
 
             {/* 희망 은퇴 나이 */}
             <Box>
@@ -274,9 +274,14 @@ export default function PortalPensionIntakeDialog({
               label="소득 구간 (세액공제율 계산용)"
               value={incomeBracket}
               onChange={(e) => setIncomeBracket(e.target.value)}
+              SelectProps={{
+                MenuProps: {
+                  PaperProps: { sx: { maxWidth: "calc(100vw - 24px)" } },
+                },
+              }}
             >
               {INCOME_OPTIONS.map((opt) => (
-                <MenuItem key={opt.value} value={opt.value} sx={{ fontSize: 13 }}>
+                <MenuItem key={opt.value} value={opt.value} sx={{ fontSize: 13, whiteSpace: "normal" }}>
                   {opt.label}
                 </MenuItem>
               ))}

@@ -167,10 +167,15 @@ export default function PromptInputForm({
             type={field.type === "number" ? "number" : "text"} select={field.type === "select"}
             multiline={field.type === "text"} minRows={field.type === "text" ? 2 : undefined}
             inputProps={{ maxLength: 10000, ...(field.type === "number" ? { step: "any" } : {}) }}
+            SelectProps={field.type === "select" ? {
+              MenuProps: {
+                PaperProps: { sx: { maxWidth: "calc(100vw - 24px)" } },
+              },
+            } : undefined}
             value={values[field.key] ?? ""} onChange={(event) => onValue(field.key, event.target.value)}>
             {field.type === "select" ? [
-              <MenuItem key="empty" value=""><em>선택해 주세요</em></MenuItem>,
-              ...(field.options || []).filter(Boolean).map((option, index) => <MenuItem key={index} value={option}>{option}</MenuItem>),
+              <MenuItem key="empty" value="" sx={{ whiteSpace: "normal" }}><em>선택해 주세요</em></MenuItem>,
+              ...(field.options || []).filter(Boolean).map((option, index) => <MenuItem key={index} value={option} sx={{ whiteSpace: "normal" }}>{option}</MenuItem>),
             ] : null}
           </TextField>
         </Box>

@@ -14,7 +14,7 @@ import ProposalLatestNewsWidget from "./ProposalLatestNewsWidget";
 import ProposalPopupNoticeDialog from "./ProposalPopupNoticeDialog";
 import ProposalVideoGuideColumn from "./ProposalVideoGuideColumn";
 import PromptAutoRecommendPanel from "./PromptAutoRecommendPanel";
-import PensionQuickHelper, { buildQuickSummaryMemo, isPensionBriefingPrompt } from "./PensionQuickHelper";
+import PensionQuickHelper, { QUICK_ONLY_PENSION_KEYS, buildQuickSummaryMemo, isPensionBriefingPrompt } from "./PensionQuickHelper";
 import {
   areAutoRecommendFilesDirty,
   buildHydratedPromptState,
@@ -1151,6 +1151,12 @@ function ProposalsPage() {
   const isPensionQuickFree = Boolean(
     customInputs && isPensionPromptSelected && pensionMode === "quick",
   );
+  const visibleInputSchema = useMemo(
+    () => (isPensionPromptSelected
+      ? inputSchema.filter((field) => !QUICK_ONLY_PENSION_KEYS.has(field.key))
+      : inputSchema),
+    [inputSchema, isPensionPromptSelected],
+  );
   const effectivePointCost = isPensionQuickFree ? 0 : selectedPointCost;
 
   useEffect(() => {
@@ -1315,15 +1321,14 @@ function ProposalsPage() {
           : intake.income_bracket === "over_55m"
             ? "총급여 5,500만 / 종합소득 4,500만 초과 (13.2%)"
             : "모름 (13.2% 기준)";
-        const memoParts = [`${intake.household_type || "부부"} 가구.`];
-        if (intake.memo) memoParts.push(intake.memo);
         const nextValues = {
           customer_name: intake.customer_name || "",
           birth_year: intake.birth_year ? String(intake.birth_year) : "",
+          household_type: intake.household_type || "부부",
           retire_age: String(intake.retire_age || 60),
           target_monthly_cost: String(intake.target_monthly_cost_man || 300),
           income_bracket: incomeLabel,
-          quick_pension_info: memoParts.join(" "),
+          quick_pension_info: intake.memo || "",
         };
         const nextFieldUploads = validFiles.length ? { pension_docs: validFiles } : {};
         const suggestedTitle = `${intake.customer_name || "고객"} 은퇴·연금 통합 브리핑`;
@@ -1648,8 +1653,10 @@ function ProposalsPage() {
 
   const submit = async () => {
     clearReportSelection();
-    const groupError = missingInputGroup(inputSchema, inputValues, fieldUploads);
-    if (groupError) { setError(groupError); return; }
+    if (!isPensionQuickFree) {
+      const groupError = missingInputGroup(visibleInputSchema, inputValues, fieldUploads);
+      if (groupError) { setError(groupError); return; }
+    }
     const selectedFiles = selectedUploads;
     const fileFields = customInputs ? inputSchema.flatMap((field) => (fieldUploads[field.key] || []).map(() => field.key)) : [];
     const selectedDocuments = inputSchema.flatMap((field) => (
@@ -1689,7 +1696,7 @@ function ProposalsPage() {
         values.quick_pension_info = buildQuickSummaryMemo(inputValues);
       }
     } else {
-      for (const field of inputSchema) {
+      for (const field of visibleInputSchema) {
         if (field.type === "file") {
           const count = (fieldUploads[field.key] || []).length;
           if ((field.required && !count) || count > field.max_files) {
@@ -3391,7 +3398,7 @@ function ProposalsPage() {
                     {isPensionQuickFree ? null : customInputs ? (
                       <PromptInputForm
                         maxInputFiles={maxInputFiles}
-                        fields={inputSchema}
+                        fields={visibleInputSchema}
                         values={inputValues}
                         uploads={fieldUploads}
                         pdfPasswords={pdfPasswords}
@@ -4612,7 +4619,7 @@ function ProposalsPage() {
                 />
               </Box>
             )}
-            {isPensionQuickFree ? null : customInputs ? <PromptInputForm maxInputFiles={maxInputFiles} fields={inputSchema} values={inputValues} uploads={fieldUploads} pdfPasswords={pdfPasswords}
+            {isPensionQuickFree ? null : customInputs ? <PromptInputForm maxInputFiles={maxInputFiles} fields={visibleInputSchema} values={inputValues} uploads={fieldUploads} pdfPasswords={pdfPasswords}
               documents={fieldDocuments} documentOptions={generatedDocumentOptions} documentOptionsLoading={generatedDocumentsLoading} disabled={working}
               onValue={(key, value) => {
                 setInputValues((current) => ({ ...current, [key]: value }));
