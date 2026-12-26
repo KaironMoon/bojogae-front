@@ -844,7 +844,7 @@ export function QuickConsultationDialog({
 }) {
   const [statusCode, setStatusCode] = useState("30");
   const [memo, setMemo] = useState("");
-  const [syncToPlanHga, setSyncToPlanHga] = useState(false);
+  const [syncToPlanHga, setSyncToPlanHga] = useState(Boolean(canUsePlanHga));
   const [recentConsultations, setRecentConsultations] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [busy, setBusy] = useState(false);
