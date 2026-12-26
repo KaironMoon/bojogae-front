@@ -34,6 +34,9 @@ const PORTAL_ERRORS = {
   portal_chat_too_many_files: "한 번에 최대 10개의 사진·파일을 첨부할 수 있습니다.",
   portal_chat_file_size: "첨부 파일 용량이 허용 범위(파일당 20MB, 합계 50MB)를 초과했습니다.",
   portal_chat_unsupported_file: "사진(JPG·PNG·WEBP·GIF) 또는 문서(PDF·HWP·Word·Excel·PPT·TXT·ZIP) 파일만 전송할 수 있습니다.",
+  portal_chat_message_not_found: "해당 채팅 메시지를 찾을 수 없습니다.",
+  portal_chat_forbidden: "본인이 보낸 메시지만 수정하거나 삭제할 수 있습니다.",
+  portal_chat_already_deleted: "이미 삭제된 메시지입니다.",
 };
 
 export function portalError(error) {
@@ -120,6 +123,10 @@ export const crmPortalSendChatMessage = async (customerId, { body = "", files = 
 };
 export const crmPortalMarkChatRead = async (customerId) =>
   (await api.post(`${CRM_BASE}/chat/${customerId}/read`)).data;
+export const crmPortalUpdateChatMessage = async (customerId, messageId, body) =>
+  (await api.patch(`${CRM_BASE}/chat/${customerId}/messages/${messageId}`, { body })).data;
+export const crmPortalDeleteChatMessage = async (customerId, messageId) =>
+  (await api.delete(`${CRM_BASE}/chat/${customerId}/messages/${messageId}`)).data;
 
 // --- Public Agent Card & Customer Portal API ---
 export const publicPortalAgentCard = async (slug, ref = "") =>
@@ -218,3 +225,9 @@ export const customerPortalSendChatMessage = async (token, { body = "", files = 
 
 export const customerPortalMarkChatRead = async (token) =>
   (await api.post(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/chat/read`)).data;
+
+export const customerPortalUpdateChatMessage = async (token, messageId, body) =>
+  (await api.patch(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/chat/messages/${messageId}`, { body })).data;
+
+export const customerPortalDeleteChatMessage = async (token, messageId) =>
+  (await api.delete(`${PUBLIC_BASE}/c/${encodeURIComponent(token)}/chat/messages/${messageId}`)).data;

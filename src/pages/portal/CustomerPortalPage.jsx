@@ -48,6 +48,7 @@ import {
   customerPortalCoverageCheck,
   customerPortalCreateBooking,
   customerPortalDashboard,
+  customerPortalDeleteChatMessage,
   customerPortalDocumentUrl,
   customerPortalEngageProposal,
   customerPortalListChatMessages,
@@ -60,6 +61,7 @@ import {
   customerPortalRequestCoverageReview,
   customerPortalSendChatMessage,
   customerPortalSubmitClaim,
+  customerPortalUpdateChatMessage,
   customerPortalUploadFamilyDoc,
   customerPortalVerify,
   portalAssetUrl,
@@ -219,7 +221,7 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
   }, [previewMode, token]);
 
   const fetchCustomerChatMessages = useCallback(
-    async ({ afterId, beforeId, limit, markRead } = {}) => {
+    async ({ afterId, beforeId, updatedSince, limit, markRead } = {}) => {
       if (previewMode) {
         if (!previewChatRef.current) {
           const agentLabel = dashboard?.agent?.display_name || "담당";
@@ -234,17 +236,24 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
               is_read: true,
               read_at: now,
               created_at: now,
+              updated_at: now,
               attachments: [],
             },
           ];
         }
         const all = previewChatRef.current;
         const items = afterId ? all.filter((m) => m.id > afterId) : beforeId ? [] : all;
-        return { items, has_more: false, last_read_by_other_id: all.length ? all[all.length - 1].id : 0 };
+        return {
+          items,
+          has_more: false,
+          last_read_by_other_id: all.length ? all[all.length - 1].id : 0,
+          sync_cursor: all.length ? all[all.length - 1].updated_at || all[all.length - 1].created_at : null,
+        };
       }
       const params = { limit: limit || 80, mark_read: markRead !== false };
       if (afterId) params.after_id = afterId;
       if (beforeId) params.before_id = beforeId;
+      if (updatedSince) params.updated_since = updatedSince;
       return customerPortalListChatMessages(token, params);
     },
     [previewMode, token, dashboard?.agent?.display_name],
@@ -279,6 +288,48 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
         return created;
       }
       return customerPortalSendChatMessage(token, { body, files });
+    },
+    [previewMode, token],
+  );
+
+  const editCustomerChatMessage = useCallback(
+    async (messageId, body) => {
+      if (previewMode) {
+        const now = new Date().toISOString();
+        let updated = null;
+        previewChatRef.current = (previewChatRef.current || []).map((m) => {
+          if (m.id !== messageId) return m;
+          updated = { ...m, body, is_edited: true, edited_at: now, updated_at: now };
+          return updated;
+        });
+        return updated;
+      }
+      return customerPortalUpdateChatMessage(token, messageId, body);
+    },
+    [previewMode, token],
+  );
+
+  const deleteCustomerChatMessage = useCallback(
+    async (messageId) => {
+      if (previewMode) {
+        const now = new Date().toISOString();
+        let deleted = null;
+        previewChatRef.current = (previewChatRef.current || []).map((m) => {
+          if (m.id !== messageId) return m;
+          deleted = {
+            ...m,
+            body: "",
+            message_type: "DELETED",
+            attachments: [],
+            is_deleted: true,
+            deleted_at: now,
+            updated_at: now,
+          };
+          return deleted;
+        });
+        return deleted;
+      }
+      return customerPortalDeleteChatMessage(token, messageId);
     },
     [previewMode, token],
   );
@@ -1391,6 +1442,8 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
               themeColor={themeColor}
               fetchMessages={fetchCustomerChatMessages}
               sendMessage={sendCustomerChatMessage}
+              editMessage={editCustomerChatMessage}
+              deleteMessage={deleteCustomerChatMessage}
               onActivity={() => setChatUnread(0)}
               quickReplies={CUSTOMER_CHAT_QUICK_REPLIES}
               height="100%"

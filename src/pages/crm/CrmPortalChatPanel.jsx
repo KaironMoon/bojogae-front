@@ -24,9 +24,11 @@ import {
 import PortalChatView from "@/pages/portal/PortalChatView";
 import { formatChatTime } from "@/utils/portal-chat-utils";
 import {
+  crmPortalDeleteChatMessage,
   crmPortalListChatMessages,
   crmPortalListChatThreads,
   crmPortalSendChatMessage,
+  crmPortalUpdateChatMessage,
   portalError,
 } from "@/services/customer-portal-service";
 
@@ -143,11 +145,12 @@ export default function CrmPortalChatPanel({
   };
 
   const fetchMessages = useCallback(
-    async ({ afterId, beforeId, limit, markRead } = {}) => {
-      if (!selectedCustomerId) return { items: [], has_more: false, last_read_by_other_id: 0 };
+    async ({ afterId, beforeId, updatedSince, limit, markRead } = {}) => {
+      if (!selectedCustomerId) return { items: [], has_more: false, last_read_by_other_id: 0, sync_cursor: null };
       const params = { limit: limit || 80, mark_read: markRead !== false };
       if (afterId) params.after_id = afterId;
       if (beforeId) params.before_id = beforeId;
+      if (updatedSince) params.updated_since = updatedSince;
       return crmPortalListChatMessages(selectedCustomerId, params);
     },
     [selectedCustomerId],
@@ -161,9 +164,30 @@ export default function CrmPortalChatPanel({
     [selectedCustomerId],
   );
 
+  const editMessage = useCallback(
+    async (messageId, body) => {
+      if (!selectedCustomerId) throw new Error("고객을 먼저 선택해 주세요.");
+      return crmPortalUpdateChatMessage(selectedCustomerId, messageId, body);
+    },
+    [selectedCustomerId],
+  );
+
+  const deleteMessage = useCallback(
+    async (messageId) => {
+      if (!selectedCustomerId) throw new Error("고객을 먼저 선택해 주세요.");
+      return crmPortalDeleteChatMessage(selectedCustomerId, messageId);
+    },
+    [selectedCustomerId],
+  );
+
   const handleActivity = useCallback(
     (evt) => {
-      if (evt?.type === "sent" || evt?.type === "received") {
+      if (
+        evt?.type === "sent" ||
+        evt?.type === "received" ||
+        evt?.type === "edited" ||
+        evt?.type === "deleted"
+      ) {
         loadThreads({ silent: true });
       }
     },
@@ -259,6 +283,8 @@ export default function CrmPortalChatPanel({
           onBack={() => setSelectedCustomerId(null)}
           fetchMessages={fetchMessages}
           sendMessage={sendMessage}
+          editMessage={editMessage}
+          deleteMessage={deleteMessage}
           onActivity={handleActivity}
           quickReplies={AGENT_QUICK_REPLIES}
           height="100%"
@@ -475,6 +501,8 @@ export default function CrmPortalChatPanel({
                 onBack={isMobile ? () => setSelectedCustomerId(null) : null}
                 fetchMessages={fetchMessages}
                 sendMessage={sendMessage}
+                editMessage={editMessage}
+                deleteMessage={deleteMessage}
                 onActivity={handleActivity}
                 quickReplies={AGENT_QUICK_REPLIES}
                 height="610px"

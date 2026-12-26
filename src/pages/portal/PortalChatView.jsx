@@ -4,9 +4,13 @@ import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
 import CameraAltRoundedIcon from "@mui/icons-material/CameraAltRounded";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import InsertDriveFileRoundedIcon from "@mui/icons-material/InsertDriveFileRounded";
+import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import PhotoLibraryRoundedIcon from "@mui/icons-material/PhotoLibraryRounded";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import {
@@ -16,8 +20,14 @@ import {
   Button,
   CircularProgress,
   Dialog,
+  DialogActions,
   DialogContent,
+  DialogTitle,
   IconButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
   Stack,
   Typography,
 } from "@mui/material";
@@ -52,6 +62,8 @@ export default function PortalChatView({
   onBack = null,
   fetchMessages,
   sendMessage,
+  editMessage = null,
+  deleteMessage = null,
   onActivity = null,
   quickReplies = [],
   height = "calc(100dvh - 155px)",
@@ -73,6 +85,11 @@ export default function PortalChatView({
   const [isDragging, setIsDragging] = useState(false);
   const [hasNewBelow, setHasNewBelow] = useState(false);
   const [lightboxImage, setLightboxImage] = useState(null);
+  const [menuAnchor, setMenuAnchor] = useState(null);
+  const [menuMsg, setMenuMsg] = useState(null);
+  const [editingMsg, setEditingMsg] = useState(null);
+  const [deletingMsg, setDeletingMsg] = useState(null);
+  const [deletingBusy, setDeletingBusy] = useState(false);
 
   const bodyRef = useRef(null);
   const textareaRef = useRef(null);
@@ -81,6 +98,8 @@ export default function PortalChatView({
   const fileInputRef = useRef(null);
   const pendingUrlsRef = useRef([]);
   const lastIdRef = useRef(0);
+  const syncCursorRef = useRef("");
+  const longPressTimerRef = useRef(null);
   const mountedRef = useRef(true);
   const onActivityRef = useRef(onActivity);
 
@@ -92,6 +111,7 @@ export default function PortalChatView({
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      if (longPressTimerRef.current) window.clearTimeout(longPressTimerRef.current);
       pendingUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
       pendingUrlsRef.current = [];
     };
@@ -134,7 +154,12 @@ export default function PortalChatView({
     setMessages([]);
     setHasMore(false);
     setHasNewBelow(false);
+    setEditingMsg(null);
+    setDeletingMsg(null);
+    setMenuAnchor(null);
+    setMenuMsg(null);
     lastIdRef.current = 0;
+    syncCursorRef.current = "";
 
     fetchMessages({ limit: 80, markRead: true })
       .then((res) => {
@@ -144,6 +169,7 @@ export default function PortalChatView({
         setMessages(synced);
         setHasMore(Boolean(res?.has_more));
         lastIdRef.current = synced.length ? synced[synced.length - 1].id : 0;
+        if (res?.sync_cursor) syncCursorRef.current = res.sync_cursor;
         onActivityRef.current?.({ type: "loaded", count: synced.length });
         window.requestAnimationFrame(() => scrollToBottom(false));
       })
@@ -166,28 +192,40 @@ export default function PortalChatView({
       const afterId = lastIdRef.current;
       const res = await fetchMessages({
         afterId: afterId > 0 ? afterId : undefined,
+        updatedSince: syncCursorRef.current || undefined,
         limit: 80,
         markRead: true,
       });
       if (!mountedRef.current) return;
       const incoming = Array.isArray(res?.items) ? res.items : [];
       const readCursor = Number(res?.last_read_by_other_id || 0);
+      if (res?.sync_cursor) syncCursorRef.current = res.sync_cursor;
       const near = isNearBottom();
 
       setMessages((prev) => {
         let next = applyReadCursor(prev, readCursor);
         if (incoming.length > 0) {
+          const incomingById = new Map(incoming.map((m) => [m.id, m]));
+          let updatedAny = false;
+          next = next.map((m) => {
+            if (!incomingById.has(m.id)) return m;
+            updatedAny = true;
+            return incomingById.get(m.id);
+          });
           const existingIds = new Set(next.map((m) => m.id));
           const fresh = incoming.filter((m) => !existingIds.has(m.id));
           if (fresh.length > 0) {
             next = applyReadCursor([...next, ...fresh], readCursor);
-            lastIdRef.current = next[next.length - 1].id;
+            lastIdRef.current = Math.max(lastIdRef.current, next[next.length - 1].id);
             if (near) {
               window.requestAnimationFrame(() => scrollToBottom(true));
             } else {
               setHasNewBelow(true);
             }
             onActivityRef.current?.({ type: "received", count: fresh.length });
+          } else if (updatedAny) {
+            next = applyReadCursor(next, readCursor);
+            onActivityRef.current?.({ type: "edited" });
           }
         }
         return next;
@@ -291,9 +329,92 @@ export default function PortalChatView({
     setPendingFiles([]);
   };
 
-  const canSend = !sending && (draftText.trim().length > 0 || pendingFiles.length > 0);
+  const isEditing = Boolean(editingMsg);
+  const canSend = isEditing
+    ? !sending && (draftText.trim().length > 0 || (editingMsg?.attachments?.length || 0) > 0)
+    : !sending && (draftText.trim().length > 0 || pendingFiles.length > 0);
+
+  const cancelEdit = () => {
+    setEditingMsg(null);
+    setDraftText("");
+    if (textareaRef.current) textareaRef.current.style.height = "36px";
+  };
+
+  const openMsgMenu = (event, msg) => {
+    event.stopPropagation();
+    setMenuAnchor(event.currentTarget);
+    setMenuMsg(msg);
+  };
+
+  const closeMsgMenu = () => {
+    setMenuAnchor(null);
+    setMenuMsg(null);
+  };
+
+  const startEdit = (msg) => {
+    closeMsgMenu();
+    if (!msg || msg.is_deleted) return;
+    clearPendingFiles();
+    setTrayOpen(false);
+    setEditingMsg(msg);
+    setDraftText(msg.body || "");
+    window.requestAnimationFrame(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.style.height = "36px";
+        textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 112)}px`;
+      }
+    });
+  };
+
+  const startDelete = (msg) => {
+    closeMsgMenu();
+    if (!msg || msg.is_deleted) return;
+    setDeletingMsg(msg);
+  };
+
+  const confirmDelete = async () => {
+    if (!deletingMsg || !deleteMessage || deletingBusy) return;
+    setDeletingBusy(true);
+    setError("");
+    try {
+      const deleted = await deleteMessage(deletingMsg.id);
+      if (deleted?.updated_at && (!syncCursorRef.current || deleted.updated_at > syncCursorRef.current)) {
+        syncCursorRef.current = deleted.updated_at;
+      }
+      setMessages((prev) => prev.map((m) => (m.id === deleted.id ? deleted : m)));
+      if (editingMsg?.id === deleted.id) cancelEdit();
+      setDeletingMsg(null);
+      onActivityRef.current?.({ type: "deleted", message: deleted });
+    } catch (err) {
+      setError(portalError(err));
+    } finally {
+      setDeletingBusy(false);
+    }
+  };
 
   const handleSend = async (overrideText = null) => {
+    if (overrideText === null && editingMsg && editMessage) {
+      const nextBody = draftText.trim();
+      if (sending || (!nextBody && (editingMsg.attachments?.length || 0) === 0)) return;
+      setSending(true);
+      setError("");
+      try {
+        const updated = await editMessage(editingMsg.id, nextBody);
+        if (updated?.updated_at && (!syncCursorRef.current || updated.updated_at > syncCursorRef.current)) {
+          syncCursorRef.current = updated.updated_at;
+        }
+        setMessages((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+        cancelEdit();
+        onActivityRef.current?.({ type: "edited", message: updated });
+      } catch (err) {
+        setError(portalError(err));
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+
     const textToSend = (overrideText !== null ? overrideText : draftText).trim();
     const filesToSend = overrideText !== null ? [] : pendingFiles.map((item) => item.file);
     if (sending || (!textToSend && filesToSend.length === 0)) return;
@@ -308,6 +429,9 @@ export default function PortalChatView({
         if (textareaRef.current) {
           textareaRef.current.style.height = "36px";
         }
+      }
+      if (created?.updated_at && (!syncCursorRef.current || created.updated_at > syncCursorRef.current)) {
+        syncCursorRef.current = created.updated_at;
       }
       setMessages((prev) => {
         if (prev.some((m) => m.id === created.id)) return prev;
@@ -333,6 +457,11 @@ export default function PortalChatView({
 
   const handleKeyDown = (e) => {
     if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+    if (e.key === "Escape" && editingMsg) {
+      e.preventDefault();
+      cancelEdit();
+      return;
+    }
     const isTouchDevice = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches;
     if (e.key === "Enter" && !e.shiftKey && !isTouchDevice) {
       e.preventDefault();
@@ -561,62 +690,97 @@ export default function PortalChatView({
                   {!isMine && isGroupStart && <div className="bj-chat-sender-name">{peerName}</div>}
 
                   <div className="bj-chat-bubble-line">
-                    <div className="bj-chat-media-stack">
-                      {images.length > 0 && (
-                        <div className={`bj-chat-image-grid ${images.length === 1 ? "single" : "multi"}`}>
-                          {images.map((img) => {
-                            const fullUrl = portalAssetUrl(img.url);
+                    <div
+                      className="bj-chat-media-stack"
+                      onTouchStart={
+                        isMine && !msg.is_deleted && (editMessage || deleteMessage)
+                          ? (e) => {
+                              const anchorEl = e.currentTarget;
+                              if (longPressTimerRef.current) window.clearTimeout(longPressTimerRef.current);
+                              longPressTimerRef.current = window.setTimeout(() => {
+                                setMenuAnchor(anchorEl);
+                                setMenuMsg(msg);
+                              }, 500);
+                            }
+                          : undefined
+                      }
+                      onTouchEnd={() => {
+                        if (longPressTimerRef.current) window.clearTimeout(longPressTimerRef.current);
+                      }}
+                      onTouchMove={() => {
+                        if (longPressTimerRef.current) window.clearTimeout(longPressTimerRef.current);
+                      }}
+                    >
+                      {msg.is_deleted ? (
+                        <div className="bj-chat-bubble deleted">삭제된 메시지입니다.</div>
+                      ) : (
+                        <>
+                          {images.length > 0 && (
+                            <div className={`bj-chat-image-grid ${images.length === 1 ? "single" : "multi"}`}>
+                              {images.map((img) => {
+                                const fullUrl = portalAssetUrl(img.url);
+                                return (
+                                  <button
+                                    key={img.id}
+                                    type="button"
+                                    className="bj-chat-image-btn"
+                                    onClick={() => setLightboxImage({ url: fullUrl, filename: img.filename })}
+                                  >
+                                    <img src={fullUrl} alt={img.filename} loading="lazy" />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {files.map((f) => {
+                            const badge = getChatFileBadgeMeta(f.filename);
+                            const fullUrl = portalAssetUrl(f.url);
                             return (
-                              <button
-                                key={img.id}
-                                type="button"
-                                className="bj-chat-image-btn"
-                                onClick={() => setLightboxImage({ url: fullUrl, filename: img.filename })}
+                              <a
+                                key={f.id}
+                                href={withDownloadParam(fullUrl)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download={f.filename}
+                                className="bj-chat-file-card"
                               >
-                                <img src={fullUrl} alt={img.filename} loading="lazy" />
-                              </button>
+                                <div className="bj-chat-file-badge" style={{ backgroundColor: badge.bg }}>
+                                  {badge.label}
+                                </div>
+                                <div className="bj-chat-file-info">
+                                  <div className="bj-chat-file-name">{f.filename}</div>
+                                  <div className="bj-chat-file-size">{formatChatBytes(f.size_bytes)} · 저장</div>
+                                </div>
+                                <DownloadRoundedIcon sx={{ fontSize: 18, color: "#64748b", flexShrink: 0 }} />
+                              </a>
                             );
                           })}
-                        </div>
-                      )}
 
-                      {files.map((f) => {
-                        const badge = getChatFileBadgeMeta(f.filename);
-                        const fullUrl = portalAssetUrl(f.url);
-                        return (
-                          <a
-                            key={f.id}
-                            href={withDownloadParam(fullUrl)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            download={f.filename}
-                            className="bj-chat-file-card"
-                          >
-                            <div className="bj-chat-file-badge" style={{ backgroundColor: badge.bg }}>
-                              {badge.label}
+                          {msg.body && (
+                            <div className={`bj-chat-bubble ${isMine ? "mine" : "theirs"}`}>
+                              {msg.body}
                             </div>
-                            <div className="bj-chat-file-info">
-                              <div className="bj-chat-file-name">{f.filename}</div>
-                              <div className="bj-chat-file-size">{formatChatBytes(f.size_bytes)} · 저장</div>
-                            </div>
-                            <DownloadRoundedIcon sx={{ fontSize: 18, color: "#64748b", flexShrink: 0 }} />
-                          </a>
-                        );
-                      })}
-
-                      {msg.body && (
-                        <div className={`bj-chat-bubble ${isMine ? "mine" : "theirs"}`}>
-                          {msg.body}
-                        </div>
+                          )}
+                        </>
                       )}
                     </div>
 
-                    {(showTime || (isMine && !msg.is_read)) && (
-                      <div className="bj-chat-meta">
-                        {isMine && !msg.is_read && <span className="bj-chat-unread-one">1</span>}
-                        {showTime && <span className="bj-chat-time">{formatChatTime(msg.created_at)}</span>}
-                      </div>
-                    )}
+                    <div className="bj-chat-meta">
+                      {isMine && !msg.is_deleted && (editMessage || deleteMessage) && (
+                        <button
+                          type="button"
+                          className="bj-chat-more-btn"
+                          aria-label="메시지 수정·삭제 메뉴"
+                          onClick={(e) => openMsgMenu(e, msg)}
+                        >
+                          <MoreVertRoundedIcon sx={{ fontSize: 15 }} />
+                        </button>
+                      )}
+                      {isMine && !msg.is_deleted && !msg.is_read && <span className="bj-chat-unread-one">1</span>}
+                      {!msg.is_deleted && msg.is_edited && <span className="bj-chat-edited">수정됨</span>}
+                      {showTime && <span className="bj-chat-time">{formatChatTime(msg.created_at)}</span>}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -635,7 +799,23 @@ export default function PortalChatView({
 
       {/* Composer */}
       <div className="bj-chat-composer-wrap">
-        {pendingFiles.length > 0 && (
+        {editingMsg && (
+          <div className="bj-chat-edit-banner">
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography variant="caption" fontWeight={900} display="block" sx={{ lineHeight: 1.2 }}>
+                메시지 수정 중
+              </Typography>
+              <Typography variant="caption" noWrap display="block" sx={{ opacity: 0.85, fontSize: 11 }}>
+                {editingMsg.body || "첨부 파일 문구 수정"}
+              </Typography>
+            </Box>
+            <IconButton size="small" onClick={cancelEdit} aria-label="수정 취소" sx={{ color: "#854d0e" }}>
+              <CloseRoundedIcon fontSize="small" />
+            </IconButton>
+          </div>
+        )}
+
+        {!editingMsg && pendingFiles.length > 0 && (
           <div className="bj-chat-pending-strip">
             {pendingFiles.map((item) => (
               <div key={item.id} className={`bj-chat-pending-item ${item.isImage ? "img" : "file"}`}>
@@ -668,14 +848,16 @@ export default function PortalChatView({
         )}
 
         <div className="bj-chat-input-bar">
-          <button
-            type="button"
-            className={`bj-chat-plus-btn ${trayOpen ? "open" : ""}`}
-            aria-label="사진·파일 첨부 메뉴"
-            onClick={() => setTrayOpen((v) => !v)}
-          >
-            <AddRoundedIcon fontSize="small" />
-          </button>
+          {!editingMsg && (
+            <button
+              type="button"
+              className={`bj-chat-plus-btn ${trayOpen ? "open" : ""}`}
+              aria-label="사진·파일 첨부 메뉴"
+              onClick={() => setTrayOpen((v) => !v)}
+            >
+              <AddRoundedIcon fontSize="small" />
+            </button>
+          )}
 
           <textarea
             ref={textareaRef}
@@ -685,7 +867,7 @@ export default function PortalChatView({
             onChange={handleTextareaChange}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            placeholder="메시지 입력 (사진·파일 첨부 가능)"
+            placeholder={editingMsg ? "수정할 내용을 입력하세요" : "메시지 입력 (사진·파일 첨부 가능)"}
             disabled={sending}
           />
 
@@ -693,10 +875,16 @@ export default function PortalChatView({
             type="button"
             className={`bj-chat-send-btn ${canSend ? "active" : ""}`}
             disabled={!canSend}
-            aria-label="메시지 보내기"
+            aria-label={editingMsg ? "수정 저장" : "메시지 보내기"}
             onClick={() => handleSend()}
           >
-            {sending ? <CircularProgress size={16} color="inherit" /> : <SendRoundedIcon sx={{ fontSize: 18 }} />}
+            {sending ? (
+              <CircularProgress size={16} color="inherit" />
+            ) : editingMsg ? (
+              <CheckRoundedIcon sx={{ fontSize: 19 }} />
+            ) : (
+              <SendRoundedIcon sx={{ fontSize: 18 }} />
+            )}
           </button>
         </div>
 
@@ -815,6 +1003,48 @@ export default function PortalChatView({
             />
           )}
         </DialogContent>
+      </Dialog>
+
+      {/* Message Action Menu */}
+      <Menu
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor && menuMsg)}
+        onClose={closeMsgMenu}
+      >
+        {editMessage && (
+          <MenuItem onClick={() => startEdit(menuMsg)}>
+            <ListItemIcon>
+              <EditRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>내용 수정</ListItemText>
+          </MenuItem>
+        )}
+        {deleteMessage && (
+          <MenuItem onClick={() => startDelete(menuMsg)} sx={{ color: "error.main" }}>
+            <ListItemIcon>
+              <DeleteOutlineRoundedIcon fontSize="small" color="error" />
+            </ListItemIcon>
+            <ListItemText>메시지 삭제</ListItemText>
+          </MenuItem>
+        )}
+      </Menu>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={Boolean(deletingMsg)} onClose={() => !deletingBusy && setDeletingMsg(null)} maxWidth="xs" fullWidth>
+        <DialogTitle fontWeight={900}>메시지를 삭제할까요?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
+            삭제하면 상대방 대화창에서도 &lsquo;삭제된 메시지입니다.&rsquo;로 표시되며, 첨부된 사진·파일도 즉시 삭제됩니다.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeletingMsg(null)} disabled={deletingBusy}>
+            취소
+          </Button>
+          <Button variant="contained" color="error" onClick={confirmDelete} disabled={deletingBusy}>
+            {deletingBusy ? "삭제 중..." : "삭제"}
+          </Button>
+        </DialogActions>
       </Dialog>
     </Box>
   );
