@@ -30,6 +30,7 @@ import {
   helpInquiryError,
   listHelpInquiries,
   retryHelpInquiryEmail,
+  supportHistory,
 } from "@/services/help-inquiry-service";
 import {
   AdminEmptyState,
@@ -45,6 +46,47 @@ const emailLabels = {
   FAILED: "메일 발송 실패 · 답변은 아래에서 확인할 수 있습니다",
 };
 const dateText = (value) => (value ? new Date(value).toLocaleString("ko-KR") : "");
+
+function ChatHistory() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  async function load(page) {
+    setError("");
+    try {
+      setData({ ...await supportHistory(page), page });
+    } catch (err) {
+      setError(helpInquiryError(err));
+    }
+  }
+  const labels = { CLOSED: "범위 외", OPEN: "상담 중", THINKING: "답변 준비", RESOLVED: "해결", REFERRED: "운영자 이관" };
+  return (
+    <Box mb={2}>
+      <Button variant="outlined" onClick={() => data ? setData(null) : load(1)}>
+        {data ? "상담 이력 닫기" : "루나 상담 이력 · 통계"}
+      </Button>
+      <Button component={Link} to="/admin/faqs">FAQ 관리</Button>
+      {error && <Alert severity="error">{error}</Alert>}
+      {data && <Paper variant="outlined" sx={{ p: 2, mt: 1 }}>
+        <Typography fontWeight={700} mb={2}>
+          전체 {data.stats.total}건 · 해결 {data.stats.resolved}건 · 이관 {data.stats.referred}건 ·
+          종료 상담 해결률 {data.stats.rate == null ? "—" : data.stats.rate + "%"}
+        </Typography>
+        {data.items.map(item => <Box component="details" key={item.id} sx={{ py: 1, overflowWrap: "anywhere" }}>
+          <summary style={{ cursor: "pointer" }}>
+            {labels[item.status]} {item.inquiry_id && "문의 #" + item.inquiry_id} · 회원 #{item.user_id} · {dateText(item.updated_at)} · {item.summary || item.messages[0]}
+          </summary>
+          {item.messages.map((msg, index) => <Typography key={index} sx={{ whiteSpace: "pre-wrap", my: 1 }}>
+            <strong>{index % 2 ? "루나" : "회원"}</strong> {msg}
+          </Typography>)}
+        </Box>)}
+        <Stack direction="row">
+          <Button disabled={data.page === 1} onClick={() => load(data.page - 1)}>이전</Button>
+          <Button disabled={!data.has_next} onClick={() => load(data.page + 1)}>다음</Button>
+        </Stack>
+      </Paper>}
+    </Box>
+  );
+}
 
 // eslint-disable-next-line react/prop-types
 export default function QnaPage({ admin = false }) {
@@ -289,6 +331,7 @@ export default function QnaPage({ admin = false }) {
             </Button>
           )}
         />
+        <ChatHistory key={reload} />
         {renderContent()}
       </AdminPageContainer>
     );
@@ -299,11 +342,11 @@ export default function QnaPage({ admin = false }) {
       <Typography variant="overline" color="text.secondary">도움말 센터</Typography>
       <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" spacing={2} sx={{ mb: 3 }}>
         <Box>
-          <Typography variant="h4" fontWeight={800}>QnA</Typography>
+          <Typography variant="h4" fontWeight={800}>내 문의 · 답변</Typography>
           <Typography color="text.secondary" sx={{ mt: 1 }}>문의와 답변은 작성자와 관리자만 볼 수 있습니다.</Typography>
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Button component={Link} to="/help/contact">1:1 문의</Button>
+          <Button component={Link} to="/help/contact">AI 고객센터</Button>
           <Button variant="contained" onClick={() => { setDraft({ title: "", content: "", email: "" }); setDialogError(""); setCreating(true); }}>문의 작성</Button>
         </Stack>
       </Stack>

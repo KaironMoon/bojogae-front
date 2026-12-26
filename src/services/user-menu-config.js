@@ -319,7 +319,7 @@ export const DEFAULT_USER_MENU_ITEMS = [
     badge: null,
     children: [
       { key: "help_faq", label: "FAQ", default_label: "FAQ", path: "/help/faq", visible: true, badge: null },
-      { key: "help_contact", label: "1:1 문의", default_label: "1:1 문의", path: "/help/contact", visible: true, badge: null },
+      { key: "help_contact", label: "AI 고객센터", default_label: "AI 고객센터", path: "/help/contact", visible: true, badge: null },
     ],
   },
   {

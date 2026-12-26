@@ -9,7 +9,7 @@ const labels = {
   FAX: "보험금 청구 팩스 결과",
   INSURER_REG: '고객등록 OTP·완료·오류',
   REPORT: '보고서 완료·실패', BILLING: '정기결제 실패', APPROVAL: '승인 요청·처리 결과',
-  INQUIRY: '문의·건의 답변', REFUND: '환불 처리 결과', NOTICE: '새 공지',
+  INQUIRY: '문의·건의 알림', REFUND: '환불 처리 결과', NOTICE: '새 공지',
 };
 
 const details = {
@@ -19,7 +19,7 @@ const details = {
  REPORT:['file-check-2','AI 리포트 생성 완료 또는 오류 발생 시 즉시 알림'],
  BILLING:['credit-card','월간 구독 카드 한도초과·오류 시 서비스 중단 방지 알림'],
  APPROVAL:['user-check','조직/지점 가입 승인 및 권한 변경 처리 알림'],
- INQUIRY:['message-square-more','보고서 개선 건의 및 1:1 문의 관리자 답변 등록 알림'],
+ INQUIRY:['message-square-more','고객센터 답변과 보고서 개선 건의 알림, 운영자는 새 문의 접수 알림 포함'],
  REFUND:['rotate-ccw','오류 건 꼬막 반환 및 결제 취소 처리 완료 알림'],
  NOTICE:['megaphone','신규 프롬프트 출시 및 중요 업데이트 공지 알림'],
 };

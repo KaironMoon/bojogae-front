@@ -102,9 +102,28 @@ function buildVersionManifest(id) {
   };
 }
 
+// Export only user-facing text from known screens, never JSX or configuration.
+function supportGuide() {
+  return {
+    name: "support-guide",
+    async generateBundle() {
+      const page = path => readFile(join(process.cwd(), "src/pages", path), "utf8");
+      const tour = await page("components/ReportHelpTour.jsx");
+      const customers = await page("crm/CustomerReference.jsx");
+      const history = await page("claims/ClaimHistory.jsx");
+      const guide = {
+        "보고서 만들기": Array.from(tour.matchAll(/message:\s*'([^'\n]+)'/g), m => m[1]),
+        "고객관리 > 내 고객": customers.match(/상단 AI 입력창[^"\n]+/)?.[0],
+        "보험금 청구 > 청구내역": ["팩스 발송 이력", "팩스 회신", "전송 확인증"].filter(s => history.includes(s)),
+      };
+      this.emitFile({ type: "asset", fileName: "help-guide.json", source: JSON.stringify(guide) });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), pdfJsAssets(), buildVersionManifest(buildId)],
+  plugins: [react(), supportGuide(), pdfJsAssets(), buildVersionManifest(buildId)],
   define: {
     __BOJOGAE_BUILD_ID__: JSON.stringify(buildId),
   },

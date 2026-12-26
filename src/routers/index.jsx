@@ -227,7 +227,7 @@ const router = createBrowserRouter([
             ],
           },
           { path: "/insurers", element: <LazyPage><InsurersPage /></LazyPage> },
-          { path: "/help", element: <Navigate to="/help/faq" replace /> },
+          { path: "/help", element: <Navigate to="/help/contact" replace /> },
           { path: "/help/faq", element: <LazyPage><FaqPage /></LazyPage> },
           { path: "/help/qna", element: <LazyPage><QnaPage key="user-qna" /></LazyPage> },
           { path: "/help/contact", element: <LazyPage><HelpContactPage /></LazyPage> },

@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 // Markup copied from the FAQ design reference; live answers come from the API.
-import { Box } from "@mui/material";
+import { Link } from "react-router-dom";
+import { Box, Button } from "@mui/material";
 import MobileCollapsibleInfo from "@/components/MobileCollapsibleInfo";
 
 import Icon from "./FaqIcon";
@@ -8,6 +9,9 @@ export default function FaqReference({ vm }) {
   return (
     <main className="MuiBox-root css-carmk4 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24">
       {vm.feedback}
+      <Box display="flex" justifyContent="flex-end" mb={2}>
+        <Button component={Link} to="/help/contact" variant="contained">AI 고객센터에 무료로 질문하기</Button>
+      </Box>
       <div id="viewFaqWorkspace" className="space-y-7">
         <MobileCollapsibleInfo title="FAQ · 자주 묻는 질문" badge="영상·1:1문의" sx={{ mb: 0 }}>
           <div className="ns-card p-6 sm:p-8 bg-gradient-to-br from-[#121314] via-[#182229] to-[#0f291e] text-white relative overflow-hidden">
