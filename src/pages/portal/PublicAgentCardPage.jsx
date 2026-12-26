@@ -204,14 +204,21 @@ export default function PublicAgentCardPage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <ChatRoundedIcon fontSize="small" />
+                <ChatRoundedIcon fontSize="small" sx={{ color: "#fee500" }} />
                 카톡 상담
               </a>
             ) : (
-              <div className="bj-portal-hero-btn" style={{ opacity: 0.55 }}>
-                <ChatRoundedIcon fontSize="small" />
-                카톡 상담
-              </div>
+              <button
+                type="button"
+                className="bj-portal-hero-btn"
+                onClick={() => {
+                  const el = document.getElementById("portal-public-booking");
+                  el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                <ChatRoundedIcon fontSize="small" sx={{ color: "#fee500" }} />
+                1:1 상담 예약
+              </button>
             )}
             <button type="button" className="bj-portal-hero-btn" onClick={handleShareCard}>
               <ShareRoundedIcon fontSize="small" />
@@ -220,13 +227,26 @@ export default function PublicAgentCardPage() {
           </div>
         </Box>
 
+        <Box className="bj-portal-chat-home-card" sx={{ cursor: "default" }}>
+          <Stack spacing={0.5}>
+            <Typography variant="subtitle2" fontWeight={900} sx={{ color: "#191919" }}>
+              담당 설계사와 1:1 채팅 · 보험금 청구 · 보장 확인
+            </Typography>
+            <Typography variant="caption" sx={{ color: "#475569", lineHeight: 1.5 }}>
+              기존 고객님은 설계사님이 보내드린 <strong>전용 포털 링크(/c/...)</strong>로 접속하시면 카톡처럼 1:1 채팅(사진·파일 전송)과 내 보험·청구를 바로 이용하실 수 있어요. 신규 상담은 아래에서 바로 예약해 주세요.
+            </Typography>
+          </Stack>
+        </Box>
+
         {agent.booking_enabled && (
-          <PortalBookingPanel
-            slug={agent.slug}
-            themeColor={themeColor}
-            referralCode={data.referral?.code || ""}
-            onSubmitBooking={(payload) => publicPortalCreateBooking(agent.slug, payload)}
-          />
+          <Box id="portal-public-booking">
+            <PortalBookingPanel
+              slug={agent.slug}
+              themeColor={themeColor}
+              referralCode={data.referral?.code || ""}
+              onSubmitBooking={(payload) => publicPortalCreateBooking(agent.slug, payload)}
+            />
+          </Box>
         )}
 
         <Box className="bj-portal-card">

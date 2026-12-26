@@ -415,13 +415,23 @@ export default function CrmCustomerPortalPage() {
           >
             명함·포털 설정
           </Button>
+          <Button
+            variant="contained"
+            startIcon={<OpenInNewRoundedIcon />}
+            component="a"
+            href="/crm/portal/preview"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            고객 화면 미리보기
+          </Button>
           {publicCardUrl && (
             <>
               <Button variant="outlined" startIcon={<ContentCopyRoundedIcon />} onClick={() => copyText(publicCardUrl, "내 디지털 명함 주소를 복사했습니다.")}>
-                명함 링크 복사
+                공개 명함 복사
               </Button>
-              <Button variant="contained" startIcon={<OpenInNewRoundedIcon />} component="a" href={publicCardUrl} target="_blank" rel="noopener noreferrer">
-                내 명함 미리보기
+              <Button variant="outlined" startIcon={<OpenInNewRoundedIcon />} component="a" href={publicCardUrl} target="_blank" rel="noopener noreferrer">
+                공개 명함 보기
               </Button>
             </>
           )}

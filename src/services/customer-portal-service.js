@@ -55,6 +55,7 @@ export const portalAssetUrl = (path) =>
 
 // --- CRM Agent Hub API ---
 export const crmPortalOverview = async () => (await api.get(`${CRM_BASE}/overview`)).data;
+export const crmPortalPreviewDashboard = async () => (await api.get(`${CRM_BASE}/preview-dashboard`)).data;
 export const crmPortalGetProfile = async () => (await api.get(`${CRM_BASE}/profile`)).data;
 export const crmPortalUpdateProfile = async (payload) => (await api.put(`${CRM_BASE}/profile`, payload)).data;
 export const crmPortalUploadAvatar = async (file) => {

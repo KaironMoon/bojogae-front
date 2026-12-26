@@ -175,6 +175,7 @@ const router = createBrowserRouter([
     element: <ActiveUserRoute />,
     children: [
       { path: '/notifications/:notificationId', element: <LazyPage><NotificationTargetPage /></LazyPage> },
+      { path: '/crm/portal/preview', element: <LazyPage><CustomerPortalPage previewMode /></LazyPage> },
       {
         element: <PageLayout />,
         children: [

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceWalletRounded";
 import AddToHomeScreenRoundedIcon from "@mui/icons-material/AddToHomeScreenRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
@@ -43,6 +43,7 @@ import {
 } from "@mui/material";
 import SignaturePad from "@/pages/claims/SignaturePad";
 import {
+  crmPortalPreviewDashboard,
   customerPortalBootstrap,
   customerPortalCoverageCheck,
   customerPortalCreateBooking,
@@ -124,10 +125,12 @@ const CUSTOMER_CHAT_QUICK_REPLIES = [
   "통화 가능하신 시간 여쭤봐요",
 ];
 
-export default function CustomerPortalPage() {
+export default function CustomerPortalPage({ previewMode = false }) { // eslint-disable-line react/prop-types
   const { token } = useParams();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialTab = searchParams.get("tab") || "home";
+  const previewChatRef = useRef(null);
   const [bootstrap, setBootstrap] = useState(null);
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -200,38 +203,96 @@ export default function CustomerPortalPage() {
   const [chatUnread, setChatUnread] = useState(0);
 
   const loadDashboard = useCallback(async () => {
-    if (!token) return;
+    if (previewMode) {
+      const data = await crmPortalPreviewDashboard();
+      setDashboard(data);
+      setChatUnread(Number(data?.chat?.unread_count || 0));
+      setAccountHolder((prev) => prev || data?.customer?.name || "");
+      return data;
+    }
+    if (!token) return null;
     const data = await customerPortalDashboard(token);
     setDashboard(data);
     setChatUnread(Number(data?.chat?.unread_count || 0));
     setAccountHolder((prev) => prev || data?.customer?.name || "");
-  }, [token]);
+    return data;
+  }, [previewMode, token]);
 
   const fetchCustomerChatMessages = useCallback(
     async ({ afterId, beforeId, limit, markRead } = {}) => {
+      if (previewMode) {
+        if (!previewChatRef.current) {
+          const agentLabel = dashboard?.agent?.display_name || "담당";
+          const now = new Date().toISOString();
+          previewChatRef.current = [
+            {
+              id: 1,
+              customer_id: 0,
+              sender_role: "AGENT",
+              body: `안녕하세요! ${agentLabel} 설계사입니다 😊\n궁금한 보험 내용이나 병원 영수증 사진·파일을 카톡처럼 편하게 보내주세요.`,
+              message_type: "TEXT",
+              is_read: true,
+              read_at: now,
+              created_at: now,
+              attachments: [],
+            },
+          ];
+        }
+        const all = previewChatRef.current;
+        const items = afterId ? all.filter((m) => m.id > afterId) : beforeId ? [] : all;
+        return { items, has_more: false, last_read_by_other_id: all.length ? all[all.length - 1].id : 0 };
+      }
       const params = { limit: limit || 80, mark_read: markRead !== false };
       if (afterId) params.after_id = afterId;
       if (beforeId) params.before_id = beforeId;
       return customerPortalListChatMessages(token, params);
     },
-    [token],
+    [previewMode, token, dashboard?.agent?.display_name],
   );
 
   const sendCustomerChatMessage = useCallback(
-    async ({ body, files }) => customerPortalSendChatMessage(token, { body, files }),
-    [token],
+    async ({ body, files }) => {
+      if (previewMode) {
+        const list = previewChatRef.current || [];
+        const nextId = (list.length ? list[list.length - 1].id : 0) + 1;
+        const now = new Date().toISOString();
+        const atts = (files || []).map((f, idx) => ({
+          id: nextId * 100 + idx,
+          kind: (f.type || "").startsWith("image/") ? "IMAGE" : "FILE",
+          filename: f.name,
+          content_type: f.type || "application/octet-stream",
+          size_bytes: f.size || 0,
+          url: URL.createObjectURL(f),
+        }));
+        const created = {
+          id: nextId,
+          customer_id: 0,
+          sender_role: "CUSTOMER",
+          body: body || "",
+          message_type: atts.length ? (body ? "MIXED" : atts[0].kind) : "TEXT",
+          is_read: false,
+          read_at: null,
+          created_at: now,
+          attachments: atts,
+        };
+        previewChatRef.current = [...list, created];
+        return created;
+      }
+      return customerPortalSendChatMessage(token, { body, files });
+    },
+    [previewMode, token],
   );
 
   // Periodically refresh unread chat count when not on the chat tab
   useEffect(() => {
-    if (!bootstrap?.authenticated || !token || tab === "chat") return undefined;
+    if (previewMode || !bootstrap?.authenticated || !token || tab === "chat") return undefined;
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         loadDashboard().catch(() => {});
       }
     }, 20000);
     return () => window.clearInterval(timer);
-  }, [bootstrap?.authenticated, token, tab, loadDashboard]);
+  }, [previewMode, bootstrap?.authenticated, token, tab, loadDashboard]);
 
   useEffect(() => {
     if (tab === "chat") {
@@ -243,6 +304,22 @@ export default function CustomerPortalPage() {
     let active = true;
     setLoading(true);
     setError("");
+    if (previewMode) {
+      loadDashboard()
+        .then((data) => {
+          if (!active) return;
+          setBootstrap({ authenticated: true, agent: data?.agent, customer_masked_name: "홍*동" });
+        })
+        .catch((err) => {
+          if (active) setError(portalError(err));
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+      return () => {
+        active = false;
+      };
+    }
     customerPortalBootstrap(token)
       .then(async (boot) => {
         if (!active) return;
@@ -260,11 +337,11 @@ export default function CustomerPortalPage() {
     return () => {
       active = false;
     };
-  }, [token, loadDashboard]);
+  }, [previewMode, token, loadDashboard]);
 
   // Proposal viewer heartbeat
   useEffect(() => {
-    if (!viewingProposal || !token) return undefined;
+    if (previewMode || !viewingProposal || !token) return undefined;
     const key = sessionKeyRef.current || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     sessionKeyRef.current = key;
     customerPortalEngageProposal(token, viewingProposal.id, {
@@ -284,7 +361,7 @@ export default function CustomerPortalPage() {
       }).catch(() => {});
     }, 15000);
     return () => window.clearInterval(timer);
-  }, [viewingProposal, token]);
+  }, [previewMode, viewingProposal, token]);
 
   const agent = dashboard?.agent || bootstrap?.agent;
   const themeColor = agent?.theme_color || "#1565c0";
@@ -298,7 +375,7 @@ export default function CustomerPortalPage() {
   });
 
   const checkCustomerPushState = useCallback(async (isActiveRef = { current: true }) => {
-    if (!bootstrap?.authenticated || !token) return;
+    if (previewMode || !bootstrap?.authenticated || !token) return;
     const supported = supportsCustomerWebPush();
     if (!supported) {
       if (isActiveRef.current) {
@@ -398,7 +475,7 @@ export default function CustomerPortalPage() {
         setPushState((s) => ({ ...s, checked: true, supported: true, configured: false }));
       }
     }
-  }, [bootstrap?.authenticated, token]);
+  }, [previewMode, bootstrap?.authenticated, token]);
 
   useEffect(() => {
     if (!bootstrap?.authenticated || !token) return undefined;
@@ -521,6 +598,10 @@ export default function CustomerPortalPage() {
 
   const handleProposalReaction = async (reaction) => {
     if (!viewingProposal) return;
+    if (previewMode) {
+      setReactionSent("미리보기 모드입니다. 실제 고객이 누르면 담당 설계사에게 실시간 알림이 전달됩니다!");
+      return;
+    }
     try {
       await customerPortalEngageProposal(token, viewingProposal.id, {
         session_key: sessionKeyRef.current || `${viewingProposal.id}-${Date.now()}`,
@@ -617,6 +698,10 @@ export default function CustomerPortalPage() {
 
   const handleSubmitClaim = async (e) => {
     e.preventDefault();
+    if (previewMode) {
+      setClaimMsg({ type: "info", text: "미리보기 화면에서는 실제 청구가 접수되지 않습니다. (실제 고객 링크에서 접수 가능)" });
+      return;
+    }
     if (!claimFiles.length) {
       setClaimMsg({ type: "warning", text: "청구 서류 사진 또는 PDF를 1개 이상 추가해 주세요." });
       return;
@@ -661,6 +746,10 @@ export default function CustomerPortalPage() {
 
   const handleFamilyUpload = async (e) => {
     e.preventDefault();
+    if (previewMode) {
+      setFamilyMsg("미리보기 화면에서는 실제 파일이 저장되지 않습니다.");
+      return;
+    }
     if (!familyFile) return;
     setUploadingFamily(true);
     setFamilyMsg("");
@@ -685,6 +774,10 @@ export default function CustomerPortalPage() {
 
   const handleCoverageCheck = async (e) => {
     e.preventDefault();
+    if (previewMode) {
+      setCovMsg("미리보기 모드에서는 샘플 안내만 표시됩니다.");
+      return;
+    }
     if (!covQuestion.trim()) return;
     setCovBusy(true);
     setCovMsg("");
@@ -878,6 +971,47 @@ export default function CustomerPortalPage() {
       className={`bj-portal-shell${tab === "chat" ? " chat-mode" : ""}`}
       style={{ "--portal-theme": themeColor }}
     >
+      {previewMode && (
+        <Box
+          sx={{
+            position: "sticky",
+            top: 0,
+            zIndex: 50,
+            bgcolor: "#0f172a",
+            color: "#ffffff",
+            px: 1.5,
+            py: 0.75,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+          }}
+        >
+          <Typography variant="caption" fontWeight={800} sx={{ lineHeight: 1.3 }}>
+            고객 화면 미리보기 · 실제 고객에게 보이는 화면과 동일합니다 (샘플 데이터)
+          </Typography>
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={() => {
+              if (window.opener) window.close();
+              else navigate("/crm/portal");
+            }}
+            sx={{
+              color: "#fff",
+              borderColor: "rgba(255,255,255,0.4)",
+              fontSize: 11,
+              py: 0.2,
+              px: 1,
+              minWidth: 0,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            닫기
+          </Button>
+        </Box>
+      )}
       <Box className={`bj-portal-container${tab === "chat" ? " chat-mode" : ""}`}>
         {/* Shared Compact Agent Header (hidden on full-height 1:1 Chat tab) */}
         {tab !== "chat" && (
@@ -1860,7 +1994,11 @@ export default function CustomerPortalPage() {
                 themeColor={themeColor}
                 defaultName={dashboard.customer?.name || ""}
                 defaultPhone={dashboard.customer?.phone || ""}
-                onSubmitBooking={(payload) => customerPortalCreateBooking(token, payload)}
+                onSubmitBooking={(payload) =>
+                  previewMode
+                    ? Promise.reject(new Error("미리보기 화면에서는 실제 예약이 접수되지 않습니다."))
+                    : customerPortalCreateBooking(token, payload)
+                }
                 onSuccess={loadDashboard}
               />
             )}
@@ -2029,15 +2167,17 @@ export default function CustomerPortalPage() {
         }}
       />
 
-      <PortalInstallPrompt
-        agentName={agent?.display_name}
-        appShortName={agent?.app_short_name || ""}
-        agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
-        themeColor={themeColor}
-        storageKey={`bj-install-c-${token}`}
-        openSignal={installSignal}
-        onInstalled={() => customerPortalMarkPwaInstalled(token).catch(() => {})}
-      />
+      {!previewMode && (
+        <PortalInstallPrompt
+          agentName={agent?.display_name}
+          appShortName={agent?.app_short_name || ""}
+          agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
+          themeColor={themeColor}
+          storageKey={`bj-install-c-${token}`}
+          openSignal={installSignal}
+          onInstalled={() => customerPortalMarkPwaInstalled(token).catch(() => {})}
+        />
+      )}
     </Box>
   );
 }
