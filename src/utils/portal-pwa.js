@@ -286,7 +286,9 @@ export function registerPortalServiceWorker() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator) || !window.isSecureContext) {
     return;
   }
-  navigator.serviceWorker.register("/push-service-worker.js", { scope: "/" }).catch(() => {});
+  navigator.serviceWorker
+    .register("/push-service-worker.js", { scope: "/", updateViaCache: "none" })
+    .catch(() => {});
 }
 
 export function useDynamicPortalManifest({

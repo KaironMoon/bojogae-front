@@ -406,7 +406,7 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
       let reg = await navigator.serviceWorker.getRegistration("/");
       if (!reg) {
         reg = await navigator.serviceWorker
-          .register("/push-service-worker.js", { scope: "/" })
+          .register("/push-service-worker.js", { scope: "/", updateViaCache: "none" })
           .catch(() => null);
       }
       if (reg) {
@@ -433,7 +433,7 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
       ) {
         try {
           if (!reg) {
-            reg = await navigator.serviceWorker.register("/push-service-worker.js", { scope: "/" });
+            reg = await navigator.serviceWorker.register("/push-service-worker.js", { scope: "/", updateViaCache: "none" });
             await navigator.serviceWorker.ready;
           }
           if (!sub && reg) {
@@ -507,7 +507,7 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
         }));
         return;
       }
-      const reg = await navigator.serviceWorker.register("/push-service-worker.js", { scope: "/" });
+      const reg = await navigator.serviceWorker.register("/push-service-worker.js", { scope: "/", updateViaCache: "none" });
       await navigator.serviceWorker.ready;
       const existing = await reg.pushManager.getSubscription();
       const sub = existing || (await reg.pushManager.subscribe({
