@@ -10,6 +10,10 @@ export const SHINHAN_LIFE_ARS_PHONE = "080-580-5800";
 export const SHINHAN_LIFE_FAX_PHONE = "02-2200-2999";
 export const SHINHAN_LIFE_ARS_WAIT_MINUTES = 15;
 
+export const TONGYANG_LIFE_ARS_PHONE = "1800-0390";
+export const TONGYANG_LIFE_FAX_PHONE = "02-3289-4500";
+export const TONGYANG_LIFE_ARS_WAIT_MINUTES = 15;
+
 export const LIFE_INSURER_ARS_GUIDES = {
   SAMSUNG_LIFE: {
     insurerCode: "SAMSUNG_LIFE",
@@ -71,6 +75,26 @@ export const LIFE_INSURER_ARS_GUIDES = {
       "팩스 승인 후 고객 휴대폰으로 발송된 웹링크 문자 또는 ARS(080-580-5800)로 발행번호와 주민등록번호를 입력하면 즉시 고객등록이 완료됩니다.",
     postTimeoutHint:
       "대기 시간(15분) 초과 후에도 웹링크 문자 또는 ARS(080-580-5800)로 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 팩스 재발송 없이 등록이 진행됩니다.",
+  },
+  TONGYANG_LIFE: {
+    insurerCode: "TONGYANG_LIFE",
+    insurerName: "동양생명",
+    arsPhone: TONGYANG_LIFE_ARS_PHONE,
+    faxPhone: TONGYANG_LIFE_FAX_PHONE,
+    waitMinutes: TONGYANG_LIFE_ARS_WAIT_MINUTES,
+    consultantCodeLabel: "",
+    consultantCodeSuffix: "",
+    requiresConsultantCode: false,
+    serialNumberLabel: "고객인증번호 (13자리)",
+    serialNumberLocation: "동의서 상단·하단",
+    serialNumberSuffix: "",
+    requiresSerialNumber: true,
+    deadlineShort: "당일 완료 필수",
+    operatingHoursNote: "",
+    sameDayRule:
+      "반드시 오늘(당일) 안에 ARS(1800-0390) 입력과 팩스 승인을 완료해야 하며, 미완료 시 다음 날 자정 자동 삭제되어 재발행이 필요합니다.",
+    postTimeoutHint:
+      "대기 시간(15분) 초과 후에도 오늘 안에 ARS(1800-0390)로 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 팩스 재발송 없이 등록이 진행됩니다.",
   },
 };
 
@@ -258,6 +282,24 @@ export function getLifeInsurerArsFallbackMessage(
       return (
         `신한라이프 동의 승인(팩스 ${SHINHAN_LIFE_FAX_PHONE} + 웹링크 문자 또는 ARS ${SHINHAN_LIFE_ARS_PHONE})이 대기 시간 내에 확인되지 않았습니다. ` +
         `고객이 웹링크 문자 또는 ${SHINHAN_LIFE_ARS_PHONE}로 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 ` +
+        "팩스 재발송 없이 등록이 진행됩니다."
+      );
+    }
+    return null;
+  }
+
+  if (code === "TONGYANG_LIFE") {
+    if (st === "FAX_SENT") {
+      return (
+        `동양생명 서면동의서 팩스(${TONGYANG_LIFE_FAX_PHONE}) 발송이 완료되었습니다. ` +
+        `고객이 동양생명 ARS(${TONGYANG_LIFE_ARS_PHONE})로 전화해 주민등록번호를 입력하고 팩스 승인이 완료되면 ` +
+        `자동으로 고객등록이 진행됩니다. (당일 완료 필수 · 미완료 시 익일 자정 자동 삭제 · 최대 ${TONGYANG_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기)`
+      );
+    }
+    if (st === "FAILED" && errCode === "FAX_CONSENT_TIMEOUT") {
+      return (
+        `동양생명 동의 승인(팩스 ${TONGYANG_LIFE_FAX_PHONE} + 고객 ARS ${TONGYANG_LIFE_ARS_PHONE} 주민등록번호 입력)이 대기 시간 내에 확인되지 않았습니다. ` +
+        `고객이 오늘 안에 ${TONGYANG_LIFE_ARS_PHONE}로 주민등록번호 입력을 완료한 뒤 '다시 신청'을 누르면 ` +
         "팩스 재발송 없이 등록이 진행됩니다."
       );
     }
