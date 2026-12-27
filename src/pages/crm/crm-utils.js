@@ -3,6 +3,11 @@ export const GENDERS = {
   FEMALE: "여성",
   MALE: "남성",
 };
+export const BIRTH_CALENDARS = {
+  UNKNOWN: "미확인 (양력 기준)",
+  SOLAR: "양력",
+  LUNAR: "음력",
+};
 export const STAGES = {
   UNCONTACTED: "미접촉",
   CONTACTING: "연락 중",

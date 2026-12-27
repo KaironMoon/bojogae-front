@@ -4,14 +4,14 @@ import CustomerCategoryField from "./CustomerCategoryField";
 import { CustomerField } from "./CustomerReference";
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
-import { Button, Drawer } from "@mui/material";
+import { Button, Checkbox, Drawer, FormControlLabel } from "@mui/material";
 import { Link } from "react-router-dom";
 import Icon from "./ContractDesignIcon";
 import CustomerDocuments from "./CustomerDocuments";
 import { ContractForm } from "./CrmForms";
 import { Directions, LocationFields } from "./CrmShared";
 import { customerDefaults } from "./customer-defaults";
-import { GENDERS, STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation, canShowPlanHgaGiftRegisterRowAction } from "./crm-utils";
+import { BIRTH_CALENDARS, GENDERS, STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation, canShowPlanHgaGiftRegisterRowAction } from "./crm-utils";
 import { crmGet, crmPut, crmPost, crmError } from "@/services/crm-service";
 import {
   formatAppointmentSyncMessage,
@@ -158,6 +158,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [giftRegistered, setGiftRegistered] = useState(Boolean(customer?.planhga_gift_registered));
   const [birthPreview, setBirthPreview] = useState(null);
   const [identityDirty, setIdentityDirty] = useState(false);
+  const [tagsText, setTagsText] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -194,6 +195,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
     crmGet(`/customers/${customer.id}`).then(c => {
       if (!active) return;
       setData(Object.fromEntries(Object.entries(customerDefaults).map(([key, fallback]) => [key, c[key] ?? fallback])));
+      setTagsText((c.tags || []).join(", "));
       setSavedAddress(c);
       setKoneLinked(Boolean(c.kone_linked));
       setGiftRegistered(Boolean(c.planhga_gift_registered));
@@ -204,9 +206,18 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
     return () => { active = false; };
   }, [customer.id]);
   const set = (key, value) => {
-    if (key === "gender" || key === "birth_raw") setIdentityDirty(true);
+    if (["gender", "birth_raw", "birth_calendar", "birth_is_leap_month", "birth_century"].includes(key)) {
+      setIdentityDirty(true);
+    }
     if (key === "resident_number_manual" && value) setBirthPreview(null);
-    setData(old => ({ ...old, [key]: value, ...(key === "birth_raw" ? { birth_date: null, birth_century: null } : {}) }));
+    setData(old => ({
+      ...old,
+      [key]: value,
+      ...(key === "received_raw" ? { received_date: null } : {}),
+      ...(key === "birth_raw" ? { birth_date: null, birth_century: null } : {}),
+      ...(key === "birth_calendar" && !old.birth_raw && old.birth_date ? { birth_raw: old.birth_date } : {}),
+      ...(key === "birth_calendar" && value !== "LUNAR" ? { birth_is_leap_month: false } : {}),
+    }));
   };
   const birthRaw = data?.birth_raw;
   const birthDate = data?.birth_date;
@@ -357,10 +368,61 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
       <section><div className="customer-popup-section-heading"><h3><Icon name="folder" />소속 고객 그룹 (클릭하여 배정/해제)</h3><small>즉시 반영</small></div><div className="customer-popup-group-toggles">{groups.map(g => <button type="button" key={g.id} aria-busy={Boolean(busy)} data-disabled-reason={customer.archived ? "보관된 항목은 복원한 후 사용할 수 있습니다." : '고객 정보를 먼저 불러와 주세요.'} disabled={busy || customer.archived || !data} aria-pressed={g.customers.some(c => c.id === customer.id)} onClick={() => toggleGroup(g)}><span aria-hidden="true">●</span> {g.name} <span aria-hidden="true">{g.customers.some(c => c.id === customer.id) ? "✓" : "+"}</span></button>)}{!groups.length && <p>등록된 고객 그룹이 없습니다.</p>}</div></section>
       {!data ? <p role="status">고객 정보를 불러오는 중입니다.</p> : <>
         <section><div className="customer-popup-section-heading customer-popup-section-heading-lined"><h3><Icon name="user_check" />기본 인적사항 · 연락처 · 상담단계 수정</h3><small>수정 후 하단 [저장] 클릭</small></div><div className="crm-customer-form-grid crm-customer-identity-grid">
-          <CustomerField data-guide-field="name" label="고객명" required value={data.name} onChange={v => set('name', v)} /><CustomerField label="카톡대화명 (보조개톡 매칭용)" value={data.alias} inputProps={{ maxLength: 20 }} onChange={v => set('alias', v)} /><CustomerField label="연락처" value={formatPhone(data.phone)} onChange={v => set('phone', v)} /><CustomerField label="상담 단계" options={STAGES} value={data.stage} onChange={v => set('stage', v)} />
-          <CustomerField label="성별" options={GENDERS} value={data.gender || "UNKNOWN"} onChange={v => set('gender', v)} /><CustomerField label="생년월일" placeholder="19850307" value={data.birth_raw || data.birth_date || ""} onChange={v => set('birth_raw', v)} />
-          <CustomerField label="주민번호 앞 7자리" placeholder="850307-1" value={data.resident_number_manual ? data.resident_number : (birthPreview ? birthPreview.resident_number : data.resident_number) || ""} inputProps={{ maxLength: 8 }} onChange={v => { set('resident_number', v); set('resident_number_manual', true); }} /><CustomerField label="직업 / 상해급수 메모" value={data.occupation} onChange={v => set('occupation', v)} /><CustomerCategoryField label="고객 구분" value={data.customer_category} disabled={customer.archived || busy} onChange={v => set('customer_category', v)} />
-        </div></section>
+          <CustomerField data-guide-field="name" label="고객명" required value={data.name} onChange={v => set('name', v)} />
+          <CustomerField label="카톡대화명 (보조개톡 매칭용)" value={data.alias} inputProps={{ maxLength: 20 }} onChange={v => set('alias', v)} />
+          <CustomerField label="연락처" value={formatPhone(data.phone)} onChange={v => set('phone', v)} />
+          <CustomerField label="상담 단계" options={STAGES} value={data.stage} onChange={v => set('stage', v)} />
+          <CustomerField label="성별" options={GENDERS} value={data.gender || "UNKNOWN"} onChange={v => set('gender', v)} />
+          <CustomerField label="생년월일" placeholder="19850307 / 3월 7일 / 85년생" value={data.birth_raw || data.birth_date || ""} onChange={v => set('birth_raw', v)} />
+          <CustomerField label="양력·음력" options={BIRTH_CALENDARS} value={data.birth_calendar || "UNKNOWN"} onChange={v => set('birth_calendar', v)} />
+          <CustomerField label="주민번호 앞 7자리" placeholder="850307-1" value={data.resident_number_manual ? data.resident_number : (birthPreview ? birthPreview.resident_number : data.resident_number) || ""} inputProps={{ maxLength: 8 }} onChange={v => { set('resident_number', v); set('resident_number_manual', true); }} />
+          <CustomerField label="직업 / 상해급수 메모" value={data.occupation} onChange={v => set('occupation', v)} />
+          <CustomerCategoryField label="고객 구분" value={data.customer_category} disabled={customer.archived || busy} onChange={v => set('customer_category', v)} />
+          <CustomerField label="접수일" placeholder="20261024 / 10월 24일" value={data.received_raw || data.received_date || ""} inputProps={{ maxLength: 100 }} onChange={v => set('received_raw', v)} />
+          <CustomerField label="유입 경로" placeholder="예: 현대홈쇼핑 DB, 기존고객 소개" value={data.source} onChange={v => set('source', v)} />
+          <CustomerField label="태그 (쉼표 구분)" placeholder="예: 현대홈쇼핑, 암보장보완" value={tagsText} onChange={v => { setTagsText(v); set('tags', v.split(",").map(t => t.trim()).filter(Boolean)); }} />
+        </div>
+        {/^[0-9]{6}$/.test(data.birth_raw || "") && (
+          <div style={{ marginTop: 8 }}>
+            <CustomerField
+              label="출생 연도 확인 (선택)"
+              value={data.birth_century ?? ""}
+              options={{
+                "": birthPreview?.birth_year
+                  ? `자동 판별 (${Math.floor(birthPreview.birth_year / 100) * 100}년대 · ${birthPreview.birth_year}년)`
+                  : "자동 판별",
+                1900: "1900년대",
+                2000: "2000년대",
+              }}
+              onChange={v => set('birth_century', v ? Number(v) : null)}
+            />
+          </div>
+        )}
+        <div className="crm-drawer-identity-options">
+          {data.birth_calendar === "LUNAR" && (
+            <FormControlLabel
+              control={<Checkbox size="small" checked={Boolean(data.birth_is_leap_month)} onChange={(e) => set("birth_is_leap_month", e.target.checked)} />}
+              label="윤달 생일"
+            />
+          )}
+          <FormControlLabel
+            className="crm-drawer-stop-toggle"
+            control={<Checkbox size="small" checked={Boolean(data.do_not_contact)} onChange={(e) => set("do_not_contact", e.target.checked)} />}
+            label="연락 중단 요청 고객"
+          />
+          {data.resident_number_manual && (
+            <Button size="small" onClick={() => { setIdentityDirty(true); setData(old => ({ ...old, resident_number_manual: false, resident_number: "" })); }}>
+              생년월일·성별로 다시 자동 입력
+            </Button>
+          )}
+        </div>
+        {birthPreview?.birth_display && (
+          <p className="crm-drawer-birth-preview">
+            {birthPreview.birth_display}
+            {data.birth_calendar === "LUNAR" && birthPreview.birth_date && ` · 양력 ${birthPreview.birth_date.replace(/([0-9]{4})-([0-9]{2})-([0-9]{2})/, "$1년 $2월 $3일")}`}
+            {birthPreview.birth_reminder_eligible ? " · 생일 알림에 활용 가능" : " · 생일 알림용 월·일 미확인"}
+          </p>
+        )}</section>
         <section><div className="customer-popup-section-heading"><h3><Icon name="pin" />방문 주소 및 길찾기 좌표 설정</h3><span className="crm-customer-address-status" data-state={address.state}>{address.label}</span></div><LocationFields customerDesign compact value={data.location} onChange={v => set('location', v)} /><CustomerField inputProps={{ "aria-label": "상세주소", maxLength: 500 }} placeholder="동·호수 등 상세주소 입력" value={data.address_detail} onChange={v => set('address_detail', v)} /></section>
         <section><div className="customer-popup-section-heading customer-popup-section-heading-lined"><h3><Icon name="document" />고객 메모</h3><small>수정 후 하단 [저장] 클릭</small></div><CustomerField multiline minRows={3} inputProps={{ "aria-label": "고객 메모", maxLength: 5000 }} placeholder="가족력, 기왕증(고지사항), 리모델링 희망 담보 등 고객 메모를 자유롭게 기록하세요." value={data.memo} onChange={v => set('memo', v)} /></section>
         <section>

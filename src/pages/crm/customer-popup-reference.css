@@ -102,7 +102,7 @@
 .customer-ref-field:has(>.customer-ref-input-aside) { display:grid; grid-template-columns:256px 1fr; gap:4px 8px; align-items:center; }
 .customer-ref-field:has(>.customer-ref-input-aside)>label,.customer-ref-field:has(>.customer-ref-input-aside)>p { grid-column:1/-1; }
 .customer-ref-input-aside { color:#8b95a1; font:900 13px/18px monospace; }
-.customer-ref-field:has(>.customer-ref-input-aside)>input,.crm-customer-identity-grid>.customer-ref-field:nth-child(7)>input { color:#00b04e; background:#ecfdf54d; font-weight:900; font-family:monospace; letter-spacing:.05em; }
+.customer-ref-field:has(>.customer-ref-input-aside)>input,.crm-customer-identity-grid>.customer-ref-field:nth-child(8)>input { color:#00b04e; background:#ecfdf54d; font-weight:900; font-family:monospace; letter-spacing:.05em; }
 .crm-customer-identity-grid>.customer-ref-field:nth-child(4)>select { color:#00b04e; font-weight:900; }
 .customer-ref-import-initial .MuiDialogContent-root { background:#fff; display:flex; flex-direction:column; gap:16px; }
 .customer-ref-import-template { font-weight:700; }
