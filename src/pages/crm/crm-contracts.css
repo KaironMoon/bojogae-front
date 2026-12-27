@@ -23,10 +23,11 @@
 .crm-reminder-filter-icon { display: grid; place-items: center; width: clamp(27px, 3vw, 36px); aspect-ratio: 1; flex: none; border-radius: 12px; background: var(--reminder-accent); color: white; }
 .crm-reminder-filter-icon svg { font-size: 16px; }
 .crm-contracts-workspace .crm-contracts-filters { padding: 14px; }
-.crm-contract-entries { display: grid; gap: 8px; }
+.crm-contract-entries { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .crm-contract-entries .crm-contract-entry {
-  min-width: 0; padding: 12px; display: grid; align-items: start; gap: 8px 14px; border-radius: 14px; overflow-wrap: anywhere;
+  min-width: 0; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px 14px; border-radius: 14px; overflow-wrap: anywhere;
 }
+.crm-contract-entries .crm-contract-entry > * { min-width: 0; }
 .crm-contract-entries .crm-contract-entry:hover { background: #f8fafc; }
 .crm-contract-entries .crm-contract-entry[data-selected="true"] { background: #ecfdf5; border-color: #03c75a; }
 .crm-contract-entry-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
@@ -1055,4 +1056,117 @@
   background: #ecfdf5;
   border-color: #a7f3d0;
   color: #00b04e;
+}
+
+/* Prevent grid/flex blowout across contract list entries and reminder chips */
+.crm-contract-entry-name,
+.crm-contract-entry-identity {
+  min-width: 0;
+}
+.crm-reminder-events {
+  min-width: 0;
+  max-width: 100%;
+}
+.crm-reminder-events li {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.crm-reminder-events li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 739px) {
+  .crm-contract-entries--rows .crm-contract-entry {
+    padding: 12px 14px;
+    align-items: start;
+    gap: 8px;
+  }
+  .crm-contract-entries--rows .crm-contract-entry-name {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .crm-contract-entries--rows .crm-contract-entry-name > .MuiCheckbox-root {
+    margin-top: 2px;
+  }
+  .crm-contract-entries--rows .crm-contract-entry-identity {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .crm-contract-entries--rows .crm-contract-entry-badges {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .crm-contract-entries--rows .crm-contract-entry-product h3 button,
+  .crm-contract-entries--rows .crm-contract-entry-policy {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+  .crm-contract-entries--rows .crm-contract-entry-product h3 button {
+    line-height: 1.4;
+  }
+  .crm-contract-entry .crm-contract-entry-person .crm-reminder-events {
+    margin-top: 4px;
+    gap: 4px 10px;
+  }
+  .crm-contract-entries--rows .crm-contract-entry-premium {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .crm-contract-entry-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    justify-content: stretch;
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .crm-contract-entry-actions .MuiButton-root {
+    width: 100%;
+    padding: 6px 8px;
+    justify-content: center;
+  }
+  .crm-contract-entries--cards {
+    padding: 10px;
+    gap: 10px;
+  }
+  .crm-contract-entries--cards .crm-contract-entry {
+    padding: 12px;
+  }
+  .crm-contract-entries--cards .crm-contract-entry-person {
+    padding-left: 0;
+  }
+  .crm-contract-sort-bar {
+    padding: 10px 12px;
+  }
+  .crm-contract-sort-select {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .crm-contract-sort-select select {
+    flex: 1 1 180px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .crm-contract-batch-bar {
+    padding: 10px 12px;
+  }
+  .crm-contract-batch-bar .MuiButton-outlined {
+    max-width: 100%;
+    text-align: left;
+  }
+  .crm-contract-drawer-heading h2 {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
 }
