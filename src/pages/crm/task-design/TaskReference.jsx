@@ -102,7 +102,7 @@ export default function TaskReference({ vm }) {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h6 className="text-sm sm:text-[15px] font-black text-[#121314] tracking-tight">
-                    오늘 & 이번 주 놓치면 안 될 자동 고객 이벤트
+                    오늘 & 이번 주(7일 이내) 놓치면 안 될 자동 고객 이벤트
                   </h6>
                   <span
                     id="autoEventTotalBadge"

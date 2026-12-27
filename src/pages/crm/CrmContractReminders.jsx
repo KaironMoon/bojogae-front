@@ -43,7 +43,7 @@ export function ContractReminderFilters({ selected, counts, onChange, loading, v
       </div>
       {viewControl}
     </div>
-    <Typography variant="caption" color="text.secondary">오늘부터 30일 이내 계약 기준 · 면책·감액 참고일은 상품별 약관과 증권에서 확인해 주세요.</Typography>
+    <Typography variant="caption" color="text.secondary">오늘부터 1주일(7일) 이내 계약 기준 · 면책·감액 참고일은 상품별 약관과 증권에서 확인해 주세요.</Typography>
   </section>;
 }
 

@@ -68,7 +68,7 @@ function CrmTalkComposeDialogBody({
 }) {
   const isMobileShare = isMobileShareEnvironment();
   const [enrichedCustomer, setEnrichedCustomer] = useState(null);
-  const [title, setTitle] = useState(() => initialDraft?.title || "");
+  const title = initialDraft?.title || "";
   const [body, setBody] = useState(() => initialDraft?.text || "");
   const [logConsultation, setLogConsultation] = useState(false);
   const [sending, setSending] = useState(false);
@@ -164,7 +164,6 @@ function CrmTalkComposeDialogBody({
     return buildSmsHref(primaryRecipient.phone, maskedFinalText);
   }, [resolvedRecipients.length, primaryRecipient?.phone, maskedFinalText]);
 
-  const presets = Array.isArray(initialDraft?.presets) ? initialDraft.presets : [];
   const overLimit = body.length > MAX_TALK_COMPOSE_CHARS;
 
   const maybeRecordConsultation = (contentText = maskedFinalText) => {
@@ -183,12 +182,6 @@ function CrmTalkComposeDialogBody({
       .catch(() => {
         /* Consultation logging after send is best-effort. */
       });
-  };
-
-  const handlePresetClick = (preset) => {
-    setBody(preset.text || "");
-    if (preset.title) setTitle(preset.title);
-    setFeedback(null);
   };
 
   const handleCopy = async () => {
@@ -424,41 +417,6 @@ function CrmTalkComposeDialogBody({
           <Alert severity="warning">
             연락 중단 요청 고객이 포함되어 있습니다. 발송 전 수신 동의 여부를 다시 확인해 주세요.
           </Alert>
-        )}
-
-        {/* Quick presets */}
-        {presets.length > 0 && (
-          <Box
-            sx={{
-              p: 1.5,
-              borderRadius: "12px",
-              bgcolor: "#FFFFFF",
-              border: "1px solid #E2E8F0",
-            }}
-          >
-            <Typography sx={{ fontSize: 12.5, fontWeight: 800, color: "#475569", mb: 0.75 }}>
-              상황별 추천 문구
-            </Typography>
-            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-              {presets.map((preset) => (
-                <Chip
-                  key={preset.id}
-                  size="small"
-                  clickable
-                  label={preset.label}
-                  onClick={() => handlePresetClick(preset)}
-                  sx={{
-                    height: 28,
-                    fontSize: 12.5,
-                    fontWeight: 700,
-                    bgcolor: "#F8FAFC",
-                    border: "1px solid #CBD5E1",
-                    "&:hover": { bgcolor: "#ECFDF5", borderColor: "#03C75A", color: "#006E43" },
-                  }}
-                />
-              ))}
-            </Stack>
-          </Box>
         )}
 
         {/* Message editor */}
