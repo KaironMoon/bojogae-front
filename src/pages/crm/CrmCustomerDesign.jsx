@@ -308,7 +308,7 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
           onClick={() => setPortalInviteOpen(true)}
         >
           <Icon name="smartphone" />
-          <span>고객 포털 링크</span>
+          <span>1:1상담</span>
         </button>
         {canUsePlanHga && !customer.archived && (
           <button

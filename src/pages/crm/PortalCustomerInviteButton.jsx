@@ -210,8 +210,8 @@ function PortalCustomerInviteDialogBody({
     if (resolvedCustomer?.do_not_contact) {
       const proceed = window.confirm(
         isMobileShare
-          ? `${resolvedCustomer?.name || "고객"}님은 '연락 중단 요청' 고객입니다. 그래도 카카오톡으로 고객 포털 링크를 공유할까요?`
-          : `${resolvedCustomer?.name || "고객"}님은 '연락 중단 요청' 고객입니다. 그래도 보조개톡으로 고객 포털 링크를 준비할까요?`,
+          ? `${resolvedCustomer?.name || "고객"}님은 '연락 중단 요청' 고객입니다. 그래도 카카오톡으로 1:1상담 링크를 공유할까요?`
+          : `${resolvedCustomer?.name || "고객"}님은 '연락 중단 요청' 고객입니다. 그래도 보조개톡으로 1:1상담 링크를 준비할까요?`,
       );
       if (!proceed) return;
     }
@@ -230,7 +230,7 @@ function PortalCustomerInviteDialogBody({
         const msg =
           result.status === "copied"
             ? "현재 브라우저에서 바로 공유를 지원하지 않아 초대 문구를 복사했습니다. 카카오톡에 붙여넣어 발송해 주세요."
-            : `${resolvedCustomer?.name || "고객"}님 포털 초대 문구 공유 창을 열었습니다. 카카오톡 대화방을 선택해 발송해 주세요.`;
+            : `${resolvedCustomer?.name || "고객"}님 1:1상담 초대 문구 공유 창을 열었습니다. 카카오톡 대화방을 선택해 발송해 주세요.`;
         setFeedback({ severity: result.status === "copied" ? "info" : "success", message: msg });
         onSent?.(msg);
         return;
@@ -245,7 +245,7 @@ function PortalCustomerInviteDialogBody({
       const aliasHint = resolvedCustomer?.alias
         ? ""
         : " (카톡대화명이 미등록 상태라 보조개톡에서 수신자를 확인해 주세요.)";
-      const msg = `${resolvedCustomer?.name || "고객"}님 포털 초대 문구와 발송 대상을 보조개톡으로 전달했습니다.${aliasHint}`;
+      const msg = `${resolvedCustomer?.name || "고객"}님 1:1상담 초대 문구와 발송 대상을 보조개톡으로 전달했습니다.${aliasHint}`;
       setFeedback({ severity: "success", message: msg });
       onSent?.(msg);
     } catch (err) {
@@ -261,7 +261,7 @@ function PortalCustomerInviteDialogBody({
   return (
     <>
       <DialogTitle sx={{ fontWeight: 800 }}>
-        {resolvedCustomer?.name || "고객"}님 전용 고객 포털 링크
+        {resolvedCustomer?.name || "고객"}님 전용 1:1상담 링크
       </DialogTitle>
       <DialogContent dividers>
         {loadError && (
@@ -271,7 +271,7 @@ function PortalCustomerInviteDialogBody({
         )}
         {loadingLink && (
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            고객 전용 포털 링크를 준비하는 중...
+            1:1상담 링크를 준비하는 중...
           </Typography>
         )}
         {resolvedCustomer?.do_not_contact && (
@@ -516,7 +516,7 @@ export default function PortalCustomerInviteButton({
         disabled={disabled}
         onClick={() => setOpen(true)}
       >
-        고객 포털 링크
+        1:1상담
       </Button>
       <PortalCustomerInviteDialog
         open={open}
