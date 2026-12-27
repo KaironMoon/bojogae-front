@@ -2323,6 +2323,8 @@ function ProposalsPage() {
     setError("");
     if (nextMode === "auto") {
       setAutoRecommendError("");
+    } else if (promptId) {
+      pendingPromptScrollId.current = promptId;
     }
     if (isMobileProposal) {
       setMobileStep(nextMode === "manual" ? 1 : autoStage === "configure" ? 3 : 1);
@@ -2334,23 +2336,28 @@ function ProposalsPage() {
     clearReportSelection();
     setError("");
     setSelectedAutoRecommendation(null);
-    setAutoStage("upload");
     pendingAutoApplyRef.current = null;
     setPromptTab("recommended");
-    setSelectedCategoryId(null);
+    setSelectedCategoryId(option.categories?.[0]?.id ?? null);
+    pendingPromptScrollId.current = option.id;
     if (promptQuery) {
       const nextParams = new URLSearchParams(searchParams);
       nextParams.delete("promptQuery");
+      lastSyncedSearchKeyRef.current = `${nextParams.get("promptId") || ""}||${nextParams.get("tab") || ""}`;
       setSearchParams(nextParams, { replace: true });
     }
     setInputValues({});
     setFieldUploads({});
     setFieldDocuments({});
     setFiles([]);
+    if (isPensionBriefingPrompt(option)) {
+      setPensionMode("quick");
+    }
     setRemodelingGuideArmed(/리모델링/.test(option.title || ""));
     setPromptId(option.id);
-    setCreationMode("manual");
-    persistCreationMode("manual");
+    setCreationMode("auto");
+    persistCreationMode("auto");
+    setAutoStage("configure");
     submissionKey.current = null;
     if (isMobileProposal) {
       setMobileStep(3);
@@ -3247,7 +3254,7 @@ function ProposalsPage() {
                           }}
                           sx={{ flexShrink: 0, bgcolor: "#fff", borderRadius: 2 }}
                         >
-                          {creationMode === "auto" ? "추천 목록" : "변경"}
+                          {creationMode === "auto" && selectedAutoRecommendation ? "추천 목록" : "변경"}
                         </Button>
                       </Stack>
                     </Paper>
@@ -4172,7 +4179,7 @@ function ProposalsPage() {
             </Box>
           ) : (
             <>
-              {creationMode === "auto" && autoStage === "configure" && selectedAutoRecommendation && (
+              {creationMode === "auto" && autoStage === "configure" && (selectedAutoRecommendation || selectedPrompt) && (
                 <Paper
                   variant="outlined"
                   sx={{
@@ -4187,14 +4194,20 @@ function ProposalsPage() {
                     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                       <Chip
                         icon={<AutoAwesomeRoundedIcon sx={{ fontSize: "14px !important", color: "#006E43 !important" }} />}
-                        label={`AI 추천 선택됨 · 일치도 ${selectedAutoRecommendation.match_percent}%`}
+                        label={
+                          selectedAutoRecommendation
+                            ? `AI 추천 선택됨 · 일치도 ${selectedAutoRecommendation.match_percent}%`
+                            : isPensionQuickFree
+                              ? "1분 무료 퀵 진단 선택됨 · 0꼬막"
+                              : "바로 만들기 선택됨"
+                        }
                         size="small"
                         sx={{ bgcolor: "#FFFFFF", color: "#006E43", fontWeight: 900, border: "1px solid #6EE7B7" }}
                       />
                       <Typography variant="body2" fontWeight={850} sx={{ color: "#064E3B" }}>
-                        {selectedAutoRecommendation.title}
+                        {selectedAutoRecommendation ? selectedAutoRecommendation.title : selectedPrompt.title}
                       </Typography>
-                      {(selectedAutoRecommendation.missing_requirements || []).length > 0 && (
+                      {(selectedAutoRecommendation?.missing_requirements || []).length > 0 && (
                         <Typography variant="caption" sx={{ color: "#92400E", fontWeight: 750 }}>
                           · 추가 입력 권장: {selectedAutoRecommendation.missing_requirements.join(", ")}
                         </Typography>
@@ -4207,7 +4220,7 @@ function ProposalsPage() {
                         onClick={() => setAutoStage(autoRecommendResult ? "results" : "upload")}
                         sx={{ bgcolor: "#FFFFFF", borderRadius: 2, fontWeight: 750 }}
                       >
-                        추천 목록 · 파일 변경
+                        {selectedAutoRecommendation ? "추천 목록 · 파일 변경" : "다른 보고서 선택"}
                       </Button>
                     </Stack>
                   </Stack>
