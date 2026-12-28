@@ -5,14 +5,19 @@ import {
   buildKakaoExternalOpenUrl,
   buildPortalInviteDraft,
   clampCropOffset,
+  clearDeferredInstallPrompt,
   computeSquareCropRect,
   formatDwellDuration,
+  getDeferredInstallPrompt,
   getClaimChecklistByVisitType,
+  initInstallPromptCapture,
   isAndroidChrome,
   isAndroidDevice,
   isIosSafari,
   isKakaoInAppBrowser,
   isSamsungInternet,
+  resolveInstallActionMode,
+  subscribeInstallPromptState,
 } from "../src/utils/portal-pwa.js";
 
 test("isKakaoInAppBrowser detects KakaoTalk webview", () => {
@@ -154,4 +159,75 @@ test("clampCropOffset and computeSquareCropRect keep crop inside image bounds", 
   assert.ok(zoomedLandscape.sy >= 0 && zoomedLandscape.sy + zoomedLandscape.sSize <= 600);
   assert.equal(zoomedLandscape.sy, 0);
   assert.equal(zoomedLandscape.sx, 900);
+});
+
+test("resolveInstallActionMode returns expected branch for each environment", () => {
+  assert.equal(
+    resolveInstallActionMode({ hasDeferredPrompt: true, isKakao: true, isIos: true, isInstalled: true }),
+    "android",
+  );
+  assert.equal(
+    resolveInstallActionMode({ hasDeferredPrompt: false, isKakao: true, isIos: true, isInstalled: false }),
+    "kakao",
+  );
+  assert.equal(
+    resolveInstallActionMode({ hasDeferredPrompt: false, isKakao: false, isIos: true, isInstalled: false }),
+    "ios",
+  );
+  assert.equal(
+    resolveInstallActionMode({ hasDeferredPrompt: false, isKakao: false, isIos: false, isInstalled: true }),
+    "installed",
+  );
+  assert.equal(
+    resolveInstallActionMode({ hasDeferredPrompt: false, isKakao: false, isIos: false, isInstalled: false }),
+    "guide",
+  );
+});
+
+test("install prompt capture store preserves beforeinstallprompt globally and clears on appinstalled", () => {
+  const listeners = new Map();
+  const mockWin = {
+    addEventListener(type, fn) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(fn);
+    },
+    dispatch(type, event) {
+      for (const fn of listeners.get(type) || []) fn(event);
+    },
+  };
+
+  initInstallPromptCapture(mockWin);
+  // Idempotent bind check
+  initInstallPromptCapture(mockWin);
+  assert.equal(listeners.get("beforeinstallprompt").length, 1);
+  assert.equal(listeners.get("appinstalled").length, 1);
+
+  const updates = [];
+  const unsubscribe = subscribeInstallPromptState((state) => updates.push(state));
+
+  let prevented = false;
+  const fakeEvent = {
+    preventDefault() {
+      prevented = true;
+    },
+    prompt() {},
+  };
+  mockWin.dispatch("beforeinstallprompt", fakeEvent);
+  assert.equal(prevented, true);
+  assert.equal(getDeferredInstallPrompt(), fakeEvent);
+  assert.equal(updates.at(-1).deferredPrompt, fakeEvent);
+  assert.equal(updates.at(-1).appInstalled, false);
+
+  clearDeferredInstallPrompt();
+  assert.equal(getDeferredInstallPrompt(), null);
+  assert.equal(updates.at(-1).deferredPrompt, null);
+
+  mockWin.dispatch("beforeinstallprompt", fakeEvent);
+  assert.equal(getDeferredInstallPrompt(), fakeEvent);
+
+  mockWin.dispatch("appinstalled", {});
+  assert.equal(getDeferredInstallPrompt(), null);
+  assert.equal(updates.at(-1).appInstalled, true);
+
+  unsubscribe();
 });

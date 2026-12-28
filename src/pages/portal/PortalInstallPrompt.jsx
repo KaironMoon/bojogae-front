@@ -3,8 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import AddToHomeScreenRoundedIcon from "@mui/icons-material/AddToHomeScreenRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
-import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
 import OpenInBrowserRoundedIcon from "@mui/icons-material/OpenInBrowserRounded";
 import {
@@ -12,21 +10,28 @@ import {
   Box,
   Button,
   CircularProgress,
-  Collapse,
   IconButton,
   Stack,
   Typography,
 } from "@mui/material";
 import {
   buildKakaoExternalOpenUrl,
+  clearDeferredInstallPrompt,
+  getDeferredInstallPrompt,
+  getInstallPromptState,
+  initInstallPromptCapture,
   isAndroidChrome,
   isIosSafari,
   isKakaoInAppBrowser,
   isSamsungInternet,
   isStandalonePwa,
+  notifyPortalInstallUpdated,
+  resolveInstallActionMode,
+  subscribeInstallPromptState,
 } from "@/utils/portal-pwa";
 
 function readInstalledFlag(key) {
+  if (typeof window === "undefined") return false;
   try {
     return window.localStorage.getItem(key) === "1";
   } catch {
@@ -35,11 +40,13 @@ function readInstalledFlag(key) {
 }
 
 function writeInstalledFlag(key) {
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(key, "1");
   } catch {
     // ignore storage errors
   }
+  notifyPortalInstallUpdated();
 }
 
 function BrowserShortcutTip({ appLabel }) {
@@ -48,20 +55,20 @@ function BrowserShortcutTip({ appLabel }) {
   if (isSamsung) {
     return (
       <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
-        • 삼성 인터넷 하단 <strong>메뉴(≡) → 현재 페이지 추가 → 홈 화면</strong>을 누르시면 <strong>&ldquo;{appLabel}&rdquo;</strong> 바로가기가 홈 화면에 바로 생깁니다.
+        • 삼성 인터넷 하단 <strong>메뉴(≡) → 현재 페이지 추가 → 홈 화면</strong> (또는 앱 설치)을 누르시면 <strong>&ldquo;{appLabel}&rdquo;</strong> 아이콘이 홈 화면에 바로 생깁니다.
       </Typography>
     );
   }
   if (isChrome) {
     return (
       <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
-        • 크롬 우측 상단 <strong>메뉴(⋮) → 홈 화면에 추가 → 바로가기 만들기</strong>를 누르시면 <strong>&ldquo;{appLabel}&rdquo;</strong> 아이콘을 홈 화면에 바로 고정할 수 있습니다.
+        • 크롬 우측 상단 <strong>메뉴(⋮) → 앱 설치</strong> 또는 <strong>홈 화면에 추가 → 바로가기 만들기</strong>를 누르시면 <strong>&ldquo;{appLabel}&rdquo;</strong> 아이콘을 홈 화면에 바로 고정할 수 있습니다.
       </Typography>
     );
   }
   return (
     <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
-      • 브라우저 <strong>메뉴(⋮ / ≡) → &ldquo;홈 화면에 추가&rdquo;</strong> 또는 <strong>&ldquo;현재 페이지 추가 → 홈 화면&rdquo;</strong>을 선택해 주세요.
+      • 브라우저 <strong>메뉴(⋮ / ≡) → &ldquo;앱 설치&rdquo;</strong> 또는 <strong>&ldquo;홈 화면에 추가&rdquo;</strong>(삼성 인터넷: 현재 페이지 추가 → 홈 화면)를 선택해 주세요.
     </Typography>
   );
 }
@@ -76,11 +83,10 @@ export default function PortalInstallPrompt({
   openSignal = 0,
   onInstalled,
 }) {
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [deferredPrompt, setDeferredPrompt] = useState(() => getDeferredInstallPrompt());
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState(""); // "android" | "kakao" | "ios" | "guide"
   const [installPhase, setInstallPhase] = useState("idle"); // "idle" | "installing" | "installed"
-  const [showShortcutTip, setShowShortcutTip] = useState(false);
 
   const onInstalledRef = useRef(onInstalled);
   const installedReportedRef = useRef(false);
@@ -104,40 +110,48 @@ export default function PortalInstallPrompt({
 
   useEffect(() => {
     if (typeof window === "undefined" || isStandalonePwa()) return undefined;
+    initInstallPromptCapture();
+
     const params = new URLSearchParams(window.location.search);
     const forceOpen = params.get("autoInstall") === "1";
     const dismissed = !forceOpen && window.sessionStorage.getItem(storageKey) === "1";
 
-    const handleBeforeInstall = (event) => {
-      event.preventDefault();
-      setDeferredPrompt(event);
+    const initialState = getInstallPromptState();
+    if (initialState.deferredPrompt) {
+      setDeferredPrompt(initialState.deferredPrompt);
       setMode("android");
       if (autoOpen && (!dismissed || forceOpen)) {
         setOpen(true);
       }
-    };
+    }
 
-    const handleInstalled = () => {
-      if (fallbackTimerRef.current) {
-        window.clearTimeout(fallbackTimerRef.current);
-        fallbackTimerRef.current = null;
+    const unsubscribe = subscribeInstallPromptState((state) => {
+      setDeferredPrompt(state.deferredPrompt);
+      if (state.appInstalled) {
+        if (fallbackTimerRef.current) {
+          window.clearTimeout(fallbackTimerRef.current);
+          fallbackTimerRef.current = null;
+        }
+        writeInstalledFlag(installedStorageKey);
+        setInstallPhase("installed");
+        setMode("android");
+        setOpen(true);
+        if (!installedReportedRef.current) {
+          installedReportedRef.current = true;
+          onInstalledRef.current?.();
+        }
+        return;
       }
-      writeInstalledFlag(installedStorageKey);
-      setDeferredPrompt(null);
-      setInstallPhase("installed");
-      setMode("android");
-      setOpen(true);
-      if (!installedReportedRef.current) {
-        installedReportedRef.current = true;
-        onInstalledRef.current?.();
+      if (state.deferredPrompt) {
+        setMode("android");
+        if (autoOpen && (!dismissed || forceOpen)) {
+          setOpen(true);
+        }
       }
-    };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
-    window.addEventListener("appinstalled", handleInstalled);
+    });
 
     let timer = null;
-    if (autoOpen && !dismissed) {
+    if (autoOpen && !dismissed && !initialState.deferredPrompt) {
       if (isKakaoInAppBrowser()) {
         setMode("kakao");
         timer = window.setTimeout(() => setOpen(true), 600);
@@ -148,30 +162,31 @@ export default function PortalInstallPrompt({
     }
 
     return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
-      window.removeEventListener("appinstalled", handleInstalled);
+      unsubscribe();
       if (timer) window.clearTimeout(timer);
     };
   }, [autoOpen, storageKey, installedStorageKey]);
 
   useEffect(() => {
     if (!openSignal || typeof window === "undefined" || isStandalonePwa()) return;
-    if (deferredPrompt) {
-      setMode("android");
-      setInstallPhase("idle");
-    } else if (isKakaoInAppBrowser()) {
-      setMode("kakao");
-    } else if (isIosSafari()) {
-      setMode("ios");
-    } else {
+    const sharedPrompt = getDeferredInstallPrompt();
+    const hasDeferredPrompt = Boolean(sharedPrompt || deferredPrompt);
+    const alreadyInstalled = Boolean(
+      getInstallPromptState().appInstalled || readInstalledFlag(installedStorageKey),
+    );
+    const nextMode = resolveInstallActionMode({
+      hasDeferredPrompt,
+      isKakao: isKakaoInAppBrowser(),
+      isIos: isIosSafari(),
+      isInstalled: alreadyInstalled,
+    });
+    if (nextMode === "installed") {
       setMode("guide");
-      if (readInstalledFlag(installedStorageKey)) {
-        setInstallPhase("installed");
-      } else {
-        setInstallPhase("idle");
-      }
+      setInstallPhase("installed");
+    } else {
+      setMode(nextMode);
+      setInstallPhase("idle");
     }
-    setShowShortcutTip(false);
     setOpen(true);
   }, [openSignal, deferredPrompt, installedStorageKey]);
 
@@ -191,10 +206,11 @@ export default function PortalInstallPrompt({
   };
 
   const handleInstallAndroid = async () => {
-    if (!deferredPrompt || installPhase === "installing") return;
-    deferredPrompt.prompt();
+    const promptEvent = deferredPrompt || getDeferredInstallPrompt();
+    if (!promptEvent || installPhase === "installing") return;
+    promptEvent.prompt();
     try {
-      const choice = await deferredPrompt.userChoice;
+      const choice = await promptEvent.userChoice;
       if (choice?.outcome === "accepted") {
         writeInstalledFlag(installedStorageKey);
         setInstallPhase("installing");
@@ -209,6 +225,7 @@ export default function PortalInstallPrompt({
         }, 9000);
       }
     } finally {
+      clearDeferredInstallPrompt();
       setDeferredPrompt(null);
     }
   };
@@ -223,7 +240,7 @@ export default function PortalInstallPrompt({
   return (
     <>
       <div className="bj-portal-install-backdrop" onClick={dismiss} aria-hidden="true" />
-      <div className="bj-portal-install-sheet" role="dialog" aria-label="홈 화면에 앱 추가">
+      <div className="bj-portal-install-sheet" role="dialog" aria-label="앱 설치 · 홈 화면 추가">
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1.5}>
           <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
             <Avatar
@@ -256,7 +273,7 @@ export default function PortalInstallPrompt({
                   ? `${appLabel} 설치 완료!`
                   : isInstalling
                     ? `${appLabel} 설치 중...`
-                    : `${appLabel} 앱 추가`}
+                    : `${appLabel} 앱 설치 · 홈 화면 추가`}
               </Typography>
               <Typography variant="caption" color="text.secondary" display="block">
                 {isInstalled
@@ -321,7 +338,7 @@ export default function PortalInstallPrompt({
           )}
 
           {!isInstalling && !isInstalled && mode === "android" && (
-            <Stack spacing={1}>
+            <Stack spacing={1.25}>
               <Button
                 fullWidth
                 size="large"
@@ -330,29 +347,21 @@ export default function PortalInstallPrompt({
                 startIcon={<AddToHomeScreenRoundedIcon />}
                 sx={{ bgcolor: themeColor, borderRadius: 3, fontWeight: 800, py: 1.3 }}
               >
-                앱 설치하기 (홈 화면·앱 목록 추가)
+                앱 설치 · 홈 화면에 추가하기
               </Button>
-              <Button
-                size="small"
-                color="inherit"
-                onClick={() => setShowShortcutTip((prev) => !prev)}
-                endIcon={showShortcutTip ? <ExpandLessRoundedIcon /> : <ExpandMoreRoundedIcon />}
-                sx={{ color: "text.secondary", fontWeight: 700, alignSelf: "center" }}
-              >
-                홈 화면에 바로가기 아이콘만 직접 추가하는 방법
-              </Button>
-              <Collapse in={showShortcutTip}>
-                <Box sx={{ bgcolor: "#f8fafc", p: 1.25, borderRadius: 2, border: "1px solid #e2e8f0" }}>
-                  <BrowserShortcutTip appLabel={appLabel} />
-                </Box>
-              </Collapse>
+              <Stack spacing={0.75} sx={{ bgcolor: "#f8fafc", p: 1.35, borderRadius: 2.5, border: "1px solid #e2e8f0" }}>
+                <Typography variant="body2" fontWeight={800}>
+                  홈 화면에 바로가기만 직접 추가하려면
+                </Typography>
+                <BrowserShortcutTip appLabel={appLabel} />
+              </Stack>
             </Stack>
           )}
 
           {mode === "kakao" && (
             <Stack spacing={1.25}>
               <Typography variant="body2" color="text.secondary">
-                카카오톡 화면에서는 자동 설치 버튼이 제한됩니다. 아래 버튼을 눌러 기본 브라우저로 열면 바로 홈 화면에 추가할 수 있습니다.
+                카카오톡 화면에서는 자동 설치 버튼이 제한됩니다. 아래 버튼을 눌러 기본 브라우저로 열면 바로 앱 설치와 홈 화면 추가를 할 수 있습니다.
               </Typography>
               <Button
                 fullWidth
@@ -362,7 +371,7 @@ export default function PortalInstallPrompt({
                 startIcon={<OpenInBrowserRoundedIcon />}
                 sx={{ bgcolor: themeColor, borderRadius: 3, fontWeight: 800, py: 1.3 }}
               >
-                외부 브라우저로 열고 앱 추가하기
+                외부 브라우저로 열고 앱 설치 · 홈 화면 추가
               </Button>
             </Stack>
           )}
@@ -383,19 +392,19 @@ export default function PortalInstallPrompt({
 
           {!isInstalling && !isInstalled && mode === "guide" && (
             <Stack spacing={1.25}>
+              <Stack spacing={0.75} sx={{ bgcolor: "#eff6ff", p: 1.5, borderRadius: 2.5, border: "1px solid #bfdbfe" }}>
+                <Typography variant="body2" fontWeight={800} sx={{ color: "#1e3a8a" }}>
+                  앱 설치 · 홈 화면에 바로 추가하기
+                </Typography>
+                <BrowserShortcutTip appLabel={appLabel} />
+              </Stack>
               <Stack spacing={0.75} sx={{ bgcolor: "#f0fdf4", p: 1.5, borderRadius: 2.5, border: "1px solid #86efac" }}>
                 <Typography variant="body2" fontWeight={800} color="success.dark">
-                  이미 설치했는데 홈 화면에 안 보이시나요?
+                  이미 앱을 설치했는데 홈 화면에 안 보이나요?
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }}>
                   홈 화면을 <strong>위로 쓸어올려 앱 목록</strong>을 열고 <strong>&ldquo;{appLabel}&rdquo;</strong> 아이콘을 길게 눌러 <strong>&lsquo;홈 화면에 추가&rsquo;</strong>를 선택해 주세요.
                 </Typography>
-              </Stack>
-              <Stack spacing={0.75} sx={{ bgcolor: "#f8fafc", p: 1.5, borderRadius: 2.5, border: "1px solid #e2e8f0" }}>
-                <Typography variant="body2" fontWeight={700}>
-                  브라우저에서 홈 화면에 직접 추가하기
-                </Typography>
-                <BrowserShortcutTip appLabel={appLabel} />
               </Stack>
             </Stack>
           )}

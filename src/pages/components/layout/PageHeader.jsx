@@ -1,8 +1,9 @@
-import { Avatar, Box, Button, Chip, IconButton, InputBase, Stack, Toolbar, Typography } from "@mui/material";
+import { Avatar, Box, Button, ButtonBase, Chip, IconButton, InputBase, Stack, Toolbar, Tooltip, Typography } from "@mui/material";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { useTheme } from "@mui/material/styles";
 import { useEffect, useState } from "react";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
@@ -16,6 +17,7 @@ function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
   const location = useLocation();
   const { user, logout } = useAuth();
   const currentQuery = new URLSearchParams(location.search).get("promptQuery") || "";
+  const isProfileActive = location.pathname.startsWith("/profile");
   const [query, setQuery] = useState(currentQuery);
   useEffect(() => setQuery(currentQuery), [currentQuery, location.pathname]);
 
@@ -144,14 +146,57 @@ function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
         >
           <MenuBookRoundedIcon sx={{ fontSize: 19 }} />
         </IconButton>
-        <Stack direction="row" spacing={0.8} alignItems="center">
-          <Avatar sx={{ width: 28, height: 28, bgcolor: "#121314", color: "white", fontSize: 10, fontWeight: 850 }}>
-            {user?.role === "ADMIN" ? "AD" : "GA"}
-          </Avatar>
-          <Typography variant="body2" color="text.primary" sx={{ display: { xs: "none", sm: "block" }, fontWeight: 650 }}>
-            {user?.display_name}
-          </Typography>
-        </Stack>
+        <Tooltip title="내 정보 · 설정">
+          <ButtonBase
+            component={RouterLink}
+            to="/profile"
+            aria-label="내 정보 및 설정으로 이동"
+            aria-current={isProfileActive ? "page" : undefined}
+            sx={{
+              display: { xs: "none", sm: "inline-flex" },
+              alignItems: "center",
+              gap: 0.85,
+              px: 1.1,
+              py: 0.45,
+              borderRadius: 99,
+              border: "1px solid",
+              borderColor: isProfileActive ? "#A7F3D0" : "transparent",
+              bgcolor: isProfileActive ? "#ECFDF5" : "transparent",
+              transition: "background-color 150ms ease, border-color 150ms ease",
+              "&:hover": {
+                bgcolor: isProfileActive ? "#D1FAE5" : "#F1F5F9",
+                borderColor: isProfileActive ? "#6EE7B7" : "#E2E8F0",
+              },
+              "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 },
+            }}
+          >
+            <Avatar sx={{ width: 28, height: 28, bgcolor: "#121314", color: "white", fontSize: 10, fontWeight: 850 }}>
+              {user?.role === "ADMIN" ? "AD" : "GA"}
+            </Avatar>
+            <Typography variant="body2" color="text.primary" sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>
+              {user?.display_name}
+            </Typography>
+            <SettingsRoundedIcon sx={{ fontSize: 15, color: isProfileActive ? "#00B04E" : "text.secondary" }} />
+          </ButtonBase>
+        </Tooltip>
+        <IconButton
+          component={RouterLink}
+          to="/profile"
+          size="small"
+          aria-label="설정 열기"
+          aria-current={isProfileActive ? "page" : undefined}
+          sx={{
+            display: { xs: "inline-flex", sm: "none" },
+            bgcolor: isProfileActive ? "#ECFDF5" : "#F8FAFC",
+            color: isProfileActive ? "#00B04E" : "#334155",
+            border: "1px solid",
+            borderColor: isProfileActive ? "#A7F3D0" : "#E2E8F0",
+            borderRadius: "10px",
+            "&:hover": { bgcolor: isProfileActive ? "#D1FAE5" : "#F1F5F9" },
+          }}
+        >
+          <SettingsRoundedIcon sx={{ fontSize: 19 }} />
+        </IconButton>
         <Button
           size="small"
           aria-label="로그아웃"

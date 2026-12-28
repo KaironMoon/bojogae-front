@@ -2,6 +2,44 @@ import api from "@/services/api-caller";
 
 const base = "/api/v1/notification-channels/app-push";
 export const hasAppPush = () => typeof window !== "undefined" && !!window.BojogaePush?.postMessage;
+
+export function resolvePushPromptAction(
+  state,
+  {
+    pathname = "",
+    explicitlyDisabled = false,
+    nativeAutoPrompted = false,
+    snoozed = false,
+    sessionDismissed = false,
+  } = {},
+) {
+  if (!state?.supported || !state?.configured || (!state.native && !state.publicKey)) {
+    return "none";
+  }
+  if (state.subscribed || state.permission === "denied") {
+    return "close";
+  }
+  if (explicitlyDisabled) {
+    return "none";
+  }
+  if (state.permission === "granted") {
+    return "auto_enable";
+  }
+  if (state.native) {
+    if (state.permission === "default" && !nativeAutoPrompted && !pathname.startsWith("/notifications")) {
+      return "native_auto_prompt";
+    }
+    return "none";
+  }
+  if (pathname.startsWith("/profile") || pathname.startsWith("/notifications")) {
+    return "none";
+  }
+  if (state.permission === "default" && !snoozed && !sessionDismissed) {
+    return "open_modal";
+  }
+  return "none";
+}
+
 const pending = new Map();
 
 function native(action, binding_id) {

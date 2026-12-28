@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsActiveOutlined";
 import {
@@ -14,9 +14,11 @@ import {
 } from "@mui/material";
 
 import { useAuth } from "@/auth/AuthContext";
+import { hasAppPush, resolvePushPromptAction } from "@/services/app-push-service";
 import { enableBrowserPush, getBrowserPushState } from "@/services/web-push-service";
 
 const EXPLICIT_DISABLED_PREFIX = "bojogae.pushExplicitlyDisabled.v1:";
+const NATIVE_AUTO_PROMPTED_PREFIX = "bojogae.nativePushAutoPrompted.v1:";
 const SNOOZE_UNTIL_PREFIX = "bojogae.pushPromptSnoozeUntil.v1:";
 const SESSION_DISMISSED_PREFIX = "bojogae.pushPromptSessionDismissed.v1:";
 const SNOOZE_DURATION_MS = 24 * 60 * 60 * 1000;
@@ -61,6 +63,7 @@ export default function GlobalBrowserPushPromptHost() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState({ open: false, severity: "success", message: "" });
+  const autoEnablingRef = useRef(false);
 
   const evaluatePrompt = useCallback(async () => {
     if (!eligible || !userId) {
@@ -68,8 +71,8 @@ export default function GlobalBrowserPushPromptHost() {
       return;
     }
     if (
-      location.pathname.startsWith("/profile") ||
-      location.pathname.startsWith("/notifications")
+      !hasAppPush() &&
+      (location.pathname.startsWith("/profile") || location.pathname.startsWith("/notifications"))
     ) {
       return;
     }
@@ -82,46 +85,90 @@ export default function GlobalBrowserPushPromptHost() {
     }
     setPushState(state);
 
-    if (!state?.supported || !state?.configured || (!state.native && !state.publicKey)) {
-      return;
-    }
-    if (state.subscribed || state.permission === "denied") {
+    const hasWindow = typeof window !== "undefined";
+    const explicitlyDisabled =
+      hasWindow &&
+      readStorageFlag(window.localStorage, `${EXPLICIT_DISABLED_PREFIX}${userId}`) === "1";
+    const nativeAutoPrompted =
+      hasWindow &&
+      readStorageFlag(window.localStorage, `${NATIVE_AUTO_PROMPTED_PREFIX}${userId}`) === "1";
+    const snoozeRaw = hasWindow
+      ? readStorageFlag(window.localStorage, `${SNOOZE_UNTIL_PREFIX}${userId}`)
+      : null;
+    const snoozed = Boolean(snoozeRaw && Number(snoozeRaw) > Date.now());
+    const sessionDismissed =
+      hasWindow &&
+      readStorageFlag(window.sessionStorage, `${SESSION_DISMISSED_PREFIX}${userId}`) === "1";
+
+    const action = resolvePushPromptAction(state, {
+      pathname: location.pathname,
+      explicitlyDisabled,
+      nativeAutoPrompted,
+      snoozed,
+      sessionDismissed,
+    });
+
+    if (action === "close") {
       setOpen(false);
       return;
     }
-    if (typeof window !== "undefined") {
-      const explicitlyDisabled =
-        readStorageFlag(window.localStorage, `${EXPLICIT_DISABLED_PREFIX}${userId}`) === "1";
-      if (explicitlyDisabled) {
-        return;
-      }
+    if (action === "none") {
+      return;
     }
-
-    if (!state.native && state.permission === "granted") {
+    if (action === "auto_enable") {
+      if (autoEnablingRef.current) return;
+      autoEnablingRef.current = true;
       try {
         const next = await enableBrowserPush(state.publicKey);
         setPushState(next);
         window.dispatchEvent(new Event("bojogae:push-state-changed"));
       } catch {
         // 자동 재구독 실패 시 조용히 무시
+      } finally {
+        autoEnablingRef.current = false;
       }
       return;
     }
-
-    if ((state.permission === "default" || state.native) && typeof window !== "undefined") {
-      const snoozeRaw = readStorageFlag(window.localStorage, `${SNOOZE_UNTIL_PREFIX}${userId}`);
-      if (snoozeRaw && Number(snoozeRaw) > Date.now()) {
-        return;
+    if (action === "native_auto_prompt") {
+      if (autoEnablingRef.current) return;
+      autoEnablingRef.current = true;
+      if (hasWindow) {
+        writeStorageFlag(window.localStorage, `${NATIVE_AUTO_PROMPTED_PREFIX}${userId}`, "1");
       }
-      const sessionDismissed =
-        readStorageFlag(window.sessionStorage, `${SESSION_DISMISSED_PREFIX}${userId}`) === "1";
-      if (sessionDismissed) {
-        return;
+      try {
+        const next = await enableBrowserPush();
+        setPushState(next);
+        if (next?.subscribed) {
+          if (hasWindow) {
+            removeStorageFlag(window.localStorage, `${EXPLICIT_DISABLED_PREFIX}${userId}`);
+            removeStorageFlag(window.localStorage, `${SNOOZE_UNTIL_PREFIX}${userId}`);
+            removeStorageFlag(window.sessionStorage, `${SESSION_DISMISSED_PREFIX}${userId}`);
+          }
+          window.dispatchEvent(new Event("bojogae:push-state-changed"));
+        }
+      } catch {
+        getBrowserPushState().then(setPushState).catch(() => {});
+      } finally {
+        autoEnablingRef.current = false;
       }
+      return;
+    }
+    if (action === "open_modal") {
       setError("");
       setOpen(true);
     }
   }, [eligible, userId, location.pathname]);
+
+  useEffect(() => {
+    if (!eligible || !hasAppPush()) return undefined;
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        evaluatePrompt();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [eligible, evaluatePrompt]);
 
   useEffect(() => {
     if (!eligible) {

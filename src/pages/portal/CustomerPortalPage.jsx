@@ -81,6 +81,7 @@ import {
 import PortalBookingPanel from "./PortalBookingPanel";
 import PortalChatView from "./PortalChatView";
 import PortalConsentDialog from "./PortalConsentDialog";
+import PortalInstallCard from "./PortalInstallCard";
 import PortalInstallPrompt from "./PortalInstallPrompt";
 import PortalMultiCameraDialog from "./PortalMultiCameraDialog";
 import PortalPensionIntakeDialog from "./PortalPensionIntakeDialog";
@@ -933,7 +934,7 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
                   size="small"
                   clickable
                   icon={<AddToHomeScreenRoundedIcon sx={{ color: "#fff !important", fontSize: 15 }} />}
-                  label="홈 화면 추가"
+                  label="앱 설치·홈 추가"
                   onClick={() => setInstallSignal((n) => n + 1)}
                   sx={{ bgcolor: "rgba(255,255,255,0.22)", color: "#fff", fontWeight: 700 }}
                 />
@@ -1008,6 +1009,16 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
               </Button>
             </Stack>
           </Box>
+
+          <PortalInstallCard
+            agentName={agent?.display_name}
+            appShortName={agent?.app_short_name || ""}
+            agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
+            themeColor={themeColor}
+            storageKey={`bj-install-c-${token}`}
+            compact
+            onOpenInstall={() => setInstallSignal((n) => n + 1)}
+          />
 
           {agent?.phone && (
             <Box className="bj-portal-card" sx={{ textAlign: "center" }}>
@@ -1152,7 +1163,7 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
                   size="small"
                   clickable
                   icon={<AddToHomeScreenRoundedIcon sx={{ color: "#fff !important", fontSize: 14 }} />}
-                  label="홈 화면 추가"
+                  label="앱 설치·홈 추가"
                   onClick={() => setInstallSignal((n) => n + 1)}
                   sx={{ bgcolor: "rgba(255,255,255,0.2)", color: "#fff", fontWeight: 700, height: 24 }}
                 />
@@ -1407,6 +1418,15 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
                 </Button>
               </Stack>
             </Box>
+
+            <PortalInstallCard
+              agentName={agent?.display_name}
+              appShortName={agent?.app_short_name || ""}
+              agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
+              themeColor={themeColor}
+              storageKey={previewMode ? "bj-install-preview" : `bj-install-c-${token}`}
+              onOpenInstall={() => setInstallSignal((n) => n + 1)}
+            />
 
             {dashboard.pension_intake_enabled === true && !previewMode && (
               <Box
@@ -2315,17 +2335,16 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
         />
       )}
 
-      {!previewMode && (
-        <PortalInstallPrompt
-          agentName={agent?.display_name}
-          appShortName={agent?.app_short_name || ""}
-          agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
-          themeColor={themeColor}
-          storageKey={`bj-install-c-${token}`}
-          openSignal={installSignal}
-          onInstalled={() => customerPortalMarkPwaInstalled(token).catch(() => {})}
-        />
-      )}
+      <PortalInstallPrompt
+        agentName={agent?.display_name}
+        appShortName={agent?.app_short_name || ""}
+        agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
+        themeColor={themeColor}
+        storageKey={previewMode ? "bj-install-preview" : `bj-install-c-${token}`}
+        autoOpen={!previewMode}
+        openSignal={installSignal}
+        onInstalled={previewMode ? undefined : () => customerPortalMarkPwaInstalled(token).catch(() => {})}
+      />
     </Box>
   );
 }

@@ -21,6 +21,9 @@ import SocialConnections from "./SocialConnections";
 import PlanHgaConnectionSection from "./PlanHgaConnectionSection";
 import KoneConnectionSection from "./KoneConnectionSection";
 import ReferralSection from "@/pages/profile/ReferralSection";
+import PortalProfileSettingsSection from "./PortalProfileSettingsSection";
+import PersonalWorkSettingsHub from "./PersonalWorkSettingsHub";
+import { PROFILE_TABS, isProfileSectionVisible, resolveProfileTab } from "./profile-tabs";
 import {
   disableBrowserPush,
   enableBrowserPush,
@@ -101,6 +104,17 @@ function ProfilePage() {
     setRequestToken(''); setCode('');
     setMessage(updated.pending_email ? '결제자 정보를 저장했습니다. 변경한 이메일은 아래에서 인증해 주세요.' : '결제자 정보를 내정보에 저장했습니다.');
   }, []);
+  const activeTab = resolveProfileTab(location.search);
+  const selectTab = useCallback((nextTab) => {
+    const params = new URLSearchParams(location.search);
+    if (!nextTab || nextTab === "all") {
+      params.delete("tab");
+    } else {
+      params.set("tab", nextTab);
+    }
+    const search = params.toString();
+    navigate({ pathname: location.pathname, search: search ? `?${search}` : "", hash: "" }, { replace: true });
+  }, [location.pathname, location.search, navigate]);
   const [pushState, setPushState] = useState(null);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushMessage, setPushMessage] = useState("");
@@ -385,8 +399,34 @@ function ProfilePage() {
     pushState,pushBusy,balance,billingRevision,modal,setModal,closeModal,navigate,gaOpen,setGaOpen,gaOptions,gaError,gaIndex,gaKeyDown,selectGa,
     openConversion:()=>setModal('conversion'), openBilling:()=>setModal('billing'), confirmPush:async()=>{await changePushSubscription();},
     saveDisabled:saving,
-    extraSections:<>{user && !user.group_id && !user.is_impersonating && <SocialConnections/>}{user?.can_use_planhga && <PlanHgaConnectionSection/>}{user?.can_use_kone && <KoneConnectionSection/>}<ReferralSection key={savedEmail}/>{user?.role === 'USER' && !user?.group_id && <AccountWithdrawal onWithdraw={()=>{setError('');setMessage('');setModal('withdraw');}} onBilling={()=>setModal('billing')}/>}
-      <InstalledAppVersion/></>};
+    activeTab,
+    tabs: PROFILE_TABS,
+    selectTab,
+    showBasic: isProfileSectionVisible(activeTab, "basic"),
+    showPortal: isProfileSectionVisible(activeTab, "portal"),
+    showWork: isProfileSectionVisible(activeTab, "work"),
+    showBilling: isProfileSectionVisible(activeTab, "billing"),
+    portalSection: <PortalProfileSettingsSection />,
+    workSections: (
+      <>
+        {user && !user.group_id && !user.is_impersonating && <SocialConnections />}
+        {user?.can_use_planhga && <PlanHgaConnectionSection />}
+        {user?.can_use_kone && <KoneConnectionSection />}
+        <PersonalWorkSettingsHub />
+      </>
+    ),
+    billingBottomSections: (
+      <>
+        <ReferralSection key={savedEmail} />
+        {user?.role === 'USER' && !user?.group_id && (
+          <AccountWithdrawal
+            onWithdraw={() => { setError(''); setMessage(''); setModal('withdraw'); }}
+            onBilling={() => setModal('billing')}
+          />
+        )}
+        <InstalledAppVersion />
+      </>
+    )};
   return <><div className="profile-design profile-page"><ProfileReference vm={vm}/></div>
     {modal === 'conversion' && <ManualConversionDialog onClose={closeModal} onChanged={refreshBilling} onContactSaved={contactSaved} />}
     {modal === 'topup' && <TopupDialog profile={profile} onContactSaved={contactSaved} onClose={closeModal} onChanged={refreshBilling} />}

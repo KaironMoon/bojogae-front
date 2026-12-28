@@ -324,3 +324,194 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+
+.profile-design .profile-settings-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #e6eaee;
+  border-radius: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.profile-design .profile-settings-tabs::-webkit-scrollbar {
+  display: none;
+}
+.profile-design .profile-settings-tab {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #4e5968;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.profile-design .profile-settings-tab:hover {
+  background: #f4f6f8;
+  color: #121314;
+}
+.profile-design .profile-settings-tab[aria-selected="true"] {
+  background: #121314;
+  color: #fff;
+}
+
+.profile-design .profile-account-heading-split {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.profile-design .profile-account-heading-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.profile-design .profile-portal-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Restore MUI form controls inside the embedded 1:1 portal settings section */
+.profile-design #portal-profile .MuiOutlinedInput-input {
+  box-sizing: content-box;
+  height: 1.4375em;
+  padding: 8.5px 14px;
+  font-size: 0.875rem;
+  line-height: 1.4375em;
+}
+.profile-design #portal-profile .MuiOutlinedInput-input[type="color"] {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.profile-design #portal-profile .MuiInputBase-inputMultiline {
+  box-sizing: border-box;
+  height: auto;
+  padding: 0;
+}
+.profile-design #portal-profile .MuiOutlinedInput-multiline {
+  padding: 10px 14px;
+}
+.profile-design #portal-profile .MuiOutlinedInput-notchedOutline {
+  border-color: #cbd5e1;
+}
+.profile-design #portal-profile .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: #03c75a;
+}
+.profile-design #portal-profile .MuiButton-contained {
+  background-color: #03c75a;
+  color: #fff;
+  padding: 9px 22px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+.profile-design #portal-profile .MuiButton-contained:hover:not(:disabled) {
+  background-color: #00a84b;
+}
+.profile-design #portal-profile .MuiButton-containedSizeSmall {
+  padding: 5px 14px;
+  font-size: 0.8125rem;
+  border-radius: 10px;
+}
+.profile-design #portal-profile .MuiButton-contained:disabled {
+  background-color: #e2e8f0;
+  color: #64748b;
+  opacity: 1;
+}
+.profile-design #portal-profile .MuiButton-outlined {
+  border: 1px solid #cbd5e1;
+  padding: 5px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  color: #334155;
+  background-color: #fff;
+}
+.profile-design #portal-profile .MuiButton-outlined:hover:not(:disabled) {
+  border-color: #03c75a;
+  background-color: #f8fafc;
+}
+
+.profile-design .profile-work-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.profile-design .profile-work-hub-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #e6eaee;
+  color: #121314;
+  min-width: 0;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.profile-design .profile-work-hub-card:hover {
+  border-color: #03c75a;
+  background: rgba(236, 253, 245, 0.45);
+}
+.profile-design .profile-work-hub-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  color: #00b04e;
+  flex-shrink: 0;
+}
+.profile-design .profile-work-hub-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.profile-design .profile-work-hub-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.profile-design .profile-work-hub-title-row strong {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #121314;
+}
+.profile-design .profile-work-hub-body > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4e5968;
+  overflow-wrap: anywhere;
+}
+.profile-design .profile-work-hub-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e6eaee;
+  color: #4e5968;
+  font-size: 10px;
+  font-weight: 800;
+}
+.profile-design .profile-work-hub-arrow {
+  color: #8b95a1;
+  font-size: 15px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+@media (max-width: 639px) {
+  .profile-design .profile-work-hub-grid {
+    grid-template-columns: 1fr;
+  }
+  .profile-design .profile-settings-tab {
+    padding: 8px 13px;
+    font-size: 12.5px;
+  }
+}

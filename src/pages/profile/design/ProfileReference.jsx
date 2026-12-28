@@ -18,13 +18,13 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                         <div className="MuiStack-root css-1eintue space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
                                 <span className="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary border border-emerald-200 text-[11px] font-black">
-                                    MY ACCOUNT & BILLING
+                                    MY SETTINGS &amp; ACCOUNT
                                 </span>
                                 <span id="headerBadgeAffiliation" className="px-2.5 py-0.5 rounded-full bg-sub-soft text-sub text-[11px] font-extrabold">{[vm.profile.affiliation, vm.profile.branch_name].filter(Boolean).join(' · ') || '소속을 입력해 주세요'}</span>
                             </div>
                             <div className="flex items-center gap-2.5 flex-wrap">
                                 <h1 className="MuiTypography-root MuiTypography-h4 css-1j5jexe text-2xl sm:text-3xl font-black text-[#121314] tracking-tight">
-                                    내 정보
+                                    내 정보 · 설정
                                 </h1>
                                 <span id="headerAgentSummary" className="text-sm font-extrabold text-primary">{`${vm.profile.name || '이름 미입력'} 설계사님${vm.profile.phone ? ` (${vm.profile.phone})` : ''}`}</span>
                             </div>
@@ -47,10 +47,25 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                 </div>
 
                 
-                {isAndroidWebView ? <p id="plan" className="ns-card p-4 bg-white">월간 이용권은 보조개 웹사이트에서 신청할 수 있어요.</p> : <ProfilePlan key={vm.billingRevision} onConvert={vm.openConversion} onManage={vm.openBilling} onWallet={() => vm.navigate('/my-coins')} />}
+                <nav className="profile-settings-tabs" role="tablist" aria-label="설정 분류">
+                    {(vm.tabs || []).map((tab) => (
+                        <button
+                            key={tab.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={vm.activeTab === tab.key}
+                            className="profile-settings-tab"
+                            onClick={() => vm.selectTab(tab.key)}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </nav>
+
+                {vm.showBilling && (isAndroidWebView ? <p id="plan" className="ns-card p-4 bg-white">월간 이용권은 보조개 웹사이트에서 신청할 수 있어요.</p> : <ProfilePlan key={vm.billingRevision} onConvert={vm.openConversion} onManage={vm.openBilling} onWallet={() => vm.navigate('/my-coins')} />)}
 
                 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {vm.showBasic && <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
                     
                     <div className="lg:col-span-7 MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation0 css-1d1px1e ns-card p-6 bg-white">
@@ -316,4 +331,8 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
 
                     </div>
 
-                </div>{vm.extraSections}</div></main>; }
+                </div>}
+                {vm.showPortal && vm.portalSection}
+                {vm.showWork && vm.workSections}
+                {vm.showBilling && vm.billingBottomSections}
+                </div></main>; }

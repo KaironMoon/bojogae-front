@@ -57,3 +57,82 @@ test("이전 로그인 연결이 무효이면 기기에서 지운다", async t =
   await push.reconcileAppPush({ status: "ACTIVE" });
   assert.equal(local.binding_id, undefined);
 });
+
+test("resolvePushPromptAction은 네이티브 및 웹 푸시 자동 활성화·요청·모달을 올바르게 분기한다", () => {
+  const nativeBase = { native: true, supported: true, configured: true, subscribed: false };
+  assert.equal(
+    push.resolvePushPromptAction({ ...nativeBase, permission: "granted" }, { pathname: "/home" }),
+    "auto_enable",
+  );
+  assert.equal(
+    push.resolvePushPromptAction({ ...nativeBase, permission: "granted" }, { pathname: "/profile" }),
+    "auto_enable",
+  );
+  assert.equal(
+    push.resolvePushPromptAction(
+      { ...nativeBase, permission: "granted" },
+      { pathname: "/home", explicitlyDisabled: true },
+    ),
+    "none",
+  );
+  assert.equal(
+    push.resolvePushPromptAction(
+      { ...nativeBase, permission: "default" },
+      { pathname: "/home", nativeAutoPrompted: false },
+    ),
+    "native_auto_prompt",
+  );
+  assert.equal(
+    push.resolvePushPromptAction(
+      { ...nativeBase, permission: "default" },
+      { pathname: "/profile", nativeAutoPrompted: false },
+    ),
+    "native_auto_prompt",
+  );
+  assert.equal(
+    push.resolvePushPromptAction(
+      { ...nativeBase, permission: "default" },
+      { pathname: "/notifications/1", nativeAutoPrompted: false },
+    ),
+    "none",
+  );
+  assert.equal(
+    push.resolvePushPromptAction(
+      { ...nativeBase, permission: "default" },
+      { pathname: "/home", nativeAutoPrompted: true },
+    ),
+    "none",
+  );
+  assert.equal(
+    push.resolvePushPromptAction({ ...nativeBase, permission: "denied" }, { pathname: "/home" }),
+    "close",
+  );
+  assert.equal(
+    push.resolvePushPromptAction({ ...nativeBase, permission: "granted", subscribed: true }, { pathname: "/home" }),
+    "close",
+  );
+
+  const webBase = { native: false, supported: true, configured: true, publicKey: "pk", subscribed: false };
+  assert.equal(
+    push.resolvePushPromptAction({ ...webBase, permission: "default" }, { pathname: "/home" }),
+    "open_modal",
+  );
+  assert.equal(
+    push.resolvePushPromptAction({ ...webBase, permission: "default" }, { pathname: "/profile" }),
+    "none",
+  );
+  assert.equal(
+    push.resolvePushPromptAction(
+      { ...webBase, permission: "default" },
+      { pathname: "/home", snoozed: true },
+    ),
+    "none",
+  );
+  assert.equal(
+    push.resolvePushPromptAction(
+      { ...webBase, permission: "default" },
+      { pathname: "/home", sessionDismissed: true },
+    ),
+    "none",
+  );
+});

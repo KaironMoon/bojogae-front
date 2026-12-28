@@ -282,6 +282,89 @@ export function urlBase64ToUint8Array(value) {
   return Uint8Array.from([...raw].map((character) => character.charCodeAt(0)));
 }
 
+export const PORTAL_INSTALL_UPDATED_EVENT = "bj-portal-install-updated";
+
+const installPromptState = {
+  deferredPrompt: null,
+  appInstalled: false,
+};
+const installPromptListeners = new Set();
+const boundInstallWindows = new WeakSet();
+
+function emitInstallPromptState() {
+  const snapshot = {
+    deferredPrompt: installPromptState.deferredPrompt,
+    appInstalled: installPromptState.appInstalled,
+  };
+  installPromptListeners.forEach((listener) => listener(snapshot));
+}
+
+export function initInstallPromptCapture(win = globalThis.window) {
+  if (!win || typeof win.addEventListener !== "function") return;
+  if (boundInstallWindows.has(win)) return;
+  boundInstallWindows.add(win);
+
+  win.addEventListener("beforeinstallprompt", (event) => {
+    if (typeof event?.preventDefault === "function") {
+      event.preventDefault();
+    }
+    installPromptState.deferredPrompt = event;
+    emitInstallPromptState();
+  });
+
+  win.addEventListener("appinstalled", () => {
+    installPromptState.deferredPrompt = null;
+    installPromptState.appInstalled = true;
+    emitInstallPromptState();
+  });
+}
+
+export function getDeferredInstallPrompt() {
+  return installPromptState.deferredPrompt;
+}
+
+export function getInstallPromptState() {
+  return {
+    deferredPrompt: installPromptState.deferredPrompt,
+    appInstalled: installPromptState.appInstalled,
+  };
+}
+
+export function clearDeferredInstallPrompt() {
+  if (!installPromptState.deferredPrompt) return;
+  installPromptState.deferredPrompt = null;
+  emitInstallPromptState();
+}
+
+export function subscribeInstallPromptState(listener) {
+  if (typeof listener !== "function") return () => {};
+  installPromptListeners.add(listener);
+  return () => {
+    installPromptListeners.delete(listener);
+  };
+}
+
+export function notifyPortalInstallUpdated(win = globalThis.window) {
+  if (!win || typeof win.dispatchEvent !== "function") return;
+  const EventCtor = typeof win.CustomEvent === "function" ? win.CustomEvent : globalThis.CustomEvent;
+  if (typeof EventCtor === "function") {
+    win.dispatchEvent(new EventCtor(PORTAL_INSTALL_UPDATED_EVENT));
+  }
+}
+
+export function resolveInstallActionMode({
+  hasDeferredPrompt = false,
+  isKakao = false,
+  isIos = false,
+  isInstalled = false,
+} = {}) {
+  if (hasDeferredPrompt) return "android";
+  if (isKakao) return "kakao";
+  if (isIos) return "ios";
+  if (isInstalled) return "installed";
+  return "guide";
+}
+
 export function registerPortalServiceWorker() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator) || !window.isSecureContext) {
     return;
@@ -299,6 +382,7 @@ export function useDynamicPortalManifest({
   appleTouchIconUrl,
 }) {
   useEffect(() => {
+    initInstallPromptCapture();
     if (typeof document === "undefined") return undefined;
     const prevTitle = document.title;
     const manifestLink = document.querySelector('link[rel="manifest"]');

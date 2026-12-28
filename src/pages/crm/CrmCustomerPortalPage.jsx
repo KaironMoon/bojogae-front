@@ -1156,6 +1156,16 @@ export default function CrmCustomerPortalPage() {
           {/* TAB 6: SETTINGS */}
           {tab === "settings" && (
             <Stack spacing={2}>
+              <Alert
+                severity="info"
+                action={
+                  <Button component={Link} to="/profile?tab=portal" color="inherit" size="small" sx={{ whiteSpace: "nowrap", fontWeight: 700 }}>
+                    설정으로 이동
+                  </Button>
+                }
+              >
+                프로필 사진·앱 아이콘과 디지털 명함 설정은 상단 [내 정보 · 설정] 화면에서도 동일하게 수정할 수 있습니다.
+              </Alert>
               <SectionPanel title="프로필 사진 & 홈 화면 앱 아이콘 (파비콘)">
                 <Stack direction={{ xs: "column", sm: "row" }} spacing={2.5} alignItems={{ sm: "center" }}>
                   <Stack direction="row" spacing={2} alignItems="center">

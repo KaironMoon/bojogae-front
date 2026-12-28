@@ -23,6 +23,7 @@ import {
 } from "@/services/customer-portal-service";
 import { isStandalonePwa, useDynamicPortalManifest } from "@/utils/portal-pwa";
 import PortalBookingPanel from "./PortalBookingPanel";
+import PortalInstallCard from "./PortalInstallCard";
 import PortalInstallPrompt from "./PortalInstallPrompt";
 import "./portal.css";
 
@@ -133,7 +134,7 @@ export default function PublicAgentCardPage() {
                 size="small"
                 clickable
                 icon={<AddToHomeScreenRoundedIcon sx={{ color: "#fff !important", fontSize: 15 }} />}
-                label="홈 화면 추가"
+                label="앱 설치·홈 추가"
                 onClick={() => setInstallSignal((n) => n + 1)}
                 sx={{ bgcolor: "rgba(255,255,255,0.22)", color: "#fff", fontWeight: 700 }}
               />
@@ -237,6 +238,15 @@ export default function PublicAgentCardPage() {
             </Typography>
           </Stack>
         </Box>
+
+        <PortalInstallCard
+          agentName={agent.display_name}
+          appShortName={agent.app_short_name || ""}
+          agentAvatarUrl={agent.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
+          themeColor={themeColor}
+          storageKey={`bj-install-m-${agent.slug}`}
+          onOpenInstall={() => setInstallSignal((n) => n + 1)}
+        />
 
         {agent.booking_enabled && (
           <Box id="portal-public-booking">
