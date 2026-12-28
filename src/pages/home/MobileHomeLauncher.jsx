@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import BalanceAction from "../profile/BalanceAction";
 import { isAndroidWebView } from "@/utils/android-webview";
 import {
   ANDROID_APP_DOWNLOAD_LABEL,
@@ -225,6 +226,8 @@ function getCoreBadge(key, stats, hasPoints, defaultBadge) {
 
 export default function MobileHomeLauncher({
   user,
+  balance,
+  action,
   promptCount,
   favoriteCount,
   stats,
@@ -233,9 +236,6 @@ export default function MobileHomeLauncher({
 }) {
   const displayName = user?.display_name || user?.name || "설계사";
   const supportItems = SUPPORT_FEATURES.filter(item => !isAndroidWebView || item.to !== "/plans");
-  if (!isAndroidWebView && user?.role === "USER" && !user.group_id) {
-    supportItems.splice(1, 0, { title: "꼬막 추가 구매", desc: "150꼬막 · 9,900원", to: "/profile?topup=1", icon: AccountBalanceWalletOutlinedIcon });
-  }
   if (user?.group_role === "LEADER") {
     supportItems.push({ title: "조직 관리", desc: "구성원 · 꼬막 배분", to: "/group", icon: GroupOutlinedIcon });
   }
@@ -286,6 +286,18 @@ export default function MobileHomeLauncher({
           홈 대시보드
         </Button>
       </Stack>
+
+      {balance?.total_points != null && <Paper variant="outlined" sx={{ mb: 1.5, p: 1.5, borderRadius: 3 }}>
+        <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center" justifyContent="space-between">
+          <Box component={Link} to="/my-coins" sx={{ textDecoration: "none" }}>
+            <Typography fontSize={12} fontWeight={800} color="#92400e">보유 꼬막 · 내역 보기 ↗</Typography>
+            <Typography fontSize={19} fontWeight={900} color={action === "topup" ? "#c62828" : "#121314"}>
+              {balance.total_points.toLocaleString("ko-KR")} 꼬막
+            </Typography>
+          </Box>
+          <BalanceAction action={action} />
+        </Stack>
+      </Paper>}
 
       <Paper
         component={Link}

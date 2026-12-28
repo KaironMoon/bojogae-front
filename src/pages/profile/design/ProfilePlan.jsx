@@ -1,33 +1,13 @@
 /* eslint-disable react/prop-types */
 import TopupLink from "@/pages/profile/TopupLink";
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
-import { getMyPlan } from '@/services/profile-service';
-import { getPaymentConfig, getPayments, getPaymentMethods } from '@/services/payment-service';
 import { planName } from '@/constants/plans';
 import ProfileIcon from './ProfileIcon';
 const date = value => value ? new Date(value).toLocaleDateString('ko-KR', {timeZone:'Asia/Seoul'}) : '예정 없음';
-export default function ProfilePlan({onConvert, onManage, onWallet}) {
+export default function ProfilePlan({membership: {data, error}, onConvert, onManage, onWallet}) {
  const {user} = useAuth();
- const [data,setData]=useState(null);const [error,setError]=useState('');
  const restricted=user?.role !== 'USER' || Boolean(user?.group_id);
- useEffect(() => {
-   let active = true;
-   async function load() {
-     try {
-       const [config, plan] = await Promise.all([getPaymentConfig(), getMyPlan()]);
-       const [billing, methods] = config.enabled && config.eligible
-         ? await Promise.all([getPayments(), getPaymentMethods().catch(() => null)])
-         : [null, null];
-       if (active) setData({config, plan, billing, methods, cardError: config.enabled && config.eligible && !methods});
-     } catch {
-       if (active) setError('구독 정보를 불러오지 못했습니다. 새로고침해 주세요.');
-     }
-   }
-   load();
-   return () => { active = false; };
- }, []);
  const termination = data?.billing?.termination_jobs?.find(job => ['PENDING','REVIEW'].includes(job.status));
  const sub=data?.billing?.subscription;const card=data?.methods?.cards?.find(c=>c.selected);const product=data?.config?.products?.[data?.plan?.is_manual_subscription ? data.plan.plan_code : sub?.current_plan_code || data?.plan?.plan_code];
  return <section id="plan" className="ns-card p-6 bg-white space-y-4">

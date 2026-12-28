@@ -1,3 +1,4 @@
+import CheckoutLink from "./CheckoutLink";
 import { Avatar, Box, Button, ButtonBase, Chip, IconButton, InputBase, Stack, Toolbar, Tooltip, Typography } from "@mui/material";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
@@ -70,11 +71,11 @@ function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
           }}
         >
           <Box component="img" src="/bojogae-icon.png" alt="" sx={{ width: { xs: 32, sm: 36 }, height: { xs: 32, sm: 36 }, borderRadius: "14px", display: "block" }} />
-          <Typography variant="h6" component="span" sx={{ color: "text.primary", fontWeight: 900, letterSpacing: "-0.025em" }}>
+          <Typography variant="h6" component="span" sx={{ color: "text.primary", display: "none", "@media (min-width:490px) and (max-width:599px), (min-width:750px)": { display:"block" }, fontWeight: 900, letterSpacing: "-0.025em" }}>
             BOJOGAE
           </Typography>
         </Stack>
-        <Chip label="GA PRO Edition" size="small" sx={{ display: { xs: "none", sm: "inline-flex" }, height: 22, bgcolor: "#F5F3FF", color: "#5B21B6", border: "1px solid #DDD1FF", fontSize: 11, fontWeight: 800 }} />
+        <Chip label="GA PRO Edition" size="small" sx={{ display: { xs: "none", lg: "inline-flex" }, height: 22, bgcolor: "#F5F3FF", color: "#5B21B6", border: "1px solid #DDD1FF", fontSize: 11, fontWeight: 800 }} />
       </Stack>
       <Box component="form" role="search" aria-label="프롬프트 검색" onSubmit={searchPrompts} sx={{
         gridColumn: { xs: "1 / -1", md: 2 }, gridRow: { xs: 2, md: 1 }, width: "100%", maxWidth: 576, mx: "auto",
@@ -146,6 +147,7 @@ function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
         >
           <MenuBookRoundedIcon sx={{ fontSize: 19 }} />
         </IconButton>
+        <CheckoutLink />
         <Tooltip title="내 정보 · 설정">
           <ButtonBase
             component={RouterLink}
@@ -173,7 +175,7 @@ function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
             <Avatar sx={{ width: 28, height: 28, bgcolor: "#121314", color: "white", fontSize: 10, fontWeight: 850 }}>
               {user?.role === "ADMIN" ? "AD" : "GA"}
             </Avatar>
-            <Typography variant="body2" color="text.primary" sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>
+            <Typography variant="body2" color="text.primary" sx={{ display: { xs: "none", lg: "block" }, maxWidth: 100, overflow: "hidden", textOverflow: "ellipsis", fontWeight: 700, whiteSpace: "nowrap" }}>
               {user?.display_name}
             </Typography>
             <SettingsRoundedIcon sx={{ fontSize: 15, color: isProfileActive ? "#00B04E" : "text.secondary" }} />
@@ -203,9 +205,9 @@ function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
           color="inherit"
           onClick={handleLogout}
           startIcon={<LogoutRoundedIcon />}
-          sx={{ color: "text.secondary", minWidth: { xs: 40, sm: 64 }, px: { xs: 1, sm: 1.5 }, "& .MuiButton-startIcon": { mr: { xs: 0, sm: 0.5 } } }}
+          sx={{ color: "text.secondary", minWidth: { xs: 40, md: 64 }, px: { xs: 1, md: 1.5 }, "& .MuiButton-startIcon": { mr: { xs: 0, md: 0.5 } } }}
         >
-          <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>로그아웃</Box>
+          <Box component="span" sx={{ display: { xs: "none", md: "inline" } }}>로그아웃</Box>
         </Button>
       </Stack>
     </Toolbar>

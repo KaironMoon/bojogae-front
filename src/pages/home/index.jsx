@@ -8,7 +8,8 @@ import { useAuth } from "@/auth/AuthContext";
 import { hasPointsAccess } from "@/auth/RouteGuards";
 import { isAndroidWebView } from "@/utils/android-webview";
 import { getDashboard } from "@/services/dashboard-service";
-import { getPromptOptions } from "@/services/proposal-service";
+import { useMembership, balanceAction } from "../profile/useMembership";
+import { getPointBalance, getPromptOptions } from "@/services/proposal-service";
 import { promptPreviewImageUrl } from "@/services/prompt-service";
 import { crmDocumentVaultList, crmGet } from "@/services/crm-service";
 import { crmPortalOverview } from "@/services/customer-portal-service";
@@ -132,6 +133,16 @@ export default function Home() {
   }, [searchParams]);
   const { user } = useAuth();
   const hasPoints = hasPointsAccess(user);
+  const membership = useMembership();
+  const launcher = isMobileHome && mobileView === "launcher";
+  const [mobileBalance, setMobileBalance] = useState(null);
+  useEffect(() => {
+    if (!launcher) return;
+    let active = true;
+    setMobileBalance(null);
+    getPointBalance().then(value => { if (active) setMobileBalance(value); }).catch(() => {});
+    return () => { active = false; };
+  }, [launcher, user?.id]);
   const taxYear = new Date().getFullYear();
   const [data, setData] = useState(null),
     [crm, setCrm] = useState(null),
@@ -309,6 +320,7 @@ export default function Home() {
     crm,
   };
   const vm = {
+    balanceAction: balanceAction(membership.data, data?.summary),
     name: user?.display_name || "고객",
     hasPoints,
     isAndroidWebView,
@@ -498,6 +510,8 @@ export default function Home() {
   if (isMobileHome && mobileView === "launcher") {
     return (
       <MobileHomeLauncher
+        balance={mobileBalance}
+        action={balanceAction(membership.data, mobileBalance)}
         user={user}
         promptCount={prompts?.length}
         favoriteCount={favorites.length}

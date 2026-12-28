@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Alert, Dialog } from "@mui/material";
 import { useAuth } from "@/auth/AuthContext";
 import {
@@ -28,6 +28,7 @@ const empty = {
   website: "",
 };
 export default function PlanGuidePage() {
+  const location = useLocation();
   const { user } = useAuth(),
     navigate = useNavigate();
   const [modal, setModal] = useState(null),
@@ -38,6 +39,9 @@ export default function PlanGuidePage() {
   const personal = user?.role === "USER" && !user.group_id,
     current = personal && user.plan_code === code,
     canApply = personal && (current || code !== "FREE");
+  if (personal && new URLSearchParams(location.search).get("checkout") === "1" && (!user.plan_code || user.plan_code === "FREE")) {
+    return <Navigate replace to="/profile?checkout=1#plan" state={location.state} />;
+  }
   const close = () => {
     if (!busy) setModal(null);
   };

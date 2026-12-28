@@ -80,6 +80,7 @@ function ProfilePage() {
   const location = useLocation();
   const [billingRevision,setBillingRevision] = useState(0);
   const [modal, setModal] = useState(null);
+  const [topupMethodId, setTopupMethodId] = useState(null);
   const [balance,setBalance] = useState(null);
   const [gaOpen,setGaOpen] = useState(false);
   const [gaOptions,setGaOptions] = useState([]);
@@ -159,7 +160,8 @@ function ProfilePage() {
 
   useEffect(() => {
     let active = true;
-    api.get('/api/v1/points/me').then(({data}) => {if(active)setBalance(data.total_points);}).catch(() => {});
+    setBalance(null);
+    api.get('/api/v1/points/me').then(({data}) => {if(active)setBalance(data);}).catch(() => {});
     return () => {active=false;};
   }, [billingRevision]);
   useEffect(() => {
@@ -175,12 +177,13 @@ function ProfilePage() {
   },[profile.affiliation]);
   useEffect(() => {
     const params=new URLSearchParams(location.search);
-    if (!isAndroidWebView && ['paymentReturn','billingReturn','signupPlan','mobilpayIssue','choosePlan'].some(key => params.has(key))) setModal('billing');
+    if (!isAndroidWebView && (params.get('checkout') === '1' || ['paymentReturn','billingReturn','signupPlan','mobilpayIssue','choosePlan'].some(key => params.has(key)))) setModal('billing');
     else if (!isAndroidWebView && params.get('topup') === '1') {
+      setTopupMethodId(location.state?.topupMethodId ?? null);
       setModal('topup');
       navigate('/profile', { replace: true });
     }
-  },[location.search, navigate]);
+  },[location.search, location.key, location.state, navigate]);
 
   useEffect(() => {
     if (!location.state?.openManualConversion || isAndroidWebView) return;
@@ -400,7 +403,7 @@ function ProfilePage() {
     openConversion:()=>setModal('conversion'), openBilling:()=>setModal('billing'), confirmPush:async()=>{await changePushSubscription();},
     saveDisabled:saving,
     activeTab,
-    tabs: PROFILE_TABS,
+    tabs: isAndroidWebView ? PROFILE_TABS.map(tab => tab.key === "billing" ? { ...tab, label: "추천 · 계정" } : tab) : PROFILE_TABS,
     selectTab,
     showBasic: isProfileSectionVisible(activeTab, "basic"),
     showPortal: isProfileSectionVisible(activeTab, "portal"),
@@ -429,7 +432,7 @@ function ProfilePage() {
     )};
   return <><div className="profile-design profile-page"><ProfileReference vm={vm}/></div>
     {modal === 'conversion' && <ManualConversionDialog onClose={closeModal} onChanged={refreshBilling} onContactSaved={contactSaved} />}
-    {modal === 'topup' && <TopupDialog profile={profile} onContactSaved={contactSaved} onClose={closeModal} onChanged={refreshBilling} />}
+    {modal === 'topup' && <TopupDialog initialMethodId={topupMethodId} profile={profile} onContactSaved={contactSaved} onClose={closeModal} onChanged={refreshBilling} />}
     <Dialog open={Boolean(modal) && modal !== 'conversion' && modal !== 'topup'} onClose={closeModal} maxWidth={false} aria-label={{email:'새 이메일 주소 인증 및 변경',push:'브라우저·앱 알림 설정',billing:'월간 구독권 · 결제수단 관리',withdraw:'회원 탈퇴 확인'}[modal]} slotProps={{paper:{className:`profile-design profile-modal ${modal === 'billing' ? 'profile-billing-modal' : ''}`}}}>
       {modal === 'email' && <EmailReference vm={vm}/>}
       {modal === 'push' && <PushReference vm={vm}/>}

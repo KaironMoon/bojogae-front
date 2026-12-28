@@ -1,3 +1,6 @@
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import CreditCardRoundedIcon from '@mui/icons-material/CreditCardRounded';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { normalizedPaymentContact, paymentIssue } from './payment-contact';
 import PaymentAction from './PaymentAction';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -5,7 +8,7 @@ import { Alert, Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogAct
 import { Link } from 'react-router-dom';
 import api from '@/services/api-caller';
 import { getMyProfile } from '@/services/profile-service';
-import { getPaymentConfig, createPaymentPopup, openBillingKey, completeMobilpayRegistration, paymentError, paymentPost } from '@/services/payment-service';
+import { usableCards, getPaymentConfig, createPaymentPopup, openBillingKey, completeMobilpayRegistration, paymentError, paymentPost } from '@/services/payment-service';
 
 const pendingStatuses = ['REVOKING','SCHEDULING','RESTORING','REVIEW'];
 const deleteReasons = {
@@ -14,8 +17,10 @@ const deleteReasons = {
 };
 
 export default function PaymentMethodsPage() {
+  const [returnToTopup] = useState(() => new URLSearchParams(window.location.search).get('topupReturn') === '1');
   const [returnPlan] = useState(() => { const value = new URLSearchParams(window.location.search).get('plan'); return ['BASIC','STANDARD','PRO'].includes(value) ? value : null; });
-  const returnTo = returnPlan ? `/profile?signupPlan=${encodeURIComponent(returnPlan)}#plan` : '/profile#plan';
+  const checkoutTo = returnPlan ? `/profile?choosePlan=${returnPlan}#plan` : '/profile?checkout=1#plan';
+  const [registration, setRegistration] = useState(null);
   const [config, setConfig] = useState(null);
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(true);
@@ -36,9 +41,10 @@ export default function PaymentMethodsPage() {
     return result;
   }, []);
   const registrationResult = (result) => {
+    setRegistration(result.status === 'REGISTERED' ? result : null);
     if (result.status === 'VERIFICATION_FAILED') setError('카드 등록 확인 결제가 실패했습니다. 카드가 등록되지 않았습니다.');
-    else if (result.cancellation_pending) setMessage('카드를 등록했습니다. 사용할 카드를 결제수단으로 선택해 주세요.');
-    else setMessage(result.status === 'REGISTERED' ? '1,000원 승인과 전액 취소를 확인하고 카드를 등록했습니다. 사용할 카드를 결제수단으로 선택해 주세요.' : '1,000원 승인·취소 결과를 확인 중입니다. 카드 등록 상태 확인을 눌러 주세요.');
+    else if (result.status !== 'REGISTERED') setMessage('1,000원 승인·취소 결과를 확인 중입니다. 카드 등록 상태 확인을 눌러 주세요.');
+    else setMessage(result.cancellation_pending ? '카드 등록 확인용 1,000원 승인 취소를 요청했습니다.' : '카드 등록 확인용 1,000원이 전액 취소되었습니다.');
   };
   const confirm = useCallback(async (key, policyVersion) => {
     const result = await paymentPost('methods/confirm', { billing_key:key, accepted:true, consent_version:policyVersion });
@@ -75,7 +81,7 @@ export default function PaymentMethodsPage() {
     })();
   }, [confirm, load, returnPlan]);
   const perform = async (action) => {
-    setBusy(true); setError(''); setMessage('');
+    setBusy(true); setError(''); setMessage(''); setRegistration(null);
     try { await action(); await load(); }
     catch (e) { setError(paymentError(e)); await load().catch(() => {}); }
     finally { setBusy(false); }
@@ -116,6 +122,10 @@ export default function PaymentMethodsPage() {
     consent: !accepted && (dialog === 'card' ? '카드 등록 동의 항목에 체크해 주세요.' : dialog === 'retry'),
   });
   const pending = pendingStatuses.includes(data?.change_status) || Boolean(data?.verification);
+  const available = usableCards(data?.cards || [], config?.provider);
+  const registered = available.find(card => card.id === registration?.method_id);
+  const card = registered || available.find(item => item.is_default ?? item.selected) || (available.length === 1 ? available[0] : null);
+  const canSubscribe = data && !data.plan_code && !data.termination_pending && !pending && !pendingKey.current && !busy && !error;
   const registrationTiming = config?.registerCardWhileCancelPending ? '취소 요청 후 카드를 목록에 추가합니다.' : '취소 확인 후 카드를 목록에 추가합니다.';
   const cardActionReason = data?.termination_pending ? '구독 해지 처리가 진행 중입니다.'
     : data?.verification || pendingKey.current ? '카드 등록 결과를 먼저 확인해 주세요.'
@@ -124,17 +134,34 @@ export default function PaymentMethodsPage() {
     : '현재 구독에서 사용할 수 없는 카드입니다. 카드를 다시 등록해 주세요.';
 
   return <Box sx={{ maxWidth:720, mx:'auto', p:{ xs:2, md:3 } }}><Stack spacing={2}>
-    <Stack direction="row" alignItems="center" justifyContent="space-between"><Typography variant="h5" fontWeight={800}>결제수단 관리</Typography><Button component={Link} to={returnTo}>내정보로</Button></Stack>
+    <Stack direction="row" alignItems="center" justifyContent="space-between"><Typography variant="h5" fontWeight={800}>결제수단 관리</Typography><Button component={Link} to="/profile#plan">내정보로</Button></Stack>
     {busy && <CircularProgress size={24} />}
     {error && <Alert severity="error">{error}</Alert>}
-    {message && <Alert severity="info">{message}</Alert>}
+    {message && <Alert severity="info">{message}{registered && !returnToTopup && data.plan_code && ' 카드를 등록했습니다. 다음 구독 결제에 사용할 카드를 선택해 주세요.'}</Alert>}
     {config && (!config.enabled || !config.eligible) && <Alert severity="info">{!config.eligible ? '개인 회원 계정에서 결제수단을 관리할 수 있습니다.' : '현재 결제수단 등록을 사용할 수 없습니다.'}</Alert>}
     {config?.enabled && config?.eligible && <>
       {config.billingTestMode && <Alert severity="info">{config.provider === 'MOBILPAY' ? 'KG파이낸셜 테스트 정기결제입니다. 실제 카드 승인이 발생할 수 있습니다.' : 'KG이니시스 테스트 정기결제입니다. 국민카드 및 국민카드 계열(카카오뱅크 등)은 테스트 결제를 지원하지 않습니다.'}</Alert>}
+      {returnToTopup && registered && !busy && !pending && !data.termination_pending &&
+        <Button variant="contained" component={Link} to="/profile?topup=1" state={{ topupMethodId: registered.id }}>등록한 카드로 꼬막 결제 계속하기</Button>}
+      {canSubscribe && available.length > 0 && <Paper variant="outlined" sx={{ p:{ xs:2, sm:4 }, borderRadius:'22px', textAlign:'center' }}>
+        <Stack spacing={2} alignItems="center">
+          <CheckRoundedIcon sx={{ p:1.25, fontSize:50, color:'#087949', bgcolor:'#dff9eb', borderRadius:'50%' }} />
+          <Typography component="h2" fontSize={{ xs:22, sm:26 }} fontWeight={850}>{registered ? '카드가 등록되었습니다' : '등록된 카드로 구독할 수 있어요'}</Typography>
+          <Typography color="text.secondary">아직 구독료는 결제되지 않았어요.<br />{returnPlan ? '선택한 요금제와 결제 금액을 확인해 주세요.' : '요금제를 선택한 뒤 결제를 완료해 주세요.'}</Typography>
+          {card && <Stack direction="row" alignItems="center" spacing={1} sx={{ bgcolor:'#f5f7fa', borderRadius:'14px', width:'100%', p:2 }}>
+            <CreditCardRoundedIcon /><Typography fontWeight={700} sx={{ overflowWrap:'anywhere' }}>{card.name || card.alias} {card.number}</Typography>
+            <Box sx={{ flex:1 }} /><Typography color="#087949" fontSize={13} fontWeight={750} whiteSpace="nowrap">등록 완료</Typography>
+          </Stack>}
+          <Button fullWidth component={Link} to={checkoutTo} state={{ checkoutMethodId:card?.id }} endIcon={<ArrowForwardRoundedIcon />}
+            sx={{ bgcolor:'#087949', color:'white', fontWeight:800, fontSize:17, py:1.6, borderRadius:'12px', '&:hover':{ bgcolor:'#05643d' } }}>
+            {returnPlan ? '이어서 결제하기' : '요금제 선택하고 결제하기'}
+          </Button>
+        </Stack>
+      </Paper>}
       {config.cardDeletionScope === 'LOCAL' && <Alert severity="info">카드 삭제 시 보조개에 저장된 결제정보가 제거됩니다. 이후 보조개에서는 해당 카드로 청구하지 않습니다.</Alert>}
       <Paper variant="outlined" sx={{ p:3, borderRadius:3 }}><Stack spacing={2}>
         <Typography fontWeight={700}>등록된 카드</Typography>
-        <Typography variant="body2" color="text.secondary">카드 등록 시 확인을 위해 1,000원을 승인하고 즉시 전액 취소를 요청합니다. {registrationTiming} 등록된 카드에서 결제수단으로 사용을 선택하면 이후 구독 결제에 적용됩니다.</Typography>
+        <Typography variant="body2" color="text.secondary">카드 등록 시 확인을 위해 1,000원을 승인하고 즉시 전액 취소를 요청합니다. {registrationTiming} {data?.plan_code ? '등록된 카드에서 결제수단으로 사용을 선택하면 이후 구독 결제에 적용됩니다.' : '카드 등록만으로는 구독료가 결제되지 않습니다.'}</Typography>
         {data?.next_payment_at && <Typography variant="body2">다음 결제일: {new Date(data.next_payment_at).toLocaleString('ko-KR')}</Typography>}
         {data?.termination_pending && <Alert severity="info">구독 해지·환불 처리 중에는 결제수단을 변경할 수 없습니다.</Alert>}
         {pendingStatuses.includes(data?.change_status) && <Alert severity="warning">{data.change_status === 'REVIEW' ? '결제수단 변경 결과 확인이 필요합니다. 고객센터로 문의해 주세요.' : data.change_status === 'RESTORING' ? '기존 카드의 결제 예약을 복원하고 있습니다.' : '결제수단과 다음 결제 예약을 전환하고 있습니다.'} 완료 전에는 추가 변경·재결제를 진행할 수 없습니다.</Alert>}
@@ -158,7 +185,7 @@ export default function PaymentMethodsPage() {
           {deleteReasons[card.delete_block_reason] && <Typography variant="caption" color="text.secondary">{deleteReasons[card.delete_block_reason]}</Typography>}
         </Stack></Paper>)}
         {data?.can_register && <Button variant="contained" aria-busy={Boolean(busy)} data-disabled-reason="카드 등록 결과를 확인하고 있습니다. 확인 후 다시 시도해 주세요." disabled={busy || Boolean(pendingKey.current)} onClick={open}>카드 등록</Button>}
-        {data && !data.plan_code && !data.termination_pending && <Button component={Link} to={returnTo}>구독 시작</Button>}
+        {canSubscribe && !available.length && <Button component={Link} to={checkoutTo}>구독 시작</Button>}
         {data?.can_retry && !pending && <Button variant="outlined" aria-busy={Boolean(busy)} data-disabled-reason="카드 등록 결과를 확인하고 있습니다. 확인 후 다시 시도해 주세요." disabled={busy || Boolean(pendingKey.current)} onClick={() => { setAccepted(false); setPlan(data.plan_code); retryKey.current = crypto.randomUUID(); setDialog('retry'); }}>첫 결제 재시도</Button>}
         {pendingKey.current && <Button aria-busy={busy} disabled={busy} onClick={() => perform(() => confirm(pendingKey.current, config.policyVersion))}>카드 등록 결과 다시 확인</Button>}
       </Stack></Paper>
@@ -178,7 +205,7 @@ export default function PaymentMethodsPage() {
           {['BASIC','STANDARD','PRO'].map((code) => <MenuItem key={code} value={code}>{config?.products[code].name} · {config?.products[code].amount.toLocaleString()}원</MenuItem>)}
         </TextField>
       </> : <>
-        <Alert severity="info">카드 확인을 위해 1,000원을 승인하고 즉시 전액 취소를 요청합니다. {registrationTiming} 카드사에 따라 취소 내역 반영에는 시간이 걸릴 수 있습니다. 등록 후 사용할 카드를 따로 선택해 주세요.</Alert>
+        <Alert severity="info">카드 확인을 위해 1,000원을 승인하고 즉시 전액 취소를 요청합니다. {registrationTiming} 카드사에 따라 취소 내역 반영에는 시간이 걸릴 수 있습니다. {data?.plan_code ? '등록 후 사용할 카드를 선택해 주세요.' : '등록 후 구독 결제를 진행해 주세요.'}</Alert>
         <TextField data-guide-field="alias" label="카드 별칭" required value={alias} disabled={busy} onChange={(e) => setAlias(e.target.value)} slotProps={{ htmlInput:{ maxLength:50 } }} helperText="예: 생활비 카드, 회사 카드 · 카드번호는 입력하지 마세요." />
         {[['fullName','결제자 이름'],['phoneNumber','휴대폰 번호'],['email','이메일']].map(([key,label]) => <TextField data-guide-field={key} key={key} label={label} required value={customer[key]} disabled={busy} type={key === 'email' ? 'email' : key === 'phoneNumber' ? 'tel' : 'text'} onChange={(e) => setCustomer({ ...customer, [key]:e.target.value })} />)}
       </>}

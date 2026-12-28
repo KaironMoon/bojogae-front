@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import TopupLink from "@/pages/profile/TopupLink";
+import BalanceAction from "@/pages/profile/BalanceAction";
 // Layout copied from 로그인 홈페이지 개편안.html; values and actions supplied by the server-backed controller.
 import { Link } from "react-router-dom";
 import {
@@ -897,6 +897,7 @@ export default function HomeReference({ vm }) {
                 </span>
                 <h6
                   id="homeKkomakCount"
+                  style={{ color: vm.balanceAction === "topup" ? "#c62828" : undefined }}
                   className="text-2xl font-black text-[#121314]"
                 >
                   {vm.number("total_points")}
@@ -907,7 +908,7 @@ export default function HomeReference({ vm }) {
               내꼬막 내역 ↗
             </span>
           </Link>
-          <TopupLink compact />
+          <BalanceAction action={vm.balanceAction} />
           </div>
 
           <a

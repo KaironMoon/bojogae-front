@@ -2,9 +2,14 @@
 // Structure and utility classes copied from 내정보 HTML; interactions use server APIs.
 import { isAndroidWebView } from "@/utils/android-webview";
 import ProfileIcon from "./ProfileIcon";
+import BalanceAction from "../BalanceAction";
+import { useMembership, balanceAction } from "../useMembership";
 import ProfilePlan from "./ProfilePlan";
 import NotificationPreferences from "../NotificationPreferences";
-export default function ProfileReference({vm}) { return <main className="MuiBox-root css-h616tu max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-20"><div id="viewProfileWorkspace" className="space-y-6">{vm.feedback}
+export default function ProfileReference({vm}) {
+    const membership = useMembership({ includeCards: true, revision: vm.billingRevision });
+    const action = balanceAction(membership.data, vm.balance);
+    return <main className="MuiBox-root css-h616tu max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-20"><div id="viewProfileWorkspace" className="space-y-6">{vm.feedback}
 
                 
                 <div className="ns-card p-6 bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -40,9 +45,10 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                             <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shadow-2xs">🐚</div>
                             <div >
                                 <div className="text-[11px] font-extrabold text-[#92400e]">현재 보유 꼬막 (내꼬막)</div>
-                                <div className="text-base font-black text-[#121314]">{vm.balance == null ? '조회 불가' : `${vm.balance.toLocaleString('ko-KR')} 꼬막`} <span className="text-[11px] font-bold text-amber-700 underline ml-1">내역 보기 ↗</span></div>
+                                <div className="text-base font-black text-[#121314]">{vm.balance?.total_points == null ? '조회 불가' : <span style={{ color: action === "topup" ? "#c62828" : undefined }}>{vm.balance.total_points.toLocaleString('ko-KR')} 꼬막</span>} <span className="text-[11px] font-bold text-amber-700 underline ml-1">내역 보기 ↗</span></div>
                             </div>
                         </button>
+                        <BalanceAction action={action} />
                     </div>
                 </div>
 
@@ -62,7 +68,7 @@ export default function ProfileReference({vm}) { return <main className="MuiBox-
                     ))}
                 </nav>
 
-                {vm.showBilling && (isAndroidWebView ? <p id="plan" className="ns-card p-4 bg-white">월간 이용권은 보조개 웹사이트에서 신청할 수 있어요.</p> : <ProfilePlan key={vm.billingRevision} onConvert={vm.openConversion} onManage={vm.openBilling} onWallet={() => vm.navigate('/my-coins')} />)}
+                {vm.showBilling && (isAndroidWebView ? <p id="plan" className="ns-card p-4 bg-white">월간 이용권은 보조개 웹사이트에서 신청할 수 있어요.</p> : <ProfilePlan membership={membership} onConvert={vm.openConversion} onManage={vm.openBilling} onWallet={() => vm.navigate('/my-coins')} />)}
 
                 
                 {vm.showBasic && <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

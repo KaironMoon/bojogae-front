@@ -515,3 +515,12 @@
     font-size: 12.5px;
   }
 }
+
+.profile-payment-modal .profile-subscribe-submit.MuiButton-contained {
+  flex: 1;
+  background: #087949;
+  padding: 14px 8px;
+  font-size: clamp(14px, 4vw, 17px);
+}
+.profile-payment-modal .profile-subscribe-submit.MuiButton-contained[data-incomplete="false"]:hover { background: #05643d; }
+.profile-payment-modal .profile-subscribe-submit[data-incomplete="true"] { background: #e6eaee; color: #4e5968; }

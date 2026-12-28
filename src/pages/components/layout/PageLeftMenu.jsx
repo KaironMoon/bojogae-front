@@ -183,7 +183,7 @@ function PageLeftMenu({ onNavigate, inDrawer = false }) { // eslint-disable-line
         >
           <MenuIcon icon={icon} iconKey={iconKey} tone={tone} />
           <ListItemText
-            primary={label}
+            primary={path === "/plans" ? "요금 정보" : label}
             sx={{ minWidth: 0, mr: badge ? 0.75 : 0 }}
             primaryTypographyProps={{
               fontSize: 14,

@@ -7,8 +7,8 @@ export function SubscriptionDialog({ open, title, busy, onClose, children, class
   const id = useId();
   return <Dialog slotProps={{ paper: { className: `profile-payment-modal ${className}` } }}
     open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="sm" aria-labelledby={id}>
-    <DialogTitle id={id} className="profile-payment-title">
-      <span><ProfileIcon name="credit-card"/>{title}</span>
+    <DialogTitle id={`${id}-heading`} className="profile-payment-title">
+      <span id={id}><ProfileIcon name="credit-card"/>{title}</span>
       <button type="button" aria-label="결제 팝업 닫기" aria-busy={busy} disabled={busy} onClick={onClose}><ProfileIcon name="x"/></button>
     </DialogTitle>
     {children}
@@ -31,11 +31,12 @@ export function PlanOptions({ products, plan, current, busy, onChange }) {
   </div>;
 }
 
-export function CardSelector({ cards, value, busy, onChange, allowNew, newLabel = "새 카드 등록" }) {
+export function CardSelector({ cards, value, busy, onChange, allowNew, allowRegistration, newLabel = "새 카드 등록" }) {
   return <TextField data-guide-field="method" select fullWidth label="결제수단" value={value} disabled={busy} onChange={event => onChange(event.target.value)}>
     {cards.map(card => <MenuItem key={card.id} value={card.id}>
       {[card.alias || card.name || '등록 카드', card.number, (card.is_default ?? card.selected) && '기본 카드'].filter(Boolean).join(' · ')}
     </MenuItem>)}
+    {allowRegistration && <MenuItem value="register">＋ 새 카드 등록 후 결제</MenuItem>}
     {allowNew && <MenuItem value="new">{newLabel}</MenuItem>}
   </TextField>;
 }
