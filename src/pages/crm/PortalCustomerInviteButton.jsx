@@ -437,13 +437,6 @@ function PortalCustomerInviteDialogBody({
             <Button
               size="small"
               variant="outlined"
-              onClick={() => handleCopy("link", portalUrl)}
-            >
-              {copiedKind === "link" ? "링크 복사됨!" : "링크 복사"}
-            </Button>
-            <Button
-              size="small"
-              variant="outlined"
               onClick={() => handleCopy("message", maskedFinalText)}
             >
               {copiedKind === "message" ? "문구 복사됨!" : "문구 복사"}
