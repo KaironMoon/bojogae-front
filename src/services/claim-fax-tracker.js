@@ -66,42 +66,47 @@ export function browserNotifiedStorageKey(userId) {
   return `${BROWSER_NOTIFIED_STORAGE_PREFIX}${userId || "anon"}`;
 }
 
+function pickNewestAttempt(matches) {
+  if (!matches.length) return null;
+  let best = matches[0];
+  let bestId = Number(best?.id);
+  for (let i = 1; i < matches.length; i += 1) {
+    const candidate = matches[i];
+    const cid = Number(candidate?.id);
+    if (Number.isFinite(cid) && (!Number.isFinite(bestId) || cid > bestId)) {
+      best = candidate;
+      bestId = cid;
+    }
+  }
+  return best;
+}
+
 function findMatchingAttempt(delivery, faxHistory) {
   if (!Array.isArray(faxHistory) || faxHistory.length === 0) return null;
-  for (let i = faxHistory.length - 1; i >= 0; i -= 1) {
-    const attempt = faxHistory[i];
-    if (!attempt) continue;
-    if (
+  const byDelivery = faxHistory.filter(
+    (attempt) =>
+      attempt &&
       attempt.delivery_id != null &&
       delivery.id != null &&
       String(attempt.delivery_id) === String(delivery.id)
-    ) {
-      return attempt;
-    }
-  }
-  for (let i = faxHistory.length - 1; i >= 0; i -= 1) {
-    const attempt = faxHistory[i];
-    if (!attempt) continue;
-    if (
+  );
+  if (byDelivery.length) return pickNewestAttempt(byDelivery);
+  const byInsurerId = faxHistory.filter(
+    (attempt) =>
+      attempt &&
       attempt.insurer_id != null &&
       delivery.insurer_id != null &&
       String(attempt.insurer_id) === String(delivery.insurer_id)
-    ) {
-      return attempt;
-    }
-  }
-  for (let i = faxHistory.length - 1; i >= 0; i -= 1) {
-    const attempt = faxHistory[i];
-    if (!attempt) continue;
-    if (
+  );
+  if (byInsurerId.length) return pickNewestAttempt(byInsurerId);
+  const byName = faxHistory.filter(
+    (attempt) =>
+      attempt &&
       attempt.insurer_name &&
       delivery.insurer_name &&
       attempt.insurer_name === delivery.insurer_name
-    ) {
-      return attempt;
-    }
-  }
-  return null;
+  );
+  return pickNewestAttempt(byName);
 }
 
 function resolveFallbackInsurer(fallbackInsurers, idx, deliveryOrAttempt) {

@@ -101,10 +101,31 @@ export async function getClaimFile(requestId, fileId, pdf = false, signal) {
     { responseType: 'blob', signal, timeout: 120000 })).data;
 }
 
-export async function sendClaimFax(requestId, requestKey, faxNumbers) {
-  return (await apiCaller.post(`/api/v1/claims/requests/${requestId}/fax`, {
-    request_key: requestKey, fax_numbers: faxNumbers,
-  }, { timeout: 120000 })).data;
+export async function sendClaimFax(requestId, requestKey, optionsOrFaxNumbers = {}) {
+  const isStructured =
+    optionsOrFaxNumbers &&
+    typeof optionsOrFaxNumbers === 'object' &&
+    ('deliveryIds' in optionsOrFaxNumbers ||
+      'faxNumbers' in optionsOrFaxNumbers ||
+      'expectedFaxMode' in optionsOrFaxNumbers ||
+      'expectedFaxCost' in optionsOrFaxNumbers);
+  const body = isStructured
+    ? {
+        request_key: requestKey,
+        ...(optionsOrFaxNumbers.deliveryIds ? { delivery_ids: optionsOrFaxNumbers.deliveryIds } : {}),
+        fax_numbers: optionsOrFaxNumbers.faxNumbers || {},
+        ...(optionsOrFaxNumbers.expectedFaxMode !== undefined
+          ? { expected_fax_mode: optionsOrFaxNumbers.expectedFaxMode }
+          : {}),
+        ...(optionsOrFaxNumbers.expectedFaxCost !== undefined
+          ? { expected_fax_cost: optionsOrFaxNumbers.expectedFaxCost }
+          : {}),
+      }
+    : {
+        request_key: requestKey,
+        fax_numbers: optionsOrFaxNumbers || {},
+      };
+  return (await apiCaller.post(`/api/v1/claims/requests/${requestId}/fax`, body, { timeout: 120000 })).data;
 }
 
 export function downloadClaimBlob(blob, filename) {

@@ -225,3 +225,31 @@ test("localStorage 추적·확인 키 저장소는 만료 정리, 삭제, 상한
   const acked = loadKeySet(ackKey, storage);
   assert.deepEqual(Array.from(acked), ["2:2=FAILED", "3:3=SUCCESS"]);
 });
+
+test("normalizeClaimFaxRequest는 같은 보험사 재전송 이력 중 최신(id DESC/ASC) 시도를 선택한다", () => {
+  const desc = normalizeClaimFaxRequest({
+    id: 301,
+    insured_name: "김고객",
+    deliveries: [{ id: 10, insurer_id: "1", insurer_name: "삼성화재", pages: 3, status: "PENDING" }],
+    fax_history: [
+      { id: 202, delivery_id: 10, insurer_id: "1", status: "PENDING", fax_number: "05051234567" },
+      { id: 201, delivery_id: 10, insurer_id: "1", status: "FAILED", failure_reason: "DIAL_FAILED" },
+    ],
+  });
+  assert.equal(desc.items[0].attemptId, 202);
+  assert.equal(desc.items[0].status, "PENDING");
+  assert.equal(desc.isActive, true);
+
+  const asc = normalizeClaimFaxRequest({
+    id: 302,
+    insured_name: "김고객",
+    deliveries: [{ id: 10, insurer_id: "1", insurer_name: "삼성화재", pages: 3, status: "SUCCESS" }],
+    fax_history: [
+      { id: 201, delivery_id: 10, insurer_id: "1", status: "FAILED", failure_reason: "DIAL_FAILED" },
+      { id: 202, delivery_id: 10, insurer_id: "1", status: "SUCCESS", fax_number: "05051234567" },
+    ],
+  });
+  assert.equal(asc.items[0].attemptId, 202);
+  assert.equal(asc.items[0].status, "SUCCESS");
+  assert.equal(asc.overallOutcome, "SUCCESS");
+});

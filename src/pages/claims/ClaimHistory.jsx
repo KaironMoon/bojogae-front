@@ -22,6 +22,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TextField,
   Typography,
 } from "@mui/material";
 import {
@@ -32,9 +33,11 @@ import {
   getClaimRequests,
   downloadClaimDocument,
   deleteClaimRequest,
+  sendClaimFax,
 } from "@/services/claim-service";
 import {
   CLAIM_FAX_STATUS_UPDATED_EVENT,
+  trackClaimFaxRequest,
   untrackClaimFaxRequest,
 } from "@/services/claim-fax-tracker";
 import ClaimPdfPreview from "./ClaimPdfPreview";
@@ -45,6 +48,24 @@ import ClaimDeliveryStatus from "./ClaimDeliveryStatus";
 
 const timestamp = (value) =>
   value ? new Date(value).toLocaleString("ko-KR") : "—";
+
+const isResendableFax = (delivery) =>
+  delivery?.status === "FAILED" || delivery?.status === "UNKNOWN";
+
+const calcClaimFaxCost = (pages) => {
+  const count = Math.max(1, Number(pages) || 1);
+  return 10 + Math.max(0, Math.floor((count - 15) / 2));
+};
+
+const createRequestKey = () => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+};
 
 // eslint-disable-next-line react/prop-types
 function HistoryFaxNumber({ delivery, insurers, petInsurers = [], claimCategory }) {
@@ -105,9 +126,15 @@ export default function ClaimHistory({
   const [refresh, setRefresh] = useState(0);
   const [pendingDownload, setPendingDownload] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
+  const [pendingResend, setPendingResend] = useState(null);
+  const [resendFaxNumber, setResendFaxNumber] = useState("");
+  const [resendError, setResendError] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [success, setSuccess] = useState("");
   const deleting = useRef(false);
+  const resending = useRef(false);
+  const faxMode =
+    insurers?.[0]?.fax_mode || petInsurers?.[0]?.fax_mode || "DISABLED";
   const [history, setHistory] = useState(null);
   const [detail, setDetail] = useState(null);
   const detailIdRef = useRef(null);
@@ -275,6 +302,60 @@ export default function ClaimHistory({
     if (pending.file) await download(pending.file);
     else await downloadDocument(pending.id);
   }
+  function openResend(item, delivery) {
+    const claimCategory = item?.claim_category || item?.claim?.claim_category;
+    const source =
+      claimCategory === "PET" && petInsurers.length ? petInsurers : insurers;
+    const insurer = source.find((ins) => ins.id === delivery.insurer_id);
+    const historyMatch = Array.isArray(item?.fax_history)
+      ? item.fax_history.find((a) => a.delivery_id === delivery.id)
+      : null;
+    const defaultFax =
+      historyMatch?.fax_number ||
+      delivery.fax_number ||
+      insurer?.default_fax ||
+      insurer?.fax_numbers?.[0] ||
+      "";
+    setResendFaxNumber(defaultFax);
+    setResendError("");
+    setPendingResend({
+      requestId: item.id,
+      delivery,
+      failureReason: historyMatch?.failure_reason || "",
+      cost: calcClaimFaxCost(delivery.pages),
+    });
+  }
+  async function confirmResend() {
+    if (resending.current || !pendingResend) return;
+    const cleaned = String(resendFaxNumber || "").replace(/\D/g, "");
+    if (!cleaned || cleaned.length < 8) {
+      setResendError("올바른 수신 팩스번호를 입력해 주세요.");
+      return;
+    }
+    resending.current = true;
+    setBusy(true);
+    setResendError("");
+    try {
+      const { requestId, delivery, cost } = pendingResend;
+      const updated = await sendClaimFax(requestId, createRequestKey(), {
+        deliveryIds: [delivery.id],
+        faxNumbers: { [String(delivery.id)]: cleaned },
+        expectedFaxMode: faxMode,
+        expectedFaxCost: faxMode === "REAL" ? cost : 0,
+      });
+      if (detail?.id === requestId) setDetail(updated);
+      trackClaimFaxRequest(updated, {}, user?.id);
+      setRefresh((prev) => prev + 1);
+      setPendingResend(null);
+      setError("");
+      setSuccess(`${delivery.insurer_name} 팩스 재전송을 요청했습니다.`);
+    } catch (e) {
+      setResendError(await claimError(e));
+    } finally {
+      resending.current = false;
+      setBusy(false);
+    }
+  }
   function askDelete(id, name) {
     setDeleteError("");
     setPendingDelete({ id, name });
@@ -430,6 +511,18 @@ export default function ClaimHistory({
         claimCategory={item?.claim_category}
       />
     ),
+      resendAction: (item, d) =>
+        isResendableFax(d) ? (
+          <Button
+            size="small"
+            variant="outlined"
+            color={d.status === "FAILED" ? "error" : "warning"}
+            disabled={busy || faxMode === "DISABLED"}
+            onClick={() => openResend(item, d)}
+          >
+            재전송
+          </Button>
+        ) : null,
       original: (item, d) => (
         <ClaimOriginalShare
           requestId={item.id}
@@ -500,6 +593,17 @@ export default function ClaimHistory({
                       <Button aria-busy={busy} disabled={busy} onClick={() => showPdf(d)}>
                         저장된 PDF 확인
                       </Button>
+                      {isResendableFax(d) && (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          color={d.status === "FAILED" ? "error" : "warning"}
+                          disabled={busy || faxMode === "DISABLED"}
+                          onClick={() => openResend(detail, d)}
+                        >
+                          재전송
+                        </Button>
+                      )}
                       {detail.original_available && (
                         <ClaimOriginalShare
                           requestId={detail.id}
@@ -842,6 +946,84 @@ export default function ClaimHistory({
             onClick={confirmDelete}
           >
             {busy ? "삭제 중…" : "삭제"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog
+        slotProps={{ paper: { className: "claim-design claim-dialog" } }}
+        open={Boolean(pendingResend)}
+        onClose={() => {
+          if (!busy) setPendingResend(null);
+        }}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="claim-resend-title"
+      >
+        <DialogTitle id="claim-resend-title">팩스 재전송 확인</DialogTitle>
+        <DialogContent>
+          {pendingResend && (
+            <Stack spacing={2} sx={{ mt: 0.5 }}>
+              <Typography variant="body2">
+                <strong>{pendingResend.delivery.insurer_name}</strong> ·{" "}
+                {pendingResend.delivery.pages}쪽 ·{" "}
+                {pendingResend.delivery.status === "UNKNOWN"
+                  ? "결과 확인 필요"
+                  : "발송 실패"}
+              </Typography>
+              {pendingResend.failureReason && (
+                <Typography variant="caption" color="text.secondary">
+                  최근 실패 사유: {pendingResend.failureReason}
+                </Typography>
+              )}
+              <TextField
+                label="수신 팩스번호"
+                value={resendFaxNumber}
+                onChange={(e) => setResendFaxNumber(e.target.value)}
+                disabled={busy}
+                fullWidth
+                size="small"
+                placeholder="숫자만 입력 (예: 05050452339)"
+              />
+              {pendingResend.delivery.status === "UNKNOWN" && (
+                <Alert severity="warning">
+                  이전 발송의 결과가 확인되지 않았습니다. 보험사 수신 여부를 먼저 확인한 뒤 재전송해 주세요.
+                  {faxMode === "REAL"
+                    ? ` 재전송 시 새로 ${pendingResend.cost}꼬막이 차감됩니다.`
+                    : ""}
+                </Alert>
+              )}
+              {faxMode === "REAL" ? (
+                <Alert severity="info">
+                  재전송 요금: <strong>{pendingResend.cost}꼬막</strong> 차감
+                  {pendingResend.delivery.status === "FAILED"
+                    ? " (이전 발송 실패 건의 꼬막은 반환되었습니다.)"
+                    : ""}
+                </Alert>
+              ) : (
+                <Alert severity="info">
+                  무료 (테스트 모드) — 이전 실패 회선을 피해 다른 회선으로 우선 발송됩니다.
+                </Alert>
+              )}
+              {resendError && <Alert severity="error">{resendError}</Alert>}
+            </Stack>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button
+            aria-busy={busy}
+            disabled={busy}
+            onClick={() => setPendingResend(null)}
+          >
+            취소
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            aria-busy={busy}
+            disabled={busy || faxMode === "DISABLED"}
+            onClick={confirmResend}
+          >
+            {busy ? "재전송 요청 중…" : "재전송"}
           </Button>
         </DialogActions>
       </Dialog>

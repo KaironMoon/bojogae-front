@@ -71,6 +71,7 @@ export default function HistoryCard({ item, vm }) {
                 >
                   {vm.faxNumber(d, item)}
                 </div>
+                {vm.resendAction?.(item, d)}
                 {item.original_available && vm.original(item, d)}
               </div>
             </div>
