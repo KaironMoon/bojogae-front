@@ -43,6 +43,7 @@ import {
   getAnalyticsFax,
   getAnalyticsKkomak,
   getAnalyticsOverview,
+  getAnalyticsPortal,
   getAnalyticsSegments,
   getAnalyticsTraffic,
   triggerAnalyticsRollup,
@@ -60,6 +61,7 @@ import CompanyAliasDialog from "./analytics/CompanyAliasDialog";
 import FaxAnalyticsTab from "./analytics/FaxAnalyticsTab";
 import IpDetailDialog from "./analytics/IpDetailDialog";
 import IpGeoOverrideDialog from "./analytics/IpGeoOverrideDialog";
+import PortalAnalyticsTab from "./analytics/PortalAnalyticsTab";
 
 function formatDuration(seconds) {
   const sec = Math.max(0, Math.round(Number(seconds) || 0));
@@ -81,7 +83,7 @@ const EMPTY_GEMINI = {
   total_tokens: 0,
 };
 
-const TAB_KEYS = ["overview", "traffic", "companies", "kkomak", "fax", "assistant", "segments", "gemini"];
+const TAB_KEYS = ["overview", "traffic", "companies", "kkomak", "fax", "assistant", "portal", "segments", "gemini"];
 
 function formatKstDate(dateObj) {
   const kst = new Date(dateObj.getTime() + 9 * 3600 * 1000);
@@ -204,6 +206,10 @@ function UsagePage() {
   // Bojogae AI assistant state
   const [assistant, setAssistant] = useState(null);
   const [assistantLoading, setAssistantLoading] = useState(false);
+
+  // Customer portal analytics state
+  const [portal, setPortal] = useState(null);
+  const [portalLoading, setPortalLoading] = useState(false);
 
   // Segments state
   const [segment, setSegment] = useState("unused");
@@ -344,6 +350,18 @@ function UsagePage() {
     }
   }, [commonParams]);
 
+  const loadPortal = useCallback(async () => {
+    setPortalLoading(true);
+    setError("");
+    try {
+      setPortal(await getAnalyticsPortal({ ...commonParams, limit: 30 }));
+    } catch {
+      setError("고객 포털 이용 통계를 불러오지 못했습니다.");
+    } finally {
+      setPortalLoading(false);
+    }
+  }, [commonParams]);
+
   const loadSegments = useCallback(async () => {
     setSegmentsLoading(true);
     setError("");
@@ -391,10 +409,11 @@ function UsagePage() {
     if (activeTab === "kkomak") return loadKkomak();
     if (activeTab === "fax") return loadFax();
     if (activeTab === "assistant") return loadAssistant();
+    if (activeTab === "portal") return loadPortal();
     if (activeTab === "segments") return loadSegments();
     if (activeTab === "gemini") return loadGemini();
     return Promise.resolve();
-  }, [activeTab, loadOverview, loadTraffic, loadCompanies, loadKkomak, loadFax, loadAssistant, loadSegments, loadGemini]);
+  }, [activeTab, loadOverview, loadTraffic, loadCompanies, loadKkomak, loadFax, loadAssistant, loadPortal, loadSegments, loadGemini]);
 
   useEffect(() => {
     loadOverview();
@@ -406,12 +425,13 @@ function UsagePage() {
     if (activeTab === "kkomak") loadKkomak();
     if (activeTab === "fax") loadFax();
     if (activeTab === "assistant") loadAssistant();
+    if (activeTab === "portal") loadPortal();
     if (activeTab === "segments") {
       loadSegments();
       if (!companyOptions.length) loadCompanies();
     }
     if (activeTab === "gemini") loadGemini();
-  }, [activeTab, loadTraffic, loadCompanies, loadKkomak, loadFax, loadAssistant, loadSegments, loadGemini, companyOptions.length]);
+  }, [activeTab, loadTraffic, loadCompanies, loadKkomak, loadFax, loadAssistant, loadPortal, loadSegments, loadGemini, companyOptions.length]);
 
   useEffect(() => {
     if (
@@ -529,6 +549,7 @@ function UsagePage() {
   const signupSum = overview?.signup_summary;
   const breakdown = overview?.activation_breakdown;
   const assistantSummary = overview?.assistant_summary;
+  const portalSummary = overview?.portal_summary;
   const faxSummary = overview?.fax_summary || faxAnalytics?.totals || null;
 
   const overviewFaxTimeseries = useMemo(() => {
@@ -599,6 +620,17 @@ function UsagePage() {
           { key: "assistant_users", label: "AI 이용 설계사", color: "#03C75A", type: "line" },
         ],
         formatter: (v, key) => `${Number(v || 0).toLocaleString()}${key === "assistant_users" ? "명" : "회"}`,
+      };
+    }
+    if (overviewChartMode === "portal") {
+      return {
+        series: [
+          { key: "portal_interactions", label: "고객 포털 상호작용", color: "#0D9488", type: "bar" },
+          { key: "portal_links_created", label: "신규 고객 링크", color: "#0284C7", type: "line" },
+          { key: "portal_active_agents", label: "활성 설계사", color: "#03C75A", type: "line" },
+        ],
+        formatter: (v, key) =>
+          `${Number(v || 0).toLocaleString()}${key === "portal_active_agents" ? "명" : key === "portal_links_created" ? "개" : "건"}`,
       };
     }
     if (overviewChartMode === "dwell") {
@@ -828,6 +860,7 @@ function UsagePage() {
           <Tab value="kkomak" label="꼬막 · 기능 사용" sx={{ fontWeight: 750 }} />
           <Tab value="fax" label="팩스 발송" sx={{ fontWeight: 750 }} />
           <Tab value="assistant" label="보조개 AI · 비용" sx={{ fontWeight: 750 }} />
+          <Tab value="portal" label="고객 포털" sx={{ fontWeight: 750 }} />
           <Tab
             value="segments"
             label={`활성화 · 마케팅 추출${breakdown ? ` (미사용 ${breakdown.unused_persons})` : ""}`}
@@ -1006,6 +1039,78 @@ function UsagePage() {
               </Paper>
             )}
 
+            {/* Customer Portal Live Strip */}
+            {portalSummary?.available && (
+              <Paper
+                variant="outlined"
+                sx={{
+                  p: 2,
+                  borderRadius: 2.5,
+                  borderColor: "#99F6E4",
+                  bgcolor: "#F0FDFA",
+                }}
+              >
+                <Stack
+                  direction={{ xs: "column", lg: "row" }}
+                  justifyContent="space-between"
+                  alignItems={{ xs: "stretch", lg: "center" }}
+                  gap={2}
+                >
+                  <Box>
+                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                      <Chip
+                        size="small"
+                        label="고객 포털 실시간 요약"
+                        sx={{ fontWeight: 800, bgcolor: "#0D9488", color: "#FFFFFF" }}
+                      />
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#0F172A" }}>
+                        누적 도입률 {portalSummary.adoption_rate_pct || 0}% (활성 설계사 {(portalSummary.period_active_agents || 0).toLocaleString()}명 · 활성 링크 {(portalSummary.total_links || 0).toLocaleString()}개)
+                      </Typography>
+                    </Stack>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+                      신규 링크 +{(portalSummary.period_links_created || 0).toLocaleString()}개 · 고객 세션{" "}
+                      {(portalSummary.period_customer_sessions || 0).toLocaleString()}회 · 채팅{" "}
+                      {(portalSummary.period_chat_messages || 0).toLocaleString()}건 · 제안서 열람{" "}
+                      {(portalSummary.period_proposal_views || 0).toLocaleString()}건 · 청구{" "}
+                      {(portalSummary.period_claims || 0).toLocaleString()}건 · 예약{" "}
+                      {(portalSummary.period_bookings || 0).toLocaleString()}건 · 전자동의{" "}
+                      {(portalSummary.period_consents || 0).toLocaleString()}건 · PWA 설치{" "}
+                      {(portalSummary.pwa_installed_links || 0).toLocaleString()}건 · 미처리{" "}
+                      <strong>{(portalSummary.pending_total || 0).toLocaleString()}건</strong>
+                    </Typography>
+                  </Box>
+                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ flexShrink: 0 }}>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      component={Link}
+                      to="/admin/portal"
+                      sx={{
+                        fontWeight: 750,
+                        color: "#0F766E",
+                        borderColor: "#0D9488",
+                        "&:hover": { borderColor: "#0F766E", bgcolor: "rgba(13, 148, 136, 0.06)" },
+                      }}
+                    >
+                      포털 모니터링 →
+                    </Button>
+                    <Button
+                      size="small"
+                      variant="contained"
+                      onClick={() => handleTabChange(null, "portal")}
+                      sx={{
+                        fontWeight: 750,
+                        bgcolor: "#0D9488",
+                        "&:hover": { bgcolor: "#0F766E" },
+                      }}
+                    >
+                      포털 상세 통계 →
+                    </Button>
+                  </Stack>
+                </Stack>
+              </Paper>
+            )}
+
             {/* Timeseries chart */}
             <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2.5 }}>
               <Stack
@@ -1037,6 +1142,7 @@ function UsagePage() {
                   <ToggleButton value="kkomak">꼬막 사용</ToggleButton>
                   <ToggleButton value="fax">팩스 발송</ToggleButton>
                   <ToggleButton value="assistant">보조개 AI</ToggleButton>
+                  <ToggleButton value="portal">고객 포털</ToggleButton>
                   <ToggleButton value="dwell">체류·뷰</ToggleButton>
                 </ToggleButtonGroup>
               </Stack>
@@ -1668,6 +1774,15 @@ function UsagePage() {
         />
       )}
 
+      {/* TAB 7: CUSTOMER PORTAL */}
+      {activeTab === "portal" && (
+        <PortalAnalyticsTab
+          data={portal}
+          loading={portalLoading}
+          granularity={granularity}
+        />
+      )}
+
       {/* TAB 6: SEGMENTS & MARKETING EXPORT */}
       {activeTab === "segments" && (
         <Stack spacing={2.5}>
@@ -1998,6 +2113,7 @@ function UsagePage() {
           loadOverview();
           if (activeTab === "kkomak") loadKkomak();
           if (activeTab === "assistant") loadAssistant();
+          if (activeTab === "portal") loadPortal();
           if (activeTab === "segments") loadSegments();
         }}
       />

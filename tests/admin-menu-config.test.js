@@ -104,3 +104,32 @@ test("DEFAULT_ADMIN_MENU_ITEMS includes admin_fax_history after admin_insurer_re
   assert.equal(customized.label, "통합 팩스 이력");
   assert.equal(customized.visible, false);
 });
+
+test("DEFAULT_ADMIN_MENU_ITEMS includes admin_portal after admin_fax_history and merges cleanly", () => {
+  const faxIdx = DEFAULT_ADMIN_MENU_ITEMS.findIndex((item) => item.key === "admin_fax_history");
+  const portalIdx = DEFAULT_ADMIN_MENU_ITEMS.findIndex((item) => item.key === "admin_portal");
+
+  assert.ok(faxIdx >= 0);
+  assert.equal(portalIdx, faxIdx + 1);
+
+  const portalItem = DEFAULT_ADMIN_MENU_ITEMS[portalIdx];
+  assert.equal(portalItem.label, "고객 포털 모니터링");
+  assert.equal(portalItem.path, "/admin/portal");
+  assert.equal(portalItem.icon_key, "contact_page");
+  assert.equal(portalItem.visible, true);
+
+  const mergedWithMissing = mergeAdminMenuConfig([
+    { key: "admin_dashboard", label: "대시보드", visible: true },
+  ]);
+  const appended = mergedWithMissing.find((item) => item.key === "admin_portal");
+  assert.ok(appended);
+  assert.equal(appended.path, "/admin/portal");
+  assert.equal(appended.visible, true);
+
+  const mergedWithCustom = mergeAdminMenuConfig([
+    { key: "admin_portal", label: "포털 운영 현황", visible: false },
+  ]);
+  const customized = mergedWithCustom.find((item) => item.key === "admin_portal");
+  assert.equal(customized.label, "포털 운영 현황");
+  assert.equal(customized.visible, false);
+});

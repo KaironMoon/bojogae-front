@@ -44,6 +44,16 @@ async function getAnalyticsAssistant(params) {
   return response.data;
 }
 
+async function getAnalyticsPortal(params) {
+  const response = await apiCaller.get("/api/v1/admin/analytics/portal", params);
+  return response.data;
+}
+
+async function getAnalyticsPortalMonitor(params) {
+  const response = await apiCaller.get("/api/v1/admin/analytics/portal/monitor", params);
+  return response.data;
+}
+
 async function getAnalyticsSegments(params) {
   const response = await apiCaller.get("/api/v1/admin/analytics/segments", params);
   return response.data;
@@ -113,6 +123,8 @@ export {
   getAnalyticsIpDetail,
   getAnalyticsKkomak,
   getAnalyticsOverview,
+  getAnalyticsPortal,
+  getAnalyticsPortalMonitor,
   getAnalyticsSegments,
   getAnalyticsTraffic,
   triggerAnalyticsRollup,

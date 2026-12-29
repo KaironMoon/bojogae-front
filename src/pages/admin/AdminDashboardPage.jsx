@@ -11,6 +11,7 @@ import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import LibraryBooksOutlinedIcon from "@mui/icons-material/LibraryBooksOutlined";
 import MonetizationOnOutlinedIcon from "@mui/icons-material/MonetizationOnOutlined";
 import PeopleOutlineRoundedIcon from "@mui/icons-material/PeopleOutlineRounded";
+import PhoneIphoneRoundedIcon from "@mui/icons-material/PhoneIphoneRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
@@ -197,6 +198,7 @@ export default function AdminDashboardPage() {
   const kpis = overview?.kpis;
   const signupSum = overview?.signup_summary;
   const assistantSum = overview?.assistant_summary;
+  const portalSum = overview?.portal_summary;
   const billingAttention = getBillingAttentionCount(billingHealth);
   const faxSummary = useMemo(() => {
     const overviewFax = overview?.fax_summary || null;
@@ -295,6 +297,16 @@ export default function AdminDashboardPage() {
       color: "#DC2626",
       bg: "#FEF2F2",
     },
+    {
+      key: "portal-pending",
+      title: "고객 포털 미처리",
+      count: portalSum?.pending_total || 0,
+      desc: `청구 ${(portalSum?.pending_claims || 0).toLocaleString()} · 보장 ${(portalSum?.pending_coverage_reviews || 0).toLocaleString()} · 채팅 ${(portalSum?.unread_customer_chats || 0).toLocaleString()} · 연금 ${(portalSum?.pending_pension_intakes || 0).toLocaleString()}`,
+      path: "/admin/portal?status=WITH_PENDING",
+      icon: PhoneIphoneRoundedIcon,
+      color: "#0D9488",
+      bg: "#F0FDFA",
+    },
     ...(canViewBilling
       ? [
           {
@@ -364,8 +376,8 @@ export default function AdminDashboardPage() {
         columns={{
           xs: "repeat(2, 1fr)",
           md: "repeat(3, 1fr)",
-          lg: canViewBilling ? "repeat(3, 1fr)" : "repeat(5, 1fr)",
-          xl: canViewBilling ? "repeat(6, 1fr)" : "repeat(5, 1fr)",
+          lg: "repeat(3, 1fr)",
+          xl: canViewBilling ? "repeat(4, 1fr)" : "repeat(3, 1fr)",
         }}
       >
         <AdminStatCard
@@ -412,6 +424,15 @@ export default function AdminDashboardPage() {
           color="#0284C7"
           bg="#F0F9FF"
           onClick={() => navigate("/admin/fax-history")}
+        />
+        <AdminStatCard
+          label="고객 포털 이용 현황"
+          value={`${(portalSum?.period_active_agents || 0).toLocaleString()}명 (${portalSum?.adoption_rate_pct || 0}%)`}
+          subtext={`링크 +${(portalSum?.period_links_created || 0).toLocaleString()}개 (누적 ${(portalSum?.total_links || 0).toLocaleString()}) · 상호작용 ${(portalSum?.period_total_interactions || 0).toLocaleString()}건`}
+          icon={PhoneIphoneRoundedIcon}
+          color="#0D9488"
+          bg="#F0FDFA"
+          onClick={() => navigate("/admin/portal")}
         />
         {canViewBilling && (
           <AdminStatCard
