@@ -131,9 +131,14 @@ export default function CardReference({ item, vm }) {
                 />
               </span>
             </button>
-            <div className="flex items-center justify-between px-1.5 pt-1 border-t border-[#e6eaee] text-[10.5px]">
-              <span className="font-bold text-[#8b95a1]">카드납 구분</span>
-              <span className="font-extrabold text-primary">{cardType}</span>
+            <div className="flex items-center justify-between gap-2 px-1.5 pt-1 border-t border-[#e6eaee] text-[10.5px]">
+              <span className="font-bold text-[#8b95a1] shrink-0">카드납 구분</span>
+              <span
+                className="font-extrabold text-primary truncate text-right max-w-[68%]"
+                title={cardType}
+              >
+                {cardType}
+              </span>
             </div>
           </div>
 
@@ -149,7 +154,7 @@ export default function CardReference({ item, vm }) {
                 <Icon name="arrow-up-right" className="w-2.5 h-2.5" />
               </PortalLink>
               <PortalLink
-                href={item.claimGuideUrl || item.claimUrl}
+                href={item.claimGuideUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-2 py-0.5 rounded-md bg-primary-soft hover:bg-emerald-100 text-primary text-[10.5px] font-extrabold flex items-center gap-0.5"
@@ -167,7 +172,7 @@ export default function CardReference({ item, vm }) {
                 <Icon name="arrow-up-right" className="w-2.5 h-2.5" />
               </PortalLink>
               <PortalLink
-                href={item.claimFormUrl || item.claimUrl}
+                href={item.claimFormUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-[#92400e] text-[10.5px] font-extrabold flex items-center gap-0.5"
@@ -190,12 +195,12 @@ export default function CardReference({ item, vm }) {
           <span>자세히 보기</span>
         </button>
         <PortalLink
-          href={item.portalUrl}
+          href={item.portalUrl || item.homeUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="col-span-7 py-2.5 px-3 rounded-xl bg-primary hover:bg-[#00b04e] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-all"
         >
-          <span>GA/교차 전산</span>
+          <span>{item.portalUrl ? "GA/교차 전산" : "공식 홈페이지"}</span>
           <Icon name="external-link" className="w-3.5 h-3.5" />
         </PortalLink>
       </div>

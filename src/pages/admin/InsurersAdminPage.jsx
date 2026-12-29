@@ -44,6 +44,13 @@ const blank = () => ({
   links: [],
   card_payment: [],
   notes: [],
+  ci_color: "",
+  initial_consonant: "",
+  claim_copy_limit: "",
+  esign_cutoff_time: "",
+  feature_tags: [],
+  claim_notes: [],
+  uw_tip: "",
   is_active: true,
   sort_order: 0,
   version: 0,
@@ -116,6 +123,13 @@ function prepare(item) {
   const value = clone(item);
   value.browser ||= { value: "", icons: [], ...evidence() };
   value.customer_service ||= { value: "", ...evidence() };
+  value.ci_color = value.ci_color || "";
+  value.initial_consonant = value.initial_consonant || "";
+  value.claim_copy_limit = value.claim_copy_limit || "";
+  value.esign_cutoff_time = value.esign_cutoff_time || "";
+  value.uw_tip = value.uw_tip || "";
+  value.feature_tags_text = Array.isArray(value.feature_tags) ? value.feature_tags.join(", ") : "";
+  value.claim_notes_text = Array.isArray(value.claim_notes) ? value.claim_notes.join("\n") : "";
   for (const system of value.systems) {
     system.browser ||= { value: "", icons: [], ...evidence() };
     system.security_program ||= { value: "", ...evidence() };
@@ -127,7 +141,19 @@ function prepare(item) {
 function payloadFor(draft) {
   const item = clone(draft);
   item.sort_order = Number(item.sort_order);
-  for (const key of ["claim_copy_limit", "esign_cutoff_time"]) item[key] = item[key]?.trim() || null;
+  for (const key of ["claim_copy_limit", "esign_cutoff_time", "ci_color", "initial_consonant", "uw_tip"]) {
+    item[key] = item[key]?.trim() || null;
+  }
+  item.feature_tags = (item.feature_tags_text || "")
+    .split(/[,，]/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+  item.claim_notes = (item.claim_notes_text || "")
+    .split(/\r?\n/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+  delete item.feature_tags_text;
+  delete item.claim_notes_text;
   item.links.forEach((link) => { if (!link.url?.trim()) link.url = null; });
   item.customer_service = item.customer_service.value.trim() ? item.customer_service : null;
   item.browser = item.browser.value.trim() ? item.browser : null;
@@ -385,6 +411,26 @@ export default function InsurersAdminPage() {
                       {Object.entries(kindNames).map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
                     </TextField>
                   </Box>
+                  <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.5 }}>
+                    <TextField
+                      size="small"
+                      label="브랜드 색상 (HEX)"
+                      placeholder="#0052A4"
+                      value={draft.ci_color || ""}
+                      disabled={working}
+                      helperText="비워 두면 기본 색상 매핑 사용 (#RRGGBB)"
+                      onChange={(e) => update("ci_color", e.target.value)}
+                    />
+                    <TextField
+                      size="small"
+                      label="초성 필터"
+                      placeholder="예: ㄱ, ㄴ, ㅎ"
+                      value={draft.initial_consonant || ""}
+                      disabled={working}
+                      helperText="비워 두면 이름 첫 글자에서 자동 추출"
+                      onChange={(e) => update("initial_consonant", e.target.value)}
+                    />
+                  </Box>
                   <FormControlLabel
                     label="사용자 페이지에 표시"
                     control={<Switch color="success" checked={draft.is_active} disabled={working} onChange={(e) => update("is_active", e.target.checked)} />}
@@ -450,12 +496,26 @@ export default function InsurersAdminPage() {
                       ))}
                     </Stack>
                   </Stack>
-                  {draft.claim && (
+                  {draft.claim ? (
                     <Stack spacing={1}>
                       <Typography variant="subtitle2" fontWeight={800}>보험금 청구 안내</Typography>
                       <Fields item={draft.claim} fields={linkFields} disabled={working} onChange={(value) => update("claim", value)} />
                       <Button size="small" color="error" sx={{ alignSelf: "flex-start" }} onClick={() => update("claim", null)} aria-busy={working} disabled={working}>
                         청구 안내 링크 제거
+                      </Button>
+                    </Stack>
+                  ) : (
+                    <Stack spacing={1} alignItems="flex-start">
+                      <Typography variant="subtitle2" fontWeight={800}>보험금 청구 안내</Typography>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<AddRoundedIcon />}
+                        aria-busy={working}
+                        disabled={working}
+                        onClick={() => update("claim", { label: "보험금 청구 안내", url: "", ...evidence() })}
+                      >
+                        보험금 청구 안내 링크 추가
                       </Button>
                     </Stack>
                   )}
@@ -465,6 +525,40 @@ export default function InsurersAdminPage() {
                       비워 두면 사용자 화면에 확인 필요 또는 준비 중으로 표시됩니다.
                     </Typography>
                     <Fields item={draft} disabled={working} onChange={setDraft} fields={[["claim_copy_limit", "사본 청구 한도"], ["esign_cutoff_time", "전자서명 마감 시간 안내"]]} />
+                  </Stack>
+                  <Stack spacing={1.25}>
+                    <Typography component="h3" variant="subtitle2" fontWeight={800}>실무 태그 · 구비서류 안내 · 심사 팁</Typography>
+                    <TextField
+                      size="small"
+                      fullWidth
+                      label="특징 태그 (쉼표로 구분)"
+                      placeholder="예: #손해보험, #GA전산, #실손24"
+                      value={draft.feature_tags_text || ""}
+                      disabled={working}
+                      onChange={(e) => update("feature_tags_text", e.target.value)}
+                    />
+                    <TextField
+                      size="small"
+                      fullWidth
+                      multiline
+                      minRows={2}
+                      maxRows={8}
+                      label="구비서류·청구 기준 안내 (줄바꿈으로 구분)"
+                      value={draft.claim_notes_text || ""}
+                      disabled={working}
+                      onChange={(e) => update("claim_notes_text", e.target.value)}
+                    />
+                    <TextField
+                      size="small"
+                      fullWidth
+                      multiline
+                      minRows={2}
+                      maxRows={6}
+                      label="실무 심사·운영 팁"
+                      value={draft.uw_tip || ""}
+                      disabled={working}
+                      onChange={(e) => update("uw_tip", e.target.value)}
+                    />
                   </Stack>
                 </>
               )}

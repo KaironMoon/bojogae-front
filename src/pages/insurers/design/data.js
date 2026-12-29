@@ -1,6 +1,7 @@
 import {
   ciColor,
   contactsFor,
+  isDisplayableValue,
   linksFor,
   portalFor,
   kindLabel,
@@ -10,25 +11,29 @@ export function cardData(raw, fav) {
   const contacts = contactsFor(raw),
     links = linksFor(raw),
     portal = portalFor(raw);
+  const pickContact = (value) => (isDisplayableValue(value) ? value : "미확인");
   return {
     raw,
     fav,
     ciColor: ciColor(raw),
     name: raw.name,
     fullName: raw.name,
-    callCenter: contacts[0].value || "미확인",
-    incallMonitor: contacts[1].value,
-    agentDesk: contacts[2].value || "미확인",
-    claimFax: contacts[3].value || "미확인",
+    callCenter: pickContact(contacts[0].value),
+    incallMonitor: isDisplayableValue(contacts[1].value)
+      ? contacts[1].value
+      : "",
+    agentDesk: pickContact(contacts[2].value),
+    claimFax: pickContact(contacts[3].value),
     cardType: raw.card_payment.find((e) => e.label === "구분")?.value,
-    portalName: portal?.link.label || "전산 정보 준비 중",
+    portalName: portal?.link.label || "공식 홈페이지",
     portalUrl: portal?.link.url,
     homeUrl: links[0].url,
-    claimGuideUrl: links[1].url,
+    claimGuideUrl: links[1].url || links[3].url || null,
     disclosureUrl: links[2].url,
-    claimFormUrl: links[3].url,
+    claimFormUrl: links[3].url || links[1].url || null,
     browserLabel:
-      raw.browser?.icons?.map((i) => i.name).join(" · ") || "브라우저 미확인",
+      raw.browser?.icons?.map((i) => i.name).join(" · ") ||
+      (raw.kind === "other" ? "공제·기관" : "브라우저 미확인"),
   };
 }
 export function fullInformation(insurer) {

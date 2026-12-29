@@ -325,25 +325,29 @@ export default function DetailReference({ vm }) {
           >
             닫기
           </button>
-          <FooterPortalLink
-            id="modalFooterLcBtn"
-            href={vm.lc?.link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-4 py-2 rounded-xl bg-[#121314] hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5"
-          >
-            <Icon name="user-check" className="w-3.5 h-3.5 text-emerald-400" />
-            <span id="modalFooterLcBtnText">{vm.lc?.link.label || "LC 전용 포털"}</span>
-          </FooterPortalLink>
+          {vm.lc?.link.url && (
+            <FooterPortalLink
+              id="modalFooterLcBtn"
+              href={vm.lc.link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl bg-[#121314] hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5"
+            >
+              <Icon name="user-check" className="w-3.5 h-3.5 text-emerald-400" />
+              <span id="modalFooterLcBtnText">{vm.lc.link.label}</span>
+            </FooterPortalLink>
+          )}
           <FooterPortalLink
             id="modalFooterPortalBtn"
-            href={vm.portal?.link.url}
+            href={vm.portal?.link.url || vm.insurer.website?.url}
             target="_blank"
             rel="noopener noreferrer"
             className="ns-hero-cta px-5 py-2 rounded-xl text-white text-xs font-black flex items-center gap-1.5"
           >
             <Icon name="external-link" className="w-3.5 h-3.5" />
-            <span id="modalFooterPortalBtnText">{vm.portal ? `${vm.portal.link.label} 바로가기` : vm.portalLabel}</span>
+            <span id="modalFooterPortalBtnText">
+              {vm.portal ? `${vm.portal.link.label} 바로가기` : "공식 홈페이지 바로가기"}
+            </span>
           </FooterPortalLink>
         </div>
       </div>

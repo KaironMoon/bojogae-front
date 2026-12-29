@@ -16,7 +16,13 @@ const latinInitials = {
   J: "ㅈ", K: "ㅋ", L: "ㅇ", M: "ㅇ", N: "ㅇ", O: "ㅇ", P: "ㅍ", Q: "ㅋ", R: "ㅇ",
   S: "ㅇ", T: "ㅌ", U: "ㅇ", V: "ㅂ", W: "ㄷ", X: "ㅇ", Y: "ㅇ", Z: "ㅈ",
 };
-const initialOverrides = { "non-life-aig": "ㅇ", "non-life-axa": "ㅇ", "life-aia": "ㅇ", "other-the-k": "ㄷ" };
+const initialOverrides = { "non-life-aig": "ㅇ", "non-life-axa": "ㅇ", "life-aia": "ㅇ", "other-the-k": "ㅎ" };
+
+export function isDisplayableValue(value) {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  return Boolean(trimmed) && !["미확인", "(X)", "-", "X", "x"].includes(trimmed);
+}
 
 export function initialFor(insurer) {
   const name = insurer.name.trim().normalize("NFC");
@@ -28,13 +34,18 @@ export function initialFor(insurer) {
 
 const colors = {
   kb: "#D97706", samsung: "#0052A4", hyundai: "#F37321", db: "#00843D", meritz: "#E60012",
-  hanwha: "#F37321", shinhan: "#0046FF", heungkuk: "#C80064", lina: "#0072CE", kyobo: "#5B113B",
-  aia: "#D31145", nh: "#009A44", lotte: "#E51A36", hana: "#008485", miraeasset: "#F58220",
-  dongyang: "#006DAA", chubb: "#245B9B", post: "#D33139", mg: "#0091CF", cu: "#0082BF",
+  hanwha: "#F37321", shinhan: "#0046FF", shinhanez: "#0046FF", heungkuk: "#C80064", lina: "#0072CE",
+  kyobo: "#5B113B", aia: "#D31145", nh: "#009A44", lotte: "#E51A36", hana: "#008485",
+  miraeasset: "#F58220", dongyang: "#006DAA", chubb: "#245B9B", post: "#D33139", mg: "#0091CF",
+  cu: "#0082BF", kdb: "#003E7E", metlife: "#0090DA", cardif: "#00915A", fubon: "#0069B4",
+  ibk: "#005BAC", aig: "#0018A8", axa: "#00008F", im: "#00C7A9", suhyup: "#005BAA",
+  "the-k": "#1E4B8F", abl: "#B31B34",
 };
 
 export function ciColor(insurer) {
-  return /^#[\da-f]{6}$/i.test(insurer.ci_color) ? insurer.ci_color : colors[insurer.id.split("-").at(-1)] || "#03C75A";
+  if (/^#[\da-f]{6}$/i.test(insurer.ci_color)) return insurer.ci_color;
+  const suffix = insurer.id.replace(/^(?:non-life|life|other)-/, "");
+  return colors[suffix] || colors[insurer.id.split("-").at(-1)] || "#03C75A";
 }
 
 export const videos = [

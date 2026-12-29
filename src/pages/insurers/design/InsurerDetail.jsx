@@ -79,7 +79,12 @@ export default function InsurerDetail({
     ),
     payments: <Payments items={insurer.card_payment} />,
     systems: (
-      <Systems items={insurer.systems} browser={insurer.browser} copy={copy} />
+      <Systems
+        items={insurer.systems}
+        browser={insurer.browser}
+        website={insurer.website}
+        copy={copy}
+      />
     ),
     tags: insurer.feature_tags?.length ? (
       insurer.feature_tags.map((tag, i) => (

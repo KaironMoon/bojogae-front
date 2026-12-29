@@ -86,7 +86,7 @@ export default function RowReference({ item, vm }) {
           >
             {item.claimFax}
           </button>
-          <span className="text-[10.5px] font-bold text-primary">
+          <span className="text-[10.5px] font-bold text-primary truncate max-w-[220px]" title={cardType}>
             카드납: {cardType}
           </span>
         </div>
@@ -109,12 +109,12 @@ export default function RowReference({ item, vm }) {
             약관
           </PortalLink>
           <PortalLink
-            href={item.portalUrl}
+            href={item.portalUrl || item.homeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1.5 rounded-lg bg-primary text-white font-black inline-flex items-center gap-1"
           >
-            전산 <Icon name="external-link" className="w-3 h-3" />
+            {item.portalUrl ? "전산" : "홈페이지"} <Icon name="external-link" className="w-3 h-3" />
           </PortalLink>
         </div>
       </td>

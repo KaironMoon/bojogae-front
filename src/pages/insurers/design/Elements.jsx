@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useState } from "react";
 import Icon from "./InsurerIcon";
-import { external, kindLabel } from "../insurer-directory";
+import { external, isDisplayableValue, kindLabel } from "../insurer-directory";
 export function PortalLink({ href, children, ...props }) {
   return href ? (
     <a href={href} {...external} {...props}>
@@ -177,11 +177,14 @@ const hints = [
   "청구서류 팩스 접수",
 ];
 export function Contacts({ items, copy, claimLimit }) {
-  return items.map((entry, i) => (
+  return items.map((entry, i) => {
+    const valid = isDisplayableValue(entry.value);
+    const displayValue = valid ? entry.value : "미확인";
+    return (
     <button
       type="button"
       key={`${entry.label}-${i}`}
-      data-disabled-reason="등록된 정보가 없어 복사할 수 없습니다." disabled={!entry.value}
+      data-disabled-reason="등록된 정보가 없어 복사할 수 없습니다." disabled={!valid}
       onClick={() => copy(entry.value, entry.label)}
       className={`text-left p-3.5 rounded-2xl border hover:border-primary transition-all ${contactStyles[i] || contactStyles[0]}`}
     >
@@ -199,7 +202,7 @@ export function Contacts({ items, copy, claimLimit }) {
       <p
         className={`text-base font-black mt-1 break-words ${contactColors[i] || contactColors[0]}`}
       >
-        {entry.value || "미확인"}
+        {displayValue}
       </p>
       <span
         className={`text-[10px] ${i === 3 ? "font-bold text-[#92400e]" : i ? "text-[#4e5968]" : "text-[#8b95a1]"}`}
@@ -207,7 +210,8 @@ export function Contacts({ items, copy, claimLimit }) {
         {i === 3 ? claimLimit || "사본 청구 한도 확인 필요" : hints[i]}
       </span>
     </button>
-  ));
+    );
+  });
 }
 export function Payments({ items }) {
   const labels = ["구분", "수납", "카드 범위", "제휴사"],
@@ -249,29 +253,63 @@ export function Payments({ items }) {
     </div>
   ));
 }
-export function Systems({ items, browser, copy }) {
+export function Systems({ items, browser, website, copy }) {
+  if (!items.length) {
+    return (
+      <div className="css-1jrmhhe lg:col-span-2 p-4 rounded-2xl border bg-[#f8fafc] border-[#e6eaee] space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="px-2 py-0.5 rounded bg-[#121314] text-white text-[10px] font-black">
+            공식 홈페이지 안내
+          </span>
+          <button
+            type="button"
+            data-disabled-reason="등록된 링크가 없습니다."
+            disabled={!website?.url}
+            onClick={() => copy(website.url, "홈페이지 주소")}
+            className="text-[11px] font-extrabold text-[#4e5968] flex items-center gap-1"
+          >
+            <Icon name="copy" className="w-3 h-3" />
+            주소 복사
+          </button>
+        </div>
+        <PortalLink
+          href={website?.url}
+          className="w-full py-2.5 px-3.5 rounded-xl text-xs font-black flex items-center justify-between bg-primary text-white"
+        >
+          공식 홈페이지 바로가기
+          <Icon name="external-link" className="w-4 h-4" />
+        </PortalLink>
+        <p className="text-xs font-semibold text-[#4e5968]">
+          공제·우체국 등 비제휴 기관은 별도 GA 전산 없이 공식 홈페이지와 고객센터를 통해 이용합니다.
+        </p>
+      </div>
+    );
+  }
   const ga =
     items.find((s) => /GA|교차/i.test(s.link.label)) ||
     items.find((s) => !/\bLC\b|전속/i.test(s.link.label));
   const lc = items.find((s) => /\bLC\b|전속/i.test(s.link.label));
   const rows = [
-    ga || { link: { label: "GA/교차 전용 포털" } },
-    lc || { link: { label: "LC 전용 포털" } },
+    ...(ga ? [ga] : []),
+    ...(lc && lc !== ga ? [lc] : []),
     ...items.filter((s) => s !== ga && s !== lc),
   ];
-  return rows.map((s, i) => (
+  return rows.map((s, i) => {
+    const isLc = /\bLC\b|전속/i.test(s.link.label);
+    const isPrimaryGa = !isLc && (s === ga || /GA|교차/i.test(s.link.label));
+    return (
     <div
       key={`${s.link.label}-${i}`}
-      className={`css-1jrmhhe p-4 rounded-2xl border flex flex-col justify-between space-y-3 ${i === 0 ? "bg-primary-soft/35 border-emerald-200" : "bg-[#f8fafc] border-[#e6eaee]"}`}
+      className={`css-1jrmhhe p-4 rounded-2xl border flex flex-col justify-between space-y-3 ${isPrimaryGa ? "bg-primary-soft/35 border-emerald-200" : "bg-[#f8fafc] border-[#e6eaee]"} ${rows.length === 1 ? "lg:col-span-2" : ""}`}
     >
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span
-            className={`px-2 py-0.5 rounded text-white text-[10px] font-black ${i === 0 ? "bg-primary" : "bg-[#121314]"}`}
+            className={`px-2 py-0.5 rounded text-white text-[10px] font-black ${isPrimaryGa ? "bg-primary" : "bg-[#121314]"}`}
           >
-            {i === 0
+            {isPrimaryGa
               ? "GA / 교차 설계사 전용"
-              : i === 1
+              : isLc
                 ? "전속 LC 전용"
                 : "설계사 업무 시스템"}
           </span>
@@ -280,7 +318,7 @@ export function Systems({ items, browser, copy }) {
             data-disabled-reason="등록된 링크가 없습니다."
             disabled={!s.link.url}
             onClick={() => copy(s.link.url, "전산 주소")}
-            className={`text-[11px] font-extrabold ${i===0?"text-primary":"text-[#4e5968]"} flex items-center gap-1`}
+            className={`text-[11px] font-extrabold ${isPrimaryGa ? "text-primary" : "text-[#4e5968]"} flex items-center gap-1`}
           >
             <Icon name="copy" className="w-3 h-3" />
             주소 복사
@@ -288,7 +326,7 @@ export function Systems({ items, browser, copy }) {
         </div>
         <PortalLink
           href={s.link.url}
-          className={`w-full py-2.5 px-3.5 rounded-xl text-xs font-black flex items-center justify-between ${i === 0 ? "bg-primary text-white" : "bg-white border-2 border-[#121314] text-[#121314]"}`}
+          className={`w-full py-2.5 px-3.5 rounded-xl text-xs font-black flex items-center justify-between ${isPrimaryGa ? "bg-primary text-white" : "bg-white border-2 border-[#121314] text-[#121314]"}`}
         >
           {s.link.label}
           <Icon name="external-link" className="w-4 h-4" />
@@ -311,5 +349,6 @@ export function Systems({ items, browser, copy }) {
         </div>
       </div>
     </div>
-  ));
+    );
+  });
 }
