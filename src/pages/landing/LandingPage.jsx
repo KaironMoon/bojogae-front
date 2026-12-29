@@ -38,7 +38,7 @@ export default function LandingPage() {
     [params] = useSearchParams();
   const [tab, setTab] = useState("video"),
     [modal, setModal] = useState(null),
-    [video, setVideo] = useState(videos[5]),
+    [video, setVideo] = useState(() => videos.find((v) => v.id === 6) || videos[0]),
     [sample, setSample] = useState("summary"),
     [values, setValues] = useState(empty),
     [busy, setBusy] = useState(false),
@@ -79,7 +79,7 @@ export default function LandingPage() {
     close,
     login,
     openVideo: (id) => {
-      setVideo(videos.find((v) => v.id === id) || videos[5]);
+      setVideo(videos.find((v) => v.id === id) || videos.find((v) => v.id === 6) || videos[0]);
       setModal("video");
     },
     openSample: (key) => {

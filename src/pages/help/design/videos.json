@@ -1,5 +1,23 @@
 [
   {
+    "id": 0,
+    "num": "NEW",
+    "videoId": "etYIP8ziCEc",
+    "title": "보조개 고객 포털 · 1:1 상담 기능 완벽 안내",
+    "duration": "1:59",
+    "views": 100,
+    "publishedAgo": "방금 전",
+    "badge": "NEW · 원터치 1:1 상담",
+    "thumbUrl": "/images/portal-1on1-video-thumb.jpg",
+    "watchUrl": "https://youtu.be/etYIP8ziCEc",
+    "relatedFaqId": 1,
+    "steps": [
+      "1. 상단 [내 정보 · 설정 > 1:1 프로필 · 명함]에서 내 얼굴 사진을 등록하고 원형 영역에 맞춰 확대 조정합니다.",
+      "2. [고객 목록]에 등록된 고객의 [1:1상담] 버튼으로 전용 초대 링크를 발급해 보조개톡·카카오톡으로 발송합니다.",
+      "3. 고객은 앱스토어 없이 내 얼굴 홈 화면 앱을 추가하고, 카톡형 실시간 1:1 채팅·영수증 사진 전송·청구·예약을 바로 이용합니다."
+    ]
+  },
+  {
     "id": 1,
     "num": "01",
     "videoId": "bvClY68_mpI",

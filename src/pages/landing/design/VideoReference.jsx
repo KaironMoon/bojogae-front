@@ -45,7 +45,7 @@ export default function VideoReference({ vm }) {
         <div className="relative rounded-2xl overflow-hidden aspect-video bg-black border-2 border-[#121314] shadow-xl group">
           <img
             id="pvModalThumb"
-            src={`https://i.ytimg.com/vi/${vm.video.videoId}/hq720.jpg`}
+            src={vm.video.thumbUrl || `https://i.ytimg.com/vi/${vm.video.videoId}/hq720.jpg`}
             alt=""
             className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-300"
           />

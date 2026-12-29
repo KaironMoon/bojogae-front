@@ -1,0 +1,3398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1" />
+<title>보조개 고객 포털 · 1:1 상담 소개 영상</title>
+<style>
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/docs/insurance-knowledge/shared/fonts/Pretendard-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/docs/insurance-knowledge/shared/fonts/Pretendard-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/docs/insurance-knowledge/shared/fonts/Pretendard-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/docs/insurance-knowledge/shared/fonts/Pretendard-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/docs/insurance-knowledge/shared/fonts/Pretendard-ExtraBold.woff2") format("woff2");
+    font-weight: 800;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Pretendard";
+    src: url("/docs/insurance-knowledge/shared/fonts/Pretendard-Black.woff2") format("woff2");
+    font-weight: 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0b1220;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    color: #0f172a;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0b1220;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden;
+    will-change: opacity;
+  }
+
+  /* Top subtle progress bar */
+  #progress-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 5px;
+    background: rgba(148, 163, 184, 0.22);
+    z-index: 900;
+  }
+  #progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #03c75a 0%, #38bdf8 55%, #1565c0 100%);
+  }
+
+  /* Subtitle capsule (bottom safe area: y = 964..1052) */
+  #subtitle-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+    z-index: 950;
+  }
+  #subtitle-pill {
+    max-width: 1480px;
+    padding: 15px 36px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 14px 36px rgba(2, 6, 23, 0.42);
+    color: #ffffff;
+    font-size: 29px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    text-align: center;
+    opacity: 0;
+  }
+
+  /* Shared helpers */
+  .brand-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px 8px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+  .brand-chip img {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: block;
+  }
+  .scene-kicker {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1565c0;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .scene-kicker.emerald {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+  }
+  .scene-kicker.amber {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+  }
+  .scene-title {
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: #0f172a;
+    line-height: 1.18;
+  }
+  .scene-subtitle {
+    font-size: 21px;
+    font-weight: 500;
+    color: #475569;
+    letter-spacing: -0.015em;
+  }
+
+  /* Soft studio backgrounds */
+  .bg-dark {
+    background:
+      radial-gradient(circle at 18% 22%, rgba(3, 199, 90, 0.22) 0%, rgba(3, 199, 90, 0) 44%),
+      radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0) 46%),
+      radial-gradient(circle at 50% 92%, rgba(21, 101, 192, 0.26) 0%, rgba(21, 101, 192, 0) 48%),
+      linear-gradient(145deg, #0b1220 0%, #111c33 52%, #0e1e38 100%);
+  }
+  .bg-light {
+    background:
+      radial-gradient(circle at 12% 14%, rgba(21, 101, 192, 0.08) 0%, rgba(21, 101, 192, 0) 42%),
+      radial-gradient(circle at 90% 82%, rgba(3, 199, 90, 0.07) 0%, rgba(3, 199, 90, 0) 44%),
+      linear-gradient(160deg, #f8fafc 0%, #eef4fb 55%, #f1f5f9 100%);
+  }
+  .bg-light-warm {
+    background:
+      radial-gradient(circle at 84% 16%, rgba(254, 229, 0, 0.22) 0%, rgba(254, 229, 0, 0) 38%),
+      radial-gradient(circle at 14% 78%, rgba(21, 101, 192, 0.09) 0%, rgba(21, 101, 192, 0) 42%),
+      linear-gradient(160deg, #f8fafc 0%, #edf3fa 60%, #f4f7fb 100%);
+  }
+
+  /* Subtle background dot grid */
+  .dot-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1.5px, transparent 1.5px);
+    background-size: 36px 36px;
+    pointer-events: none;
+  }
+  .dot-grid-dark {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1.5px, transparent 1.5px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* =========================================================
+     SCENE 1: INTRO
+     ========================================================= */
+  #s1-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 104px;
+  }
+  #s1-glow-ring {
+    position: absolute;
+    width: 680px;
+    height: 680px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(56, 189, 248, 0.20);
+    top: 130px;
+    left: 620px;
+    pointer-events: none;
+  }
+  #s1-glow-ring2 {
+    position: absolute;
+    width: 920px;
+    height: 920px;
+    border-radius: 50%;
+    border: 1px dashed rgba(3, 199, 90, 0.18);
+    top: 10px;
+    left: 500px;
+    pointer-events: none;
+  }
+  .s1-scatter-pill {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 26px;
+    border-radius: 20px;
+    background: rgba(30, 41, 59, 0.92);
+    border: 1.5px solid rgba(148, 163, 184, 0.28);
+    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
+    color: #f8fafc;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .s1-scatter-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+  }
+  #s1-brand-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+  #s1-icon-wrap {
+    width: 136px;
+    height: 136px;
+    border-radius: 34px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 24px 60px rgba(3, 199, 90, 0.25), 0 12px 30px rgba(2, 6, 23, 0.55);
+  }
+  #s1-icon-wrap img {
+    width: 100%;
+    height: 100%;
+    border-radius: 26px;
+    display: block;
+  }
+  #s1-new-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: rgba(3, 199, 90, 0.18);
+    border: 1.5px solid rgba(52, 211, 153, 0.52);
+    color: #6ee7b7;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  #s1-new-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #34d399;
+  }
+  #s1-headline {
+    font-size: 86px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    text-align: center;
+  }
+  #s1-headline .accent {
+    background: linear-gradient(90deg, #6ee7b7 0%, #38bdf8 55%, #fde047 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  #s1-subline {
+    font-size: 32px;
+    font-weight: 500;
+    color: #cbd5e1;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+  #s1-hero-chips {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+  }
+  .s1-chip {
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e2e8f0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     SCENE 1B: FACE PHOTO REGISTRATION & CROP
+     ========================================================= */
+  #s1b-browser {
+    position: absolute;
+    top: 196px;
+    left: 110px;
+    width: 1700px;
+    height: 730px;
+    border-radius: 26px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.14);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .s1b-app-header {
+    height: 58px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s1b-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .s1b-header-brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+  #s1b-header-profile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 14px 6px 7px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1.5px solid #6ee7b7;
+    color: #065f46;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .s1b-header-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #121314;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s1b-tab-bar {
+    height: 52px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .s1b-tab {
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .s1b-tab.active {
+    background: #1565c0;
+    color: #ffffff;
+    font-weight: 800;
+  }
+  .s1b-body {
+    flex: 1;
+    padding: 26px 32px;
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    gap: 28px;
+    background: #f4f7fb;
+  }
+  .s1b-panel {
+    background: #ffffff;
+    border: 1.5px solid #dbe3ee;
+    border-radius: 22px;
+    padding: 26px 28px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s1b-panel-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+  .s1b-info-strip {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .s1b-current-row {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .s1b-avatar-circle {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #cbd5e1;
+    background: #dbeafe;
+    flex-shrink: 0;
+  }
+  .s1b-app-square {
+    width: 78px;
+    height: 78px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid #cbd5e1;
+    background: #dbeafe;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    flex-shrink: 0;
+  }
+  #s1b-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 26px;
+    border-radius: 14px;
+    background: #1565c0;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 900;
+    align-self: flex-start;
+  }
+  .s1b-apply-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .s1b-apply-chip {
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    color: #334155;
+    font-size: 14.5px;
+    font-weight: 800;
+  }
+  .s1b-crop-layout {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .s1b-crop-viewport {
+    position: relative;
+    width: 270px;
+    height: 270px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #0f172a;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+    flex-shrink: 0;
+  }
+  #s1b-crop-artwork {
+    position: absolute;
+    inset: 0;
+    width: 270px;
+    height: 270px;
+    transform-origin: center center;
+  }
+  .s1b-guide-square {
+    position: absolute;
+    inset: 8px;
+    border-radius: 22%;
+    border: 2px dashed rgba(255, 255, 255, 0.50);
+    pointer-events: none;
+  }
+  .s1b-guide-circle {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.50);
+    pointer-events: none;
+  }
+  .s1b-zoom-row {
+    width: 270px;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .s1b-zoom-track {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+  }
+  #s1b-zoom-fill {
+    height: 100%;
+    width: 0px;
+    border-radius: 999px;
+    background: #1565c0;
+  }
+  #s1b-zoom-thumb {
+    position: absolute;
+    top: -6px;
+    left: 0px;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    border-radius: 50%;
+    background: #1565c0;
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+  }
+  #s1b-zoom-pct {
+    min-width: 48px;
+    text-align: right;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .s1b-previews {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+  }
+  .s1b-preview-box {
+    width: 210px;
+    padding: 16px;
+    border-radius: 18px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .s1b-preview-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2.5px solid #cbd5e1;
+    background: #dbeafe;
+  }
+  .s1b-preview-square {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid #cbd5e1;
+    background: #dbeafe;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+  }
+  .s1b-crop-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+  }
+  #s1b-apply-btn {
+    padding: 14px 32px;
+    border-radius: 14px;
+    background: #1565c0;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  /* =========================================================
+     SCENE 2: CRM INVITE
+     ========================================================= */
+  .scene-header {
+    position: absolute;
+    top: 48px;
+    left: 84px;
+    right: 84px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .scene-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #s2-browser {
+    position: absolute;
+    top: 196px;
+    left: 110px;
+    width: 1700px;
+    height: 730px;
+    border-radius: 26px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.14);
+    overflow: hidden;
+  }
+  .browser-bar {
+    height: 54px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    gap: 14px;
+  }
+  .win-dots {
+    display: flex;
+    gap: 8px;
+  }
+  .win-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+  }
+  .url-pill {
+    flex: 1;
+    max-width: 560px;
+    height: 32px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #dbe3ee;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #475569;
+    margin-left: 10px;
+  }
+  .crm-shell {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    height: calc(100% - 54px);
+  }
+  .crm-sidebar {
+    background: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .crm-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 18px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .crm-nav-brand img {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .crm-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .crm-nav-item.active {
+    background: #dbeafe;
+    color: #1565c0;
+  }
+  .crm-main {
+    padding: 20px 32px;
+    background: #ffffff;
+  }
+  .crm-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .crm-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .crm-top-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+  .crm-search-box {
+    width: 290px;
+    height: 42px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-size: 15px;
+    color: #64748b;
+    font-weight: 500;
+  }
+  #s2-register-btn {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
+    background: #0f766e;
+    border: 2px solid #0f766e;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  #s2-prereq-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    background: #fffbeb;
+    border: 2px solid #f59e0b;
+    color: #78350f;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .prereq-methods {
+    display: inline-flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .prereq-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .crm-table {
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .crm-table-head {
+    display: grid;
+    grid-template-columns: 240px 210px 180px 170px 1fr;
+    padding: 12px 22px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #64748b;
+  }
+  .crm-row {
+    display: grid;
+    grid-template-columns: 240px 210px 180px 170px 1fr;
+    align-items: center;
+    padding: 16px 22px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 17px;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .crm-row:last-child { border-bottom: none; }
+  .crm-row.highlight {
+    background: #eff6ff;
+    box-shadow: inset 4px 0 0 #1565c0;
+  }
+  .cust-cell {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cust-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .cust-name { font-size: 19px; font-weight: 800; color: #0f172a; }
+  .cust-tag { font-size: 13px; font-weight: 700; color: #64748b; margin-top: 2px; }
+  .crm-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .crm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .qa-btn {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1.5px solid #dbe3ee;
+    background: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .qa-btn.portal {
+    background: #1565c0;
+    border-color: #1565c0;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(21, 101, 192, 0.30);
+  }
+  .qa-btn.design {
+    background: #f5f3ff;
+    border-color: #ddd6fe;
+    color: #6d28d9;
+  }
+
+  /* Invite modal overlay inside browser */
+  #s2-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.44);
+    opacity: 0;
+  }
+  #s2-modal {
+    position: absolute;
+    top: 76px;
+    left: 50%;
+    width: 780px;
+    margin-left: -390px;
+    border-radius: 24px;
+    background: #ffffff;
+    border: 1.5px solid #dbe3ee;
+    box-shadow: 0 32px 80px rgba(2, 6, 23, 0.36);
+    overflow: hidden;
+    opacity: 0;
+  }
+  .modal-head {
+    padding: 22px 28px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 {
+    font-size: 24px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+  .modal-body {
+    padding: 22px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .chip-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .m-chip {
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+  }
+  .m-chip.info {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1565c0;
+  }
+  .m-chip.purple {
+    background: #faf5ff;
+    border-color: #d8b4fe;
+    color: #7e22ce;
+  }
+  .m-chip.preset-active {
+    background: #1565c0;
+    border-color: #1565c0;
+    color: #ffffff;
+  }
+  .m-field-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+  .m-url-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .m-url-copy {
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: #e2e8f0;
+    color: #1e293b;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .m-textarea {
+    padding: 15px 18px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.58;
+    color: #1e293b;
+    white-space: pre-line;
+  }
+  .modal-foot {
+    padding: 18px 28px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .btn-ghost {
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    color: #475569;
+  }
+  #s2-send-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-radius: 14px;
+    background: #fee500;
+    border: 1.5px solid #facc15;
+    color: #191919;
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 10px 24px rgba(234, 179, 8, 0.34);
+  }
+  #s2-cursor {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0;
+  }
+  #s2-ripple {
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    margin-left: -48px;
+    margin-top: -48px;
+    border-radius: 50%;
+    border: 4px solid #1565c0;
+    background: rgba(21, 101, 192, 0.18);
+    pointer-events: none;
+    z-index: 55;
+    opacity: 0;
+  }
+
+  /* =========================================================
+     SCENE 3: CUSTOMER PHONE PWA + PORTAL HOME
+     ========================================================= */
+  .phone-frame {
+    width: 400px;
+    height: 750px;
+    border-radius: 54px;
+    background: #0f172a;
+    padding: 14px;
+    box-shadow: 0 36px 80px rgba(15, 23, 42, 0.28), inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+    position: relative;
+  }
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 42px;
+    background: #f4f7fb;
+    overflow: hidden;
+    position: relative;
+  }
+  .phone-notch {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 122px;
+    height: 28px;
+    margin-left: -61px;
+    border-radius: 999px;
+    background: #0f172a;
+    z-index: 30;
+  }
+  .phone-status {
+    height: 44px;
+    padding: 12px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  #s3-phone-wrap {
+    position: absolute;
+    top: 192px;
+    left: 760px;
+  }
+  .s3-callout {
+    position: absolute;
+    width: 450px;
+    padding: 28px 30px;
+    border-radius: 26px;
+    background: #ffffff;
+    border: 1.5px solid #dbe3ee;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.09);
+  }
+  .s3-callout-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: #eff6ff;
+    color: #1565c0;
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 14px;
+  }
+  .s3-callout-num.green { background: #ecfdf5; color: #047857; }
+  .s3-callout-num.amber { background: #fffbeb; color: #b45309; }
+  .s3-callout h4 {
+    font-size: 26px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+  .s3-callout p {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: #475569;
+  }
+
+  /* Phone Screen Phase A: Home Screen PWA */
+  #s3-homescreen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #1e3a8a 0%, #2563eb 52%, #0ea5e9 100%);
+    color: #ffffff;
+  }
+  .hs-grid {
+    padding: 58px 28px 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px 16px;
+  }
+  .hs-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+  .hs-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hs-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    text-align: center;
+    white-space: nowrap;
+  }
+  #s3-pwa-app-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 2.5px solid #fde047;
+    box-shadow: 0 10px 26px rgba(254, 229, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #s3-install-sheet {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 20px;
+    border-radius: 26px;
+    background: #ffffff;
+    padding: 20px;
+    color: #0f172a;
+    box-shadow: 0 -14px 40px rgba(2, 6, 23, 0.28);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .sheet-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid #dbeafe;
+    flex-shrink: 0;
+  }
+  .sheet-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    background: #1565c0;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  /* Phone Screen Phase B: Portal Home (authentic portal.css colors) */
+  #s3-portal-home {
+    position: absolute;
+    inset: 0;
+    background: #f4f7fb;
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .ph-body {
+    flex: 1;
+    padding: 10px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .ph-hero {
+    border-radius: 22px;
+    padding: 18px 16px;
+    background: linear-gradient(135deg, #1565c0 0%, #1d4ed8 58%, #0284c7 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 26px rgba(21, 101, 192, 0.26);
+  }
+  .ph-agent-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ph-agent-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2.5px solid rgba(255, 255, 255, 0.85);
+    flex-shrink: 0;
+  }
+  .ph-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .ph-hero-btn {
+    padding: 10px 6px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  .ph-chat-card {
+    background: linear-gradient(135deg, #fffdf0 0%, #fef9c3 100%);
+    border: 1.5px solid #fde047;
+    border-radius: 18px;
+    padding: 15px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 6px 16px rgba(234, 179, 8, 0.14);
+  }
+  .ph-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .ph-tracker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .ph-step {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .ph-step.done { color: #059669; }
+  .ph-step.current { color: #1565c0; }
+  .ph-step-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    margin-bottom: 5px;
+  }
+  .ph-step.done .ph-step-bar { background: #10b981; }
+  .ph-step.current .ph-step-bar { background: #1565c0; }
+  .ph-verify-toast {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .ph-bottom-nav {
+    height: 64px;
+    background: #ffffff;
+    border-top: 1px solid #dbe3ee;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    align-items: center;
+    padding: 0 6px 6px;
+  }
+  .ph-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #64748b;
+  }
+  .ph-tab.active {
+    color: #1565c0;
+  }
+  .ph-tab-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    background: currentColor;
+    opacity: 0.2;
+  }
+  .ph-tab.active .ph-tab-dot { opacity: 0.9; }
+
+  /* =========================================================
+     SCENE 4: SPLIT-SCREEN REAL-TIME KAKAO-STYLE 1:1 CHAT
+     ========================================================= */
+  #s4-phone {
+    position: absolute;
+    top: 242px;
+    left: 112px;
+    width: 410px;
+    height: 640px;
+    border-radius: 50px;
+    background: #0f172a;
+    padding: 13px;
+    box-shadow: 0 32px 72px rgba(15, 23, 42, 0.26);
+  }
+  .s4-device-label {
+    position: absolute;
+    top: 206px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: #334155;
+  }
+  #s4-bridge {
+    position: absolute;
+    top: 512px;
+    left: 538px;
+    width: 152px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .bridge-pill {
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #0f172a;
+    color: #38bdf8;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+    white-space: nowrap;
+  }
+  .bridge-line {
+    width: 120px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #1565c0 0%, #03c75a 50%, #1565c0 100%);
+  }
+  #s4-desktop {
+    position: absolute;
+    top: 242px;
+    left: 706px;
+    width: 1104px;
+    height: 640px;
+    border-radius: 26px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 30px 72px rgba(15, 23, 42, 0.16);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .s4-crm-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 318px 1fr;
+    min-height: 0;
+  }
+  .s4-thread-list {
+    background: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s4-thread-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 12px;
+    border-radius: 14px;
+    background: transparent;
+  }
+  .s4-thread-item.active {
+    background: #e0f2fe;
+    border: 1px solid #7dd3fc;
+  }
+  .s4-thread-meta { flex: 1; min-width: 0; }
+  .s4-thread-name { font-size: 16px; font-weight: 800; color: #0f172a; display: flex; justify-content: space-between; }
+  .s4-thread-prev { font-size: 13px; color: #475569; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s4-unread-badge {
+    min-width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 7px;
+  }
+
+  /* Authentic Kakao-style PortalChatView */
+  .bj-chat {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #bacee0;
+  }
+  .bj-chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  .bj-chat-peer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bj-avatar-dot-wrap {
+    position: relative;
+    width: 38px;
+    height: 38px;
+  }
+  .bj-online-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid #ffffff;
+  }
+  .bj-chat-body {
+    flex: 1;
+    padding: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .bj-date-pill {
+    align-self: center;
+    background: rgba(15, 23, 42, 0.24);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 999px;
+  }
+  .bj-msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .bj-msg-row.mine {
+    flex-direction: row-reverse;
+  }
+  .bj-bubble {
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.48;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .bj-bubble.mine {
+    background: #fee500;
+    color: #191919;
+    border-top-right-radius: 4px;
+  }
+  .bj-bubble.theirs {
+    background: #ffffff;
+    color: #0f172a;
+    border-top-left-radius: 4px;
+  }
+  .bj-file-attach {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.07);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bj-file-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 900;
+    color: #1565c0;
+    flex-shrink: 0;
+  }
+  .bj-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .bj-msg-row.theirs .bj-meta { align-items: flex-start; }
+  .bj-unread-one {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #fef08a;
+    text-shadow: 0 1px 3px rgba(15, 23, 42, 0.72);
+  }
+  .bj-time {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .bj-quick-row {
+    padding: 9px 14px;
+    background: rgba(255, 255, 255, 0.92);
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    display: flex;
+    gap: 8px;
+  }
+  .bj-quick-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1565c0;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .bj-input-bar {
+    padding: 10px 14px;
+    background: #ffffff;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bj-input-box {
+    flex: 1;
+    height: 38px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    font-size: 13.5px;
+    color: #64748b;
+    font-weight: 500;
+  }
+  .bj-send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fee500;
+    color: #191919;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+  }
+  #s4-push-toast {
+    position: absolute;
+    top: 48px;
+    right: 84px;
+    width: 410px;
+    padding: 16px 20px;
+    border-radius: 20px;
+    background: #0f172a;
+    border: 1.5px solid #38bdf8;
+    box-shadow: 0 22px 54px rgba(2, 6, 23, 0.34);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    opacity: 0;
+    z-index: 80;
+  }
+  #s4-edit-menu {
+    position: absolute;
+    right: 210px;
+    bottom: 204px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+    padding: 6px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    z-index: 30;
+  }
+  .edit-pill {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1e293b;
+    background: #f8fafc;
+  }
+  .edit-pill.danger { color: #dc2626; background: #fef2f2; }
+  #s4-caps-row {
+    position: absolute;
+    left: 112px;
+    right: 110px;
+    bottom: 124px;
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+  }
+  .s4-cap {
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+  }
+
+  /* =========================================================
+     SCENE 5: CARE HUB BENTO GRID
+     ========================================================= */
+  #s5-tabs {
+    position: absolute;
+    top: 188px;
+    left: 84px;
+    right: 84px;
+    display: flex;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #ffffff;
+    border: 1.5px solid #dbe3ee;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  }
+  .hub-tab {
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #64748b;
+  }
+  .hub-tab.active {
+    background: #1565c0;
+    color: #ffffff;
+  }
+  #s5-grid {
+    position: absolute;
+    top: 274px;
+    left: 84px;
+    right: 84px;
+    height: 656px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 24px;
+  }
+  .bento-card {
+    background: #ffffff;
+    border: 2px solid #dbe3ee;
+    border-radius: 26px;
+    padding: 28px 32px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.07);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .bento-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bento-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+  .bento-badge {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .tracker-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .tracker-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #94a3b8;
+  }
+  .tracker-item.done { color: #047857; }
+  .tracker-item.active { color: #1565c0; }
+  .tracker-bar {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: #e2e8f0;
+  }
+  .tracker-item.done .tracker-bar { background: #10b981; }
+  .tracker-item.active .tracker-bar { background: #1565c0; }
+  .dwell-bar-track {
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  #s5-dwell-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #03c75a 0%, #10b981 55%, #0284c7 100%);
+  }
+  .sig-pad {
+    height: 112px;
+    border-radius: 16px;
+    border: 2px dashed #93c5fd;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* =========================================================
+     SCENE 6: HOME SPOTLIGHT + LIVE PREVIEW
+     ========================================================= */
+  #s6-grid {
+    position: absolute;
+    top: 214px;
+    left: 84px;
+    right: 84px;
+    height: 690px;
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 32px;
+  }
+  .s6-card {
+    background: #ffffff;
+    border: 1.5px solid #dbe3ee;
+    border-radius: 28px;
+    padding: 36px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .home-spotlight {
+    background: linear-gradient(145deg, #0f172a 0%, #1e293b 55%, #0f2942 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+    color: #ffffff;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 26px;
+  }
+  .kpi-tile {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .kpi-label { font-size: 16px; font-weight: 700; color: #cbd5e1; }
+  .kpi-val { font-size: 46px; font-weight: 900; color: #ffffff; letter-spacing: -0.03em; }
+  .crop-ring-stage {
+    position: relative;
+    height: 290px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #dbeafe 0%, #eff6ff 100%);
+    border: 1.5px solid #bfdbfe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+  }
+
+  /* =========================================================
+     SCENE 7: OUTRO CTA
+     ========================================================= */
+  #s7-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 108px;
+    gap: 28px;
+  }
+  #s7-headline {
+    font-size: 74px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    text-align: center;
+  }
+  #s7-headline .em {
+    background: linear-gradient(90deg, #6ee7b7 0%, #38bdf8 55%, #fde047 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .s7-checks {
+    display: flex;
+    gap: 18px;
+    margin-top: 6px;
+  }
+  .s7-check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f1f5f9;
+    font-size: 21px;
+    font-weight: 700;
+  }
+  #s7-cta-pill {
+    margin-top: 12px;
+    padding: 22px 46px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #03c75a 0%, #0ea5e9 100%);
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    box-shadow: 0 22px 54px rgba(3, 199, 90, 0.36);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="progress-track"><div id="progress-bar"></div></div>
+
+  <!-- ================= SCENE 1: INTRO ================= -->
+  <section id="scene1_intro" class="scene bg-dark">
+    <div class="dot-grid-dark"></div>
+    <div id="s1-glow-ring"></div>
+    <div id="s1-glow-ring2"></div>
+
+    <!-- Floating scattered pills that converge -->
+    <div id="s1-pill-1" class="s1-scatter-pill" style="top: 230px; left: 190px;">
+      <span class="s1-scatter-dot" style="background:#fee500;"></span>
+      <span>카카오톡 대화 분산</span>
+    </div>
+    <div id="s1-pill-2" class="s1-scatter-pill" style="top: 660px; left: 260px;">
+      <span class="s1-scatter-dot" style="background:#f87171;"></span>
+      <span>문자 · 메모 누락</span>
+    </div>
+    <div id="s1-pill-3" class="s1-scatter-pill" style="top: 280px; right: 200px;">
+      <span class="s1-scatter-dot" style="background:#38bdf8;"></span>
+      <span>팩스 · 영수증 따로 관리</span>
+    </div>
+
+    <div id="s1-content">
+      <div id="s1-brand-box">
+        <div id="s1-icon-wrap">
+          <img src="/public/bojogae-icon.png" alt="보조개" />
+        </div>
+        <div id="s1-new-badge">
+          <span id="s1-new-dot"></span>
+          <span>BOJOGAE NEW FEATURE</span>
+        </div>
+        <h1 id="s1-headline">
+          고객 포털 · <span class="accent">1:1 상담</span>
+        </h1>
+        <p id="s1-subline">
+          흩어진 카톡·문자·팩스 상담을 나만의 전용 앱 하나로
+        </p>
+        <div id="s1-hero-chips">
+          <span class="s1-chip">🏠 내 얼굴 홈 화면 앱</span>
+          <span class="s1-chip">💬 카톡형 실시간 1:1 채팅</span>
+          <span class="s1-chip">📡 제안서 열람 레이더</span>
+          <span class="s1-chip">📄 모바일 청구 · 전자동의</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 1B: FACE PHOTO REGISTRATION ================= -->
+  <section id="scene1b_avatar_setup" class="scene bg-light">
+    <div class="dot-grid"></div>
+    <div class="scene-header">
+      <div class="scene-header-left">
+        <span class="scene-kicker">STEP 01 · 내 얼굴 사진 등록</span>
+        <h2 class="scene-title">내 얼굴 사진 한 번 등록으로 전용 앱 아이콘 완성</h2>
+        <p class="scene-subtitle">상단 '내 정보 · 설정' → '1:1 프로필 · 명함' 또는 고객 포털 설정에서 바로 등록할 수 있습니다.</p>
+      </div>
+      <div class="brand-chip">
+        <img src="/public/bojogae-icon.png" alt="보조개" />
+        <span>내 정보 · 설정</span>
+      </div>
+    </div>
+
+    <div id="s1b-browser">
+      <div class="browser-bar">
+        <div class="win-dots">
+          <span class="win-dot" style="background:#f87171;"></span>
+          <span class="win-dot" style="background:#fbbf24;"></span>
+          <span class="win-dot" style="background:#34d399;"></span>
+        </div>
+        <div class="url-pill">🔒 bojogae.net/profile?tab=portal</div>
+      </div>
+
+      <div class="s1b-app-header">
+        <div class="s1b-header-brand">
+          <img src="/public/bojogae-icon.png" alt="보조개" />
+          <span>보조개</span>
+        </div>
+        <div id="s1b-header-profile-pill">
+          <span class="s1b-header-avatar">박</span>
+          <span>박지훈 · 내 정보 · 설정 ⚙️</span>
+        </div>
+      </div>
+
+      <div class="s1b-tab-bar">
+        <span class="s1b-tab">전체 보기</span>
+        <span class="s1b-tab">기본 정보 · 알림</span>
+        <span class="s1b-tab active">1:1 프로필 · 명함</span>
+        <span class="s1b-tab">연동 · 업무 설정</span>
+        <span class="s1b-tab">결제 · 추천 · 계정</span>
+      </div>
+
+      <div class="s1b-body">
+        <!-- Left: Profile Photo Settings Card -->
+        <div class="s1b-panel">
+          <div>
+            <div class="s1b-panel-title">1:1 상담 프로필 아이콘 · 디지털 명함 설정</div>
+            <div class="s1b-info-strip">
+              💡 고객 포털(1:1 상담) → <strong>명함·포털 설정</strong>에서도 동일하게 사진과 명함을 수정할 수 있습니다.
+            </div>
+
+            <div class="s1b-current-row">
+              <div style="text-align:center;">
+                <div class="s1b-avatar-circle">
+                  <svg viewBox="0 0 80 80" width="100%" height="100%" style="display:block;">
+                    <rect width="80" height="80" fill="#dbeafe"/>
+                    <circle cx="40" cy="31" r="15" fill="#1e3a8a"/>
+                    <circle cx="40" cy="33" r="12" fill="#fde6d0"/>
+                    <path d="M27 29c2-11 24-12 26 0-3-4-23-4-26 0z" fill="#1e293b"/>
+                    <path d="M18 74c2-16 14-24 22-24s20 8 22 24" fill="#1565c0"/>
+                    <path d="M34 50l6 10 6-10" fill="#ffffff"/>
+                    <circle cx="35.5" cy="33" r="1.6" fill="#0f172a"/>
+                    <circle cx="44.5" cy="33" r="1.6" fill="#0f172a"/>
+                    <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                  </svg>
+                </div>
+                <div style="font-size:13px; font-weight:700; color:#64748b; margin-top:7px;">프로필</div>
+              </div>
+              <div style="text-align:center;">
+                <div class="s1b-app-square">
+                  <svg viewBox="0 0 80 80" width="100%" height="100%" style="display:block;">
+                    <rect width="80" height="80" fill="#dbeafe"/>
+                    <circle cx="40" cy="31" r="15" fill="#1e3a8a"/>
+                    <circle cx="40" cy="33" r="12" fill="#fde6d0"/>
+                    <path d="M27 29c2-11 24-12 26 0-3-4-23-4-26 0z" fill="#1e293b"/>
+                    <path d="M18 74c2-16 14-24 22-24s20 8 22 24" fill="#1565c0"/>
+                    <path d="M34 50l6 10 6-10" fill="#ffffff"/>
+                    <circle cx="35.5" cy="33" r="1.6" fill="#0f172a"/>
+                    <circle cx="44.5" cy="33" r="1.6" fill="#0f172a"/>
+                    <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                  </svg>
+                </div>
+                <div style="font-size:13px; font-weight:700; color:#64748b; margin-top:7px;">홈 화면 아이콘</div>
+              </div>
+              <div style="font-size:16px; font-weight:700; color:#334155; line-height:1.55;">
+                JPG · PNG · WEBP 지원<br/>
+                최대 10MB 업로드 가능<br/>
+                <span style="font-size:14px; font-weight:600; color:#64748b;">정사각형 인물 사진 권장</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div id="s1b-upload-btn">📷 프로필 사진 등록/변경</div>
+            <div class="s1b-apply-chips">
+              <span class="s1b-apply-chip">🏠 고객 홈 화면 앱 아이콘</span>
+              <span class="s1b-apply-chip">💬 1:1 채팅 · 디지털 명함</span>
+              <span class="s1b-apply-chip">🔗 파비콘 · 카톡 공유 썸네일</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Face Crop Dialog Preview -->
+        <div class="s1b-panel">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="s1b-panel-title">얼굴 영역 선택 & 확대 조정</div>
+              <span class="m-chip info">실시간 미리보기</span>
+            </div>
+            <div style="font-size:14.5px; font-weight:600; color:#64748b; margin-top:6px;">
+              사진을 드래그해 얼굴을 원 안에 맞추고, 슬라이더로 확대·축소하세요.
+            </div>
+
+            <div class="s1b-crop-layout">
+              <div>
+                <div class="s1b-crop-viewport">
+                  <div id="s1b-crop-artwork">
+                    <svg viewBox="0 0 120 120" width="270" height="270" style="display:block;">
+                      <rect width="120" height="120" fill="#dbeafe"/>
+                      <circle cx="60" cy="48" r="22" fill="#1e3a8a"/>
+                      <circle cx="60" cy="51" r="18" fill="#fde6d0"/>
+                      <path d="M41 46c3-16 35-17 38 0-4-6-34-6-38 0z" fill="#1e293b"/>
+                      <path d="M26 112c4-24 22-36 34-36s30 12 34 36" fill="#1565c0"/>
+                      <path d="M51 76l9 15 9-15" fill="#ffffff"/>
+                      <circle cx="53.5" cy="51" r="2.2" fill="#0f172a"/>
+                      <circle cx="66.5" cy="51" r="2.2" fill="#0f172a"/>
+                      <path d="M53 60c4 4 10 4 14 0" stroke="#92400e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                    </svg>
+                  </div>
+                  <div class="s1b-guide-square"></div>
+                  <div class="s1b-guide-circle"></div>
+                </div>
+                <div class="s1b-zoom-row">
+                  <span style="font-size:18px; font-weight:900; color:#64748b;">−</span>
+                  <div class="s1b-zoom-track">
+                    <div id="s1b-zoom-fill"></div>
+                    <div id="s1b-zoom-thumb"></div>
+                  </div>
+                  <span style="font-size:18px; font-weight:900; color:#64748b;">＋</span>
+                  <span id="s1b-zoom-pct">100%</span>
+                </div>
+              </div>
+
+              <div class="s1b-previews">
+                <div id="s1b-prev-card-1" class="s1b-preview-box">
+                  <div class="s1b-preview-circle">
+                    <svg viewBox="0 0 80 80" width="100%" height="100%" style="display:block;">
+                      <rect width="80" height="80" fill="#dbeafe"/>
+                      <circle cx="40" cy="31" r="15" fill="#1e3a8a"/>
+                      <circle cx="40" cy="33" r="12" fill="#fde6d0"/>
+                      <path d="M27 29c2-11 24-12 26 0-3-4-23-4-26 0z" fill="#1e293b"/>
+                      <path d="M18 74c2-16 14-24 22-24s20 8 22 24" fill="#1565c0"/>
+                      <path d="M34 50l6 10 6-10" fill="#ffffff"/>
+                      <circle cx="35.5" cy="33" r="1.6" fill="#0f172a"/>
+                      <circle cx="44.5" cy="33" r="1.6" fill="#0f172a"/>
+                      <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    </svg>
+                  </div>
+                  <div style="font-size:14px; font-weight:900; color:#0f172a;">원형 프로필</div>
+                  <div style="font-size:12px; font-weight:600; color:#64748b;">1:1 채팅 · 디지털 명함</div>
+                </div>
+                <div id="s1b-prev-card-2" class="s1b-preview-box">
+                  <div class="s1b-preview-square">
+                    <svg viewBox="0 0 80 80" width="100%" height="100%" style="display:block;">
+                      <rect width="80" height="80" fill="#dbeafe"/>
+                      <circle cx="40" cy="31" r="15" fill="#1e3a8a"/>
+                      <circle cx="40" cy="33" r="12" fill="#fde6d0"/>
+                      <path d="M27 29c2-11 24-12 26 0-3-4-23-4-26 0z" fill="#1e293b"/>
+                      <path d="M18 74c2-16 14-24 22-24s20 8 22 24" fill="#1565c0"/>
+                      <path d="M34 50l6 10 6-10" fill="#ffffff"/>
+                      <circle cx="35.5" cy="33" r="1.6" fill="#0f172a"/>
+                      <circle cx="44.5" cy="33" r="1.6" fill="#0f172a"/>
+                      <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    </svg>
+                  </div>
+                  <div style="font-size:14px; font-weight:900; color:#0f172a;">박지훈 보험비서</div>
+                  <div style="font-size:12px; font-weight:600; color:#64748b;">홈 화면 앱 아이콘</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s1b-crop-foot">
+            <span style="font-size:14px; font-weight:700; color:#64748b;">저장 즉시 모든 고객 화면·파비콘에 반영됩니다</span>
+            <span id="s1b-apply-btn">이 영역으로 적용</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 2: CRM INVITE ================= -->
+  <section id="scene2_crm_invite" class="scene bg-light">
+    <div class="dot-grid"></div>
+    <div class="scene-header">
+      <div class="scene-header-left">
+        <span class="scene-kicker">STEP 02 · 고객 등록 & 3초 초대</span>
+        <h2 class="scene-title">보조개 고객 리스트에 등록 후, 버튼 한 번으로 1:1 초대</h2>
+        <p class="scene-subtitle">1:1 상담 링크는 보조개 고객 목록에 등록된 고객에게 즉시 발급됩니다.</p>
+      </div>
+      <div class="brand-chip">
+        <img src="/public/bojogae-icon.png" alt="보조개" />
+        <span>보조개 CRM</span>
+      </div>
+    </div>
+
+    <div id="s2-browser">
+      <div class="browser-bar">
+        <div class="win-dots">
+          <span class="win-dot" style="background:#f87171;"></span>
+          <span class="win-dot" style="background:#fbbf24;"></span>
+          <span class="win-dot" style="background:#34d399;"></span>
+        </div>
+        <div class="url-pill">🔒 bojogae.net/crm/customers</div>
+      </div>
+
+      <div class="crm-shell">
+        <aside class="crm-sidebar">
+          <div class="crm-nav-brand">
+            <img src="/public/bojogae-icon.png" alt="보조개" />
+            <span>보조개 CRM</span>
+          </div>
+          <div class="crm-nav-item">🏠 홈 대시보드</div>
+          <div class="crm-nav-item active">👥 고객 목록</div>
+          <div class="crm-nav-item">📱 고객 포털 (1:1 상담)</div>
+          <div class="crm-nav-item">📑 계약 관리</div>
+          <div class="crm-nav-item">📁 고객 문서함</div>
+          <div class="crm-nav-item">📠 보험금 청구 팩스</div>
+        </aside>
+
+        <main class="crm-main">
+          <div class="crm-top-row">
+            <div class="crm-top-title">고객 목록 <span style="font-size:16px; color:#64748b; font-weight:700; margin-left:8px;">총 142명</span></div>
+            <div class="crm-top-actions">
+              <div class="crm-search-box">🔍 이름·연락처·카톡대화명 검색</div>
+              <div id="s2-register-btn">＋ 신규 고객 등록</div>
+            </div>
+          </div>
+
+          <div id="s2-prereq-banner">
+            <span>📌 1:1 상담을 시작하려면 먼저 <strong>보조개 고객 리스트에 고객이 등록</strong>되어 있어야 합니다.</span>
+            <div class="prereq-methods">
+              <span class="prereq-chip">직접 등록</span>
+              <span class="prereq-chip">엑셀 일괄등록</span>
+              <span class="prereq-chip">연락처 가져오기</span>
+            </div>
+          </div>
+
+          <div class="crm-table">
+            <div class="crm-table-head">
+              <span>고객명</span>
+              <span>연락처</span>
+              <span>카톡대화명</span>
+              <span>포털 상태</span>
+              <span style="text-align:right;">빠른 실행</span>
+            </div>
+
+            <div id="s2-row-kim" class="crm-row highlight">
+              <div class="cust-cell">
+                <div class="cust-avatar" style="background:#1565c0;">김</div>
+                <div>
+                  <div class="cust-name">김서연</div>
+                  <div class="cust-tag">실손·암 보장 점검 대상</div>
+                </div>
+              </div>
+              <span>010-****-4821</span>
+              <span style="color:#7e22ce; font-weight:800;">김서연 (서연맘)</span>
+              <span><span class="crm-status-pill" style="background:#f1f5f9; color:#475569;">링크 발급 전</span></span>
+              <div class="crm-actions">
+                <span class="qa-btn">상담</span>
+                <span id="s2-btn-portal" class="qa-btn portal">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+                  1:1상담
+                </span>
+                <span class="qa-btn design">설계 의뢰</span>
+              </div>
+            </div>
+
+            <div class="crm-row">
+              <div class="cust-cell">
+                <div class="cust-avatar" style="background:#0f766e;">이</div>
+                <div>
+                  <div class="cust-name">이도현</div>
+                  <div class="cust-tag">운전자·화재보험 고객</div>
+                </div>
+              </div>
+              <span>010-****-9103</span>
+              <span style="color:#64748b;">이도현 대표</span>
+              <span><span class="crm-status-pill" style="background:#dcfce7; color:#15803d;">홈화면 설치됨</span></span>
+              <div class="crm-actions">
+                <span class="qa-btn">상담</span>
+                <span class="qa-btn" style="border-color:#93c5fd; color:#1565c0;">1:1상담</span>
+                <span class="qa-btn design">설계 의뢰</span>
+              </div>
+            </div>
+
+            <div class="crm-row">
+              <div class="cust-cell">
+                <div class="cust-avatar" style="background:#be185d;">박</div>
+                <div>
+                  <div class="cust-name">박민지</div>
+                  <div class="cust-tag">태아·어린이보험 상담</div>
+                </div>
+              </div>
+              <span>010-****-3317</span>
+              <span style="color:#64748b;">민지</span>
+              <span><span class="crm-status-pill" style="background:#dbeafe; color:#1d4ed8;">본인확인 완료</span></span>
+              <div class="crm-actions">
+                <span class="qa-btn">상담</span>
+                <span class="qa-btn" style="border-color:#93c5fd; color:#1565c0;">1:1상담</span>
+                <span class="qa-btn design">설계 의뢰</span>
+              </div>
+            </div>
+
+            <div class="crm-row">
+              <div class="cust-cell">
+                <div class="cust-avatar" style="background:#475569;">정</div>
+                <div>
+                  <div class="cust-name">정우진</div>
+                  <div class="cust-tag">연금·은퇴 브리핑 예정</div>
+                </div>
+              </div>
+              <span>010-****-7620</span>
+              <span style="color:#64748b;">정우진</span>
+              <span><span class="crm-status-pill" style="background:#fef3c7; color:#b45309;">1:1 채팅 중</span></span>
+              <div class="crm-actions">
+                <span class="qa-btn">상담</span>
+                <span class="qa-btn" style="border-color:#93c5fd; color:#1565c0;">1:1상담</span>
+                <span class="qa-btn design">설계 의뢰</span>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <!-- Animated click ripple & cursor -->
+      <div id="s2-ripple"></div>
+      <svg id="s2-cursor" viewBox="0 0 32 32" fill="none">
+        <path d="M7 4L25 14L15.5 16.5L12.5 26L7 4Z" fill="#0f172a" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>
+
+      <!-- Modal overlay -->
+      <div id="s2-backdrop"></div>
+      <div id="s2-modal">
+        <div class="modal-head">
+          <h3>김서연님 전용 1:1상담 링크</h3>
+          <span style="font-size:20px; color:#94a3b8; font-weight:700;">✕</span>
+        </div>
+        <div class="modal-body">
+          <div class="chip-row">
+            <span class="m-chip">방문 0회</span>
+            <span class="m-chip">앱 미설치</span>
+            <span class="m-chip purple">카톡대화명: 김서연 (서연맘)</span>
+          </div>
+          <div>
+            <div class="m-field-label">초대 링크 (카톡·문자로 전송)</div>
+            <div class="m-url-box">
+              <span>https://bojogae.net/c/k9x2m8</span>
+              <span class="m-url-copy">링크 복사</span>
+            </div>
+          </div>
+          <div class="chip-row">
+            <span class="m-chip preset-active">기본 초대</span>
+            <span class="m-chip info">1:1 채팅 안내</span>
+            <span class="m-chip info">전자동의 안내</span>
+          </div>
+          <div>
+            <div class="m-field-label">발송 문구 미리보기</div>
+            <div class="m-textarea">김서연님, 담당 설계사 박지훈입니다 😊
+궁금한 점이나 청구 서류는 아래 전용 링크에서 1:1로 편하게 남겨주세요.
+홈 화면에 추가하시면 카카오톡처럼 바로 열립니다!
+
+▶ https://bojogae.net/c/k9x2m8</div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="btn-ghost">문구 복사</span>
+          <span id="s2-send-cta">💬 보조개톡으로 발송</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 3: CUSTOMER PWA & PORTAL HOME ================= -->
+  <section id="scene3_customer_pwa" class="scene bg-light">
+    <div class="dot-grid"></div>
+    <div class="scene-header">
+      <div class="scene-header-left">
+        <span class="scene-kicker emerald">STEP 03 · 고객 전용 앱</span>
+        <h2 class="scene-title">앱스토어 없이, 내 얼굴 아이콘을 고객 홈 화면에</h2>
+        <p class="scene-subtitle">간편 본인확인만 마치면 고객 맞춤형 보험 포털이 바로 열립니다.</p>
+      </div>
+      <div class="brand-chip">
+        <img src="/public/bojogae-icon.png" alt="보조개" />
+        <span>고객 포털 PWA</span>
+      </div>
+    </div>
+
+    <!-- Left Callouts -->
+    <div id="s3-c1" class="s3-callout" style="top: 256px; left: 146px;">
+      <div class="s3-callout-num">1</div>
+      <h4>별도 앱 개발비 0원</h4>
+      <p>앱스토어 다운로드나 회원가입 없이<br/>받은 링크 터치만으로 바로 실행됩니다.</p>
+    </div>
+    <div id="s3-c2" class="s3-callout" style="top: 564px; left: 146px;">
+      <div class="s3-callout-num green">2</div>
+      <h4>설계사 얼굴 아이콘 상주</h4>
+      <p>내 프로필 사진이 홈 화면 앱 아이콘으로<br/>설치되어 고객 신뢰와 재방문이 높아집니다.</p>
+    </div>
+
+    <!-- Right Callout -->
+    <div id="s3-c3" class="s3-callout" style="top: 408px; right: 146px;">
+      <div class="s3-callout-num amber">3</div>
+      <h4>3초 간편 본인확인</h4>
+      <p>휴대폰 뒷자리 4자리만 입력하면<br/>1:1 채팅·보장 보고서·청구·내 보험이<br/>하나의 전용 앱에서 열립니다.</p>
+    </div>
+
+    <!-- Center Phone -->
+    <div id="s3-phone-wrap" class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <!-- Phase A: Smartphone Home Screen + PWA Install Sheet -->
+        <div id="s3-homescreen">
+          <div class="phone-status" style="color:#ffffff;">
+            <span>9:41</span>
+            <span>5G · 100%</span>
+          </div>
+          <div class="hs-grid">
+            <div class="hs-app"><div class="hs-icon">📞</div><span class="hs-label">전화</span></div>
+            <div class="hs-app"><div class="hs-icon">💬</div><span class="hs-label">메시지</span></div>
+            <div class="hs-app"><div class="hs-icon">📷</div><span class="hs-label">카메라</span></div>
+            <div class="hs-app"><div class="hs-icon">📅</div><span class="hs-label">캘린더</span></div>
+            <div class="hs-app"><div class="hs-icon">🗺️</div><span class="hs-label">지도</span></div>
+            <div class="hs-app"><div class="hs-icon">🏦</div><span class="hs-label">뱅킹</span></div>
+            <div class="hs-app"><div class="hs-icon">📝</div><span class="hs-label">메모</span></div>
+            <div class="hs-app" id="s3-pwa-tile" style="opacity:0;">
+              <div id="s3-pwa-app-icon">
+                <!-- Agent avatar SVG -->
+                <svg viewBox="0 0 80 80" width="60" height="60">
+                  <rect width="80" height="80" fill="#dbeafe"/>
+                  <circle cx="40" cy="31" r="15" fill="#1e3a8a"/>
+                  <circle cx="40" cy="33" r="12" fill="#fde6d0"/>
+                  <path d="M27 29c2-11 24-12 26 0-3-4-23-4-26 0z" fill="#1e293b"/>
+                  <path d="M18 74c2-16 14-24 22-24s20 8 22 24" fill="#1565c0"/>
+                  <path d="M34 50l6 10 6-10" fill="#ffffff"/>
+                  <circle cx="35.5" cy="33" r="1.6" fill="#0f172a"/>
+                  <circle cx="44.5" cy="33" r="1.6" fill="#0f172a"/>
+                  <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <span class="hs-label" style="color:#fef08a; font-weight:800;">박지훈 보험비서</span>
+            </div>
+          </div>
+
+          <div id="s3-install-sheet">
+            <div class="sheet-head">
+              <div class="sheet-avatar">
+                <svg viewBox="0 0 80 80" width="58" height="58">
+                  <rect width="80" height="80" fill="#dbeafe"/>
+                  <circle cx="40" cy="31" r="15" fill="#1e3a8a"/>
+                  <circle cx="40" cy="33" r="12" fill="#fde6d0"/>
+                  <path d="M27 29c2-11 24-12 26 0-3-4-23-4-26 0z" fill="#1e293b"/>
+                  <path d="M18 74c2-16 14-24 22-24s20 8 22 24" fill="#1565c0"/>
+                  <path d="M34 50l6 10 6-10" fill="#ffffff"/>
+                  <circle cx="35.5" cy="33" r="1.6" fill="#0f172a"/>
+                  <circle cx="44.5" cy="33" r="1.6" fill="#0f172a"/>
+                  <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:17px; font-weight:900; color:#0f172a;">홈 화면에 앱 추가</div>
+                <div style="font-size:12.5px; font-weight:600; color:#64748b; margin-top:2px;">박지훈 설계사 전용 고객 포털</div>
+              </div>
+            </div>
+            <div class="sheet-btn">내 휴대폰 홈 화면에 추가하기</div>
+          </div>
+        </div>
+
+        <!-- Phase B: Customer Portal Home -->
+        <div id="s3-portal-home">
+          <div class="phone-status">
+            <span>9:41</span>
+            <span>5G · 100%</span>
+          </div>
+          <div class="ph-body">
+            <div class="ph-verify-toast">
+              <span>✓</span>
+              <span>휴대폰 뒷자리 본인확인 완료 (4821)</span>
+            </div>
+
+            <div class="ph-hero">
+              <div class="ph-agent-row">
+                <div class="ph-agent-avatar">
+                  <svg viewBox="0 0 80 80" width="100%" height="100%" style="display:block;">
+                    <rect width="80" height="80" fill="#dbeafe"/>
+                    <circle cx="40" cy="31" r="15" fill="#1e3a8a"/>
+                    <circle cx="40" cy="33" r="12" fill="#fde6d0"/>
+                    <path d="M27 29c2-11 24-12 26 0-3-4-23-4-26 0z" fill="#1e293b"/>
+                    <path d="M18 74c2-16 14-24 22-24s20 8 22 24" fill="#1565c0"/>
+                    <path d="M34 50l6 10 6-10" fill="#ffffff"/>
+                    <circle cx="35.5" cy="33" r="1.6" fill="#0f172a"/>
+                    <circle cx="44.5" cy="33" r="1.6" fill="#0f172a"/>
+                    <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-size:11.5px; opacity:0.88; font-weight:700;">담당 설계사 · 박지훈</div>
+                  <div style="font-size:18px; font-weight:900; margin-top:2px;">김서연님, 무엇을 도와드릴까요?</div>
+                </div>
+              </div>
+              <div class="ph-hero-actions">
+                <div class="ph-hero-btn">📞 전화 상담</div>
+                <div class="ph-hero-btn">📄 서류 청구</div>
+                <div class="ph-hero-btn">📅 예약하기</div>
+              </div>
+            </div>
+
+            <div class="ph-chat-card">
+              <div>
+                <div style="font-size:15px; font-weight:900; color:#191919;">💬 설계사님과 1:1 채팅</div>
+                <div style="font-size:12px; font-weight:600; color:#713f12; margin-top:3px;">영수증 사진·질문을 바로 보내보세요</div>
+              </div>
+              <span style="padding:7px 12px; border-radius:999px; background:#191919; color:#fee500; font-size:12px; font-weight:900;">열기 →</span>
+            </div>
+
+            <div class="ph-card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:13.5px; font-weight:900; color:#0f172a;">진행 중인 보험금 청구</span>
+                <span style="font-size:11px; font-weight:800; color:#1565c0;">실시간</span>
+              </div>
+              <div class="ph-tracker">
+                <div class="ph-step done"><div class="ph-step-bar"></div>서류 접수</div>
+                <div class="ph-step current"><div class="ph-step-bar"></div>설계사 확인</div>
+                <div class="ph-step"><div class="ph-step-bar"></div>보험사 발송</div>
+                <div class="ph-step"><div class="ph-step-bar"></div>지급 완료</div>
+              </div>
+            </div>
+
+            <div class="ph-card" style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:13.5px; font-weight:900; color:#0f172a;">내 보장 분석 보고서</div>
+                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">5세대 실손 전환 제안서 도착</div>
+              </div>
+              <span style="font-size:11.5px; font-weight:800; color:#047857; background:#ecfdf5; padding:5px 10px; border-radius:999px;">NEW</span>
+            </div>
+          </div>
+
+          <div class="ph-bottom-nav">
+            <div class="ph-tab active"><div class="ph-tab-dot"></div><span>홈</span></div>
+            <div class="ph-tab"><div class="ph-tab-dot"></div><span>채팅</span></div>
+            <div class="ph-tab"><div class="ph-tab-dot"></div><span>보고서</span></div>
+            <div class="ph-tab"><div class="ph-tab-dot"></div><span>청구</span></div>
+            <div class="ph-tab"><div class="ph-tab-dot"></div><span>내 보험</span></div>
+            <div class="ph-tab"><div class="ph-tab-dot"></div><span>케어·예약</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 4: LIVE KAKAO-STYLE 1:1 CHAT ================= -->
+  <section id="scene4_live_chat" class="scene bg-light-warm">
+    <div class="dot-grid"></div>
+    <div class="scene-header">
+      <div class="scene-header-left">
+        <span class="scene-kicker amber">CORE HIGHLIGHT · 실시간 1:1 채팅</span>
+        <h2 class="scene-title">카톡처럼 익숙한 1:1 채팅, 양쪽 화면 실시간 동기화</h2>
+        <p class="scene-subtitle">사진·파일 전송, 읽음 확인, 메시지 수정·삭제, 웹 푸시 알림까지 완벽 지원</p>
+      </div>
+    </div>
+
+    <!-- Push Toast Notification -->
+    <div id="s4-push-toast">
+      <div style="width:44px; height:44px; border-radius:14px; background:rgba(56,189,248,0.2); display:flex; align-items:center; justify-content:center; font-size:22px;">🔔</div>
+      <div>
+        <div style="font-size:13px; font-weight:800; color:#7dd3fc;">보조개 웹 푸시 · 방금 전</div>
+        <div style="font-size:16px; font-weight:800; color:#ffffff; margin-top:2px;">김서연님이 영수증 사진 2장을 보냈습니다</div>
+      </div>
+    </div>
+
+    <!-- Device Labels (placed outside overflow:hidden containers) -->
+    <div id="s4-label-left" class="s4-device-label" style="left:112px; width:410px;">📱 고객 스마트폰</div>
+    <div id="s4-label-right" class="s4-device-label" style="left:706px; width:1104px;">💻 설계사 CRM · 고객 포털 1:1 채팅</div>
+
+    <!-- Left: Customer Mobile Chat -->
+    <div id="s4-phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen" style="border-radius:39px;">
+        <div class="bj-chat">
+          <div class="bj-chat-head" style="padding-top:34px;">
+            <div class="bj-chat-peer">
+              <div class="bj-avatar-dot-wrap">
+                <svg viewBox="0 0 80 80" width="38" height="38" style="border-radius:50%;">
+                  <rect width="80" height="80" fill="#dbeafe"/>
+                  <circle cx="40" cy="31" r="15" fill="#1e3a8a"/>
+                  <circle cx="40" cy="33" r="12" fill="#fde6d0"/>
+                  <path d="M27 29c2-11 24-12 26 0-3-4-23-4-26 0z" fill="#1e293b"/>
+                  <path d="M18 74c2-16 14-24 22-24s20 8 22 24" fill="#1565c0"/>
+                  <path d="M34 50l6 10 6-10" fill="#ffffff"/>
+                </svg>
+                <span class="bj-online-dot"></span>
+              </div>
+              <div>
+                <div style="font-size:15px; font-weight:900; color:#0f172a;">박지훈 설계사</div>
+                <div style="font-size:11px; font-weight:600; color:#64748b;">보통 10분 내 답변</div>
+              </div>
+            </div>
+            <span style="font-size:11px; font-weight:800; color:#1565c0; background:#eff6ff; padding:4px 9px; border-radius:999px;">푸시 ON</span>
+          </div>
+
+          <div class="bj-chat-body">
+            <div class="bj-date-pill">2026년 12월 28일 월요일</div>
+
+            <div class="bj-msg-row theirs">
+              <div class="bj-bubble theirs">안녕하세요 김서연님! 궁금하신 점이나 서류 편하게 보내주세요 😊</div>
+              <div class="bj-meta"><span class="bj-time">오전 10:10</span></div>
+            </div>
+
+            <div id="s4-cust-msg-left" class="bj-msg-row mine" style="opacity:0;">
+              <div class="bj-bubble mine">
+                설계사님, 어제 병원 다녀온 영수증이랑 세부내역서 찍어서 올렸어요! 청구 가능할까요?
+                <div class="bj-file-attach">
+                  <div class="bj-file-thumb">JPG</div>
+                  <div>
+                    <div style="font-size:12px; font-weight:800; color:#0f172a;">진료비영수증_2장.jpg</div>
+                    <div style="font-size:10.5px; color:#475569;">1.4 MB · 사진 즉시 업로드</div>
+                  </div>
+                </div>
+              </div>
+              <div class="bj-meta">
+                <span id="s4-left-unread" class="bj-unread-one">1</span>
+                <span class="bj-time">오전 10:12</span>
+              </div>
+            </div>
+
+            <div id="s4-agent-msg-left" class="bj-msg-row theirs" style="opacity:0;">
+              <div class="bj-bubble theirs">확인했습니다 😊 서류 이상 없고, 바로 청구서 작성해서 팩스 접수해 드릴게요!</div>
+              <div class="bj-meta"><span class="bj-time">오전 10:13</span></div>
+            </div>
+          </div>
+
+          <div class="bj-input-bar">
+            <span style="font-size:20px; color:#64748b; font-weight:800;">＋</span>
+            <div class="bj-input-box">메시지를 입력하세요</div>
+            <div class="bj-send-btn">➤</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Bidirectional Sync Indicator -->
+    <div id="s4-bridge">
+      <div id="s4-sync-pill" class="bridge-pill">⚡ 실시간 동기화</div>
+      <div class="bridge-line"></div>
+      <div style="font-size:13px; font-weight:800; color:#475569;">소리·진동 푸시</div>
+    </div>
+
+    <!-- Right: Agent CRM Desktop Chat Panel -->
+    <div id="s4-desktop">
+      <div class="browser-bar">
+        <div class="win-dots">
+          <span class="win-dot" style="background:#f87171;"></span>
+          <span class="win-dot" style="background:#fbbf24;"></span>
+          <span class="win-dot" style="background:#34d399;"></span>
+        </div>
+        <div class="url-pill">🔒 bojogae.net/crm/portal?tab=chat</div>
+      </div>
+
+      <div class="s4-crm-grid">
+        <aside class="s4-thread-list">
+          <div style="font-size:15px; font-weight:900; color:#0f172a; padding:4px 8px 8px;">1:1 대화 목록</div>
+
+          <div class="s4-thread-item active">
+            <div class="cust-avatar" style="background:#1565c0; width:42px; height:42px; font-size:16px;">김</div>
+            <div class="s4-thread-meta">
+              <div class="s4-thread-name"><span>김서연</span><span style="font-size:12px; color:#64748b;">10:12</span></div>
+              <div id="s4-thread-preview" class="s4-thread-prev">안녕하세요 김서연님! 궁금하신...</div>
+            </div>
+            <span id="s4-thread-unread" class="s4-unread-badge" style="opacity:0;">1</span>
+          </div>
+
+          <div class="s4-thread-item">
+            <div class="cust-avatar" style="background:#0f766e; width:42px; height:42px; font-size:16px;">이</div>
+            <div class="s4-thread-meta">
+              <div class="s4-thread-name"><span>이도현</span><span style="font-size:12px; color:#64748b;">어제</span></div>
+              <div class="s4-thread-prev">네 감사합니다 설계사님!</div>
+            </div>
+          </div>
+
+          <div class="s4-thread-item">
+            <div class="cust-avatar" style="background:#be185d; width:42px; height:42px; font-size:16px;">박</div>
+            <div class="s4-thread-meta">
+              <div class="s4-thread-name"><span>박민지</span><span style="font-size:12px; color:#64748b;">12/26</span></div>
+              <div class="s4-thread-prev">태아보험 제안서 잘 받았습니다</div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="bj-chat" style="position:relative;">
+          <div class="bj-chat-head">
+            <div class="bj-chat-peer">
+              <div class="cust-avatar" style="background:#1565c0; width:38px; height:38px; font-size:15px;">김</div>
+              <div>
+                <div style="font-size:16px; font-weight:900; color:#0f172a;">김서연 고객님</div>
+                <div style="font-size:11.5px; font-weight:600; color:#64748b;">010-****-4821 · 홈화면 앱 설치됨</div>
+              </div>
+            </div>
+            <span style="font-size:12.5px; font-weight:800; color:#1565c0; background:#eff6ff; border:1px solid #bfdbfe; padding:6px 12px; border-radius:999px;">고객 상세 보기 ↗</span>
+          </div>
+
+          <div class="bj-chat-body" style="padding:18px 22px;">
+            <div class="bj-date-pill">2026년 12월 28일 월요일</div>
+
+            <div class="bj-msg-row mine">
+              <div class="bj-bubble mine">안녕하세요 김서연님! 궁금하신 점이나 서류 편하게 보내주세요 😊</div>
+              <div class="bj-meta"><span class="bj-time">오전 10:10</span></div>
+            </div>
+
+            <div id="s4-cust-msg-right" class="bj-msg-row theirs" style="opacity:0;">
+              <div class="bj-bubble theirs">
+                설계사님, 어제 병원 다녀온 영수증이랑 세부내역서 찍어서 올렸어요! 청구 가능할까요?
+                <div class="bj-file-attach">
+                  <div class="bj-file-thumb">JPG</div>
+                  <div>
+                    <div style="font-size:12.5px; font-weight:800; color:#0f172a;">진료비영수증_2장.jpg</div>
+                    <div style="font-size:11px; color:#475569;">1.4 MB · 클릭해 확대 / 다운로드</div>
+                  </div>
+                </div>
+              </div>
+              <div class="bj-meta"><span class="bj-time">오전 10:12</span></div>
+            </div>
+
+            <div id="s4-agent-msg-right" class="bj-msg-row mine" style="opacity:0;">
+              <div class="bj-bubble mine">확인했습니다 😊 서류 이상 없고, 바로 청구서 작성해서 팩스 접수해 드릴게요!</div>
+              <div class="bj-meta">
+                <span style="font-size:10.5px; font-weight:800; color:#047857;">읽음</span>
+                <span class="bj-time">오전 10:13</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="s4-edit-menu">
+            <span class="edit-pill">✏️ 수정</span>
+            <span class="edit-pill danger">🗑️ 삭제</span>
+          </div>
+
+          <div class="bj-quick-row">
+            <span class="bj-quick-pill">안녕하세요! 편하게 말씀해 주세요 😊</span>
+            <span class="bj-quick-pill">사진·서류 잘 확인했습니다!</span>
+            <span class="bj-quick-pill">청구 접수 진행 중입니다.</span>
+          </div>
+
+          <div class="bj-input-bar">
+            <span style="font-size:19px; color:#475569; font-weight:800;">📎</span>
+            <div class="bj-input-box">Enter로 바로 전송 · 파일 드래그&드롭 지원</div>
+            <div class="bj-send-btn">➤</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s4-caps-row">
+      <div id="s4-cap-1" class="s4-cap">📎 사진·파일 최대 10장 동시 전송</div>
+      <div id="s4-cap-2" class="s4-cap">✏️ 메시지 수정 · 삭제 실시간 동기화</div>
+      <div id="s4-cap-3" class="s4-cap">🔔 소리 · 진동 웹 푸시 알림</div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 5: CARE HUB BENTO ================= -->
+  <section id="scene5_care_hub" class="scene bg-light">
+    <div class="dot-grid"></div>
+    <div class="scene-header">
+      <div class="scene-header-left">
+        <span class="scene-kicker emerald">STEP 04 · 올인원 고객 케어 허브</span>
+        <h2 class="scene-title">청구·열람 레이더·전자동의·예약까지 한곳에서</h2>
+        <p class="scene-subtitle">1:1 채팅에서 끝내지 않고 계약·청구 실무까지 바로 이어집니다.</p>
+      </div>
+      <div class="brand-chip">
+        <img src="/public/bojogae-icon.png" alt="보조개" />
+        <span>고객 포털 허브</span>
+      </div>
+    </div>
+
+    <div id="s5-tabs">
+      <span class="hub-tab">실시간 알림 (3)</span>
+      <span class="hub-tab">1:1 채팅 (1)</span>
+      <span id="s5-tab-claims" class="hub-tab active">모바일 청구 (2)</span>
+      <span id="s5-tab-radar" class="hub-tab">열람 레이더 (5)</span>
+      <span id="s5-tab-links" class="hub-tab">연결 고객 (18)</span>
+      <span id="s5-tab-care" class="hub-tab">예약·소개·AI (4)</span>
+      <span class="hub-tab">은퇴·연금 접수 (2)</span>
+    </div>
+
+    <div id="s5-grid">
+      <!-- Card 1: Mobile Claim -->
+      <div id="s5-card-1" class="bento-card">
+        <div>
+          <div class="bento-head">
+            <div class="bento-title">📄 모바일 청구 → 팩스 초안</div>
+            <span class="bento-badge" style="background:#eff6ff; color:#1565c0;">원클릭 변환</span>
+          </div>
+          <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:21px; font-weight:800; color:#0f172a;">김서연 · 통원 치료 (질병)</div>
+              <div style="font-size:15px; color:#64748b; margin-top:4px;">영수증·세부내역서 2장 첨부 · AI 서류 점검 완료</div>
+            </div>
+            <span style="padding:9px 16px; border-radius:12px; background:#1565c0; color:#ffffff; font-size:15px; font-weight:800;">청구서 초안 변환</span>
+          </div>
+        </div>
+        <div class="tracker-4">
+          <div class="tracker-item done"><div class="tracker-bar"></div>서류 접수</div>
+          <div class="tracker-item active"><div class="tracker-bar"></div>설계사 확인</div>
+          <div class="tracker-item"><div class="tracker-bar"></div>보험사 발송</div>
+          <div class="tracker-item"><div class="tracker-bar"></div>지급 완료</div>
+        </div>
+      </div>
+
+      <!-- Card 2: Engagement Radar -->
+      <div id="s5-card-2" class="bento-card">
+        <div>
+          <div class="bento-head">
+            <div class="bento-title">📡 제안서 열람 레이더</div>
+            <span class="bento-badge" style="background:#ecfdf5; color:#047857;">실시간 감지</span>
+          </div>
+          <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:21px; font-weight:800; color:#0f172a;">5세대 실손 전환 제안서</div>
+              <div style="font-size:15px; color:#64748b; margin-top:4px;">이도현 고객님 · 최대 6페이지 열람</div>
+            </div>
+            <span style="font-size:26px; font-weight:900; color:#047857;">2분 14초</span>
+          </div>
+          <div class="dwell-bar-track"><div id="s5-dwell-fill"></div></div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <span class="m-chip info">체류시간 정밀 추적</span>
+          <span class="m-chip" style="background:#dcfce7; border-color:#86efac; color:#15803d;">관심도 높음 · 상담 골든타임</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Electronic Consent -->
+      <div id="s5-card-3" class="bento-card">
+        <div>
+          <div class="bento-head">
+            <div class="bento-title">✍️ 자필 전자동의서 & 영수증</div>
+            <span class="bento-badge" style="background:#faf5ff; color:#7e22ce;">전자서명 저장</span>
+          </div>
+          <div class="sig-pad" style="margin-top:16px;">
+            <svg width="340" height="86" viewBox="0 0 340 86" fill="none">
+              <path id="s5-sig-path" d="M24 62 C44 18, 66 20, 60 56 C58 68, 86 22, 98 48 C108 66, 130 16, 146 52 C156 68, 174 36, 198 38 C222 40, 232 62, 260 40 C276 28, 294 52, 316 44" stroke="#1565c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="480" stroke-dashoffset="480"/>
+            </svg>
+            <span style="position:absolute; right:16px; bottom:10px; font-size:12px; font-weight:700; color:#64748b;">박지훈 설계사 귀중 · 전자서명</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <span class="m-chip" style="background:#dcfce7; border-color:#86efac; color:#15803d;">✓ 홈화면 설치됨</span>
+          <span class="m-chip" style="background:#dcfce7; border-color:#86efac; color:#15803d;">✓ 푸시 알림 ON</span>
+          <span class="m-chip info">✓ 전자동의 완료</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Booking & Pension Intake -->
+      <div id="s5-card-4" class="bento-card">
+        <div>
+          <div class="bento-head">
+            <div class="bento-title">📅 상담 예약 · 1분 은퇴진단</div>
+            <span class="bento-badge" style="background:#fffbeb; color:#b45309;">자동 접수</span>
+          </div>
+          <div style="margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div style="padding:18px; border-radius:16px; background:#f8fafc; border:1px solid #e2e8f0;">
+              <div style="font-size:13px; font-weight:800; color:#1565c0;">2단계 상담 예약</div>
+              <div style="font-size:20px; font-weight:900; color:#0f172a; margin-top:6px;">내일 오후 2:00</div>
+              <div style="font-size:14px; color:#64748b; margin-top:4px;">박민지 · 전화 상담 확정</div>
+            </div>
+            <div style="padding:18px; border-radius:16px; background:#fffbeb; border:1px solid #fde68a;">
+              <div style="font-size:13px; font-weight:800; color:#b45309;">은퇴·연금 1분 접수</div>
+              <div style="font-size:20px; font-weight:900; color:#0f172a; margin-top:6px;">60세 은퇴 희망</div>
+              <div style="font-size:14px; color:#78350f; margin-top:4px;">목표 월 350만 원 · 연결됨</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:15px; font-weight:700; color:#475569;">상담 예약·지인 소개·연금 브리핑까지 포털 허브에서 한눈에 관리</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 6: HOME SPOTLIGHT & LIVE PREVIEW ================= -->
+  <section id="scene6_home_preview" class="scene bg-light">
+    <div class="dot-grid"></div>
+    <div class="scene-header">
+      <div class="scene-header-left">
+        <span class="scene-kicker">STEP 05 · 매일 쓰는 홈 화면</span>
+        <h2 class="scene-title">로그인 즉시 현황 파악, 내 포털 미리보기까지</h2>
+        <p class="scene-subtitle">미읽은 1:1 채팅을 놓치지 않고, 고객에게 보일 화면을 미리 점검할 수 있습니다.</p>
+      </div>
+      <div class="brand-chip">
+        <img src="/public/bojogae-icon.png" alt="보조개" />
+        <span>홈 스포트라이트</span>
+      </div>
+    </div>
+
+    <div id="s6-grid">
+      <!-- Home Spotlight Card -->
+      <div id="s6-left" class="s6-card home-spotlight">
+        <div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="padding:6px 14px; border-radius:999px; background:#03c75a; color:#ffffff; font-size:13px; font-weight:900;">NEW</span>
+            <span style="font-size:16px; font-weight:700; color:#7dd3fc;">보조개 홈 대표 스포트라이트</span>
+          </div>
+          <h3 style="font-size:44px; font-weight:900; margin-top:16px; letter-spacing:-0.03em;">고객 포털 · 1:1 상담</h3>
+          <p style="font-size:20px; color:#cbd5e1; margin-top:10px; line-height:1.5;">내 얼굴 앱 아이콘(PWA) · 카톡형 실시간 1:1 채팅 · 디지털 명함 · 제안서 열람 레이더 · 모바일 청구 접수</p>
+
+          <div class="kpi-row">
+            <div class="kpi-tile" style="border-color:rgba(248,113,113,0.45); background:rgba(239,68,68,0.14);">
+              <span class="kpi-label">미읽은 1:1 채팅</span>
+              <strong class="kpi-val" style="color:#fecaca;">2건</strong>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">열람 레이더</span>
+              <strong class="kpi-val" style="color:#86efac;">5건</strong>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">모바일 청구</span>
+              <strong class="kpi-val" style="color:#7dd3fc;">1건</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:14px; align-items:center; margin-top:24px;">
+          <span style="padding:16px 32px; border-radius:16px; background:#fee500; color:#191919; font-size:20px; font-weight:900;">💬 1:1 상담방 열기 →</span>
+          <span style="padding:16px 24px; border-radius:16px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); color:#f8fafc; font-size:18px; font-weight:800;">포털 허브</span>
+          <span style="padding:16px 24px; border-radius:16px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); color:#f8fafc; font-size:18px; font-weight:800;">프로필 설정</span>
+        </div>
+      </div>
+
+      <!-- Live Preview + Avatar Crop -->
+      <div id="s6-right" class="s6-card">
+        <div>
+          <span class="scene-kicker emerald" style="margin-bottom:14px;">실시간 미리보기</span>
+          <h3 style="font-size:32px; font-weight:900; color:#0f172a; letter-spacing:-0.025em;">내 포털 미리보기 & 설정 바로가기</h3>
+          <p style="font-size:18px; color:#475569; margin-top:8px; line-height:1.5;">고객에게 발송하기 전에<br/>/crm/portal/preview에서 화면을 즉시 점검하세요.</p>
+
+          <div class="crop-ring-stage" style="margin-top:24px;">
+            <div style="position:relative; width:168px; height:168px; border-radius:50%; border:5px solid #1565c0; overflow:hidden; box-shadow:0 16px 38px rgba(21,101,192,0.28); background:#dbeafe;">
+              <svg viewBox="0 0 80 80" width="100%" height="100%" style="display:block;">
+                <rect width="80" height="80" fill="#dbeafe"/>
+                <circle cx="40" cy="31" r="15" fill="#1e3a8a"/>
+                <circle cx="40" cy="33" r="12" fill="#fde6d0"/>
+                <path d="M27 29c2-11 24-12 26 0-3-4-23-4-26 0z" fill="#1e293b"/>
+                <path d="M18 74c2-16 14-24 22-24s20 8 22 24" fill="#1565c0"/>
+                <path d="M34 50l6 10 6-10" fill="#ffffff"/>
+                <circle cx="35.5" cy="33" r="1.6" fill="#0f172a"/>
+                <circle cx="44.5" cy="33" r="1.6" fill="#0f172a"/>
+                <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              </svg>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <span class="m-chip info" style="font-size:15px; padding:9px 16px;">고객 화면 실시간 미리보기</span>
+              <span class="m-chip" style="background:#ffffff; font-size:15px; padding:9px 16px;">상단 내 정보 · 설정 연동</span>
+              <span class="m-chip" style="background:#dcfce7; border-color:#86efac; color:#15803d; font-size:15px; padding:9px 16px;">앱 푸시 알림 자동 연동</span>
+            </div>
+          </div>
+        </div>
+        <div style="padding:16px 20px; border-radius:16px; background:#f8fafc; border:1px solid #cbd5e1; font-size:17px; font-weight:800; color:#1565c0; text-align:center;">
+          🔒 bojogae.net/crm/portal/preview
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 7: OUTRO CTA ================= -->
+  <section id="scene7_outro" class="scene bg-dark">
+    <div class="dot-grid-dark"></div>
+    <div id="s7-wrap">
+      <div id="s7-icon" style="width:124px; height:124px; border-radius:30px; padding:9px; background:rgba(255,255,255,0.10); border:1.5px solid rgba(255,255,255,0.24); box-shadow:0 22px 54px rgba(3,199,90,0.28);">
+        <img src="/public/bojogae-icon.png" alt="보조개" style="width:100%; height:100%; border-radius:22px; display:block;" />
+      </div>
+      <h2 id="s7-headline">
+        설계사님은 <span class="em">상담과 계약</span>에만<br/>집중하세요
+      </h2>
+      <div id="s7-checks" class="s7-checks">
+        <span class="s7-check-pill">✓ 앱 개발비 0원 · 즉시 발급</span>
+        <span class="s7-check-pill">✓ 카톡형 실시간 1:1 채팅</span>
+        <span class="s7-check-pill">✓ 청구 · 열람 레이더 · 전자동의</span>
+      </div>
+      <div id="s7-cta-pill">
+        보조개 고객 포털 · 1:1 상담 — 지금 첫 초대 링크를 보내보세요
+      </div>
+    </div>
+  </section>
+
+  <!-- Burned-in Subtitle Capsule -->
+  <div id="subtitle-wrap">
+    <div id="subtitle-pill"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  let TL = null;
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const prog = (t, a, b) => (b <= a ? (t >= a ? 1 : 0) : clamp01((t - a) / (b - a)));
+  const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const easeInOutCubic = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOutBack = (x) => {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+  const lerp = (a, b, p) => a + (b - a) * p;
+
+  const $ = (id) => document.getElementById(id);
+
+  function setFadeSlide(el, p, y = 24) {
+    if (!el) return;
+    if (p <= 0.001) {
+      el.style.opacity = "0";
+      el.style.transform = `translate3d(0, ${Math.round(y)}px, 0)`;
+      return;
+    }
+    if (p >= 0.999) {
+      el.style.opacity = "1";
+      el.style.transform = "none";
+      return;
+    }
+    const e = easeOutCubic(p);
+    el.style.opacity = e.toFixed(3);
+    const ty = Math.round(lerp(y, 0, e));
+    el.style.transform = ty === 0 ? "none" : `translate3d(0, ${ty}px, 0)`;
+  }
+
+  function setIconPop(el, p, y = 24, scaleFrom = 0.86) {
+    if (!el) return;
+    if (p <= 0.001) {
+      el.style.opacity = "0";
+      el.style.transform = `translate3d(0, ${Math.round(y)}px, 0) scale(${scaleFrom})`;
+      return;
+    }
+    if (p >= 0.999) {
+      el.style.opacity = "1";
+      el.style.transform = "none";
+      return;
+    }
+    const e = easeOutCubic(p);
+    el.style.opacity = e.toFixed(3);
+    const ty = Math.round(lerp(y, 0, e));
+    const sc = lerp(scaleFrom, 1, e);
+    el.style.transform = `translate3d(0, ${ty}px, 0) scale(${sc.toFixed(4)})`;
+  }
+
+  function setSceneVisibility(id, t, start, end, isFirst = false, isLast = false) {
+    const el = $(id);
+    if (!el) return -1;
+    const fadeIn = isFirst ? 0.35 : 0.42;
+    const fadeOut = isLast ? 0.0 : 0.42;
+    if (t < start - fadeIn * 0.25 || (!isLast && t > end + fadeOut * 0.25)) {
+      el.style.opacity = "0";
+      el.style.visibility = "hidden";
+      return -1;
+    }
+    const opIn = isFirst ? clamp01(t / 0.35) : prog(t, start - fadeIn * 0.25, start + fadeIn * 0.75);
+    const opOut = isLast ? 1 : 1 - prog(t, end - fadeOut * 0.75, end + fadeOut * 0.25);
+    const op = Math.min(opIn, opOut);
+    el.style.visibility = op > 0.004 ? "visible" : "hidden";
+    el.style.opacity = op.toFixed(3);
+    return t - start;
+  }
+
+  function cueInfo(id) {
+    return TL.cues.find((c) => c.id === id) || { start: 0, end: 1, duration: 1 };
+  }
+
+  window.initTimeline = function initTimeline(timeline) {
+    TL = timeline;
+    window.renderAt(0);
+  };
+
+  window.renderAt = function renderAt(t) {
+    if (!TL) return;
+    const total = TL.total_duration || 1;
+    $("progress-bar").style.width = `${Math.round(clamp01(t / total) * 1920)}px`;
+
+    // Active subtitle (pure opacity fade — zero vertical subpixel jitter)
+    let activeSub = "";
+    let subOp = 0;
+    for (const c of TL.cues) {
+      if (t >= c.start - 0.08 && t <= c.end + 0.16) {
+        activeSub = c.subtitle;
+        const fi = prog(t, c.start - 0.08, c.start + 0.14);
+        const fo = 1 - prog(t, c.end - 0.04, c.end + 0.16);
+        subOp = Math.min(fi, fo);
+        break;
+      }
+    }
+    const subPill = $("subtitle-pill");
+    if (activeSub && subOp > 0.01) {
+      subPill.textContent = activeSub;
+      subPill.style.opacity = subOp >= 0.995 ? "1" : subOp.toFixed(3);
+      subPill.style.transform = "none";
+    } else {
+      subPill.style.opacity = "0";
+      subPill.style.transform = "none";
+    }
+
+    const sc = TL.scenes;
+
+    // ---------- SCENE 1: INTRO ----------
+    const lt1 = setSceneVisibility("scene1_intro", t, sc.scene1_intro.start, sc.scene1_intro.end, true, false);
+    if (lt1 >= -0.5) {
+      const c1a = cueInfo("s1_a");
+      const c1b = cueInfo("s1_b");
+      setIconPop($("s1-icon-wrap"), prog(t, 0.1, 1.0), 26, 0.86);
+      setFadeSlide($("s1-new-badge"), prog(t, 0.35, 1.0), 18);
+      setFadeSlide($("s1-headline"), prog(t, 0.45, 1.15), 24);
+      setFadeSlide($("s1-subline"), prog(t, 0.65, 1.35), 18);
+
+      // Scattered pills appear during s1_a then merge out during s1_b
+      const pillShow = easeOutBack(prog(t, c1a.start + 0.15, c1a.start + 0.85));
+      const pillMerge = easeInOutCubic(prog(t, c1b.start - 0.2, c1b.start + 0.85));
+      const p1 = $("s1-pill-1"), p2 = $("s1-pill-2"), p3 = $("s1-pill-3");
+      const pVis = clamp01(pillShow) * (1 - pillMerge);
+      if (pVis <= 0.005) {
+        p1.style.opacity = "0";
+        p2.style.opacity = "0";
+        p3.style.opacity = "0";
+      } else {
+        p1.style.opacity = pVis.toFixed(3);
+        p1.style.transform = `translate3d(${Math.round(lerp(0, 380, pillMerge))}px, ${Math.round(lerp(0, 140, pillMerge))}px, 0)`;
+        p2.style.opacity = pVis.toFixed(3);
+        p2.style.transform = `translate3d(${Math.round(lerp(0, 360, pillMerge))}px, ${Math.round(lerp(0, -180, pillMerge))}px, 0)`;
+        p3.style.opacity = pVis.toFixed(3);
+        p3.style.transform = `translate3d(${Math.round(lerp(0, -390, pillMerge))}px, ${Math.round(lerp(0, 130, pillMerge))}px, 0)`;
+      }
+
+      // Feature chips pop as pills merge
+      setFadeSlide($("s1-hero-chips"), prog(t, c1b.start + 0.15, c1b.start + 0.9), 20);
+    }
+
+    // ---------- SCENE 1B: FACE PHOTO REGISTRATION & CROP ----------
+    const lt1b = setSceneVisibility("scene1b_avatar_setup", t, sc.scene1b_avatar_setup.start, sc.scene1b_avatar_setup.end);
+    if (lt1b >= -0.5) {
+      const c1ba = cueInfo("s1b_a");
+      const c1bb = cueInfo("s1b_b");
+      setFadeSlide($("s1b-browser"), prog(t, sc.scene1b_avatar_setup.start, sc.scene1b_avatar_setup.start + 0.5), 26);
+
+      // Highlight top-right "내 정보 · 설정" pill and "프로필 사진 등록/변경" button cleanly during s1b_a
+      const stepAOn = t >= c1ba.start - 0.1 && t < c1bb.start + 0.05;
+      $("s1b-header-profile-pill").style.boxShadow = stepAOn ? "0 0 0 4px rgba(16, 185, 129, 0.32)" : "none";
+      $("s1b-upload-btn").style.boxShadow = stepAOn
+        ? "0 0 0 5px rgba(21, 101, 192, 0.32), 0 12px 26px rgba(21, 101, 192, 0.28)"
+        : "0 6px 16px rgba(21, 101, 192, 0.18)";
+
+      // Smoothly zoom pure-SVG portrait inside crop viewport during s1b_b (no text scaling!)
+      const zp = easeInOutCubic(prog(t, c1bb.start + 0.1, c1bb.start + 2.2));
+      const zoomVal = lerp(1.0, 1.35, zp);
+      const shiftY = Math.round(lerp(0, 16, zp));
+      $("s1b-crop-artwork").style.transform = zp <= 0.001
+        ? "none"
+        : `translate3d(0, ${shiftY}px, 0) scale(${zoomVal.toFixed(4)})`;
+
+      // Sync zoom slider track (max track width approx 168px) & percentage readout
+      const trackPct = clamp01((zoomVal - 1.0) / 1.0); // 100%..200% range
+      const pxPos = Math.round(trackPct * 168);
+      $("s1b-zoom-fill").style.width = `${pxPos}px`;
+      $("s1b-zoom-thumb").style.left = `${pxPos}px`;
+      $("s1b-zoom-pct").textContent = `${Math.round(zoomVal * 100)}%`;
+
+      // Highlight live previews and "이 영역으로 적용" CTA after crop settles
+      const applyOn = t >= c1bb.start + 1.8;
+      $("s1b-prev-card-1").style.borderColor = applyOn ? "#1565c0" : "#e2e8f0";
+      $("s1b-prev-card-1").style.boxShadow = applyOn ? "0 0 0 3px rgba(21, 101, 192, 0.22)" : "none";
+      $("s1b-prev-card-2").style.borderColor = applyOn ? "#03c75a" : "#e2e8f0";
+      $("s1b-prev-card-2").style.boxShadow = applyOn ? "0 0 0 3px rgba(3, 199, 90, 0.26)" : "none";
+      $("s1b-apply-btn").style.boxShadow = applyOn
+        ? "0 0 0 5px rgba(21, 101, 192, 0.34), 0 12px 26px rgba(21, 101, 192, 0.30)"
+        : "none";
+    }
+
+    // ---------- SCENE 2: CRM REGISTER PREREQ & INVITE ----------
+    const lt2 = setSceneVisibility("scene2_crm_invite", t, sc.scene2_crm_invite.start, sc.scene2_crm_invite.end);
+    if (lt2 >= -0.5) {
+      const c2a = cueInfo("s2_a");
+      const c2b = cueInfo("s2_b");
+      const c2c = cueInfo("s2_c");
+      setFadeSlide($("s2-browser"), prog(t, sc.scene2_crm_invite.start, sc.scene2_crm_invite.start + 0.5), 28);
+
+      // Highlight prerequisite banner & "+ 신규 고객 등록" button cleanly during s2_a (no scaling!)
+      const prereqOn = t >= c2a.start - 0.1 && t < c2b.start + 0.05;
+      const banner = $("s2-prereq-banner");
+      const regBtn = $("s2-register-btn");
+      banner.style.boxShadow = prereqOn ? "0 0 0 4px rgba(245, 158, 11, 0.35), 0 12px 28px rgba(245, 158, 11, 0.16)" : "none";
+      banner.style.background = prereqOn ? "#fef3c7" : "#fffbeb";
+      regBtn.style.boxShadow = prereqOn ? "0 0 0 4px rgba(15, 118, 110, 0.30), 0 10px 24px rgba(15, 118, 110, 0.25)" : "none";
+
+      // Cursor glides directly to 1:1상담 button center inside #s2-browser during s2_b
+      const clickTime = TL.sfx.click_s2 || (c2b.start + c2b.duration * 0.42);
+      const curMove = easeInOutCubic(prog(t, c2b.start + 0.12, clickTime - 0.12));
+      const curFade = prog(t, c2b.start + 0.04, c2b.start + 0.3) * (1 - prog(t, clickTime + 0.55, clickTime + 0.85));
+      const curX = Math.round(lerp(1240, 1485, curMove));
+      const curY = Math.round(lerp(510, 274, curMove));
+      const cur = $("s2-cursor");
+      cur.style.left = `${curX}px`;
+      cur.style.top = `${curY}px`;
+      cur.style.opacity = curFade.toFixed(3);
+      const clickPress = t >= clickTime - 0.05 && t <= clickTime + 0.15 ? 0.86 : 1;
+      cur.style.transform = clickPress === 1 ? "none" : `scale(${clickPress})`;
+
+      // Ripple ring at clickTime
+      const rp = prog(t, clickTime, clickTime + 0.55);
+      const ripple = $("s2-ripple");
+      ripple.style.left = "1485px";
+      ripple.style.top = "274px";
+      ripple.style.opacity = rp > 0 && rp < 1 ? (1 - rp).toFixed(3) : "0";
+      ripple.style.transform = `scale(${lerp(0.35, 1.45, easeOutCubic(rp)).toFixed(3)})`;
+
+      // Button highlight shadow only (no text scaling jitter)
+      const btnActive = t >= clickTime - 0.05 && t <= clickTime + 0.18;
+      $("s2-btn-portal").style.boxShadow = btnActive
+        ? "0 0 0 5px rgba(21, 101, 192, 0.35)"
+        : "0 6px 18px rgba(21, 101, 192, 0.30)";
+
+      // Modal opens cleanly right after click (integer translate only, zero scaling)
+      const mp = prog(t, clickTime + 0.12, clickTime + 0.55);
+      $("s2-backdrop").style.opacity = mp >= 0.999 ? "1" : easeOutCubic(mp).toFixed(3);
+      setFadeSlide($("s2-modal"), mp, 28);
+
+      // Send CTA steady glow highlight during s2_c (no math.sin scaling!)
+      const sendGlow = t >= c2c.start + 0.15;
+      $("s2-send-cta").style.transform = "none";
+      $("s2-send-cta").style.boxShadow = sendGlow
+        ? "0 0 0 5px rgba(250, 204, 21, 0.45), 0 14px 32px rgba(234, 179, 8, 0.45)"
+        : "0 10px 24px rgba(234, 179, 8, 0.34)";
+    }
+
+    // ---------- SCENE 3: CUSTOMER PWA & PORTAL HOME ----------
+    const lt3 = setSceneVisibility("scene3_customer_pwa", t, sc.scene3_customer_pwa.start, sc.scene3_customer_pwa.end);
+    if (lt3 >= -0.5) {
+      const c3a = cueInfo("s3_a");
+      const c3b = cueInfo("s3_b");
+      setFadeSlide($("s3-phone-wrap"), prog(t, sc.scene3_customer_pwa.start, sc.scene3_customer_pwa.start + 0.55), 34);
+
+      setFadeSlide($("s3-c1"), prog(t, c3a.start + 0.1, c3a.start + 0.6), 22);
+      setFadeSlide($("s3-c2"), prog(t, c3a.start + 0.75, c3a.start + 1.25), 22);
+      setFadeSlide($("s3-c3"), prog(t, c3b.start + 0.1, c3b.start + 0.6), 22);
+
+      // Install sheet slides up then agent face icon pops onto Home Screen
+      const sheetIn = easeOutCubic(prog(t, c3a.start + 0.2, c3a.start + 0.75));
+      const sheetOut = easeInOutCubic(prog(t, c3a.start + 2.15, c3a.start + 2.55));
+      const sheetY = Math.round(lerp(240, 0, sheetIn) + lerp(0, 260, sheetOut));
+      $("s3-install-sheet").style.transform = sheetY === 0 ? "none" : `translate3d(0, ${sheetY}px, 0)`;
+
+      const iconPop = easeOutBack(prog(t, c3a.start + 1.65, c3a.start + 2.25));
+      const tileOp = clamp01(prog(t, c3a.start + 1.65, c3a.start + 1.9));
+      $("s3-pwa-tile").style.opacity = tileOp >= 0.999 ? "1" : tileOp.toFixed(3);
+      $("s3-pwa-tile").style.transform = "none";
+      $("s3-pwa-app-icon").style.transform = prog(t, c3a.start + 1.65, c3a.start + 2.25) >= 0.999
+        ? "none"
+        : `scale(${lerp(0.45, 1, iconPop).toFixed(4)})`;
+
+      // Transition to Portal Home on s3_b
+      const homeIn = easeInOutCubic(prog(t, c3b.start - 0.15, c3b.start + 0.55));
+      $("s3-homescreen").style.opacity = homeIn >= 0.999 ? "0" : (1 - homeIn).toFixed(3);
+      setFadeSlide($("s3-portal-home"), prog(t, c3b.start - 0.15, c3b.start + 0.55), 22);
+    }
+
+    // ---------- SCENE 4: LIVE KAKAO-STYLE 1:1 CHAT ----------
+    const lt4 = setSceneVisibility("scene4_live_chat", t, sc.scene4_live_chat.start, sc.scene4_live_chat.end);
+    if (lt4 >= -0.5) {
+      const c4b = cueInfo("s4_b");
+      const c4c = cueInfo("s4_c");
+
+      setFadeSlide($("s4-phone"), prog(t, sc.scene4_live_chat.start, sc.scene4_live_chat.start + 0.5), 30);
+      setFadeSlide($("s4-desktop"), prog(t, sc.scene4_live_chat.start + 0.08, sc.scene4_live_chat.start + 0.58), 30);
+      setFadeSlide($("s4-label-left"), prog(t, sc.scene4_live_chat.start, sc.scene4_live_chat.start + 0.5), 14);
+      setFadeSlide($("s4-label-right"), prog(t, sc.scene4_live_chat.start + 0.08, sc.scene4_live_chat.start + 0.58), 14);
+      setFadeSlide($("s4-bridge"), prog(t, sc.scene4_live_chat.start + 0.25, sc.scene4_live_chat.start + 0.7), 14);
+
+      // Customer message + photo arrives at c4b.start + 0.35 (synced with notify SFX)
+      const custMsgTime = TL.sfx.notify_s4 || (c4b.start + 0.35);
+      const cp = prog(t, custMsgTime, custMsgTime + 0.38);
+      setFadeSlide($("s4-cust-msg-left"), cp, 16);
+      setFadeSlide($("s4-cust-msg-right"), cp, 16);
+
+      // Update sidebar preview text when customer message lands
+      const threadPrev = $("s4-thread-preview");
+      if (t >= custMsgTime) {
+        threadPrev.textContent = "📷 진료비영수증_2장.jpg 보냈어요!";
+        threadPrev.style.color = "#0f172a";
+        threadPrev.style.fontWeight = "800";
+      } else {
+        threadPrev.textContent = "안녕하세요 김서연님! 궁금하신...";
+        threadPrev.style.color = "#475569";
+        threadPrev.style.fontWeight = "500";
+      }
+
+      // Push toast slides in from top-right (integer translate, settles cleanly to none)
+      const tpIn = easeOutCubic(prog(t, custMsgTime, custMsgTime + 0.35));
+      const tpOut = easeInOutCubic(prog(t, custMsgTime + 3.2, custMsgTime + 3.65));
+      const toast = $("s4-push-toast");
+      const toastOp = tpIn * (1 - tpOut);
+      toast.style.opacity = toastOp >= 0.999 ? "1" : toastOp.toFixed(3);
+      const toastX = Math.round(lerp(84, 0, tpIn) + lerp(0, 84, tpOut));
+      toast.style.transform = toastX === 0 ? "none" : `translate3d(${toastX}px, 0, 0)`;
+
+      // Agent reply arrives at c4c.start + 0.25 (synced with send SFX)
+      const replyTime = TL.sfx.send_s4 || (c4c.start + 0.25);
+      const rp = prog(t, replyTime, replyTime + 0.38);
+      setFadeSlide($("s4-agent-msg-left"), rp, 16);
+      setFadeSlide($("s4-agent-msg-right"), rp, 16);
+
+      // Unread badges appear on customer message and disappear when agent replies
+      const unreadVis = t >= custMsgTime && t < replyTime ? 1 : 0;
+      $("s4-thread-unread").style.opacity = String(unreadVis);
+      $("s4-left-unread").style.opacity = String(unreadVis);
+
+      // Edit/Delete menu peeks briefly during c4c
+      const emIn = prog(t, replyTime + 0.65, replyTime + 0.95);
+      const emOut = 1 - prog(t, replyTime + 2.45, replyTime + 2.8);
+      const emOp = Math.min(emIn, emOut);
+      $("s4-edit-menu").style.opacity = emOp >= 0.999 ? "1" : emOp.toFixed(3);
+
+      // Steady sync highlight shadow (no scaling pulse over text!)
+      const syncHot = (t >= custMsgTime && t <= custMsgTime + 1.1) || (t >= replyTime && t <= replyTime + 1.1);
+      $("s4-sync-pill").style.transform = "none";
+      $("s4-sync-pill").style.boxShadow = syncHot
+        ? "0 0 0 5px rgba(56, 189, 248, 0.38), 0 12px 28px rgba(15, 23, 42, 0.24)"
+        : "0 12px 28px rgba(15, 23, 42, 0.22)";
+
+      // Bottom capability badges pop
+      setFadeSlide($("s4-cap-1"), prog(t, c4c.start + 0.1, c4c.start + 0.5), 16);
+      setFadeSlide($("s4-cap-2"), prog(t, c4c.start + 0.45, c4c.start + 0.85), 16);
+      setFadeSlide($("s4-cap-3"), prog(t, c4c.start + 0.8, c4c.start + 1.2), 16);
+    }
+
+    // ---------- SCENE 5: CARE HUB BENTO ----------
+    const lt5 = setSceneVisibility("scene5_care_hub", t, sc.scene5_care_hub.start, sc.scene5_care_hub.end);
+    if (lt5 >= -0.5) {
+      const c5a = cueInfo("s5_a");
+      const c5b = cueInfo("s5_b");
+      const c5c = cueInfo("s5_c");
+
+      setFadeSlide($("s5-tabs"), prog(t, c5a.start - 0.1, c5a.start + 0.4), 16);
+      setFadeSlide($("s5-card-1"), prog(t, c5a.start + 0.05, c5a.start + 0.5), 24);
+      setFadeSlide($("s5-card-2"), prog(t, c5a.start + 0.22, c5a.start + 0.67), 24);
+      setFadeSlide($("s5-card-3"), prog(t, c5a.start + 0.38, c5a.start + 0.83), 24);
+      setFadeSlide($("s5-card-4"), prog(t, c5a.start + 0.54, c5a.start + 0.99), 24);
+
+      // Highlight active cards progressively
+      const hi1 = t >= c5b.start && t < c5b.start + c5b.duration * 0.52;
+      const hi2 = t >= c5b.start + c5b.duration * 0.52 && t < c5c.start;
+      const hi3 = t >= c5c.start && t < c5c.start + c5c.duration * 0.52;
+      const hi4 = t >= c5c.start + c5c.duration * 0.52;
+      const applyHi = (id, on, color) => {
+        const el = $(id);
+        el.style.borderColor = on ? color : "#dbe3ee";
+        el.style.boxShadow = on
+          ? `0 22px 50px rgba(15, 23, 42, 0.14), 0 0 0 3px ${color}33`
+          : "0 16px 40px rgba(15, 23, 42, 0.07)";
+      };
+      applyHi("s5-card-1", hi1, "#1565c0");
+      applyHi("s5-card-2", hi2, "#03c75a");
+      applyHi("s5-card-3", hi3, "#7e22ce");
+      applyHi("s5-card-4", hi4, "#d97706");
+
+      // Active hub tab tracks highlight
+      $("s5-tab-claims").className = "hub-tab" + (!hi2 && !hi3 && !hi4 ? " active" : "");
+      $("s5-tab-radar").className = "hub-tab" + (hi2 ? " active" : "");
+      $("s5-tab-links").className = "hub-tab" + (hi3 ? " active" : "");
+      $("s5-tab-care").className = "hub-tab" + (hi4 ? " active" : "");
+
+      // Dwell bar fills smoothly during s5_b
+      const dwellP = easeOutCubic(prog(t, c5b.start + 0.35, c5b.end - 0.15));
+      $("s5-dwell-fill").style.width = `${(dwellP * 78).toFixed(1)}%`;
+
+      // Handwritten signature draws smoothly during s5_c
+      const sigP = easeInOutCubic(prog(t, c5c.start + 0.1, c5c.start + 1.8));
+      $("s5-sig-path").style.strokeDashoffset = String((480 * (1 - sigP)).toFixed(1));
+    }
+
+    // ---------- SCENE 6: HOME SPOTLIGHT & LIVE PREVIEW ----------
+    const lt6 = setSceneVisibility("scene6_home_preview", t, sc.scene6_home_preview.start, sc.scene6_home_preview.end);
+    if (lt6 >= -0.5) {
+      setFadeSlide($("s6-left"), prog(t, sc.scene6_home_preview.start, sc.scene6_home_preview.start + 0.55), 26);
+      setFadeSlide($("s6-right"), prog(t, sc.scene6_home_preview.start + 0.2, sc.scene6_home_preview.start + 0.75), 26);
+    }
+
+    // ---------- SCENE 7: OUTRO ----------
+    const lt7 = setSceneVisibility("scene7_outro", t, sc.scene7_outro.start, sc.scene7_outro.end, false, true);
+    if (lt7 >= -0.5) {
+      const c7a = cueInfo("s7_a");
+      const c7b = cueInfo("s7_b");
+      setIconPop($("s7-icon"), prog(t, c7a.start - 0.1, c7a.start + 0.55), 22, 0.86);
+      setFadeSlide($("s7-headline"), prog(t, c7a.start + 0.1, c7a.start + 0.65), 22);
+      setFadeSlide($("s7-checks"), prog(t, c7a.start + 0.45, c7a.start + 0.95), 18);
+      setFadeSlide($("s7-cta-pill"), prog(t, c7b.start - 0.1, c7b.start + 0.5), 18);
+    }
+  };
+})();
+</script>
+</body>
+</html>

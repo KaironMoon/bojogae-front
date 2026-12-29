@@ -1042,13 +1042,23 @@ export default function HomeReference({ vm }) {
                 <span className="landing-spotlight-note">
                   ✓ 고객 화면 실시간 미리보기 지원 · 전 회원 무료 개방
                 </span>
-                <button
-                  type="button"
-                  className="landing-spotlight-btn"
-                  onClick={() => vm.login("trial")}
-                >
-                  내 고객 포털 만들기 →
-                </button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <a
+                    href="https://youtu.be/etYIP8ziCEc"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-[#b91c1c] border border-rose-200 text-xs font-black whitespace-nowrap transition-colors"
+                  >
+                    ▶ 2분 소개 영상 ↗
+                  </a>
+                  <button
+                    type="button"
+                    className="landing-spotlight-btn"
+                    onClick={() => vm.login("trial")}
+                  >
+                    내 고객 포털 만들기 →
+                  </button>
+                </div>
               </div>
             </article>
 
@@ -1266,7 +1276,7 @@ export default function HomeReference({ vm }) {
               <h2 className="text-2xl sm:text-3xl font-black text-[#121314]">
                 백 마디 말보다 확실한{" "}
                 <span className="text-primary">
-                  보조개 AI 실전 작동 영상 10선
+                  보조개 AI 실전 작동 영상 11선
                 </span>
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-[#4e5968]">

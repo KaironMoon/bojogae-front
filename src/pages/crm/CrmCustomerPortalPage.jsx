@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AddPhotoAlternateRoundedIcon from "@mui/icons-material/AddPhotoAlternateRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import ChatRoundedIcon from "@mui/icons-material/ChatRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
@@ -12,6 +13,8 @@ import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsAct
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PersonAddAlt1RoundedIcon from "@mui/icons-material/PersonAddAlt1Rounded";
 import PhoneIphoneRoundedIcon from "@mui/icons-material/PhoneIphoneRounded";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import PlayCircleFilledRoundedIcon from "@mui/icons-material/PlayCircleFilledRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
@@ -32,6 +35,7 @@ import {
   Divider,
   FormControlLabel,
   Grid,
+  IconButton,
   MenuItem,
   Paper,
   Snackbar,
@@ -83,6 +87,11 @@ const CrmCustomerPickerDialog = lazy(() =>
 );
 
 const TAB_KEYS = ["alerts", "chat", "claims", "radar", "links", "pension", "care", "settings"];
+
+const PORTAL_GUIDE_VIDEO_URL = "https://youtu.be/etYIP8ziCEc";
+const PORTAL_GUIDE_VIDEO_EMBED_URL = "https://www.youtube.com/embed/etYIP8ziCEc?rel=0&autoplay=1";
+const PORTAL_GUIDE_VIDEO_THUMB = "/images/portal-1on1-video-thumb.jpg";
+const PORTAL_GUIDE_VIDEO_DISMISS_KEY = "bojogae-portal-guide-video-dismissed";
 
 function SectionPanel({ title, actions, children }) { // eslint-disable-line react/prop-types
   return (
@@ -186,6 +195,22 @@ export default function CrmCustomerPortalPage() {
   const [consentReceiptCustomer, setConsentReceiptCustomer] = useState(null);
   const [cropFile, setCropFile] = useState(null);
   const [setupBannerDismissed, setSetupBannerDismissed] = useState(false);
+  const [guideVideoOpen, setGuideVideoOpen] = useState(false);
+  const [guideVideoDismissed, setGuideVideoDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem(PORTAL_GUIDE_VIDEO_DISMISS_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const dismissGuideVideo = () => {
+    setGuideVideoDismissed(true);
+    try {
+      window.localStorage.setItem(PORTAL_GUIDE_VIDEO_DISMISS_KEY, "1");
+    } catch {
+      /* ignore storage errors */
+    }
+  };
   const [liveUnreadChat, setLiveUnreadChat] = useState(null);
   const chatCustomerIdParam = searchParams.get("customerId");
 
@@ -413,6 +438,19 @@ export default function CrmCustomerPortalPage() {
             고객 링크 발급·톡 발송
           </Button>
           <Button
+            variant="outlined"
+            startIcon={<PlayCircleFilledRoundedIcon />}
+            onClick={() => setGuideVideoOpen(true)}
+            sx={{
+              borderColor: "#DC2626",
+              color: "#DC2626",
+              fontWeight: 800,
+              "&:hover": { borderColor: "#B91C1C", bgcolor: "#FEF2F2" },
+            }}
+          >
+            2분 사용법 영상
+          </Button>
+          <Button
             variant={tab === "settings" ? "contained" : "outlined"}
             color="primary"
             startIcon={<SettingsRoundedIcon />}
@@ -505,6 +543,167 @@ export default function CrmCustomerPortalPage() {
               >
                 닫기
               </Button>
+            </Stack>
+          </Stack>
+        </Paper>
+      )}
+
+      {!guideVideoDismissed && (
+        <Paper
+          variant="outlined"
+          sx={{
+            mb: 2,
+            p: { xs: 1.5, sm: 2 },
+            borderRadius: 2.5,
+            borderColor: "#FECACA",
+            background: "linear-gradient(135deg, #FFF7F7 0%, #FFFFFF 55%, #F8FAFC 100%)",
+          }}
+        >
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={2}
+            alignItems={{ xs: "stretch", sm: "center" }}
+          >
+            <Box
+              role="button"
+              tabIndex={0}
+              aria-label="보조개 고객 포털 · 1:1 상담 2분 사용법 영상 재생"
+              onClick={() => setGuideVideoOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setGuideVideoOpen(true);
+                }
+              }}
+              sx={{
+                position: "relative",
+                width: { xs: "100%", sm: 224 },
+                aspectRatio: "16 / 9",
+                borderRadius: 2,
+                overflow: "hidden",
+                flexShrink: 0,
+                cursor: "pointer",
+                bgcolor: "#0F172A",
+                boxShadow: "0 4px 14px rgba(15, 23, 42, 0.14)",
+                "&:hover .portal-guide-play": { transform: "scale(1.08)" },
+              }}
+            >
+              <Box
+                component="img"
+                src={PORTAL_GUIDE_VIDEO_THUMB}
+                alt="보조개 고객 포털 · 1:1 상담 기능 완벽 안내 썸네일"
+                sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+              <Box
+                sx={{
+                  position: "absolute",
+                  inset: 0,
+                  background: "linear-gradient(180deg, rgba(15,23,42,0.08) 0%, rgba(15,23,42,0.35) 100%)",
+                  display: "grid",
+                  placeItems: "center",
+                }}
+              >
+                <Box
+                  className="portal-guide-play"
+                  sx={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: "50%",
+                    bgcolor: "rgba(220, 38, 38, 0.94)",
+                    color: "#FFFFFF",
+                    display: "grid",
+                    placeItems: "center",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
+                    transition: "transform 160ms ease",
+                  }}
+                >
+                  <PlayArrowRoundedIcon sx={{ fontSize: 28 }} />
+                </Box>
+              </Box>
+              <Box
+                component="span"
+                sx={{
+                  position: "absolute",
+                  bottom: 6,
+                  right: 6,
+                  px: 0.8,
+                  py: 0.2,
+                  borderRadius: "5px",
+                  bgcolor: "rgba(15, 23, 42, 0.86)",
+                  color: "#FFFFFF",
+                  fontSize: "0.7rem",
+                  fontWeight: 800,
+                }}
+              >
+                1:59
+              </Box>
+            </Box>
+
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 0.5 }}>
+                <Chip
+                  size="small"
+                  label="NEW · 2분 사용법 영상"
+                  sx={{
+                    height: 20,
+                    fontSize: 10.5,
+                    fontWeight: 900,
+                    bgcolor: "#DC2626",
+                    color: "#FFFFFF",
+                  }}
+                />
+                <Typography variant="subtitle2" fontWeight={900} color="#0F172A">
+                  보조개 고객 포털 · 1:1 상담 기능 완벽 안내
+                </Typography>
+              </Stack>
+              <Typography variant="body2" color="text.secondary" sx={{ fontSize: 13, lineHeight: 1.5, wordBreak: "keep-all" }}>
+                ① 내 정보·설정에서 내 얼굴 사진 등록 → ② 고객 리스트 등록 후 1:1상담 링크 발급 → ③ 카톡형 실시간 채팅·청구·열람 레이더 활용법을 2분 만에 바로 익히세요.
+              </Typography>
+            </Box>
+
+            <Stack
+              direction={{ xs: "row", sm: "column" }}
+              spacing={0.75}
+              alignItems={{ xs: "center", sm: "stretch" }}
+              sx={{ flexShrink: 0 }}
+            >
+              <Button
+                size="small"
+                variant="contained"
+                startIcon={<PlayArrowRoundedIcon />}
+                onClick={() => setGuideVideoOpen(true)}
+                sx={{
+                  bgcolor: "#DC2626",
+                  fontWeight: 800,
+                  whiteSpace: "nowrap",
+                  "&:hover": { bgcolor: "#B91C1C" },
+                }}
+              >
+                지금 바로 재생
+              </Button>
+              <Stack direction="row" spacing={0.5} justifyContent="center">
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="inherit"
+                  component="a"
+                  href={PORTAL_GUIDE_VIDEO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  endIcon={<OpenInNewRoundedIcon sx={{ fontSize: "14px !important" }} />}
+                  sx={{ fontSize: 11.5, fontWeight: 700, whiteSpace: "nowrap", borderColor: "#CBD5E1" }}
+                >
+                  YouTube
+                </Button>
+                <Button
+                  size="small"
+                  color="inherit"
+                  onClick={dismissGuideVideo}
+                  sx={{ fontSize: 11.5, fontWeight: 700, minWidth: "auto", px: 1 }}
+                >
+                  닫기
+                </Button>
+              </Stack>
             </Stack>
           </Stack>
         </Paper>
@@ -1473,6 +1672,82 @@ export default function CrmCustomerPortalPage() {
         customerName={consentReceiptCustomer?.name}
         onClose={() => setConsentReceiptCustomer(null)}
       />
+
+      <Dialog
+        open={guideVideoOpen}
+        onClose={() => setGuideVideoOpen(false)}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}
+      >
+        <DialogTitle
+          sx={{
+            bgcolor: "#0F172A",
+            color: "#FFFFFF",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            py: 1.5,
+            px: 2.25,
+          }}
+        >
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
+            <PlayCircleFilledRoundedIcon sx={{ color: "#EF4444", fontSize: 22 }} />
+            <Typography variant="subtitle1" fontWeight={900} noWrap>
+              보조개 고객 포털 · 1:1 상담 2분 가이드
+            </Typography>
+          </Stack>
+          <IconButton
+            aria-label="영상 창 닫기"
+            size="small"
+            onClick={() => setGuideVideoOpen(false)}
+            sx={{ color: "#CBD5E1", "&:hover": { color: "#FFFFFF" } }}
+          >
+            <CloseRoundedIcon fontSize="small" />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ p: { xs: 1.5, sm: 2.5 }, bgcolor: "#F8FAFC" }}>
+          <Box
+            sx={{
+              position: "relative",
+              width: "100%",
+              aspectRatio: "16 / 9",
+              bgcolor: "#000000",
+              borderRadius: 2,
+              overflow: "hidden",
+              boxShadow: "0 8px 24px rgba(15, 23, 42, 0.2)",
+            }}
+          >
+            {guideVideoOpen && (
+              <iframe
+                src={PORTAL_GUIDE_VIDEO_EMBED_URL}
+                title="보조개 고객 포털 · 1:1 상담 기능 완벽 안내"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
+              />
+            )}
+          </Box>
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5, lineHeight: 1.6, wordBreak: "keep-all" }}>
+            <strong>챕터:</strong> 0:11 얼굴 사진 등록 · 0:26 고객 리스트 등록 &amp; 3초 초대 · 0:45 홈 화면 앱 설치 · 0:57 실시간 1:1 채팅 · 1:16 청구·열람 레이더·전자동의
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 2.5, py: 1.5, justifyContent: "space-between" }}>
+          <Button
+            component="a"
+            href={PORTAL_GUIDE_VIDEO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            endIcon={<OpenInNewRoundedIcon fontSize="small" />}
+            sx={{ fontWeight: 800, color: "#DC2626" }}
+          >
+            YouTube 새 탭에서 보기
+          </Button>
+          <Button variant="outlined" onClick={() => setGuideVideoOpen(false)} sx={{ fontWeight: 800 }}>
+            닫기
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Snackbar
         open={toast.open}

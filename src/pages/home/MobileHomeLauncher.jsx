@@ -371,13 +371,9 @@ export default function MobileHomeLauncher({
       </Paper>
 
       <Paper
-        component={Link}
-        to={unreadChatCount > 0 ? "/crm/portal?tab=chat" : "/crm/portal"}
         elevation={0}
         sx={{
-          display: "block",
-          textDecoration: "none",
-          p: 1.75,
+          overflow: "hidden",
           mb: showAlerts ? 1.25 : 2,
           borderRadius: "16px",
           background: "linear-gradient(135deg, #EFF6FF 0%, #ECFEFF 100%)",
@@ -386,7 +382,17 @@ export default function MobileHomeLauncher({
           "&:hover": { borderColor: "#0284C7", transform: "translateY(-1px)" },
         }}
       >
-        <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1.25}>
+        <Box
+          component={Link}
+          to={unreadChatCount > 0 ? "/crm/portal?tab=chat" : "/crm/portal"}
+          sx={{
+            display: "block",
+            textDecoration: "none",
+            p: 1.75,
+            pb: 1.25,
+          }}
+        >
+          <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1.25}>
           <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
             <Box
               sx={{
@@ -456,7 +462,31 @@ export default function MobileHomeLauncher({
             </Box>
           </Stack>
           <ChevronRightRoundedIcon sx={{ color: "#0369A1", flexShrink: 0 }} />
-        </Stack>
+          </Stack>
+        </Box>
+        <Box
+          component="a"
+          href="https://youtu.be/etYIP8ziCEc"
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            px: 1.75,
+            py: 0.9,
+            borderTop: "1px solid #BFDBFE",
+            bgcolor: "rgba(255, 255, 255, 0.72)",
+            textDecoration: "none",
+            color: "#B91C1C",
+            fontSize: 12,
+            fontWeight: 800,
+            "&:hover": { bgcolor: "#FEF2F2" },
+          }}
+        >
+          <span>▶ 2분 사용법 영상으로 바로 배우기</span>
+          <span style={{ fontSize: 11, color: "#64748B", fontWeight: 700 }}>YouTube ↗</span>
+        </Box>
       </Paper>
 
       {showAlerts && (

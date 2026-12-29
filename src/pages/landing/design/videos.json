@@ -1,5 +1,19 @@
 [
   {
+    "id": 11,
+    "num": "NEW",
+    "videoId": "etYIP8ziCEc",
+    "title": "보조개 고객 포털 · 1:1 상담 기능 완벽 안내",
+    "duration": "1:59",
+    "badge": "NEW · 원터치 1:1 상담",
+    "thumbUrl": "/images/portal-1on1-video-thumb.jpg",
+    "steps": [
+      "상단 [내 정보 · 설정]에서 내 얼굴 사진 등록·크롭",
+      "고객 목록의 [1:1상담] 버튼으로 전용 초대 링크 발송",
+      "카톡형 실시간 1:1 채팅 · 영수증 사진 전송 · 모바일 청구 연동"
+    ]
+  },
+  {
     "id": 1,
     "num": "01",
     "videoId": "bvClY68_mpI",

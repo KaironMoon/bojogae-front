@@ -395,6 +395,15 @@ export default function HomeReference({ vm }) {
               >
                 고객 화면 미리보기 ↗
               </a>
+              <a
+                href="https://youtu.be/etYIP8ziCEc"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="home-ops-portal-secondary"
+                style={{ borderColor: "#fca5a5", color: "#b91c1c" }}
+              >
+                ▶ 2분 소개 영상 ↗
+              </a>
             </div>
           </div>
 

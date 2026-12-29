@@ -11,7 +11,7 @@ export default function VideoCard({ v, vm }) {
         className="block relative aspect-video bg-black overflow-hidden"
       >
         <img
-          src={`https://i.ytimg.com/vi/${v.videoId}/hq720.jpg`}
+          src={v.thumbUrl || `https://i.ytimg.com/vi/${v.videoId}/hq720.jpg`}
           alt={`${v.title}`}
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

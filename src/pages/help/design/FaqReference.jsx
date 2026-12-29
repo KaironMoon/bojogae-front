@@ -26,7 +26,7 @@ export default function FaqReference({ vm }) {
                     name="sparkles"
                     className="w-3.5 h-3.5 text-emerald-400"
                   />
-                  보조개 AI 공식 유튜브(@bojogae-ai) 10개 실전 영상 완벽 연동
+                  보조개 AI 공식 유튜브(@bojogae-ai) 11개 실전 영상 완벽 연동
                 </span>
               </div>
 
@@ -36,7 +36,7 @@ export default function FaqReference({ vm }) {
                 </h1>
                 <p className="MuiTypography-root MuiTypography-body1 css-96gejc text-xs sm:text-sm font-semibold text-slate-300 mt-2 leading-relaxed">
                   보조개 이용 중 궁금한 내용을 찾아보세요. 아래 보조개 AI
-                  유튜브에 등록된 10개 기능별 가이드 영상과 상세 Q&A로 즉시
+                  유튜브에 등록된 11개 기능별 가이드 영상과 상세 Q&A로 즉시
                   해결하실 수 있습니다.
                 </p>
               </div>
@@ -280,7 +280,7 @@ export default function FaqReference({ vm }) {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-base sm:text-lg font-black text-[#121314]">
-                    보조개 AI 유튜브 · 기능별 10대 실전 영상 가이드
+                    보조개 AI 유튜브 · 기능별 11대 실전 영상 가이드
                   </h2>
                   <a
                     href="https://www.youtube.com/@bojogae-ai"

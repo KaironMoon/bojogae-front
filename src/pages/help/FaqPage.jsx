@@ -147,7 +147,12 @@ export default function FaqPage() {
         ],
       ),
     related: () => {
-      const c = video.id <= 2 ? "CLAIM" : "REPORT";
+      const c =
+        video.videoId === "etYIP8ziCEc"
+          ? "CRM"
+          : video.id <= 2
+            ? "CLAIM"
+            : "REPORT";
       setVideo(null);
       setCategory(c);
       setQuery("");
