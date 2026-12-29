@@ -341,14 +341,33 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
 
   // Periodically refresh unread chat count when not on the chat tab
   useEffect(() => {
-    if (previewMode || !bootstrap?.authenticated || !token || tab === "chat") return undefined;
+    if (
+      previewMode ||
+      !bootstrap?.authenticated ||
+      !token ||
+      tab === "chat" ||
+      Boolean(consentDialogMode) ||
+      pensionDialogOpen ||
+      cameraOpen
+    ) {
+      return undefined;
+    }
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         loadDashboard().catch(() => {});
       }
     }, 20000);
     return () => window.clearInterval(timer);
-  }, [previewMode, bootstrap?.authenticated, token, tab, loadDashboard]);
+  }, [
+    previewMode,
+    bootstrap?.authenticated,
+    token,
+    tab,
+    consentDialogMode,
+    pensionDialogOpen,
+    cameraOpen,
+    loadDashboard,
+  ]);
 
   useEffect(() => {
     if (tab === "chat") {
@@ -1038,6 +1057,7 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
           agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
           themeColor={themeColor}
           storageKey={`bj-install-c-${token}`}
+          autoOpen={searchParams.get("consent") !== "1"}
           openSignal={installSignal}
           onInstalled={() => customerPortalMarkPwaInstalled(token).catch(() => {})}
         />
@@ -2341,7 +2361,7 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
         agentAvatarUrl={agent?.avatar_url ? portalAssetUrl(agent.avatar_url) : ""}
         themeColor={themeColor}
         storageKey={previewMode ? "bj-install-preview" : `bj-install-c-${token}`}
-        autoOpen={!previewMode}
+        autoOpen={!previewMode && !consentDialogMode && searchParams.get("consent") !== "1"}
         openSignal={installSignal}
         onInstalled={previewMode ? undefined : () => customerPortalMarkPwaInstalled(token).catch(() => {})}
       />

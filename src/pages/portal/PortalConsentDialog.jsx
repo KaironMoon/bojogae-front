@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
@@ -32,6 +32,7 @@ import {
   customerPortalSubmitConsent,
   portalError,
 } from "@/services/customer-portal-service";
+import { validateConsentSubmission } from "./portal-consent-utils";
 
 const FALLBACK_CLAUSES = [
   {
@@ -120,22 +121,35 @@ export default function PortalConsentDialog({
   const [signature, setSignature] = useState("");
   const [expandedKeys, setExpandedKeys] = useState({});
 
+  const initialConsentRef = useRef(initialConsent);
+  const customerNameRef = useRef(customerName);
+  const userEditedNameRef = useRef(false);
+  const userEditedAgreesRef = useRef(false);
+
+  initialConsentRef.current = initialConsent;
+  customerNameRef.current = customerName;
+
   useEffect(() => {
     if (!open) return undefined;
     let active = true;
+    const init = initialConsentRef.current;
+    const initName = customerNameRef.current || "";
+    userEditedNameRef.current = false;
+    userEditedAgreesRef.current = false;
+
     setError("");
     setSuccessMsg("");
     setConfirmRevokeAll(false);
     setRevokeReason("");
-    setDetail(initialConsent);
-    setSignerName(initialConsent?.signer_name || customerName || "");
+    setDetail(init);
+    setSignerName(init?.signer_name || initName);
     setSignature("");
     setAgrees({
-      agreed_personal_insurance_only: Boolean(initialConsent?.agreed_personal_insurance_only),
-      agreed_sensitive_health: Boolean(initialConsent?.agreed_sensitive_health),
-      agreed_entrustment_ai: Boolean(initialConsent?.agreed_entrustment_ai),
-      agreed_design_request: Boolean(initialConsent?.agreed_design_request),
-      agreed_care_alerts: Boolean(initialConsent?.agreed_care_alerts),
+      agreed_personal_insurance_only: Boolean(init?.agreed_personal_insurance_only),
+      agreed_sensitive_health: Boolean(init?.agreed_sensitive_health),
+      agreed_entrustment_ai: Boolean(init?.agreed_entrustment_ai),
+      agreed_design_request: Boolean(init?.agreed_design_request),
+      agreed_care_alerts: Boolean(init?.agreed_care_alerts),
     });
 
     if (token) {
@@ -144,7 +158,18 @@ export default function PortalConsentDialog({
         .then((res) => {
           if (!active) return;
           setDetail(res);
-          setSignerName(res?.signer_name || customerName || "");
+          setSignerName((prev) =>
+            userEditedNameRef.current ? prev : res?.signer_name || customerNameRef.current || prev || "",
+          );
+          if (!userEditedAgreesRef.current && res?.is_completed) {
+            setAgrees({
+              agreed_personal_insurance_only: Boolean(res.agreed_personal_insurance_only),
+              agreed_sensitive_health: Boolean(res.agreed_sensitive_health),
+              agreed_entrustment_ai: Boolean(res.agreed_entrustment_ai),
+              agreed_design_request: Boolean(res.agreed_design_request),
+              agreed_care_alerts: Boolean(res.agreed_care_alerts),
+            });
+          }
         })
         .catch(() => {
           /* fall back to initialConsent */
@@ -156,7 +181,7 @@ export default function PortalConsentDialog({
     return () => {
       active = false;
     };
-  }, [open, token, customerName, initialConsent]);
+  }, [open, token]);
 
   const clauses = useMemo(
     () => (Array.isArray(detail?.clauses) && detail.clauses.length > 0 ? detail.clauses : FALLBACK_CLAUSES),
@@ -171,6 +196,8 @@ export default function PortalConsentDialog({
   };
 
   const handleToggleAllRequired = (checked) => {
+    userEditedAgreesRef.current = true;
+    setError("");
     setAgrees((prev) => {
       const next = { ...prev };
       requiredClauses.forEach((c) => {
@@ -181,6 +208,8 @@ export default function PortalConsentDialog({
   };
 
   const handleToggleAll = (checked) => {
+    userEditedAgreesRef.current = true;
+    setError("");
     setAgrees((prev) => {
       const next = { ...prev };
       clauses.forEach((c) => {
@@ -191,19 +220,21 @@ export default function PortalConsentDialog({
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e?.preventDefault?.();
+    if (submitting) return;
     setError("");
     setSuccessMsg("");
-    if (!allRequiredChecked) {
-      setError("필수 동의 항목을 모두 체크해 주세요.");
+    const validation = validateConsentSubmission({
+      allRequiredChecked,
+      signerName,
+      signature,
+    });
+    if (!validation.ok) {
+      setError(validation.message);
       return;
     }
-    if (!signerName.trim()) {
-      setError("동의자 성명을 입력해 주세요.");
-      return;
-    }
-    if (!signature) {
-      setError("하단 서명란에 손가락으로 자필 서명을 남겨 주세요.");
+    if (!token) {
+      setError("미리보기 모드에서는 실제 전자동의가 저장되지 않습니다. 실제 고객 링크에서 제출해 주세요.");
       return;
     }
     setSubmitting(true);
@@ -481,7 +512,7 @@ export default function PortalConsentDialog({
             </Typography>
           </Stack>
         ) : (
-          <Box component="form" id="portal-consent-form" onSubmit={handleSubmit}>
+          <Box component="form" id="portal-consent-form" noValidate onSubmit={handleSubmit}>
             <Stack spacing={1.5}>
               <Alert severity="info" icon={<VerifiedUserRoundedIcon />} sx={{ borderRadius: 2.5 }}>
                 <Typography variant="body2" fontWeight={900}>
@@ -539,9 +570,11 @@ export default function PortalConsentDialog({
                           control={
                             <Checkbox
                               checked={Boolean(agrees[c.key])}
-                              onChange={(e) =>
-                                setAgrees((prev) => ({ ...prev, [c.key]: e.target.checked }))
-                              }
+                              onChange={(e) => {
+                                userEditedAgreesRef.current = true;
+                                setError("");
+                                setAgrees((prev) => ({ ...prev, [c.key]: e.target.checked }));
+                              }}
                               sx={{ p: 0.5, mr: 0.5 }}
                             />
                           }
@@ -586,14 +619,21 @@ export default function PortalConsentDialog({
                 fullWidth
                 required
                 value={signerName}
-                onChange={(e) => setSignerName(e.target.value)}
+                onChange={(e) => {
+                  userEditedNameRef.current = true;
+                  setError("");
+                  setSignerName(e.target.value);
+                }}
                 placeholder="본인 성명을 입력해 주세요"
               />
 
               <SignaturePad
                 label="동의자 자필 전자서명 (손가락으로 서명)"
                 value={signature}
-                onChange={setSignature}
+                onChange={(val) => {
+                  setSignature(val);
+                  if (val) setError("");
+                }}
                 disabled={submitting}
                 canvasHeight={280}
                 maxWidth="100%"
@@ -606,6 +646,14 @@ export default function PortalConsentDialog({
           </Box>
         )}
       </DialogContent>
+
+      {!isRevokeMode && !isCompleted && error && (
+        <Box sx={{ px: { xs: 1.5, sm: 2.5 }, pt: 1 }}>
+          <Alert severity="error" sx={{ py: 0.5 }}>
+            {error}
+          </Alert>
+        </Box>
+      )}
 
       <DialogActions sx={{ px: { xs: 1.5, sm: 2.5 }, py: 1.25 }}>
         {isRevokeMode ? (
@@ -622,8 +670,8 @@ export default function PortalConsentDialog({
           <>
             <Button onClick={onClose}>닫기</Button>
             <Button
-              type="submit"
-              form="portal-consent-form"
+              type="button"
+              onClick={handleSubmit}
               variant="contained"
               disabled={submitting}
               sx={{ bgcolor: themeColor, fontWeight: 800, borderRadius: 2 }}
