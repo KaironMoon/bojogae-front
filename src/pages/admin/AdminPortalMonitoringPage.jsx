@@ -104,7 +104,17 @@ function formatKst(value) {
   if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${map.year}.${map.month}.${map.day} ${map.hour}:${map.minute}`;
 }
 
 function ScopeBadge({ scope, count }) {
@@ -423,7 +433,7 @@ export default function AdminPortalMonitoringPage() {
                   description="필터 조건을 완화하거나 검색어를 변경해 보세요."
                 />
               ) : (
-                <Table size="small" stickyHeader>
+                <Table size="small" stickyHeader sx={{ minWidth: 960, "& th": { whiteSpace: "nowrap" } }}>
                   <TableHead>
                     <TableRow>
                       <TableCell>설계사</TableCell>
@@ -439,8 +449,8 @@ export default function AdminPortalMonitoringPage() {
                   <TableBody>
                     {items.map((row) => (
                       <TableRow key={row.person_key} hover>
-                        <TableCell>
-                          <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="nowrap">
                             <Link
                               component={RouterLink}
                               to={`/admin/users?userId=${row.primary_user_id}`}
@@ -471,10 +481,10 @@ export default function AdminPortalMonitoringPage() {
                             </Typography>
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
                           <ScopeBadge scope={row.account_scope} count={row.account_count} />
                         </TableCell>
-                        <TableCell>{row.canonical_company}</TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>{row.canonical_company}</TableCell>
                         <TableCell align="right" sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
                           <strong>{(row.total_links || 0).toLocaleString()}</strong>
                           {" / "}
@@ -535,7 +545,7 @@ export default function AdminPortalMonitoringPage() {
                   description="활동 유형 필터를 전체로 변경하거나 검색어를 확인해 보세요."
                 />
               ) : (
-                <Table size="small" stickyHeader>
+                <Table size="small" stickyHeader sx={{ minWidth: 780, "& th": { whiteSpace: "nowrap" } }}>
                   <TableHead>
                     <TableRow>
                       <TableCell>발생 일시 (KST)</TableCell>
@@ -552,7 +562,7 @@ export default function AdminPortalMonitoringPage() {
                         <TableCell sx={{ fontSize: 12, whiteSpace: "nowrap", color: "text.secondary" }}>
                           {formatKst(item.created_at)}
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
                           <Chip
                             size="small"
                             variant="outlined"
@@ -561,7 +571,7 @@ export default function AdminPortalMonitoringPage() {
                             sx={{ height: 22, fontWeight: 750 }}
                           />
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
                           {item.agent_user_id ? (
                             <Link
                               component={RouterLink}
@@ -581,7 +591,7 @@ export default function AdminPortalMonitoringPage() {
                         <TableCell sx={{ whiteSpace: "nowrap", fontSize: 12 }}>
                           {item.customer_ref}
                         </TableCell>
-                        <TableCell>
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
                           <Chip
                             size="small"
                             color={item.is_pending ? "warning" : "default"}

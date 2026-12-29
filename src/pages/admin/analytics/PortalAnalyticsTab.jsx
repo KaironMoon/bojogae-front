@@ -37,7 +37,17 @@ function formatDateTimeKo(isoStr) {
   if (!isoStr) return "-";
   const d = new Date(isoStr);
   if (Number.isNaN(d.getTime())) return "-";
-  return d.toLocaleString("ko-KR", { hour12: false });
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${map.year}.${map.month}.${map.day} ${map.hour}:${map.minute}`;
 }
 
 function ScopeBadge({ scope, count }) {
@@ -372,8 +382,8 @@ export default function PortalAnalyticsTab({ data, loading, granularity = "day" 
       </Box>
 
       {/* Top Agents & Top Companies */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "1.45fr 1fr" }, gap: 2 }}>
-        <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2.5 }}>
+      <Stack spacing={2}>
+        <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2.5, minWidth: 0 }}>
           <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.5 }}>
             고객 포털 최다 활용 설계사 TOP 30 (개인+단체 통합)
           </Typography>
@@ -381,7 +391,7 @@ export default function PortalAnalyticsTab({ data, loading, granularity = "day" 
             개인·단체 중복 계정은 동일인 기준으로 통합 집계됩니다. 고객 개인정보는 노출하지 않습니다.
           </Typography>
           <TableContainer sx={{ maxHeight: 460 }}>
-            <Table size="small" stickyHeader>
+            <Table size="small" stickyHeader sx={{ minWidth: 880, "& th, & td": { whiteSpace: "nowrap" } }}>
               <TableHead>
                 <TableRow>
                   <TableCell>#</TableCell>
@@ -443,7 +453,7 @@ export default function PortalAnalyticsTab({ data, loading, granularity = "day" 
           </TableContainer>
         </Paper>
 
-        <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2.5 }}>
+        <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2.5, minWidth: 0 }}>
           <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.5 }}>
             회사별 고객 포털 도입 현황
           </Typography>
@@ -451,7 +461,7 @@ export default function PortalAnalyticsTab({ data, loading, granularity = "day" 
             소속별 포털 도입 설계사 수, 도입률, 활성 링크 및 기간 상호작용 비중입니다.
           </Typography>
           <TableContainer sx={{ maxHeight: 460 }}>
-            <Table size="small" stickyHeader>
+            <Table size="small" stickyHeader sx={{ minWidth: 480, "& th, & td": { whiteSpace: "nowrap" } }}>
               <TableHead>
                 <TableRow>
                   <TableCell>통합 회사</TableCell>
@@ -495,7 +505,7 @@ export default function PortalAnalyticsTab({ data, loading, granularity = "day" 
             </Table>
           </TableContainer>
         </Paper>
-      </Box>
+      </Stack>
     </Stack>
   );
 }
