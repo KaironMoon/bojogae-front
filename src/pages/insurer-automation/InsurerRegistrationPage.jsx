@@ -617,6 +617,14 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     () => isUnder14FromRrn(retryTarget?.customer_rrn_masked),
     [retryTarget]
   );
+  const [applyOtherTarget, setApplyOtherTarget] = useState(null);
+  const [applyOtherSelectedCodes, setApplyOtherSelectedCodes] = useState([]);
+  const [applyOtherRequireFax, setApplyOtherRequireFax] = useState(true);
+  const [applyOtherDownloadCoverage, setApplyOtherDownloadCoverage] = useState(true);
+  const [applyOtherSignatureUrl, setApplyOtherSignatureUrl] = useState("");
+  const [showApplyOtherSignaturePad, setShowApplyOtherSignaturePad] = useState(false);
+  const [applyOtherGuardianName, setApplyOtherGuardianName] = useState("");
+  const [applyOtherGuardianRelationship, setApplyOtherGuardianRelationship] = useState("모");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [selectedFailedJobIds, setSelectedFailedJobIds] = useState([]);
 
@@ -927,6 +935,61 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
     currentTotalPoints < unitKkomakCost;
   const retryNeedsExternalCheck =
     !retryIsFreeDocOnly && needsExternalVerificationBeforeRetry(retryTarget);
+
+  const applyOtherStatusMap = useMemo(
+    () =>
+      getCustomerInsurerStatusMap(
+        jobs,
+        applyOtherTarget?.customer_name,
+        applyOtherTarget?.customer_rrn_masked
+      ),
+    [jobs, applyOtherTarget]
+  );
+  const applyOtherCandidateInsurers = useMemo(
+    () =>
+      insurers.filter(
+        (ins) => ins.automation_ready && ins.code !== applyOtherTarget?.insurer_code
+      ),
+    [insurers, applyOtherTarget]
+  );
+  const applyOtherSelectableCodes = useMemo(
+    () =>
+      applyOtherCandidateInsurers
+        .filter((ins) => {
+          const state = applyOtherStatusMap.byCode[ins.code]?.state;
+          return Boolean(accountByCode[ins.code]) && state !== "COMPLETED" && state !== "ACTIVE";
+        })
+        .map((ins) => ins.code),
+    [applyOtherCandidateInsurers, applyOtherStatusMap, accountByCode]
+  );
+  const applyOtherHasReusableSig = useMemo(() => {
+    if (!applyOtherTarget) return false;
+    if (applyOtherTarget.has_saved_signature) return true;
+    const targetName = String(applyOtherTarget.customer_name || "").trim();
+    const targetRrn = String(applyOtherTarget.customer_rrn_masked || "");
+    if (!targetName || !targetRrn) return false;
+    return jobs.some(
+      (j) =>
+        j.has_saved_signature &&
+        String(j.customer_name || "").trim() === targetName &&
+        String(j.customer_rrn_masked || "") === targetRrn
+    );
+  }, [applyOtherTarget, jobs]);
+  const applyOtherIsMinor = useMemo(
+    () => isUnder14FromRrn(applyOtherTarget?.customer_rrn_masked),
+    [applyOtherTarget]
+  );
+  const applyOtherTotalCost = isBetaFree ? 0 : applyOtherSelectedCodes.length * unitKkomakCost;
+  const insufficientApplyOtherPoints =
+    !isBetaFree &&
+    pointBalanceLoaded &&
+    applyOtherTotalCost > 0 &&
+    currentTotalPoints < applyOtherTotalCost;
+  const applyOtherMissingSamsungLifeAgentSig =
+    applyOtherRequireFax &&
+    applyOtherSelectedCodes.includes("SAMSUNG_LIFE") &&
+    agentSignature.schema_ready &&
+    !agentSignature.has_signature;
 
   useEffect(() => {
     if (!customerRegStatus.matched || insurers.length === 0 || jobsLoading) return;
@@ -1611,6 +1674,85 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
       setRetryTarget(null);
       notifyInsurerJobsChanged();
       notify("success", "재신청 작업이 대기열에 등록되었습니다.");
+      await loadAll({ silent: true });
+    } catch (error) {
+      notify("error", extractAutomationError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openApplyOtherDialog = (job) => {
+    setApplyOtherTarget(job);
+    setApplyOtherSelectedCodes([]);
+    setApplyOtherRequireFax(true);
+    setApplyOtherDownloadCoverage(true);
+    setApplyOtherSignatureUrl("");
+    setShowApplyOtherSignaturePad(false);
+    setApplyOtherGuardianName("");
+    setApplyOtherGuardianRelationship("모");
+  };
+
+  const toggleApplyOtherCode = (code) => {
+    setApplyOtherSelectedCodes((prev) =>
+      prev.includes(code) ? prev.filter((item) => item !== code) : [...prev, code]
+    );
+  };
+
+  const handleConfirmApplyOther = async () => {
+    if (!applyOtherTarget) return;
+    if (applyOtherSelectedCodes.length === 0) {
+      notify("warning", "신청할 다른 보험사를 1곳 이상 선택해 주세요.");
+      return;
+    }
+    if (applyOtherMissingSamsungLifeAgentSig) {
+      notify(
+        "warning",
+        "삼성생명 동의서 팩스 발송에는 [보험사 계정 등록] 탭에서 설계사 자필 서명을 먼저 등록해 주세요."
+      );
+      return;
+    }
+    if (insufficientApplyOtherPoints) {
+      notify(
+        "warning",
+        `보유 꼬막(${currentTotalPoints.toLocaleString()}개)이 부족합니다. 총 ${applyOtherTotalCost.toLocaleString()}꼬막이 필요합니다.`
+      );
+      return;
+    }
+    if (applyOtherRequireFax && applyOtherIsMinor && !String(applyOtherGuardianName || "").trim()) {
+      notify("warning", "만 14세 미만 미성년자 동의서에는 법정대리인(친권자) 성함을 입력해 주세요.");
+      return;
+    }
+    if (applyOtherRequireFax && !applyOtherHasReusableSig && !applyOtherSignatureUrl) {
+      notify(
+        "warning",
+        applyOtherIsMinor
+          ? "저장된 서명이 없어 법정대리인(친권자) 자필 서명을 입력해 주세요."
+          : "저장된 서명이 없어 고객 자필 서명을 입력해 주세요."
+      );
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await insurerAutomationApi.applyOtherInsurers(applyOtherTarget.job_id, {
+        insurer_codes: applyOtherSelectedCodes,
+        require_fax_consent: applyOtherRequireFax,
+        download_coverage_analysis: applyOtherSelectedCodes.includes("KB_INSURE")
+          ? applyOtherDownloadCoverage
+          : false,
+        signature_data_url:
+          showApplyOtherSignaturePad || !applyOtherHasReusableSig
+            ? applyOtherSignatureUrl || null
+            : null,
+        guardian_name: applyOtherIsMinor ? applyOtherGuardianName.trim() : undefined,
+        guardian_relationship: applyOtherIsMinor
+          ? (applyOtherGuardianRelationship || "친권자").trim()
+          : undefined,
+      });
+      const createdCount = Number(res?.created_count || applyOtherSelectedCodes.length);
+      setApplyOtherTarget(null);
+      notifyInsurerJobsChanged();
+      notify("success", `${createdCount}개 보험사 고객등록이 대기열에 등록되었습니다.`);
       await loadAll({ silent: true });
     } catch (error) {
       notify("error", extractAutomationError(error));
@@ -3659,6 +3801,19 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                     : "업계보상력 다운로드"}
                                 </Button>
                               ))}
+                            {!isFreeDocumentOnlyJob(job) && (
+                              <Button
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                                startIcon={<PersonAddAlt1OutlinedIcon />}
+                                aria-busy={busy}
+                                disabled={busy}
+                                onClick={() => openApplyOtherDialog(job)}
+                              >
+                                다른 보험사 신청
+                              </Button>
+                            )}
                             {job.fax_status?.receipt_received_at && (
                               <Button
                                 size="small"
@@ -4491,6 +4646,304 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                 : isBetaFree
                   ? "재신청 대기열 등록 (베타 무료)"
                   : `재신청 대기열 등록 (${unitKkomakCost}꼬막)`}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Apply to Other Insurers Modal Dialog */}
+      <Dialog
+        open={Boolean(applyOtherTarget)}
+        onClose={() => !busy && setApplyOtherTarget(null)}
+        maxWidth="sm"
+        fullWidth
+        fullScreen={isMobile}
+      >
+        <DialogTitle fontWeight={800}>
+          다른 보험사 고객등록 신청 · {applyOtherTarget?.customer_name}
+        </DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 0.5 }}>
+            <Typography variant="body2" color="text.secondary">
+              기존 <strong>{applyOtherTarget?.insurer_name}</strong> 이력의 고객 정보(주민번호·연락처·주소 등)를
+              그대로 사용해 선택한 보험사에 바로 신청합니다. 직업은 대상 보험사 기본 분류로 자동 매핑됩니다.
+            </Typography>
+
+            <Box>
+              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+                <Typography variant="subtitle2" fontWeight={700}>
+                  신청할 보험사 선택 ({applyOtherSelectedCodes.length}개 선택)
+                </Typography>
+                {applyOtherSelectableCodes.length > 0 && (
+                  <Button
+                    size="small"
+                    disabled={busy}
+                    onClick={() => {
+                      const allSelected = applyOtherSelectableCodes.every((code) =>
+                        applyOtherSelectedCodes.includes(code)
+                      );
+                      setApplyOtherSelectedCodes(allSelected ? [] : applyOtherSelectableCodes);
+                    }}
+                  >
+                    {applyOtherSelectableCodes.every((code) =>
+                      applyOtherSelectedCodes.includes(code)
+                    )
+                      ? "선택 해제"
+                      : "신청 가능 전체 선택"}
+                  </Button>
+                )}
+              </Stack>
+
+              {applyOtherSelectableCodes.length === 0 && (
+                <Alert severity="info" sx={{ mb: 1 }}>
+                  추가로 신청할 수 있는 등록된 보험사가 없습니다. [보험사 계정 등록] 탭에서 계정을 먼저 등록해
+                  주세요.
+                </Alert>
+              )}
+
+              <Grid container spacing={1}>
+                {applyOtherCandidateInsurers.map((ins) => {
+                  const hasAccount = Boolean(accountByCode[ins.code]);
+                  const regState = applyOtherStatusMap.byCode[ins.code]?.state;
+                  const disabled = busy || !hasAccount || regState === "COMPLETED" || regState === "ACTIVE";
+                  const checked = applyOtherSelectedCodes.includes(ins.code);
+                  const badgeLabel = !hasAccount
+                    ? "계정 미등록"
+                    : regState === "COMPLETED"
+                      ? "등록 완료"
+                      : regState === "ACTIVE"
+                        ? "진행중"
+                        : null;
+                  const badgeColor = !hasAccount
+                    ? "default"
+                    : regState === "COMPLETED"
+                      ? "success"
+                      : "info";
+
+                  return (
+                    <Grid item xs={12} sm={6} key={ins.code}>
+                      <Paper
+                        variant="outlined"
+                        onClick={() => {
+                          if (!disabled) toggleApplyOtherCode(ins.code);
+                        }}
+                        sx={{
+                          px: 1.25,
+                          py: 0.75,
+                          borderRadius: 2,
+                          cursor: disabled ? "not-allowed" : "pointer",
+                          opacity: disabled ? 0.6 : 1,
+                          borderColor: checked ? "primary.main" : "divider",
+                          bgcolor: checked ? "action.selected" : "background.paper",
+                        }}
+                      >
+                        <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="space-between">
+                          <Stack direction="row" spacing={0.5} alignItems="center" sx={{ minWidth: 0 }}>
+                            <Checkbox
+                              size="small"
+                              checked={checked}
+                              disabled={disabled}
+                              onClick={(e) => e.stopPropagation()}
+                              onChange={() => {
+                                if (!disabled) toggleApplyOtherCode(ins.code);
+                              }}
+                              sx={{ p: 0.5 }}
+                            />
+                            <Box sx={{ minWidth: 0 }}>
+                              <Typography variant="body2" fontWeight={700} noWrap>
+                                {ins.name}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary" noWrap>
+                                {ins.category_label}
+                              </Typography>
+                            </Box>
+                          </Stack>
+                          {badgeLabel && (
+                            <Chip
+                              size="small"
+                              label={badgeLabel}
+                              color={badgeColor}
+                              variant="outlined"
+                              sx={{ fontSize: "0.7rem", height: 20, flexShrink: 0 }}
+                            />
+                          )}
+                        </Stack>
+                      </Paper>
+                    </Grid>
+                  );
+                })}
+              </Grid>
+            </Box>
+
+            {applyOtherMissingSamsungLifeAgentSig && (
+              <Alert severity="warning">
+                <strong>삼성생명</strong> 동의서 팩스 발송에는 [보험사 계정 등록] 탭에서{" "}
+                <strong>설계사 자필 서명</strong>을 먼저 등록해 주세요.
+              </Alert>
+            )}
+
+            <Alert severity={insufficientApplyOtherPoints ? "error" : isBetaFree ? "success" : "info"}>
+              {isBetaFree ? (
+                <>
+                  베타 무료 기간 중 <strong>0꼬막(무료)</strong>으로 신청됩니다.
+                  {betaFreeUntilFull ? ` (${betaFreeUntilFull}까지)` : ""}
+                </>
+              ) : (
+                <>
+                  {applyOtherSelectedCodes.length}개 보험사 × <strong>{unitKkomakCost}꼬막</strong> ={" "}
+                  <strong>{applyOtherTotalCost.toLocaleString()}꼬막</strong>이 차감되며, 실패·취소 시 즉시 자동
+                  환불됩니다.
+                  {pointBalanceLoaded ? ` (현재 보유 ${currentTotalPoints.toLocaleString()}꼬막)` : ""}
+                  {insufficientApplyOtherPoints ? " — 보유 꼬막이 부족합니다." : ""}
+                </>
+              )}
+            </Alert>
+
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={applyOtherRequireFax}
+                  onChange={(e) => setApplyOtherRequireFax(e.target.checked)}
+                />
+              }
+              label="서명 동의서 자동 팩스 발송 포함 (이미 동의가 완료된 경우 체크 해제 가능)"
+            />
+
+            {applyOtherSelectedCodes.includes("KB_INSURE") && (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={applyOtherDownloadCoverage}
+                    onChange={(e) => setApplyOtherDownloadCoverage(e.target.checked)}
+                  />
+                }
+                label="KB손해보험 보장분석 PDF 자동 다운로드 (고객 문서함 저장)"
+              />
+            )}
+
+            {applyOtherRequireFax && (
+              <Box>
+                {applyOtherIsMinor && (
+                  <Stack spacing={1.5} sx={{ mb: 1.5 }}>
+                    <Alert severity="info">
+                      <strong>만 14세 미만 미성년자</strong> 동의서에는{" "}
+                      <strong>법정대리인(친권자) 성함 및 자필 서명</strong>이 기재됩니다. 기존 서명이
+                      미성년자 본인 이름이었다면 &apos;다른 서명으로 변경하기&apos;로 법정대리인 서명을 입력해
+                      주세요.
+                    </Alert>
+                    <Grid container spacing={1.5}>
+                      <Grid item xs={12} sm={7}>
+                        <TextField
+                          required
+                          fullWidth
+                          size="small"
+                          label="법정대리인(친권자) 성함"
+                          placeholder="예: 홍길동 (부모 성함)"
+                          value={applyOtherGuardianName}
+                          onChange={(e) => setApplyOtherGuardianName(e.target.value)}
+                          disabled={busy}
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={5}>
+                        <TextField
+                          select
+                          fullWidth
+                          size="small"
+                          label="고객과의 관계"
+                          value={applyOtherGuardianRelationship}
+                          onChange={(e) => setApplyOtherGuardianRelationship(e.target.value)}
+                          disabled={busy}
+                        >
+                          {GUARDIAN_RELATIONSHIP_OPTIONS.map((rel) => (
+                            <MenuItem key={rel} value={rel}>
+                              {rel}
+                            </MenuItem>
+                          ))}
+                        </TextField>
+                      </Grid>
+                    </Grid>
+                  </Stack>
+                )}
+
+                {applyOtherHasReusableSig ? (
+                  <>
+                    <Alert
+                      severity="success"
+                      sx={{ mb: showApplyOtherSignaturePad ? 1.5 : 0 }}
+                      action={
+                        <Button
+                          size="small"
+                          color="inherit"
+                          aria-busy={busy}
+                          disabled={busy}
+                          onClick={() => {
+                            if (showApplyOtherSignaturePad) {
+                              setShowApplyOtherSignaturePad(false);
+                              setApplyOtherSignatureUrl("");
+                            } else {
+                              setShowApplyOtherSignaturePad(true);
+                            }
+                          }}
+                          sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                        >
+                          {showApplyOtherSignaturePad ? "저장된 서명 그대로 사용" : "다른 서명으로 변경하기"}
+                        </Button>
+                      }
+                    >
+                      이전 신청 시 저장된 서명으로 그대로 진행합니다.
+                    </Alert>
+                    {showApplyOtherSignaturePad && (
+                      <SignaturePad
+                        label={
+                          applyOtherIsMinor
+                            ? "새 법정대리인(친권자) 자필 서명 (변경 시에만 입력)"
+                            : "새 자필 서명 (변경 시에만 입력)"
+                        }
+                        value={applyOtherSignatureUrl}
+                        onChange={setApplyOtherSignatureUrl}
+                        disabled={busy}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Alert severity="warning" sx={{ mb: 1.5 }}>
+                      완료된 이력은 보안상 서명이 폐기되어, 아래에{" "}
+                      {applyOtherIsMinor ? "법정대리인(친권자) 자필 서명" : "자필 서명"}을 1회 입력해 주세요.
+                    </Alert>
+                    <SignaturePad
+                      label={applyOtherIsMinor ? "법정대리인(친권자) 자필 서명" : "고객 자필 서명"}
+                      value={applyOtherSignatureUrl}
+                      onChange={setApplyOtherSignatureUrl}
+                      disabled={busy}
+                    />
+                  </>
+                )}
+              </Box>
+            )}
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setApplyOtherTarget(null)} aria-busy={busy} disabled={busy}>
+            취소
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleConfirmApplyOther}
+            aria-busy={Boolean(busy)}
+            disabled={
+              busy ||
+              applyOtherSelectedCodes.length === 0 ||
+              insufficientApplyOtherPoints ||
+              applyOtherMissingSamsungLifeAgentSig
+            }
+          >
+            {busy
+              ? "신청 중..."
+              : applyOtherSelectedCodes.length === 0
+                ? "보험사를 선택해 주세요"
+                : isBetaFree
+                  ? `${applyOtherSelectedCodes.length}개 보험사 신청 (베타 무료)`
+                  : `${applyOtherSelectedCodes.length}개 보험사 신청 (${applyOtherTotalCost.toLocaleString()}꼬막)`}
           </Button>
         </DialogActions>
       </Dialog>
