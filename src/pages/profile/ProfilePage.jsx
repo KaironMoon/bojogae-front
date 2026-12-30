@@ -23,7 +23,12 @@ import KoneConnectionSection from "./KoneConnectionSection";
 import ReferralSection from "@/pages/profile/ReferralSection";
 import PortalProfileSettingsSection from "./PortalProfileSettingsSection";
 import PersonalWorkSettingsHub from "./PersonalWorkSettingsHub";
+import UserNotificationHistorySection from "./UserNotificationHistorySection";
 import { PROFILE_TABS, isProfileSectionVisible, resolveProfileTab } from "./profile-tabs";
+import {
+  USER_NOTIFICATIONS_CHANGED_EVENT,
+  getUnreadUserNotificationCount,
+} from "@/services/user-notification-service";
 import {
   disableBrowserPush,
   enableBrowserPush,
@@ -106,6 +111,8 @@ function ProfilePage() {
     setMessage(updated.pending_email ? '결제자 정보를 저장했습니다. 변경한 이메일은 아래에서 인증해 주세요.' : '결제자 정보를 내정보에 저장했습니다.');
   }, []);
   const activeTab = resolveProfileTab(location.search);
+  const initialNotificationId = new URLSearchParams(location.search).get("notificationId");
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const selectTab = useCallback((nextTab) => {
     const params = new URLSearchParams(location.search);
     if (!nextTab || nextTab === "all") {
@@ -113,9 +120,32 @@ function ProfilePage() {
     } else {
       params.set("tab", nextTab);
     }
+    if (nextTab !== "notifications") {
+      params.delete("notificationId");
+    }
     const search = params.toString();
     navigate({ pathname: location.pathname, search: search ? `?${search}` : "", hash: "" }, { replace: true });
   }, [location.pathname, location.search, navigate]);
+
+  useEffect(() => {
+    if (!user?.id || user.status !== "ACTIVE") {
+      setUnreadNotificationCount(0);
+      return undefined;
+    }
+    let active = true;
+    getUnreadUserNotificationCount()
+      .then((cnt) => { if (active) setUnreadNotificationCount(cnt); })
+      .catch(() => {});
+    const onChanged = (event) => {
+      const next = event?.detail?.unreadCount;
+      if (typeof next === "number") setUnreadNotificationCount(next);
+    };
+    window.addEventListener(USER_NOTIFICATIONS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(USER_NOTIFICATIONS_CHANGED_EVENT, onChanged);
+    };
+  }, [user?.id, user?.status]);
   const [pushState, setPushState] = useState(null);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushMessage, setPushMessage] = useState("");
@@ -405,10 +435,20 @@ function ProfilePage() {
     activeTab,
     tabs: isAndroidWebView ? PROFILE_TABS.map(tab => tab.key === "billing" ? { ...tab, label: "추천 · 계정" } : tab) : PROFILE_TABS,
     selectTab,
+    unreadNotificationCount,
     showBasic: isProfileSectionVisible(activeTab, "basic"),
+    showNotifications: isProfileSectionVisible(activeTab, "notifications"),
     showPortal: isProfileSectionVisible(activeTab, "portal"),
     showWork: isProfileSectionVisible(activeTab, "work"),
     showBilling: isProfileSectionVisible(activeTab, "billing"),
+    notificationsSection: (
+      <UserNotificationHistorySection
+        preview={activeTab === "all"}
+        initialNotificationId={activeTab === "notifications" ? initialNotificationId : null}
+        onViewAll={() => selectTab("notifications")}
+        onUnreadChange={setUnreadNotificationCount}
+      />
+    ),
     portalSection: <PortalProfileSettingsSection />,
     workSections: (
       <>

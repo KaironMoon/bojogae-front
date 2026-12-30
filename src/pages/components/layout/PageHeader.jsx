@@ -1,8 +1,9 @@
 import CheckoutLink from "./CheckoutLink";
-import { Avatar, Box, Button, ButtonBase, Chip, IconButton, InputBase, Stack, Toolbar, Tooltip, Typography } from "@mui/material";
+import { Avatar, Badge, Box, Button, ButtonBase, Chip, IconButton, InputBase, Stack, Toolbar, Tooltip, Typography } from "@mui/material";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { useTheme } from "@mui/material/styles";
@@ -11,6 +12,10 @@ import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
 import { openKnowledgeDrawer } from "@/services/knowledge-drawer";
+import {
+  USER_NOTIFICATIONS_CHANGED_EVENT,
+  getUnreadUserNotificationCount,
+} from "@/services/user-notification-service";
 
 function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
   const theme = useTheme();
@@ -19,8 +24,34 @@ function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
   const { user, logout } = useAuth();
   const currentQuery = new URLSearchParams(location.search).get("promptQuery") || "";
   const isProfileActive = location.pathname.startsWith("/profile");
+  const isNotifTabActive = isProfileActive && new URLSearchParams(location.search).get("tab") === "notifications";
   const [query, setQuery] = useState(currentQuery);
+  const [unreadNotifCount, setUnreadNotifCount] = useState(0);
   useEffect(() => setQuery(currentQuery), [currentQuery, location.pathname]);
+
+  useEffect(() => {
+    if (!user?.id || user.status !== "ACTIVE") {
+      setUnreadNotifCount(0);
+      return undefined;
+    }
+    let active = true;
+    const refreshUnread = () => {
+      getUnreadUserNotificationCount()
+        .then((cnt) => { if (active) setUnreadNotifCount(cnt); })
+        .catch(() => {});
+    };
+    refreshUnread();
+    const onChanged = (event) => {
+      const next = event?.detail?.unreadCount;
+      if (typeof next === "number") setUnreadNotifCount(next);
+      else refreshUnread();
+    };
+    window.addEventListener(USER_NOTIFICATIONS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(USER_NOTIFICATIONS_CHANGED_EVENT, onChanged);
+    };
+  }, [user?.id, user?.status]);
 
   function searchPrompts(event) {
     event.preventDefault();
@@ -148,6 +179,34 @@ function PageHeader({ onMenuClick }) { // eslint-disable-line react/prop-types
           <MenuBookRoundedIcon sx={{ fontSize: 19 }} />
         </IconButton>
         <CheckoutLink />
+        {user?.id && user.status === "ACTIVE" && (
+          <Tooltip title="알림 내역">
+            <IconButton
+              component={RouterLink}
+              to="/profile?tab=notifications"
+              size="small"
+              aria-label={unreadNotifCount > 0 ? `알림 내역 (안 읽음 ${unreadNotifCount}건)` : "알림 내역"}
+              aria-current={isNotifTabActive ? "page" : undefined}
+              sx={{
+                bgcolor: isNotifTabActive ? "#ECFDF5" : "#F8FAFC",
+                color: isNotifTabActive ? "#008A52" : "#334155",
+                border: "1px solid",
+                borderColor: isNotifTabActive ? "#A7F3D0" : "#E2E8F0",
+                borderRadius: "10px",
+                "&:hover": { bgcolor: isNotifTabActive ? "#D1FAE5" : "#F1F5F9" },
+              }}
+            >
+              <Badge
+                badgeContent={unreadNotifCount}
+                color="error"
+                max={99}
+                sx={{ "& .MuiBadge-badge": { fontSize: 10, fontWeight: 900, minWidth: 16, height: 16, px: 0.4 } }}
+              >
+                <NotificationsNoneRoundedIcon sx={{ fontSize: 19 }} />
+              </Badge>
+            </IconButton>
+          </Tooltip>
+        )}
         <Tooltip title="내 정보 · 설정">
           <ButtonBase
             component={RouterLink}

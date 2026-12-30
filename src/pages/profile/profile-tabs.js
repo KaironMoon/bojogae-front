@@ -1,6 +1,7 @@
 export const PROFILE_TABS = [
   { key: "all", label: "전체 보기" },
-  { key: "basic", label: "기본 정보 · 알림" },
+  { key: "basic", label: "기본 정보 · 알림 설정" },
+  { key: "notifications", label: "알림 내역" },
   { key: "portal", label: "1:1 프로필 · 명함" },
   { key: "work", label: "연동 · 업무 설정" },
   { key: "billing", label: "결제 · 추천 · 계정" },

@@ -64,6 +64,23 @@ export default function ProfileReference({vm}) {
                             onClick={() => vm.selectTab(tab.key)}
                         >
                             {tab.label}
+                            {tab.key === "notifications" && vm.unreadNotificationCount > 0 && (
+                                <span
+                                    style={{
+                                        marginLeft: 6,
+                                        padding: "1px 6px",
+                                        borderRadius: 999,
+                                        backgroundColor: vm.activeTab === tab.key ? "#03c75a" : "#ef4444",
+                                        color: "#ffffff",
+                                        fontSize: 10.5,
+                                        fontWeight: 900,
+                                        lineHeight: 1.4,
+                                        display: "inline-block",
+                                    }}
+                                >
+                                    {vm.unreadNotificationCount > 99 ? "99+" : vm.unreadNotificationCount}
+                                </span>
+                            )}
                         </button>
                     ))}
                 </nav>
@@ -338,6 +355,7 @@ export default function ProfileReference({vm}) {
                     </div>
 
                 </div>}
+                {vm.showNotifications && vm.notificationsSection}
                 {vm.showPortal && vm.portalSection}
                 {vm.showWork && vm.workSections}
                 {vm.showBilling && vm.billingBottomSections}

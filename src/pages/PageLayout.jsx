@@ -11,6 +11,7 @@ import PageHeader from "@/pages/components/layout/PageHeader";
 import PageLeftMenu from "@/pages/components/layout/PageLeftMenu";
 import PageFooter from "@/pages/components/layout/PageFooter";
 import PagePopupNoticeHost from "@/pages/components/layout/PagePopupNoticeHost";
+import UserNotificationPopupHost from "@/components/UserNotificationPopupHost";
 import GlobalBrowserPushPromptHost from "@/components/GlobalBrowserPushPromptHost";
 import GlobalClaimFaxHost from "@/pages/claims/GlobalClaimFaxHost";
 import GlobalInsurerOtpHost from "@/pages/insurer-automation/GlobalInsurerOtpHost";
@@ -96,6 +97,7 @@ function PageLayout({ publicAccess = false }) { // eslint-disable-line react/pro
           </Alert>}
           <Outlet />
           <PagePopupNoticeHost />
+          {!publicAccess && <UserNotificationPopupHost />}
           <ManualConversionNotice />
           {!publicAccess && <KnowledgeQuickDrawer />}
           {!publicAccess && <GlobalBrowserPushPromptHost />}
