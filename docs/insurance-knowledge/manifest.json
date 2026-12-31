@@ -1,7 +1,7 @@
 {
   "board_type": "insurance-knowledge",
   "version": "2026.12",
-  "description": "보조개 보험지식 A4 고객 안내자료 21편 풀 패키지 (개인·건강·연금/종신·달러·화재/의무·약국·법인CEO)",
+  "description": "보조개 보험지식 A4 고객 안내자료 22편 풀 패키지 (개인·건강·연금/종신·달러·화재/의무·약국·법인CEO·실전 사례집)",
   "guides": [
     {
       "slug": "01_silson_5th",
@@ -254,6 +254,19 @@
       "update_post_id": null,
       "theme": "corporate-ceo",
       "badge": "법인·CEO"
+    },
+    {
+      "slug": "22_case_building_fire_3set",
+      "html_file": "src/22_case_building_fire_3set.html",
+      "pdf_file": "pdf/22_실전사례집01_신축16층빌딩_일반보험3종_비교및조합실무.pdf",
+      "cover_image": "shared/illustrations/thumb_case_building_3set.png",
+      "category": "CASE_STUDY",
+      "title": "[실전 사례집 01] 신축 16층 공실 빌딩 일반보험 3종 비교·검수·최적 조합 실무",
+      "summary": "신축 16층 공실 빌딩(특수건물 화재·승강기 3대·기계식주차장 31대) 6개 손보사(H·D·M·K·S·HD사) 비교 및 사전 검수 사례입니다. 일반보험 공통 표준 6단계 절차, 가설계 치명적 오류 TOP 6, 자기부담금 100만→10만 분리 전략, 약관 원문 함정 5가지, 초보 설계사 필수 용어 사전 12선까지 담았습니다. (참고자료·비식별 초안)",
+      "expected_pages": 7,
+      "update_post_id": null,
+      "theme": "case-study",
+      "badge": "실전 사례집"
     }
   ]
 }

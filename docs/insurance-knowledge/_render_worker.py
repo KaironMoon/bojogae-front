@@ -59,7 +59,18 @@ def main() -> int:
     results = []
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-gpu"])
+            launch_kwargs = {"headless": True, "args": ["--no-sandbox", "--disable-gpu"]}
+            try:
+                browser = p.chromium.launch(**launch_kwargs)
+            except Exception:
+                edge_candidates = [
+                    Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
+                    Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
+                ]
+                edge_bin = next((str(c) for c in edge_candidates if c.exists()), None)
+                if not edge_bin:
+                    raise
+                browser = p.chromium.launch(executable_path=edge_bin, **launch_kwargs)
             try:
                 page = browser.new_page(viewport={"width": 794, "height": 1123})
                 for item in items:

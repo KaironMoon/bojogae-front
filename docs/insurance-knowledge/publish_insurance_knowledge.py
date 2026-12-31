@@ -20,8 +20,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST_PATH = ROOT / "manifest.json"
-BACKEND_LOCAL_DEV = Path(r"E:\work\bojogae-backend\tools\local_dev")
-VALID_CATEGORIES = {"DESIGN_TIPS", "COVERAGE_GUIDE", "CLAIM_GUIDE", "POLICY_CHANGE", "REFERENCE"}
+BACKEND_LOCAL_DEV = (
+    Path(r"E:\work\bojogae-backend\tools\local_dev")
+    if Path(r"E:\work\bojogae-backend\tools\local_dev").exists()
+    else Path(r"F:\work\bojogae-backend\tools\local_dev")
+)
+VALID_CATEGORIES = {"DESIGN_TIPS", "COVERAGE_GUIDE", "CLAIM_GUIDE", "POLICY_CHANGE", "REFERENCE", "CASE_STUDY"}
 MAX_PDF_BYTES = 100 * 1024 * 1024
 MAX_IMG_BYTES = 30 * 1024 * 1024
 
@@ -38,14 +42,17 @@ from services.board_service import BoardUpload, board_service
 ADMIN_ID = 8
 
 
-def build_html(title: str, summary: str, pdf_filename: str, tokens: list[str]) -> str:
+def build_html(title: str, summary: str, pdf_filename: str, tokens: list[str], alt_suffixes: list[str] | None = None) -> str:
     alt = escape(title, quote=True)
     lead = escape(summary)
     note = escape(f"하단 첨부파일({pdf_filename})을 다운로드하면 A4 인쇄용 고해상도 PDF로 바로 출력할 수 있습니다.")
-    imgs = "".join(
-        f'<div><img src="/api/v1/board-images/{tok}" alt="{alt} {idx}페이지" style="width: 100%"></div>'
-        for idx, tok in enumerate(tokens, 1)
-    )
+    parts = []
+    for idx, tok in enumerate(tokens, 1):
+        suffix = alt_suffixes[idx - 1] if alt_suffixes and idx - 1 < len(alt_suffixes) else f"{idx}페이지"
+        parts.append(
+            f'<div><img src="/api/v1/board-images/{tok}" alt="{alt} {escape(suffix, quote=True)}" style="width: 100%"></div>'
+        )
+    imgs = "".join(parts)
     return f"<p><strong>{lead}</strong></p><p>{note}</p>{imgs}"
 
 
@@ -53,14 +60,16 @@ async def run_one(payload: dict) -> dict:
     await open_pool(min_size=1, max_size=2)
     try:
         tokens = []
+        alt_suffixes = []
         for idx, img in enumerate(payload["images"], 1):
             img_bytes = base64.b64decode(img["b64"])
             uploaded = await board_service.upload_image(ADMIN_ID, img["name"], img_bytes, "image/png")
             tokens.append(uploaded["token"])
+            alt_suffixes.append(img.get("alt_suffix") or f"{idx}페이지")
 
         pdf_bytes = base64.b64decode(payload["pdf_b64"])
         uploads = [BoardUpload(filename=payload["pdf_filename"], data=pdf_bytes)]
-        html = build_html(payload["title"], payload["summary"], payload["pdf_filename"], tokens)
+        html = build_html(payload["title"], payload["summary"], payload["pdf_filename"], tokens, alt_suffixes)
 
         update_post_id = payload.get("update_post_id")
         if update_post_id:
@@ -166,6 +175,21 @@ def validate_guide(g: dict) -> dict:
         if sz == 0 or sz > MAX_IMG_BYTES:
             errors.append(f"PNG invalid size ({p.name}): {sz} bytes")
 
+    cover_name = None
+    cover_count = 0
+    cover_rel = g.get("cover_image")
+    if cover_rel:
+        cover_path = ROOT / cover_rel
+        cover_name = cover_path.name
+        if not cover_path.exists():
+            errors.append(f"Cover image missing: {cover_path}")
+        else:
+            csz = cover_path.stat().st_size
+            total_png_bytes += csz
+            cover_count = 1
+            if csz == 0 or csz > MAX_IMG_BYTES:
+                errors.append(f"Cover image invalid size ({cover_path.name}): {csz} bytes")
+
     return {
         "slug": slug,
         "action": f"UPDATE Post #{g['update_post_id']}" if g.get("update_post_id") else "CREATE",
@@ -173,7 +197,8 @@ def validate_guide(g: dict) -> dict:
         "title": g["title"],
         "pdf_file": pdf_path.name,
         "pdf_mb": round(pdf_size / (1024 * 1024), 2),
-        "png_count": len(pngs),
+        "cover_image": cover_name,
+        "png_count": len(pngs) + cover_count,
         "png_mb": round(total_png_bytes / (1024 * 1024), 2),
         "ok": len(errors) == 0,
         "errors": errors,
@@ -186,6 +211,21 @@ def publish_one_remote(g: dict) -> dict:
 
     pdf_path = ROOT / g["pdf_file"]
     pngs = sorted((ROOT / "pages" / g["slug"]).glob("page_*.png"))
+    images_payload = []
+    if g.get("cover_image"):
+        cover_path = ROOT / g["cover_image"]
+        images_payload.append({
+            "name": f"{g['slug']}_cover.png",
+            "b64": base64.b64encode(cover_path.read_bytes()).decode("ascii"),
+            "alt_suffix": "표지 썸네일",
+        })
+    for idx, p in enumerate(pngs, 1):
+        images_payload.append({
+            "name": f"{g['slug']}_{p.name}",
+            "b64": base64.b64encode(p.read_bytes()).decode("ascii"),
+            "alt_suffix": f"{idx}페이지",
+        })
+
     payload = {
         "slug": g["slug"],
         "update_post_id": g.get("update_post_id"),
@@ -194,10 +234,7 @@ def publish_one_remote(g: dict) -> dict:
         "summary": g["summary"],
         "pdf_filename": pdf_path.name,
         "pdf_b64": base64.b64encode(pdf_path.read_bytes()).decode("ascii"),
-        "images": [
-            {"name": f"{g['slug']}_{p.name}", "b64": base64.b64encode(p.read_bytes()).decode("ascii")}
-            for p in pngs
-        ],
+        "images": images_payload,
     }
 
     payload_b64 = base64.b64encode(json.dumps(payload, ensure_ascii=False).encode("utf-8")).decode("ascii")

@@ -263,6 +263,14 @@
   --accent-2: #b45309;
   --accent-2-soft: #fefce8;
 }
+[data-theme="case-study"] {
+  --accent: #3730a3;
+  --accent-dark: #1e1b4b;
+  --accent-soft: #eef2ff;
+  --accent-border: #c7d2fe;
+  --accent-2: #ea580c;
+  --accent-2-soft: #fff7ed;
+}
 
 /* Base Reset */
 *, *::before, *::after {

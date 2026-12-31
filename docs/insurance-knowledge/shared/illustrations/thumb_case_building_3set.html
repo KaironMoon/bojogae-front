@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>실전 사례집 01 썸네일</title>
+  <style>
+    @font-face { font-family: "Pretendard"; src: url("../fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Pretendard"; src: url("../fonts/Pretendard-SemiBold.woff2") format("woff2"); font-weight: 600; }
+    @font-face { font-family: "Pretendard"; src: url("../fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700; }
+    @font-face { font-family: "Pretendard"; src: url("../fonts/Pretendard-ExtraBold.woff2") format("woff2"); font-weight: 800; }
+    @font-face { font-family: "Pretendard"; src: url("../fonts/Pretendard-Black.woff2") format("woff2"); font-weight: 900; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px; height: 675px; overflow: hidden;
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 48%, #0f172a 100%);
+      color: #fff;
+    }
+    .canvas {
+      position: relative;
+      width: 1200px; height: 675px;
+      padding: 46px 52px;
+      display: grid;
+      grid-template-columns: 1.24fr 0.92fr;
+      gap: 34px;
+      align-items: center;
+    }
+    .glow1 {
+      position: absolute; top: -120px; left: -90px;
+      width: 440px; height: 440px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,0.34), transparent 68%);
+      pointer-events: none;
+    }
+    .glow2 {
+      position: absolute; bottom: -140px; right: 200px;
+      width: 480px; height: 480px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.22), transparent 68%);
+      pointer-events: none;
+    }
+    .left { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 18px; }
+    .pill-row { display: flex; align-items: center; gap: 10px; }
+    .eyebrow {
+      background: linear-gradient(90deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      font-size: 16px; font-weight: 900;
+      padding: 7px 16px; border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .ref-tag {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.32);
+      color: #e0e7ff;
+      font-size: 14px; font-weight: 700;
+      padding: 6px 14px; border-radius: 999px;
+    }
+    h1 {
+      font-size: 46px; line-height: 1.19; font-weight: 900;
+      letter-spacing: -0.03em;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.25);
+    }
+    h1 span.accent { color: #fde68a; }
+    .sub {
+      font-size: 20px; line-height: 1.48; font-weight: 600;
+      color: #dbeafe;
+    }
+    .ins-strip {
+      display: flex; flex-direction: column; gap: 8px;
+      background: rgba(15,23,42,0.52);
+      border: 1px solid rgba(199,210,254,0.28);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-top: 4px;
+    }
+    .ins-label { font-size: 13px; font-weight: 700; color: #c7d2fe; letter-spacing: 0.02em; }
+    .ins-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ib {
+      font-size: 15px; font-weight: 900;
+      padding: 6px 13px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .ib-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .ib-h { background: #fff7ed; color: #c2410c; } .ib-h .ib-dot { background: #ea580c; }
+    .ib-d { background: #ecfdf5; color: #047857; } .ib-d .ib-dot { background: #059669; }
+    .ib-m { background: #fef2f2; color: #b91c1c; } .ib-m .ib-dot { background: #dc2626; }
+    .ib-k { background: #fefce8; color: #a16207; } .ib-k .ib-dot { background: #b45309; }
+    .ib-s { background: #eff6ff; color: #1d4ed8; } .ib-s .ib-dot { background: #1d4ed8; }
+    .ib-hd { background: #f0f9ff; color: #0369a1; } .ib-hd .ib-dot { background: #0284c7; }
+    .highlights {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .hl-box {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .hl-box strong { display: block; font-size: 19px; font-weight: 900; color: #6ee7b7; }
+    .hl-box span { font-size: 13px; color: #e2e8f0; font-weight: 600; }
+    .foot {
+      margin-top: 2px; font-size: 13px; color: #cbd5e1; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .right {
+      position: relative; z-index: 2;
+      background: #f8fafc;
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+      border: 3px solid rgba(224,231,255,0.75);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .right img {
+      width: 100%; height: 470px; object-fit: contain; border-radius: 14px;
+    }
+    .img-cap {
+      width: 100%;
+      display: flex; justify-content: space-between; gap: 6px;
+      padding: 0 6px;
+    }
+    .zone-chip {
+      flex: 1; text-align: center;
+      font-size: 12.5px; font-weight: 800;
+      color: #1e1b4b; background: #e0e7ff;
+      border-radius: 8px; padding: 6px 4px;
+    }
+    .zone-chip.g { background: #d1fae5; color: #065f46; }
+    .zone-chip.o { background: #ffedd5; color: #9a3412; }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="glow1"></div>
+    <div class="glow2"></div>
+    <div class="left">
+      <div class="pill-row">
+        <span class="eyebrow">BOJOGAE · 실전 사례집 01</span>
+        <span class="ref-tag">비식별 참고자료 · 사전 검수 초안</span>
+      </div>
+      <h1>신축 16층 공실 빌딩<br><span class="accent">일반보험 3종</span> 비교·조합 실무</h1>
+      <p class="sub">일반보험 표준 6단계 절차 · 6개사 가설계 오류 검수 ·<br>약관 원문 함정 5가지 · 초보 설계사 용어 사전 12선</p>
+      <div class="highlights">
+        <div class="hl-box"><strong>표준 6단계</strong><span>일반보험 전반 공통</span></div>
+        <div class="hl-box"><strong>오류 TOP 6</strong><span>가설계 원문 검수</span></div>
+        <div class="hl-box"><strong>100만 → 10만</strong><span>주차 부담금 분리전략</span></div>
+      </div>
+      <div class="ins-strip">
+        <div class="ins-label">6개 손해보험사 익명 비교 (앞글자 + 테마색상 표기)</div>
+        <div class="ins-badges">
+          <span class="ib ib-h"><span class="ib-dot"></span>H사</span>
+          <span class="ib ib-d"><span class="ib-dot"></span>D사</span>
+          <span class="ib ib-m"><span class="ib-dot"></span>M사</span>
+          <span class="ib ib-k"><span class="ib-dot"></span>K사</span>
+          <span class="ib ib-s"><span class="ib-dot"></span>S사</span>
+          <span class="ib ib-hd"><span class="ib-dot"></span>HD사</span>
+        </div>
+      </div>
+      <div class="foot">
+        <span>BOJOGAE 보험 지식 · 사례집 (CASE_STUDY)</span>
+        <span>A4 7P 인쇄·PDF 패키지</span>
+      </div>
+    </div>
+    <div class="right">
+      <img src="./illu_case_building_3set.jpg" alt="신축 16층 빌딩 일반보험 3종 도해">
+      <div class="img-cap">
+        <span class="zone-chip o">화재·기업종합</span>
+        <span class="zone-chip">승강기 3대</span>
+        <span class="zone-chip g">기계식주차 31대</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

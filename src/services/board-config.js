@@ -59,6 +59,7 @@ export const BOARD_CONFIG = {
       CLAIM_GUIDE: "보험금 청구 방법",
       POLICY_CHANGE: "법·제도 변화",
       REFERENCE: "참고 정보",
+      CASE_STUDY: "사례집",
     },
     categoryTones: {
       DESIGN_TIPS: "violet",
@@ -66,6 +67,7 @@ export const BOARD_CONFIG = {
       CLAIM_GUIDE: "emerald",
       POLICY_CHANGE: "amber",
       REFERENCE: "slate",
+      CASE_STUDY: "indigo",
     },
   },
 };

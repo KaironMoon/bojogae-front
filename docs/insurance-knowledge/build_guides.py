@@ -22,7 +22,11 @@ import pymupdf
 ROOT = Path(__file__).resolve().parent
 MANIFEST_PATH = ROOT / "manifest.json"
 WORKER_PATH = ROOT / "_render_worker.py"
-PLAYWRIGHT_PYTHON = Path(r"E:\work\bojogae-browser\.venv\Scripts\python.exe")
+PLAYWRIGHT_PYTHON = (
+    Path(r"E:\work\bojogae-browser\.venv\Scripts\python.exe")
+    if Path(r"E:\work\bojogae-browser\.venv\Scripts\python.exe").exists()
+    else Path(r"F:\work\bojogae-browser\.venv\Scripts\python.exe")
+)
 
 
 def extract_pngs(pdf_path: Path, slug: str, dpi: int, expected_pages: int) -> tuple[int, list[Path]]:
@@ -56,6 +60,7 @@ def generate_catalog(manifest: dict) -> Path:
         "COVERAGE_GUIDE": ("보험 담보 설명", "#1d4ed8", "#dbeafe"),
         "CLAIM_GUIDE": ("보험금 청구 방법", "#047857", "#d1fae5"),
         "REFERENCE": ("참고 정보", "#334155", "#e2e8f0"),
+        "CASE_STUDY": ("사례집", "#4338ca", "#e0e7ff"),
     }
     cards = []
     viewer_guides = []
@@ -541,6 +546,7 @@ def generate_catalog(manifest: dict) -> Path:
       <button class="filter-btn" data-filter="POLICY_CHANGE">법·제도 변화</button>
       <button class="filter-btn" data-filter="REFERENCE">참고 정보</button>
       <button class="filter-btn" data-filter="CLAIM_GUIDE">보험금 청구·법률</button>
+      <button class="filter-btn" data-filter="CASE_STUDY">실전 사례집</button>
     </div>
     <section class="grid">{''.join(cards)}
     </section>
