@@ -1,5 +1,6 @@
 const COVERAGE_FILENAME_RE = /보장분석|kb_coverage|보장내역|가입담보|가입내역|롯데.*보장/i;
-const HEALTH_FILENAME_RE = /건강e음|건강이음|진료|검진|세부진료|기본진료|처방|투약|내역|hira|nhis|요양급여/i;
+const KB_CLAIM_HISTORY_FILENAME_RE = /업계보상력|기청구|사고력|보상력|지급이력/i;
+const HEALTH_FILENAME_RE = /건강e음|건강이음|개인진료|기본진료|세부진료|진료기록|진료정보|진료내역|검진|처방|투약|hira|nhis|요양급여|진단서|수술확인서|입퇴원|영수증/i;
 const IMAGE_EXT_RE = /\.(png|jpe?g|webp)$/i;
 const PDF_EXT_RE = /\.pdf$/i;
 const EXCEL_EXT_RE = /\.(xlsx|xls)$/i;
@@ -212,19 +213,19 @@ function classifyEntry(entry) {
   const isPdf = entry.vaultKind === "coverage" || type === "application/pdf" || PDF_EXT_RE.test(name);
   const isImage = entry.vaultKind === "claim_history" || type.startsWith("image/") || IMAGE_EXT_RE.test(name);
   const isExcel = type.includes("spreadsheet") || type.includes("excel") || EXCEL_EXT_RE.test(name);
-  const isCoverageName = COVERAGE_FILENAME_RE.test(name);
-  const isHealthName = HEALTH_FILENAME_RE.test(name);
-  const isCoverage = entry.vaultKind === "coverage" || (isPdf && isCoverageName);
-  const isHealth = isExcel || (entry.vaultKind !== "coverage" && entry.vaultKind !== "claim_history" && isHealthName);
-  const isClaimImage = entry.vaultKind === "claim_history" || isImage;
-  const isUnclassifiedPdf = isPdf && !isCoverage && !isHealth;
+  const isCoverage = entry.vaultKind === "coverage" || (isPdf && COVERAGE_FILENAME_RE.test(name));
+  const isKbClaimHistory = entry.vaultKind === "claim_history" || (!isCoverage && KB_CLAIM_HISTORY_FILENAME_RE.test(name));
+  const isHealth = !isCoverage && !isKbClaimHistory && (isExcel || HEALTH_FILENAME_RE.test(name));
+  const isCustomerDoc = !isCoverage && !isKbClaimHistory;
+  const isUnclassifiedPdf = isPdf && !isCoverage && !isKbClaimHistory && !isHealth;
   return {
     isPdf,
     isImage,
     isExcel,
     isCoverage,
+    isKbClaimHistory,
     isHealth,
-    isClaimImage,
+    isCustomerDoc,
     isUnclassifiedPdf,
   };
 }
@@ -249,7 +250,7 @@ export function evaluatePromptMissingFiles({
   if (folder === "미청구 보험") {
     const explicitCoverage = classified.filter((c) => c.isCoverage);
     const explicitHealth = classified.filter((c) => c.isHealth);
-    const claimImages = classified.filter((c) => c.isClaimImage);
+    const claimImages = classified.filter((c) => c.isKbClaimHistory || (c.isImage && !c.isHealth));
     const unclassifiedPdfs = classified.filter((c) => c.isUnclassifiedPdf);
 
     // 일반 파일명 PDF 2개 이상 첨부 시 두 필수 PDF가 모두 있는 것으로 간주해 오탐 방지
@@ -315,26 +316,47 @@ export function evaluatePromptMissingFiles({
       });
     }
   } else if (folder === "보험금_예상_수령액_계산_KB") {
-    const pdfs = classified.filter((c) => c.isPdf);
     const explicitCoverage = classified.filter((c) => c.isCoverage);
-    const nonCoverageDocs = classified.filter((c) => c.isClaimImage || c.isExcel || c.isHealth || (!c.isCoverage && c.isPdf));
-    const hasCoverage = explicitCoverage.length > 0 || (pdfs.length >= 1 && !classified.every((c) => c.isHealth));
-    const hasClaimRecords =
-      nonCoverageDocs.length > 0 && !(pdfs.length === 1 && explicitCoverage.length === 1 && classified.length === 1);
+    const kbClaimHistoryDocs = classified.filter((c) => c.isKbClaimHistory);
+    const customerDocs = classified.filter((c) => c.isCustomerDoc);
+    const nonKbClaimPdfs = classified.filter((c) => c.isPdf && !c.isKbClaimHistory);
+    const allNonKbClaimAreHealth =
+      nonKbClaimPdfs.length > 0 && nonKbClaimPdfs.every((c) => c.isHealth);
+    const hasCoverage =
+      explicitCoverage.length > 0
+      || (
+        nonKbClaimPdfs.length >= 1
+        && !allNonKbClaimAreHealth
+        && (customerDocs.length >= 2 || customerDocs.some((c) => c.isImage || c.isExcel))
+      );
+    const hasClaimRecords = explicitCoverage.length > 0
+      ? customerDocs.length > 0
+      : (customerDocs.length >= 2 || customerDocs.some((c) => c.isImage || c.isExcel || c.isHealth));
 
     statusItems.push({
       key: "coverage",
       label: "KB 보장분석 PDF",
       required: true,
       present: hasCoverage,
-      detail: hasCoverage ? "첨부 확인됨" : "미첨부",
+      detail: explicitCoverage.length
+        ? explicitCoverage[0].entry.name
+        : hasCoverage
+          ? "첨부 확인됨"
+          : "미첨부",
     });
     statusItems.push({
       key: "claim_docs",
-      label: "진료/치료 기록 · 청구서류",
+      label: "고객 진료/치료 기록 · 청구서류",
       required: true,
       present: hasClaimRecords,
-      detail: hasClaimRecords ? `${nonCoverageDocs.length}건 첨부` : "미첨부",
+      detail: customerDocs.length ? `${customerDocs.length}건 첨부` : "미첨부",
+    });
+    statusItems.push({
+      key: "claim_history",
+      label: "KB 업계보상력 (선택)",
+      required: false,
+      present: kbClaimHistoryDocs.length > 0,
+      detail: kbClaimHistoryDocs.length ? `${kbClaimHistoryDocs.length}건 첨부` : "미첨부 (선택)",
     });
 
     if (!hasCoverage) {
@@ -351,7 +373,7 @@ export function evaluatePromptMissingFiles({
         key: "claim_docs",
         label: "고객 진료/치료 기록 사진·서류",
         required: true,
-        reason: "진료/치료 기록이 없으면 어떤 사고·질병으로 보험금을 계산할지 판단할 수 없습니다.",
+        reason: "진료/치료 기록이나 청구 서류(진단서·수술확인서·영수증 등)가 없으면 어떤 사고·질병으로 보험금을 계산할지 판단할 수 없습니다.",
       });
     }
   } else if (folder === "보장분석" || folder === "보장분석표_요약_KB") {

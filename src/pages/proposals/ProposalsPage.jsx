@@ -6282,6 +6282,9 @@ function ProposalsPage() {
         onClose={() => {
           setMissingFilesWarningOpen(false);
           setPendingMissingEvaluation(null);
+          requestAnimationFrame(() => {
+            document.querySelector('[data-report-help="upload"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
         }}
         onQuickCollect={(kind) => {
           setMissingFilesWarningOpen(false);
