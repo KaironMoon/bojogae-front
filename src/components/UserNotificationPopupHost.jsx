@@ -44,7 +44,24 @@ function formatKstDateTime(value) {
 
 function categoryBadgeLabel(category) {
   if (category === "REPORT_REMEDIATION") return "보고서 보정 · 환불 완료";
+  if (category === "INSURER_REG_REMEDIATION") return "고객등록 오류 개선 안내";
   return "개인 안내 알림";
+}
+
+function insurerRegStatusChip(detail) {
+  if (detail?.retry_status === "already_completed") {
+    return { label: "재신청 완료됨", bgcolor: "#ECFDF5", color: "#006E43", border: "#A7F3D0" };
+  }
+  if (detail?.retry_status === "retry_recommended") {
+    return { label: "재신청 가능", bgcolor: "#EFF6FF", color: "#1D4ED8", border: "#BFDBFE" };
+  }
+  return null;
+}
+
+function statusHighlightMessage(detail) {
+  const reportMsg = reportUpdateMessage(detail);
+  if (reportMsg) return reportMsg;
+  return typeof detail?.status_note === "string" ? detail.status_note.trim() : "";
 }
 
 function refundBadgeText(detail) {
@@ -121,7 +138,9 @@ export default function UserNotificationPopupHost() {
   const issueBullets = Array.isArray(detail.issue_bullets) ? detail.issue_bullets : [];
   const fixBullets = Array.isArray(detail.fix_bullets) ? detail.fix_bullets : [];
   const refundText = refundBadgeText(detail);
-  const updateMsg = reportUpdateMessage(detail);
+  const insurerName = typeof detail?.insurer_name === "string" ? detail.insurer_name.trim() : "";
+  const retryChip = insurerRegStatusChip(detail);
+  const updateMsg = statusHighlightMessage(detail);
 
   const handleClose = () => {
     if (busy) return;
@@ -296,6 +315,32 @@ export default function UserNotificationPopupHost() {
                   }}
                 />
               )}
+              {insurerName && (
+                <Chip
+                  size="small"
+                  label={insurerName}
+                  sx={{
+                    bgcolor: "#EFF6FF",
+                    color: "#1D4ED8",
+                    border: "1px solid #BFDBFE",
+                    fontWeight: 800,
+                    fontSize: 11.5,
+                  }}
+                />
+              )}
+              {retryChip && (
+                <Chip
+                  size="small"
+                  label={retryChip.label}
+                  sx={{
+                    bgcolor: retryChip.bgcolor,
+                    color: retryChip.color,
+                    border: `1px solid ${retryChip.border}`,
+                    fontWeight: 800,
+                    fontSize: 11.5,
+                  }}
+                />
+              )}
             </Stack>
           </Box>
 
@@ -417,7 +462,10 @@ export default function UserNotificationPopupHost() {
                 "&:hover": { bgcolor: "#00A84B", boxShadow: "none" },
               }}
             >
-              {current.action_label || "수정된 보고서 바로 보기"}
+              {current.action_label ||
+                (current.category === "INSURER_REG_REMEDIATION"
+                  ? "고객등록 현황 바로 보기"
+                  : "수정된 보고서 바로 보기")}
             </Button>
           )}
         </Stack>

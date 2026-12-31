@@ -34,7 +34,20 @@ function categoryMeta(category) {
   if (category === "REPORT_REMEDIATION") {
     return { label: "보고서 보정 · 환불", bgcolor: "#ECFDF5", color: "#006E43", border: "#A7F3D0" };
   }
+  if (category === "INSURER_REG_REMEDIATION") {
+    return { label: "고객등록 오류 개선", bgcolor: "#EFF6FF", color: "#1D4ED8", border: "#BFDBFE" };
+  }
   return { label: "안내", bgcolor: "#F1F5F9", color: "#334155", border: "#CBD5E1" };
+}
+
+function retryStatusMeta(detail) {
+  if (detail?.retry_status === "already_completed") {
+    return { label: "재신청 완료됨", bgcolor: "#ECFDF5", color: "#006E43", border: "#A7F3D0" };
+  }
+  if (detail?.retry_status === "retry_recommended") {
+    return { label: "재신청 가능", bgcolor: "#EFF6FF", color: "#1D4ED8", border: "#BFDBFE" };
+  }
+  return null;
 }
 
 function refundSummary(detail) {
@@ -238,7 +251,7 @@ export default function UserNotificationHistorySection({ preview = false, initia
               )}
             </div>
             <p className="text-xs font-semibold text-[#8b95a1]">
-              보고서 오류 보정, 꼬막 환불, 팝업 안내 등 내 계정으로 발송된 알림 로그입니다.
+              보고서·고객등록 오류 개선, 꼬막 환불, 팝업 안내 등 내 계정으로 발송된 알림 로그입니다.
             </p>
           </div>
         </div>
@@ -317,6 +330,9 @@ export default function UserNotificationHistorySection({ preview = false, initia
             const issueBullets = Array.isArray(detail.issue_bullets) ? detail.issue_bullets : [];
             const fixBullets = Array.isArray(detail.fix_bullets) ? detail.fix_bullets : [];
             const refundLabel = refundSummary(detail);
+            const insurerName = typeof detail?.insurer_name === "string" ? detail.insurer_name.trim() : "";
+            const retryMeta = retryStatusMeta(detail);
+            const statusNote = typeof detail?.status_note === "string" ? detail.status_note.trim() : "";
             const isExpanded = expandedId === item.id;
             const isHighlighted = initialNotificationId && Number(initialNotificationId) === item.id;
             const canDismissPopup = item.show_popup && !item.popup_dismissed_at;
@@ -383,6 +399,34 @@ export default function UserNotificationHistorySection({ preview = false, initia
                           }}
                         />
                       )}
+                      {insurerName && (
+                        <Chip
+                          size="small"
+                          label={insurerName}
+                          sx={{
+                            height: 22,
+                            bgcolor: "#EFF6FF",
+                            color: "#1D4ED8",
+                            border: "1px solid #BFDBFE",
+                            fontWeight: 800,
+                            fontSize: 11,
+                          }}
+                        />
+                      )}
+                      {retryMeta && (
+                        <Chip
+                          size="small"
+                          label={retryMeta.label}
+                          sx={{
+                            height: 22,
+                            bgcolor: retryMeta.bgcolor,
+                            color: retryMeta.color,
+                            border: `1px solid ${retryMeta.border}`,
+                            fontWeight: 800,
+                            fontSize: 11,
+                          }}
+                        />
+                      )}
                       {item.popup_dismissed_at && (
                         <Chip
                           size="small"
@@ -409,6 +453,21 @@ export default function UserNotificationHistorySection({ preview = false, initia
                 {isExpanded && (
                   <Box sx={{ px: 2, pb: 2, pt: 0.5, borderTop: "1px solid #E2E8F0", bgcolor: "#FFFFFF" }}>
                     <Stack spacing={1.5} sx={{ mt: 1.25 }}>
+                      {statusNote && (
+                        <Box
+                          sx={{
+                            px: 1.5,
+                            py: 1,
+                            borderRadius: "10px",
+                            bgcolor: "#F0FDF4",
+                            border: "1px solid #BBF7D0",
+                          }}
+                        >
+                          <Typography variant="body2" sx={{ color: "#166534", fontSize: 13, fontWeight: 700, lineHeight: 1.5 }}>
+                            {statusNote}
+                          </Typography>
+                        </Box>
+                      )}
                       {issueBullets.length > 0 && (
                         <Box>
                           <Typography variant="caption" sx={{ fontWeight: 850, color: "#B91C1C", display: "block", mb: 0.5 }}>
@@ -454,7 +513,10 @@ export default function UserNotificationHistorySection({ preview = false, initia
                               "&:hover": { bgcolor: "#00A84B", boxShadow: "none" },
                             }}
                           >
-                            {item.action_label || "수정된 보고서 바로 보기"}
+                            {item.action_label ||
+                              (item.category === "INSURER_REG_REMEDIATION"
+                                ? "고객등록 현황 바로 보기"
+                                : "수정된 보고서 바로 보기")}
                           </Button>
                         )}
                         {canDismissPopup && (
