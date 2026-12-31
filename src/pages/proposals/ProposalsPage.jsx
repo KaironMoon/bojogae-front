@@ -63,6 +63,18 @@ import PreviewImageCarousel from "@/pages/components/PreviewImageCarousel";
 import PromptInputForm from "@/pages/components/PromptInputForm";
 import ProposalCustomerField from "./ProposalCustomerField";
 import ProposalCustomerLinkDialog from "./ProposalCustomerLinkDialog";
+import ProposalKbDocsPicker from "./ProposalKbDocsPicker";
+import MissingFilesWarningDialog from "./MissingFilesWarningDialog";
+import {
+  evaluatePromptMissingFiles,
+  getKbAutoAttachPolicy,
+} from "./proposal-missing-files-utils";
+import {
+  getCustomerFriendlyJobMessage,
+  insurerAutomationApi,
+  notifyInsurerJobsChanged,
+  requestOpenInsurerOtpDialog,
+} from "@/services/insurer-automation-service";
 import { formatCustomerShortName } from "./proposal-customer-utils";
 import PdfPasswordInput from "@/pages/components/PdfPasswordInput";
 import usePdfPasswords from "@/pages/components/usePdfPasswords";
@@ -134,6 +146,8 @@ import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
 import ZoomOutRoundedIcon from "@mui/icons-material/ZoomOutRounded";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
@@ -150,6 +164,7 @@ import {
   createProposal,
   deleteProposal,
   getPromptOptions,
+  getKbRecentCustomers,
   getPromptVersions,
   getSimplePromptPreviewHtml,
   setPromptFavorite,
@@ -657,6 +672,15 @@ function ProposalsPage() {
   const [mobileStep, setMobileStep] = useState(1);
   const [mobilePromptFilter, setMobilePromptFilter] = useState("");
   const [confirmDialog, setConfirmDialog] = useState(null);
+  const [kbRecentData, setKbRecentData] = useState(null);
+  const [kbRecentLoading, setKbRecentLoading] = useState(false);
+  const [kbRecentError, setKbRecentError] = useState("");
+  const kbRecentLoadedRef = useRef(false);
+  const [selectedKbCustomerKey, setSelectedKbCustomerKey] = useState(null);
+  const [attachedVaultDocs, setAttachedVaultDocs] = useState([]);
+  const [kbCollecting, setKbCollecting] = useState({ coverage: null, claim_history: null });
+  const [missingFilesWarningOpen, setMissingFilesWarningOpen] = useState(false);
+  const [pendingMissingEvaluation, setPendingMissingEvaluation] = useState(null);
   const showInlineVideoColumn = isWideForVideoColumn && !videoColumnHidden;
   useEffect(() => {
     if (isMobileProposal && promptQuery) {
@@ -917,6 +941,11 @@ function ProposalsPage() {
     setInputValues({});
     setFieldUploads({});
     setFieldDocuments({});
+    setSelectedKbCustomerKey(null);
+    setAttachedVaultDocs([]);
+    setKbCollecting({ coverage: null, claim_history: null });
+    setMissingFilesWarningOpen(false);
+    setPendingMissingEvaluation(null);
     setReportVariant("detailed");
     setSimpleOptions(buildDefaultSimpleOptions(activeSimpleOptionSpecs));
     submissionKey.current = null;
@@ -1009,7 +1038,7 @@ function ProposalsPage() {
       setCustomerMatchLoading(false);
       setCustomerMatchResult(null);
       lastCustomerMatchKeyRef.current = "";
-      if (customerAutoMatchedRef.current && !customerTouchedRef.current) {
+      if (!attachedVaultDocs.length && customerAutoMatchedRef.current && !customerTouchedRef.current) {
         setCustomerId(null);
         setCustomerAutoMatched(false);
       }
@@ -1055,6 +1084,7 @@ function ProposalsPage() {
     selectedUploads,
     selectedUploadsReady,
     selectedUploadsSignature,
+    attachedVaultDocs.length,
     applyCustomerMatchResult,
   ]);
 
@@ -1158,6 +1188,239 @@ function ProposalsPage() {
     [inputSchema, isPensionPromptSelected],
   );
   const effectivePointCost = isPensionQuickFree ? 0 : selectedPointCost;
+  const kbPolicy = useMemo(
+    () => getKbAutoAttachPolicy(selectedPrompt, visibleInputSchema),
+    [selectedPrompt, visibleInputSchema],
+  );
+  const selectedKbCustomer = useMemo(
+    () => (kbRecentData?.items || []).find((item) => item.customer_key === selectedKbCustomerKey) || null,
+    [kbRecentData?.items, selectedKbCustomerKey],
+  );
+  const liveFilesEvaluation = useMemo(() => {
+    if (isPensionQuickFree || !selectedPrompt) return null;
+    return evaluatePromptMissingFiles({
+      prompt: selectedPrompt,
+      visibleInputSchema,
+      files,
+      fieldUploads,
+      attachedVaultDocs,
+      inputValues,
+    });
+  }, [isPensionQuickFree, selectedPrompt, visibleInputSchema, files, fieldUploads, attachedVaultDocs, inputValues]);
+
+  const refreshKbRecentCustomers = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setKbRecentLoading(true);
+    setKbRecentError("");
+    try {
+      const data = await getKbRecentCustomers(30);
+      kbRecentLoadedRef.current = true;
+      setKbRecentData(data);
+      return data;
+    } catch {
+      kbRecentLoadedRef.current = true;
+      if (!silent) {
+        setKbRecentError("최근 KB 고객등록 자료 목록을 불러오지 못했습니다.");
+      }
+      return null;
+    } finally {
+      if (!silent) setKbRecentLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!kbPolicy || !isManualOrConfigureMode || kbRecentLoadedRef.current) return;
+    refreshKbRecentCustomers();
+  }, [kbPolicy, isManualOrConfigureMode, refreshKbRecentCustomers]);
+
+  const toAttachedVaultEntry = useCallback((doc, fieldKey) => ({
+    id: doc.id,
+    kind: doc.kind,
+    fieldKey: fieldKey || "",
+    title: doc.title || doc.original_filename || "",
+    original_filename: doc.original_filename || doc.title || "",
+    content_type: doc.content_type || "",
+    file_size: doc.file_size || 0,
+    created_at: doc.created_at || null,
+    age_days: doc.age_days || 0,
+    is_stale: Boolean(doc.is_stale),
+  }), []);
+
+  const handleSelectKbCustomer = useCallback((customer) => {
+    if (!customer || !kbPolicy) return;
+    const targetKey = kbPolicy.targetFieldKey || "";
+    const docsToAttach = [];
+    if (kbPolicy.includeCoverage && customer.coverage_doc) {
+      docsToAttach.push(toAttachedVaultEntry(customer.coverage_doc, targetKey));
+    }
+    if (kbPolicy.includeClaimHistory && Array.isArray(customer.claim_history_docs)) {
+      for (const doc of customer.claim_history_docs) {
+        docsToAttach.push(toAttachedVaultEntry(doc, targetKey));
+      }
+    }
+    const localCountForTarget = targetKey ? (fieldUploads[targetKey] || []).length : files.length;
+    const maxForTarget = kbPolicy.maxFiles || maxInputFiles;
+    if (localCountForTarget + docsToAttach.length > maxForTarget) {
+      setError(`선택한 항목은 최대 ${maxForTarget}개까지 첨부할 수 있습니다. 기존 첨부 파일을 먼저 제거한 뒤 다시 선택해 주세요.`);
+      return;
+    }
+    const otherFieldCount = targetKey
+      ? Object.entries(fieldUploads).reduce((sum, [k, list]) => sum + (k === targetKey ? 0 : list.length), 0)
+        + Object.values(fieldDocuments).reduce((sum, list) => sum + list.length, 0)
+      : 0;
+    if (otherFieldCount + localCountForTarget + docsToAttach.length > maxInputFiles) {
+      setError(`전체 입력 자료 최대 ${maxInputFiles}개 제한을 초과합니다.`);
+      return;
+    }
+    setError("");
+    clearReportSelection();
+    setSelectedKbCustomerKey(customer.customer_key);
+    setAttachedVaultDocs(docsToAttach);
+    setKbCollecting({ coverage: null, claim_history: null });
+    if (customer.crm_customer_id && !customerTouched) {
+      registerLoadedCustomers([{ id: customer.crm_customer_id, name: customer.customer_name }]);
+      setCustomerId(customer.crm_customer_id);
+      setCustomerAutoMatched(true);
+    }
+    if (!titleTouched && selectedPrompt?.title) {
+      const safePromptLabel = selectedPrompt.title.replace(/\s*\(.*?\)\s*/g, "").trim().slice(0, 24);
+      setTitle(`${customer.customer_name}님_${safePromptLabel || "보고서"}`);
+    }
+    submissionKey.current = null;
+  }, [kbPolicy, toAttachedVaultEntry, fieldUploads, files.length, maxInputFiles, fieldDocuments, customerTouched, registerLoadedCustomers, titleTouched, selectedPrompt?.title]);
+
+  const handleClearKbCustomer = useCallback(() => {
+    setSelectedKbCustomerKey(null);
+    setAttachedVaultDocs([]);
+    setKbCollecting({ coverage: null, claim_history: null });
+    if (customerAutoMatched && !customerTouched) {
+      setCustomerId(null);
+      setCustomerAutoMatched(false);
+    }
+    submissionKey.current = null;
+  }, [customerAutoMatched, customerTouched]);
+
+  const handleRemoveVaultDoc = useCallback((docId) => {
+    setAttachedVaultDocs((current) => current.filter((d) => d.id !== docId));
+    submissionKey.current = null;
+  }, []);
+
+  const handleReattachVaultDoc = useCallback((doc) => {
+    if (!doc || !kbPolicy) return;
+    const targetKey = kbPolicy.targetFieldKey || "";
+    setAttachedVaultDocs((current) => {
+      if (current.some((d) => d.id === doc.id)) return current;
+      const localCountForTarget = targetKey ? (fieldUploads[targetKey] || []).length : files.length;
+      const maxForTarget = kbPolicy.maxFiles || maxInputFiles;
+      if (localCountForTarget + current.length + 1 > maxForTarget) {
+        setError(`선택한 항목은 최대 ${maxForTarget}개까지 첨부할 수 있습니다.`);
+        return current;
+      }
+      setError("");
+      return [...current, toAttachedVaultEntry(doc, targetKey)];
+    });
+    submissionKey.current = null;
+  }, [kbPolicy, fieldUploads, files.length, maxInputFiles, toAttachedVaultEntry]);
+
+  const handleStartKbAutoCollect = useCallback(async (kind) => {
+    if (!selectedKbCustomer?.source_job_id) return;
+    setKbCollecting((current) => ({
+      ...current,
+      [kind]: { jobId: null, status: "QUEUED", error: "" },
+    }));
+    try {
+      const job = kind === "coverage"
+        ? await insurerAutomationApi.retryCoverage(selectedKbCustomer.source_job_id)
+        : await insurerAutomationApi.retryClaimHistory(selectedKbCustomer.source_job_id);
+      notifyInsurerJobsChanged();
+      setKbCollecting((current) => ({
+        ...current,
+        [kind]: { jobId: job.job_id, status: job.status || "QUEUED", error: "" },
+      }));
+      await refreshKbRecentCustomers({ silent: true });
+    } catch (err) {
+      const msg = err?.response?.data?.detail || "자동 수집 요청에 실패했습니다.";
+      setKbCollecting((current) => ({
+        ...current,
+        [kind]: { jobId: null, status: null, error: typeof msg === "string" ? msg : "자동 수집 요청에 실패했습니다." },
+      }));
+    }
+  }, [selectedKbCustomer, refreshKbRecentCustomers]);
+
+  const activeCoveragePollId = kbCollecting.coverage?.jobId || selectedKbCustomer?.active_coverage_job_id || null;
+  const activeClaimPollId = kbCollecting.claim_history?.jobId || selectedKbCustomer?.active_claim_history_job_id || null;
+
+  useEffect(() => {
+    const targets = [];
+    if (activeCoveragePollId) targets.push({ kind: "coverage", jobId: activeCoveragePollId });
+    if (activeClaimPollId) targets.push({ kind: "claim_history", jobId: activeClaimPollId });
+    if (!targets.length || !selectedKbCustomerKey) return undefined;
+
+    let cancelled = false;
+    const poll = async () => {
+      for (const { kind, jobId } of targets) {
+        try {
+          const job = await insurerAutomationApi.getJob(jobId);
+          if (cancelled) return;
+          const status = String(job?.status || "").toUpperCase();
+          if (status === "COMPLETED") {
+            setKbCollecting((current) => ({ ...current, [kind]: null }));
+            notifyInsurerJobsChanged();
+            const refreshed = await refreshKbRecentCustomers({ silent: true });
+            if (cancelled) return;
+            const updatedCustomer = (refreshed?.items || []).find((i) => i.customer_key === selectedKbCustomerKey);
+            if (updatedCustomer && kbPolicy) {
+              const targetKey = kbPolicy.targetFieldKey || "";
+              const incomingDocs = kind === "coverage"
+                ? (updatedCustomer.coverage_doc ? [updatedCustomer.coverage_doc] : [])
+                : (updatedCustomer.claim_history_docs || []);
+              if (incomingDocs.length) {
+                setAttachedVaultDocs((current) => {
+                  const kept = current.filter((d) => d.kind !== kind);
+                  const added = incomingDocs.map((doc) => toAttachedVaultEntry(doc, targetKey));
+                  const localCountForTarget = targetKey ? (fieldUploads[targetKey] || []).length : files.length;
+                  const maxForTarget = kbPolicy.maxFiles || maxInputFiles;
+                  if (localCountForTarget + kept.length + added.length > maxForTarget) {
+                    return current;
+                  }
+                  return [...kept, ...added];
+                });
+                submissionKey.current = null;
+              }
+            }
+          } else if (status === "FAILED") {
+            setKbCollecting((current) => ({
+              ...current,
+              [kind]: { jobId: null, status: null, error: getCustomerFriendlyJobMessage(job) || "자동 수집에 실패했습니다." },
+            }));
+            notifyInsurerJobsChanged();
+            await refreshKbRecentCustomers({ silent: true });
+          } else {
+            setKbCollecting((current) => ({
+              ...current,
+              [kind]: { jobId, status, error: "" },
+            }));
+          }
+        } catch {
+          // Ignore transient poll errors; next tick retries.
+        }
+      }
+    };
+    const timer = window.setInterval(poll, 4000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [
+    activeCoveragePollId,
+    activeClaimPollId,
+    selectedKbCustomerKey,
+    kbPolicy,
+    refreshKbRecentCustomers,
+    toAttachedVaultEntry,
+    fieldUploads,
+    files.length,
+    maxInputFiles,
+  ]);
 
   useEffect(() => {
     if (!filteredPromptOptions.some((option) => option.id === promptId)) {
@@ -1623,7 +1886,7 @@ function ProposalsPage() {
   const acceptFiles = (selected) => {
     if (!selected.length) return;
     const nextFiles = [...files, ...selected];
-    if (nextFiles.length > maxInputFiles) {
+    if (nextFiles.length + attachedVaultDocs.length > maxInputFiles) {
       setError(`첨부 자료는 최대 ${maxInputFiles}개까지 선택할 수 있습니다.`);
       return;
     }
@@ -1651,10 +1914,18 @@ function ProposalsPage() {
     acceptFiles(selected);
   };
 
-  const submit = async () => {
+  const submit = async ({ skipMissingFileCheck = false } = {}) => {
     clearReportSelection();
+    const effectiveFieldUploads = { ...fieldUploads };
+    if (customInputs && attachedVaultDocs.length) {
+      for (const doc of attachedVaultDocs) {
+        const key = doc.fieldKey;
+        if (!key) continue;
+        effectiveFieldUploads[key] = [...(effectiveFieldUploads[key] || []), doc];
+      }
+    }
     if (!isPensionQuickFree) {
-      const groupError = missingInputGroup(visibleInputSchema, inputValues, fieldUploads);
+      const groupError = missingInputGroup(visibleInputSchema, inputValues, effectiveFieldUploads);
       if (groupError) { setError(groupError); return; }
     }
     const selectedFiles = selectedUploads;
@@ -1698,9 +1969,21 @@ function ProposalsPage() {
     } else {
       for (const field of visibleInputSchema) {
         if (field.type === "file") {
-          const count = (fieldUploads[field.key] || []).length;
+          const count = (effectiveFieldUploads[field.key] || []).length;
           if ((field.required && !count) || count > field.max_files) {
-            setError(`${field.label}: ${fileTypeLabel(field)} 파일을 ${field.required ? "1" : "0"}~${field.max_files}개 선택해 주세요.`);
+            const evalHint = evaluatePromptMissingFiles({
+              prompt: selectedPrompt,
+              visibleInputSchema,
+              files,
+              fieldUploads,
+              attachedVaultDocs,
+              inputValues,
+            });
+            setError(
+              count === 0 && evalHint.summaryMessage
+                ? `${field.label}: ${fileTypeLabel(field)} 파일을 첨부해 주세요. (누락: ${evalHint.summaryMessage})`
+                : `${field.label}: ${fileTypeLabel(field)} 파일을 ${field.required ? "1" : "0"}~${field.max_files}개 선택해 주세요.`,
+            );
             return;
           }
         } else if (field.type === "generated_document") {
@@ -1727,15 +2010,32 @@ function ProposalsPage() {
     }
     const submitFiles = isPensionQuickFree ? [] : selectedFiles;
     const submitFileFields = isPensionQuickFree ? [] : fileFields;
+    const submitVaultDocs = isPensionQuickFree ? [] : attachedVaultDocs;
+    const submitVaultFields = isPensionQuickFree || !customInputs ? [] : attachedVaultDocs.map((doc) => doc.fieldKey);
     const submitDocuments = isPensionQuickFree ? [] : selectedDocuments;
     const submitDocumentFields = isPensionQuickFree ? [] : documentFields;
-    if (submitFiles.length + submitDocuments.length > maxInputFiles) {
+    if (submitFiles.length + submitVaultDocs.length + submitDocuments.length > maxInputFiles) {
       setError(`전체 입력 자료(파일·기존 생성 문서)는 최대 ${maxInputFiles}개까지 선택할 수 있습니다.`);
       return;
     }
-    if (!promptId || !effectiveTitle || (!customInputs && submitFiles.length === 0)) {
+    if (!promptId || !effectiveTitle || (!customInputs && submitFiles.length + submitVaultDocs.length === 0)) {
       setError("프롬프트, 문서 제목, 첨부파일을 모두 입력해 주세요.");
       return;
+    }
+    if (!isPensionQuickFree && !skipMissingFileCheck) {
+      const evaluation = evaluatePromptMissingFiles({
+        prompt: selectedPrompt,
+        visibleInputSchema,
+        files,
+        fieldUploads,
+        attachedVaultDocs,
+        inputValues,
+      });
+      if (evaluation.hasWarning) {
+        setPendingMissingEvaluation(evaluation);
+        setMissingFilesWarningOpen(true);
+        return;
+      }
     }
     setWorking(true);
     setError("");
@@ -1759,6 +2059,8 @@ function ProposalsPage() {
         pdfPasswords: submitFiles.map((file) => (resolvedPdfStates.get(file) || pdfPasswords.stateFor(file)).password || ""),
         attachedGenerationIds: submitDocuments.map((doc) => doc.id),
         attachedGenerationFields: submitDocumentFields,
+        attachedVaultDocumentIds: submitVaultDocs.map((doc) => doc.id),
+        attachedVaultDocumentFields: submitVaultFields,
         promptVersionId,
         quickMode: isPensionQuickFree,
         reportVariant: selectedPrompt?.simple_template_available ? reportVariant : "detailed",
@@ -1792,6 +2094,11 @@ function ProposalsPage() {
       setInputValues({});
       setFieldUploads({});
       setFieldDocuments({});
+      setSelectedKbCustomerKey(null);
+      setAttachedVaultDocs([]);
+      setKbCollecting({ coverage: null, claim_history: null });
+      setMissingFilesWarningOpen(false);
+      setPendingMissingEvaluation(null);
       setAutoFiles([]);
       setAutoRecommendResult(null);
       setAutoRecommendError("");
@@ -2529,6 +2836,11 @@ function ProposalsPage() {
     setFiles([]);
     setInputValues({});
     setFieldUploads({});
+    setSelectedKbCustomerKey(null);
+    setAttachedVaultDocs([]);
+    setKbCollecting({ coverage: null, claim_history: null });
+    setMissingFilesWarningOpen(false);
+    setPendingMissingEvaluation(null);
     setAutoFiles([]);
     setAutoRecommendResult(null);
     setAutoRecommendError("");
@@ -3402,6 +3714,40 @@ function ProposalsPage() {
                         />
                       </>
                     )}
+                    {!isPensionQuickFree && kbPolicy && (
+                      <ProposalKbDocsPicker
+                        policy={kbPolicy}
+                        kbData={kbRecentData}
+                        loading={kbRecentLoading}
+                        error={kbRecentError}
+                        selectedCustomerKey={selectedKbCustomerKey}
+                        attachedVaultDocs={attachedVaultDocs}
+                        disabled={working}
+                        onSelectCustomer={handleSelectKbCustomer}
+                        onClearCustomer={handleClearKbCustomer}
+                        onRemoveVaultDoc={handleRemoveVaultDoc}
+                        onReattachVaultDoc={handleReattachVaultDoc}
+                        onRefresh={() => refreshKbRecentCustomers()}
+                        onStartAutoCollect={handleStartKbAutoCollect}
+                        collectingState={kbCollecting}
+                        onOpenOtpDialog={(jobId) => requestOpenInsurerOtpDialog(jobId)}
+                      />
+                    )}
+                    {!isPensionQuickFree && liveFilesEvaluation?.statusItems?.length > 0 && (
+                      <Stack direction="row" spacing={0.6} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+                        {liveFilesEvaluation.statusItems.map((item) => (
+                          <Chip
+                            key={item.key}
+                            size="small"
+                            icon={item.present ? <CheckCircleRoundedIcon /> : <RadioButtonUncheckedRoundedIcon />}
+                            label={`${item.label}${item.present ? "" : item.required ? " (필수)" : " (권장)"}`}
+                            color={item.present ? "success" : item.required ? "error" : "default"}
+                            variant={item.present ? "filled" : "outlined"}
+                            sx={{ height: 24, fontSize: 11, fontWeight: 750 }}
+                          />
+                        ))}
+                      </Stack>
+                    )}
                     {isPensionQuickFree ? null : customInputs ? (
                       <PromptInputForm
                         maxInputFiles={maxInputFiles}
@@ -3421,11 +3767,12 @@ function ProposalsPage() {
                         onFiles={(key, selected) => {
                           const field = inputSchema.find((item) => item.key === key);
                           const documentCount = Object.values(fieldDocuments).reduce((sum, documents) => sum + documents.length, 0);
+                          const vaultForKey = attachedVaultDocs.filter((doc) => doc.fieldKey === key).length;
                           const total = Object.entries(fieldUploads).reduce(
                             (sum, [id, list]) => sum + (id === key ? 0 : list.length),
-                            selected.length + documentCount,
+                            selected.length + documentCount + attachedVaultDocs.length,
                           );
-                          if (selected.length > field.max_files || total > maxInputFiles) {
+                          if (selected.length + vaultForKey > field.max_files || total > maxInputFiles) {
                             setError(`항목별 첨부 개수와 전체 입력 자료 최대 ${maxInputFiles}개 제한을 확인해 주세요.`);
                             return;
                           }
@@ -3453,7 +3800,7 @@ function ProposalsPage() {
                         }}
                         onDocuments={(key, selected) => {
                           const field = inputSchema.find((item) => item.key === key);
-                          const otherFileCount = Object.values(fieldUploads).reduce((sum, list) => sum + list.length, 0);
+                          const otherFileCount = Object.values(fieldUploads).reduce((sum, list) => sum + list.length, 0) + attachedVaultDocs.length;
                           const otherDocumentCount = Object.entries(fieldDocuments).reduce(
                             (sum, [id, documents]) => sum + (id === key ? 0 : documents.length),
                             0,
@@ -3578,7 +3925,7 @@ function ProposalsPage() {
                       <Button
                         fullWidth
                         variant="contained"
-                        onClick={submit}
+                        onClick={() => submit()}
                         aria-busy={Boolean(working)} data-focus-field={!promptId ? "prompt" : undefined}
             data-disabled-reason={!pointBalanceLoaded ? "보유 꼬막을 확인하고 있습니다." : !filteredPromptOptions.length ? "선택 가능한 프롬프트가 없습니다." : !promptId ? "프롬프트를 선택해 주세요." : "보유 꼬막이 부족합니다."}
                         disabled={working || (!isPensionQuickFree && !pointBalanceLoaded) || !promptId || !filteredPromptOptions.length || (!isPensionQuickFree && pointBalance.total_points < effectivePointCost)}
@@ -4632,6 +4979,40 @@ function ProposalsPage() {
                 />
               </Box>
             )}
+            {!isPensionQuickFree && kbPolicy && (
+              <ProposalKbDocsPicker
+                policy={kbPolicy}
+                kbData={kbRecentData}
+                loading={kbRecentLoading}
+                error={kbRecentError}
+                selectedCustomerKey={selectedKbCustomerKey}
+                attachedVaultDocs={attachedVaultDocs}
+                disabled={working}
+                onSelectCustomer={handleSelectKbCustomer}
+                onClearCustomer={handleClearKbCustomer}
+                onRemoveVaultDoc={handleRemoveVaultDoc}
+                onReattachVaultDoc={handleReattachVaultDoc}
+                onRefresh={() => refreshKbRecentCustomers()}
+                onStartAutoCollect={handleStartKbAutoCollect}
+                collectingState={kbCollecting}
+                onOpenOtpDialog={(jobId) => requestOpenInsurerOtpDialog(jobId)}
+              />
+            )}
+            {!isPensionQuickFree && liveFilesEvaluation?.statusItems?.length > 0 && (
+              <Stack direction="row" spacing={0.6} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+                {liveFilesEvaluation.statusItems.map((item) => (
+                  <Chip
+                    key={item.key}
+                    size="small"
+                    icon={item.present ? <CheckCircleRoundedIcon /> : <RadioButtonUncheckedRoundedIcon />}
+                    label={`${item.label}${item.present ? "" : item.required ? " (필수)" : " (권장)"}`}
+                    color={item.present ? "success" : item.required ? "error" : "default"}
+                    variant={item.present ? "filled" : "outlined"}
+                    sx={{ height: 24, fontSize: 11, fontWeight: 750 }}
+                  />
+                ))}
+              </Stack>
+            )}
             {isPensionQuickFree ? null : customInputs ? <PromptInputForm maxInputFiles={maxInputFiles} fields={visibleInputSchema} values={inputValues} uploads={fieldUploads} pdfPasswords={pdfPasswords}
               documents={fieldDocuments} documentOptions={generatedDocumentOptions} documentOptionsLoading={generatedDocumentsLoading} disabled={working}
               onValue={(key, value) => {
@@ -4645,11 +5026,12 @@ function ProposalsPage() {
                   (sum, documents) => sum + documents.length,
                   0,
                 );
+                const vaultForKey = attachedVaultDocs.filter((doc) => doc.fieldKey === key).length;
                 const total = Object.entries(fieldUploads).reduce(
                   (sum, [id, items]) => sum + (id === key ? 0 : items.length),
-                  selected.length + documentCount,
+                  selected.length + documentCount + attachedVaultDocs.length,
                 );
-                if (selected.length > field.max_files || total > maxInputFiles) {
+                if (selected.length + vaultForKey > field.max_files || total > maxInputFiles) {
                   setError(`항목별 첨부 개수와 전체 입력 자료 최대 ${maxInputFiles}개 제한을 확인해 주세요.`);
                   return;
                 }
@@ -4677,7 +5059,7 @@ function ProposalsPage() {
               }}
               onDocuments={(key, selected) => {
                 const field = inputSchema.find((item) => item.key === key);
-                const otherFileCount = Object.values(fieldUploads).reduce((sum, items) => sum + items.length, 0);
+                const otherFileCount = Object.values(fieldUploads).reduce((sum, items) => sum + items.length, 0) + attachedVaultDocs.length;
                 const otherDocumentCount = Object.entries(fieldDocuments).reduce(
                   (sum, [id, documents]) => sum + (id === key ? 0 : documents.length),
                   0,
@@ -4814,7 +5196,7 @@ function ProposalsPage() {
             data-report-help="generate"
             variant="contained"
             size="large"
-            onClick={submit}
+            onClick={() => submit()}
             aria-busy={Boolean(working)} data-focus-field={!promptId ? "prompt" : undefined}
             data-disabled-reason={!pointBalanceLoaded ? "보유 꼬막을 확인하고 있습니다." : !filteredPromptOptions.length ? "선택 가능한 프롬프트가 없습니다." : !promptId ? "프롬프트를 선택해 주세요." : "보유 꼬막이 부족합니다."}
             disabled={working || (!isPensionQuickFree && !pointBalanceLoaded) || !promptId || !filteredPromptOptions.length || (!isPensionQuickFree && pointBalance.total_points < effectivePointCost)}
@@ -5856,6 +6238,47 @@ function ProposalsPage() {
         onClose={() => setCustomerLinkTarget(null)}
         onSaved={handleProposalCustomerSaved}
         onCustomersLoaded={registerLoadedCustomers}
+      />
+      <MissingFilesWarningDialog
+        open={missingFilesWarningOpen}
+        evaluation={pendingMissingEvaluation}
+        promptTitle={selectedPrompt?.title || ""}
+        pointCost={effectivePointCost}
+        attachedNames={[
+          ...selectedUploads.map((f) => f.name),
+          ...attachedVaultDocs.map((d) => d.original_filename || d.title),
+        ]}
+        canQuickCollectCoverage={Boolean(
+          selectedKbCustomer
+          && kbRecentData?.can_auto_collect
+          && kbRecentData?.has_kb_account
+          && !activeCoveragePollId
+          && [
+            ...(pendingMissingEvaluation?.missingRequired || []),
+            ...(pendingMissingEvaluation?.wrongFileWarnings || []),
+          ].some((item) => item.missingKbKind === "coverage"),
+        )}
+        canQuickCollectClaimHistory={Boolean(
+          selectedKbCustomer
+          && kbRecentData?.can_auto_collect
+          && kbRecentData?.has_kb_account
+          && !activeClaimPollId
+          && (pendingMissingEvaluation?.missingRecommended || []).some((item) => item.missingKbKind === "claim_history"),
+        )}
+        onClose={() => {
+          setMissingFilesWarningOpen(false);
+          setPendingMissingEvaluation(null);
+        }}
+        onQuickCollect={(kind) => {
+          setMissingFilesWarningOpen(false);
+          setPendingMissingEvaluation(null);
+          handleStartKbAutoCollect(kind);
+        }}
+        onConfirmProceed={() => {
+          setMissingFilesWarningOpen(false);
+          setPendingMissingEvaluation(null);
+          submit({ skipMissingFileCheck: true });
+        }}
       />
       <Dialog open={Boolean(confirmDialog)} onClose={() => setConfirmDialog(null)} fullWidth maxWidth="xs">
         <DialogTitle sx={{ fontWeight: 800 }}>{confirmDialog?.title || "확인"}</DialogTitle>

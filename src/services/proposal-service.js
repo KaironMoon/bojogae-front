@@ -68,9 +68,16 @@ async function matchProposalCustomers({ files, pdfPasswords = [], signal }) {
   return response.data;
 }
 
+async function getKbRecentCustomers(limit = 30) {
+  const response = await apiCaller.get("/api/v1/proposals/kb-recent-customers", { limit });
+  return response.data;
+}
+
 async function createProposal({
   title, promptId, files, idempotencyKey, inputValues = {}, fileFields = [],
-  attachedGenerationIds = [], attachedGenerationFields = [], promptVersionId, pdfPasswords = [],
+  attachedGenerationIds = [], attachedGenerationFields = [],
+  attachedVaultDocumentIds = [], attachedVaultDocumentFields = [],
+  promptVersionId, pdfPasswords = [],
   customerId,
   reportVariant = "detailed",
   simpleOptions = null,
@@ -87,6 +94,10 @@ async function createProposal({
   form.append("pdf_passwords", JSON.stringify(pdfPasswords));
   form.append("attached_generation_ids", JSON.stringify(attachedGenerationIds));
   form.append("attached_generation_fields", JSON.stringify(attachedGenerationFields));
+  if (attachedVaultDocumentIds.length) {
+    form.append("attached_vault_document_ids", JSON.stringify(attachedVaultDocumentIds));
+    form.append("attached_vault_document_fields", JSON.stringify(attachedVaultDocumentFields));
+  }
   if (promptVersionId) form.append("prompt_version_id", String(promptVersionId));
   if (reportVariant && reportVariant !== "detailed") {
     form.append("report_variant", reportVariant);
@@ -239,6 +250,7 @@ export {
   getPointBalance,
   getPromptPointCosts,
   getPromptOptions,
+  getKbRecentCustomers,
   getPromptVersions,
   getSimplePromptPreviewHtml,
   setPromptFavorite,
