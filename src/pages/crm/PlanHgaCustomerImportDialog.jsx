@@ -33,7 +33,7 @@ import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import { formatPhone } from "./crm-utils";
-import { PlanHgaBetaBadge, PlanHgaTwoFactorPanel } from "./PlanHgaDialogs";
+import { PlanHgaTwoFactorPanel } from "./PlanHgaDialogs";
 import {
   PLANHGA_ALIAS_TOKENS,
   buildBatchPlanHgaAliases,
@@ -416,7 +416,6 @@ export default function PlanHgaCustomerImportDialog({
           <Typography component="span" variant="h6" fontWeight={850}>
             PlanHGA 분배 고객 일괄 불러오기
           </Typography>
-          <PlanHgaBetaBadge />
           <Chip size="small" color="primary" variant="outlined" label={`${startDate} ~ ${endDate}`} />
         </Stack>
         <IconButton size="small" aria-label="닫기" onClick={onClose} data-disabled-reason="가져오기가 진행 중입니다. 완료 후 다시 시도해 주세요." disabled={importing}>

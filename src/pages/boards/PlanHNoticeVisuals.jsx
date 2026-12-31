@@ -410,7 +410,6 @@ function Step1ConnectCutout() {
               <SpotlightButton
                 icon={<SyncRoundedIcon sx={{ fontSize: 13 }} />}
                 label="PlanHGA 연동"
-                badge="BETA"
                 tone="emerald"
               />
               <SpotlightButton label="고객 등록" tone="muted" active={false} />
@@ -472,7 +471,6 @@ function Step2ImportCutout() {
           <SpotlightButton
             icon={<DownloadRoundedIcon sx={{ fontSize: 13 }} />}
             label="PlanH 고객 불러오기"
-            badge="BETA"
             tone="blue"
           />
           <SpotlightButton label="자료 가져오기" tone="muted" active={false} />
@@ -627,7 +625,7 @@ function Step3ConsultationSyncCutout() {
                 고객 슬라이드 · 상담 일지
               </Typography>
             </Stack>
-            <SpotlightButton label="PlanHGA 불러오기" badge="BETA" tone="muted" active={false} />
+            <SpotlightButton label="PlanHGA 불러오기" tone="muted" active={false} />
           </Stack>
           <Box
             sx={{

@@ -37,7 +37,7 @@ import {
   startPlanHgaAuth,
 } from "@/services/planhga-service";
 import { CYCLES, MAINTENANCE, formatPhone, money } from "./crm-utils";
-import { PlanHgaBetaBadge, PlanHgaTwoFactorPanel } from "./PlanHgaDialogs";
+import { PlanHgaTwoFactorPanel } from "./PlanHgaDialogs";
 
 function kstToday() {
   const now = new Date();
@@ -683,7 +683,6 @@ export default function PlanHgaContractImportDialog({
           <Typography component="span" variant="h6" fontWeight={850}>
             PlanH 계약 가져오기
           </Typography>
-          <PlanHgaBetaBadge />
           <Chip size="small" color="primary" variant="outlined" label={`${startDate} ~ ${endDate}`} />
         </Stack>
         <IconButton size="small" aria-label="닫기" onClick={onClose} disabled={importing}>

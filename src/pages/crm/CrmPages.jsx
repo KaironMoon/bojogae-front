@@ -83,7 +83,7 @@ import CrmDuplicateAliasesModal from "./CrmDuplicateAliasesModal";
 import CrmGoogleContactsModal from "./CrmGoogleContactsModal";
 import PlanHgaCustomerImportDialog from "./PlanHgaCustomerImportDialog";
 import PlanHgaContractImportDialog from "./PlanHgaContractImportDialog";
-import { PlanHgaBetaBadge, PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
+import { PlanHgaPullDialog, PlanHgaPushDialog, PlanHgaSetupDialog } from "./PlanHgaDialogs";
 import { KoneCustomerRegisterDialog, KoneScheduleRegisterDialog, KoneSetupDialog } from "./KoneDialogs";
 import { proposalFileUrl } from "@/services/proposal-service";
 import {
@@ -671,24 +671,18 @@ export function CustomersPage() {
                 startIcon={<SyncRoundedIcon />}
                 onClick={() => setPlanHgaSetupOpen(true)}
               >
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                  {planhgaStatus?.configured
-                    ? planhgaStatus?.session_active
-                      ? "PlanHGA · 연동됨"
-                      : "PlanHGA · 인증 필요"
-                    : "PlanHGA 연동"}
-                  <PlanHgaBetaBadge />
-                </span>
+                {planhgaStatus?.configured
+                  ? planhgaStatus?.session_active
+                    ? "PlanHGA · 연동됨"
+                    : "PlanHGA · 인증 필요"
+                  : "PlanHGA 연동"}
               </Button>
               <Button
                 className="crm-customer-group-button"
                 startIcon={<DownloadRoundedIcon />}
                 onClick={() => setPlanHgaImportOpen(true)}
               >
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                  PlanH 고객 불러오기
-                  <PlanHgaBetaBadge />
-                </span>
+                PlanH 고객 불러오기
               </Button>
             </>
           )}
@@ -2064,10 +2058,7 @@ export function CustomerDetailPage() {
                         startIcon={<SyncRoundedIcon />}
                         onClick={() => setPlanHgaPullOpen(true)}
                       >
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                          PlanHGA 상담 이력 불러오기
-                          <PlanHgaBetaBadge />
-                        </span>
+                        PlanHGA 상담 이력 불러오기
                       </Button>
                     )}
                     <Button
@@ -2707,10 +2698,7 @@ export function ContractsPage() {
               startIcon={<DownloadRoundedIcon />}
               onClick={() => setPlanHgaContractImportOpen(true)}
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                PlanH 계약 가져오기
-                <PlanHgaBetaBadge />
-              </span>
+              PlanH 계약 가져오기
             </Button>
           )}
           <Button variant="outlined" className="crm-contract-import-trigger" startIcon={<ContractDesignIcon name="sheet" />} onClick={() => setImportOpen(true)}>
@@ -2816,10 +2804,7 @@ export function ContractsPage() {
         <Stack direction="row" justifyContent="center" gap={1} flexWrap="wrap" mt={2}>
           {canUsePlanHga && (
             <Button variant="outlined" startIcon={<DownloadRoundedIcon />} onClick={() => setPlanHgaContractImportOpen(true)}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                PlanH 계약 가져오기
-                <PlanHgaBetaBadge />
-              </span>
+              PlanH 계약 가져오기
             </Button>
           )}
           <Button variant="outlined" startIcon={<ContractDesignIcon name="sheet" />} onClick={() => setImportOpen(true)}>엑셀 계약 가져오기</Button>

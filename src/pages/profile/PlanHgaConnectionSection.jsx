@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, CircularProgress } from "@mui/material";
 import ProfileIcon from "./design/ProfileIcon";
-import { PlanHgaBetaBadge, PlanHgaSetupDialog } from "@/pages/crm/PlanHgaDialogs";
+import { PlanHgaSetupDialog } from "@/pages/crm/PlanHgaDialogs";
 import {
   deletePlanHgaCredentials,
   ensurePlanHgaSession,
@@ -59,10 +59,7 @@ export default function PlanHgaConnectionSection() {
         <span className="profile-account-icon">
           <ProfileIcon name="id-card" />
         </span>
-        <h2 id="planhga-connection-title" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-          현대홈쇼핑 PlanHGA 연동
-          <PlanHgaBetaBadge />
-        </h2>
+        <h2 id="planhga-connection-title">현대홈쇼핑 PlanHGA 연동</h2>
       </header>
       {notice && <Alert severity="success">{notice}</Alert>}
       {error && <Alert severity="error">{error}</Alert>}

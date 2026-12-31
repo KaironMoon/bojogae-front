@@ -70,32 +70,6 @@ function formatKstExpiry(iso) {
   return `${datePart} ${timePart}`;
 }
 
-export function PlanHgaBetaBadge() {
-  return (
-    <Box
-      component="span"
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        px: "6px",
-        py: "1px",
-        borderRadius: "6px",
-        fontSize: 11,
-        fontWeight: 800,
-        lineHeight: 1.4,
-        letterSpacing: "0.04em",
-        bgcolor: "#FEF3C7",
-        color: "#92400E",
-        border: "1px solid #FDE68A",
-        verticalAlign: "middle",
-        flexShrink: 0,
-      }}
-    >
-      BETA
-    </Box>
-  );
-}
-
 export function PlanHgaTwoFactorPanel({
   pendingInfo,
   onStartAuth,
@@ -405,7 +379,6 @@ export function PlanHgaSetupDialog({
           <Typography component="span" variant="h6" fontWeight={850}>
             현대홈쇼핑 PlanHGA 연동 설정
           </Typography>
-          <PlanHgaBetaBadge />
         </Stack>
         <IconButton size="small" aria-label="닫기" onClick={onClose} data-disabled-reason="저장 중입니다. 저장이 끝난 후 다시 시도해 주세요." disabled={saving || verifyingAuth}>
           <CloseRoundedIcon />
@@ -631,7 +604,6 @@ export function PlanHgaPushDialog({
           <Typography component="span" variant="h6" fontWeight={850}>
             PlanHGA 상담 이력 동기화 ({customerName || "고객"})
           </Typography>
-          <PlanHgaBetaBadge />
         </Stack>
         <IconButton size="small" aria-label="닫기" onClick={onClose} aria-busy={Boolean(pushing || verifyingAuth)} disabled={pushing || verifyingAuth}>
           <CloseRoundedIcon />
@@ -878,7 +850,6 @@ export function PlanHgaPullDialog({
           <Typography component="span" variant="h6" fontWeight={850}>
             PlanHGA 과거 상담 이력 불러오기 ({customerName || "고객"})
           </Typography>
-          <PlanHgaBetaBadge />
         </Stack>
         <IconButton size="small" aria-label="닫기" onClick={onClose} data-disabled-reason="가져오기가 진행 중입니다. 완료 후 다시 시도해 주세요." disabled={importing || verifyingAuth}>
           <CloseRoundedIcon />
