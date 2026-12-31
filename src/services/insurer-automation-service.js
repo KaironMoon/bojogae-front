@@ -92,6 +92,7 @@ export const INSURER_DIRECTORY_ID_MAP = {
   HANWHA_LIFE: "life-hanwha",
   TONGYANG_LIFE: "life-dongyang",
   LINA_LIFE: "life-lina",
+  LINA_GENERAL: "non-life-lina",
   AIA_LIFE: "life-aia",
 };
 
@@ -114,6 +115,7 @@ export const INSURER_CI_COLOR_MAP = {
   HANWHA_LIFE: "#F37321",
   TONGYANG_LIFE: "#006DAA",
   LINA_LIFE: "#0072CE",
+  LINA_GENERAL: "#0072CE",
   AIA_LIFE: "#D31145",
 };
 
@@ -144,6 +146,7 @@ export const INSURER_LOGO_MAP = {
   HANWHA_LIFE: "/insurer-assets/life-hanwha.png",
   TONGYANG_LIFE: "/insurer-assets/life-dongyang.png",
   LINA_LIFE: "/insurer-assets/life-lina.png",
+  LINA_GENERAL: "/insurer-assets/non-life-lina.jpg",
   AIA_LIFE: "/insurer-assets/life-aia.jpg",
 };
 
