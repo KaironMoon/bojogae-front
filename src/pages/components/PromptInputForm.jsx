@@ -6,10 +6,16 @@ import { useRef, useState } from "react";
 import { fileAccept, fileTypeLabel } from "@/services/prompt-input-utils";
 import PdfPasswordInput from "./PdfPasswordInput";
 
-function FileInputField({ field, uploads, onFiles, disabled, maxInputFiles, pdfPasswords }) {
+function FileInputField({ field, uploads, onFiles, disabled, maxInputFiles, pdfPasswords, override }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const selected = uploads[field.key] || [];
+  if (override?.hidden) {
+    return null;
+  }
+  const displayLabel = override?.label || field.label;
+  const displayHelp = override?.help || field.help;
+  const dropzoneText = override?.dropzonePrompt || `${fileTypeLabel(field)} 선택 또는 파일 드래그`;
 
   const selectFiles = (fileList) => {
     if (disabled) return;
@@ -21,9 +27,20 @@ function FileInputField({ field, uploads, onFiles, disabled, maxInputFiles, pdfP
 
   return (
     <Box data-remodeling-help="kb-pdf">
-      <Typography variant="body2" fontWeight={700}>{field.label}{field.required ? " *" : ""}</Typography>
+      <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+        <Typography variant="body2" fontWeight={700}>{displayLabel}{field.required ? " *" : ""}</Typography>
+        {override?.statusBadge && (
+          <Chip
+            size="small"
+            color="success"
+            variant="outlined"
+            label={override.statusBadge}
+            sx={{ height: 20, fontSize: 10.5, fontWeight: 750 }}
+          />
+        )}
+      </Stack>
       <Typography variant="caption" color="text.secondary" display="block">
-        {field.help} · {fileTypeLabel(field)} 최대 {field.max_files}개 · 파일당 100MB (전체 최대 {maxInputFiles}개)
+        {displayHelp} · {fileTypeLabel(field)} 최대 {field.max_files}개 · 파일당 100MB (전체 최대 {maxInputFiles}개)
       </Typography>
       <Paper
         component="label"
@@ -31,7 +48,7 @@ function FileInputField({ field, uploads, onFiles, disabled, maxInputFiles, pdfP
         variant="outlined"
         role="button"
         tabIndex={disabled ? -1 : 0}
-        aria-label={`${field.label} ${fileTypeLabel(field)} 파일 선택 또는 드래그앤드롭`}
+        aria-label={`${displayLabel} ${fileTypeLabel(field)} 파일 선택 또는 드래그앤드롭`}
         aria-busy={disabled} aria-disabled={disabled}
         onDragEnter={(event) => {
           event.preventDefault();
@@ -87,7 +104,7 @@ function FileInputField({ field, uploads, onFiles, disabled, maxInputFiles, pdfP
         <Stack spacing={0.5} alignItems="center">
           {selected.length ? <InsertDriveFileOutlinedIcon color="success" /> : <CloudUploadRoundedIcon color={dragging ? "primary" : "action"} />}
           <Typography variant="body2" fontWeight={750}>
-            {dragging ? "여기에 파일을 놓으세요" : selected.length ? `${selected.length}개 파일 선택됨` : `${fileTypeLabel(field)} 선택 또는 파일 드래그`}
+            {dragging ? "여기에 파일을 놓으세요" : selected.length ? `${selected.length}개 파일 선택됨` : dropzoneText}
           </Typography>
           <Typography variant="caption" color="text.secondary">최대 {field.max_files}개 · 파일당 100MB</Typography>
         </Stack>
@@ -122,6 +139,7 @@ export default function PromptInputForm({
   onDocuments = () => {},
   disabled = false,
   pdfPasswords,
+  fieldOverrides = {},
 }) {
   return (
     <Stack spacing={2}>
@@ -129,7 +147,7 @@ export default function PromptInputForm({
         <Alert key={group} severity="info">{fields.filter((field) => field.required_group === group).map((field) => field.label).join(" / ")} 중 하나 이상 입력해 주세요.</Alert>
       ))}
       {fields.map((field) => field.type === "file" ? (
-        <FileInputField maxInputFiles={maxInputFiles} key={field.key} field={field} uploads={uploads} onFiles={onFiles} disabled={disabled} pdfPasswords={pdfPasswords} />
+        <FileInputField maxInputFiles={maxInputFiles} key={field.key} field={field} uploads={uploads} onFiles={onFiles} disabled={disabled} pdfPasswords={pdfPasswords} override={fieldOverrides[field.key]} />
       ) : field.type === "generated_document" ? (
         <Box key={field.key} data-remodeling-help="generated-doc">
           <Autocomplete

@@ -71,6 +71,7 @@ export default function ProposalKbDocsPicker({
   onStartAutoCollect = () => {},
   collectingState = {},
   onOpenOtpDialog = () => {},
+  uploadFieldHidden = false,
 }) {
   const items = kbData?.items || [];
   if (!policy || (!loading && items.length === 0)) {
@@ -434,10 +435,42 @@ export default function ProposalKbDocsPicker({
                 </>
               )}
 
-              {policy.helperText && (
-                <Typography variant="caption" sx={{ color: "#047857", fontWeight: 750, pt: 0.25, borderTop: "1px dashed #D1FAE5" }}>
-                  {policy.helperText}
-                </Typography>
+              {(policy.helperText || (uploadFieldHidden && selectedCustomer.coverage_doc && attachedIds.has(selectedCustomer.coverage_doc.id))) && (
+                <Stack
+                  direction={{ xs: "column", sm: "row" }}
+                  alignItems={{ xs: "flex-start", sm: "center" }}
+                  justifyContent="space-between"
+                  gap={0.75}
+                  sx={{ pt: 0.5, borderTop: "1px dashed #D1FAE5" }}
+                >
+                  {policy.helperText && (
+                    <Typography variant="caption" sx={{ color: "#047857", fontWeight: 750 }}>
+                      {policy.helperText}
+                    </Typography>
+                  )}
+                  {uploadFieldHidden && selectedCustomer.coverage_doc && attachedIds.has(selectedCustomer.coverage_doc.id) && (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="inherit"
+                      disabled={disabled}
+                      onClick={() => onRemoveVaultDoc(selectedCustomer.coverage_doc.id)}
+                      sx={{
+                        flexShrink: 0,
+                        py: 0.2,
+                        px: 1,
+                        fontSize: 11,
+                        fontWeight: 750,
+                        borderColor: "#CBD5E1",
+                        color: "#334155",
+                        bgcolor: "#FFFFFF",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      다른 PDF 직접 업로드
+                    </Button>
+                  )}
+                </Stack>
               )}
             </Stack>
           </Paper>

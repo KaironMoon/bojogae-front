@@ -9,6 +9,7 @@ const KB_POLICIES_BY_FOLDER = {
     key: "unclaimed",
     includeCoverage: true,
     includeClaimHistory: true,
+    hideUploadWhenCoverageAttached: false,
     label: "보장분석 PDF + 업계보상력",
     helperText: "보장분석과 업계보상력이 자동으로 첨부됩니다. 아래 업로드 영역에 건강e음 진료기록 PDF만 추가하시면 됩니다.",
   },
@@ -16,6 +17,7 @@ const KB_POLICIES_BY_FOLDER = {
     key: "kb_claim_calc",
     includeCoverage: true,
     includeClaimHistory: true,
+    hideUploadWhenCoverageAttached: false,
     label: "보장분석 PDF + 업계보상력",
     helperText: "보장분석과 업계보상력이 자동으로 첨부됩니다. 아래 업로드 영역에 고객 진료/치료 기록 사진이나 서류를 추가해 주세요.",
   },
@@ -23,22 +25,25 @@ const KB_POLICIES_BY_FOLDER = {
     key: "coverage_analysis",
     includeCoverage: true,
     includeClaimHistory: false,
+    hideUploadWhenCoverageAttached: true,
     label: "보장분석 PDF",
-    helperText: "선택한 고객의 최신 KB 보장분석 PDF가 자동으로 첨부됩니다.",
+    helperText: "최신 KB 보장분석 PDF가 자동 첨부되었습니다. 문서 제목과 고객 연결만 확인하고 바로 생성하세요.",
   },
   "보장분석표_요약_KB": {
     key: "coverage_summary_kb",
     includeCoverage: true,
     includeClaimHistory: false,
+    hideUploadWhenCoverageAttached: true,
     label: "보장분석 PDF",
-    helperText: "선택한 고객의 최신 KB 보장분석 PDF가 자동으로 첨부됩니다.",
+    helperText: "최신 KB 보장분석 PDF가 자동 첨부되었습니다. 바로 보고서를 생성할 수 있습니다.",
   },
   "리모델링_구계약_신계약_종합정리": {
     key: "remodeling",
     includeCoverage: true,
     includeClaimHistory: false,
+    hideUploadWhenCoverageAttached: true,
     label: "보장분석 PDF",
-    helperText: "선택한 고객의 최신 KB 보장분석 PDF가 고객 보장분석 항목에 자동으로 첨부됩니다.",
+    helperText: "기존 보장분석 PDF가 자동 첨부되었습니다. 아래에서 만들어진 보고서(신규 제안)를 선택하고 필요 시 해지할 보험을 입력해 주세요.",
   },
 };
 
@@ -100,6 +105,66 @@ export function getKbAutoAttachPolicy(prompt, visibleInputSchema = []) {
     targetFieldKey,
     maxFiles: resolveMaxFilesForTarget(prompt, visibleInputSchema, targetFieldKey),
   };
+}
+
+export function resolveKbFieldOverrides({
+  kbPolicy,
+  attachedVaultDocs = [],
+  fieldUploads = {},
+  files = [],
+}) {
+  if (!kbPolicy) {
+    return { fieldOverrides: {}, hideLegacyDropzone: false };
+  }
+  const hasCoverage = (attachedVaultDocs || []).some((doc) => doc?.kind === "coverage");
+  if (!hasCoverage) {
+    return { fieldOverrides: {}, hideLegacyDropzone: false };
+  }
+
+  const targetKey = kbPolicy.targetFieldKey || "";
+  const claimCount = (attachedVaultDocs || []).filter((doc) => doc?.kind === "claim_history").length;
+  const hasClaimHistory = claimCount > 0;
+  const fieldOverrides = {};
+  let hideLegacyDropzone = false;
+
+  if (kbPolicy.hideUploadWhenCoverageAttached) {
+    if (!targetKey) {
+      if ((files || []).length === 0) {
+        hideLegacyDropzone = true;
+      }
+    } else if ((fieldUploads?.[targetKey] || []).length === 0) {
+      fieldOverrides[targetKey] = { hidden: true };
+    }
+  } else if (kbPolicy.folder === "미청구 보험" && targetKey) {
+    if (hasClaimHistory) {
+      fieldOverrides[targetKey] = {
+        label: "건강e음 상세 진료기록 PDF 추가",
+        help: `KB 보장분석 PDF와 업계보상력 ${claimCount}건이 자동 첨부되었습니다. 고객의 건강e음 상세 진료기록 PDF(또는 엑셀)만 추가로 첨부해 주세요.`,
+        dropzonePrompt: "건강e음 상세 진료기록 PDF 선택 또는 드래그",
+        statusBadge: "KB 보장분석·업계보상력 자동 첨부됨",
+      };
+    } else {
+      fieldOverrides[targetKey] = {
+        label: "건강e음 진료기록 PDF (필수) · 기청구이력 사진 (선택)",
+        help: "KB 보장분석 PDF가 자동 첨부되었습니다. 건강e음 상세 진료기록 PDF를 첨부해 주세요. (기청구이력 사진도 함께 올리거나 위에서 자동 수집할 수 있습니다.)",
+        dropzonePrompt: "건강e음 진료기록 PDF · 기청구이력 사진 선택 또는 드래그",
+        statusBadge: "KB 보장분석 자동 첨부됨",
+      };
+    }
+  } else if (kbPolicy.folder === "보험금_예상_수령액_계산_KB" && targetKey) {
+    fieldOverrides[targetKey] = {
+      label: "고객 진료/치료 기록 · 청구 서류 추가",
+      help: hasClaimHistory
+        ? `KB 보장분석 PDF와 업계보상력 ${claimCount}건이 자동 첨부되었습니다. 고객에게 받은 진단서·수술확인서·영수증·진료기록 사진/PDF만 추가로 올려주세요.`
+        : "KB 보장분석 PDF가 자동 첨부되었습니다. 고객에게 받은 진단서·수술확인서·영수증·진료기록 사진/PDF만 추가로 올려주세요.",
+      dropzonePrompt: "진료/치료 기록 사진 · 청구 서류 선택 또는 드래그",
+      statusBadge: hasClaimHistory
+        ? "KB 보장분석·업계보상력 자동 첨부됨"
+        : "KB 보장분석 자동 첨부됨",
+    };
+  }
+
+  return { fieldOverrides, hideLegacyDropzone };
 }
 
 function normalizeEntries({ files = [], fieldUploads = {}, attachedVaultDocs = [], visibleInputSchema = [] }) {

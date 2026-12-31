@@ -68,6 +68,7 @@ import MissingFilesWarningDialog from "./MissingFilesWarningDialog";
 import {
   evaluatePromptMissingFiles,
   getKbAutoAttachPolicy,
+  resolveKbFieldOverrides,
 } from "./proposal-missing-files-utils";
 import {
   getCustomerFriendlyJobMessage,
@@ -1191,6 +1192,10 @@ function ProposalsPage() {
   const kbPolicy = useMemo(
     () => getKbAutoAttachPolicy(selectedPrompt, visibleInputSchema),
     [selectedPrompt, visibleInputSchema],
+  );
+  const kbFieldOverridesState = useMemo(
+    () => resolveKbFieldOverrides({ kbPolicy, attachedVaultDocs, fieldUploads, files }),
+    [kbPolicy, attachedVaultDocs, fieldUploads, files],
   );
   const selectedKbCustomer = useMemo(
     () => (kbRecentData?.items || []).find((item) => item.customer_key === selectedKbCustomerKey) || null,
@@ -3731,6 +3736,10 @@ function ProposalsPage() {
                         onStartAutoCollect={handleStartKbAutoCollect}
                         collectingState={kbCollecting}
                         onOpenOtpDialog={(jobId) => requestOpenInsurerOtpDialog(jobId)}
+                        uploadFieldHidden={Boolean(
+                          kbFieldOverridesState.hideLegacyDropzone
+                          || (kbPolicy.targetFieldKey && kbFieldOverridesState.fieldOverrides[kbPolicy.targetFieldKey]?.hidden),
+                        )}
                       />
                     )}
                     {!isPensionQuickFree && liveFilesEvaluation?.statusItems?.length > 0 && (
@@ -3754,6 +3763,7 @@ function ProposalsPage() {
                         fields={visibleInputSchema}
                         values={inputValues}
                         uploads={fieldUploads}
+                        fieldOverrides={kbFieldOverridesState.fieldOverrides}
                         pdfPasswords={pdfPasswords}
                         documents={fieldDocuments}
                         documentOptions={generatedDocumentOptions}
@@ -3815,7 +3825,7 @@ function ProposalsPage() {
                           submissionKey.current = null;
                         }}
                       />
-                    ) : (
+                    ) : kbFieldOverridesState.hideLegacyDropzone ? null : (
                       <>
                         <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.25 }}>
                           <CloudUploadRoundedIcon color="primary" fontSize="small" />
@@ -4996,6 +5006,10 @@ function ProposalsPage() {
                 onStartAutoCollect={handleStartKbAutoCollect}
                 collectingState={kbCollecting}
                 onOpenOtpDialog={(jobId) => requestOpenInsurerOtpDialog(jobId)}
+                uploadFieldHidden={Boolean(
+                  kbFieldOverridesState.hideLegacyDropzone
+                  || (kbPolicy.targetFieldKey && kbFieldOverridesState.fieldOverrides[kbPolicy.targetFieldKey]?.hidden),
+                )}
               />
             )}
             {!isPensionQuickFree && liveFilesEvaluation?.statusItems?.length > 0 && (
@@ -5013,7 +5027,7 @@ function ProposalsPage() {
                 ))}
               </Stack>
             )}
-            {isPensionQuickFree ? null : customInputs ? <PromptInputForm maxInputFiles={maxInputFiles} fields={visibleInputSchema} values={inputValues} uploads={fieldUploads} pdfPasswords={pdfPasswords}
+            {isPensionQuickFree ? null : customInputs ? <PromptInputForm maxInputFiles={maxInputFiles} fields={visibleInputSchema} values={inputValues} uploads={fieldUploads} fieldOverrides={kbFieldOverridesState.fieldOverrides} pdfPasswords={pdfPasswords}
               documents={fieldDocuments} documentOptions={generatedDocumentOptions} documentOptionsLoading={generatedDocumentsLoading} disabled={working}
               onValue={(key, value) => {
                 setInputValues((current) => ({ ...current, [key]: value }));
@@ -5073,7 +5087,7 @@ function ProposalsPage() {
                 setFieldDocuments((current) => ({ ...current, [key]: selected }));
                 clearReportSelection();
                 submissionKey.current = null;
-              }} /> : <>
+              }} /> : kbFieldOverridesState.hideLegacyDropzone ? null : <>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
               <CloudUploadRoundedIcon color="primary" fontSize="small" />
               <Typography variant="subtitle2" fontWeight={800}>PDF·이미지·HTML·엑셀 첨부 및 자동 분석</Typography>
