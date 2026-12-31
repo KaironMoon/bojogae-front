@@ -44,6 +44,7 @@ function formatKstDateTime(value) {
 
 function categoryBadgeLabel(category) {
   if (category === "REPORT_REMEDIATION") return "보고서 보정 · 환불 완료";
+  if (category === "REPORT_EDIT_GUIDE") return "EDIT 모드 조정 안내";
   if (category === "INSURER_REG_REMEDIATION") return "고객등록 오류 개선 안내";
   return "개인 안내 알림";
 }
@@ -135,6 +136,7 @@ export default function UserNotificationPopupHost() {
   if (!open || !current) return null;
 
   const detail = current.detail || {};
+  const isEditGuide = current.category === "REPORT_EDIT_GUIDE";
   const issueBullets = Array.isArray(detail.issue_bullets) ? detail.issue_bullets : [];
   const fixBullets = Array.isArray(detail.fix_bullets) ? detail.fix_bullets : [];
   const refundText = refundBadgeText(detail);
@@ -237,8 +239,8 @@ export default function UserNotificationPopupHost() {
               width: 30,
               height: 30,
               borderRadius: "10px",
-              bgcolor: "#ECFDF5",
-              color: "#008A52",
+              bgcolor: isEditGuide ? "#EFF6FF" : "#ECFDF5",
+              color: isEditGuide ? "#1D4ED8" : "#008A52",
               display: "grid",
               placeItems: "center",
               flexShrink: 0,
@@ -250,9 +252,9 @@ export default function UserNotificationPopupHost() {
             size="small"
             label={categoryBadgeLabel(current.category)}
             sx={{
-              bgcolor: "#ECFDF5",
-              color: "#006E43",
-              border: "1px solid rgba(3, 199, 90, 0.3)",
+              bgcolor: isEditGuide ? "#EFF6FF" : "#ECFDF5",
+              color: isEditGuide ? "#1D4ED8" : "#006E43",
+              border: isEditGuide ? "1px solid #BFDBFE" : "1px solid rgba(3, 199, 90, 0.3)",
               fontWeight: 800,
               fontSize: 11.5,
             }}
@@ -349,19 +351,27 @@ export default function UserNotificationPopupHost() {
               sx={{
                 p: 1.75,
                 borderRadius: "12px",
-                bgcolor: "#F0FDF4",
-                border: "1px solid #BBF7D0",
+                bgcolor: isEditGuide ? "#EFF6FF" : "#F0FDF4",
+                border: isEditGuide ? "1px solid #BFDBFE" : "1px solid #BBF7D0",
               }}
             >
               {current.summary && (
-                <Typography variant="body2" sx={{ color: "#14532D", fontWeight: 700, lineHeight: 1.55 }}>
+                <Typography
+                  variant="body2"
+                  sx={{ color: isEditGuide ? "#1E3A8A" : "#14532D", fontWeight: 700, lineHeight: 1.55 }}
+                >
                   {current.summary}
                 </Typography>
               )}
               {updateMsg && (
                 <Typography
                   variant="body2"
-                  sx={{ color: "#166534", fontWeight: 600, lineHeight: 1.55, mt: current.summary ? 0.5 : 0 }}
+                  sx={{
+                    color: isEditGuide ? "#1E40AF" : "#166534",
+                    fontWeight: 600,
+                    lineHeight: 1.55,
+                    mt: current.summary ? 0.5 : 0,
+                  }}
                 >
                   {updateMsg}
                 </Typography>
@@ -371,8 +381,11 @@ export default function UserNotificationPopupHost() {
 
           {issueBullets.length > 0 && (
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 850, color: "#B91C1C", mb: 0.75 }}>
-                발견된 오류
+              <Typography
+                variant="subtitle2"
+                sx={{ fontWeight: 850, color: isEditGuide ? "#B45309" : "#B91C1C", mb: 0.75 }}
+              >
+                {isEditGuide ? "여백 조정이 필요한 부분" : "발견된 오류"}
               </Typography>
               <Stack component="ul" spacing={0.6} sx={{ m: 0, pl: 2.25, color: "#334155" }}>
                 {issueBullets.map((line, i) => (
@@ -386,8 +399,11 @@ export default function UserNotificationPopupHost() {
 
           {fixBullets.length > 0 && (
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 850, color: "#006E43", mb: 0.75 }}>
-                수정된 내용
+              <Typography
+                variant="subtitle2"
+                sx={{ fontWeight: 850, color: isEditGuide ? "#1D4ED8" : "#006E43", mb: 0.75 }}
+              >
+                {isEditGuide ? "EDIT 모드 조정 방법" : "수정된 내용"}
               </Typography>
               <Stack component="ul" spacing={0.6} sx={{ m: 0, pl: 2.25, color: "#334155" }}>
                 {fixBullets.map((line, i) => (
@@ -463,9 +479,11 @@ export default function UserNotificationPopupHost() {
               }}
             >
               {current.action_label ||
-                (current.category === "INSURER_REG_REMEDIATION"
-                  ? "고객등록 현황 바로 보기"
-                  : "수정된 보고서 바로 보기")}
+                (isEditGuide
+                  ? "보고서 열어 조정하기"
+                  : current.category === "INSURER_REG_REMEDIATION"
+                    ? "고객등록 현황 바로 보기"
+                    : "수정된 보고서 바로 보기")}
             </Button>
           )}
         </Stack>

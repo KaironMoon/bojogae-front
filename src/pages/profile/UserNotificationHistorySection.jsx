@@ -34,6 +34,9 @@ function categoryMeta(category) {
   if (category === "REPORT_REMEDIATION") {
     return { label: "보고서 보정 · 환불", bgcolor: "#ECFDF5", color: "#006E43", border: "#A7F3D0" };
   }
+  if (category === "REPORT_EDIT_GUIDE") {
+    return { label: "EDIT 모드 안내", bgcolor: "#EFF6FF", color: "#1D4ED8", border: "#BFDBFE" };
+  }
   if (category === "INSURER_REG_REMEDIATION") {
     return { label: "고객등록 오류 개선", bgcolor: "#EFF6FF", color: "#1D4ED8", border: "#BFDBFE" };
   }
@@ -326,6 +329,7 @@ export default function UserNotificationHistorySection({ preview = false, initia
         <Stack spacing={1.5}>
           {items.map((item) => {
             const meta = categoryMeta(item.category);
+            const isEditGuide = item.category === "REPORT_EDIT_GUIDE";
             const detail = item.detail || {};
             const issueBullets = Array.isArray(detail.issue_bullets) ? detail.issue_bullets : [];
             const fixBullets = Array.isArray(detail.fix_bullets) ? detail.fix_bullets : [];
@@ -459,19 +463,35 @@ export default function UserNotificationHistorySection({ preview = false, initia
                             px: 1.5,
                             py: 1,
                             borderRadius: "10px",
-                            bgcolor: "#F0FDF4",
-                            border: "1px solid #BBF7D0",
+                            bgcolor: isEditGuide ? "#EFF6FF" : "#F0FDF4",
+                            border: isEditGuide ? "1px solid #BFDBFE" : "1px solid #BBF7D0",
                           }}
                         >
-                          <Typography variant="body2" sx={{ color: "#166534", fontSize: 13, fontWeight: 700, lineHeight: 1.5 }}>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: isEditGuide ? "#1E40AF" : "#166534",
+                              fontSize: 13,
+                              fontWeight: 700,
+                              lineHeight: 1.5,
+                            }}
+                          >
                             {statusNote}
                           </Typography>
                         </Box>
                       )}
                       {issueBullets.length > 0 && (
                         <Box>
-                          <Typography variant="caption" sx={{ fontWeight: 850, color: "#B91C1C", display: "block", mb: 0.5 }}>
-                            발견된 오류
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontWeight: 850,
+                              color: isEditGuide ? "#B45309" : "#B91C1C",
+                              display: "block",
+                              mb: 0.5,
+                            }}
+                          >
+                            {isEditGuide ? "여백 조정이 필요한 부분" : "발견된 오류"}
                           </Typography>
                           <Stack component="ul" spacing={0.4} sx={{ m: 0, pl: 2.25, color: "#334155" }}>
                             {issueBullets.map((line, i) => (
@@ -485,8 +505,16 @@ export default function UserNotificationHistorySection({ preview = false, initia
 
                       {fixBullets.length > 0 && (
                         <Box>
-                          <Typography variant="caption" sx={{ fontWeight: 850, color: "#006E43", display: "block", mb: 0.5 }}>
-                            수정된 내용
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontWeight: 850,
+                              color: isEditGuide ? "#1D4ED8" : "#006E43",
+                              display: "block",
+                              mb: 0.5,
+                            }}
+                          >
+                            {isEditGuide ? "EDIT 모드 조정 방법" : "수정된 내용"}
                           </Typography>
                           <Stack component="ul" spacing={0.4} sx={{ m: 0, pl: 2.25, color: "#334155" }}>
                             {fixBullets.map((line, i) => (
@@ -514,9 +542,11 @@ export default function UserNotificationHistorySection({ preview = false, initia
                             }}
                           >
                             {item.action_label ||
-                              (item.category === "INSURER_REG_REMEDIATION"
-                                ? "고객등록 현황 바로 보기"
-                                : "수정된 보고서 바로 보기")}
+                              (isEditGuide
+                                ? "보고서 열어 조정하기"
+                                : item.category === "INSURER_REG_REMEDIATION"
+                                  ? "고객등록 현황 바로 보기"
+                                  : "수정된 보고서 바로 보기")}
                           </Button>
                         )}
                         {canDismissPopup && (
