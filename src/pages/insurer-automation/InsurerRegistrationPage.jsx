@@ -312,6 +312,15 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     injury_grade: "1급",
     category_major: "관리자 (사무직)",
   },
+  NH_LIFE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "Q0378",
+    insurer_job_name: "회사 사무직 종사자",
+    insurer_job_search_keyword: "회사 사무직 종사자",
+    injury_grade: "비위험",
+    category_major: "사무 종사자",
+  },
   TONGYANG_LIFE: {
     locked: false,
     job_preset: "OFFICE_WORKER",
@@ -320,6 +329,15 @@ const DEFAULT_OCCUPATION_BY_INSURER = {
     insurer_job_search_keyword: "경영지원 사무직 관리자",
     injury_grade: "비위험",
     category_major: "관리자 (사무직)",
+  },
+  METLIFE_LIFE: {
+    locked: false,
+    job_preset: "OFFICE_WORKER",
+    insurer_job_code: "31110",
+    insurer_job_name: "회사 사무직 종사자",
+    insurer_job_search_keyword: "회사 사무직 종사자",
+    injury_grade: "비위험",
+    category_major: "사무 종사자",
   },
 };
 
@@ -382,10 +400,20 @@ function getPresetJobCodeFallback(insurerCode, jobPreset) {
     if (jobPreset === "HOMEMAKER") return "B32001";
     if (jobPreset === "PRESCHOOL_CHILD") return "B61001";
   }
+  if (insurerCode === "NH_LIFE") {
+    if (jobPreset === "OFFICE_WORKER") return "Q0378";
+    if (jobPreset === "HOMEMAKER") return "Q0988";
+    if (jobPreset === "PRESCHOOL_CHILD") return "Q0984";
+  }
   if (insurerCode === "TONGYANG_LIFE") {
     if (jobPreset === "OFFICE_WORKER") return "C2021";
     if (jobPreset === "HOMEMAKER") return "C3200";
     if (jobPreset === "PRESCHOOL_CHILD") return "C6100";
+  }
+  if (insurerCode === "METLIFE_LIFE") {
+    if (jobPreset === "OFFICE_WORKER") return "31110";
+    if (jobPreset === "HOMEMAKER") return "B3200";
+    if (jobPreset === "PRESCHOOL_CHILD") return "B6100";
   }
   return "";
 }

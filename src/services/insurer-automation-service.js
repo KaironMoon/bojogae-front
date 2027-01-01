@@ -91,8 +91,10 @@ export const INSURER_DIRECTORY_ID_MAP = {
   DB_LIFE: "life-db",
   HANWHA_LIFE: "life-hanwha",
   TONGYANG_LIFE: "life-dongyang",
+  METLIFE_LIFE: "life-metlife",
   LINA_LIFE: "life-lina",
   LINA_GENERAL: "non-life-lina",
+  NH_LIFE: "life-nh",
   AIA_LIFE: "life-aia",
 };
 
@@ -114,8 +116,10 @@ export const INSURER_CI_COLOR_MAP = {
   DB_LIFE: "#00854A",
   HANWHA_LIFE: "#F37321",
   TONGYANG_LIFE: "#006DAA",
+  METLIFE_LIFE: "#0090DA",
   LINA_LIFE: "#0072CE",
   LINA_GENERAL: "#0072CE",
+  NH_LIFE: "#009A44",
   AIA_LIFE: "#D31145",
 };
 
@@ -145,8 +149,10 @@ export const INSURER_LOGO_MAP = {
   DB_LIFE: "/insurer-assets/life-db.jpg",
   HANWHA_LIFE: "/insurer-assets/life-hanwha.png",
   TONGYANG_LIFE: "/insurer-assets/life-dongyang.png",
+  METLIFE_LIFE: "/insurer-assets/life-metlife.png",
   LINA_LIFE: "/insurer-assets/life-lina.png",
   LINA_GENERAL: "/insurer-assets/non-life-lina.jpg",
+  NH_LIFE: "/insurer-assets/life-nh.png",
   AIA_LIFE: "/insurer-assets/life-aia.jpg",
 };
 
