@@ -2786,6 +2786,20 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                           }}
                                         />
                                       )}
+                                      {ins.code === "METLIFE_LIFE" && (
+                                        <Chip
+                                          size="small"
+                                          label="고객 카톡동의 필요"
+                                          color="warning"
+                                          variant="outlined"
+                                          sx={{
+                                            height: 20,
+                                            fontSize: "0.7rem",
+                                            fontWeight: 700,
+                                            "& .MuiChip-label": { px: 0.7 },
+                                          }}
+                                        />
+                                      )}
                                       {customerRegStatus.matched && ins.automation_ready && (
                                         isCompletedForCustomer ? (
                                           <Chip
@@ -3086,6 +3100,26 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                         </strong>
                         해야 최종 승인됩니다. (발송 후 최대 {AIA_LIFE_ARS_WAIT_MINUTES}분 자동 확인 대기 ·{" "}
                         <strong>동의일로부터 1영업일 이내 완료 필수</strong>, 미승인 시 자동 삭제)
+                      </Typography>
+                    </Alert>
+                  )}
+
+                  {selectedInsurers.includes("METLIFE_LIFE") && (
+                    <Alert severity="warning" sx={{ mb: 2 }}>
+                      <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.5 }}>
+                        메트라이프생명 별도 고객 동의 필요 (카카오 알림톡 실제 발송)
+                      </Typography>
+                      <Typography variant="body2" sx={{ wordBreak: "keep-all", lineHeight: 1.55 }}>
+                        메트라이프생명은 팩스 서면접수가 종료되어, 신청 시{" "}
+                        <strong>
+                          고객 휴대폰으로 메트라이프 공식 카카오 알림톡(홈페이지 가입설계동의 URL)이 실제 발송
+                        </strong>
+                        됩니다. 고객이 링크에서 직접 본인인증 및 동의를 완료해야 등록이 마무리됩니다. (발송 후
+                        최대 15분 자동 확인 대기 · 시간 초과 후 동의 시 &apos;다시 신청&apos;으로 재발송 없이 즉시
+                        등록 · 야간 21:00~08:00 발송 제한 · 실주민번호 등록은 별도 ARS 080-522-0700 / 1522-0700)
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+                        ※ 신청 전 고객에게 메트라이프 알림톡 발송 사실을 미리 안내해 주세요.
                       </Typography>
                     </Alert>
                   )}
@@ -3596,19 +3630,13 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                     job.agent_id || accountByCode[job.insurer_code]?.agent_id || ""
                   ).trim();
                   const showArsGuideButton = Boolean(arsGuide && !isCancelled);
-                  const isMetlifeEsmapGuide =
-                    job.insurer_code === "METLIFE_LIFE" &&
-                    job.status === "COMPLETED" &&
-                    job.outcome !== "ALREADY_REGISTERED" &&
-                    !String(job.message || "").includes("기존 승인된 동의");
-                  const metlifeConsentDocId = isMetlifeEsmapGuide
-                    ? job.claim_history_document_ids?.[0] || ""
-                    : "";
+                  const isMetlifeKakaoWaiting =
+                    job.insurer_code === "METLIFE_LIFE" && job.status === "FAX_SENT";
                   const showNoticeBox =
                     job.status === "FAILED" ||
                     job.status === "WAITING_OTP" ||
                     isSamsungArsWaiting ||
-                    isMetlifeEsmapGuide;
+                    isMetlifeKakaoWaiting;
                   const isSelectedFailed =
                     job.status === "FAILED" && selectedFailedIdSet.has(job.job_id);
 
@@ -3771,21 +3799,6 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 }
                               >
                                 {isSamsungArsWaiting ? "ARS 안내 다시 보기" : "ARS 안내 보기"}
-                              </Button>
-                            )}
-                            {isMetlifeEsmapGuide && metlifeConsentDocId && (
-                              <Button
-                                size="small"
-                                color="primary"
-                                variant="contained"
-                                startIcon={<PictureAsPdfOutlinedIcon />}
-                                aria-busy={busy}
-                                disabled={busy}
-                                onClick={() =>
-                                  navigate(`/crm/documents?docId=${metlifeConsentDocId}`)
-                                }
-                              >
-                                동의서 PDF 보기
                               </Button>
                             )}
                             {job.coverage_analysis_document_id &&
@@ -4053,7 +4066,7 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               </Stack>
                             </Alert>
                           );
-                        })() : isMetlifeEsmapGuide ? (
+                        })() : isMetlifeKakaoWaiting ? (
                           <Alert
                             severity="info"
                             variant="outlined"
@@ -4062,72 +4075,27 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               "& .MuiAlert-message": { width: "100%", minWidth: 0 },
                             }}
                           >
-                            <Stack spacing={1} sx={{ width: "100%" }}>
+                            <Stack spacing={0.75} sx={{ width: "100%" }}>
                               <Typography
                                 variant="subtitle2"
                                 fontWeight={800}
                                 sx={{ wordBreak: "keep-all", lineHeight: 1.45 }}
                               >
-                                메트라이프생명 후속 진행 안내 (esMAP 동의서 전송 · ARS 실주민번호 등록)
+                                고객 카카오 알림톡(가입설계동의 URL) 완료 대기 중
                               </Typography>
                               <Typography
                                 variant="body2"
-                                color="text.secondary"
                                 sx={{ wordBreak: "keep-all", lineHeight: 1.55 }}
                               >
-                                <strong>보조개 처리 완료:</strong> MetPlus 고객정보(성명·생년월일·성별·직업·운전·연락처·주소) 사전등록과 필수 9개 항목 체크 및 고객 자필서명이 날인된 가입설계동의서 PDF 문서함 저장이 끝났습니다.
+                                고객 휴대폰으로 메트라이프생명 공식 카카오 알림톡(홈페이지 가입설계동의 링크)이 발송되었습니다. 고객이 링크에서 본인인증 및 동의를 완료하면 최대 15분간 자동 확인 후 고객정보가 자동 등록됩니다.
                               </Typography>
-                              <Box component="ul" sx={{ m: 0, pl: 2.25, "& li": { mb: 0.5 } }}>
-                                <li>
-                                  <Typography variant="body2" sx={{ wordBreak: "keep-all", lineHeight: 1.55 }}>
-                                    <strong>1단계 · esMAP 모바일 앱으로 동의서 전송 (발행일로부터 5영업일 이내):</strong>{" "}
-                                    메트라이프생명의 팩스(WebFAX) 접수 종료로 서면동의서는 esMAP 앱에서만 접수됩니다.{" "}
-                                    <strong>「동의서 PDF 보기」</strong>에서 날인 완료된 동의서를 열어 스마트폰 esMAP 앱으로 이미지 전송/촬영해 주세요. (자동승인 반영 시간: 매일 08:00~21:00)
-                                  </Typography>
-                                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25, wordBreak: "keep-all", lineHeight: 1.5 }}>
-                                    ※ esMAP 미설치 시 스마트폰 브라우저(안드로이드 크롬 / 아이폰 사파리)에서 설치 링크 접속 → MetPlus 동일 계정 로그인 (안드로이드: 출처 알 수 없는 앱 허용 / 아이폰: 설정 → 일반 → VPN 및 기기 관리 → 기업용 앱 신뢰)
-                                  </Typography>
-                                </li>
-                                <li>
-                                  <Typography variant="body2" sx={{ wordBreak: "keep-all", lineHeight: 1.55 }}>
-                                    <strong>2단계 · 실주민등록번호 등록 (가입설계·청약 시):</strong>{" "}
-                                    고객 직접 등록{" "}
-                                    <Box component="a" href="tel:0805220700" sx={{ color: "inherit", fontWeight: 700, textDecoration: "underline", whiteSpace: "nowrap" }}>
-                                      080-522-0700
-                                    </Box>{" "}
-                                    (무료) / 설계사 경유 등록{" "}
-                                    <Box component="a" href="tel:15220700" sx={{ color: "inherit", fontWeight: 700, textDecoration: "underline", whiteSpace: "nowrap" }}>
-                                      1522-0700
-                                    </Box>
-                                  </Typography>
-                                </li>
-                              </Box>
-                              <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ pt: 0.25 }}>
-                                {metlifeConsentDocId && (
-                                  <Button
-                                    size="small"
-                                    color="primary"
-                                    variant="contained"
-                                    startIcon={<PictureAsPdfOutlinedIcon />}
-                                    onClick={() => navigate(`/crm/documents?docId=${metlifeConsentDocId}`)}
-                                    sx={{ fontWeight: 700, whiteSpace: "nowrap", alignSelf: { xs: "stretch", sm: "flex-start" } }}
-                                  >
-                                    동의서 PDF 보기
-                                  </Button>
-                                )}
-                                <Button
-                                  size="small"
-                                  color="info"
-                                  variant="outlined"
-                                  component="a"
-                                  href="https://tip.metlife.co.kr/share?share=T5094"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  sx={{ fontWeight: 700, whiteSpace: "nowrap", alignSelf: { xs: "stretch", sm: "flex-start" } }}
-                                >
-                                  esMAP 설치 링크 열기
-                                </Button>
-                              </Stack>
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ display: "block", wordBreak: "keep-all", lineHeight: 1.5 }}
+                              >
+                                ※ 15분 초과 후 고객이 동의를 완료한 경우에도 &apos;다시 신청&apos;을 누르면 알림톡 재발송 없이 즉시 고객등록이 진행됩니다. (야간 21:00~08:00 발송 제한 · 실주민번호 ARS: 고객직접 080-522-0700 / 설계사경유 1522-0700)
+                              </Typography>
                             </Stack>
                           </Alert>
                         ) : (
@@ -4902,15 +4870,26 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               </Typography>
                             </Box>
                           </Stack>
-                          {badgeLabel && (
-                            <Chip
-                              size="small"
-                              label={badgeLabel}
-                              color={badgeColor}
-                              variant="outlined"
-                              sx={{ fontSize: "0.7rem", height: 20, flexShrink: 0 }}
-                            />
-                          )}
+                          <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" justifyContent="flex-end" useFlexGap sx={{ flexShrink: 0 }}>
+                            {ins.code === "METLIFE_LIFE" && (
+                              <Chip
+                                size="small"
+                                label="고객 카톡동의 필요"
+                                color="warning"
+                                variant="outlined"
+                                sx={{ fontSize: "0.7rem", height: 20, fontWeight: 700, flexShrink: 0 }}
+                              />
+                            )}
+                            {badgeLabel && (
+                              <Chip
+                                size="small"
+                                label={badgeLabel}
+                                color={badgeColor}
+                                variant="outlined"
+                                sx={{ fontSize: "0.7rem", height: 20, flexShrink: 0 }}
+                              />
+                            )}
+                          </Stack>
                         </Stack>
                       </Paper>
                     </Grid>
@@ -4923,6 +4902,19 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
               <Alert severity="warning">
                 <strong>삼성생명</strong> 동의서 팩스 발송에는 [보험사 계정 등록] 탭에서{" "}
                 <strong>설계사 자필 서명</strong>을 먼저 등록해 주세요.
+              </Alert>
+            )}
+
+            {applyOtherSelectedCodes.includes("METLIFE_LIFE") && (
+              <Alert severity="warning">
+                <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.25 }}>
+                  메트라이프생명 별도 고객 동의 필요 (카카오 알림톡 실제 발송)
+                </Typography>
+                <Typography variant="body2" sx={{ wordBreak: "keep-all", lineHeight: 1.5 }}>
+                  신청 시 고객 휴대폰으로 메트라이프 공식 <strong>카카오 알림톡(홈페이지 가입설계동의 URL)</strong>이
+                  실제 발송되며, 고객이 직접 본인인증·동의를 마쳐야 등록이 완료됩니다. (최대 15분 자동 확인 ·
+                  야간 21:00~08:00 발송 제한 · 실주민번호 ARS 080-522-0700 / 1522-0700)
+                </Typography>
               </Alert>
             )}
 
