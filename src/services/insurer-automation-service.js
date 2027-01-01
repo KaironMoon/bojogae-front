@@ -96,6 +96,7 @@ export const INSURER_DIRECTORY_ID_MAP = {
   LINA_GENERAL: "non-life-lina",
   NH_LIFE: "life-nh",
   AIA_LIFE: "life-aia",
+  AIG_INSURE: "non-life-aig",
 };
 
 export const INSURER_CI_COLOR_MAP = {
@@ -121,6 +122,7 @@ export const INSURER_CI_COLOR_MAP = {
   LINA_GENERAL: "#0072CE",
   NH_LIFE: "#009A44",
   AIA_LIFE: "#D31145",
+  AIG_INSURE: "#00205B",
 };
 
 export function getInsurerCiColor(code, directoryItem) {
@@ -154,6 +156,7 @@ export const INSURER_LOGO_MAP = {
   LINA_GENERAL: "/insurer-assets/non-life-lina.jpg",
   NH_LIFE: "/insurer-assets/life-nh.png",
   AIA_LIFE: "/insurer-assets/life-aia.jpg",
+  AIG_INSURE: "/insurer-assets/non-life-aig.png",
 };
 
 export function getInsurerLogoPath(insurerOrCode) {

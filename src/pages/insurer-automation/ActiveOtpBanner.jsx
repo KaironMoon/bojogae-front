@@ -1,8 +1,30 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
 import SmsOutlinedIcon from "@mui/icons-material/SmsOutlined";
-import { Alert, Box, Button, Chip, Paper, Stack, TextField, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Paper,
+  Select,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
 import InsurerLogoBadge from "./InsurerLogoBadge";
+
+const AIG_CARRIER_OPTIONS = [
+  { value: "1", label: "SKT" },
+  { value: "2", label: "KT" },
+  { value: "3", label: "LG U+" },
+  { value: "5", label: "SK알뜰폰" },
+  { value: "6", label: "KT알뜰폰" },
+  { value: "7", label: "LG알뜰폰" },
+];
 
 function remainingSeconds(expiresAtIso, nowMs) {
   if (!expiresAtIso) return 0;
@@ -22,6 +44,7 @@ export default function ActiveOtpBanner({
   onOpenModal,
 }) {
   const [codes, setCodes] = useState({});
+  const [carriers, setCarriers] = useState({});
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const waitingJobs = (jobs || [])
@@ -77,7 +100,23 @@ export default function ActiveOtpBanner({
           !isPasswordChangeChallenge &&
           !isTempPasswordChallenge &&
           promptText.includes("4자리");
-        const minInputLen = isPasswordChangeChallenge ? 8 : 4;
+        const isAigPhoneAuthChallenge =
+          !isPasswordChangeChallenge &&
+          !isTempPasswordChallenge &&
+          promptText.includes("주민번호 뒤 7자리") &&
+          promptText.includes("통신사");
+        const carrierValue = carriers[job.job_id] || "";
+        const minInputLen = isAigPhoneAuthChallenge
+          ? 7
+          : isPasswordChangeChallenge
+            ? 8
+            : 4;
+        const canSubmit = isAigPhoneAuthChallenge
+          ? Boolean(carrierValue) && codeValue.replace(/\D/g, "").length === 7
+          : codeValue.trim().length >= minInputLen;
+        const submitPayload = isAigPhoneAuthChallenge
+          ? `${carrierValue}:${codeValue.replace(/\D/g, "")}`
+          : codeValue.trim();
 
         return (
           <Paper
@@ -160,28 +199,59 @@ export default function ActiveOtpBanner({
               </Stack>
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ xs: "stretch", sm: "center" }} sx={{ flexShrink: 0, width: { xs: "100%", md: "auto" } }}>
+                {isAigPhoneAuthChallenge && (
+                  <FormControl size="small" sx={{ minWidth: 120, bgcolor: "#fff" }}>
+                    <InputLabel id={`aig-banner-carrier-${job.job_id}`}>통신사</InputLabel>
+                    <Select
+                      labelId={`aig-banner-carrier-${job.job_id}`}
+                      label="통신사"
+                      value={carrierValue}
+                      disabled={isJobSubmitting || leftSec === 0}
+                      onChange={(e) =>
+                        setCarriers((prev) => ({
+                          ...prev,
+                          [job.job_id]: String(e.target.value || ""),
+                        }))
+                      }
+                    >
+                      {AIG_CARRIER_OPTIONS.map((opt) => (
+                        <MenuItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                )}
                 <TextField data-guide-field="code"
                   size="small"
-                  type={isPasswordChangeChallenge ? "password" : "text"}
+                  type={
+                    isPasswordChangeChallenge || isAigPhoneAuthChallenge
+                      ? "password"
+                      : "text"
+                  }
                   label={
-                    isPasswordChangeChallenge
-                      ? "새 비밀번호"
-                      : isTempPasswordChallenge
-                        ? "임시 비밀번호"
-                        : isFourDigitOtp
-                          ? "인증번호 4자리"
-                          : "인증번호 6자리"
+                    isAigPhoneAuthChallenge
+                      ? "주민번호 뒤 7자리"
+                      : isPasswordChangeChallenge
+                        ? "새 비밀번호"
+                        : isTempPasswordChallenge
+                          ? "임시 비밀번호"
+                          : isFourDigitOtp
+                            ? "인증번호 4자리"
+                            : "인증번호 6자리"
                   }
                   placeholder={
-                    isPasswordChangeChallenge
-                      ? promptText.includes("DB생명")
-                        ? "영문+숫자 조합 8~10자"
-                        : "영문+숫자+특수문자 8자 이상"
-                      : isTempPasswordChallenge
-                        ? "문자로 받은 임시 비밀번호 입력"
-                        : isFourDigitOtp
-                          ? "예: 1234"
-                          : "예: 123456"
+                    isAigPhoneAuthChallenge
+                      ? "숫자 7자리"
+                      : isPasswordChangeChallenge
+                        ? promptText.includes("DB생명")
+                          ? "영문+숫자 조합 8~10자"
+                          : "영문+숫자+특수문자 8자 이상"
+                        : isTempPasswordChallenge
+                          ? "문자로 받은 임시 비밀번호 입력"
+                          : isFourDigitOtp
+                            ? "예: 1234"
+                            : "예: 123456"
                   }
                   value={codeValue}
                   disabled={isJobSubmitting || leftSec === 0}
@@ -192,22 +262,28 @@ export default function ActiveOtpBanner({
                         : "numeric",
                     autoComplete: isPasswordChangeChallenge
                       ? "new-password"
-                      : "one-time-code",
-                    maxLength: isPasswordChangeChallenge
-                      ? 64
-                      : isTempPasswordChallenge
-                        ? 32
-                        : undefined,
+                      : isAigPhoneAuthChallenge
+                        ? "off"
+                        : "one-time-code",
+                    maxLength: isAigPhoneAuthChallenge
+                      ? 7
+                      : isPasswordChangeChallenge
+                        ? 64
+                        : isTempPasswordChallenge
+                          ? 32
+                          : undefined,
                   }}
                   onChange={(e) =>
                     setCodes((prev) => ({
                       ...prev,
-                      [job.job_id]: e.target.value.replace(/\s+/g, ""),
+                      [job.job_id]: isAigPhoneAuthChallenge
+                        ? e.target.value.replace(/\D/g, "").slice(0, 7)
+                        : e.target.value.replace(/\s+/g, ""),
                     }))
                   }
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && codeValue.trim().length >= minInputLen && !isJobSubmitting && leftSec > 0) {
-                      onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim());
+                    if (e.key === "Enter" && canSubmit && !isJobSubmitting && leftSec > 0) {
+                      onSubmitOtp(job.job_id, challenge.challenge_id, submitPayload);
                     }
                   }}
                   sx={{
@@ -227,28 +303,32 @@ export default function ActiveOtpBanner({
                       ? "요청을 확인하고 있습니다."
                       : leftSec === 0
                         ? "입력 시간이 만료되었습니다. 다시 요청해 주세요."
-                        : isPasswordChangeChallenge
-                          ? "새 비밀번호를 8자 이상 입력해 주세요."
-                          : isTempPasswordChallenge
-                            ? "임시 비밀번호를 4자 이상 입력해 주세요."
-                            : "인증번호를 4자리 이상 입력해 주세요."
+                        : isAigPhoneAuthChallenge
+                          ? "통신사와 주민번호 뒤 7자리를 입력해 주세요."
+                          : isPasswordChangeChallenge
+                            ? "새 비밀번호를 8자 이상 입력해 주세요."
+                            : isTempPasswordChallenge
+                              ? "임시 비밀번호를 4자 이상 입력해 주세요."
+                              : "인증번호를 4자리 이상 입력해 주세요."
                   }
                   data-focus-field="code"
-                  disabled={isJobSubmitting || codeValue.trim().length < minInputLen || leftSec === 0}
+                  disabled={isJobSubmitting || !canSubmit || leftSec === 0}
                   onClick={() =>
-                    onSubmitOtp(job.job_id, challenge.challenge_id, codeValue.trim())
+                    onSubmitOtp(job.job_id, challenge.challenge_id, submitPayload)
                   }
                   sx={{ fontWeight: 700, whiteSpace: "nowrap" }}
                 >
                   {isJobSubmitting
                     ? "전송 중..."
-                    : isPasswordChangeChallenge
-                      ? "비밀번호 변경 적용"
-                      : isTempPasswordChallenge
-                        ? "임시 비밀번호 전송"
-                        : "인증번호 전송"}
+                    : isAigPhoneAuthChallenge
+                      ? "본인인증 요청"
+                      : isPasswordChangeChallenge
+                        ? "비밀번호 변경 적용"
+                        : isTempPasswordChallenge
+                          ? "임시 비밀번호 전송"
+                          : "인증번호 전송"}
                 </Button>
-                {onResendOtp && !isPasswordChangeChallenge && (
+                {onResendOtp && !isPasswordChangeChallenge && !isAigPhoneAuthChallenge && (
                   <Button
                     variant="outlined"
                     color="warning"
