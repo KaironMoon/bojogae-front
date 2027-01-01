@@ -129,6 +129,8 @@ import CrmContractImport from "./CrmContractImport";
 import { formatContractImportResult } from "./crm-contract-import-utils";
 import CrmCustomerGroups from "./CrmCustomerGroups";
 import { DEFAULT_CONTRACT_SORT } from "./contract-sort-options";
+import CrmContractPremiumDashboard from "./CrmContractPremiumDashboard";
+import { monthDateRange } from "./contract-premium-dashboard-utils";
 import {
   ContractListEntry,
   ContractReminderDetails,
@@ -2748,6 +2750,9 @@ export function ContractsPage() {
   const [detailContract, setDetailContract] = useState(null);
   const [editContract, setEditContract] = useState(null);
   const [origin, setOrigin] = useState("");
+  const [insurer, setInsurer] = useState("");
+  const [dashboardMonth, setDashboardMonth] = useState(null);
+  const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
   const [progress, setProgress] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -2783,6 +2788,7 @@ export function ContractsPage() {
   const resource = useCrm("/contracts", {
     q: search,
     status,
+    insurer: insurer || undefined,
     origin,
     progress,
     date_from: dateFrom || undefined,
@@ -2800,7 +2806,27 @@ export function ContractsPage() {
     setSort(nextSort);
     setPage(1);
   };
-  const scope = JSON.stringify([search, status, origin, progress, dateFrom, dateTo, archived, customerId, sort, page, reminder]);
+  const handleDashboardSelectFilter = ({ month, insurer: nextInsurer }) => {
+    if (month) {
+      const range = monthDateRange(month);
+      setDateFrom(range.dateFrom);
+      setDateTo(range.dateTo);
+    } else if (dashboardMonth) {
+      setDateFrom("");
+      setDateTo("");
+    }
+    setDashboardMonth(month || null);
+    setInsurer(nextInsurer || "");
+    setPage(1);
+  };
+  const handleDashboardClearFilter = () => {
+    setDashboardMonth(null);
+    setInsurer("");
+    setDateFrom("");
+    setDateTo("");
+    setPage(1);
+  };
+  const scope = JSON.stringify([search, status, insurer, origin, progress, dateFrom, dateTo, archived, customerId, sort, page, reminder]);
   const selectable = !resource.loading && !resource.error
     ? (resource.data?.items || []) : [];
   const selected = selection?.data === resource.data && selection?.scope === scope
@@ -2824,6 +2850,7 @@ export function ContractsPage() {
     const remainingPages = Math.max(1, Math.ceil((resource.data.total - result.count) / resource.data.page_size));
     if (page > remainingPages) setPage(remainingPages);
     else resource.reload();
+    setDashboardRefreshKey((v) => v + 1);
   }
   function batchDone(result) {
     if (batch.action === "archive") {
@@ -2832,6 +2859,7 @@ export function ContractsPage() {
       const remainingPages = Math.max(1, Math.ceil((resource.data.total - result.count) / resource.data.page_size));
       if (page > remainingPages) setPage(remainingPages);
       else resource.reload();
+      setDashboardRefreshKey((v) => v + 1);
     } else {
       setBatchNotice([
         `일정 ${result.created}건을 등록했습니다.`,
@@ -2882,6 +2910,15 @@ export function ContractsPage() {
         </>
       }
     >
+      <CrmContractPremiumDashboard
+        archived={archived}
+        customerId={customerId ? Number(customerId) : null}
+        refreshKey={dashboardRefreshKey}
+        selectedMonth={dashboardMonth}
+        selectedInsurer={insurer}
+        onSelectFilter={handleDashboardSelectFilter}
+        onClearFilter={handleDashboardClearFilter}
+      />
       <ContractReminderFilters selected={reminder} counts={resource.data?.reminder_counts} loading={resource.loading}
         onChange={value => { setReminder(value); setPage(1); }}
         viewControl={<div className="crm-contract-view-control"><span>화면 표시 밀도</span>
@@ -2915,9 +2952,20 @@ export function ContractsPage() {
           <select id=":rbt:" aria-label="가입 진행" value={progress} onChange={event => { setProgress(event.target.value); setPage(1); }}>
             {Object.entries({ "": "가입 진행: 전체", ...PROGRESS }).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
-          <div className="crm-contract-date-filter"><label htmlFor=":rbv:">성립일 시작</label><input id=":rbv:" type="date" value={dateFrom} onChange={event => { setDateFrom(event.target.value); setPage(1); }} /></div>
-          <div className="crm-contract-date-filter"><label htmlFor=":rc0:">성립일 종료</label><input id=":rc0:" type="date" value={dateTo} onChange={event => { setDateTo(event.target.value); setPage(1); }} /></div>
+          <div className="crm-contract-date-filter"><label htmlFor=":rbv:">성립일 시작</label><input id=":rbv:" type="date" value={dateFrom} onChange={event => { setDashboardMonth(null); setDateFrom(event.target.value); setPage(1); }} /></div>
+          <div className="crm-contract-date-filter"><label htmlFor=":rc0:">성립일 종료</label><input id=":rc0:" type="date" value={dateTo} onChange={event => { setDashboardMonth(null); setDateTo(event.target.value); setPage(1); }} /></div>
         </div>
+        {insurer && (
+          <div className="crm-contract-active-insurer-filter">
+            <Chip
+              size="small"
+              color="secondary"
+              variant="outlined"
+              label={`대시보드 보험사 필터: ${insurer}`}
+              onDelete={() => { setInsurer(""); setPage(1); }}
+            />
+          </div>
+        )}
       </Panel>
       <State resource={resource} />
       <div className="crm-contract-batch-bar" role="group" aria-label="계약 일괄 작업">
@@ -3003,6 +3051,7 @@ export function ContractsPage() {
             setBatchNotice(formatContractImportResult(result));
             setPage(1);
             resource.reload();
+            setDashboardRefreshKey((v) => v + 1);
           }}
         />
       )}
@@ -3020,6 +3069,7 @@ export function ContractsPage() {
             setBatchNotice(parts.join(" · "));
             setPage(1);
             resource.reload();
+            setDashboardRefreshKey((v) => v + 1);
           }}
         />
       )}
@@ -3038,8 +3088,9 @@ export function ContractsPage() {
         await crmPut(`/contracts/${editContract.id}`, data);
         setDetailContract(null);
         resource.reload();
+        setDashboardRefreshKey((v) => v + 1);
       }} />}
-      <ContractReminderDrawer contract={detailContract} onSaved={() => { setDetailContract(null); setBatchNotice("계약 변경사항을 저장했습니다."); resource.reload(); }} onEdit={async () => {
+      <ContractReminderDrawer contract={detailContract} onSaved={() => { setDetailContract(null); setBatchNotice("계약 변경사항을 저장했습니다."); resource.reload(); setDashboardRefreshKey((v) => v + 1); }} onEdit={async () => {
         try { setEditContract(await crmGet(`/contracts/${detailContract.id}`)); }
         catch (error) { setBatchNotice(crmError(error)); }
       }} onArchive={() => setBatch({ action: "archive", contracts: [detailContract] })} onDelete={() => setDeleteTargets([detailContract])} onClose={() => setDetailContract(null)}
