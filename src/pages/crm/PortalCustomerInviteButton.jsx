@@ -58,6 +58,9 @@ function PortalCustomerInviteDialogBody({
   customer,
   initialLink = null,
   agentName = "",
+  defaultPresetId = "default",
+  proposalTitle = "",
+  claimInsurerSummary = "",
   onClose,
   onSent,
   onConsultationLogged,
@@ -67,7 +70,7 @@ function PortalCustomerInviteDialogBody({
   const [enrichedCustomer, setEnrichedCustomer] = useState(null);
   const [loadingLink, setLoadingLink] = useState(!initialLink?.token);
   const [loadError, setLoadError] = useState("");
-  const [activePresetId, setActivePresetId] = useState("default");
+  const [activePresetId, setActivePresetId] = useState(defaultPresetId || "default");
   const [messageText, setMessageText] = useState("");
   const userEditedRef = useRef(false);
   const [logConsultation, setLogConsultation] = useState(false);
@@ -143,8 +146,10 @@ function PortalCustomerInviteDialogBody({
         customerName: resolvedCustomer?.name || "",
         portalUrl,
         agentName,
+        proposalTitle,
+        claimInsurerSummary,
       }),
-    [resolvedCustomer?.name, portalUrl, agentName],
+    [resolvedCustomer?.name, portalUrl, agentName, proposalTitle, claimInsurerSummary],
   );
 
   const displayMessage =
@@ -261,7 +266,9 @@ function PortalCustomerInviteDialogBody({
   return (
     <>
       <DialogTitle sx={{ fontWeight: 800 }}>
-        {resolvedCustomer?.name || "고객"}님 전용 1:1상담 링크
+        {String(defaultPresetId || "").startsWith("wallet_")
+          ? `${resolvedCustomer?.name || "고객"}님 전용 보험 지갑 보내기`
+          : `${resolvedCustomer?.name || "고객"}님 전용 1:1상담 링크`}
       </DialogTitle>
       <DialogContent dividers>
         {loadError && (
@@ -462,12 +469,15 @@ export function PortalCustomerInviteDialog({
   customer,
   initialLink = null,
   agentName = "",
+  defaultPresetId = "default",
+  proposalTitle = "",
+  claimInsurerSummary = "",
   onClose,
   onSent,
   onConsultationLogged,
 }) {
   const isOpen = Boolean(open && customer?.id);
-  const bodyKey = `${customer?.id || "none"}:${initialLink?.token || "auto"}`;
+  const bodyKey = `${customer?.id || "none"}:${initialLink?.token || "auto"}:${defaultPresetId || "default"}`;
   return (
     <Dialog
       open={isOpen}
@@ -482,6 +492,9 @@ export function PortalCustomerInviteDialog({
           customer={customer}
           initialLink={initialLink}
           agentName={agentName}
+          defaultPresetId={defaultPresetId}
+          proposalTitle={proposalTitle}
+          claimInsurerSummary={claimInsurerSummary}
           onClose={onClose}
           onSent={onSent}
           onConsultationLogged={onConsultationLogged}

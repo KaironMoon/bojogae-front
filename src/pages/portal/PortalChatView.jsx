@@ -66,6 +66,8 @@ export default function PortalChatView({
   deleteMessage = null,
   onActivity = null,
   quickReplies = [],
+  prefillDraft = "",
+  onPrefillConsumed = null,
   height = "calc(100dvh - 155px)",
   minHeight = "440px",
   edgeToEdge = false,
@@ -106,6 +108,13 @@ export default function PortalChatView({
   useEffect(() => {
     onActivityRef.current = onActivity;
   }, [onActivity]);
+
+  useEffect(() => {
+    if (!prefillDraft) return;
+    setDraftText(String(prefillDraft));
+    textareaRef.current?.focus();
+    onPrefillConsumed?.();
+  }, [prefillDraft, onPrefillConsumed]);
 
   useEffect(() => {
     mountedRef.current = true;

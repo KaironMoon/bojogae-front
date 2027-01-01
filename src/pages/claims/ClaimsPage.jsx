@@ -34,6 +34,8 @@ import ClaimPdfPreview from "./ClaimPdfPreview";
 import ClaimHistory from "./ClaimHistory";
 import ClaimDraftsPanel from "./ClaimDraftsPanel";
 import { crmPortalClaimToDraft, crmPortalListClaims, portalError } from "@/services/customer-portal-service";
+import { PortalCustomerInviteDialog } from "@/pages/crm/PortalCustomerInviteButton";
+import { normalizeCustomerName } from "@/services/crm-customer-lookup-utils";
 import ClaimFaxDestinations from "./ClaimFaxDestinations";
 import ClaimCustomerDialog from "./ClaimCustomerDialog";
 import ClaimCustomerQuickRegisterDialog from "./ClaimCustomerQuickRegisterDialog";
@@ -236,6 +238,10 @@ export default function ClaimsPage() {
   const [progress, setProgress] = useState("");
   const [downloadingAll, setDownloadingAll] = useState(false);
   const [saved, setSaved] = useState(null);
+  const [linkedCrmCustomer, setLinkedCrmCustomer] = useState(null);
+  const [portalInviteCustomer, setPortalInviteCustomer] = useState(null);
+  const [portalInviteBusy, setPortalInviteBusy] = useState(false);
+  const [portalInviteNotice, setPortalInviteNotice] = useState("");
   const [customerTarget, setCustomerTarget] = useState(null);
   const [customerNotice, setCustomerNotice] = useState("");
   const [prefillingCustomer, setPrefillingCustomer] = useState(false);
@@ -865,6 +871,7 @@ export default function ClaimsPage() {
     );
     if (party === "insured") {
       setLoadedInsuredName(String(customer.name || "").trim());
+      setLinkedCrmCustomer(customer?.id ? customer : null);
     }
     setCustomerTarget(null);
   }
@@ -1239,6 +1246,7 @@ export default function ClaimsPage() {
         setCheckingCustomer(false);
       }
       if (lookup.status === "registered") {
+        if (lookup.customer?.id) setLinkedCrmCustomer(lookup.customer);
         setHandledCustomerKey(
           claimCustomerKey(payload.insured_name, payload.insured_phone),
         );
@@ -1308,6 +1316,39 @@ export default function ClaimsPage() {
     setProgress("");
     if (failures.length) setError(failures.join("\n"));
   }
+  async function handleOpenClaimPortalInvite() {
+    if (portalInviteBusy) return;
+    setPortalInviteNotice("");
+    const currentName = normalizeCustomerName(payload.insured_name);
+    if (
+      linkedCrmCustomer?.id &&
+      currentName &&
+      normalizeCustomerName(linkedCrmCustomer.name) === currentName
+    ) {
+      setPortalInviteCustomer(linkedCrmCustomer);
+      return;
+    }
+    setPortalInviteBusy(true);
+    try {
+      const lookup = await checkRegisteredCrmCustomer({
+        name: payload.insured_name,
+        phone: payload.insured_phone,
+        rrn: payload.insured_id,
+      });
+      if (lookup.status === "registered" && lookup.customer?.id) {
+        setLinkedCrmCustomer(lookup.customer);
+        setPortalInviteCustomer(lookup.customer);
+      } else if (lookup.status === "not_found") {
+        setPortalInviteNotice("내 고객 목록에 아직 등록되지 않은 피보험자입니다. 먼저 고객으로 등록해 주세요.");
+        setCustomerRegisterModal("form");
+      } else {
+        setPortalInviteNotice("고객 정보를 확인하지 못했습니다. CRM에서 고객 전용 지갑 링크를 보내주세요.");
+      }
+    } finally {
+      setPortalInviteBusy(false);
+    }
+  }
+
   async function save(mode) {
     if (saved?.save_mode === mode) return saved;
     if (busy)
@@ -2768,6 +2809,15 @@ export default function ClaimsPage() {
                   </Button>
                 )}
                 <Button
+                  color="inherit"
+                  size="small"
+                  variant="outlined"
+                  disabled={portalInviteBusy}
+                  onClick={handleOpenClaimPortalInvite}
+                >
+                  {portalInviteBusy ? "고객 확인 중..." : "고객 보험 지갑 보내기"}
+                </Button>
+                <Button
                   component={Link}
                   to={
                     saved.id
@@ -2786,6 +2836,11 @@ export default function ClaimsPage() {
             {saved.save_mode === "FILE"
               ? "청구내역에서 흑백 PDF를 다운로드·공유할 수 있습니다."
               : "우측 하단의 [팩스 발송 진행중] 버튼으로 진행 상태를 확인할 수 있으며, 전송이 완료되거나 실패하면 팝업과 브라우저·앱 알림으로 안내해 드립니다."}
+          </Alert>
+        )}
+        {portalInviteNotice && (
+          <Alert severity="info" onClose={() => setPortalInviteNotice("")} sx={{ mt: 1 }}>
+            {portalInviteNotice}
           </Alert>
         )}
       </>
@@ -2997,11 +3052,19 @@ export default function ClaimsPage() {
       </Dialog>
       {view === "create" && customerTarget && (
         <ClaimCustomerDialog
-          label={customerTarget === "insured" ? "피보험자" : "수익자"}
-          onClose={() => setCustomerTarget(null)}
-          onSelect={(customer) => loadCustomer(customer)}
-        />
+        label={customerTarget === "insured" ? "피보험자" : "수익자"}
+        onClose={() => setCustomerTarget(null)}
+        onSelect={(customer) => loadCustomer(customer)}
+      />
       )}
+      <PortalCustomerInviteDialog
+        open={Boolean(portalInviteCustomer)}
+        customer={portalInviteCustomer}
+        defaultPresetId="wallet_after_claim"
+        claimInsurerSummary={selectedInsurers.map((item) => item?.name).filter(Boolean).join("·")}
+        onClose={() => setPortalInviteCustomer(null)}
+        onSent={(msg) => setPortalInviteNotice(msg)}
+      />
       {view === "create" && customerRegisterModal && (
         <ClaimCustomerQuickRegisterDialog
           open={Boolean(customerRegisterModal)}
@@ -3021,6 +3084,7 @@ export default function ClaimsPage() {
               created?.name || savedDraft?.name || payload.insured_name || "",
             ).trim();
             setLoadedInsuredName(finalName);
+            if (created?.id) setLinkedCrmCustomer(created);
             setHandledCustomerKey(
               claimCustomerKey(payload.insured_name, payload.insured_phone),
             );

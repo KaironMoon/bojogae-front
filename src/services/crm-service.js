@@ -104,6 +104,7 @@ const errors = {
   crm_export_password_invalid: "엑셀 비밀번호는 공백 없이 8~64자이며, 영문·숫자·특수문자 중 2종 이상을 조합해 주세요.",
   crm_export_empty: "다운로드할 고객이 없습니다. 필터나 선택 항목을 확인해 주세요.",
   crm_export_too_many_rows: "한 번에 최대 10,000명까지 다운로드할 수 있습니다. 필터로 범위를 나누어 주세요.",
+  crm_coverage_pdf_not_found: "이 고객에게 연결된 KB·롯데 보장분석 PDF가 없습니다. 고객 문서함에 보장분석 PDF를 먼저 올리거나 보장분석 보고서를 생성해 주세요.",
 };
 export const residentNumberHelp = "주민번호는 앞 6자리 또는 앞 6자리와 뒤 첫 1자리를 입력해 주세요. 예: 850307-1";
 
@@ -131,6 +132,61 @@ export const crmContractDeletePreview = async (contracts) =>
 
 export const crmDeleteContracts = async (contracts) =>
   (await api.delete(base + "/contracts/bulk", undefined, { data: { contracts, confirmed: true } })).data;
+
+export const crmSyncContractsFromCoverage = async (customerId, documentId = null) =>
+  crmPost(
+    `/customers/${customerId}/contracts/sync-from-coverage`,
+    documentId ? { document_id: documentId } : {},
+  );
+
+export const crmTerminateContract = async (
+  contract,
+  occurredDate,
+  reason = "리모델링 해지 (고객 보험 지갑 숨김)",
+) => {
+  if (contract.origin === "NEW" && contract.progress !== "ESTABLISHED") {
+    return crmPost(`/contracts/${contract.id}/status-events`, {
+      version: contract.version,
+      progress: "WITHDRAWN",
+      maintenance: "UNKNOWN",
+      establishment_date: contract.establishment_date || null,
+      occurred_date: occurredDate,
+      reason,
+      correction: true,
+    });
+  }
+  return crmPost(`/contracts/${contract.id}/status-events`, {
+    version: contract.version,
+    progress: contract.origin === "EXISTING" ? null : contract.progress,
+    maintenance: "TERMINATED",
+    establishment_date: contract.establishment_date || null,
+    occurred_date: occurredDate,
+    reason,
+    correction: false,
+  });
+};
+
+export const crmRestoreContract = async (
+  contract,
+  occurredDate,
+  reason = "계약 유지 복원",
+) => {
+  const isPendingNew = contract.origin === "NEW" && contract.progress !== "ESTABLISHED";
+  return crmPost(`/contracts/${contract.id}/status-events`, {
+    version: contract.version,
+    progress:
+      contract.origin === "EXISTING"
+        ? null
+        : contract.progress === "WITHDRAWN"
+          ? "APPLIED"
+          : contract.progress,
+    maintenance: isPendingNew ? "UNKNOWN" : "ACTIVE",
+    establishment_date: contract.establishment_date || null,
+    occurred_date: occurredDate,
+    reason,
+    correction: true,
+  });
+};
 
 export async function crmDownloadUnmatchedContracts(jobId, fallbackFilename = "보조개_계약_미매칭.xlsx") {
   let response;

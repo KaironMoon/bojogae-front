@@ -11,8 +11,8 @@ import CustomerDocuments from "./CustomerDocuments";
 import { ContractForm } from "./CrmForms";
 import { Directions, LocationFields } from "./CrmShared";
 import { customerDefaults } from "./customer-defaults";
-import { BIRTH_CALENDARS, GENDERS, STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation, canShowPlanHgaGiftRegisterRowAction } from "./crm-utils";
-import { crmGet, crmPut, crmPost, crmError } from "@/services/crm-service";
+import { BIRTH_CALENDARS, GENDERS, STAGES, METHODS, RESULTS, MAINTENANCE, CYCLES, TASK_STATUS, money, dateTime, formatPhone, hasNavigableLocation, canShowPlanHgaGiftRegisterRowAction, today } from "./crm-utils";
+import { crmGet, crmPut, crmPost, crmError, crmSyncContractsFromCoverage, crmTerminateContract, crmRestoreContract, crmDeleteContracts } from "@/services/crm-service";
 import {
   formatAppointmentSyncMessage,
   syncAppointmentTaskWithGoogle,
@@ -108,14 +108,50 @@ export function CustomerConsultationTimeline({ items = [], canUsePlanHga = false
   </div>;
 }
 
-export function CustomerContractPreview({ contracts, customerId, onAdd, disabled = false }) {
+export function CustomerContractPreview({
+  contracts,
+  customerId,
+  onAdd,
+  onSyncCoverage,
+  syncingCoverage = false,
+  onTerminate,
+  onRestore,
+  onDelete,
+  actingContractId = null,
+  disabled = false,
+}) {
   return <div className="crm-customer-contract-preview">
-    {onAdd && <Button variant="outlined" size="small" sx={{ alignSelf: "flex-start" }} aria-busy={Boolean(disabled)} disabled={disabled} onClick={onAdd} startIcon={<Icon name="folder_plus" />}>보험 계약 추가</Button>}
+    {(onAdd || onSyncCoverage) && (
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {onAdd && <Button variant="outlined" size="small" aria-busy={Boolean(disabled)} disabled={disabled} onClick={onAdd} startIcon={<Icon name="folder_plus" />}>보험 계약 추가</Button>}
+        {onSyncCoverage && <Button variant="outlined" size="small" disabled={disabled || syncingCoverage} onClick={onSyncCoverage}>{syncingCoverage ? "가져오는 중..." : "보장분석 PDF 가져오기"}</Button>}
+      </div>
+    )}
     {!contracts?.total && <p className="crm-customer-timeline-empty">연결된 보험 계약이 없습니다.</p>}
-    {contracts?.items?.slice(0, 5).map(c => <Link className="crm-customer-contract-item" key={c.id} to={`/crm/contracts/${c.id}`}>
-      <div><small>{c.insurer}</small><strong>{c.product || "상품명 미등록"}</strong><span>{c.premium == null ? "보험료 미확인" : `${money(c.premium)}원`} · {CYCLES[c.payment_cycle] || "납입주기 미확인"}</span></div>
-      <span className="crm-customer-contract-status">{MAINTENANCE[c.maintenance] || "유지 상태 미확인"}</span>
-    </Link>)}
+    {contracts?.items?.slice(0, 5).map(c => {
+      const isHidden = ["TERMINATED", "LAPSED"].includes(c.maintenance) || (c.origin === "NEW" && ["DRAFT", "DECLINED", "WITHDRAWN"].includes(c.progress));
+      const isTerminated = c.maintenance === "TERMINATED" || c.maintenance === "LAPSED" || c.progress === "WITHDRAWN";
+      const busyRow = actingContractId === c.id;
+      return <div className="crm-customer-contract-item" key={c.id} style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
+        <Link to={`/crm/contracts/${c.id}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, textDecoration: "none", color: "inherit" }}>
+          <div><small>{c.insurer} · {c.origin === "NEW" ? "담당 설계사 가입" : "기존 보험"}</small><strong>{c.product || "상품명 미등록"}</strong><span>{c.premium == null ? "보험료 미확인" : `${money(c.premium)}원`} · {CYCLES[c.payment_cycle] || "납입주기 미확인"}</span></div>
+          <span className="crm-customer-contract-status">{isHidden ? `${MAINTENANCE[c.maintenance] || "해지"} · 지갑 숨김` : (MAINTENANCE[c.maintenance] || "유지 상태 미확인")}</span>
+        </Link>
+        {!disabled && !c.archived && (onTerminate || onRestore || onDelete) && (
+          <div style={{ display: "flex", gap: 6, justifyContent: "flex-end", flexWrap: "wrap" }}>
+            {onTerminate && !isTerminated && (
+              <Button size="small" color="warning" variant="text" disabled={busyRow} sx={{ py: 0, minHeight: 22, fontSize: 12 }} onClick={(e) => { e.stopPropagation(); onTerminate(c); }}>해지(지갑숨김)</Button>
+            )}
+            {onRestore && isTerminated && (
+              <Button size="small" color="success" variant="text" disabled={busyRow} sx={{ py: 0, minHeight: 22, fontSize: 12 }} onClick={(e) => { e.stopPropagation(); onRestore(c); }}>유지 복원</Button>
+            )}
+            {onDelete && (
+              <Button size="small" color="error" variant="text" disabled={busyRow} sx={{ py: 0, minHeight: 22, fontSize: 12 }} onClick={(e) => { e.stopPropagation(); onDelete(c); }}>삭제</Button>
+            )}
+          </div>
+        )}
+      </div>;
+    })}
     <Link className="crm-customer-contract-all" to={`/crm/contracts?customer_id=${customerId}`}>전체 연결 계약 보기{contracts?.total != null && ` (${contracts.total}건)`}</Link>
   </div>;
 }
@@ -153,6 +189,9 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
   const [talkOpen, setTalkOpen] = useState(false);
   const [portalInviteOpen, setPortalInviteOpen] = useState(false);
   const [portalNotice, setPortalNotice] = useState("");
+  const [contractSyncBusy, setContractSyncBusy] = useState(false);
+  const [contractActionId, setContractActionId] = useState(null);
+  const [contractNotice, setContractNotice] = useState("");
   const [giftTalkOpen, setGiftTalkOpen] = useState(false);
   const [giftRegisterOpen, setGiftRegisterOpen] = useState(false);
   const [giftRegistered, setGiftRegistered] = useState(Boolean(customer?.planhga_gift_registered));
@@ -573,7 +612,64 @@ function CustomerDrawerContent({ customer, onClose, onSaved, onDelete, onPreviou
           canUsePlanHga={canUsePlanHga && !customer.archived}
           onSyncPlanHga={(item) => setPlanHgaPushConsultation(item)}
         /></section>
-        <section><h3><Icon name="clipboard" />보유 보험 계약<small>{contracts?.total ?? 0}건</small></h3><CustomerContractPreview contracts={contracts} customerId={customer.id} disabled={busy || customer.archived} onAdd={() => setContractFormOpen(true)} /></section>
+        <section><h3><Icon name="clipboard" />보유 보험 계약<small>{contracts?.total ?? 0}건</small></h3>{contractNotice && <p role="status" style={{ fontSize: 12, color: "#006E43", fontWeight: 700, margin: "4px 0 8px" }}>{contractNotice}</p>}<CustomerContractPreview
+          contracts={contracts}
+          customerId={customer.id}
+          disabled={busy || customer.archived}
+          onAdd={() => setContractFormOpen(true)}
+          syncingCoverage={contractSyncBusy}
+          actingContractId={contractActionId}
+          onSyncCoverage={async () => {
+            setContractSyncBusy(true);
+            setContractNotice("");
+            try {
+              const res = await crmSyncContractsFromCoverage(customer.id);
+              const refreshed = await crmGet(`/customers/${customer.id}`);
+              setContracts(refreshed.contracts);
+              setContractNotice(
+                res.created_count > 0
+                  ? `보장분석 PDF(${res.vendor})에서 기존 보험 ${res.created_count}건을 반영했습니다.`
+                  : `이미 모든 기존 보험(${res.skipped_count}건)이 등록되어 있습니다.`,
+              );
+            } catch (e) { setError(crmError(e)); }
+            finally { setContractSyncBusy(false); }
+          }}
+          onTerminate={async (ct) => {
+            if (!window.confirm("이 계약을 해지 처리하면 고객 보험 지갑에서 자동으로 숨겨지고 CRM 이력에는 보존됩니다. 해지 처리할까요?")) return;
+            setContractActionId(ct.id);
+            setContractNotice("");
+            try {
+              await crmTerminateContract(ct, today());
+              const refreshed = await crmGet(`/customers/${customer.id}`);
+              setContracts(refreshed.contracts);
+              setContractNotice(`'${ct.product || "보험 계약"}'을 해지 처리하여 지갑에서 숨겼습니다.`);
+            } catch (e) { setError(crmError(e)); }
+            finally { setContractActionId(null); }
+          }}
+          onRestore={async (ct) => {
+            setContractActionId(ct.id);
+            setContractNotice("");
+            try {
+              await crmRestoreContract(ct, today());
+              const refreshed = await crmGet(`/customers/${customer.id}`);
+              setContracts(refreshed.contracts);
+              setContractNotice(`'${ct.product || "보험 계약"}'을 유지 상태로 복원했습니다.`);
+            } catch (e) { setError(crmError(e)); }
+            finally { setContractActionId(null); }
+          }}
+          onDelete={async (ct) => {
+            if (!window.confirm(`'${ct.product || "보험 계약"}' 계약을 목록에서 완전히 삭제할까요?`)) return;
+            setContractActionId(ct.id);
+            setContractNotice("");
+            try {
+              await crmDeleteContracts([{ id: ct.id, version: ct.version }]);
+              const refreshed = await crmGet(`/customers/${customer.id}`);
+              setContracts(refreshed.contracts);
+              setContractNotice(`'${ct.product || "보험 계약"}' 계약을 삭제했습니다.`);
+            } catch (e) { setError(crmError(e)); }
+            finally { setContractActionId(null); }
+          }}
+        /></section>
       </>}
       <section><CustomerDocuments compact customerId={customer.id} disabled={customer.archived} onSaved={onSaved} /></section>
       <Button component={Link} to={`/crm/customers/${customer.id}`}>전체 고객 상세</Button>

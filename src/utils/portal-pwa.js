@@ -184,6 +184,8 @@ export function buildPortalInviteDraft({
   customerName = "",
   portalUrl = "",
   agentName = "",
+  proposalTitle = "",
+  claimInsurerSummary = "",
 } = {}) {
   const name = String(customerName || "").trim() || "고객";
   const agent = String(agentName || "").trim();
@@ -191,6 +193,13 @@ export function buildPortalInviteDraft({
   const senderLabel = agent ? `담당 설계사 ${agent}` : "담당 설계사";
   const consentUrl = url ? (url.includes("?") ? `${url}&consent=1` : `${url}?consent=1`) : "";
   const chatUrl = url ? (url.includes("?") ? `${url}&tab=chat` : `${url}?tab=chat`) : "";
+  const proposalUrl = url ? (url.includes("?") ? `${url}&tab=proposals` : `${url}?tab=proposals`) : "";
+  const proposalLine = String(proposalTitle || "").trim()
+    ? `방금 준비한 [${String(proposalTitle).trim()}] 자료와 기존 보험 내역을`
+    : "준비해 드린 제안서·보장분석 자료와 기존 보험 내역을";
+  const claimLine = String(claimInsurerSummary || "").trim()
+    ? `${String(claimInsurerSummary).trim()} 보험금 청구 서류 접수를 마쳤습니다.`
+    : "요청하신 보험금 청구 서류 접수를 마쳤습니다.";
   const title = `${name}님 고객 포털 초대`;
   const presets = [
     {
@@ -255,6 +264,33 @@ export function buildPortalInviteDraft({
         consentUrl,
         "",
         "본인확인은 휴대폰 뒷자리 4자리(또는 생년월일 6자리)로 간편하게 진행됩니다.",
+      ].join("\n"),
+    },
+    {
+      id: "wallet_proposal",
+      label: "제안서·보장분석 지갑",
+      title: `${name}님 전용 보험 지갑 보관 안내`,
+      text: [
+        `${name}님, 안녕하세요! ${senderLabel}입니다.`,
+        `카톡 파일은 시간이 지나면 만료되니, ${proposalLine} ${name}님 전용 보험 지갑에 안전하게 보관해 두었습니다.`,
+        "",
+        proposalUrl,
+        "",
+        "홈 화면에 추가해 두시면 언제든 내 보험·보장분석을 꺼내 보고, 병원 다녀온 날 사진으로 바로 청구하실 수 있습니다.",
+      ].join("\n"),
+    },
+    {
+      id: "wallet_after_claim",
+      label: "청구 완료 · 다음 청구 지갑",
+      title: `${name}님 청구 접수 완료 · 전용 보험 지갑`,
+      text: [
+        `${name}님, 안녕하세요! ${senderLabel}입니다.`,
+        claimLine,
+        "다음 병원 방문 때도 번거롭게 여러 앱 찾지 마시고, 아래 전용 보험 지갑에서 영수증 사진만 올려주시면 바로 도와드리겠습니다.",
+        "",
+        url,
+        "",
+        "보험사 긴급출동(SOS)·내 보험 확인·1:1 채팅도 함께 이용하실 수 있습니다.",
       ].join("\n"),
     },
   ];

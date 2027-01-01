@@ -85,8 +85,10 @@ test("buildPortalInviteDraft includes customer name, agent name, and url across 
     customerName: "김성춘",
     portalUrl: url,
     agentName: "홍길동",
+    proposalTitle: "2026 보장분석 요약",
+    claimInsurerSummary: "삼성화재·현대해상",
   });
-  assert.equal(draft.presets.length, 5);
+  assert.equal(draft.presets.length, 7);
   assert.equal(draft.title, "김성춘님 고객 포털 초대");
   assert.equal(draft.text.includes("김성춘님"), true);
   assert.equal(draft.text.includes("홍길동"), true);
@@ -104,6 +106,13 @@ test("buildPortalInviteDraft includes customer name, agent name, and url across 
   assert.ok(consentPreset);
   assert.equal(consentPreset.text.includes("?consent=1"), true);
   assert.equal(consentPreset.text.includes("보험 관련 업무"), true);
+  const walletProposalPreset = draft.presets.find((p) => p.id === "wallet_proposal");
+  assert.ok(walletProposalPreset);
+  assert.equal(walletProposalPreset.text.includes("?tab=proposals"), true);
+  assert.equal(walletProposalPreset.text.includes("2026 보장분석 요약"), true);
+  const walletAfterClaimPreset = draft.presets.find((p) => p.id === "wallet_after_claim");
+  assert.ok(walletAfterClaimPreset);
+  assert.equal(walletAfterClaimPreset.text.includes("삼성화재·현대해상"), true);
   const fallback = buildPortalInviteDraft({ portalUrl: url });
   assert.equal(fallback.title, "고객님 고객 포털 초대");
   assert.equal(fallback.text.includes("고객님"), true);

@@ -4,6 +4,7 @@ import ProposalApplicationDialog, {
 } from "./ProposalApplicationDialog";
 import ProposalFeatureAnnouncementDialog from "./ProposalFeatureAnnouncementDialog";
 import PortalEngagementBanner from "./PortalEngagementBanner";
+import { PortalCustomerInviteDialog } from "@/pages/crm/PortalCustomerInviteButton";
 import {
   crmPortalDownloadPensionIntakeFile,
   crmPortalGetPensionIntake,
@@ -651,6 +652,8 @@ function ProposalsPage() {
   const [shareSaveError, setShareSaveError] = useState("");
   const [sharePreparing, setSharePreparing] = useState(false);
   const [shareAgentProfile, setShareAgentProfile] = useState(null);
+  const [portalInviteTarget, setPortalInviteTarget] = useState(null);
+  const [portalInviteNotice, setPortalInviteNotice] = useState("");
   const [openedDocument, setOpenedDocument] = useState(null);
   const [previewZoom, setPreviewZoom] = useState(1);
   const [canvasStageWidth, setCanvasStageWidth] = useState(0);
@@ -2583,6 +2586,7 @@ function ProposalsPage() {
       }
       setShareDraft(item.summary || "");
       setShareSaveError("");
+      setPortalInviteNotice("");
       setShareDialogOpen(true);
       crmPortalGetProfile()
         .then((profile) => setShareAgentProfile(profile || null))
@@ -6135,6 +6139,54 @@ function ProposalsPage() {
                 </Stack>
               </Stack>
             </Paper>
+            <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, bgcolor: "#f0f7ff", borderColor: "#bfdbfe" }}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="caption" fontWeight={800} color="primary.main" display="block">
+                    고객 전용 보험 지갑에 평생 보관 · 초대
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {previewItem?.customer_id
+                      ? "카톡 만료 걱정 없이 이 제안서와 기존 보험 내역을 전용 지갑 링크로 함께 보내세요."
+                      : "먼저 고객을 연결하면 이 제안서와 기존 보험이 담긴 전용 지갑 링크를 바로 보낼 수 있어요."}
+                  </Typography>
+                </Box>
+                {previewItem?.customer_id ? (
+                  <Button
+                    size="small"
+                    variant="contained"
+                    onClick={() => {
+                      const matched = customerNames?.[previewItem.customer_id];
+                      const customerObj =
+                        typeof matched === "object" && matched?.id
+                          ? matched
+                          : { id: previewItem.customer_id, name: typeof matched === "string" ? matched : "고객" };
+                      setPortalInviteTarget({
+                        customer: customerObj,
+                        proposalTitle: previewItem.title || "",
+                      });
+                    }}
+                    sx={{ fontWeight: 800, whiteSpace: "nowrap" }}
+                  >
+                    고객 보험 지갑 보내기
+                  </Button>
+                ) : (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => setCustomerLinkTarget(previewItem)}
+                    sx={{ fontWeight: 800, whiteSpace: "nowrap" }}
+                  >
+                    고객 연결하기
+                  </Button>
+                )}
+              </Stack>
+            </Paper>
+            {portalInviteNotice && (
+              <Alert severity="success" variant="outlined" onClose={() => setPortalInviteNotice("")}>
+                {portalInviteNotice}
+              </Alert>
+            )}
             {shareSaveError && <Alert severity="warning" variant="outlined">{shareSaveError}</Alert>}
             {previewItem?.id && <PortalEngagementBanner generationId={previewItem.id} />}
             <TextField
@@ -6252,6 +6304,15 @@ function ProposalsPage() {
         onClose={() => setCustomerLinkTarget(null)}
         onSaved={handleProposalCustomerSaved}
         onCustomersLoaded={registerLoadedCustomers}
+      />
+      <PortalCustomerInviteDialog
+        open={Boolean(portalInviteTarget)}
+        customer={portalInviteTarget?.customer}
+        agentName={shareAgentProfile?.display_name || ""}
+        defaultPresetId="wallet_proposal"
+        proposalTitle={portalInviteTarget?.proposalTitle || ""}
+        onClose={() => setPortalInviteTarget(null)}
+        onSent={(msg) => setPortalInviteNotice(msg)}
       />
       <MissingFilesWarningDialog
         open={missingFilesWarningOpen}

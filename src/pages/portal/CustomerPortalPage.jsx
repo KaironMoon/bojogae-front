@@ -208,22 +208,62 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
   const [pensionDialogOpen, setPensionDialogOpen] = useState(false);
   const pensionAutoOpenedRef = useRef(false);
   const [chatUnread, setChatUnread] = useState(0);
+  const [chatPrefill, setChatPrefill] = useState("");
+  const familyUploadRef = useRef(null);
+  const familyRelInitRef = useRef(false);
+
+  const openChatWithPrefill = useCallback((text) => {
+    setChatPrefill(String(text || ""));
+    setTab("chat");
+  }, []);
+
+  const jumpToSelfPolicyUpload = useCallback(() => {
+    setFamilyRel("본인");
+    setTab("wallet");
+    window.setTimeout(() => {
+      familyUploadRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+  }, []);
+
+  const formatWalletPremium = (ct) => {
+    if (ct?.payment_cycle === "PAID_UP") return "완납";
+    if (ct?.payment_cycle === "SINGLE") {
+      return ct?.premium ? `일시납 ${formatWon(ct.premium)}` : "일시납";
+    }
+    if (
+      ct?.payment_cycle &&
+      ct.payment_cycle !== "MONTHLY" &&
+      ct.payment_cycle !== "UNKNOWN" &&
+      ct?.premium
+    ) {
+      return `${ct.payment_cycle_label || ""} ${formatWon(ct.premium)} (월 환산 ${formatWon(ct.premium_monthly)})`.trim();
+    }
+    return `월 ${formatWon(ct?.premium_monthly || ct?.premium)}`;
+  };
+
+  const applyDashboardState = useCallback((data) => {
+    setDashboard(data);
+    setChatUnread(Number(data?.chat?.unread_count || 0));
+    setAccountHolder((prev) => prev || data?.customer?.name || "");
+    if (!familyRelInitRef.current && data?.wallet) {
+      familyRelInitRef.current = true;
+      if ((data.wallet.contracts || []).length === 0) {
+        setFamilyRel("본인");
+      }
+    }
+  }, []);
 
   const loadDashboard = useCallback(async () => {
     if (previewMode) {
       const data = await crmPortalPreviewDashboard();
-      setDashboard(data);
-      setChatUnread(Number(data?.chat?.unread_count || 0));
-      setAccountHolder((prev) => prev || data?.customer?.name || "");
+      applyDashboardState(data);
       return data;
     }
     if (!token) return null;
     const data = await customerPortalDashboard(token);
-    setDashboard(data);
-    setChatUnread(Number(data?.chat?.unread_count || 0));
-    setAccountHolder((prev) => prev || data?.customer?.name || "");
+    applyDashboardState(data);
     return data;
-  }, [previewMode, token]);
+  }, [previewMode, token, applyDashboardState]);
 
   const fetchCustomerChatMessages = useCallback(
     async ({ afterId, beforeId, updatedSince, limit, markRead } = {}) => {
@@ -1536,18 +1576,64 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
               )}
             </Box>
 
-            <Box className="bj-portal-card">
-              <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-                <Typography variant="subtitle2" fontWeight={800}>내 보험 요약</Typography>
-                <Button size="small" onClick={() => setTab("wallet")}>지갑 열기</Button>
-              </Stack>
-              <Typography variant="body2" fontWeight={800} color="primary.main">
-                보유 계약 {dashboard.wallet?.contracts?.length || 0}건 · 월 {formatWon(dashboard.wallet?.monthly_premium_total)}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                공개 문서 {dashboard.wallet?.documents?.length || 0}건 보관 중
-              </Typography>
-            </Box>
+            {(() => {
+              const walletContracts = dashboard.wallet?.contracts || [];
+              const newCount = walletContracts.filter((item) => item.origin === "NEW").length;
+              const existingCount = walletContracts.length - newCount;
+              const docCount = dashboard.wallet?.documents?.length || 0;
+              const propCount = dashboard.proposals?.length || 0;
+              if (walletContracts.length === 0) {
+                return (
+                  <Box className="bj-portal-card">
+                    <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.75}>
+                      <Typography variant="subtitle2" fontWeight={800}>내 보험 지갑 · 문서 보관함</Typography>
+                      <Button size="small" onClick={() => setTab("wallet")}>지갑 열기</Button>
+                    </Stack>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25, lineHeight: 1.5 }}>
+                      {docCount > 0 || propCount > 0
+                        ? `공유된 제안서 ${propCount}건 · 문서 ${docCount}건을 보관 중입니다. 기존 보험 내역도 담당 설계사에게 한 번에 정리받을 수 있어요.`
+                        : "가입하신 보험 증권을 올리거나 정리 요청하시면, 담당 설계사가 한눈에 보실 수 있게 지갑을 채워드립니다."}
+                    </Typography>
+                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                      <Button
+                        size="small"
+                        variant="contained"
+                        onClick={() =>
+                          openChatWithPrefill("안녕하세요! 제가 가입한 보험을 내 보험 지갑에 정리해 주실 수 있을까요?")
+                        }
+                        sx={{ bgcolor: themeColor, borderRadius: 2, fontWeight: 800, boxShadow: "none" }}
+                      >
+                        보유 보험 정리 요청
+                      </Button>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={jumpToSelfPolicyUpload}
+                        sx={{ borderRadius: 2, fontWeight: 700 }}
+                      >
+                        증권 사진 올리기
+                      </Button>
+                    </Stack>
+                  </Box>
+                );
+              }
+              return (
+                <Box className="bj-portal-card">
+                  <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
+                    <Typography variant="subtitle2" fontWeight={800}>내 보험 요약</Typography>
+                    <Button size="small" onClick={() => setTab("wallet")}>지갑 열기</Button>
+                  </Stack>
+                  <Typography variant="body2" fontWeight={800} color="primary.main">
+                    보유 계약 {walletContracts.length}건 · 월 {formatWon(dashboard.wallet?.monthly_premium_total)}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    {newCount > 0 && existingCount > 0
+                      ? `담당 설계사 가입 ${newCount}건 · 기존 보험 ${existingCount}건 · 공개 문서 ${docCount}건`
+                      : `공개 문서 ${docCount}건 보관 중`}
+                  </Typography>
+                </Box>
+              );
+            })()}
           </>
         )}
 
@@ -1567,6 +1653,8 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
               deleteMessage={deleteCustomerChatMessage}
               onActivity={() => setChatUnread(0)}
               quickReplies={CUSTOMER_CHAT_QUICK_REPLIES}
+              prefillDraft={chatPrefill}
+              onPrefillConsumed={() => setChatPrefill("")}
               height="100%"
               minHeight="0px"
               edgeToEdge
@@ -1952,33 +2040,12 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
         )}
 
         {/* TAB: WALLET */}
-        {tab === "wallet" && (
-          <>
-            <Box className="bj-portal-card">
-              <Typography variant="subtitle1" fontWeight={800}>내 보험 지갑</Typography>
-              <Typography variant="h6" fontWeight={900} color="primary.main" sx={{ mt: 0.5, mb: 1.5 }}>
-                월 합계 {formatWon(dashboard.wallet?.monthly_premium_total)} ({dashboard.wallet?.contracts?.length || 0}건)
-              </Typography>
-              {(dashboard.wallet?.contracts || []).length === 0 ? (
-                <Typography variant="body2" color="text.secondary">등록된 보유 계약이 아직 없습니다.</Typography>
-              ) : (
-                <Stack spacing={1}>
-                  {dashboard.wallet.contracts.map((ct) => (
-                    <Paper key={ct.id} variant="outlined" sx={{ p: 1.25, borderRadius: 2.5 }}>
-                      <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography variant="caption" fontWeight={800} color="primary.main">{ct.insurer}</Typography>
-                        <Chip size="small" label={ct.status || "유지"} sx={{ height: 20 }} />
-                      </Stack>
-                      <Typography variant="body2" fontWeight={800}>{ct.product_name}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        월 {formatWon(ct.premium_monthly)} {ct.establishment_date ? `· 가입일 ${ct.establishment_date}` : ""}
-                      </Typography>
-                    </Paper>
-                  ))}
-                </Stack>
-              )}
-            </Box>
-
+        {tab === "wallet" && (() => {
+          const walletContracts = dashboard.wallet?.contracts || [];
+          const hasContracts = walletContracts.length > 0;
+          const newCount = walletContracts.filter((item) => item.origin === "NEW").length;
+          const existingCount = walletContracts.length - newCount;
+          const docVaultCard = (
             <Box className="bj-portal-card">
               <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>보장분석·증권 문서함</Typography>
               {(dashboard.wallet?.documents || []).length === 0 ? (
@@ -2009,10 +2076,94 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
                 </Stack>
               )}
             </Box>
+          );
+          return (
+          <>
+            {!hasContracts && docVaultCard}
 
-            <Box component="form" onSubmit={handleFamilyUpload} className="bj-portal-card">
+            {hasContracts ? (
+              <Box className="bj-portal-card">
+                <Typography variant="subtitle1" fontWeight={800}>내 보험 지갑</Typography>
+                <Typography variant="h6" fontWeight={900} color="primary.main" sx={{ mt: 0.5 }}>
+                  월 합계 {formatWon(dashboard.wallet?.monthly_premium_total)} ({walletContracts.length}건)
+                </Typography>
+                {newCount > 0 && existingCount > 0 && (
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.25 }}>
+                    담당 설계사 가입 {newCount}건 · 기존 보험 {existingCount}건
+                  </Typography>
+                )}
+                <Stack spacing={1} sx={{ mt: newCount > 0 && existingCount > 0 ? 0 : 1.25 }}>
+                  {walletContracts.map((ct) => {
+                    const isNew = ct.origin === "NEW";
+                    return (
+                      <Paper key={ct.id} variant="outlined" sx={{ p: 1.25, borderRadius: 2.5, borderColor: isNew ? themeColor : undefined }}>
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={0.75} flexWrap="wrap" useFlexGap>
+                          <Stack direction="row" spacing={0.6} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Typography variant="caption" fontWeight={800} color="primary.main">{ct.insurer}</Typography>
+                            <Chip
+                              size="small"
+                              label={ct.origin_label || (isNew ? "담당 설계사 가입" : "기존 보험")}
+                              color={isNew ? "primary" : "default"}
+                              variant={isNew ? "filled" : "outlined"}
+                              sx={{ height: 20, fontSize: 10.5, fontWeight: 800 }}
+                            />
+                          </Stack>
+                          <Chip size="small" label={ct.status_label || ct.status || "유지"} sx={{ height: 20, fontWeight: 700 }} />
+                        </Stack>
+                        <Typography variant="body2" fontWeight={800} sx={{ mt: 0.4 }}>{ct.product_name}</Typography>
+                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.2 }}>
+                          {formatWalletPremium(ct)}
+                          {ct.payment_period ? ` · ${ct.payment_period}` : ""}
+                          {ct.establishment_date ? ` · 가입일 ${ct.establishment_date}` : ""}
+                        </Typography>
+                      </Paper>
+                    );
+                  })}
+                </Stack>
+              </Box>
+            ) : (
+              <Box className="bj-portal-card" sx={{ border: `1.5px dashed ${themeColor}`, bgcolor: "#f8fbff" }}>
+                <Typography variant="subtitle1" fontWeight={900}>내 보험 한눈에 정리받기</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 1.5, lineHeight: 1.55 }}>
+                  아직 지갑에 등록된 계약이 없습니다. 담당 설계사가 보장분석을 진행하면 자동으로 채워지며, 지금 바로 증권 사진이나 정리 요청을 보내주셔도 됩니다.
+                </Typography>
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    onClick={() =>
+                      openChatWithPrefill("안녕하세요! 제가 가입한 보험을 내 보험 지갑에 정리해 주실 수 있을까요?")
+                    }
+                    sx={{ bgcolor: themeColor, borderRadius: 2.5, fontWeight: 800, boxShadow: "none" }}
+                  >
+                    채팅으로 정리 요청하기
+                  </Button>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    onClick={jumpToSelfPolicyUpload}
+                    sx={{ borderRadius: 2.5, fontWeight: 800 }}
+                  >
+                    내 증권 사진 올리기
+                  </Button>
+                </Stack>
+                {(dashboard.proposals || []).length > 0 && (
+                  <Button
+                    size="small"
+                    sx={{ mt: 1.25, fontWeight: 700 }}
+                    onClick={() => setTab("proposals")}
+                  >
+                    공유된 제안서 {dashboard.proposals.length}건 먼저 보기 →
+                  </Button>
+                )}
+              </Box>
+            )}
+
+            {hasContracts && docVaultCard}
+
+            <Box ref={familyUploadRef} component="form" onSubmit={handleFamilyUpload} className="bj-portal-card">
               <Typography variant="subtitle1" fontWeight={800}>
-                + 우리 가족 보험 증권도 같이 정리받기
+                {hasContracts ? "+ 우리 가족 보험 증권도 같이 정리받기" : "+ 내 보험 · 가족 증권 올리고 정리받기"}
               </Typography>
               <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.25 }}>
                 배우자·자녀·부모님 증권 사진이나 PDF를 올리면 설계사 문서함에 자동 저장됩니다.
@@ -2082,7 +2233,8 @@ export default function CustomerPortalPage({ previewMode = false }) { // eslint-
               )}
             </Box>
           </>
-        )}
+          );
+        })()}
 
         {/* TAB: CARE & BOOKING */}
         {tab === "care" && (
