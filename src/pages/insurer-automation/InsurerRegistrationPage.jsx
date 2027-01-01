@@ -3596,8 +3596,19 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                     job.agent_id || accountByCode[job.insurer_code]?.agent_id || ""
                   ).trim();
                   const showArsGuideButton = Boolean(arsGuide && !isCancelled);
+                  const isMetlifeEsmapGuide =
+                    job.insurer_code === "METLIFE_LIFE" &&
+                    job.status === "COMPLETED" &&
+                    job.outcome !== "ALREADY_REGISTERED" &&
+                    !String(job.message || "").includes("기존 승인된 동의");
+                  const metlifeConsentDocId = isMetlifeEsmapGuide
+                    ? job.claim_history_document_ids?.[0] || ""
+                    : "";
                   const showNoticeBox =
-                    job.status === "FAILED" || job.status === "WAITING_OTP" || isSamsungArsWaiting;
+                    job.status === "FAILED" ||
+                    job.status === "WAITING_OTP" ||
+                    isSamsungArsWaiting ||
+                    isMetlifeEsmapGuide;
                   const isSelectedFailed =
                     job.status === "FAILED" && selectedFailedIdSet.has(job.job_id);
 
@@ -3760,6 +3771,21 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                                 }
                               >
                                 {isSamsungArsWaiting ? "ARS 안내 다시 보기" : "ARS 안내 보기"}
+                              </Button>
+                            )}
+                            {isMetlifeEsmapGuide && metlifeConsentDocId && (
+                              <Button
+                                size="small"
+                                color="primary"
+                                variant="contained"
+                                startIcon={<PictureAsPdfOutlinedIcon />}
+                                aria-busy={busy}
+                                disabled={busy}
+                                onClick={() =>
+                                  navigate(`/crm/documents?docId=${metlifeConsentDocId}`)
+                                }
+                              >
+                                동의서 PDF 보기
                               </Button>
                             )}
                             {job.coverage_analysis_document_id &&
@@ -4027,7 +4053,84 @@ export default function InsurerRegistrationPage({ section: sectionProp = "apply"
                               </Stack>
                             </Alert>
                           );
-                        })() : (
+                        })() : isMetlifeEsmapGuide ? (
+                          <Alert
+                            severity="info"
+                            variant="outlined"
+                            sx={{
+                              py: 1.25,
+                              "& .MuiAlert-message": { width: "100%", minWidth: 0 },
+                            }}
+                          >
+                            <Stack spacing={1} sx={{ width: "100%" }}>
+                              <Typography
+                                variant="subtitle2"
+                                fontWeight={800}
+                                sx={{ wordBreak: "keep-all", lineHeight: 1.45 }}
+                              >
+                                메트라이프생명 후속 진행 안내 (esMAP 동의서 전송 · ARS 실주민번호 등록)
+                              </Typography>
+                              <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{ wordBreak: "keep-all", lineHeight: 1.55 }}
+                              >
+                                <strong>보조개 처리 완료:</strong> MetPlus 고객정보(성명·생년월일·성별·직업·운전·연락처·주소) 사전등록과 필수 9개 항목 체크 및 고객 자필서명이 날인된 가입설계동의서 PDF 문서함 저장이 끝났습니다.
+                              </Typography>
+                              <Box component="ul" sx={{ m: 0, pl: 2.25, "& li": { mb: 0.5 } }}>
+                                <li>
+                                  <Typography variant="body2" sx={{ wordBreak: "keep-all", lineHeight: 1.55 }}>
+                                    <strong>1단계 · esMAP 모바일 앱으로 동의서 전송 (발행일로부터 5영업일 이내):</strong>{" "}
+                                    메트라이프생명의 팩스(WebFAX) 접수 종료로 서면동의서는 esMAP 앱에서만 접수됩니다.{" "}
+                                    <strong>「동의서 PDF 보기」</strong>에서 날인 완료된 동의서를 열어 스마트폰 esMAP 앱으로 이미지 전송/촬영해 주세요. (자동승인 반영 시간: 매일 08:00~21:00)
+                                  </Typography>
+                                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25, wordBreak: "keep-all", lineHeight: 1.5 }}>
+                                    ※ esMAP 미설치 시 스마트폰 브라우저(안드로이드 크롬 / 아이폰 사파리)에서 설치 링크 접속 → MetPlus 동일 계정 로그인 (안드로이드: 출처 알 수 없는 앱 허용 / 아이폰: 설정 → 일반 → VPN 및 기기 관리 → 기업용 앱 신뢰)
+                                  </Typography>
+                                </li>
+                                <li>
+                                  <Typography variant="body2" sx={{ wordBreak: "keep-all", lineHeight: 1.55 }}>
+                                    <strong>2단계 · 실주민등록번호 등록 (가입설계·청약 시):</strong>{" "}
+                                    고객 직접 등록{" "}
+                                    <Box component="a" href="tel:0805220700" sx={{ color: "inherit", fontWeight: 700, textDecoration: "underline", whiteSpace: "nowrap" }}>
+                                      080-522-0700
+                                    </Box>{" "}
+                                    (무료) / 설계사 경유 등록{" "}
+                                    <Box component="a" href="tel:15220700" sx={{ color: "inherit", fontWeight: 700, textDecoration: "underline", whiteSpace: "nowrap" }}>
+                                      1522-0700
+                                    </Box>
+                                  </Typography>
+                                </li>
+                              </Box>
+                              <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ pt: 0.25 }}>
+                                {metlifeConsentDocId && (
+                                  <Button
+                                    size="small"
+                                    color="primary"
+                                    variant="contained"
+                                    startIcon={<PictureAsPdfOutlinedIcon />}
+                                    onClick={() => navigate(`/crm/documents?docId=${metlifeConsentDocId}`)}
+                                    sx={{ fontWeight: 700, whiteSpace: "nowrap", alignSelf: { xs: "stretch", sm: "flex-start" } }}
+                                  >
+                                    동의서 PDF 보기
+                                  </Button>
+                                )}
+                                <Button
+                                  size="small"
+                                  color="info"
+                                  variant="outlined"
+                                  component="a"
+                                  href="https://tip.metlife.co.kr/share?share=T5094"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  sx={{ fontWeight: 700, whiteSpace: "nowrap", alignSelf: { xs: "stretch", sm: "flex-start" } }}
+                                >
+                                  esMAP 설치 링크 열기
+                                </Button>
+                              </Stack>
+                            </Stack>
+                          </Alert>
+                        ) : (
                           showNoticeBox &&
                           customerMsg && (
                             <Alert
