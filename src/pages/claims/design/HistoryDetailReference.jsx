@@ -123,8 +123,9 @@ export default function HistoryDetailReference({ vm }) {
               저장된 내용으로 새 청구서를 작성하시나요?
             </div>
             <p className="font-semibold text-[#4e5968] leading-relaxed">
-              피보험자 인적사항·계좌·사고내용과 첨부서류를 불러옵니다. 저장된 주민번호와 서명도 불러옵니다. 가상팩스 번호와 개인정보
-              동의도 다시 확인해 주세요.
+              {vm.detail.sensitive_purged
+                ? "발송·저장 완료 후 30일이 지나 주민번호 뒷자리·서명·계좌번호·이전 첨부서류는 자동 파기되었습니다. 기본 인적사항·사고내용·보험사는 그대로 불러오므로, 파기된 항목과 새 첨부서류만 다시 입력해 청구서를 작성할 수 있습니다."
+                : "피보험자 인적사항·계좌·사고내용과 첨부서류를 불러옵니다. 저장된 주민번호와 서명도 불러옵니다. 가상팩스 번호와 개인정보 동의도 다시 확인해 주세요."}
             </p>
           </div>
         </div>
@@ -144,7 +145,8 @@ export default function HistoryDetailReference({ vm }) {
         <button
           className="px-4 py-2.5 rounded-xl border border-[#d1d6db] hover:bg-[#f4f6f8] text-xs font-extrabold text-[#121314] flex items-center gap-1.5 disabled:opacity-50"
           onClick={() => vm.download()}
-          aria-busy={vm.busy} disabled={vm.busy}
+          title={vm.detail.sensitive_purged ? "30일 경과로 원본 PDF가 자동 파기되었습니다." : undefined}
+          aria-busy={vm.busy} disabled={vm.busy || Boolean(vm.detail.sensitive_purged)}
         >
           <Icon name="download" className="w-4 h-4" />
           <span>다운로드</span>

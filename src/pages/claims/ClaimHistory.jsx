@@ -590,19 +590,27 @@ export default function ClaimHistory({
                         petInsurers={petInsurers}
                         claimCategory={detail.claim?.claim_category}
                       />
-                      <Button aria-busy={busy} disabled={busy} onClick={() => showPdf(d)}>
-                        저장된 PDF 확인
-                      </Button>
-                      {isResendableFax(d) && (
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          color={d.status === "FAILED" ? "error" : "warning"}
-                          disabled={busy || faxMode === "DISABLED"}
-                          onClick={() => openResend(detail, d)}
-                        >
-                          재전송
-                        </Button>
+                      {detail.sensitive_purged ? (
+                        <Typography variant="caption" color="text.secondary">
+                          원본 PDF 자동 파기됨 (30일 경과)
+                        </Typography>
+                      ) : (
+                        <>
+                          <Button aria-busy={busy} disabled={busy} onClick={() => showPdf(d)}>
+                            저장된 PDF 확인
+                          </Button>
+                          {isResendableFax(d) && (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              color={d.status === "FAILED" ? "error" : "warning"}
+                              disabled={busy || faxMode === "DISABLED"}
+                              onClick={() => openResend(detail, d)}
+                            >
+                              재전송
+                            </Button>
+                          )}
+                        </>
                       )}
                       {detail.original_available && (
                         <ClaimOriginalShare
@@ -779,11 +787,9 @@ export default function ClaimHistory({
                     </Box>
                   ))}
                   <Alert severity="info">
-                    같은 내용으로 작성하면 청구서 양식은 새로 생성하고, 첨부
-                    원본은 순서대로 뒤에 붙입니다. PDF는 원본 방향, 사진은
-                    저장된 회전 방향을 유지합니다. 저장된 주민번호와 서명도 불러옵니다.
-                    가상팩스 번호와 개인정보 동의는 다시
-                    확인해 주세요.
+                    {detail.sensitive_purged
+                      ? "발송·저장 완료 후 30일이 지나 주민번호 뒷자리·서명·계좌번호·이전 첨부서류는 자동 파기되었습니다. '이 내용 그대로 청구서 다시 만들기'를 누르면 기본 인적사항·사고내용·보험사를 불러오므로, 파기된 항목과 새 첨부서류만 다시 입력해 청구할 수 있습니다."
+                      : "같은 내용으로 작성하면 청구서 양식은 새로 생성하고, 첨부 원본은 순서대로 뒤에 붙입니다. PDF는 원본 방향, 사진은 저장된 회전 방향을 유지합니다. 저장된 주민번호와 서명도 불러옵니다. 가상팩스 번호와 개인정보 동의는 다시 확인해 주세요."}
                   </Alert>
                   <Divider />
                   <Typography variant="h6" fontWeight={700}>

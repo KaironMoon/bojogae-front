@@ -1421,9 +1421,11 @@ export default function ClaimsPage() {
     setRegisteredCustomerNotice("");
     setCustomerRegisterModal(null);
     setCustomerNotice(
-      attachments.length
-        ? `기존 첨부서류 ${attachments.length}개를 원래 순서로 불러왔습니다. PDF는 원본 방향, 사진은 저장된 회전 방향을 유지합니다. 청구서 양식은 새로 생성합니다.`
-        : "입력 내용을 불러왔습니다. 청구서 양식은 새로 생성합니다.",
+      detail.sensitive_purged
+        ? "발송·저장 완료 후 30일이 지나 주민등록번호 뒷자리·서명·계좌번호·이전 첨부서류는 자동 파기되었습니다. 기본 인적사항과 보험사를 불러왔으니 파기된 항목과 새 첨부서류만 다시 입력해 주세요."
+        : attachments.length
+          ? `기존 첨부서류 ${attachments.length}개를 원래 순서로 불러왔습니다. PDF는 원본 방향, 사진은 저장된 회전 방향을 유지합니다. 청구서 양식은 새로 생성합니다.`
+          : "입력 내용을 불러왔습니다. 청구서 양식은 새로 생성합니다.",
     );
     setStep(0);
     navigate("/claims/new");
